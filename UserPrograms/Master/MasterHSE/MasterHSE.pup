@@ -1,0 +1,148 @@
+// 
+// MasterHSE.pup
+// -------------------------------------
+// 
+// Main program file. Includes the program itself.
+// 
+// Created at: 01/30/2019 12:40:01
+// 
+#include MasterHSE.puh
+// 
+#information   Replace this with infromation about your program
+#information   Multiple info lines can be placed
+// 
+// Task 1
+// ------
+// 
+// This is also the start point of the program as it is the first line of the code
+// 
+AProgTask[1]
+
+AProgPriority[1] = 1
+AProgPriority[2] = 5
+AProgRun[2], 2      // Run the Heater remote command Task
+// 
+ExtruderMotionMode= 0
+DStop
+DMotorOn = 0
+DUserMode = 24      // 24 Essentium special mode for E as slave
+DMotorOn = 1
+DAccel = 2000000000
+DDecel = 2000000000
+DJerk = 0
+//
+while(1)
+//  If in CNCmode
+    if((ACNCAStatus[10]&1) == 1)
+// ExtruderMotionMode == 0 is a request to enable Jog
+        if(ESyncEnable != 1)
+            ESyncEnable = 1
+        end
+//
+//      ExtruderMotionMode== 1 is a request for PTP on E
+//
+        if (ExtruderMotionMode== 1)
+//          Stop other motions in case...
+            DStop
+            while (DMotionStat != 0)
+            end
+//          Do the PTP
+            DRelTrgt = ETrgt
+            DSpeed = ESpeed
+            DMotionMode = 1
+            DBegin
+//          Wait end of PTP
+            while (DMotionStat != 0)
+            end
+            AWaitTime, 50
+//         Did we finish successfully
+//         Use MotionReason ...
+//         Go back to Jog_SyncMode
+            ExtruderMotionMode= 2 
+        end
+//
+//      ExtruderMotionMode== 2 is a request for E=f(X,Y)
+//
+        if (ExtruderMotionMode== 2)
+//          Start the motion if we are not in motion
+            DStop
+            while (DMotionStat != 0)
+            end
+//        Do the Sync mode
+            DSpeed = 0
+            DMotionMode = 0     // Jogging
+            DBegin
+//          Remove the request
+            ExtruderMotionMode= -1
+            
+        end
+//
+//      ExtruderMotionMode== 3 is a request to disable E, use at the the end of CNC
+//
+        if (ExtruderMotionMode== 3)
+            DStop
+            while (DMotionStat != 0)
+            end
+            //ESyncEnable = 0 Change User Program to if in CNC SyncMode = 1
+            DMotorOn = 0
+//         Signal we are done
+            ExtruderMotionMode= -1
+        end
+//      G92 E0
+        if (ExtruderMotionMode == 4)
+            DStop
+            while (DMotionStat != 0)
+            end
+//          Signal we are done
+            DsetPosition = ETrgt
+            ExtruderMotionMode= 2 // Go back to Jog_SyncMode
+        end
+    end
+//  IF not in CNCmode
+    if((ACNCAStatus[10]&1) == 0)
+        if(ESyncEnable != 0)
+            ESyncEnable = 0
+        end
+    end
+end
+
+
+AProgHaltThis
+// 
+// Task 2
+// ------
+//
+// Send Heater commands as needed to the other Master (now AG300)
+//
+// Priority 5.
+// 
+AProgTask[2]
+// 
+// Place here the code of task number 2
+// You can use up to 10 independent tasks
+//
+TempRef_H1_Last = 0
+TempRef_H1 = 0
+Temp_H1=DAInPort[1]
+//
+while (1)
+//
+//  GenData[202] is the desired Heater Temperature Reference in C, coming from M104 over the CNC
+//  GenData[205] is the last TempRef that we sent from here
+//
+    
+    if (TempRef_H1 != TempRef_H1_Last)
+        AtTemp_H1 = 0
+        TXBuffer_H1 = TempRef_H1 * 1000    // into mC
+        ASendToCntrlr[300] = 204   // Send to Slave to TempRef = GenData[300] from TXBuffer_H1 = GenData[201]
+        TempRef_H1_Last = TempRef_H1
+    end
+    if (TempRef_H1_Last*1000 < Temp_H1)
+        AtTemp_H1 = -1
+    end
+    if (TempRef_H1_Last*1000 > Temp_H1)
+        AtTemp_H1 = 0
+    end
+    Temp_H1=DAInPort[1]
+end 
+AProgHaltThis

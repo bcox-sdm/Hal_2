@@ -1,0 +1,126 @@
+AProgLine=1
+// 
+AProgLine=2
+// HeaterClosedLoop.pup
+AProgLine=3
+// -------------------------------------
+AProgLine=4
+// 
+AProgLine=5
+// Main program file. Includes the program itself.
+AProgLine=6
+// 
+AProgLine=7
+// Created at: 06/19/2018 03:31:35
+AProgLine=8
+//
+AProgLine=9
+// Adjusted for 24v power supply to AG300 (higher duty cycle)
+AProgLine=10
+// 
+AProgLine=11
+#include HeaterClosedLoop.puh
+AProgLine=12
+// 
+AProgLine=13
+// Task 1
+AProgLine=14
+// ------
+AProgLine=15
+// 
+AProgLine=16
+// This is also the start point of the program as it is the first line of the code
+AProgLine=17
+// 
+AProgLine=18
+AProgTask[1]
+AProgLine=19
+// 
+AProgLine=20
+// All temperature related variables are in Celius/1000
+AProgLine=21
+//
+AProgLine=22
+TempIntegral = 0
+AProgLine=23
+TempErrPrev = 0
+AProgLine=24
+AGenData[500] = 0
+AProgLine=25
+//
+AProgLine=26
+AOpenLoopOn = 1
+AProgLine=27
+AOpenLoopCurr = 0
+AProgLine=28
+AMotorOn = 1
+AProgLine=29
+//
+AProgLine=30
+//TempRef = AAInPort[1] * 116 + 25000 // original from Essentium USA
+AProgLine=31
+TempRef = 25000  
+AProgLine=32
+Temp = TempRef
+AProgLine=33
+K1 = 5
+AProgLine=34
+K2 = 2560- K1
+AProgLine=35
+EndTime = ATime + 25
+AProgLine=36
+//AProgRun[2],2  // Origimal from Agito Israel
+AProgLine=37
+while(1)
+AProgLine=38
+    AWaitTime, 10       // Sample time is 10msec
+AProgLine=39
+//
+AProgLine=40
+    //Temp = AAInPort[1] * 116 + 25000 // original from Essentium USA
+AProgLine=41
+    //Temp = AAInPort[1] * 100 - 2000  // Origimal from Agito Israel
+AProgLine=42
+    Temp = (K1 * TempRef + K2 * Temp) / 2560
+AProgLine=43
+    
+AProgLine=44
+end
+AProgLine=45
+AProgHaltThis
+AProgLine=46
+// 
+AProgLine=47
+// Task 2
+AProgLine=48
+// ------
+AProgLine=49
+// 
+AProgLine=50
+AProgTask[2]
+AProgLine=51
+// 
+AProgLine=52
+// Place here the code of task number 2
+AProgLine=53
+// You can use up to 10 independent tasks
+AProgLine=54
+//
+AProgLine=55
+//while(1)
+AProgLine=56
+//    if (AGenData[500] == 1282)
+AProgLine=57
+//        TempRef = 300000
+AProgLine=58
+//        AWaitTime, 35000
+AProgLine=59
+//        TempRef = 350000
+AProgLine=60
+//        AWaitTime, 35000
+AProgLine=61
+//    end
+AProgLine=62
+//end
+AProgLine=63
+AProgHaltThis

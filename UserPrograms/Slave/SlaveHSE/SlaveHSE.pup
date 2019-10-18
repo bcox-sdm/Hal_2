@@ -1,0 +1,284 @@
+// 
+// HeaterClosedLoop.pup
+// -------------------------------------
+// 
+// Main program file. Includes the program itself.
+// 
+// Created at: 06/19/2018 03:31:35
+//
+// Adjusted for 24v power supply to AG300 (higher duty cycle)
+// 
+#include SlaveHSE.puh
+// 
+// Task 1
+// ------
+AProgTask[1]
+// 
+// Place here the main code of your program
+// 
+// 
+// Initialization variables
+Offset = 0
+AOffset = 0
+BOffset = 0
+AOffsetRef = 0
+BOffsetRef = 0
+AMotorOn, 0
+BMotorOn, 0
+
+//Initializing ECAM
+ECAMTable1_y1 = 0
+ECAMTable1_y2 = 1000
+//A axis ECAM
+AECAMTableNum = 1
+AECAMStart[1] = 700
+AECAMEnd[1] = 701
+AECAMStartCyc[1] = 700
+AECAMEndCyc[1] = 701
+AECAMCycles[1] = -2000
+AECAMMaster[1] = 2050
+//B axis ECAM
+BECAMTableNum = 1
+BECAMStart[1] = 700
+BECAMEnd[1] = 701
+BECAMStartCyc[1] = 700
+BECAMEndCyc[1] = 701
+BECAMCycles[1] = -2000
+BECAMMaster[1] = 2050
+
+// Error Management Init
+SyncAxes = 0
+AxesReset = 0
+HomeAxes = 0
+
+// Make sure motors are commutated
+while (!(AComtStatus[1] == 400 || AComtStatus[1] == 100))
+end
+while (!(BComtStatus[1] == 400 || AComtStatus[1] == 100))
+end
+
+// Start Synchronization
+AProgRun[2], 2  // AProgRun[Thread#], Task#
+AprogPriority[2],2//  AprogPriority[Thread#], Priority
+// Start Hozzle Control
+AprogPriority[5],3//  AprogPriority[Thread#], Priority
+AProgRun[5], 5  // AProgRun[Thread#], Task#
+// Start Main Program
+SyncAxes = 1
+AxesReset = 1
+while(1) // Block for error Management
+// AxesValid = GenData[904]
+// Reset = GenData[905]
+// 
+    if(AxesReset == 1)
+        AMotorOn, 0
+        BMotorOn, 0
+        AMotorOn, 1
+        BMotorOn, 1
+        while (AxesValid == 0)
+            AxesValid = 1
+        end
+        SyncAxes = 1
+        AxesReset = 0
+    else if((AMotionReason == 2) || (BMotionReason == 2))
+            AxesValid = 0
+    end
+end
+AProgHaltThis
+// 
+// Task 2
+// ------
+// 
+AProgTask[2] // Task in charge to update the offset of the axes after home
+// 
+// Place here the code of task number 2
+// You can use up to 10 independent tasks
+// 
+//	AOffset	        AUserParam[1]
+//	AOffsetRef      AUserParam[2]
+//	BOffset	        BUserParam[1]
+//	BOffsetRef      BUserParam[2]
+
+while(1)
+    ADebugStat = AMotionStat
+    BDebugStat = BMotionStat
+    ADebugHomeStat = AHomingStat
+    BDebugHomeStat = BHomingStat
+    if (AxesValid == 1)
+        if (HomeAxes == 1)
+            SyncAxes = 0
+            Astop
+            Bstop
+            AMotorOn, 0
+            BMotorOn, 0
+            AHomingOn = 1
+            BHomingOn = 1
+            while (AHomingOn == 1 || BHomingOn == 1)
+            end
+            AOffset = 0
+            BOffset = 0
+            HomeAxes = 0
+        end
+        if (SyncAxes == 1)
+            // Mantain Synchronization
+            if (AMotionStat == 0 || AMotionMode != 7) //Not moving  in stop motion
+                AMotorOn, 1
+                AMotionMode = 7
+                ABegin
+            end
+            if (BMotionStat == 0 || AMotionMode != 7) //Not moving  in stop motion
+                BMotorOn, 1
+                BMotionMode = 7
+                BBegin
+            end
+            if(AHomingStat == 100 && BHomingStat == 100)
+
+    // Mantain phase after home
+                if (AOffset != AOffsetRef)
+                    Offset = AOffsetRef - AOffset
+                    //if (Offset > 0)
+                    //    ARefOffsetStep = SAMPLING_FREQ
+                    //    ARefOffsetSamp = Offset
+                    //end
+                    //if (Offset < 0)
+                    //    ARefOffsetStep = -1 * SAMPLING_FREQ 
+                    //    ARefOffsetSamp = -1 * Offset
+                    //end
+                    AStop
+                    AMotionMode = 1
+                    ARelTrgt = Offset
+                    ABegin
+                    while(AMotionStat != 0)
+                    end
+                    AOffset = AOffsetRef 
+                    AStop
+                    AMotionMode = 7
+                end
+
+                if (BOffset != BOffsetRef)
+                    Offset = BOffsetRef - BOffset
+                    //if (Offset > 0)
+                    //    BRefOffsetStep = SAMPLING_FREQ
+                    //    BRefOffsetSamp = Offset
+                    //end
+                    //if (Offset < 0)
+                    //    BRefOffsetStep = -1 * SAMPLING_FREQ 
+                    //    BRefOffsetSamp = -1 * Offset
+                    //end
+                    BStop
+                    BMotionMode = 1
+                    BRelTrgt = Offset
+                    BBegin
+                    while(BMotionStat != 0)
+                    end
+                    BOffset = BOffsetRef
+                    BStop
+                    BMotionMode = 7
+                end // if (Moving)
+            
+
+            end //end Homming Done
+        end // if(SynAxis == 1) 
+        if(SyncAxes == 0)
+            if(AMotionMode != 1)
+                AStop
+                AMotionMode = 1
+            end
+            if(BMotionMode != 1)
+                BStop
+                BMotionMode = 1
+            end
+        end //if (sync axis == 0)
+    end // If (axisvalid)
+end
+
+AProgHaltThis
+//
+//  Task 5 Hozzle 1 Temp Control
+//
+AProgTask[5]
+// 
+// All temperature related variables are in Celius/1000
+//
+AWaitTime,10000
+TempIntegral_H1 = 0
+Temp_H1 = CAInPort[1]
+TempPrev_H1 = Temp_H1
+TempRef_H1  = Temp_H1
+TempKP_H1 = 150
+TempKD_H1 = 1
+TempKI_H1 = 1000
+OL_Ratio_H1 = 200
+//
+COpenLoopOn = 1
+COpenLoopCurr = 0
+CMotorOn = 1
+//
+//TempRef_H1 = AAInPort[1] * 116 + 25000 // original from Essentium USA
+TempRef_H1 = CAInPort[1]
+AprogPriority[6],5//  AprogPriority[Thread#], Priority
+AProgRun[6],6
+while(1)
+    if(CMotorOn == 0 || COpenLoopOn != 1)
+        COpenLoopOn = 1
+        COpenLoopCurr = 0
+        CMotorOn = 1
+    end
+    
+    AWaitTime, 10       // Sample time is 10msec
+//
+    //Temp = AAInPort[1] * 116 + 25000 // original from Essentium USA
+    Temp_H1 = CAInPort[1] //Compensation is on Analog Input
+    TempErr_H1 = TempRef_H1 - Temp_H1
+    
+    TempIntegral_H1 = TempIntegral_H1 + TempErr_H1 * TempKI_H1 / 1000
+    if (TempIntegral_H1 < -500000)
+        TempIntegral_H1 = -500000
+    end
+    if (TempIntegral_H1 > 4200000)     // This is 4000 for the output, because we divide by 1000 below
+        TempIntegral_H1 = 4200000
+    end
+
+    if ((TempErr_H1 > 15000) || (TempErr_H1 < -15000))
+        TempIntegral_H1 = 0
+    end
+
+    if (TempErr_H1 < 0)
+    Compensation_H1 = 0
+    else
+    Compensation_H1 = TempRef_H1/OL_Ratio_H1
+    end
+    TempPIDOut_H1 = (TempErr_H1 * TempKP_H1 - (Temp_H1 - TempPrev_H1) * TempKD_H1 + TempIntegral_H1) / 1000 + Compensation_H1
+
+    if (TempPIDOut_H1 < 0)
+        TempPIDOut_H1 = 0
+    end
+//
+    if (TempPIDOut_H1 > 4200)
+        TempPIDOut_H1 = 4200
+    end
+//
+    TempPrev_H1 = Temp_H1
+//
+    COpenLoopCurr = TempPIDOut_H1
+
+end
+AProgHaltThis
+// 
+// Task 6
+// ------
+// 
+AProgTask[6]
+// 
+// Place here the code of task number 2
+// You can use up to 10 independent tasks
+//
+while(0)
+    if (SquareTest_H1 == 1282)
+        TempRef_H1 = 300000
+        AWaitTime, 17000
+        TempRef_H1 = 250000
+        AWaitTime, 35000
+    end
+end
+AProgHaltThis

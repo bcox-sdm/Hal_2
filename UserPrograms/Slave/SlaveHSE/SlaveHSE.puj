@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ProjectData>
+	<Name>SlaveHSE</Name>
+	<FileList>
+		<File>
+			<FileName>SlaveHSE.pup</FileName>
+			<FileDirectory>C:\Users\Jorge_Mijares\OneDrive - Essentium\03-Software\08- Repos\03-Converter\EssentiumAPI\UserPrograms\Slave\SlaveHSE</FileDirectory>
+		</File>
+		<File>
+			<FileName>SlaveHSE.puh</FileName>
+			<FileDirectory>C:\Users\Jorge_Mijares\OneDrive - Essentium\03-Software\08- Repos\03-Converter\EssentiumAPI\UserPrograms\Slave\SlaveHSE</FileDirectory>
+		</File>
+	</FileList>
+	<UserWatchParamsList>
+	</UserWatchParamsList>
+</ProjectData>

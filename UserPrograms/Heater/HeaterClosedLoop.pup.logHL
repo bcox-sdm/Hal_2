@@ -1,0 +1,184 @@
+AProgLine=1
+// 
+AProgLine=2
+// HeaterClosedLoop.pup
+AProgLine=3
+// -------------------------------------
+AProgLine=4
+// 
+AProgLine=5
+// Main program file. Includes the program itself.
+AProgLine=6
+// 
+AProgLine=7
+// Created at: 06/19/2018 03:31:35
+AProgLine=8
+//
+AProgLine=9
+// Adjusted for 24v power supply to AG300 (higher duty cycle)
+AProgLine=10
+// 
+AProgLine=11
+#include HeaterClosedLoop.puh
+AProgLine=12
+// 
+AProgLine=13
+// Task 1
+AProgLine=14
+// ------
+AProgLine=15
+// 
+AProgLine=16
+// This is also the start point of the program as it is the first line of the code
+AProgLine=17
+// 
+AProgLine=18
+AProgTask[1]
+AProgLine=19
+// 
+AProgLine=20
+// All temperature related variables are in Celius/1000
+AProgLine=21
+//
+AProgLine=22
+TempIntegral = 0
+AProgLine=23
+TempPrev = Temp
+AProgLine=24
+AGenData[500] = 0
+AProgLine=25
+TempKP = 10
+AProgLine=26
+TempKD = 1
+AProgLine=27
+TempKI = 0
+AProgLine=28
+//
+AProgLine=29
+AOpenLoopOn = 1
+AProgLine=30
+AOpenLoopCurr = 0
+AProgLine=31
+AMotorOn = 1
+AProgLine=32
+//
+AProgLine=33
+//TempRef = AAInPort[1] * 116 + 25000 // original from Essentium USA
+AProgLine=34
+TempRef = AAInPort[1] * 100 - 2000
+AProgLine=35
+AProgRun[2],2
+AProgLine=36
+while(1)
+AProgLine=37
+    AWaitTime, 10       // Sample time is 10msec
+AProgLine=38
+//
+AProgLine=39
+    //Temp = AAInPort[1] * 116 + 25000 // original from Essentium USA
+AProgLine=40
+    Temp = AAInPort[1] * 100 - 2000
+AProgLine=41
+    TempErr = TempRef - Temp
+AProgLine=42
+    
+AProgLine=43
+    TempIntegral = TempIntegral + TempErr * TempKI / 1000
+AProgLine=44
+    if (TempIntegral < -500000)
+AProgLine=45
+    TempIntegral = -500000
+AProgLine=46
+    end
+AProgLine=47
+    if (TempIntegral > 4000000)     // This is 4000 for the output, because we divide by 1000 below
+AProgLine=48
+        TempIntegral = 4000000
+AProgLine=49
+    end
+AProgLine=50
+
+AProgLine=51
+    if ((TempErr > 15000) || (TempErr < -15000))
+AProgLine=52
+        TempIntegral = 0
+AProgLine=53
+    end
+AProgLine=54
+
+AProgLine=55
+    if (TempErr < 0)
+AProgLine=56
+    Compensation = 0
+AProgLine=57
+    else
+AProgLine=58
+    Compensation = TempRef/700
+AProgLine=59
+    end
+AProgLine=60
+    TempPIDOut = (TempErr * TempKP - (Temp - TempPrev) * TempKD + TempIntegral) / 1000 + Compensation
+AProgLine=61
+//
+AProgLine=62
+    if (TempPIDOut < 0)
+AProgLine=63
+        TempPIDOut = 0
+AProgLine=64
+    end
+AProgLine=65
+//
+AProgLine=66
+    if (TempPIDOut > 3000)      // This is like 4000/4577 * 4.88A at the motor with 24v supply...
+AProgLine=67
+        TempPIDOut = 3000
+AProgLine=68
+    end
+AProgLine=69
+//
+AProgLine=70
+    TempPrev = Temp
+AProgLine=71
+//
+AProgLine=72
+    AOpenLoopCurr = TempPIDOut
+AProgLine=73
+end
+AProgLine=74
+AProgHaltThis
+AProgLine=75
+// 
+AProgLine=76
+// Task 2
+AProgLine=77
+// ------
+AProgLine=78
+// 
+AProgLine=79
+AProgTask[2]
+AProgLine=80
+// 
+AProgLine=81
+// Place here the code of task number 2
+AProgLine=82
+// You can use up to 10 independent tasks
+AProgLine=83
+//
+AProgLine=84
+while(1)
+AProgLine=85
+    if (AGenData[500] == 1282)
+AProgLine=86
+        TempRef = 300000
+AProgLine=87
+        AWaitTime, 35000
+AProgLine=88
+        TempRef = 250000
+AProgLine=89
+        AWaitTime, 35000
+AProgLine=90
+    end
+AProgLine=91
+end
+AProgLine=92
+AProgHaltThis

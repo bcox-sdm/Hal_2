@@ -1,0 +1,62 @@
+//
+// Homing Parameters
+//
+// PCSuite version: 8.0007.0000-04.00
+// Controller type: CiG1-MAS01
+// Date: 28 Jan 2019
+// Firmware version: 1.0.0.1-35 (ALPHA)
+//
+HomingDef[1]=8
+HomingDef[2]=1
+HomingDef[3]=163840
+HomingDef[4]=0
+HomingDef[5]=0
+HomingDef[6]=0
+HomingDef[7]=0
+HomingDef[8]=0
+HomingDef[9]=0
+HomingDef[11]=11
+HomingDef[12]=50000
+HomingDef[13]=1000000
+HomingDef[14]=10000000
+HomingDef[15]=1310720
+HomingDef[16]=0
+HomingDef[17]=0
+HomingDef[18]=0
+HomingDef[19]=0
+HomingDef[21]=6
+HomingDef[22]=0
+HomingDef[23]=16384
+HomingDef[24]=0
+HomingDef[25]=0
+HomingDef[26]=0
+HomingDef[27]=0
+HomingDef[28]=0
+HomingDef[29]=0
+HomingDef[31]=12
+HomingDef[32]=50000
+HomingDef[33]=1000000
+HomingDef[34]=5000
+HomingDef[35]=163840
+HomingDef[36]=0
+HomingDef[37]=0
+HomingDef[38]=0
+HomingDef[39]=0
+HomingDef[41]=6
+HomingDef[42]=0
+HomingDef[43]=16384
+HomingDef[44]=0
+HomingDef[45]=0
+HomingDef[46]=0
+HomingDef[47]=0
+HomingDef[48]=0
+HomingDef[49]=0
+HomingDef[51]=0
+HomingDef[52]=0
+HomingDef[53]=0
+HomingDef[54]=0
+HomingDef[55]=0
+HomingDef[56]=0
+HomingDef[57]=0
+HomingDef[58]=0
+HomingDef[59]=0

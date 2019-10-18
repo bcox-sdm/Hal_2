@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<Tools_UserWindow>
+	<SelectedWindowIndex>0</SelectedWindowIndex>
+	<UserWindowData>
+		<IsShowWindow>True</IsShowWindow>
+		<IsOnTop>True</IsOnTop>
+		<WindowTop>225.00</WindowTop>
+		<WindowLeft>995.00</WindowLeft>
+		<WindowLabel>Temperature Control</WindowLabel>
+		<EntryData>Status&#xC;Temperature&#xC;C&#xC;UserParam&#xC;1&#xC;C&#xC;0.001&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;Temp Error&#xC;C&#xC;UserParam&#xC;2&#xC;C&#xC;0.001&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Parameter&#xC;Temp Ref&#xC;C&#xC;GenData&#xC;300&#xC;mC&#xC;1000&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Parameter&#xC;Kp&#xC;C&#xC;UserParam&#xC;5&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Parameter&#xC;Ki&#xC;C&#xC;UserParam&#xC;6&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Parameter&#xC;Kd&#xC;C&#xC;UserParam&#xC;7&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Parameter&#xC;SquareTest&#xC;C&#xC;GenData&#xC;500&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+	</UserWindowData>
+	<UserWindowData>
+		<IsShowWindow>True</IsShowWindow>
+		<IsOnTop>True</IsOnTop>
+		<WindowTop>525.00</WindowTop>
+		<WindowLeft>93.00</WindowLeft>
+		<WindowLabel>Sync Motion Control</WindowLabel>
+		<EntryData>ActionCommand&#xC;Home all&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;AStop;BStop;AHomingOn,1;BHomingOn,1&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>ActionCommand&#xC;Sync Axes&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;AStop;BStop;AMotorOn,1;BMotorOn,1;AMotionMode,7;BMotionMode,7;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+	</UserWindowData>
+</Tools_UserWindow>

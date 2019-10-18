@@ -1,0 +1,568 @@
+AProgLine=1
+// 
+AProgLine=2
+// HeaterClosedLoop.pup
+AProgLine=3
+// -------------------------------------
+AProgLine=4
+// 
+AProgLine=5
+// Main program file. Includes the program itself.
+AProgLine=6
+// 
+AProgLine=7
+// Created at: 06/19/2018 03:31:35
+AProgLine=8
+//
+AProgLine=9
+// Adjusted for 24v power supply to AG300 (higher duty cycle)
+AProgLine=10
+// 
+AProgLine=11
+#include SlaveHSE.puh
+AProgLine=12
+// 
+AProgLine=13
+// Task 1
+AProgLine=14
+// ------
+AProgLine=15
+AProgTask[1]
+AProgLine=16
+// 
+AProgLine=17
+// Place here the main code of your program
+AProgLine=18
+// 
+AProgLine=19
+// 
+AProgLine=20
+// Initialization variables
+AProgLine=21
+Offset = 0
+AProgLine=22
+AOffset = 0
+AProgLine=23
+BOffset = 0
+AProgLine=24
+AOffsetRef = 0
+AProgLine=25
+BOffsetRef = 0
+AProgLine=26
+AMotorOn, 0
+AProgLine=27
+BMotorOn, 0
+AProgLine=28
+
+AProgLine=29
+//Initializing ECAM
+AProgLine=30
+ECAMTable1_y1 = 0
+AProgLine=31
+ECAMTable1_y2 = 1000
+AProgLine=32
+//A axis ECAM
+AProgLine=33
+AECAMTableNum = 1
+AProgLine=34
+AECAMStart[1] = 700
+AProgLine=35
+AECAMEnd[1] = 701
+AProgLine=36
+AECAMStartCyc[1] = 700
+AProgLine=37
+AECAMEndCyc[1] = 701
+AProgLine=38
+AECAMCycles[1] = -2000
+AProgLine=39
+AECAMMaster[1] = 2050
+AProgLine=40
+//B axis ECAM
+AProgLine=41
+BECAMTableNum = 1
+AProgLine=42
+BECAMStart[1] = 700
+AProgLine=43
+BECAMEnd[1] = 701
+AProgLine=44
+BECAMStartCyc[1] = 700
+AProgLine=45
+BECAMEndCyc[1] = 701
+AProgLine=46
+BECAMCycles[1] = -2000
+AProgLine=47
+BECAMMaster[1] = 2050
+AProgLine=48
+
+AProgLine=49
+// Error Management Init
+AProgLine=50
+SyncAxes = 0
+AProgLine=51
+AxesReset = 0
+AProgLine=52
+HomeAxes = 0
+AProgLine=53
+
+AProgLine=54
+// Make sure motors are commutated
+AProgLine=55
+while (!(AComtStatus[1] == 400 || AComtStatus[1] == 100))
+AProgLine=56
+end
+AProgLine=57
+while (!(BComtStatus[1] == 400 || AComtStatus[1] == 100))
+AProgLine=58
+end
+AProgLine=59
+
+AProgLine=60
+// Start Synchronization
+AProgLine=61
+AProgRun[2], 2  // AProgRun[Thread#], Task#
+AProgLine=62
+AprogPriority[2],2//  AprogPriority[Thread#], Priority
+AProgLine=63
+// Start Hozzle Control
+AProgLine=64
+AprogPriority[5],3//  AprogPriority[Thread#], Priority
+AProgLine=65
+AProgRun[5], 5  // AProgRun[Thread#], Task#
+AProgLine=66
+// Start Main Program
+AProgLine=67
+SyncAxes = 1
+AProgLine=68
+AxesReset = 1
+AProgLine=69
+while(1) // Block for error Management
+AProgLine=70
+// AxesValid = GenData[904]
+AProgLine=71
+// Reset = GenData[905]
+AProgLine=72
+// 
+AProgLine=73
+    if(AxesReset == 1)
+AProgLine=74
+        AMotorOn, 0
+AProgLine=75
+        BMotorOn, 0
+AProgLine=76
+        AMotorOn, 1
+AProgLine=77
+        BMotorOn, 1
+AProgLine=78
+        while (AxesValid == 0)
+AProgLine=79
+            AxesValid = 1
+AProgLine=80
+        end
+AProgLine=81
+        SyncAxes = 1
+AProgLine=82
+        AxesReset = 0
+AProgLine=83
+    else if((AMotionReason == 2) || (BMotionReason == 2))
+AProgLine=84
+            AxesValid = 0
+AProgLine=85
+    end
+AProgLine=86
+end
+AProgLine=87
+AProgHaltThis
+AProgLine=88
+// 
+AProgLine=89
+// Task 2
+AProgLine=90
+// ------
+AProgLine=91
+// 
+AProgLine=92
+AProgTask[2] // Task in charge to update the offset of the axes after home
+AProgLine=93
+// 
+AProgLine=94
+// Place here the code of task number 2
+AProgLine=95
+// You can use up to 10 independent tasks
+AProgLine=96
+// 
+AProgLine=97
+//	AOffset	        AUserParam[1]
+AProgLine=98
+//	AOffsetRef      AUserParam[2]
+AProgLine=99
+//	BOffset	        BUserParam[1]
+AProgLine=100
+//	BOffsetRef      BUserParam[2]
+AProgLine=101
+
+AProgLine=102
+while(1)
+AProgLine=103
+    ADebugStat = AMotionStat
+AProgLine=104
+    BDebugStat = BMotionStat
+AProgLine=105
+    ADebugHomeStat = AHomingStat
+AProgLine=106
+    BDebugHomeStat = BHomingStat
+AProgLine=107
+    if (AxesValid == 1)
+AProgLine=108
+        if (HomeAxes == 1)
+AProgLine=109
+            SyncAxes = 0
+AProgLine=110
+            Astop
+AProgLine=111
+            Bstop
+AProgLine=112
+            AMotorOn, 0
+AProgLine=113
+            BMotorOn, 0
+AProgLine=114
+            AHomingOn = 1
+AProgLine=115
+            BHomingOn = 1
+AProgLine=116
+            while (AHomingOn == 1 || BHomingOn == 1)
+AProgLine=117
+            end
+AProgLine=118
+            AOffset = 0
+AProgLine=119
+            BOffset = 0
+AProgLine=120
+            HomeAxes = 0
+AProgLine=121
+        end
+AProgLine=122
+        if (SyncAxes == 1)
+AProgLine=123
+            // Mantain Synchronization
+AProgLine=124
+            if (AMotionStat == 0 || AMotionMode != 7) //Not moving  in stop motion
+AProgLine=125
+                AMotorOn, 1
+AProgLine=126
+                AMotionMode = 7
+AProgLine=127
+                ABegin
+AProgLine=128
+            end
+AProgLine=129
+            if (BMotionStat == 0 || AMotionMode != 7) //Not moving  in stop motion
+AProgLine=130
+                BMotorOn, 1
+AProgLine=131
+                BMotionMode = 7
+AProgLine=132
+                BBegin
+AProgLine=133
+            end
+AProgLine=134
+            if(AHomingStat == 100 && BHomingStat == 100)
+AProgLine=135
+
+AProgLine=136
+    // Mantain phase after home
+AProgLine=137
+                if (AOffset != AOffsetRef)
+AProgLine=138
+                    Offset = AOffsetRef - AOffset
+AProgLine=139
+                    //if (Offset > 0)
+AProgLine=140
+                    //    ARefOffsetStep = SAMPLING_FREQ
+AProgLine=141
+                    //    ARefOffsetSamp = Offset
+AProgLine=142
+                    //end
+AProgLine=143
+                    //if (Offset < 0)
+AProgLine=144
+                    //    ARefOffsetStep = -1 * SAMPLING_FREQ 
+AProgLine=145
+                    //    ARefOffsetSamp = -1 * Offset
+AProgLine=146
+                    //end
+AProgLine=147
+                    AStop
+AProgLine=148
+                    AMotionMode = 1
+AProgLine=149
+                    ARelTrgt = Offset
+AProgLine=150
+                    ABegin
+AProgLine=151
+                    while(AMotionStat != 0)
+AProgLine=152
+                    end
+AProgLine=153
+                    AOffset = AOffsetRef 
+AProgLine=154
+                    AStop
+AProgLine=155
+                    AMotionMode = 7
+AProgLine=156
+                end
+AProgLine=157
+
+AProgLine=158
+                if (BOffset != BOffsetRef)
+AProgLine=159
+                    Offset = BOffsetRef - BOffset
+AProgLine=160
+                    //if (Offset > 0)
+AProgLine=161
+                    //    BRefOffsetStep = SAMPLING_FREQ
+AProgLine=162
+                    //    BRefOffsetSamp = Offset
+AProgLine=163
+                    //end
+AProgLine=164
+                    //if (Offset < 0)
+AProgLine=165
+                    //    BRefOffsetStep = -1 * SAMPLING_FREQ 
+AProgLine=166
+                    //    BRefOffsetSamp = -1 * Offset
+AProgLine=167
+                    //end
+AProgLine=168
+                    BStop
+AProgLine=169
+                    BMotionMode = 1
+AProgLine=170
+                    BRelTrgt = Offset
+AProgLine=171
+                    BBegin
+AProgLine=172
+                    while(BMotionStat != 0)
+AProgLine=173
+                    end
+AProgLine=174
+                    BOffset = BOffsetRef
+AProgLine=175
+                    BStop
+AProgLine=176
+                    BMotionMode = 7
+AProgLine=177
+                end // if (Moving)
+AProgLine=178
+            
+AProgLine=179
+
+AProgLine=180
+            end //end Homming Done
+AProgLine=181
+        end // if(SynAxis == 1) 
+AProgLine=182
+        if(SyncAxes == 0)
+AProgLine=183
+            if(AMotionMode != 1)
+AProgLine=184
+                AStop
+AProgLine=185
+                AMotionMode = 1
+AProgLine=186
+            end
+AProgLine=187
+            if(BMotionMode != 1)
+AProgLine=188
+                BStop
+AProgLine=189
+                BMotionMode = 1
+AProgLine=190
+            end
+AProgLine=191
+        end //if (sync axis == 0)
+AProgLine=192
+    end // If (axisvalid)
+AProgLine=193
+end
+AProgLine=194
+
+AProgLine=195
+AProgHaltThis
+AProgLine=196
+//
+AProgLine=197
+//  Task 5 Hozzle 1 Temp Control
+AProgLine=198
+//
+AProgLine=199
+AProgTask[5]
+AProgLine=200
+// 
+AProgLine=201
+// All temperature related variables are in Celius/1000
+AProgLine=202
+//
+AProgLine=203
+AWaitTime,10000
+AProgLine=204
+TempIntegral_H1 = 0
+AProgLine=205
+Temp_H1 = CAInPort[1]
+AProgLine=206
+TempPrev_H1 = Temp_H1
+AProgLine=207
+TempRef_H1  = Temp_H1
+AProgLine=208
+TempKP_H1 = 150
+AProgLine=209
+TempKD_H1 = 1
+AProgLine=210
+TempKI_H1 = 1000
+AProgLine=211
+OL_Ratio_H1 = 200
+AProgLine=212
+//
+AProgLine=213
+COpenLoopOn = 1
+AProgLine=214
+COpenLoopCurr = 0
+AProgLine=215
+CMotorOn = 1
+AProgLine=216
+//
+AProgLine=217
+//TempRef_H1 = AAInPort[1] * 116 + 25000 // original from Essentium USA
+AProgLine=218
+TempRef_H1 = CAInPort[1]
+AProgLine=219
+AprogPriority[6],5//  AprogPriority[Thread#], Priority
+AProgLine=220
+AProgRun[6],6
+AProgLine=221
+while(1)
+AProgLine=222
+    if(CMotorOn == 0 || COpenLoopOn != 1)
+AProgLine=223
+        COpenLoopOn = 1
+AProgLine=224
+        COpenLoopCurr = 0
+AProgLine=225
+        CMotorOn = 1
+AProgLine=226
+    end
+AProgLine=227
+    
+AProgLine=228
+    AWaitTime, 10       // Sample time is 10msec
+AProgLine=229
+//
+AProgLine=230
+    //Temp = AAInPort[1] * 116 + 25000 // original from Essentium USA
+AProgLine=231
+    Temp_H1 = CAInPort[1] //Compensation is on Analog Input
+AProgLine=232
+    TempErr_H1 = TempRef_H1 - Temp_H1
+AProgLine=233
+    
+AProgLine=234
+    TempIntegral_H1 = TempIntegral_H1 + TempErr_H1 * TempKI_H1 / 1000
+AProgLine=235
+    if (TempIntegral_H1 < -500000)
+AProgLine=236
+        TempIntegral_H1 = -500000
+AProgLine=237
+    end
+AProgLine=238
+    if (TempIntegral_H1 > 4200000)     // This is 4000 for the output, because we divide by 1000 below
+AProgLine=239
+        TempIntegral_H1 = 4200000
+AProgLine=240
+    end
+AProgLine=241
+
+AProgLine=242
+    if ((TempErr_H1 > 15000) || (TempErr_H1 < -15000))
+AProgLine=243
+        TempIntegral_H1 = 0
+AProgLine=244
+    end
+AProgLine=245
+
+AProgLine=246
+    if (TempErr_H1 < 0)
+AProgLine=247
+    Compensation_H1 = 0
+AProgLine=248
+    else
+AProgLine=249
+    Compensation_H1 = TempRef_H1/OL_Ratio_H1
+AProgLine=250
+    end
+AProgLine=251
+    TempPIDOut_H1 = (TempErr_H1 * TempKP_H1 - (Temp_H1 - TempPrev_H1) * TempKD_H1 + TempIntegral_H1) / 1000 + Compensation_H1
+AProgLine=252
+
+AProgLine=253
+    if (TempPIDOut_H1 < 0)
+AProgLine=254
+        TempPIDOut_H1 = 0
+AProgLine=255
+    end
+AProgLine=256
+//
+AProgLine=257
+    if (TempPIDOut_H1 > 4200)
+AProgLine=258
+        TempPIDOut_H1 = 4200
+AProgLine=259
+    end
+AProgLine=260
+//
+AProgLine=261
+    TempPrev_H1 = Temp_H1
+AProgLine=262
+//
+AProgLine=263
+    COpenLoopCurr = TempPIDOut_H1
+AProgLine=264
+
+AProgLine=265
+end
+AProgLine=266
+AProgHaltThis
+AProgLine=267
+// 
+AProgLine=268
+// Task 6
+AProgLine=269
+// ------
+AProgLine=270
+// 
+AProgLine=271
+AProgTask[6]
+AProgLine=272
+// 
+AProgLine=273
+// Place here the code of task number 2
+AProgLine=274
+// You can use up to 10 independent tasks
+AProgLine=275
+//
+AProgLine=276
+while(0)
+AProgLine=277
+    if (SquareTest_H1 == 1282)
+AProgLine=278
+        TempRef_H1 = 300000
+AProgLine=279
+        AWaitTime, 17000
+AProgLine=280
+        TempRef_H1 = 250000
+AProgLine=281
+        AWaitTime, 35000
+AProgLine=282
+    end
+AProgLine=283
+end
+AProgLine=284
+AProgHaltThis

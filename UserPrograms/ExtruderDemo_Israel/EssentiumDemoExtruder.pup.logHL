@@ -1,0 +1,230 @@
+AProgLine=1
+// 
+AProgLine=2
+// EssentiumDemoExtruder.pup
+AProgLine=3
+// -------------------------------------
+AProgLine=4
+// 
+AProgLine=5
+// Main program file. Includes the program itself.
+AProgLine=6
+// 
+AProgLine=7
+// Created at: 11/05/2018 13:34:02
+AProgLine=8
+//
+AProgLine=9
+// Run this program as Thread 1 !!!
+AProgLine=10
+// 
+AProgLine=11
+#include EssentiumDemoExtruder.puh
+AProgLine=12
+// 
+AProgLine=13
+// 
+AProgLine=14
+// Task 1
+AProgLine=15
+// ------
+AProgLine=16
+// 
+AProgLine=17
+// This is also the start point of the program as it is the first line of the code
+AProgLine=18
+// 
+AProgLine=19
+AProgTask[1]
+AProgLine=20
+// 
+AProgLine=21
+// Priority and threads
+AProgLine=22
+//
+AProgLine=23
+AProgPriority[1] = 1
+AProgLine=24
+AProgPriority[2] = 5
+AProgLine=25
+AProgRun[2], 2      // Run the Heater remote command Task
+AProgLine=26
+// 
+AProgLine=27
+AGenData[102] = 0
+AProgLine=28
+DUserMode = 24      // Essentium special mode for E as slave
+AProgLine=29
+//
+AProgLine=30
+while(1)
+AProgLine=31
+//
+AProgLine=32
+//  GenData[102] == 1 is a request for PTP on E
+AProgLine=33
+//
+AProgLine=34
+    if (AGenData[102] == 1)
+AProgLine=35
+//      Stop other motions in case...
+AProgLine=36
+        DStop
+AProgLine=37
+        while (DMotionStat != 0)
+AProgLine=38
+        end
+AProgLine=39
+//      Do the PTP
+AProgLine=40
+        DAbsTrgt = AGenData[100]
+AProgLine=41
+        DSpeed = AGenData[101]
+AProgLine=42
+        DAccel = 100000
+AProgLine=43
+        DDecel = 100000
+AProgLine=44
+        DMotionMode = 1
+AProgLine=45
+        DMotorOn = 1
+AProgLine=46
+        DBegin
+AProgLine=47
+//      Wait end of PTP
+AProgLine=48
+        while (DMotionStat != 0)
+AProgLine=49
+        end
+AProgLine=50
+        AWaitTime, 50
+AProgLine=51
+//      Did we finish successfully
+AProgLine=52
+//      Use MotionReason ...
+AProgLine=53
+//      Signal we are done
+AProgLine=54
+        AGenData[102] = 0
+AProgLine=55
+    end
+AProgLine=56
+//
+AProgLine=57
+//  GenData[102] == 2 is a request for E=f(X,Y)
+AProgLine=58
+//
+AProgLine=59
+    if (AGenData[102] == 2)
+AProgLine=60
+//      Start the motion if we are not in motion
+AProgLine=61
+        if (DMotionStat == 0)
+AProgLine=62
+//          Do the Slave mode
+AProgLine=63
+            DAccel = 2000000000
+AProgLine=64
+            DDecel = 2000000000
+AProgLine=65
+            DSpeed = 0
+AProgLine=66
+            DMotorOn = 0
+AProgLine=67
+            DJerk = 0
+AProgLine=68
+            DMotionMode = 0     // Jogging
+AProgLine=69
+            DMotorOn = 1
+AProgLine=70
+            DBegin
+AProgLine=71
+        end
+AProgLine=72
+//      Remove the request
+AProgLine=73
+        AGenData[102] = 0
+AProgLine=74
+    end
+AProgLine=75
+//
+AProgLine=76
+//  GenData[102] == 3 is a request to disable E
+AProgLine=77
+//
+AProgLine=78
+    if (AGenData[102] == 3)
+AProgLine=79
+        DStop
+AProgLine=80
+        while (DMotionStat != 0)
+AProgLine=81
+        end
+AProgLine=82
+        DMotorOn = 0
+AProgLine=83
+//      Signal we are done
+AProgLine=84
+        AGenData[102] = 0
+AProgLine=85
+    end
+AProgLine=86
+end
+AProgLine=87
+AProgHaltThis
+AProgLine=88
+// 
+AProgLine=89
+// Task 2
+AProgLine=90
+// ------
+AProgLine=91
+//
+AProgLine=92
+// Send Heater commands as needed to the other Master (now AG300)
+AProgLine=93
+//
+AProgLine=94
+// Priority 5.
+AProgLine=95
+// 
+AProgLine=96
+AProgTask[2]
+AProgLine=97
+// 
+AProgLine=98
+// Place here the code of task number 2
+AProgLine=99
+// You can use up to 10 independent tasks
+AProgLine=100
+//
+AProgLine=101
+AGenData[201] = 0
+AProgLine=102
+AGenData[202] = 0
+AProgLine=103
+//
+AProgLine=104
+while (1)
+AProgLine=105
+//
+AProgLine=106
+//  GenData[202] is the desired Heater Temperature Reference in C, coming from M104 over the CNC
+AProgLine=107
+//  GenData[201] is the last TempRef that we sent from here
+AProgLine=108
+//
+AProgLine=109
+    if (AGenData[202] != AGenData[201])
+AProgLine=110
+        AGenData[203] = AGenData[202] * 1000    // into mC
+AProgLine=111
+        ASendToCntrlr[300] = 203
+AProgLine=112
+        AGenData[201] = AGenData[202]
+AProgLine=113
+    end
+AProgLine=114
+end 
+AProgLine=115
+AProgHaltThis

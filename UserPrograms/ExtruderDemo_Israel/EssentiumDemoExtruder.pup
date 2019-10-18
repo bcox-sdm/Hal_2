@@ -1,0 +1,115 @@
+// 
+// EssentiumDemoExtruder.pup
+// -------------------------------------
+// 
+// Main program file. Includes the program itself.
+// 
+// Created at: 11/05/2018 13:34:02
+//
+// Run this program as Thread 1 !!!
+// 
+#include EssentiumDemoExtruder.puh
+// 
+// 
+// Task 1
+// ------
+// 
+// This is also the start point of the program as it is the first line of the code
+// 
+AProgTask[1]
+// 
+// Priority and threads
+//
+AProgPriority[1] = 1
+AProgPriority[2] = 5
+AProgRun[2], 2      // Run the Heater remote command Task
+// 
+AGenData[102] = 0
+DUserMode = 24      // Essentium special mode for E as slave
+//
+while(1)
+//
+//  GenData[102] == 1 is a request for PTP on E
+//
+    if (AGenData[102] == 1)
+//      Stop other motions in case...
+        DStop
+        while (DMotionStat != 0)
+        end
+//      Do the PTP
+        DAbsTrgt = AGenData[100]
+        DSpeed = AGenData[101]
+        DAccel = 100000
+        DDecel = 100000
+        DMotionMode = 1
+        DMotorOn = 1
+        DBegin
+//      Wait end of PTP
+        while (DMotionStat != 0)
+        end
+        AWaitTime, 50
+//      Did we finish successfully
+//      Use MotionReason ...
+//      Signal we are done
+        AGenData[102] = 0
+    end
+//
+//  GenData[102] == 2 is a request for E=f(X,Y)
+//
+    if (AGenData[102] == 2)
+//      Start the motion if we are not in motion
+        if (DMotionStat == 0)
+//          Do the Slave mode
+            DAccel = 2000000000
+            DDecel = 2000000000
+            DSpeed = 0
+            DMotorOn = 0
+            DJerk = 0
+            DMotionMode = 0     // Jogging
+            DMotorOn = 1
+            DBegin
+        end
+//      Remove the request
+        AGenData[102] = 0
+    end
+//
+//  GenData[102] == 3 is a request to disable E
+//
+    if (AGenData[102] == 3)
+        DStop
+        while (DMotionStat != 0)
+        end
+        DMotorOn = 0
+//      Signal we are done
+        AGenData[102] = 0
+    end
+end
+AProgHaltThis
+// 
+// Task 2
+// ------
+//
+// Send Heater commands as needed to the other Master (now AG300)
+//
+// Priority 5.
+// 
+AProgTask[2]
+// 
+// Place here the code of task number 2
+// You can use up to 10 independent tasks
+//
+AGenData[201] = 0
+AGenData[202] = 0
+//
+while (1)
+//
+//  GenData[202] is the desired Heater Temperature Reference in C, coming from M104 over the CNC
+//  GenData[201] is the last TempRef that we sent from here
+//
+    if (AGenData[202] != AGenData[201])
+        AGenData[203] = AGenData[202] * 1000    // into mC
+        ASendToCntrlr[300] = 203
+        AGenData[201] = AGenData[202]
+    end
+end 
+AProgHaltThis

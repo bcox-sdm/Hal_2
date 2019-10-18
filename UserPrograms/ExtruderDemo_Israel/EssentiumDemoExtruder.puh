@@ -1,0 +1,13 @@
+// 
+// EssentiumDemoExtruder.puh
+// -------------------------------------
+// 
+// Main header file. Includes definitions for the program.
+// 
+// Created at: 11/05/2018 13:34:02
+// 
+// Place here your constant and variables definitions.
+// 
+#define		MY_EXAMPLE	    10000
+// 
+#definevar	MyExampleVar	AGenData[900]

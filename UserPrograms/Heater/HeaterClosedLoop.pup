@@ -1,0 +1,92 @@
+// 
+// HeaterClosedLoop.pup
+// -------------------------------------
+// 
+// Main program file. Includes the program itself.
+// 
+// Created at: 06/19/2018 03:31:35
+//
+// Adjusted for 24v power supply to AG300 (higher duty cycle)
+// 
+#include HeaterClosedLoop.puh
+// 
+// Task 1
+// ------
+// 
+// This is also the start point of the program as it is the first line of the code
+// 
+AProgTask[1]
+// 
+// All temperature related variables are in Celius/1000
+//
+TempIntegral = 0
+TempPrev = Temp
+AGenData[500] = 0
+TempKP = 10
+TempKD = 1
+TempKI = 0
+//
+AOpenLoopOn = 1
+AOpenLoopCurr = 0
+AMotorOn = 1
+//
+//TempRef = AAInPort[1] * 116 + 25000 // original from Essentium USA
+TempRef = AAInPort[1] * 100 - 2000
+AProgRun[2],2
+while(1)
+    AWaitTime, 10       // Sample time is 10msec
+//
+    //Temp = AAInPort[1] * 116 + 25000 // original from Essentium USA
+    Temp = AAInPort[1] * 100 - 2000
+    TempErr = TempRef - Temp
+    
+    TempIntegral = TempIntegral + TempErr * TempKI / 1000
+    if (TempIntegral < -500000)
+    TempIntegral = -500000
+    end
+    if (TempIntegral > 4000000)     // This is 4000 for the output, because we divide by 1000 below
+        TempIntegral = 4000000
+    end
+
+    if ((TempErr > 15000) || (TempErr < -15000))
+        TempIntegral = 0
+    end
+
+    if (TempErr < 0)
+    Compensation = 0
+    else
+    Compensation = TempRef/700
+    end
+    TempPIDOut = (TempErr * TempKP - (Temp - TempPrev) * TempKD + TempIntegral) / 1000 + Compensation
+//
+    if (TempPIDOut < 0)
+        TempPIDOut = 0
+    end
+//
+    if (TempPIDOut > 3000)      // This is like 4000/4577 * 4.88A at the motor with 24v supply...
+        TempPIDOut = 3000
+    end
+//
+    TempPrev = Temp
+//
+    AOpenLoopCurr = TempPIDOut
+end
+AProgHaltThis
+// 
+// Task 2
+// ------
+// 
+AProgTask[2]
+// 
+// Place here the code of task number 2
+// You can use up to 10 independent tasks
+//
+while(1)
+    if (AGenData[500] == 1282)
+        TempRef = 300000
+        AWaitTime, 35000
+        TempRef = 250000
+        AWaitTime, 35000
+    end
+end
+AProgHaltThis

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<Tools_UserWindow>
+	<SelectedWindowIndex>0</SelectedWindowIndex>
+	<UserWindowData>
+		<IsShowWindow>True</IsShowWindow>
+		<IsOnTop>True</IsOnTop>
+		<WindowTop>342.00</WindowTop>
+		<WindowLeft>1215.00</WindowLeft>
+		<WindowLabel>Slave Control</WindowLabel>
+		<EntryData>Status&#xC;Temp_H1&#xC;D&#xC;AInPort&#xC;1&#xC;C&#xC;0.001&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Parameter&#xC;TempRef_H1&#xC;A&#xC;GenData&#xC;202&#xC;C&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>ActionCommand&#xC;Home Axes&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;AGenData[300]= 1; ASendToCntrlr[801] =300 ; CStop; CHomingOn =1&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>ActionCommand&#xC;Reset Axes&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;AGenData[300]= 1; ASendToCntrlr[002] =300&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>ActionCommand&#xC;Sync Axes On&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;AGenData[300]= 1; ASendToCntrlr[800] =300&#xC;False&#xC;False</EntryData>
+		<EntryData>ActionCommand&#xC;Sync Axes Off&#xC;A&#xC;PosRef&#xC;0&#xC;&#xC;1&#xC;0&#xC;True&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;AGenData[300]= 0; ASendToCntrlr[800] =300&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+		<EntryData>Status&#xC;&#xC;A&#xC;&#xC;0&#xC;&#xC;1&#xC;0&#xC;False&#xC;False&#xC;0&#xC;1&#xC;#FF006400&#xC;#FFA9A9A9&#xC;False&#xC;Equal&#xC;0&#xC;0&#xC;&#xC;False&#xC;False</EntryData>
+	</UserWindowData>
+</Tools_UserWindow>
