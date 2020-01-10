@@ -1,0 +1,53 @@
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.AgitoController.Process;
+using System;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Agito.ConsoleTest
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            PrintProcess process = new PrintProcess();
+            process.Connect();
+            presskey();
+            process.Homing();
+            presskey();
+            process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
+            process.Start();
+            
+
+            //presskey();
+            //process.SetJogXYDistance(20000);
+            //process.SetJogZDistance(20000);
+            //process.SetJogEDistance(20000);
+            //process.SetJogVelocity(15000);
+            //process.SetJogZVelocity(15000);
+            //process.SetJogEVelocity(15000);
+            //presskey();
+
+            //process.XJogVelocity(Directions.POSITIVE);
+            //process.YJogVelocity(Directions.POSITIVE);
+            //presskey();
+            //process.XJogDistance(Directions.NEGATIVE);
+            //Console.WriteLine(process.GetCurrentValues().ToString());
+            //presskey();
+            //process.ZJogDistance(Directions.POSITIVE);
+            //Console.WriteLine(process.GetCurrentValues().ToString());
+            //presskey();
+            //process.ZJogDistance(Directions.NEGATIVE);
+            //Console.WriteLine(process.GetCurrentValues().ToString());
+            presskey();
+            //
+            //
+            //
+            //
+        }
+
+        private static void presskey() {
+            Console.WriteLine("Press enter to next...");
+            Console.ReadLine();
+        }
+    }
+}

@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="AAComm">
+      <HintPath>..\lib\AAComm2.0.0\AAComm.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
