@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.29609.76
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito", "Essentium3D.Agito.csproj", "{A0A5B399-7F8D-4B7C-AB66-D63EE2279071}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A0A5B399-7F8D-4B7C-AB66-D63EE2279071}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A0A5B399-7F8D-4B7C-AB66-D63EE2279071}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A0A5B399-7F8D-4B7C-AB66-D63EE2279071}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A0A5B399-7F8D-4B7C-AB66-D63EE2279071}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}
+	EndGlobalSection
+EndGlobal
