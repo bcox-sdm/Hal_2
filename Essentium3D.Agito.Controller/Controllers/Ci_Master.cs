@@ -2,7 +2,6 @@
 using AAComm.Shared;
 using Essentium3D.Agito.Wrapper.Axis;
 using Essentium3D.Agito.Wrapper.Control;
-using Essentium3D.PrinterHandler.Domain.Enums;
 using System;
 using System.Collections.Generic;
 
