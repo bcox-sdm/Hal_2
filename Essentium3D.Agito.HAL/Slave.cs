@@ -71,7 +71,7 @@ namespace Essentium3D.Agito.HAL
         {
             try
             {
-                return _controller.Connect(typeof(Slave).Name.ToString());
+                return _controller.Connect();
             }
             catch (AAConnectionException ex)
             {
