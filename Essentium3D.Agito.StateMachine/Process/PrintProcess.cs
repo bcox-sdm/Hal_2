@@ -3,8 +3,6 @@ using Essentium3D.Agito.PrintControllers;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.StatesConfiguration;
 using Essentium3D.AgitoController.Triggers;
-using Essentium3D.PrinterHandler.Domain;
-using Essentium3D.PrinterHandler.Domain.Enums;
 using Stateless;
 using Stateless.Graph;
 using System;
@@ -90,37 +88,29 @@ namespace Essentium3D.AgitoController.Process
         #endregion
 
         #region Get Values
-        public FullImageContract GetCurrentValues()
+        public dynamic GetCurrentValues()
         {
             var results = JALOPYPrintController.Instance.CurrentValues();
 
             switch (PocessState)
             {
                 case MainState.OFF:
-                    results.Status = StateEnum.ST_OFF;
                     break;
                 case MainState.STARTING:
-                    results.Status = StateEnum.ST_STARTING;
                     break;
                 case MainState.STARTED:
-                    results.Status = StateEnum.ST_STARTED;
                     break;
                 case MainState.ABORTING:
-                    results.Status = StateEnum.ST_ABORTING;
                     break;
                 case MainState.READY:
-                    results.Status = StateEnum.ST_READY;
                     break;
                 case MainState.RUNNING:
-                    results.Status = StateEnum.ST_RUNNING;
                     break;
                 case MainState.BED_LEVELER:
                     break;
                 case MainState.STOPING:
-                    results.Status = StateEnum.ST_STOPPING;
                     break;
                 case MainState.RECOVERY:
-                    results.Status = StateEnum.ST_RECOVERY;
                     break;
                 case MainState.CONNECT:
                     break;
@@ -133,7 +123,6 @@ namespace Essentium3D.AgitoController.Process
                 case MainState.HALT:
                     break;
                 case MainState.HOMING:
-                    results.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.TURNING_OFF:
                     break;
@@ -160,7 +149,7 @@ namespace Essentium3D.AgitoController.Process
         #endregion
 
         #region Set Values
-        public void SetDefaultValues(List<DefaultValue> defaultVaules) => JALOPYPrintController.Instance.SetDefaultValues(defaultVaules);
+        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => JALOPYPrintController.Instance.SetDefaultValues(defaultVaules);
         public void SetFileDirectory(string fileDirectory)
         {
             JALOPYPrintController.SetFileDirectory(fileDirectory);
