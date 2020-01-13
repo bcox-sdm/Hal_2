@@ -4,7 +4,6 @@
     {
         public A(Messenger messenger) : base('A', messenger)
         {
-            FullId = "A";
         }
 
     }
