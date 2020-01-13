@@ -2,18 +2,16 @@
 
 using AAComm.Services;
 using AAComm.Shared;
+using Essentium3D.Agito.Core.Axis;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
-using Essentium3D.Agito.Wrapper.Axis;
+using Essentium3D.Agito.Wrapper.Controllers;
 using System;
 using System.Collections.Generic;
-using Essentium3D.Agito.Messaging.Interfaces;
-using Essentium3D.Agito.Messaging.Messages.Abstract;
-using Essentium3D.Agito.Wrapper.Controllers;
 
 namespace Essentium3D.Agito.Wrapper.Control
 {
-    public class Slave : IMessageConsumer
+    public class Slave  
     {
 
         private Ci_Master _controller;
@@ -214,9 +212,5 @@ namespace Essentium3D.Agito.Wrapper.Control
 
         }
 
-        public void ConsumePublishedMessage(Message message)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

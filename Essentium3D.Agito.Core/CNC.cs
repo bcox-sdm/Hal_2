@@ -48,12 +48,12 @@ namespace Essentium3D.Agito.Core
             }
         }
 
-        internal void InitialPosition(int[] parameters)
+        public void InitialPosition(int[] parameters)
         {
             CNCASegment segment = CNCASegment.Get_T7_SetInitialPositions(InvolvedAxes.ABC, parameters);
             Push(segment);
         }
-        internal void Clear()
+        public void Clear()
         {
             _messenger.SendMessage(OnCNCACLearIsCalled, string.Format("ACNCAClear"), MessageType.Regular);
         }
@@ -61,11 +61,11 @@ namespace Essentium3D.Agito.Core
         {
             _messenger.SendMessage(OnFreeSpaceIsCalled, "ACNCAStatus[7]");
         }
-        
+
 
 
         #region Push
-        internal void Push(CNCASegment segment)
+        public void Push(CNCASegment segment)
         {
             StringBuilder strSegments = new StringBuilder();
             strSegments.Append($"ACNCAPushType,{segment.EncriptedType};");
@@ -76,7 +76,7 @@ namespace Essentium3D.Agito.Core
             Sending = true;
             _messenger.SendMessage(OnPushSegmentsIsCalled, strSegments.ToString(), MessageType.BulkMessage);
         }
-        internal void Push(List<CNCASegment> segments)
+        public void Push(List<CNCASegment> segments)
         {
             
             StringBuilder strSegments= new StringBuilder();

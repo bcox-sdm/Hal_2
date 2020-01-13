@@ -2,13 +2,12 @@
 using AAComm.Shared;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Axis;
-using Essentium3D.Agito.Wrapper.Control;
 using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Wrapper.Axis
+namespace Essentium3D.Agito.Core.Axis
 {
     public class Base
     {
@@ -22,12 +21,11 @@ namespace Essentium3D.Agito.Wrapper.Axis
         private int _decel;
         private int _accel;
         private int _relTrgt;
-        private MotionStat _motionStat;
         private bool _getingPos;
         private int _pos;
         private bool _getingUsrUnits;
 
-        internal Base(char axisId, Messenger messenger)
+        public Base(char axisId, Messenger messenger)
         {
             _messenger = messenger;
             Id = axisId;
@@ -37,12 +35,11 @@ namespace Essentium3D.Agito.Wrapper.Axis
         }
 
         #region Properties
-        public string FullId { get; set; }
         internal char Id { get; }
-        internal OnOff Status { get; set; }
-        internal MotionStat MotionStat { get { return _motionStat; } }
+        public OnOff Status { get; set; }
+        internal MotionStat MotionStat { get; }
         public bool Homing { get; internal set; }
-        internal MotionModeType MotionMode
+        public MotionModeType MotionMode
         {
             get
             { return _motorMode; }
@@ -132,9 +129,6 @@ namespace Essentium3D.Agito.Wrapper.Axis
                 return _pos;
             }
         }
-
-
-
         internal int Accel
         {
             get
@@ -199,12 +193,12 @@ namespace Essentium3D.Agito.Wrapper.Axis
         #endregion
 
         #region Functions
-        internal void StartHome()
+        public void StartHome()
         {
             _messenger.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
 
         }
-        internal void CheckHome()
+        public void CheckHome()
         {
             Task.Run(() =>
              {
@@ -215,16 +209,15 @@ namespace Essentium3D.Agito.Wrapper.Axis
                  } while (Homing != true);
              });
         }
-        internal void CheckFault(Action<object, AACommEventArgs> FunctionToDo = null)
+        public void CheckFault(Action<object, AACommEventArgs> FunctionToDo = null)
         {
             _messenger.SendMessage(OnCheckFaultIsCalled, $"{Id}ConFlt", MessageType.Regular);
         }
-
-        internal int CalculateInitialPosition()
+        public int CalculateInitialPosition()
         {
             return Convert.ToInt32(Pos * UserUnits);
         }
-        internal void JogDistance(int distance)
+        public void JogDistance(int distance)
         {
             // TODO: Validate software Limit
             Console.WriteLine($"Starting Move with velocity: {Speed} and distance: {distance}");
@@ -233,7 +226,7 @@ namespace Essentium3D.Agito.Wrapper.Axis
             Motor(OnOff.ON);
             Motion();
         }
-        internal void JogVelocity(Directions direction)
+        public void JogVelocity(Directions direction)
         {
 
             if (direction == Directions.NEGATIVE && Speed > 0)
@@ -245,7 +238,7 @@ namespace Essentium3D.Agito.Wrapper.Axis
             Motor(OnOff.ON);
             Motion();
         }
-        internal void Stop(Action<object, AACommEventArgs> FunctionToDo = null)
+        public void Stop(Action<object, AACommEventArgs> FunctionToDo = null)
         {
             if (FunctionToDo == (null))
                 _messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
@@ -257,7 +250,7 @@ namespace Essentium3D.Agito.Wrapper.Axis
                 System.Threading.Thread.Sleep(100);
             }
         }
-        internal void Motor(OnOff state, Action<object, AACommEventArgs> FunctionToDo = null)
+        public void Motor(OnOff state, Action<object, AACommEventArgs> FunctionToDo = null)
         {
             if (FunctionToDo == (null))
                 _messenger.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
@@ -272,14 +265,14 @@ namespace Essentium3D.Agito.Wrapper.Axis
                 System.Threading.Thread.Sleep(100);
             }
         }
-        internal void Motion()
+        public void Motion()
         {
             _messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
             _messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
 
 
         }
-        internal void Velocity(int velocity)
+        public void Velocity(int velocity)
         {
             if ((velocity >= int.MinValue) && (velocity <= int.MaxValue))
             {
@@ -313,8 +306,8 @@ namespace Essentium3D.Agito.Wrapper.Axis
                         _messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
                         System.Threading.Thread.Sleep(100);
 
-                    } while (_motionStat != MotionStat.NotInMotion);
-                    Console.WriteLine($"Motor: {Id}, MotionStatus: {_motionStat}"); ;
+                    } while (MotionStat != MotionStat.NotInMotion);
+                    Console.WriteLine($"Motor: {Id}, MotionStatus: {MotionStat}"); ;
                 });
 
             }

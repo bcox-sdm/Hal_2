@@ -1,8 +1,8 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
+using Essentium3D.Agito.Core.Axis;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
-using Essentium3D.Agito.Wrapper.Axis;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,7 +11,7 @@ namespace Essentium3D.Agito.Core
 {
     public abstract class ControllerAbstract
     {
-        internal ControllerAbstract(int type, string ipAddress)
+        public ControllerAbstract(int type, string ipAddress)
         {
             IpAddress = ipAddress;
             Messenger = new Messenger(type, ipAddress);
@@ -20,19 +20,18 @@ namespace Essentium3D.Agito.Core
 
         }
 
-        internal CNC CNC { get; private set; }
+        public CNC CNC { get; private set; }
         public AllStatData AllStat { get; private set; }
         public Messenger Messenger { get; }
         public abstract List<Base> AllAxes { get; }
         public abstract List<Base> CNCAxes { get; }
-
-        internal string IpAddress { get; }
-        internal bool Connected { get { return Messenger.IsConnected; } }
-
+        public string IpAddress { get; }
+        public bool Connected { get { return Messenger.IsConnected; } }
 
 
 
-        internal bool Connect(string connectionName, int attempts = 10)
+
+        public bool Connect(string connectionName, int attempts = 10)
         {
             bool forceAboutData = false;
             for (int i = 1; i <= attempts; i++)
@@ -116,21 +115,21 @@ namespace Essentium3D.Agito.Core
         {
             CNC = new CNC(Messenger);
         }
-        internal void Disconnect()
+        public void Disconnect()
         {
             Messenger.Disconnect();
         }
-        internal void CloserServer()
+        public void CloserServer()
         {
             Messenger.CloserServer();
         }
-        internal void SendRegister(string register)
+        public void SendRegister(string register)
         {
 
             Messenger.SendMessage(register, MessageType.Regular);
 
         }
-        internal void SendRegister(Action<object, AACommEventArgs> functionToDo, string register)
+        public void SendRegister(Action<object, AACommEventArgs> functionToDo, string register)
         {
 
             Messenger.SendMessage(functionToDo, register, MessageType.Regular);

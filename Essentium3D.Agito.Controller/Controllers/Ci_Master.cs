@@ -1,8 +1,6 @@
 ﻿using AAComm.Services;
-using AAComm.Shared;
-using Essentium3D.Agito.Wrapper.Axis;
-using Essentium3D.Agito.Wrapper.Control;
-using System;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Axis;
 using System.Collections.Generic;
 
 namespace Essentium3D.Agito.Wrapper.Controllers

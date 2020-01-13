@@ -1,8 +1,8 @@
 ﻿using AAComm.Shared;
 using Essentium.Converter.Agito;
+using Essentium3D.Agito.Core.Axis;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
-using Essentium3D.Agito.Wrapper.Axis;
 using Essentium3D.Agito.Wrapper.Controllers;
 using System;
 using System.Collections.Generic;
@@ -223,7 +223,7 @@ namespace Essentium3D.Agito.Wrapper.Control
         {
             _controller.CloserServer();
         }
-        internal void InitializeRoutineCNC()
+        public void InitializeRoutineCNC()
         {
             _controller.CNC.Clear();
             PushInitialPositions();

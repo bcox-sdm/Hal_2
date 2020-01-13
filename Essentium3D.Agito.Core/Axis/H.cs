@@ -1,6 +1,4 @@
-﻿using Essentium3D.Agito.Wrapper.Control;
-
-namespace Essentium3D.Agito.Wrapper.Axis
+﻿namespace Essentium3D.Agito.Core.Axis
 {
     public class H : C
     {

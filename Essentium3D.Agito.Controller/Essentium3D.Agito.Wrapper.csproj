@@ -15,9 +15,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj" />
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj" />
-    <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj" />
   </ItemGroup>
 
   <ItemGroup>

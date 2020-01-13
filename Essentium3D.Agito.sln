@@ -11,8 +11,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.Domain", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.ErrorHandler", "Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj", "{F29BC2A5-5274-4FCC-93C8-C42B007243C7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Messaging", "Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj", "{3B4D980C-6CD9-411C-A443-25D1727BDD15}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.StateMachine", "Essentium3D.Agito.StateMachine\Essentium3D.Agito.StateMachine.csproj", "{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj", "{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}"
@@ -41,10 +39,6 @@ Global
 		{F29BC2A5-5274-4FCC-93C8-C42B007243C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F29BC2A5-5274-4FCC-93C8-C42B007243C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F29BC2A5-5274-4FCC-93C8-C42B007243C7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3B4D980C-6CD9-411C-A443-25D1727BDD15}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3B4D980C-6CD9-411C-A443-25D1727BDD15}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3B4D980C-6CD9-411C-A443-25D1727BDD15}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3B4D980C-6CD9-411C-A443-25D1727BDD15}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
