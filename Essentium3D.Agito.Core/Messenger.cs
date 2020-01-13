@@ -55,7 +55,7 @@ namespace Essentium3D.Agito.Core
             try
             {
                 if (showInConsole)
-                MessageToConsole(message);
+                    MessageToConsole(message);
 
                 CommAPI.Send(new AACommMessage(GenericCallBack, message, messageType));
             }
@@ -79,7 +79,7 @@ namespace Essentium3D.Agito.Core
                 Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
         }
 
-        public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole= true)
+        public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
         {
             try
             {
@@ -99,21 +99,16 @@ namespace Essentium3D.Agito.Core
 
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
         {
-            if (!arg2.IsError)
+            ErrorIntercepto(arg2);
+            if (arg2.MsgReceived.Length > 100)
             {
-                if (arg2.MsgReceived.Length > 100)
-                {
-                    if (_showAllStat)
-                        Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived.Substring(0, 20)}...");
-                }
+                if (_showAllStat)
+                    Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived.Substring(0, 20)}...");
+            }
 
-                else
-                    Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived}");
-            }
             else
-            {
-                ErrorIntercepto(arg2);
-            }
+                Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived}");
+
         }
 
 
@@ -121,9 +116,9 @@ namespace Essentium3D.Agito.Core
         {
             if (response.IsError)
             {
-                int errorCode = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(response.MsgReceived);
-                string errorDescription = ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(errorCode);
-                string error = $"\n Error in message {response.MsgSent}\n Response {response.MsgReceived}\n Error Code: {errorCode}\n Descripton: {errorDescription}\n";
+                int code = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(response.MsgReceived);
+                string description = ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code);
+                string error = $"\n Error in message {response.MsgSent}\n Response {response.MsgReceived}\n Error Code: {code}\n Descripton: {description}\n";
                 Console.WriteLine(error);
                 throw new Exception(error);
             }
