@@ -15,22 +15,23 @@ namespace Essentium3D.Agito.Core
         {
             IpAddress = ipAddress;
             Messenger = new Messenger(type, ipAddress);
-
-
-
         }
 
+        #region Public Properties
         public CNC CNC { get; private set; }
         public AllStatData AllStat { get; private set; }
         public Messenger Messenger { get; }
-        public abstract List<Base> AllAxes { get; }
-        public abstract List<Base> CNCAxes { get; }
         public string IpAddress { get; }
-        public bool Connected { get { return Messenger.IsConnected; } }
-
-
-
-
+        public bool IsConnected { get { return Messenger.IsConnected; } } 
+        #endregion
+        #region Abstract Properties
+        public abstract List<Base> AllAxes { get; }
+        public abstract List<Base> CNCAxes { get; } 
+        #endregion
+        #region Abstract Methods
+        public abstract void CreatePorts();
+        #endregion
+        #region Public Methods
         public bool Connect(int attempts = 10)
         {
             bool forceAboutData = false;
@@ -44,7 +45,7 @@ namespace Essentium3D.Agito.Core
                         Console.WriteLine($"Successful Connection to { IpAddress } Controller at address {IpAddress}");
                         Task.Run(() =>
                         {
-                            
+
                             CreatePorts();
                             GenerateAllStat();
                             CreateCNC();
@@ -110,11 +111,6 @@ namespace Essentium3D.Agito.Core
             }
             return false;
         }
-        public abstract void CreatePorts();
-        private void CreateCNC()
-        {
-            CNC = new CNC(Messenger);
-        }
         public void Disconnect()
         {
             Messenger.Disconnect();
@@ -135,17 +131,23 @@ namespace Essentium3D.Agito.Core
             Messenger.SendMessage(functionToDo, register, MessageType.Regular);
 
         }
-        internal void GenerateAllStat()
+        #endregion
+        #region Private Methods
+        private void GenerateAllStat()
         {
-            if (Connected)
+            if (IsConnected)
             {
                 var message = $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}";
                 Messenger.SendMessage(OnAllstatIsCalled, message, MessageType.About);
             }
         }
-        internal string StartServer(string path)
+        private string StartServer(string path)
         {
             return Messenger.StartServer(path);
+        }
+        private void CreateCNC()
+        {
+            CNC = new CNC(Messenger);
         }
         private int GetAxesMask()
         {
@@ -158,9 +160,7 @@ namespace Essentium3D.Agito.Core
 
             return axesMask;
         }
-
-
-
+        #endregion
         #region Call Back
         private void OnAllstatIsCalled(object arg1, AACommEventArgs response)
         {
