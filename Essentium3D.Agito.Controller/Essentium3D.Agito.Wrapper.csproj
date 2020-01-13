@@ -5,11 +5,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Received\**" />
+    <Compile Remove="Sends\**" />
+    <EmbeddedResource Remove="Received\**" />
+    <EmbeddedResource Remove="Sends\**" />
+    <None Remove="Received\**" />
+    <None Remove="Sends\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj" />
-    <ProjectReference Include="..\Essentium3D.PrinterHandler.Domain\Essentium3D.PrinterHandler.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,11 +28,6 @@
     <Reference Include="System.Configuration">
       <HintPath>..\..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.Configuration.dll</HintPath>
     </Reference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Received\" />
-    <Folder Include="Sends\" />
   </ItemGroup>
 
 </Project>
