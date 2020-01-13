@@ -54,12 +54,10 @@ namespace Essentium3D.Agito.Core
         {
             _messenger.SendMessage(OnCNCACLearIsCalled, string.Format("ACNCAClear"), MessageType.Regular);
         }
-        private void GetFreeSpace()
+        private void CalculateFreeSpace()
         {
             _messenger.SendMessage(OnFreeSpaceIsCalled, "ACNCAStatus[7]");
         }
-
-
 
         #region Push
         public void Push(CNCASegment segment)
@@ -87,8 +85,6 @@ namespace Essentium3D.Agito.Core
             }
             _messenger.SendMessage(OnPushSegmentsIsCalled,strSegments.ToString(), MessageType.BulkMessage);
         }
-
-        
         #endregion
         #region CallBacks
         private void OnCNCACLearIsCalled(object arg1, AACommEventArgs arg2)
@@ -111,7 +107,7 @@ namespace Essentium3D.Agito.Core
             {
                 FreeSpace = Convert.ToInt32(arg2.MsgReceived);
                 
-                GetFreeSpace();
+                CalculateFreeSpace();
             }
 
         }
@@ -123,6 +119,5 @@ namespace Essentium3D.Agito.Core
             }
         }
         #endregion
-
     }
 }
