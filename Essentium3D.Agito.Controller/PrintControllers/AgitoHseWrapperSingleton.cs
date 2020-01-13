@@ -3,7 +3,6 @@ using Essentium.Converter.Agito;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Wrapper.Control;
 using Essentium3D.Agito.Wrapper.Controllers;
-using Essentium3D.PrinterHandler.Domain;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -16,7 +15,6 @@ namespace Essentium3D.Agito.PrintControllers
         private static JALOPYPrintController _instance;
         private static Master _master;
         private static Slave _slave;
-        private static FullImageContract _contract;
         private static string _fileName;
         private static string _pathName;
 
@@ -26,7 +24,6 @@ namespace Essentium3D.Agito.PrintControllers
             // TODO validate if axis is posible to rename in a biuldingpattern
             _slave = new Slave(new Ci_Master(ConfigurationManager.AppSettings["SlaveIpAddress"]));
 
-            _contract = new FullImageContract();
 
         }
 
@@ -110,7 +107,7 @@ namespace Essentium3D.Agito.PrintControllers
 
         }
 
-        public static void SetFileName(string fileDirectory,string fileName)
+        public static void SetFileName(string fileDirectory, string fileName)
         {
             _fileName = fileName;
             _pathName = fileDirectory;
@@ -129,28 +126,30 @@ namespace Essentium3D.Agito.PrintControllers
             _master.JogZDistance = Convert.ToInt32(distance);
         }
 
-        public FullImageContract CurrentValues()
+        public dynamic CurrentValues()
         {
             if (_master.IsConnected() && _slave.IsConnected())
             {
                 var masterAllStat = _master.AllStatData();
-                _contract.PositionX = masterAllStat.A.Pos;
-                _contract.JogVelocityXY = masterAllStat.A.Vel_1;
-                _contract.PositionY = masterAllStat.B.Pos;
-                _contract.PositionZ1 = masterAllStat.C.Pos;
-                _contract.PositionE = masterAllStat.D.Pos;
-                _contract.HozzleTemperature = _master.HozzleTemperature;
-                _contract.HozzleTargetTemperature = _master.HozzleTemperature;
-                _contract.JogDistanceXY = _master.JogDistance;
-                _contract.JogVelocityE = masterAllStat.D.Vel_1;
-                _contract.JogDistanceE = _master.JogEDistance;
-                _contract.JogVelocityZ = masterAllStat.C.Vel_1;
-                _contract.JogDistanceZ = _master.JogZDistance;
 
-
+                return new
+                {
+                    PositionX = masterAllStat.A.Pos,
+                    JogVelocityXY = masterAllStat.A.Vel_1,
+                    PositionY = masterAllStat.B.Pos,
+                    PositionZ1 = masterAllStat.C.Pos,
+                    PositionE = masterAllStat.D.Pos,
+                    _master.HozzleTemperature,
+                    HozzleTargetTemperature = _master.HozzleTemperature,
+                    JogDistanceXY = _master.JogDistance,
+                    JogVelocityE = masterAllStat.D.Vel_1,
+                    JogDistanceE = _master.JogEDistance,
+                    JogVelocityZ = masterAllStat.C.Vel_1,
+                    JogDistanceZ = _master.JogZDistance,
+                };
             }
 
-            return _contract;
+            return null;
         }
 
         public static void SetFileDirectory(string fileDirectory)
@@ -215,20 +214,20 @@ namespace Essentium3D.Agito.PrintControllers
                 _slave.KillAll();
         }
 
-        public void SetDefaultValues(List<DefaultValue> defaultVaules)
-        {
-            Console.WriteLine("Set Default Values");
-            Console.WriteLine("--------------------------------------");
+        //public void SetDefaultValues(List<DefaultValue> defaultVaules)
+        //{
+        //    Console.WriteLine("Set Default Values");
+        //    Console.WriteLine("--------------------------------------");
 
-            SetJogXYDistance(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogDist").Value));
-            SetJogXYVelocity(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogVel").Value));
+        //    SetJogXYDistance(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogDist").Value));
+        //    SetJogXYVelocity(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogVel").Value));
 
-            SetJogZVelocity(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogZVel").Value));
-            SetJogZDistance(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogDist").Value));
+        //    SetJogZVelocity(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogZVel").Value));
+        //    SetJogZDistance(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogDist").Value));
 
-            SetJogEDistance(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogEDist").Value));
-            SetJogEVelocity(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogEVel").Value));
-        }
+        //    SetJogEDistance(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogEDist").Value));
+        //    SetJogEVelocity(Convert.ToInt32(defaultVaules.FirstOrDefault(x => x.Property == "JogEVel").Value));
+        //}
 
         public static void AllCheckFaults()
         {
