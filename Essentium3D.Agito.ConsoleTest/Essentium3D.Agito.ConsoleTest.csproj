@@ -58,10 +58,6 @@
       <Project>{17067d16-0650-41a0-abd1-5063fa335fd0}</Project>
       <Name>Essentium3D.Agito.StateMachine</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.PrinterHandler.Domain\Essentium3D.PrinterHandler.Domain.csproj">
-      <Project>{767D4623-FFB0-4061-A308-3FC7F260FB08}</Project>
-      <Name>Essentium3D.PrinterHandler.Domain</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
