@@ -130,7 +130,7 @@ namespace Essentium3D.Agito.HAL
 
         public bool IsConnected()
         {
-            return _controller.Connected;
+            return _controller.IsConnected;
         }
         public void AllCheckFaults()
         {
