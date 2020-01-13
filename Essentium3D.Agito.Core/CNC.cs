@@ -26,9 +26,7 @@ namespace Essentium3D.Agito.Core
 
         }
 
-
         public bool Sending { get; private set; }
-
 
         public int FreeSpace { get; private set; }
         public bool StepMode
@@ -47,7 +45,6 @@ namespace Essentium3D.Agito.Core
                 } while (_stepMode != value); 
             }
         }
-
         public void InitialPosition(int[] parameters)
         {
             CNCASegment segment = CNCASegment.Get_T7_SetInitialPositions(InvolvedAxes.ABC, parameters);
