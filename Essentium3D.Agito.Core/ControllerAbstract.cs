@@ -31,17 +31,17 @@ namespace Essentium3D.Agito.Core
 
 
 
-        public bool Connect(string connectionName, int attempts = 10)
+        public bool Connect(int attempts = 10)
         {
             bool forceAboutData = false;
             for (int i = 1; i <= attempts; i++)
             {
-                ConnectResult connectResult = Messenger.Connect(connectionName, forceAboutData);
+                ConnectResult connectResult = Messenger.Connect(IpAddress, forceAboutData);
 
                 switch (connectResult)
                 {
                     case ConnectResult.Success:
-                        Console.WriteLine($"Successful Connection to { connectionName } Controller at address {IpAddress}");
+                        Console.WriteLine($"Successful Connection to { IpAddress } Controller at address {IpAddress}");
                         Task.Run(() =>
                         {
                             
@@ -51,7 +51,7 @@ namespace Essentium3D.Agito.Core
                         });
                         return true;
                     case ConnectResult.AlreadyConnected:
-                        Console.WriteLine($"Already exist a connection to { connectionName } Controller at address {IpAddress}");
+                        Console.WriteLine($"Already exist a connection to { IpAddress } Controller at address {IpAddress}");
                         return true;
                     case ConnectResult.AACommServerNotRunning:
                         Console.WriteLine("Server not running, Start server in progress...");
@@ -103,7 +103,7 @@ namespace Essentium3D.Agito.Core
                         // TODO: create logic to handle this
                         break;
                     default:
-                        Console.WriteLine($"Connection to { connectionName } Controller at address {IpAddress} does not work correctly, ({connectResult.ToString()})");
+                        Console.WriteLine($"Connection to  {IpAddress} does not work correctly, ({connectResult.ToString()})");
                         throw new AAConnectionException(connectResult);
                 }
 
