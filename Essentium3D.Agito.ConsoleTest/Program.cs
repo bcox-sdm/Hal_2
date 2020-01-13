@@ -1,7 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
-using Essentium3D.AgitoController.Process;
+﻿using Essentium3D.AgitoController.Process;
 using System;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.ConsoleTest
 {
