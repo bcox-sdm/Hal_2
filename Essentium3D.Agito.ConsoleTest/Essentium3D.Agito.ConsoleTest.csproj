@@ -54,6 +54,10 @@
       <Project>{CEA88A3B-7E73-41D0-B1A1-D2716A5B7E37}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.HAL\Essentium3D.Agito.HAL.csproj">
+      <Project>{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}</Project>
+      <Name>Essentium3D.Agito.HAL</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.StateMachine\Essentium3D.Agito.StateMachine.csproj">
       <Project>{17067d16-0650-41a0-abd1-5063fa335fd0}</Project>
       <Name>Essentium3D.Agito.StateMachine</Name>

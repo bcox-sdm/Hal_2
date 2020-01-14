@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.HAL;
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.HAL;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -8,6 +9,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class ReadyStateConfiguration : IStateConfiguration
     {
+        private static IRutines _rutine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
         // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
@@ -16,14 +18,15 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
 
 
-        public static void Configure(StateMachine<MainState, MainTrigger> machine,
+        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine,
             StateMachine<MainState, MainTrigger>.TriggerWithParameters<double> _temperatureTrigger)
         {
+            _rutine = rutines;
             _machine = machine;
             _machine.Configure(MainState.READY)
                     .Permit(MainTrigger.Home, MainState.HOMING)
-                    .PermitIf(MainTrigger.Park, MainState.PARKING, () => JALOPYPrintController.Instance.PermitPark()) //if IsHomed
-                    .PermitIf(MainTrigger.Run, MainState.RUNNING, () => JALOPYPrintController.Instance.PermitRunning()) // Is Betleveled
+                    .PermitIf(MainTrigger.Park, MainState.PARKING, () => _rutine.PermitPark()) //if IsHomed
+                    .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _rutine.PermitRunning()) // Is Betleveled
                                                                                                                         //.PermitIf(MainTrigger.BedLevel,MainState.BED_LEVELER)
                                                                                                                         //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
                     .Permit(MainTrigger.JogVel, MainState.JOG_VEL)
@@ -40,7 +43,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnSetTemperature(double temp)
         {
-            JALOPYPrintController.SetHozzleTargetTemp(temp);
+            _rutine.SetHozzleTargetTemp(temp);
         }
         private static void OnDisable()
         {
@@ -57,7 +60,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             Console.WriteLine("Ready OnEntry");
             try
             {
-                JALOPYPrintController.Instance.PrepareMachine();
+                _rutine.PrepareMachine();
             }
             catch (Exception ex)
             {
