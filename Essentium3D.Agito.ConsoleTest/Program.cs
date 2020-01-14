@@ -1,4 +1,5 @@
-﻿using Essentium3D.AgitoController.Process;
+﻿using Essentium3D.Agito.HAL;
+using Essentium3D.AgitoController.Process;
 using System;
 
 namespace Essentium3D.Agito.ConsoleTest
@@ -7,7 +8,7 @@ namespace Essentium3D.Agito.ConsoleTest
     {
         static void Main(string[] args)
         {
-            PrintProcess process = new PrintProcess();
+            PrintProcess process = new PrintProcess(new JALOPYPrintController());
             process.Connect();
             presskey();
             process.Homing();

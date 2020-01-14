@@ -1,12 +1,16 @@
-﻿using Essentium3D.AgitoController.States;
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 
 namespace Essentium3D.AgitoController.StatesConfiguration { 
     class JogDistStateConfiguration
     {
-        public static void Configure(StateMachine<MainState, MainTrigger> _machine)
+        private static IRutines _rutine;
+
+        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> _machine)
         {
+            _rutine = rutines;
             _machine.Configure(MainState.JOG_DIST)
                 .SubstateOf(MainState.READY)
                     .Permit(MainTrigger.Halt, MainState.HALT) // User HME, Software limits and end routine.
