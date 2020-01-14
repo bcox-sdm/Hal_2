@@ -1,7 +1,7 @@
-﻿using Essentium.Converter;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using System;
 using System.Configuration;
+using Essentium3d.Agito.Segments;
 
 namespace Essentium3D.Agito.HAL
 {
@@ -24,8 +24,9 @@ namespace Essentium3D.Agito.HAL
 
         public void StartCNC()
         {
-            var converter = new FileProcessor($"{_pathName + _fileName}");
-            _master.StartCNC(converter.Segments);
+#warning: 'Hard Coded Conversion from UserProgram to Segments'
+            //var converter = new FileProcessor($"{_pathName + _fileName}");
+            _master.StartCNC(UserProgram.ConvertToSegments($"{_pathName + _fileName}"));
         }
 
         public bool PermitRunning()

@@ -1,5 +1,5 @@
 ﻿using AAComm.Shared;
-using Essentium.Converter.Agito;
+using Essentium3d.Agito.Segments;
 using Essentium3D.Agito.Core.Axis;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
@@ -36,7 +36,7 @@ namespace Essentium3D.Agito.HAL
             _controller = controller;
         }
 
-        internal void StartCNC(List<CNCASegment> segments)
+        internal void StartCNC(List<CNCSegment> segments)
         {
             InitializeRoutineCNC();
             PreparePushSegments(segments);
@@ -48,7 +48,7 @@ namespace Essentium3D.Agito.HAL
             Start();
         }
 
-        private void PreparePushSegments(List<CNCASegment> segments)
+        private void PreparePushSegments(List<CNCSegment> segments)
         {
             int freeMemory = _controller.CNC.FreeSpace;
             while (segments.Any())
@@ -227,11 +227,11 @@ namespace Essentium3D.Agito.HAL
             _controller.CNC.Clear();
             PushInitialPositions();
         }
-        public void PushSingleSegment(CNCASegment segment)
+        public void PushSingleSegment(CNCSegment segment)
         {
             _controller.CNC.Push(segment);
         }
-        public void PushMultipleSegment(List<CNCASegment> segments)
+        public void PushMultipleSegment(List<CNCSegment> segments)
         {
             _controller.CNC.Push(segments);
         }
