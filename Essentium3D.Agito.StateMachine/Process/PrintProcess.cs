@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.HAL;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.StatesConfiguration;
 using Essentium3D.AgitoController.Triggers;
@@ -16,12 +15,8 @@ namespace Essentium3D.AgitoController.Process
         protected StateMachine<MainState, MainTrigger> _machine;
         protected MainState _previousState;
         private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<double> _temperatureTrigger;
-        private bool _isBedLeveled;
-        private bool _isHomed; // OnExit homing = true, OnExit connect = false
-        private bool _isTouchSensorOk; // OnInternalTransition Door Open State
         private IRutines _rutines;
 
-        // OnExit autobedlevel = true;
 
         public PrintProcess(IRutines rutines)
         {
@@ -227,14 +222,9 @@ namespace Essentium3D.AgitoController.Process
         }
 
         public void SetJogVelocity(double velocity) => _rutines.SetJogXYVelocity(velocity);
-
         public void SetJogXYDistance(double distance) => _rutines.SetJogXYDistance(distance);
         public void SetJogZDistance(double distance) => _rutines.SetJogZDistance(distance);
-
-        public void SetJogZVelocity(double velocity)
-        {
-            _rutines.SetJogZVelocity(velocity);
-        }
+        public void SetJogZVelocity(double velocity) => _rutines.SetJogZVelocity(velocity);
         #endregion Set Values
 
         #region JogDistance
