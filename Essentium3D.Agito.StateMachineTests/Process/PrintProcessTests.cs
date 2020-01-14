@@ -7,19 +7,13 @@ namespace Essentium3D.AgitoController.Process.Tests
     [TestClass()]
     public class PrintProcessTests
     {
-        private Mock<IRutines> _mock;
-        private PrintProcess _process;
+
 
         [TestInitialize]
         public void Setup()
         {
-            
-            _mock = new Mock<IRutines>();
-            _mock.Setup(rutine => rutine.Connect()).Returns(true);
 
 
-
-            _process = new PrintProcess(_mock.Object);
         }
 
         [TestMethod()]
@@ -43,6 +37,11 @@ namespace Essentium3D.AgitoController.Process.Tests
         [TestMethod()]
         public void ConnectTest()
         {
+            Mock<IRutines> _mock = new Mock<IRutines>();
+            _mock.Setup(rutine => rutine.Connect()).Returns(true);
+
+            PrintProcess _process = new PrintProcess(_mock.Object);
+            _process.Off();
             _process.Connect();
 
             Assert.IsTrue(_process.PocessState == States.MainState.CONNECT);
