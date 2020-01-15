@@ -53,10 +53,13 @@
     <Compile Include="CNC\EventHandlers.cs" />
     <Compile Include="CNC\Methods.cs" />
     <Compile Include="CNC\Properties.cs" />
+    <Compile Include="Controller\Configuration.cs" />
     <Compile Include="Controller\EventHandlers.cs" />
     <Compile Include="Controller\Controller.cs" />
     <Compile Include="Controller\Methods.cs" />
     <Compile Include="Controller\Properties.cs" />
+    <Compile Include="Enum\ControllerPort.cs" />
+    <Compile Include="Enum\ControllerType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
