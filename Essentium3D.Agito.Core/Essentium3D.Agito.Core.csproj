@@ -68,10 +68,6 @@
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.HALBuilder\Essentium3D.Agito.HALBuilder.csproj">
-      <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
-      <Name>Essentium3D.Agito.HALBuilder</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
       <Project>{9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a}</Project>
       <Name>Essentium3D.Agito.Messaging</Name>
@@ -79,6 +75,10 @@
     <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
       <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
       <Name>Essentium3d.Agito.Segments</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
+      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
+      <Name>Essentium3D.HAL.Builder</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
