@@ -19,63 +19,61 @@ namespace Essentium3d.Agito.Segments
             List<CNCSegment> Segments = new List<CNCSegment>();
             CNCSegment currentSegment = null;
 
+            var lineNum = 0;
             //Read each line of file
             //TODO: Allow windowing on UserParam file reading
             foreach (var line in File.ReadLines(path))
             {
+                lineNum++;
+                try
+                { 
+                    //Ignore Comments
+                    var command = line;
+                    if (command.StartsWith("//"))
+                        continue;
 
-                //Ignore Comments
-                var command = line;
-                if (command.StartsWith("//"))
-                    continue;
-
-                //Trim Comments
-                int start = command.IndexOf('/', 0);
-                if (start >= 0)
-                {
-                    command = command.Remove(start);
-                }
-
-                //Check for type
-                if (command.StartsWith("ACNCAPushType"))
-                {
-                    string[] strParts = command.Split(',');
-                    try
+                    //Trim Comments
+                    int start = command.IndexOf('/', 0);
+                    if (start >= 0)
                     {
-                        int encryptedType = Convert.ToInt32(strParts.Last());
-                        CNCSegment newSegment = new CNCSegment(encryptedType);
-                        // TODO: check if previous segment was completed correctly
-                        Segments.Add(newSegment);
+                        command = command.Remove(start);
+                    }
+
+                    //Check for type
+                    if(command.StartsWith("ACNCAPushType"))
+                    {
+                        if (Segments.Count > 0)
+                            Utils.ValidateSegment(currentSegment);
+                        var strParts = command.Split(',');
+                        var encryptedType = Convert.ToInt32(strParts.Last());
+                        Segments.Add(new CNCSegment(encryptedType));
                         currentSegment = Segments.Last();
                         continue;
                     }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex.ToString());
-                        Console.WriteLine($"Error in Line{line}"); //Go To Abort
-                    }
-                }
 
-                //Add Parameters
-                if (line.StartsWith("ACNCAPushParam"))
-                {
-                    try
+                    //Add Parameters
+                    if(line.StartsWith("ACNCAPushParam"))
                     {
                         if (currentSegment == null)
-                            throw new NullReferenceException($"Error on Line: {line}, Missing ACNCAPushType before ACNCAPushParam command");
+                            throw new NullReferenceException(
+                                $"Missing ACNCAPushType before ACNCAPushParam command");
                         string[] strParts = command.Split(',');
                         int parameter = Convert.ToInt32(strParts.Last());
                         currentSegment.Parameters.Add(parameter);
                         continue;
                     }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex.ToString());
-                        Console.WriteLine($"Error in Line{line}"); //Go To Abort
-                    }
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception($"Error in Line {lineNum}: {line} \n {ex.ToString()}");
                 }
             }
             return Segments;
+        }
+
+        public static string ConvertToUserProgram(List<CNCSegment> segments)
+        {
+            throw new NotImplementedException();
         }
     }
 }

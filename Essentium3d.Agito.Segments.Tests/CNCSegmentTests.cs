@@ -62,66 +62,82 @@ namespace Essentium3d.Agito.Segments.Tests
             CNCSegment segmentTest = new CNCSegment(SegmentType.T10_RelativeAbsolute);
             Assert.AreEqual(SegmentType.T10_RelativeAbsolute, segmentTest.Type);
             Assert.AreEqual(InvolvedAxes.None, segmentTest.InvolvedAxes);
-            int typeTest = (int)0xAFFFFFF;
-            Assert.AreEqual(typeTest, segmentTest.EncryptedType, $"Expected: {typeTest:X}, Actual: {segmentTest.EncryptedType:X}");
+            int encryptedTypeTest = (int)0xAFFFFFF;
+            Assert.AreEqual(encryptedTypeTest, segmentTest.EncryptedType, $"Expected: {encryptedTypeTest:X}, Actual: {segmentTest.EncryptedType:X}");
 
             // Segment Type and Axes
             segmentTest = new CNCSegment(SegmentType.T1_LinearMotion, InvolvedAxes.ABC);
             Assert.AreEqual(SegmentType.T1_LinearMotion, segmentTest.Type);
             Assert.AreEqual(InvolvedAxes.ABC, segmentTest.InvolvedAxes);
-            typeTest = (int)0x1012FFF;
-            Assert.AreEqual(typeTest, segmentTest.EncryptedType, $"Expected: {typeTest:X}, Actual: {segmentTest.EncryptedType:X}");
-
+            encryptedTypeTest = (int)0x1012FFF;
+            Assert.AreEqual(encryptedTypeTest, segmentTest.EncryptedType, $"Expected: {encryptedTypeTest:X}, Actual: {segmentTest.EncryptedType:X}");
 
             List<int> parameters = new List<int> { 1000, 0 };
             segmentTest = new CNCSegment(SegmentType.T13_SetPositions, parameters, InvolvedAxes.AB);
             Assert.AreEqual(SegmentType.T13_SetPositions, segmentTest.Type);
             Assert.AreEqual(InvolvedAxes.AB, segmentTest.InvolvedAxes);
             Assert.AreEqual(parameters, segmentTest.Parameters);
-            typeTest = (int)0xD01FFFF;
-            Assert.AreEqual(typeTest, segmentTest.EncryptedType, $"Expected: {typeTest:X}, Actual: {segmentTest.EncryptedType:X}");
+            encryptedTypeTest = (int)0xD01FFFF;
+            Assert.AreEqual(encryptedTypeTest, segmentTest.EncryptedType, $"Expected: {encryptedTypeTest:X}, Actual: {segmentTest.EncryptedType:X}");
 
             // Segment encrypted Types
-            typeTest = (int)0xFF12FFF;
+            encryptedTypeTest = (int)0xF12FFFF;
             parameters = new List<int>();
-            segmentTest = new CNCSegment(typeTest);
+            segmentTest = new CNCSegment(encryptedTypeTest);
             Assert.AreEqual(SegmentType.T15_SetMaximalVelocityJumpParams, segmentTest.Type);
             Assert.AreEqual(InvolvedAxes.BC, segmentTest.InvolvedAxes);
             Assert.AreEqual(0, segmentTest.Parameters.Count);
-            Assert.AreEqual(typeTest, segmentTest.EncryptedType, $"Expected: {typeTest:X}, Actual: {segmentTest.EncryptedType:X}");
+            Assert.AreEqual(encryptedTypeTest, segmentTest.EncryptedType, $"Expected: {encryptedTypeTest:X}, Actual: {segmentTest.EncryptedType:X}");
 
             // Segment encrypted Types
-            typeTest = (int)0x1201FFFF;
+            encryptedTypeTest = (int)0x1201FFFF;
             parameters = new List<int>() { 1000, 2000 };
-            segmentTest = new CNCSegment(typeTest, parameters);
+            segmentTest = new CNCSegment(encryptedTypeTest, parameters);
             Assert.AreEqual(SegmentType.T18_MultipleWriteToUserArrayAndWait, segmentTest.Type);
             Assert.AreEqual(InvolvedAxes.AB, segmentTest.InvolvedAxes);
             Assert.AreEqual(2, segmentTest.Parameters.Count);
             Assert.AreEqual(parameters, segmentTest.Parameters);
-            Assert.AreEqual(typeTest, segmentTest.EncryptedType, $"Expected: {typeTest:X}, Actual: {segmentTest.EncryptedType:X}");
+            Assert.AreEqual(encryptedTypeTest, segmentTest.EncryptedType, $"Expected: {encryptedTypeTest:X}, Actual: {segmentTest.EncryptedType:X}");
+
+            // Segment encrypted Types
+            encryptedTypeTest = (int) 0x12FFFFF;//19922943;
+            parameters = new List<int>() { 270, 2999, 0 };
+            segmentTest = new CNCSegment(encryptedTypeTest, parameters);
+            Assert.AreEqual(SegmentType.T1_LinearMotion, segmentTest.Type);
+            Assert.AreEqual(InvolvedAxes.C, segmentTest.InvolvedAxes);
+            Assert.AreEqual(3, segmentTest.Parameters.Count);
+            Assert.AreEqual(parameters, segmentTest.Parameters);
+            Assert.AreEqual(encryptedTypeTest, segmentTest.EncryptedType, $"Expected: {encryptedTypeTest:X}, Actual: {segmentTest.EncryptedType:X}");
+            Utils.ValidateSegment(segmentTest);
+
         }
 
         [TestMethod]
         public void GetInvolvedAxesTest()
         {
-            int typeTest = (int)0x00012345;
-            InvolvedAxes result = Utils.GetInvolvedAxes(typeTest);
+            int encryptedTypeTest = (int)0x00012345;
+            InvolvedAxes result = Utils.GetInvolvedAxes(encryptedTypeTest);
             InvolvedAxes expected = InvolvedAxes.ABC | InvolvedAxes.D | InvolvedAxes.EF;
             Assert.AreEqual(expected, result);
 
-            typeTest = (int)0x00012FFF;
-            result = Utils.GetInvolvedAxes(typeTest);
+            encryptedTypeTest = (int)0x00012FFF;
+            result = Utils.GetInvolvedAxes(encryptedTypeTest);
             expected = InvolvedAxes.ABC;
             Assert.AreEqual(expected, result);
 
-            typeTest = (int)0x000FFFFF;
-            result = Utils.GetInvolvedAxes(typeTest);
+            encryptedTypeTest = (int)0x000FFFFF;
+            result = Utils.GetInvolvedAxes(encryptedTypeTest);
             expected = InvolvedAxes.A;
             Assert.AreEqual(expected, result);
 
-            typeTest = (int)0x00F1FFFF;
-            result = Utils.GetInvolvedAxes(typeTest);
+            encryptedTypeTest = (int)0x001FFFFF;
+            result = Utils.GetInvolvedAxes(encryptedTypeTest);
             expected = InvolvedAxes.B;
+            Assert.AreEqual(expected, result);
+
+            encryptedTypeTest = (int)0x002FFFFF;
+            result = Utils.GetInvolvedAxes(encryptedTypeTest);
+            expected = InvolvedAxes.C;
             Assert.AreEqual(expected, result);
 
         }

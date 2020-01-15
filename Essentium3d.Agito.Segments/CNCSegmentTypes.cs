@@ -170,9 +170,9 @@ namespace Essentium3d.Agito.Segments
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, initialPositions.Length))
                 throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of initial Positions array: {initialPositions.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T7_SetInitialPositions, involvedAxes);
-            for (int i = 0; i < initialPositions.Length; ++i)
+            foreach (var t in initialPositions)
             {
-                segment.Parameters.Add(initialPositions[i]);
+                segment.Parameters.Add(t);
             }
             return segment;
         }
@@ -180,13 +180,13 @@ namespace Essentium3d.Agito.Segments
         /// <summary>
         /// Using this type of segment, the user can force a value at the discrete output port (DOutPort parameter) at the specific time when the CNC motion arrived to this segment.
         /// </summary>
-        /// <param name="axisID"></param>
+        /// <param name="cncAxisId"></param>
         /// <param name="DO_Port"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T8_WriteDiscreteOutput(AxisId axisID, int DO_Port)
+        public static CNCSegment Get_T8_WriteDiscreteOutput(CNCAxisId cncAxisId, int DO_Port)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T8_WriteDOutPort);
-            segment.Parameters.Add((int)axisID);
+            segment.Parameters.Add((int)cncAxisId);
             segment.Parameters.Add(DO_Port);
             return segment;
         }
@@ -198,13 +198,13 @@ namespace Essentium3d.Agito.Segments
         /// <param name="arrayType"></param>
         /// <param name="index"></param>
         /// <param name="value"></param>
-        /// <param name="axisId"></param>
+        /// <param name="cncAxisId"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T9_WriteToUserArray(ArrayType arrayType, int index, int value, AxisId axisId = AxisId.A)
+        public static CNCSegment Get_T9_WriteToUserArray(ArrayType arrayType, int index, int value, CNCAxisId cncAxisId = CNCAxisId.A)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T9_WriteToArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)axisId);
+            segment.Parameters.Add((int)cncAxisId);
             segment.Parameters.Add((int)index);
             segment.Parameters.Add((int)value);
             return segment;
@@ -235,17 +235,17 @@ namespace Essentium3d.Agito.Segments
         /// <param name="arrayType"></param>
         /// <param name="index"></param>
         /// <param name="triggerType"></param>
-        /// <param name="triggervalue"></param>
-        /// <param name="axisId"></param>
+        /// <param name="triggerValue"></param>
+        /// <param name="cncAxisId"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T12_WaitUsingArray(ArrayType arrayType, int index, TriggerType triggerType, int triggervalue, AxisId axisId = AxisId.A)
+        public static CNCSegment Get_T12_WaitUsingArray(ArrayType arrayType, int index, TriggerType triggerType, int triggerValue, CNCAxisId cncAxisId = CNCAxisId.A)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T12_WaitUsingUserArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)axisId);
+            segment.Parameters.Add((int)cncAxisId);
             segment.Parameters.Add(index);
             segment.Parameters.Add((int)triggerType);
-            segment.Parameters.Add(triggervalue);
+            segment.Parameters.Add(triggerValue);
             return segment;
         }
 
@@ -264,11 +264,10 @@ namespace Essentium3d.Agito.Segments
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, positions.Length))
                 throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of positions array: {positions.Length}");
-            //TODO: Check number of axis coincides with number of positions and no more than 4
             CNCSegment segment = new CNCSegment(SegmentType.T13_SetPositions, involvedAxes);
-            for (int i = 0; i < positions.Length; ++i)
+            foreach (var t in positions)
             {
-                segment.Parameters.Add(positions[i]);
+                segment.Parameters.Add(t);
             }
             return segment;
         }
@@ -378,9 +377,9 @@ namespace Essentium3d.Agito.Segments
             CNCSegment segment = new CNCSegment(SegmentType.T15_SetMaximalVelocityJumpParams, involvedAxes);
             //Velocity Jump Mode
             segment.Parameters.Add((int)jumpMode);
-            for (int i = 0; i < maxVel.Length; ++i)
+            foreach (var t in maxVel)
             {
-                segment.Parameters.Add(maxVel[i]);
+                segment.Parameters.Add(t);
             }
             return segment;
         }
@@ -405,9 +404,9 @@ namespace Essentium3d.Agito.Segments
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, maxAccel.Length))
                 throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of maxAccel array: {maxAccel.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T16_SetAxesMaximalAccelerations, involvedAxes);
-            for (int i = 0; i < maxAccel.Length; ++i)
+            foreach (var t in maxAccel)
             {
-                segment.Parameters.Add(maxAccel[i]);
+                segment.Parameters.Add(t);
             }
             return segment;
         }
@@ -419,19 +418,19 @@ namespace Essentium3d.Agito.Segments
         /// <param name="arrayType"> GenData or UserParam </param>
         /// <param name="index"> The first value is assigned to this register index, the next value to index+1 and so on </param>
         /// <param name="value"></param>
-        /// <param name="axisId"> used for arrayType = UserParam only </param>
+        /// <param name="cncAxisId"> used for arrayType = UserParam only </param>
         /// <returns></returns>
-        public static CNCSegment Get_T17_MultipleWriteToArray(ArrayType arrayType, int index, int[] value, AxisId axisId = AxisId.A)
+        public static CNCSegment Get_T17_MultipleWriteToArray(ArrayType arrayType, int index, int[] value, CNCAxisId cncAxisId = CNCAxisId.A)
         {
             if (value.Length != 4)
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T17_MultipleWriteToUserArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)axisId);
+            segment.Parameters.Add((int)cncAxisId);
             segment.Parameters.Add((int)index);
-            for (int i = 0; i < value.Length; ++i)
+            foreach (var t in value)
             {
-                segment.Parameters.Add(value[i]);
+                segment.Parameters.Add(t);
             }
             return segment;
         }
@@ -445,15 +444,15 @@ namespace Essentium3d.Agito.Segments
         /// <param name="triggerIndex"> register of selected array type </param>
         /// <param name="triggerType"></param>
         /// <param name="triggervalue"> value to be used as reference for trigger </param>
-        /// <param name="axisId">  used for arrayType = UserParam only </param>
+        /// <param name="cncAxisId">  used for arrayType = UserParam only </param>
         /// <returns></returns>
-        public static CNCSegment Get_T18_MultipleWriteToArrayAndWait(ArrayType arrayType, int index, int[] value, int triggerIndex, TriggerType triggerType, int triggervalue, AxisId axisId = AxisId.A)
+        public static CNCSegment Get_T18_MultipleWriteToArrayAndWait(ArrayType arrayType, int index, int[] value, int triggerIndex, TriggerType triggerType, int triggervalue, CNCAxisId cncAxisId = CNCAxisId.A)
         {
             if (value.Length != 4)
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T18_MultipleWriteToUserArrayAndWait);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)axisId);
+            segment.Parameters.Add((int)cncAxisId);
             segment.Parameters.Add((int)index);
             foreach (var t in value)
             {
