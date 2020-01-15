@@ -1,19 +1,17 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
-using Essentium.Converter.Agito;
-using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Messaging;
+using Essentium3d.Agito.Segments;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class CNC
     {
-        public void InitialPosition(int[] parameters)
+        public void InitialPosition(List<CNCAxisId> involvedAxes, int[] initialPositions)
         {
-            CNCASegment segment = CNCASegment.Get_T7_SetInitialPositions(InvolvedAxes.ABC, parameters);
+            CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
             Push(segment);
         }
         public void Clear()
@@ -25,10 +23,10 @@ namespace Essentium3D.Agito.Core
             _messenger.SendMessage(OnFreeSpaceIsCalled, "ACNCAStatus[7]");
         }
 
-        public void Push(CNCASegment segment)
+        public void Push(CNCSegment segment)
         {
             StringBuilder strSegments = new StringBuilder();
-            strSegments.Append($"ACNCAPushType,{segment.EncriptedType};");
+            strSegments.Append($"ACNCAPushType,{segment.EncryptedType};");
             foreach (int parameter in segment.Parameters)
             {
                 strSegments.Append($"ACNCAPushParam,{parameter};");
@@ -36,13 +34,13 @@ namespace Essentium3D.Agito.Core
             Sending = true;
             _messenger.SendMessage(OnPushSegmentsIsCalled, strSegments.ToString(), MessageType.BulkMessage);
         }
-        public void Push(List<CNCASegment> segments)
+        public void Push(List<CNCSegment> segments)
         {
 
             StringBuilder strSegments = new StringBuilder();
-            foreach (CNCASegment segment in segments)
+            foreach (CNCSegment segment in segments)
             {
-                strSegments.Append($"ACNCAPushType,{segment.EncriptedType};");
+                strSegments.Append($"ACNCAPushType,{segment.EncryptedType};");
                 foreach (int parameter in segment.Parameters)
                 {
                     strSegments.Append($"ACNCAPushParam,{parameter};");
