@@ -4,11 +4,11 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}</ProjectGuid>
+    <ProjectGuid>{7643197D-FB12-4119-BF00-0A907F191468}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Essentium3D.Agito.HAL</RootNamespace>
-    <AssemblyName>Essentium3D.Agito.HAL</AssemblyName>
+    <RootNamespace>Essentium3D.Agito.Messaging</RootNamespace>
+    <AssemblyName>Essentium3D.Agito.Messaging</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -35,7 +35,6 @@
       <HintPath>..\lib\AAComm3.0.0\AAComm.dll</HintPath>
     </Reference>
     <Reference Include="System" />
-    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -45,31 +44,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AG300.cs" />
-    <Compile Include="Ci_Master.cs" />
-    <Compile Include="Master.cs" />
-    <Compile Include="Slave.cs" />
-    <Compile Include="JALOPYPrintController.cs" />
+    <Compile Include="Messenger.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
-      <Project>{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}</Project>
-      <Name>Essentium.Converter</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
-      <Project>{6323F103-2B31-4515-BEE2-A13A28BF70B3}</Project>
-      <Name>Essentium3D.Agito.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
-      <Project>{592CF0AB-4204-403A-B78D-DC939BC0EE2C}</Project>
-      <Name>Essentium3D.Agito.Domain</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
-      <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
-      <Name>Essentium3D.Agito.ErrorHandler</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

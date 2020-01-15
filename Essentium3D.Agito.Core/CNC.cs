@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Messaging;
 
 namespace Essentium3D.Agito.Core
 {

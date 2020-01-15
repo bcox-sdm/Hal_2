@@ -1,37 +1,23 @@
-﻿using AAComm.Services;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using AAComm.Services;
 using AAComm.Shared;
-using Essentium3D.Agito.Core.Axis;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
+using Essentium3D.Agito.Messaging;
 namespace Essentium3D.Agito.Core
 {
-    public abstract class ControllerAbstract
+    public partial class Controller
     {
-        public ControllerAbstract(int type, string ipAddress)
+        
+        public void CreatePorts()
         {
-            IpAddress = ipAddress;
-            Messenger = new Messenger(type, ipAddress);
+
         }
 
-        #region Public Properties
-        public CNC CNC { get; private set; }
-        public AllStatData AllStat { get; private set; }
-        public Messenger Messenger { get; }
-        public string IpAddress { get; }
-        public bool IsConnected { get { return Messenger.IsConnected; } } 
-        #endregion
-        #region Abstract Properties
-        public abstract List<Base> AllAxes { get; }
-        public abstract List<Base> CNCAxes { get; } 
-        #endregion
-        #region Abstract Methods
-        public abstract void CreatePorts();
-        #endregion
-        #region Public Methods
         public bool Connect(int attempts = 10)
         {
             bool forceAboutData = false;
@@ -131,54 +117,5 @@ namespace Essentium3D.Agito.Core
             Messenger.SendMessage(functionToDo, register, MessageType.Regular);
 
         }
-        #endregion
-        #region Private Methods
-        private void GenerateAllStat()
-        {
-            if (IsConnected)
-            {
-                var message = $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}";
-                Messenger.SendMessage(OnAllstatIsCalled, message, MessageType.About);
-            }
-        }
-        private string StartServer(string path)
-        {
-            return Messenger.StartServer(path);
-        }
-        private void CreateCNC()
-        {
-            CNC = new CNC(Messenger);
-        }
-        private int GetAxesMask()
-        {
-            int axesMask = 0;
-            foreach (var axis in AllAxes)
-            {
-                int mask = 0x1 << ((int)axis.Id - 65);
-                axesMask |= mask;
-            }
-
-            return axesMask;
-        }
-        #endregion
-        #region Call Back
-        private void OnAllstatIsCalled(object arg1, AACommEventArgs response)
-        {
-            if (!response.IsError)
-            {
-                AllStat = new AllStatInterpreter()
-                .ParseAllStatData(GetAxesMask(),
-                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                    (int)GroupMask.All,
-                    response.MsgReceived);
-                // TODO: Check fault, if exist throw abort, if posible stop machine
-                // TODO: check Axis Limits
-                // TODO: Sensors and periferic
-                // 
-                GenerateAllStat();
-            }
-
-        }
-        #endregion
     }
 }

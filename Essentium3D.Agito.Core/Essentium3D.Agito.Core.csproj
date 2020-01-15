@@ -44,16 +44,14 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Axis\A.cs" />
-    <Compile Include="Axis\B.cs" />
-    <Compile Include="Axis\Base.cs" />
-    <Compile Include="Axis\C.cs" />
-    <Compile Include="Axis\D.cs" />
-    <Compile Include="Axis\E.cs" />
-    <Compile Include="Axis\H.cs" />
+    <Compile Include="Axis\Axis.cs" />
+    <Compile Include="Axis\EventHandlers.cs" />
+    <Compile Include="Axis\Methods.cs" />
+    <Compile Include="Axis\Properties.cs" />
     <Compile Include="CNC.cs" />
-    <Compile Include="ControllerAbstract.cs" />
-    <Compile Include="Messenger.cs" />
+    <Compile Include="Controller\Methods.cs" />
+    <Compile Include="Controller\Controller.cs" />
+    <Compile Include="Controller\Properties.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -68,6 +66,14 @@
     <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
+      <Project>{7643197d-fb12-4119-bf00-0a907f191468}</Project>
+      <Name>Essentium3D.Agito.Messaging</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.PrinterHandler.HAL.Builder\Essentium3D.HAL.Builder.csproj">
+      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
+      <Name>Essentium3D.HAL.Builder</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
