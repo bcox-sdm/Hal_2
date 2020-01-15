@@ -45,10 +45,15 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Axis\Axis.cs" />
+    <Compile Include="Axis\Configuration.cs" />
     <Compile Include="Axis\EventHandlers.cs" />
     <Compile Include="Axis\Methods.cs" />
     <Compile Include="Axis\Properties.cs" />
-    <Compile Include="CNC.cs" />
+    <Compile Include="CNC\CNC.cs" />
+    <Compile Include="CNC\EventHandlers.cs" />
+    <Compile Include="CNC\Methods.cs" />
+    <Compile Include="CNC\Properties.cs" />
+    <Compile Include="Controller\EventHandlers.cs" />
     <Compile Include="Controller\Methods.cs" />
     <Compile Include="Controller\Controller.cs" />
     <Compile Include="Controller\Properties.cs" />

@@ -8,6 +8,10 @@ namespace Essentium3D.Agito.Messaging
 {
     public class Messenger
     {
+
+        /// <summary>
+        /// TODO: move this messenger to its Agito folder so that we can have more than one Messaging services
+        /// </summary>
         private readonly int _type;
         private const bool _showAllStat = false;
         public Messenger(int type, string ipAddress)
