@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.HAL;
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.HAL;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -8,10 +9,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     class HaltStateConfiguration
     {
+        private static IRutines _rutine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
         {
+            _rutine = rutines;
             _machine = machine;
             _machine.Configure(MainState.HALT)
                 .SubstateOf(MainState.READY)
@@ -25,7 +28,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnActivate()
         {
-            JALOPYPrintController.Instance.StopAll();
+            _rutine.Stop();
             _machine.Fire(MainTrigger.Ready);
 
         }

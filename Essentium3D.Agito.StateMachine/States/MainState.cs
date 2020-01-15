@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Essentium3D.AgitoController.States
+﻿namespace Essentium3D.AgitoController.States
 {
     public enum MainState
     {
