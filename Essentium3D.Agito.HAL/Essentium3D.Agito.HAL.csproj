@@ -53,10 +53,6 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
-      <Project>{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}</Project>
-      <Name>Essentium.Converter</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
       <Project>{6323F103-2B31-4515-BEE2-A13A28BF70B3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
@@ -69,7 +65,13 @@
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
+      <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
+      <Name>Essentium3d.Agito.Segments</Name>
+    </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <None Include=".editorconfig" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
