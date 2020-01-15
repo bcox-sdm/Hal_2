@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.HAL;
+﻿using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -8,10 +8,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
+        private static IRutines _rutine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
         {
+            _rutine = rutines;
             _machine = machine;
             _machine.Configure(MainState.RUNNING)
                     .PermitReentry(MainTrigger.Run)
@@ -26,7 +28,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static void OnActivate()
         {
             Console.WriteLine($"Running is actived :D");
-            JALOPYPrintController.Instance.StartCNC();
+            _rutine.StartCNC();
 
             //_machine.Fire(MainTrigger.Init);
 

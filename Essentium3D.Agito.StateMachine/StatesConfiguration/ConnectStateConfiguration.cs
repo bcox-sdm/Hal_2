@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.HAL;
+﻿using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -8,10 +8,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class ConnectStateConfiguration : IStateConfiguration
     {
+        private static IRutines _rutine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
         {
+            _rutine = rutines;
             _machine = machine;
             _machine.Configure(MainState.CONNECT)
                     .Permit(MainTrigger.Ready, MainState.READY)
@@ -27,9 +29,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             try
             {
-                if (JALOPYPrintController.Instance.Connect())
+                if (_rutine.Connect())
                 {
-                    JALOPYPrintController.Instance.ResetAxes();
+                    _rutine.ResetAxes();
                     _machine.Fire(MainTrigger.Ready);
                 }
                 else

@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.HAL;
+﻿using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -8,10 +8,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class HomingStateConfiguration : IStateConfiguration
     {
+        private static IRutines _rutine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
         {
+            _rutine = rutines;
             _machine = machine;
             _machine.Configure(MainState.HOMING)
                     .Permit(MainTrigger.End, MainState.TURNING_OFF)
@@ -28,7 +30,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             Console.WriteLine("Homing Activated");
             try
             {
-                JALOPYPrintController.Instance.StartHome();
+                _rutine.Home();
                 _machine.Fire(MainTrigger.Ready);
 
             }

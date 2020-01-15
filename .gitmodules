@@ -1,0 +1,3 @@
+[submodule "Essentium.Converter"]
+	path = Essentium.Converter
+	url = https://essentiumhse.visualstudio.com/Essentium.Converter/_git/Essentium.Converter

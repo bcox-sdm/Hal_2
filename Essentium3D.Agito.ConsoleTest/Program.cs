@@ -7,13 +7,13 @@ namespace Essentium3D.Agito.ConsoleTest
     {
         static void Main(string[] args)
         {
-            PrintProcess process = new PrintProcess();
-            process.Connect();
-            presskey();
-            process.Homing();
-            presskey();
-            process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
-            process.Start();
+            //PrintProcess process = new PrintProcess(new JALOPYPrintController());
+            //process.Connect();
+            //presskey();
+            //process.Homing();
+            //presskey();
+            //process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
+            //process.Start();
             
 
             //presskey();
