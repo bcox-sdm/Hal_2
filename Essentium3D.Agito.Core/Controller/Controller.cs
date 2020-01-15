@@ -20,6 +20,7 @@ namespace Essentium3D.Agito.Core
         public Controller(string configurationPropertiesFile, List<Axis> axesList)
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
+            AxesList = axesList;
             SetParameters(configurationPropertiesFile);
             Messenger = new Messenger(AACommControllerType, IpAddress);
         }

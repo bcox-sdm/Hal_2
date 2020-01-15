@@ -137,7 +137,7 @@ namespace Essentium3D.Agito.Core
         private int GetAxesMask()
         {
             int axesMask = 0;
-            foreach (var axis in AllAxes)
+            foreach (var axis in AxesList)
             {
                 int mask = 0x1 << ((int)axis.Id - 65);
                 axesMask |= mask;

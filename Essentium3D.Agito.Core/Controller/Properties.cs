@@ -20,9 +20,7 @@ namespace Essentium3D.Agito.Core
 
         public string PropertiesConfigurationFile { get; set; }
 
-        #region Abstract Properties
-        List<Axis> AllAxes { get; }
-        public List<Axis> CNCAxes { get; }
-        #endregion
+        List<Axis> AxesList { get; set; }
+        
     }
 }
