@@ -7,6 +7,7 @@ using Essentium3D.Agito.Domain;
 
 namespace Essentium3d.Agito.Segments
 {
+
     public static class CNCSegmentTypes
     {
         /// <summary>
@@ -18,10 +19,10 @@ namespace Essentium3d.Agito.Segments
         /// <param name="speed"> In counts/sec, Feedrate </param>
         /// <param name="endSpeed"> In counts/sec </param>
         /// <returns></returns>
-        public static CNCSegment Get_T1_LinearMotion(InvolvedAxes involvedAxes, int[] targetPositions, int speed, int endSpeed)
+        public static CNCSegment Get_T1_LinearMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int speed, int endSpeed)
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, targetPositions.Length))
-                throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of target Positions array: {targetPositions.Length}");
+                throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of target Positions array: {targetPositions.Length}");
 
             CNCSegment linearMotion = new CNCSegment(SegmentType.T1_LinearMotion, involvedAxes);
             foreach (var t in targetPositions)
@@ -47,11 +48,11 @@ namespace Essentium3d.Agito.Segments
         /// <param name="endSpeed"> counts/sec, desired end vector speed at the end-point of the segment. </param>
         /// <param name="additionalCycles"> defines how many full circles to add to the motion </param>
         /// <returns></returns>
-        public static CNCSegment Get_T2_ArcMotion(InvolvedAxes involvedAxes, int[] targetPositions, int[] centers, arcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment Get_T2_ArcMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, arcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             //Vector Parameters are taken from last executed vector parameters segment
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, 2))
-                throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} must be exactly 2");
+                throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} must be exactly 2");
             CNCSegment arcMotion = new CNCSegment(SegmentType.T2_ArcMotion, involvedAxes);
 
             arcMotion.Parameters.Add(targetPositions[0]);
@@ -79,7 +80,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="endSpeed"></param>
         /// <param name="additionalCycles"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T3_HelixMotion(InvolvedAxes involvedAxes, int[] targetPositions, int[] centers, arcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment Get_T3_HelixMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, arcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             throw new NotImplementedException();
         }
@@ -165,10 +166,10 @@ namespace Essentium3d.Agito.Segments
         /// 
         /// </summary>
         /// <returns></returns>
-        public static CNCSegment Get_T7_SetInitialPositions(InvolvedAxes involvedAxes, int[] initialPositions)
+        public static CNCSegment Get_T7_SetInitialPositions(List<CNCAxisId> involvedAxes, int[] initialPositions)
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, initialPositions.Length))
-                throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of initial Positions array: {initialPositions.Length}");
+                throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of initial Positions array: {initialPositions.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T7_SetInitialPositions, involvedAxes);
             foreach (var t in initialPositions)
             {
@@ -260,10 +261,10 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"></param>
         /// <param name="positions"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T13_SetPositions(InvolvedAxes involvedAxes, int[] positions)
+        public static CNCSegment Get_T13_SetPositions(List<CNCAxisId> involvedAxes, int[] positions)
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, positions.Length))
-                throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of positions array: {positions.Length}");
+                throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of positions array: {positions.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T13_SetPositions, involvedAxes);
             foreach (var t in positions)
             {
@@ -280,7 +281,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"></param>
         /// <param name="previousSegment"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T14_AutomaticCorner(InvolvedAxes involvedAxes, CNCSegment previousSegment)
+        public static CNCSegment Get_T14_AutomaticCorner(List<CNCAxisId> involvedAxes, CNCSegment previousSegment)
         {
             #region TestsDoneBeforePush
             /*
@@ -330,7 +331,7 @@ namespace Essentium3d.Agito.Segments
             if (previousSegment.InvolvedAxes != involvedAxes)
                 throw new ArgumentException($"Previous segment involved axes do not match corner involved axes");
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, 2))
-                throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} must be exactly 2");
+                throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} must be exactly 2");
             CNCSegment segment = new CNCSegment(SegmentType.T14_AutomaticCornerMotion, involvedAxes);
             for (int i = 0; i < 10; ++i)
             {
@@ -354,7 +355,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="maxVel"></param>
         /// <param name="jumpMode"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T15_SetMaximalVelocityJumpParameters(InvolvedAxes involvedAxes, int[] maxVel, VelocityJumpMode jumpMode = VelocityJumpMode.ApplyJumpMode)
+        public static CNCSegment Get_T15_SetMaximalVelocityJumpParameters(List<CNCAxisId> involvedAxes, int[] maxVel, VelocityJumpMode jumpMode = VelocityJumpMode.ApplyJumpMode)
         {
             #region Details
             /*
@@ -373,7 +374,7 @@ namespace Essentium3d.Agito.Segments
              */
             #endregion
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, maxVel.Length))
-                throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of maxVel array: {maxVel.Length}");
+                throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of maxVel array: {maxVel.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T15_SetMaximalVelocityJumpParams, involvedAxes);
             //Velocity Jump Mode
             segment.Parameters.Add((int)jumpMode);
@@ -398,11 +399,11 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"></param>
         /// <param name="maxAccel"> All MaxAccel parameters are in counts/sec2 (positive, not including 0) </param>
         /// <returns></returns>
-        public static CNCSegment Get_T16_SetAxesMaximalAcceleration(InvolvedAxes involvedAxes, int[] maxAccel)
+        public static CNCSegment Get_T16_SetAxesMaximalAcceleration(List<CNCAxisId> involvedAxes, int[] maxAccel)
         {
 
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, maxAccel.Length))
-                throw new ArgumentException($"The number of Involved Axes: {Utils.CountInvolvedAxes(involvedAxes)} doesn't match the size of maxAccel array: {maxAccel.Length}");
+                throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of maxAccel array: {maxAccel.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T16_SetAxesMaximalAccelerations, involvedAxes);
             foreach (var t in maxAccel)
             {

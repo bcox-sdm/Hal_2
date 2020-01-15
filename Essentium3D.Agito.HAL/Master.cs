@@ -242,7 +242,8 @@ namespace Essentium3D.Agito.HAL
                 AxisY.CalculateInitialPosition(),
                 AxisZ.CalculateInitialPosition()
             };
-            _controller.CNC.InitialPosition(parameters);
+            var involvedAxes = new List<CNCAxisId>(){CNCAxisId.A, CNCAxisId.B, CNCAxisId.C};
+            _controller.CNC.InitialPosition(involvedAxes, parameters);
 
         }
         public AllStatData AllStatData()

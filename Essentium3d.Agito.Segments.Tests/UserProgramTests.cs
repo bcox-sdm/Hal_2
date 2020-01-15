@@ -31,7 +31,7 @@ namespace Essentium3d.Agito.Segments.Tests
         {
             var segments =
                 UserProgram.ConvertToSegments(UserProgramTestsPath + @"\CubeTest\Cube_NoEOnly.UserProg.txt");
-            Assert.AreEqual(8, segments.Count);
+            Assert.AreEqual(36, segments.Count);
             Assert.AreEqual(SegmentType.T5_SetVectorParams, segments.First().Type);
         }
 

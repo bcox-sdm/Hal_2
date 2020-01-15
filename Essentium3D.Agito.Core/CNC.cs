@@ -46,9 +46,9 @@ namespace Essentium3D.Agito.Core
                 } while (_stepMode != value); 
             }
         }
-        public void InitialPosition(int[] parameters)
+        public void InitialPosition(List<CNCAxisId> involvedAxes, int[] initialPositions)
         {
-            CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(InvolvedAxes.ABC, parameters);
+            CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
             Push(segment);
         }
         public void Clear()

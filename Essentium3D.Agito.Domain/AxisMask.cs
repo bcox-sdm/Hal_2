@@ -14,29 +14,6 @@ namespace Essentium3D.Agito.Domain
         [Description("G")] G = 64
     };
 
-    [Flags]
-    public enum InvolvedAxes
-    {
-        None = 0,
-        A = 1,
-        B = 2,
-        C = 4,
-        D = 8,
-        E = 16,
-        F = 32,
-        G = 64,
-        H = 128,
-        AB = A | B,
-        ABC = AB | C,
-        BC = B | C,
-        AC = A | C,
-        EF = E | F,
-        EFG = EF | G,
-        FG = F | G,
-        EG = E | G
-
-    }
-
     public enum CNCAxisId
     {
         [Description("A")] A = 0,
@@ -46,6 +23,8 @@ namespace Essentium3D.Agito.Domain
         [Description("E")] E = 4,
         [Description("F")] F = 5,
         [Description("G")] G = 6,
-        [Description("H")] H = 7
+        [Description("H")] H = 7,
+        [Description("None")] None = 0xF,
+
     }
 }

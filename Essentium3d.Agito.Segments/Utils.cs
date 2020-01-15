@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Runtime.Remoting.Channels;
 using Essentium3D.Agito.Domain;
 
@@ -6,12 +8,36 @@ namespace Essentium3d.Agito.Segments
 {
     public static class Utils
     {
-#warning 'HARD CODED Value for CurrentSupportedAxes!!!'
+        /// <summary>
+        /// Dictionary to get description of Segment Type
+        /// </summary>
+        internal static Dictionary<SegmentType, string> TypeToDescription = new Dictionary<SegmentType, string>
+        {
+            {SegmentType.T1_LinearMotion, "Linear motion"},
+            {SegmentType.T2_ArcMotion, "ARC motion"},
+            {SegmentType.T3_HelixMotion, "Helix motion"},
+            {SegmentType.T4_Delay, "Delay"},
+            {SegmentType.T5_SetVectorParams, "Set vector parameters"},
+            {SegmentType.T6_SetCornerParams, "Set corner parameters"},
+            {SegmentType.T7_SetInitialPositions, "Set initial positions"},
+            {SegmentType.T8_WriteDOutPort, "Write to Discrete Outputs"},
+            {SegmentType.T9_WriteToArray, "Write to GenData[] or UserParam[]"},
+            {SegmentType.T10_RelativeAbsolute, "Set Relative/Absolute mode"},
+            {SegmentType.T11_SetCoordinateOffsets, "Set tool coordinate offset"},
+            {SegmentType.T12_WaitUsingUserArray, "Wait using User Array segment"},
+            {SegmentType.T13_SetPositions, "Set(Assign) Positions"},
+            {SegmentType.T14_AutomaticCornerMotion, "Automatic Corner Motion"},
+            {SegmentType.T15_SetMaximalVelocityJumpParams, "Set max velocity jump parameters"},
+            {SegmentType.T16_SetAxesMaximalAccelerations, "Set max accelerations"},
+            {SegmentType.T17_MultipleWriteToUserArray, "Multiple write to UserArray"},
+            {SegmentType.T18_MultipleWriteToUserArrayAndWait, "Multiple write to User Array and Wait" }
+
+        };
 
         /// <summary>
-        /// WARNING: Hard coded value of number of axis
+        /// Maximum Number of supported Axis by Agito (Defined by Manufacturer)
         /// </summary>
-        internal const int CurrentSupportedAxes = 6;
+        internal const int CncSupportedAxes = 6;
 
         /// <summary>
         /// Converts to the format of Agito Segments which contains <paramref name="segmentType"/> and <paramref name="involvedAxes"/>
@@ -19,30 +45,38 @@ namespace Essentium3d.Agito.Segments
         /// <param name="segmentType"></param>
         /// <param name="involvedAxes"></param>
         /// <returns></returns>
-        internal static int CalculateEncryptedType(SegmentType segmentType, InvolvedAxes involvedAxes)
+        internal static int CalculateEncryptedType(SegmentType segmentType, List<CNCAxisId> involvedAxes)
         {
-            // ACNCtype is: 0000 0001  0000   0001    0010     0011     1111     1111    
-            //               type 1     a        b       c        d      e none   f none    
-            int Type = (int)segmentType << 24;
             /*
-             Type |= (int)InvolvedAxes.None;  
-             Type &= (int)involvedAxes;  //Add involved axes
+             * Example 1:
+             * 0x 01 0 1 2 3 F F  = {Type 1} {A} {B} {C} {D} None None
+             * Example 2:
+             * 0x 11 F F F F F F  = {Type 15} None None None None None None
+             * Example 3:
+             * 0x 01 F F F F F F  = {Type 1} {C} None None None None None
              */
 
-            //involvedaxeslist.count is "6"
-            for (int i = 0; i < CurrentSupportedAxes; ++i)
+            // Check for error in number of involved axes
+            involvedAxes = involvedAxes ?? new List<CNCAxisId>();
+            // Copy list to avoid modifications to original list
+            var copyList = new List<CNCAxisId>(involvedAxes);
+
+            if (copyList.Count > CncSupportedAxes)
+                throw new ArgumentException($"Invalid number of involved Axes, " +
+                                            $"maximum is {CncSupportedAxes}, " +
+                                            $"actual is: {copyList.Count}");
+
+            // Complete involved of axes to CNC_Supported_Axes
+            while (copyList.Count < CncSupportedAxes)
+                copyList.Add(CNCAxisId.None);
+
+            // Build encrypted type
+            int Type = (int)segmentType << 24;
+            for(int i = 0; i< CncSupportedAxes; ++i)
             {
-                // selectedaxis is 'a', 'b', ..., or 0xf ("1111") if axis isn't participating (unavailable, "none", etc.)
-                //Check from involvedAxes Enum
-                int shiftmask = ((int)0x1 << i);
-                bool isBitSet = ((int)involvedAxes & shiftmask) == shiftmask;
-
-                // Create Axis ID based on Enum results
-                int axisbits = isBitSet ? (int)i : 0xF;
-
                 //set the axis bits at the correct position
-                int shiftedaxis = axisbits << ((CurrentSupportedAxes - i - 1) * 4);
-                Type |= shiftedaxis;
+                int shiftedAxis = (int)copyList[i] << ((CncSupportedAxes - i - 1) * 4);
+                Type |= shiftedAxis;
             }
 
             return Type;
@@ -71,16 +105,17 @@ namespace Essentium3d.Agito.Segments
         /// </summary>
         /// <param name="encryptedType"></param>
         /// <returns></returns>
-        public static InvolvedAxes GetInvolvedAxes(int encryptedType)
+        public static List<CNCAxisId> GetInvolvedAxes(int encryptedType)
         {
-            InvolvedAxes involvedAxes = InvolvedAxes.None;
-            for (int i = 0; i < CurrentSupportedAxes; ++i)
+            List<CNCAxisId> involvedAxes = new List<CNCAxisId>();
+            for (int i = 0; i < CncSupportedAxes; ++i)
             {
-                int axisMask = (int)0xF << ((CurrentSupportedAxes - i - 1) * 4);
+                int axisMask = (int)CNCAxisId.None << ((CncSupportedAxes - i - 1) * 4);
 
-                int axisValidation = (int)(i << ((CurrentSupportedAxes - i - 1) * 4));
-                if ((axisMask & encryptedType) == axisValidation) //Check that is not 0xF
-                    involvedAxes |= (InvolvedAxes)(0x1 << i);
+                int axisId = (axisMask & encryptedType) >> ((CncSupportedAxes - i - 1) * 4);
+
+                if (axisId != (int)CNCAxisId.None) //Check that is not 0xF
+                    involvedAxes.Add((CNCAxisId)axisId);
             }
             return involvedAxes;
         }
@@ -140,31 +175,12 @@ namespace Essentium3d.Agito.Segments
         }
 
         /// <summary>
-        /// Return total count of involved axes.
-        /// </summary>
-        /// <param name="involvedAxes"></param>
-        /// <returns></returns>
-        public static int CountInvolvedAxes(InvolvedAxes involvedAxes)
-        {
-            if (involvedAxes == InvolvedAxes.None)
-                return 0;
-            uint value = (uint)involvedAxes;
-            int count = 0;
-            while (value != 0)
-            {
-                count++;
-                value &= value - 1;
-            }
-            return count;
-        }
-
-        /// <summary>
         /// Returns True if number of InvolvedAxes matches the expected number
         /// </summary>
         /// <param name="involvedAxes"></param>
         /// <param name="expectedNumber"></param>
         /// <returns></returns>
-        public static bool CheckValidNumberOfAxes(InvolvedAxes involvedAxes, int expectedNumber) => CountInvolvedAxes(involvedAxes) == expectedNumber;
+        public static bool CheckValidNumberOfAxes(List<CNCAxisId> involvedAxes, int expectedNumber) => (involvedAxes?.Count ?? 0) == expectedNumber;
 
         /// <summary>
         /// Validation of correct Segment format like expected number of parameters and InvolvedAxes
@@ -175,7 +191,7 @@ namespace Essentium3d.Agito.Segments
             switch (segment.Type)
             {
                 case SegmentType.T1_LinearMotion:
-                    if (CountInvolvedAxes(segment.InvolvedAxes) + 2 == segment.Parameters.Count ) return;
+                    if ((segment.InvolvedAxes?.Count ?? 0) + 2 == segment.Parameters.Count ) return;
                     break;
                 case SegmentType.T2_ArcMotion:
                     if (Utils.CheckValidNumberOfAxes(segment.InvolvedAxes, 2) &&
@@ -196,7 +212,7 @@ namespace Essentium3d.Agito.Segments
                         segment.Parameters.Count == 6) return;
                     break;
                 case SegmentType.T7_SetInitialPositions:
-                    if (CountInvolvedAxes(segment.InvolvedAxes) == segment.Parameters.Count) return;
+                    if ((segment.InvolvedAxes?.Count ?? 0) == segment.Parameters.Count) return;
                     break;
                 case SegmentType.T8_WriteDOutPort:
                     if (Utils.CheckValidNumberOfAxes(segment.InvolvedAxes, 0) &&
@@ -214,17 +230,17 @@ namespace Essentium3d.Agito.Segments
                         segment.Parameters.Count == 5) return;
                     break;
                 case SegmentType.T13_SetPositions:
-                    if (CountInvolvedAxes(segment.InvolvedAxes) == segment.Parameters.Count) return;
+                    if ((segment.InvolvedAxes?.Count ?? 0) == segment.Parameters.Count) return;
                     break;
                 case SegmentType.T14_AutomaticCornerMotion:
                     if (Utils.CheckValidNumberOfAxes(segment.InvolvedAxes, 2) &&
                         segment.Parameters.Count == 10) return;
                     break;
                 case SegmentType.T15_SetMaximalVelocityJumpParams:
-                    if (CountInvolvedAxes(segment.InvolvedAxes) + 1 == segment.Parameters.Count) return;
+                    if ((segment.InvolvedAxes?.Count ?? 0) + 1 == segment.Parameters.Count) return;
                     break;
                 case SegmentType.T16_SetAxesMaximalAccelerations:
-                    if (CountInvolvedAxes(segment.InvolvedAxes)  == segment.Parameters.Count) return;
+                    if ((segment.InvolvedAxes?.Count ?? 0)  == segment.Parameters.Count) return;
                     break;
                 case SegmentType.T17_MultipleWriteToUserArray:
                     if (Utils.CheckValidNumberOfAxes(segment.InvolvedAxes, 0) &&
@@ -241,8 +257,12 @@ namespace Essentium3d.Agito.Segments
             throw new Exception($"AGITO_EXCEPTION: Incorrect Format of Segment,\n" +
                                 $" ENCRYPTED TYPE:\n{segment.EncryptedType},\n" +
                                 $" SEGMENT TYPE:\n{segment.Type},\n" +
-                                $" INVOLVED AXES:\n{segment.InvolvedAxes},\n" +
+                                $" INVOLVED AXES:\n{string.Join("", segment.InvolvedAxes)},\n" +
                                 $" PARAMS:\n{string.Join("\n", segment.Parameters)}\n");
         }
+
+
+
+
     }
 }

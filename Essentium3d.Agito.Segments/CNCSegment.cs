@@ -1,7 +1,6 @@
 ﻿//#define SUPPORT_GNODE
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Linq;
 using Essentium3D.Agito.Domain;
 
@@ -19,7 +18,7 @@ namespace Essentium3d.Agito.Segments
         /// <summary>
         /// Enumeration that describes the involved axes
         /// </summary>
-        public InvolvedAxes InvolvedAxes { get; set; }
+        public List<CNCAxisId> InvolvedAxes { get; set; }
 
         /// <summary>
         /// Returns the Segment type using the Agito definition of type (0x(type)(ABCDEF))
@@ -39,7 +38,7 @@ namespace Essentium3d.Agito.Segments
         /// <summary>
         /// Returns string description of Segment Type
         /// </summary>
-        public string Description => TypeToDescription[Type];
+        public string Description => Utils.TypeToDescription[Type];
 
         /// <summary>
         /// boolean flag that checks if segment is Motion type as defined by Agito, if true this segment last parameter is EndVelocity.
@@ -47,7 +46,7 @@ namespace Essentium3d.Agito.Segments
         public bool isMotion { get; } = false;
 
         /// <summary>
-        /// boolean flag that checks if segment allows continous motion, if false this segment requires previous pushed segment to have EndVelocity = 0;
+        /// boolean flag that checks if segment allows continuous motion, if false this segment requires previous pushed segment to have EndVelocity = 0;
         /// </summary>
         public bool isMotionBlocking { get; } = false;
 
@@ -56,27 +55,27 @@ namespace Essentium3d.Agito.Segments
         /// </summary>
         public int? EndVelocity
         {
-            get { return isMotion ? (int?) Parameters.Last() : null; }
+            get => isMotion ? (int?) Parameters.Last() : null;
             set
             {
                 if (isMotion)
                 {
                     if (Size == 0)
                         throw new MemberAccessException(
-                            "There are no items on ACNCSegment.Parameter list to assign EndVelocity property");
+                            "There are no items on CNCSegment.Parameter list to assign EndVelocity property");
                     if (!value.HasValue)
                         throw new ArgumentNullException("EndVelocity do not accept Null as value");
                     Parameters[Size - 1] = (int) value;
                 }
                 else
                     throw new InvalidOperationException(
-                        $"Not posible to assign End Velocity to No Motion type to {Description} segment");
+                        $"Not possible to assign End Velocity to No Motion type to {Description} segment");
             }
         }
 
         #endregion
 
-        #region Constructor
+        #region Constructors
 
 
         /// <summary>
@@ -99,11 +98,11 @@ namespace Essentium3d.Agito.Segments
         /// </summary>
         /// <param name="type"></param>
         /// <param name="involvedAxes"></param>
-        public CNCSegment(SegmentType type, InvolvedAxes involvedAxes = InvolvedAxes.None)
+        public CNCSegment(SegmentType type, List<CNCAxisId> involvedAxes = null)
         {
             Type = type;
             Parameters = new List<int>();
-            InvolvedAxes = involvedAxes;
+            InvolvedAxes = involvedAxes ?? new List<CNCAxisId>();
             var motionFlags = Utils.GetAgitoMotionFlags(Type);
             isMotion = motionFlags.Item1;
             isMotionBlocking = motionFlags.Item2;
@@ -115,11 +114,11 @@ namespace Essentium3d.Agito.Segments
         /// <param name="type"></param>
         /// <param name="parameters"></param>
         /// <param name="involvedAxes"></param>
-        public CNCSegment(SegmentType type, List<int> parameters, InvolvedAxes involvedAxes = InvolvedAxes.None)
+        public CNCSegment(SegmentType type, List<int> parameters, List<CNCAxisId> involvedAxes = null)
         {
             Type = type;
-            InvolvedAxes = involvedAxes;
-            Parameters = parameters;
+            InvolvedAxes = involvedAxes ?? new List<CNCAxisId>();
+            Parameters = parameters ?? new List<int>();
             var motionFlags = Utils.GetAgitoMotionFlags(Type);
             isMotion = motionFlags.Item1;
             isMotionBlocking = motionFlags.Item2;
@@ -132,41 +131,8 @@ namespace Essentium3d.Agito.Segments
         /// <param name="parameters"></param>
         public CNCSegment(int encryptedType, List<int> parameters) : this(encryptedType)
         {
-            Parameters = parameters;
+            Parameters = parameters ?? new List<int>();
         }
-
-        #endregion
-
-
-
-
-
-
-        #region ExtraMethods
-        private static Dictionary<SegmentType, string> TypeToDescription = new Dictionary<SegmentType, string>
-            {
-                {SegmentType.T1_LinearMotion, "Linear motion"},
-                {SegmentType.T2_ArcMotion, "ARC motion"},
-                {SegmentType.T3_HelixMotion, "Helix motion"},
-                {SegmentType.T4_Delay, "Delay"},
-                {SegmentType.T5_SetVectorParams, "Set vector parameters"},
-                {SegmentType.T6_SetCornerParams, "Set corner parameters"},
-                {SegmentType.T7_SetInitialPositions, "Set initial positions"},
-                {SegmentType.T8_WriteDOutPort, "Write to Discrete Outputs"},
-                {SegmentType.T9_WriteToArray, "Write to GenData[] or UserParam[]"},
-                {SegmentType.T10_RelativeAbsolute, "Set Relative/Absolute mode"},
-                {SegmentType.T11_SetCoordinateOffsets, "Set tool coordinate offset"},
-                {SegmentType.T12_WaitUsingUserArray, "Wait using User Array segment"},
-                {SegmentType.T13_SetPositions, "Set(Assign) Positions"},
-                {SegmentType.T14_AutomaticCornerMotion, "Automatic Corner Motion"},
-                {SegmentType.T15_SetMaximalVelocityJumpParams, "Set max velocity jump parameters"},
-                {SegmentType.T16_SetAxesMaximalAccelerations, "Set max accelerations"},
-                {SegmentType.T17_MultipleWriteToUserArray, "Multiple write to UserArray"},
-                {SegmentType.T18_MultipleWriteToUserArrayAndWait, "Multiple write to User Array and Wait" }
-
-            };
-
-
 
         #endregion
 
