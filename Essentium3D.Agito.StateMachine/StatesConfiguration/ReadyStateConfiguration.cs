@@ -1,15 +1,15 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.HAL;
+﻿//using Essentium3D.Agito.PrintControllers;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
+using Essentium3D.Agito.Domain.Interfaces;
 
-namespace Essentium3D.AgitoController.StatesConfiguration
-{
+namespace Essentium3D.AgitoController.StatesConfiguration { 
     public class ReadyStateConfiguration : IStateConfiguration
     {
-        private static IRutines _rutine;
+
+        private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
         // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
@@ -18,23 +18,21 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
 
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<double> _temperatureTrigger)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _rutine = rutines;
+
+            _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.READY)
+                    //.SubstateOf(MainState.READY)
                     .Permit(MainTrigger.Home, MainState.HOMING)
-                    .PermitIf(MainTrigger.Park, MainState.PARKING, () => _rutine.PermitPark()) //if IsHomed
-                    .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _rutine.PermitRunning()) // Is Betleveled
-                                                                                                                        //.PermitIf(MainTrigger.BedLevel,MainState.BED_LEVELER)
-                                                                                                                        //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
-                    .Permit(MainTrigger.JogVel, MainState.JOG_VEL)
-                    .Permit(MainTrigger.JogDist, MainState.JOG_DIST)
-                    .Permit(MainTrigger.Abort, MainState.ABORTING)
-                    .InternalTransition(MainTrigger.EnableH1, t => OnEnable())
-                    .InternalTransition(MainTrigger.Hozzle, t => OnDisable())
-                    .InternalTransition<double>(_temperatureTrigger, (temp, t) => OnSetTemperature(temp))
+                    .PermitIf(MainTrigger.Park, MainState.PARKING, () => _routine.PermitPark())
+                    .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _routine.PermitRunning())
+                    //.PermitIf(MainTrigger.BedLevel,MainState.BED_LEVELING)
+                    //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
+                    .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
+                    .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
+                    .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                     .OnEntry(() => OnEntry())
                     .OnActivate(() => OnActivate())
                     .OnDeactivate(() => OnDeactivate())
@@ -43,7 +41,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnSetTemperature(double temp)
         {
-            _rutine.SetHozzleTargetTemp(temp);
+            _routine.SetHozzleTargetTemp(temp);
         }
         private static void OnDisable()
         {
@@ -53,14 +51,14 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         }
         private static void OnActivate()
         {
-            Console.WriteLine("Ready Activated");
+            Console.WriteLine("GoToReady Activated");
         }
         private static void OnEntry()
         {
-            Console.WriteLine("Ready OnEntry");
+            Console.WriteLine("GoToReady OnEntry");
             try
             {
-                _rutine.PrepareMachine();
+                _routine.PrepareMachine();
             }
             catch (Exception ex)
             {

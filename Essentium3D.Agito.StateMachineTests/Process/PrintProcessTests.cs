@@ -1,4 +1,6 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
+﻿using System;
+using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.AgitoController.States;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
@@ -7,12 +9,21 @@ namespace Essentium3D.AgitoController.Process.Tests
     [TestClass()]
     public class PrintProcessTests
     {
+        [TestMethod()]
+        public void GraphTest()
+        {
+            Mock<IRoutines> _mock = new Mock<IRoutines>();
+            _mock.Setup(rutine => rutine.Connect()).Returns(true);
 
+            PrintProcess _process = new PrintProcess(_mock.Object);
+            string graph = _process.UmlGraph;
+            Console.Write(graph);
+            Assert.IsTrue(graph.Length>0);
+        }
 
         [TestInitialize]
         public void Setup()
         {
-
 
         }
 
@@ -37,14 +48,13 @@ namespace Essentium3D.AgitoController.Process.Tests
         [TestMethod()]
         public void ConnectTest()
         {
-            Mock<IRutines> _mock = new Mock<IRutines>();
+            Mock<IRoutines> _mock = new Mock<IRoutines>();
             _mock.Setup(rutine => rutine.Connect()).Returns(true);
 
             PrintProcess _process = new PrintProcess(_mock.Object);
-            _process.Off();
             _process.Connect();
 
-            Assert.IsTrue(_process.PocessState == States.MainState.CONNECT);
+            Assert.IsTrue(_process.CurrentState == States.MainState.CONNECTING);
         }
 
         [TestMethod()]
@@ -105,6 +115,22 @@ namespace Essentium3D.AgitoController.Process.Tests
         public void HozzleTempTest()
         {
             Assert.Fail();
+        }
+
+        [TestMethod()]
+        public void RoutineHaltTest()
+        {
+            Mock<IRoutines> _mock = new Mock<IRoutines>();
+            _mock.Setup(rutine => rutine.Connect()).Returns(true);
+
+            PrintProcess _process = new PrintProcess(_mock.Object);
+            _process.Connect();
+            while(_process.CurrentState == MainState.CONNECTING)
+            Assert.AreEqual(MainState.READY, _process.CurrentState);
+            //_process.Homing(); //StartHome
+            //_process.Halt();
+
+
         }
     }
 }

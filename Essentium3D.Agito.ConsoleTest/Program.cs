@@ -13,7 +13,7 @@ namespace Essentium3D.Agito.ConsoleTest
             presskey();
             process.Homing();
             presskey();
-            process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
+            process.SelectFile("Cube_NoEOnly.UserProg.txt", "D:/Source/repos/Essentium3D.GCodeTestFiles/Agito/CubeTest/");
             process.Start();
             
 

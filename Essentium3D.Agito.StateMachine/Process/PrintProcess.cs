@@ -11,65 +11,60 @@ namespace Essentium3D.AgitoController.Process
 {
     public class PrintProcess
     {
-        protected MainState _currentState;
+
         protected StateMachine<MainState, MainTrigger> _machine;
-        protected MainState _previousState;
+        protected MainState PreviousState;
         private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<double> _temperatureTrigger;
-        private IRutines _rutines;
+        private readonly IRoutines _routines;
+        public string UmlGraph => UmlDotGraph.Format(_machine.GetInfo()); 
 
-
-        public PrintProcess(IRutines rutines)
+        /// <summary>
+        /// Constructor 
+        /// </summary>
+        /// <param name="routines"></param>
+        public PrintProcess(IRoutines routines)
         {
-            _rutines = rutines;
+            _routines = routines;
             InitializeStateMachine();
-            _currentState.ToString();
         }
 
+        /// <summary>
+        /// Execute Trigger to change state machine
+        /// </summary>
+        /// <param name="trigger"></param>
         private void Fire(MainTrigger trigger) => _machine.Fire(trigger);
 
+        /// <summary>
+        /// Initialize State Machine by configuring each state with its related triggers
+        /// </summary>
         private void InitializeStateMachine()
         {
-            _currentState = MainState.OFF;
-            _machine = new StateMachine<MainState, MainTrigger>(() => PocessState, s => PocessState = s);
+            CurrentState = MainState.OFF;
+            _machine = new StateMachine<MainState, MainTrigger>(() => CurrentState, s => CurrentState = s);
             _temperatureTrigger = _machine.SetTriggerParameters<double>(MainTrigger.HozzleTemp);
 
-            AbortingStateConfiguration.Configure(_rutines, _machine);
-            ConnectStateConfiguration.Configure(_rutines,_machine);
-            HomingStateConfiguration.Configure(_rutines, _machine);
-            OffStateConfiguration.Configure(_rutines, _machine);
-            ReadyStateConfiguration.Configure(_rutines, _machine, _temperatureTrigger);
-            RunningStateConfiguration.Configure(_rutines, _machine);
-            TurningOffStateConfiguration.Configure(_rutines, _machine);
-            JogVelStateConfiguration.Configure(_rutines, _machine);
-            JogDistStateConfiguration.Configure(_rutines, _machine);
-            HaltStateConfiguration.Configure(_rutines, _machine);
-            ParkingStateConfiguration.Configure(_rutines, _machine);
-
-            string graph = UmlDotGraph.Format(_machine.GetInfo());
-
-            //Off();
+            OffStateConfiguration.Configure(_routines,_machine);
+            ConnectStateConfiguration.Configure(_routines,_machine);
+            ReadyStateConfiguration.Configure(_routines,_machine);
+            HomingStateConfiguration.Configure(_routines, _machine);
+            JogVelStateConfiguration.Configure(_routines,_machine);
+            JogDistStateConfiguration.Configure(_routines,_machine);
+            ParkingStateConfiguration.Configure(_routines,_machine);
+            RunningStateConfiguration.Configure(_routines,_machine);
+            RecoveryStateConfiguration.Configure(_routines,_machine);
         }
 
         #region Properties
 
-        public MainState PocessState
-        {
-            get
-            {
-                return _currentState;
-            }
-            set
-            {
-                _previousState = _currentState;
-                _currentState = value;
-                Console.WriteLine("------------------------");
-                Console.WriteLine($"Previous print state : {_previousState.ToString()}");
-                Console.WriteLine($"Started print state : {_currentState.ToString()}");
-            }
-        }
-
+        /// <summary>
+        /// Returns or sets current State
+        /// </summary>
+        public MainState CurrentState { get; set; }
         #endregion Properties
 
+
+        public bool IsInState(MainState state) => _machine.IsInState(state);
+        
         #region Triggers
 
         public void Abort() => Fire(MainTrigger.Abort);
@@ -88,8 +83,6 @@ namespace Essentium3D.AgitoController.Process
 
         public void JogVelocity() => Fire(MainTrigger.JogVel);
 
-        public void Off() => Console.WriteLine($"Printer is ready to conecct... current state is {_currentState}");
-
         public void Pause() => Fire(MainTrigger.Pause);
 
         public void Resume()
@@ -97,160 +90,80 @@ namespace Essentium3D.AgitoController.Process
         }
         public void Start() => Fire(MainTrigger.Run);
         public void Stop() => Fire(MainTrigger.Stop);
-        public void TurningOff() => Fire(MainTrigger.Off);
+        public void TurningOff() => Fire(MainTrigger.TurnOff);
         #endregion Triggers
 
         #region Get Values
 
-        public dynamic GetCurrentValues()
-        {
-            var results = _rutines.CurrentValues();
-
-            switch (PocessState)
-            {
-                case MainState.OFF:
-                    break;
-
-                case MainState.STARTING:
-                    break;
-
-                case MainState.STARTED:
-                    break;
-
-                case MainState.ABORTING:
-                    break;
-
-                case MainState.READY:
-                    break;
-
-                case MainState.RUNNING:
-                    break;
-
-                case MainState.BED_LEVELER:
-                    break;
-
-                case MainState.STOPING:
-                    break;
-
-                case MainState.RECOVERY:
-                    break;
-
-                case MainState.CONNECT:
-                    break;
-
-                case MainState.INIT_STARED:
-                    break;
-
-                case MainState.STANDBY:
-                    break;
-
-                case MainState.JOG_VEL:
-                    break;
-
-                case MainState.HALT:
-                    break;
-
-                case MainState.HOMING:
-                    break;
-
-                case MainState.TURNING_OFF:
-                    break;
-
-                case MainState.INIT_READY:
-                    break;
-
-                case MainState.STANDBY_READY:
-                    break;
-
-                case MainState.INIT_RUNNING:
-                    break;
-
-                case MainState.RUN:
-                    break;
-
-                case MainState.DOOR_OPEN:
-                    break;
-
-                case MainState.JOG_DIST:
-                    break;
-
-                case MainState.PARKING:
-                    break;
-
-                default:
-                    break;
-            }
-
-            return results;
-        }
+        public dynamic GetCurrentValues() => _routines.CurrentValues();
 
         #endregion Get Values
 
         #region Set Values
 
-        public void SelectFile(string fileName, string fileDirectory) => _rutines.SetFileName(fileDirectory, fileName);
+        public void SelectFile(string fileName, string fileDirectory) => _routines.SetFileName(fileDirectory, fileName);
 
         public void SetBedLevel(double z, double y, double x, bool autoBedLevel)
         {
         }
 
-        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _rutine.SetDefaultValues(defaultVaules);
+        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _routine.SetDefaultValues(defaultVaules);
         public void SetFileDirectory(string fileDirectory)
         {
-            _rutines.SetFileDirectory(fileDirectory);
+            _routines.SetFileDirectory(fileDirectory);
         }
 
         public void SetHozzleRefTemp(double temp)
         {
-            _rutines.SetHozzleRefTemp(temp);
+            _routines.SetHozzleRefTemp(temp);
         }
 
-        public void SetHozzleStatus(bool value) => _rutines.Hozzle(value);
+        public void SetHozzleStatus(bool value) => _routines.Hozzle(value);
         public void SetHozzleTargetTemp(double temp)
         {
-            _rutines.SetHozzleTargetTemp(temp);
+            _routines.SetHozzleTargetTemp(temp);
         }
 
         public void SetJogEDistance(double distance)
         {
-            _rutines.SetJogEDistance(distance);
+            _routines.SetJogEDistance(distance);
         }
 
         public void SetJogEVelocity(double velocity)
         {
-            _rutines.SetJogEVelocity(velocity);
+            _routines.SetJogEVelocity(velocity);
         }
 
-        public void SetJogVelocity(double velocity) => _rutines.SetJogXYVelocity(velocity);
-        public void SetJogXYDistance(double distance) => _rutines.SetJogXYDistance(distance);
-        public void SetJogZDistance(double distance) => _rutines.SetJogZDistance(distance);
-        public void SetJogZVelocity(double velocity) => _rutines.SetJogZVelocity(velocity);
+        public void SetJogVelocity(double velocity) => _routines.SetJogXYVelocity(velocity);
+        public void SetJogXYDistance(double distance) => _routines.SetJogXYDistance(distance);
+        public void SetJogZDistance(double distance) => _routines.SetJogZDistance(distance);
+        public void SetJogZVelocity(double velocity) => _routines.SetJogZVelocity(velocity);
         #endregion Set Values
 
         #region JogDistance
 
         public void EJogDistance(Directions direction)
         {
-            if (_currentState == MainState.JOG_DIST)
-                _rutines.EJogDistance(direction);
+            if (CurrentState == MainState.JOGGING_DIST)
+                _routines.EJogDistance(direction);
         }
 
         public void XJogDistance(Directions direction)
         {
-            if (_currentState == MainState.JOG_DIST)
-                _rutines.XJogDistance(direction);
+            if (CurrentState == MainState.JOGGING_DIST)
+                _routines.XJogDistance(direction);
         }
 
         public void YJogDistance(Directions direction)
         {
-            if (_currentState == MainState.JOG_DIST)
-                _rutines.YJogDistance(direction);
+            if (CurrentState == MainState.JOGGING_DIST)
+                _routines.YJogDistance(direction);
         }
 
         public void ZJogDistance(Directions direction)
         {
-            if (_currentState == MainState.JOG_DIST)
-                _rutines.ZJogDistance(direction);
+            if (CurrentState == MainState.JOGGING_DIST)
+                _routines.ZJogDistance(direction);
         }
         #endregion JogDistance
 
@@ -258,14 +171,14 @@ namespace Essentium3D.AgitoController.Process
 
         public void XJogVelocity(Directions direction)
         {
-            if (_currentState == MainState.JOG_VEL)
-                _rutines.XJogVelocity(direction);
+            if (CurrentState == MainState.JOGGING_VEL)
+                _routines.XJogVelocity(direction);
         }
 
         public void YJogVelocity(Directions direction)
         {
-            if (_currentState == MainState.JOG_VEL)
-                _rutines.YJogVelocity(direction);
+            if (CurrentState == MainState.JOGGING_VEL)
+                _routines.YJogVelocity(direction);
         }
         // TODO Z
         // TODO E

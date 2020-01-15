@@ -9,39 +9,37 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class ConnectStateConfiguration : IStateConfiguration
     {
-        private static IRutines _rutine;
+        private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _rutine = rutines;
+            _routine = routines;
             _machine = machine;
-            _machine.Configure(MainState.CONNECT)
-                    .Permit(MainTrigger.Ready, MainState.READY)
-                    .Permit(MainTrigger.Abort, MainState.ABORTING)
-                    .Permit(MainTrigger.Off, MainState.TURNING_OFF)
-                        .OnEntry(() => OnEntry())
-                        .OnActivate(() => OnActivate())
-                        .OnDeactivate(() => OnDeactivate())
-                        .OnExit(() => OnExit());
+            _machine.Configure(MainState.CONNECTING)
+                .Permit(MainTrigger.GoToReady, MainState.READY)
+                .Permit(MainTrigger.TurnOff, MainState.OFF)
+                .OnEntry(() => OnEntry())
+                .OnActivate(() => OnActivate())
+                .OnDeactivate(() => OnDeactivate())
+                .OnExit(() => OnExit());
         }
 
         private static void OnActivate()
         {
             try
             {
-                if (_rutine.Connect())
+                if (_routine.Connect())
                 {
-                    _rutine.ResetAxes();
-                    _machine.Fire(MainTrigger.Ready);
+                    _routine.ResetAxes();
+                    _machine.Fire(MainTrigger.GoToReady);
                 }
                 else
-                    _machine.Fire(MainTrigger.Off);
+                    _machine.Fire(MainTrigger.TurnOff);
             }
             catch (Exception ex)
             {
-
-                _machine.Fire(MainTrigger.Abort);
+                _machine.Fire(MainTrigger.TurnOff);
             }
         }
 

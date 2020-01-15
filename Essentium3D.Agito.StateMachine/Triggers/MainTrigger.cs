@@ -4,12 +4,13 @@ using System.Text;
 
 namespace Essentium3D.AgitoController.Triggers
 {
+    [Flags]
     public enum MainTrigger
     {
-        Connect,
+        Connect, 
         Start,
         End,
-        Ready,
+        GoToReady,
         Home,
         Abort,
         Run,
@@ -23,12 +24,15 @@ namespace Essentium3D.AgitoController.Triggers
         JogVel,
         JogDist,
         Init,
-        Off,
+        TurnOff,
         EnableH1,
         DisableH1,
         DoorOpen,
         Park,
         HozzleTemp,
-        Hozzle
+        Hozzle,
+        PrintDone,
+        CriticalError,
+        NonCriticalError
     }
 }

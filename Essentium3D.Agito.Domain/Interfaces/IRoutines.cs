@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.Agito.Domain.Interfaces
 {
-    public interface IRutines
+    public interface IRoutines
     {
         bool Connect();
         dynamic CurrentValues();

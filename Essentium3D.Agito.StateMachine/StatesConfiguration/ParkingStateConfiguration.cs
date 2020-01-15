@@ -7,21 +7,22 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class ParkingStateConfiguration : IStateConfiguration
     {
-        private static IRutines _rutine;
+        private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _rutine = rutines;
+            _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.PARKING)
-                .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.Abort, MainState.ABORTING)
-                .Permit(MainTrigger.Halt,MainState.HALT)
-                    .OnEntry(() => OnEntry())
-                    .OnActivate(() => OnActivate())
-                    .OnDeactivate(() => OnDeactivate())
-                    .OnExit(() => OnExit());
+                //.SubstateOf(MainState.READY)
+                //.Permit(MainTrigger.Abort, MainState.RECOVER)
+                .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
+                .OnEntry(() => OnEntry())
+                .OnActivate(() => OnActivate())
+                .OnDeactivate(() => OnDeactivate())
+                .OnExit(() => OnExit());
         }
 
         private static void OnActivate()

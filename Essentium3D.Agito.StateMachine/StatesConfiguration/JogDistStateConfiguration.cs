@@ -6,19 +6,22 @@ using Stateless;
 namespace Essentium3D.AgitoController.StatesConfiguration { 
     class JogDistStateConfiguration
     {
-        private static IRutines _rutine;
+        private static IRoutines _routine;
+        private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> _machine)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _rutine = rutines;
-            _machine.Configure(MainState.JOG_DIST)
-                .SubstateOf(MainState.READY)
-                    .Permit(MainTrigger.Halt, MainState.HALT) // User HME, Software limits and end routine.
-                    .Permit(MainTrigger.Abort, MainState.ABORTING)
-                    .OnEntry(() => OnEntry())
-                    .OnActivate(() => OnActivate())
-                    .OnDeactivate(() => OnDeactivate())
-                    .OnExit(() => OnExit());
+            _routine = routines;
+            _machine = machine;
+            _machine.Configure(MainState.JOGGING_DIST)
+                //.SubstateOf(MainState.READY)
+                .Permit(MainTrigger.Halt, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
+                .OnEntry(() => OnEntry())
+                .OnActivate(() => OnActivate())
+                .OnDeactivate(() => OnDeactivate())
+                .OnExit(() => OnExit());
         }
 
         private static void OnActivate()

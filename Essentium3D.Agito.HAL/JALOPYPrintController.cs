@@ -6,7 +6,7 @@ using System.Configuration;
 
 namespace Essentium3D.Agito.HAL
 {
-    public class JALOPYPrintController : IRutines
+    public class JALOPYPrintController : IRoutines
     {
         private string _fileName;
         private Master _master;

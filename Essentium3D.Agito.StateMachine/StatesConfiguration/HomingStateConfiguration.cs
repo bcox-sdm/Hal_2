@@ -9,21 +9,21 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class HomingStateConfiguration : IStateConfiguration
     {
-        private static IRutines _rutine;
+        private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _rutine = rutines;
+            _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.HOMING)
-                    .Permit(MainTrigger.End, MainState.TURNING_OFF)
-                    .Permit(MainTrigger.Abort, MainState.ABORTING)
-                    .Permit(MainTrigger.Ready, MainState.READY)
-                    .OnEntry(() => OnEntry())
-                    .OnActivate(() => OnActivate())
-                    .OnDeactivate(() => OnDeactivate())
-                    .OnExit(() => OnExit());
+                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER)
+                .Permit(MainTrigger.GoToReady, MainState.READY)
+                .OnEntry(() => OnEntry())
+                .OnActivate(() => OnActivate())
+                .OnDeactivate(() => OnDeactivate())
+                .OnExit(() => OnExit());
         }
 
         private static void OnActivate()
@@ -31,8 +31,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             Console.WriteLine("Homing Activated");
             try
             {
-                _rutine.Home();
-                _machine.Fire(MainTrigger.Ready);
+                _routine.Home();
+                _machine.Fire(MainTrigger.GoToReady);
 
             }
             catch (Exception)

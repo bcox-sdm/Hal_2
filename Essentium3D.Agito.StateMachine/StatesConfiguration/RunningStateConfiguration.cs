@@ -9,27 +9,28 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
-        private static IRutines _rutine;
+        private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _rutine = rutines;
+            _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.RUNNING)
-                    .PermitReentry(MainTrigger.Run)
-                    .Permit(MainTrigger.Ready, MainState.READY)
-                    .Permit(MainTrigger.Abort, MainState.ABORTING)
-                    .OnEntry(() => OnEntry())
-                    .OnActivate(() => OnActivate())
-                    .OnDeactivate(() => OnDeactivate())
-                    .OnExit(() => OnExit());
+                //.PermitReentry(MainTrigger.Run)
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER)
+                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.PrintDone, MainState.READY)
+                .OnEntry(() => OnEntry())
+                .OnActivate(() => OnActivate())
+                .OnDeactivate(() => OnDeactivate())
+                .OnExit(() => OnExit());
         }
 
         private static void OnActivate()
         {
-            Console.WriteLine($"Running is actived :D");
-            _rutine.StartCNC();
+            Console.WriteLine($"Running is activated :D");
+            _routine.StartCNC();
 
             //_machine.Fire(MainTrigger.Init);
 
@@ -43,7 +44,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             
 
 
-            //_machine.Fire(MainTrigger.Ready);
+            //_machine.Fire(MainTrigger.GoToReady);
 
         }
 
