@@ -76,9 +76,9 @@
       <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
       <Name>Essentium3d.Agito.Segments</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
-      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
-      <Name>Essentium3D.HAL.Builder</Name>
+    <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
+      <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>
+      <Name>Essentium3D.ConfigurationReader</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

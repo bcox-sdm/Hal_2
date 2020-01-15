@@ -14,8 +14,11 @@ namespace Essentium3D.Agito.Core
         public CNC CNC { get; private set; }
         public AllStatData AllStat { get; private set; }
         public Messenger Messenger { get; }
-        public string IpAddress { get; }
+        public string IpAddress { get; set; }
+        public int AACommControllerType { get; set; }
         public bool IsConnected { get { return Messenger.IsConnected; } }
+
+        public string PropertiesConfigurationFile { get; set; }
 
         #region Abstract Properties
         List<Axis> AllAxes { get; }

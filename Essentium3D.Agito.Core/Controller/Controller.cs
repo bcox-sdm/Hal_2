@@ -17,6 +17,13 @@ namespace Essentium3D.Agito.Core
             Messenger = new Messenger(type, ipAddress);
         }
 
+        public Controller(string configurationPropertiesFile, List<Axis> axesList)
+        {
+            PropertiesConfigurationFile = configurationPropertiesFile;
+            SetParameters(configurationPropertiesFile);
+            Messenger = new Messenger(AACommControllerType, IpAddress);
+        }
+
         
         
         

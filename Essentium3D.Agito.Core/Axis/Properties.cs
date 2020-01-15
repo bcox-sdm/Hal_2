@@ -7,10 +7,21 @@ namespace Essentium3D.Agito.Core
     public partial class Axis
     {
         
-        internal char Id { get; }
+        internal char Id { get; set; }
         public OnOff Status { get; set; }
         internal MotionStat MotionStat { get; }
         public bool Homing { get; internal set; }
+
+        public int MaxAcceleration { get; set; }
+
+        public int MaxDeceleration { get; set; }
+
+        public int EmergencyDeceleration { get; set; }
+
+        public int MaxJerk { get; set; }
+
+        public string Port { get; set; }
+        //TODO: change Port into ControllerPort
 
         public MotionModeType MotionMode
         {
@@ -110,7 +121,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                if ((value > 0) && (value <= int.MaxValue))
+                if ((value > 0) && (value <= MaxAcceleration))
                     _messenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
             }
 
@@ -123,7 +134,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                if ((value > 0) && (value <= int.MaxValue))
+                if ((value > 0) && (value <= MaxDeceleration))
                     _messenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
             }
         }
@@ -135,7 +146,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                if ((value > 0) && (value <= int.MaxValue))
+                if ((value > 0) && (value <= EmergencyDeceleration))
                     _messenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
             }
         }

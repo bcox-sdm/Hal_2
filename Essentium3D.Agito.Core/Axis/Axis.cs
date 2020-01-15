@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Messaging;
-using Essentium3D.HAL.Builder.Enum;
+
 using System;
 
 namespace Essentium3D.Agito.Core
@@ -25,12 +25,14 @@ namespace Essentium3D.Agito.Core
         private bool _getingPos;
         private int _pos;
         private bool _getingUsrUnits;
-        public ControllerPort Port { get; set; }
+        
         public string PropertiesConfigurationFile { get; set; }
+       
+
 
         public Axis()
         {
-
+            
         }
 
         public Axis(char axisId, Messenger messenger)
@@ -54,6 +56,8 @@ namespace Essentium3D.Agito.Core
         public Axis(string propertiesConfigurationFile)
         {
             PropertiesConfigurationFile = propertiesConfigurationFile;
+            SetParameters(propertiesConfigurationFile);
+
         }
 
 

@@ -27,6 +27,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Messaging", "Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj", "{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.ConfigurationReader", "Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj", "{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Machine", "Essentium3D.Agito.Machine\Essentium3D.Agito.Machine.csproj", "{3CAAE757-3952-40A5-B01E-2BEEA4A26BBC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -73,6 +77,14 @@ Global
 		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3CAAE757-3952-40A5-B01E-2BEEA4A26BBC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CAAE757-3952-40A5-B01E-2BEEA4A26BBC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CAAE757-3952-40A5-B01E-2BEEA4A26BBC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CAAE757-3952-40A5-B01E-2BEEA4A26BBC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

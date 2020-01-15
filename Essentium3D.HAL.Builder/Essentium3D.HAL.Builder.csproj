@@ -42,8 +42,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Archimedes\Routines\Homing.cs" />
-    <Compile Include="Enum\ControllerType.cs" />
-    <Compile Include="Enum\ControllerPort.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
     <Compile Include="Factory\Interfaces\IFactory.cs" />
@@ -56,13 +54,18 @@
     <Compile Include="Wrapper\Axis.cs" />
     <Compile Include="Wrapper\Controller.cs" />
   </ItemGroup>
-  <ItemGroup />
   <ItemGroup>
-    <Content Include="Configuration\Axis\Template\Default.xml" />
-    <Content Include="Configuration\Axis\X.xml" />
-    <Content Include="Configuration\Controller\Template\Default.xml" />
-    <Content Include="Configuration\Controller\Vendor\Agito\SingleHeadHSE\Primary.xml" />
-    <Content Include="Configuration\Controller\Vendor\Agito\SingleHeadHSE\Secondary.xml" />
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
+      <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
+      <Name>Essentium3D.Agito.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Axis\Template\Default.xml" />
+    <EmbeddedResource Include="Configuration\Axis\X.xml" />
+    <EmbeddedResource Include="Configuration\Controller\Template\Default.xml" />
+    <EmbeddedResource Include="Configuration\Controller\Vendor\Agito\SingleHeadHSE\Primary.xml" />
+    <EmbeddedResource Include="Configuration\Controller\Vendor\Agito\SingleHeadHSE\Secondary.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
