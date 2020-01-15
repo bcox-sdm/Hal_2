@@ -54,7 +54,6 @@
     <Compile Include="CNC\Methods.cs" />
     <Compile Include="CNC\Properties.cs" />
     <Compile Include="Controller\EventHandlers.cs" />
-    <Compile Include="Controller\Methods.cs" />
     <Compile Include="Controller\Controller.cs" />
     <Compile Include="Controller\Methods.cs" />
     <Compile Include="Controller\Properties.cs" />
