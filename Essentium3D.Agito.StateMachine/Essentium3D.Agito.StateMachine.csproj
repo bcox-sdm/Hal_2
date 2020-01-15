@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Essentium3D.Agito.HAL\Essentium3D.Agito.HALV1.csproj" />
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
   </ItemGroup>
 
 </Project>
