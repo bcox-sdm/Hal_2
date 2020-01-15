@@ -23,7 +23,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3d.Agito.Segments.
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Segments", "Segments", "{F60089EE-91CF-4549-8A3E-2132DA3475F0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.HALBuilder", "Essentium3D.Agito.HALBuilder\Essentium3D.Agito.HALBuilder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder", "Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Messaging", "Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj", "{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}"
 EndProject
