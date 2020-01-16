@@ -1,5 +1,4 @@
-﻿using Essentium3D.AgitoController.Process;
-using System;
+﻿using System;
 
 namespace Essentium3D.Agito.ConsoleTest
 {
