@@ -9,7 +9,7 @@ using System;
 using System.CodeDom;
 using System.Collections.Generic;
 
-namespace Essentium3D.AgitoController.Process
+namespace Essentium3D.Agito.StateMachine.Process
 {
     public class PrintProcess
     {
@@ -58,12 +58,25 @@ namespace Essentium3D.AgitoController.Process
             ParkingStateConfiguration.Configure(_routines,Machine);
             RunningStateConfiguration.Configure(_routines,Machine);
             RecoveryStateConfiguration.Configure(_routines,Machine);
+#if DEBUG
+            Machine.OnTransitioned(_OnTransitioned);
+#endif
+
+
         }
+
+#if DEBUG
+        private static void _OnTransitioned(StateMachine<MainState, MainTrigger>.Transition obj)
+        {
+            Console.WriteLine($"State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
+        }
+#endif
 
         #region Properties
 
         public MainState CurrentState { get; set; }
         public IEnumerable<MainTrigger> PermittedTriggers => Machine.PermittedTriggers;
+        public bool EnableDebug { get; set; }
 
         #endregion Properties
 
@@ -136,4 +149,5 @@ namespace Essentium3D.AgitoController.Process
         #endregion Set Values
 
     }
+
 }

@@ -48,11 +48,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
 
         private static void OnActivate()
         {
-            Console.WriteLine("Machine Ready");
         }
         private static void OnEntry()
         {
-            Console.WriteLine("Preparing Machine");
             try
             {
                 _routine.PrepareMachine();

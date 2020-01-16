@@ -1,5 +1,4 @@
-﻿using Essentium3D.AgitoController.Process;
-using System;
+﻿using System;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
@@ -7,7 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using static Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
 
-namespace Essentium3D.AgitoController.Process.Tests
+namespace Essentium3D.Agito.StateMachine.Process.Tests
 {
     [TestClass()]
     public class PrintProcessTests
@@ -69,7 +68,7 @@ namespace Essentium3D.AgitoController.Process.Tests
             PrintProcess _process = new PrintProcess(_mock.Object);
             _process.Connect();
 
-            IsTrue(_process.CurrentState == States.MainState.CONNECTING);
+            IsTrue(_process.CurrentState == MainState.CONNECTING);
         }
 
         [TestMethod()]
