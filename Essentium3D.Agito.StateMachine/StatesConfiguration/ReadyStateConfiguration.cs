@@ -24,57 +24,44 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.READY)
-                    //.SubstateOf(MainState.READY)
-                    .Permit(MainTrigger.Home, MainState.HOMING)
-                    .PermitIf(MainTrigger.Park, MainState.PARKING, () => _routine.PermitPark())
-                    .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _routine.PermitRunning())
-                    //.PermitIf(MainTrigger.BedLevel,MainState.BED_LEVELING)
-                    //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
-                    .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
-                    .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
-                    .Permit(MainTrigger.CriticalError, MainState.RECOVER)
-                    .OnEntry(() => OnEntry())
-                    .OnActivate(() => OnActivate())
-                    .OnDeactivate(() => OnDeactivate())
-                    .OnExit(() => OnExit());
+                //.SubstateOf(MainState.READY)
+                .Permit(MainTrigger.Home, MainState.HOMING)
+                .PermitIf(MainTrigger.Park, MainState.PARKING, () => _routine.PermitPark())
+                .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _routine.PermitRunning())
+                //.PermitIf(MainTrigger.BedLevel,MainState.BED_LEVELING)
+                //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
+                .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
+                .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER)
+                .Permit(MainTrigger.TurnOff, MainState.OFF)
+                .InternalTransition(MainTrigger.NonCriticalError, OnNonCriticalError)
+                .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
+                .OnEntry(OnEntry)
+                .OnActivate(OnActivate);
         }
 
-        private static void OnSetTemperature(double temp)
+        private static void OnNonCriticalError()
         {
-            _routine.SetHozzleTargetTemp(temp);
+            //Resolve Error
+            //Notify user
         }
-        private static void OnDisable()
-        {
-        }
-        private static void OnEnable()
-        {
-        }
+
         private static void OnActivate()
         {
-            Console.WriteLine("GoToReady Activated");
+            Console.WriteLine("Machine Ready");
         }
         private static void OnEntry()
         {
-            Console.WriteLine("GoToReady OnEntry");
+            Console.WriteLine("Preparing Machine");
             try
             {
                 _routine.PrepareMachine();
             }
             catch (Exception ex)
             {
-                Fire(MainTrigger.Abort);
+                _machine.Fire(MainTrigger.Abort);
             }
 
-        }
-        private static void OnDeactivate()
-        {
-        }
-        private static void OnExit()
-        {
-        }
-        public static void Fire(MainTrigger trigger)
-        {
-            _machine.Fire(trigger);
         }
 
     }

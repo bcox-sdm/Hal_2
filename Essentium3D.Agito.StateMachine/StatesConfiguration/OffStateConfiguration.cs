@@ -18,10 +18,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.OFF)
                 .Permit(MainTrigger.Connect, MainState.CONNECTING)
-                .OnEntry(() => OnEntry(), "Shutdown all and disconnect")
-                .OnActivate(() => OnActivate())
-                .OnDeactivate(() => OnDeactivate())
-                .OnExit(() => OnExit());
+                .OnEntry(OnEntry, "Shutdown all and disconnect")
+                .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
+                .OnExit(OnExit);
         }
 
 
@@ -30,6 +30,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             //if(_routine.Connect())
             Console.WriteLine($"Turning TurnOff....");
             _routine.TurningOff();
+            Console.WriteLine($"Disconnecting....");
+            _routine.Disconnect();
         }
 
         private static void OnActivate()

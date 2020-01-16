@@ -33,6 +33,7 @@ namespace Essentium3D.AgitoController.Triggers
         Hozzle,
         PrintDone,
         CriticalError,
-        NonCriticalError
+        NonCriticalError,
+        Resume
     }
 }

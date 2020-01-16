@@ -56,7 +56,7 @@ namespace Essentium3D.Agito.HAL
             return null;
         }
 
-        public void Disconect()
+        public void Disconnect()
         {
             _master.Disconnect(); Console.WriteLine("Master Disconnected");
             _slave.Disconnect(); Console.WriteLine("Slave Disconnected");
@@ -235,6 +235,36 @@ namespace Essentium3D.Agito.HAL
         {
             if (direction == Directions.POSITIVE) _master.AxisZ.JogDistance(_master.JogDistance);
             else _master.AxisZ.JogDistance(-_master.JogDistance);
+        }
+
+        public void Halt()
+        {
+            _master.StopAll();
+        }
+
+        public void ZJogVelocity(Directions direction)
+        {
+            _master.AxisZ.JogVelocity(direction);
+        }
+
+        public void EJogVelocity(Directions direction)
+        {
+            _master.AxisE.JogVelocity(direction);
+        }
+
+        public void Park()
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsPrinting { get; set; }
+        public bool IsHoming { get; set; }
+        public bool IsJogging { get; set; }
+        public bool IsParking { get; set; }
+
+        public bool PermitABL()
+        {
+            throw new NotImplementedException();
         }
 
         private void CheckHome()

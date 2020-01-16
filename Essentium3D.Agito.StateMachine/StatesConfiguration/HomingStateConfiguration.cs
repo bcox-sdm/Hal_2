@@ -4,6 +4,7 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
+using System.Threading.Tasks;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -17,23 +18,21 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.HOMING)
+                .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
-                .OnEntry(() => OnEntry())
-                .OnActivate(() => OnActivate())
-                .OnDeactivate(() => OnDeactivate())
-                .OnExit(() => OnExit());
+                .OnEntry(OnEntry)
+                .OnActivateAsync(OnActivate)
+                .OnExit(OnExit);
         }
 
-        private static void OnActivate()
+        private static void OnEntry()
         {
-            Console.WriteLine("Homing Activated");
+            Console.WriteLine("Homing Started");
             try
             {
                 _routine.Home();
-                _machine.Fire(MainTrigger.GoToReady);
-
             }
             catch (Exception)
             {
@@ -41,24 +40,27 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.Abort);
             }
 
-
-
         }
-
-        private static void OnEntry()
+        private static async Task OnActivate()
         {
 
+            await StartCheckTask();
+
         }
 
-        private static void OnDeactivate()
+        public static async Task StartCheckTask()
         {
+            await Task.Run(() => {
+                while (_routine.IsHoming)
+                {
 
+                }
+                _machine.Fire(MainTrigger.Halt);
+            });
         }
-
         private static void OnExit()
         {
-
-
+            _routine.Halt();
         }
     }
 }

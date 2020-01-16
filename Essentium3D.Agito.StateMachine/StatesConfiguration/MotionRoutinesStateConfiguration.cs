@@ -14,14 +14,14 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.MOTION_ROUTINE)
-                //.SubstateOf(MainState.READY)
+                .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.Halt, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
-                .OnEntry(() => OnEntry())
-                .OnActivate(() => OnActivate())
-                .OnDeactivate(() => OnDeactivate())
-                .OnExit(() => OnExit());
+                .OnEntry(OnEntry)
+                .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
+                .OnExit(OnExit);
         }
 
         private static void OnActivate()

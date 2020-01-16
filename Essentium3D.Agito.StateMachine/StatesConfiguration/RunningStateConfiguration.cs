@@ -4,6 +4,7 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
+using System.Threading.Tasks;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -17,35 +18,38 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.RUNNING)
-                //.PermitReentry(MainTrigger.Run)
+                .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.PrintDone, MainState.READY)
-                .OnEntry(() => OnEntry())
-                .OnActivate(() => OnActivate())
-                .OnDeactivate(() => OnDeactivate())
-                .OnExit(() => OnExit());
+                .OnEntry(OnEntry)
+                .OnActivateAsync(OnActivate)
+                .OnDeactivate(OnDeactivate)
+                .OnExit(OnExit);
         }
 
-        private static void OnActivate()
+        private static async Task OnActivate()
         {
-            Console.WriteLine($"Running is activated :D");
-            _routine.StartCNC();
+            
+            await StartCheckTask();
 
-            //_machine.Fire(MainTrigger.Init);
-
-
-            //// TODO: Validar si regresa al OnActive o al OnEntry
-            //_machine.Fire(MainTrigger.Run);
         }
+
+        public static async Task StartCheckTask()
+        {
+            await Task.Run(() => {
+                while (_routine.IsPrinting)
+                {
+
+                }
+                _machine.Fire(MainTrigger.PrintDone);
+            });
+        }
+        
 
         private static void OnEntry()
         {
-            
-
-
-            //_machine.Fire(MainTrigger.GoToReady);
-
+            _routine.StartCNC();
         }
 
         private static void OnDeactivate()
@@ -54,6 +58,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnExit()
         {
+           
         }
+
     }
 }
