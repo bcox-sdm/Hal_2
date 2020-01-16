@@ -23,9 +23,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3d.Agito.Segments.
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Segments", "Segments", "{F60089EE-91CF-4549-8A3E-2132DA3475F0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.HALBuilder", "Essentium3D.Agito.HALBuilder\Essentium3D.Agito.HALBuilder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder", "Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Messaging", "Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj", "{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.ConfigurationReader", "Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj", "{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj", "{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -73,6 +77,14 @@ Global
 		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

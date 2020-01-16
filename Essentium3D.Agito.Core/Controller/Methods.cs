@@ -23,7 +23,7 @@ namespace Essentium3D.Agito.Core
             bool forceAboutData = false;
             for (int i = 1; i <= attempts; i++)
             {
-                ConnectResult connectResult = Messenger.Connect(IpAddress, forceAboutData);
+                ConnectResult connectResult = messenger.Connect(IpAddress, forceAboutData);
 
                 switch (connectResult)
                 {
@@ -99,23 +99,51 @@ namespace Essentium3D.Agito.Core
         }
         public void Disconnect()
         {
-            Messenger.Disconnect();
+            messenger.Disconnect();
         }
         public void CloserServer()
         {
-            Messenger.CloserServer();
+            messenger.CloserServer();
         }
         public void SendRegister(string register)
         {
 
-            Messenger.SendMessage(register, MessageType.Regular);
+            messenger.SendMessage(register, MessageType.Regular);
 
         }
         public void SendRegister(Action<object, AACommEventArgs> functionToDo, string register)
         {
 
-            Messenger.SendMessage(functionToDo, register, MessageType.Regular);
+            messenger.SendMessage(functionToDo, register, MessageType.Regular);
 
+        }
+
+        private void GenerateAllStat()
+        {
+            if (IsConnected)
+            {
+                var message = $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}";
+                messenger.SendMessage(OnAllstatIsCalled, message, MessageType.About);
+            }
+        }
+        private string StartServer(string path)
+        {
+            return messenger.StartServer(path);
+        }
+        private void CreateCNC()
+        {
+            CNC = new CNC(messenger);
+        }
+        private int GetAxesMask()
+        {
+            int axesMask = 0;
+            foreach (var axis in AxesList)
+            {
+                int mask = 0x1 << ((int)axis.Id - 65);
+                axesMask |= mask;
+            }
+
+            return axesMask;
         }
     }
 }
