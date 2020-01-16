@@ -40,5 +40,6 @@
         bool IsJogging { get; set; }
         bool IsParking { get; set; }
         bool PermitABL();
+        bool CheckFaults();
     }
 }

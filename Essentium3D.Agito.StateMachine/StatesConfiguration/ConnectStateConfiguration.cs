@@ -32,12 +32,39 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 if (_routine.Connect())
                 {
                     _routine.ResetAxes();
-                    _machine.Fire(MainTrigger.GoToReady);
+
+                    if (_routine.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
+                    {
+                        //Notify Error to user
+                        _machine.Fire(MainTrigger.TurnOff);
+                    }
+
+                    // TODO: Load Parameters to Axis
+                    // _routine.DownloadConfiguration(); //This are modified on each session and they should be persistent for the next session
+                    //          Software limits.
+                    //          Homing values.
+
+                    
+
+
                 }
                 else
                     _machine.Fire(MainTrigger.TurnOff);
+
+                //{
+                //    // TODO: Automatic Handling of KNOWN ERROR 
+                //    // if x y under-voltage throw exception with fuse error
+                //    // if all axes under-voltage throw exception estop press 
+                //    // if known error is abort, if not is turning off
+                //    //var errorList = JALOPYPrintController.ReadFaults();
+                //    //if (errorList.Count == 0) {}
+                //    _machine.Fire(MainTrigger.Abort);
+                //}
+
+                _machine.Fire(MainTrigger.GoToReady);
+
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 _machine.Fire(MainTrigger.TurnOff);
             }
@@ -54,36 +81,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnExit()
         {
-            // TODO: Configure parameters
-            // Software limits.
-            // Homing values.
-            // Bypass features.
-
-            try
-            {
-                
-                // JALOPYPrintController.AllCheckFaults();
-
-                //{
-                //    // TODO: Automatic Handling of KNOWN ERROR 
-                //    // if x y undervoltage throw exception with fuse error
-                //    // if all axes undervoltage throw exception estopres 
-                //    // if known error is abort, if not is turning off
-
-                //    //var errorList = JALOPYPrintController.ReadFaults();
-                //    //if (errorList.Count == 0) {
-
-                //    //}
-
-
-                //    _machine.Fire(MainTrigger.Abort);
-                //}
-
-            }
-            catch (Exception)
-            {
-                _machine.Fire(MainTrigger.Abort);
-            }
+            
 
 
 

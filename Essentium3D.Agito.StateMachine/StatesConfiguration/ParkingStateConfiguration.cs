@@ -40,7 +40,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static async Task OnActivate()
         {
 
-            await StartCheckTask();
+            await StartCheckTask(); //Wait for routine to be completed
 
         }
 
@@ -54,6 +54,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.Halt);
             });
         }
+
         private static void OnExit()
         {
             _routine.Halt();
