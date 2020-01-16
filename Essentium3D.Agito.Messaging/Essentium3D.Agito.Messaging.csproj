@@ -45,18 +45,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AG300.cs" />
-    <Compile Include="Ci_Master.cs" />
-    <Compile Include="Master.cs" />
-    <Compile Include="Slave.cs" />
-    <Compile Include="JALOPYPrintController.cs" />
+    <Compile Include="Messenger.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
-      <Project>{6323F103-2B31-4515-BEE2-A13A28BF70B3}</Project>
-      <Name>Essentium3D.Agito.Core</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
       <Project>{592CF0AB-4204-403A-B78D-DC939BC0EE2C}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
@@ -69,9 +61,6 @@
       <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
       <Name>Essentium3d.Agito.Segments</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include=".editorconfig" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

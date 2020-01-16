@@ -1,5 +1,4 @@
-﻿using Essentium3D.Agito.HAL;
-using Essentium3D.AgitoController.Process;
+﻿using Essentium3D.AgitoController.Process;
 using System;
 
 namespace Essentium3D.Agito.ConsoleTest
@@ -8,14 +7,13 @@ namespace Essentium3D.Agito.ConsoleTest
     {
         static void Main(string[] args)
         {
-            PrintProcess process = new PrintProcess(new JALOPYPrintController());
-            process.Connect();
-            presskey();
-            process.Homing();
-            presskey();
-            process.SelectFile("Cube_NoEOnly.UserProg.txt", "D:/Source/repos/Essentium3D.GCodeTestFiles/Agito/CubeTest/");
-            process.Start();
-            
+            //PrintProcess process = new PrintProcess(new JALOPYPrintController());
+            //process.Connect();
+            //presskey();
+            //process.Homing();
+            //presskey();
+            //process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
+            //process.Start();
 
             //presskey();
             //process.SetJogXYDistance(20000);

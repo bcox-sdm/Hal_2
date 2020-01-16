@@ -4,7 +4,7 @@ using AAComm.Shared;
 using System;
 using System.Linq;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Messaging
 {
     public class Messenger
     {
@@ -18,10 +18,10 @@ namespace Essentium3D.Agito.Core
         }
 
         internal ControllerIdentityContainer IdentityContainer { get { return CommAPI.IdentityContainer; } }
-        internal bool IsConnected { get { return CommAPI.IsConnected; } }
+        public bool IsConnected { get { return CommAPI.IsConnected; } }
         public string IpAddress { get; }
         public CommAPI CommAPI { get; }
-        internal ConnectResult Connect(string connectionName, bool forceAboutData)
+        public ConnectResult Connect(string connectionName, bool forceAboutData)
         {
             var _segments = IpAddress.Split('.').ToList();
             return CommAPI.Connect(new ConnectionData

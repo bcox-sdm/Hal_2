@@ -13,8 +13,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.StateMach
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core", "Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj", "{6323F103-2B31-4515-BEE2-A13A28BF70B3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.HAL", "Essentium3D.Agito.HAL\Essentium3D.Agito.HAL.csproj", "{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "StateMachine", "StateMachine", "{790C4737-47D3-4F61-A0AB-F70682701B08}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMachineTests", "Essentium3D.Agito.StateMachineTests\Essentium3D.Agito.StateMachineTests.csproj", "{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}"
@@ -22,6 +20,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3d.Agito.Segments", "Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj", "{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3d.Agito.Segments.Tests", "Essentium3d.Agito.Segments.Tests\Essentium3d.Agito.Segments.Tests.csproj", "{F8109F3D-0FEC-440D-B019-DB57F19BC9C3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Segments", "Segments", "{F60089EE-91CF-4549-8A3E-2132DA3475F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.HALBuilder", "Essentium3D.Agito.HALBuilder\Essentium3D.Agito.HALBuilder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Messaging", "Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj", "{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -49,10 +53,6 @@ Global
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3}.Release|Any CPU.Build.0 = Release|Any CPU
-		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -65,6 +65,14 @@ Global
 		{F8109F3D-0FEC-440D-B019-DB57F19BC9C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F8109F3D-0FEC-440D-B019-DB57F19BC9C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F8109F3D-0FEC-440D-B019-DB57F19BC9C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -72,6 +80,8 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4} = {790C4737-47D3-4F61-A0AB-F70682701B08}
 		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5} = {790C4737-47D3-4F61-A0AB-F70682701B08}
+		{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD} = {F60089EE-91CF-4549-8A3E-2132DA3475F0}
+		{F8109F3D-0FEC-440D-B019-DB57F19BC9C3} = {F60089EE-91CF-4549-8A3E-2132DA3475F0}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}

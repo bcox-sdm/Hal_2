@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Essentium3D.Agito.HAL")]
+[assembly: AssemblyTitle("Essentium3D.Agito.Messaging")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("HP Inc.")]
-[assembly: AssemblyProduct("Essentium3D.Agito.HAL")]
+[assembly: AssemblyProduct("Essentium3D.Agito.Messaging")]
 [assembly: AssemblyCopyright("Copyright © HP Inc. 2020")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
@@ -20,7 +20,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a")]
+[assembly: Guid("7643197d-fb12-4119-bf00-0a907f191468")]
 
 // Version information for an assembly consists of the following four values:
 //
