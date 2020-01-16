@@ -2,6 +2,6 @@
 {
     public interface IStateConfiguration
     {
-        //void Configure(Stateless.StateMachine<States.MainState, Triggers.MainTrigger> _machine);
+        //void Configure(Stateless.StateMachine<States.MainState, Triggers.Triggers> _machine);
     }
 }

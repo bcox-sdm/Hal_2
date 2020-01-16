@@ -3,27 +3,16 @@
     public enum MainState
     {
         OFF,
-        STARTING,
-        STARTED,
-        ABORTING,
         READY,
         RUNNING,
-        BED_LEVELER,
-        STOPING,
-        RECOVERY,
-        CONNECT,
-        INIT_STARED,
-        STANDBY,
-        JOG_VEL,
-        HALT,
+        BED_LEVELING,
+        RECOVER,
+        CONNECTING,
+        JOGGING_VEL,
         HOMING,
-        TURNING_OFF,
-        INIT_READY,
-        STANDBY_READY,
-        INIT_RUNNING,
-        RUN,
-        DOOR_OPEN,
-        JOG_DIST,
-        PARKING
+        DOOR_OPENING,
+        JOGGING_DIST,
+        PARKING,
+        MOTION_ROUTINE
     }
 }
