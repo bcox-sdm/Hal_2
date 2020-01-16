@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.Core
     {
         public void StartHome()
         {
-            _messenger.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
+            messenger.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
 
         }
         public void CheckHome()
@@ -21,14 +21,14 @@ namespace Essentium3D.Agito.Core
             {
                 do
                 {
-                    _messenger.SendMessage(OnCheckHomingStatIsCalled, $"{Id}HomingStat", MessageType.Regular);
+                    messenger.SendMessage(OnCheckHomingStatIsCalled, $"{Id}HomingStat", MessageType.Regular);
                     System.Threading.Thread.Sleep(1000);
                 } while (Homing != true);
             });
         }
         public void CheckFault(Action<object, AACommEventArgs> FunctionToDo = null)
         {
-            _messenger.SendMessage(OnCheckFaultIsCalled, $"{Id}ConFlt", MessageType.Regular);
+            messenger.SendMessage(OnCheckFaultIsCalled, $"{Id}ConFlt", MessageType.Regular);
         }
         public int CalculateInitialPosition()
         {
@@ -58,9 +58,9 @@ namespace Essentium3D.Agito.Core
         public void Stop(Action<object, AACommEventArgs> FunctionToDo = null)
         {
             if (FunctionToDo == (null))
-                _messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+                messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
             else
-                _messenger.SendMessage(FunctionToDo += OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+                messenger.SendMessage(FunctionToDo += OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
 
             while (!Stopped)
             {
@@ -70,11 +70,11 @@ namespace Essentium3D.Agito.Core
         public void Motor(OnOff state, Action<object, AACommEventArgs> FunctionToDo = null)
         {
             if (FunctionToDo == (null))
-                _messenger.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
+                messenger.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
             else
             {
                 FunctionToDo += OnMotorStatusChanged;
-                _messenger.SendMessage(FunctionToDo, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
+                messenger.SendMessage(FunctionToDo, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
             }
 
             while (Status != state)
@@ -84,8 +84,8 @@ namespace Essentium3D.Agito.Core
         }
         public void Motion()
         {
-            _messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
-            _messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
+            messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
+            messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
 
 
         }

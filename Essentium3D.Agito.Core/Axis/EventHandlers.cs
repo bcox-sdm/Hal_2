@@ -27,7 +27,7 @@ namespace Essentium3D.Agito.Core
 
                     do
                     {
-                        _messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
+                        messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
                         System.Threading.Thread.Sleep(100);
 
                     } while (MotionStat != MotionStat.NotInMotion);
@@ -88,11 +88,11 @@ namespace Essentium3D.Agito.Core
                 {
                     case HomingStat.NoHoming:
                         Homing = false;
-                        Console.WriteLine($"No homing was done after power on or reset on {_messenger.IpAddress}-{Id}");
+                        Console.WriteLine($"No homing was done after power on or reset on {messenger.IpAddress}-{Id}");
                         break;
                     case HomingStat.HomingSuccessfully:
                         Homing = true;
-                        Console.WriteLine($"Homing Successfully on {_messenger.IpAddress}-{Id}");
+                        Console.WriteLine($"Homing Successfully on {messenger.IpAddress}-{Id}");
                         break;
                     case HomingStat.Error1:
                         HomingError(response);
@@ -119,7 +119,7 @@ namespace Essentium3D.Agito.Core
                         HomingError(response);
                         break;
                     default:
-                        Console.WriteLine($"Homing %{response} on {_messenger.IpAddress}-{Id}");
+                        Console.WriteLine($"Homing %{response} on {messenger.IpAddress}-{Id}");
                         break;
                 }
             }

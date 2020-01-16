@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Enum;
+using Essentium3D.Agito.Core.Enum;
 namespace Essentium3D.HAL.Builder.Wrapper
 {
     public class Axis

@@ -18,7 +18,7 @@ namespace Essentium3D.Agito.Core
             {
                 AllStat = new AllStatInterpreter()
                 .ParseAllStatData(GetAxesMask(),
-                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                    messenger.CommAPI.IdentityContainer.NumberOfAxes,
                     (int)GroupMask.All,
                     response.MsgReceived);
                 // TODO: Check fault, if exist throw abort, if posible stop machine

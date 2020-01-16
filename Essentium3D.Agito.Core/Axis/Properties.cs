@@ -30,7 +30,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 Stop();
-                _messenger.SendMessage(OnMotorModeIsCalled, $"{Id}MotionMode = {(int)value}", MessageType.Regular);
+                messenger.SendMessage(OnMotorModeIsCalled, $"{Id}MotionMode = {(int)value}", MessageType.Regular);
             }
         }
         internal MotionParamsType MotionParameters
@@ -62,7 +62,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                _messenger.SendMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular);
+                messenger.SendMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular);
             }
         }
         internal OperationModeType OperationMode
@@ -74,7 +74,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 Motor(OnOff.OFF);
-                _messenger.SendMessage(OnOperatioModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
+                messenger.SendMessage(OnOperatioModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
             }
 
         }
@@ -86,7 +86,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                _messenger.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {(int)value}", MessageType.Regular);
+                messenger.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {(int)value}", MessageType.Regular);
             }
         }
         internal int RelTrgt
@@ -97,7 +97,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                this._messenger.SendMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular);
+                this.messenger.SendMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular);
             }
         }
         internal int Pos
@@ -105,7 +105,7 @@ namespace Essentium3D.Agito.Core
             get
             {
                 _getingPos = true;
-                _messenger.SendMessage(OnPositionIsCalled, $"{Id}Pos", MessageType.Regular);
+                messenger.SendMessage(OnPositionIsCalled, $"{Id}Pos", MessageType.Regular);
                 while (_getingPos)
                 {
                     System.Threading.Thread.Sleep(50);
@@ -122,7 +122,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxAcceleration))
-                    _messenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
+                    messenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
             }
 
         }
@@ -135,7 +135,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxDeceleration))
-                    _messenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
+                    messenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
             }
         }
         internal int EmrgDec
@@ -147,7 +147,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= EmergencyDeceleration))
-                    _messenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
+                    messenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
             }
         }
         internal double UserUnits
@@ -155,7 +155,7 @@ namespace Essentium3D.Agito.Core
             get
             {
                 _getingUsrUnits = true;
-                _messenger.SendMessage(OnCheckUserUnitsIsCalled, $"{Id}UsrUnits", MessageType.Regular);
+                messenger.SendMessage(OnCheckUserUnitsIsCalled, $"{Id}UsrUnits", MessageType.Regular);
                 while (_getingUsrUnits)
                 {
                     System.Threading.Thread.Sleep(50);
@@ -167,7 +167,7 @@ namespace Essentium3D.Agito.Core
                 int _userUnits = (int)(value * 65536);
                 if ((_userUnits >= 1) && (_userUnits <= 2147483647))
                 {
-                    _messenger.SendMessage(OnUserUnitIsCalled, $"{Id}UsrUnits, {_userUnits}", MessageType.Regular);
+                    messenger.SendMessage(OnUserUnitIsCalled, $"{Id}UsrUnits, {_userUnits}", MessageType.Regular);
                 }
                 else
                     throw new FieldAccessException($"User Units assigned to Axis {Id} is out of range: 1>={_userUnits}<=2,147,483,647");

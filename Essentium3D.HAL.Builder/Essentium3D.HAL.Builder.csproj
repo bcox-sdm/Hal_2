@@ -45,6 +45,7 @@
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
     <Compile Include="Factory\Interfaces\IFactory.cs" />
+    <Compile Include="Factory\MessagingFactory.cs" />
     <Compile Include="Factory\ProductFactory.cs" />
     <Compile Include="Interfaces\IBuilder.cs" />
     <Compile Include="Archimedes\AxisMethods.cs" />
@@ -59,13 +60,26 @@
       <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
+      <Project>{9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a}</Project>
+      <Name>Essentium3D.Agito.Messaging</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Axis\Template\Default.xml" />
-    <EmbeddedResource Include="Configuration\Axis\X.xml" />
-    <EmbeddedResource Include="Configuration\Controller\Template\Default.xml" />
-    <EmbeddedResource Include="Configuration\Controller\Vendor\Agito\SingleHeadHSE\Primary.xml" />
-    <EmbeddedResource Include="Configuration\Controller\Vendor\Agito\SingleHeadHSE\Secondary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Template\Default.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\X.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\Template\Default.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Primary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Secondary.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Primary.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Secondary.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

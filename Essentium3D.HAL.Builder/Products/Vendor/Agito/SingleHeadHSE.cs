@@ -8,6 +8,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Products.Abstract;
+using Essentium3D.Agito.Messaging;
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public class SingleHeadHSE : Product, IBuilder
@@ -21,23 +22,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         Controller PrimaryController { get; set; }
         Controller SecondaryController { get; set; }
 
+        Messenger PrimaryMessenger { get; set; }
+        Messenger SecondaryMessenger { get; set; }
+
         public void Build()
         {
+            CreateMessaging();
             CreateAxes();
             CreateAxisLists();
             CreateControllers();
         }
 
+        public void CreateMessaging()
+        {
+            PrimaryMessenger = MessagingFactory.Instance.Create("Primary.xml");
+            SecondaryMessenger = MessagingFactory.Instance.Create("Secondary.xml");
+        }
+
         public void CreateAxes()
         {
-            x = AxisFactory.Instance.Create("X.xml"); //X xml configuration file
-            y = AxisFactory.Instance.Create("Y.xml"); //Y xml configuration file
-            z1 = AxisFactory.Instance.Create("Z1.xml"); //Z1 xml configuration file
-            e = AxisFactory.Instance.Create("E.xml"); //E xml configuration file
+            x = AxisFactory.Instance.Create("X.xml", PrimaryMessenger); //X xml configuration file
+            y = AxisFactory.Instance.Create("Y.xml", PrimaryMessenger); //Y xml configuration file
+            z1 = AxisFactory.Instance.Create("Z1.xml", PrimaryMessenger); //Z1 xml configuration file
+            e = AxisFactory.Instance.Create("E.xml", PrimaryMessenger); //E xml configuration file
 
-            z2 = AxisFactory.Instance.Create("Z2.xml"); //Z2 xml configuration file
-            z3 = AxisFactory.Instance.Create("Z3.xml"); //Z3 xml configuration file
-            h = AxisFactory.Instance.Create("H.xml"); //H xml configuration file
+            z2 = AxisFactory.Instance.Create("Z2.xml", SecondaryMessenger); //Z2 xml configuration file
+            z3 = AxisFactory.Instance.Create("Z3.xml", SecondaryMessenger); //Z3 xml configuration file
+            h = AxisFactory.Instance.Create("H.xml", SecondaryMessenger); //H xml configuration file
 
         }
 
@@ -49,8 +60,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateControllers()
         {
-            PrimaryController = ControllerFactory.Instance.Create("Agito.Primary.xml", PrimaryControllerAxes);
-            SecondaryController = ControllerFactory.Instance.Create("Agito.Secondary.xml", SecondaryControllerAxes);
+            PrimaryController = ControllerFactory.Instance.Create("Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
+            SecondaryController = ControllerFactory.Instance.Create("Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
         }
 
         

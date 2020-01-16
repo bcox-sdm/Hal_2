@@ -7,8 +7,8 @@
     <ProjectGuid>{9B1C36B4-4A23-464E-B9D2-FD7CF6D8864A}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Essentium3D.Agito.HAL</RootNamespace>
-    <AssemblyName>Essentium3D.Agito.HAL</AssemblyName>
+    <RootNamespace>Essentium3D.Agito.Messaging</RootNamespace>
+    <AssemblyName>Essentium3D.Agito.Messaging</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -45,6 +45,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Configuration.cs" />
+    <Compile Include="Message.cs" />
     <Compile Include="Messenger.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -61,6 +63,11 @@
       <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
       <Name>Essentium3d.Agito.Segments</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
+      <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>
+      <Name>Essentium3D.ConfigurationReader</Name>
+    </ProjectReference>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -5,8 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 //using Essentium3D.HAL.Builder.Wrapper;
 using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Enum;
 using Essentium3D.HAL.Builder.Factory.Interfaces;
+using Essentium3D.Agito.Messaging;
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class AxisFactory : IFactory<Axis>
@@ -29,7 +29,7 @@ namespace Essentium3D.HAL.Builder.Factory
             
         }
         #endregion
-        public Axis Create(string propertiesConfigurationFile) {
+        public Axis Create(string propertiesConfigurationFile, Messenger messenger) {
             return new Axis(propertiesConfigurationFile);
         }
 

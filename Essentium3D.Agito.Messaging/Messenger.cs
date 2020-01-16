@@ -6,31 +6,48 @@ using System.Linq;
 
 namespace Essentium3D.Agito.Messaging
 {
-    public class Messenger
+    public partial class Messenger
     {
 
         /// <summary>
         /// TODO: move this messenger to its Agito folder so that we can have more than one Messaging services
         /// </summary>
-        private readonly int _type;
+        /// 
+        public bool IsConnected { get { return CommAPI.IsConnected; } }
+        public string IpAddress { get; set; }
+        public CommAPI CommAPI { get; }
+
+        public string PropertiesConfigurationFile { get; set; }
+        public int AACommControllerType { get; set; }
+        
         private const bool _showAllStat = false;
+
+        public Messenger()
+        {
+            CommAPI = new CommAPI();
+        }
         public Messenger(int type, string ipAddress)
         {
             CommAPI = new CommAPI();
             IpAddress = ipAddress;
-            _type = type;
+            AACommControllerType = type;
         }
 
+        public Messenger(string configurationPropertiesFile)
+        {
+            PropertiesConfigurationFile = configurationPropertiesFile;
+            SetParameters(configurationPropertiesFile);
+        }
+
+
         internal ControllerIdentityContainer IdentityContainer { get { return CommAPI.IdentityContainer; } }
-        public bool IsConnected { get { return CommAPI.IsConnected; } }
-        public string IpAddress { get; }
-        public CommAPI CommAPI { get; }
+        
         public ConnectResult Connect(string connectionName, bool forceAboutData)
         {
             var _segments = IpAddress.Split('.').ToList();
             return CommAPI.Connect(new ConnectionData
             {
-                ControllerType = _type,
+                ControllerType = AACommControllerType,
                 CommChannelType = ChannelType.Ethernet,
                 ET_IP_1 = Convert.ToInt32(_segments.ElementAt(0)),
                 ET_IP_2 = Convert.ToInt32(_segments.ElementAt(1)),
@@ -59,7 +76,7 @@ namespace Essentium3D.Agito.Messaging
             try
             {
                 if (showInConsole)
-                    MessageToConsole(message);
+                    DisplayMessageInConsole(message);
 
                 CommAPI.Send(new AACommMessage(GenericCallBack, message, messageType));
             }
@@ -70,26 +87,13 @@ namespace Essentium3D.Agito.Messaging
 
         }
 
-        private void MessageToConsole(string message)
-        {
-            if (message.Substring(0, 4) == "AAll")
-            {
-                if (_showAllStat)
-                {
-                    Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
-                }
-            }
-            else
-                Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
-        }
-
         public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
         {
             try
             {
 
                 if (showInConsole)
-                    MessageToConsole(message);
+                    DisplayMessageInConsole(message);
                 EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
                 var _aaComMessage = new AACommMessage(eventHandler += GenericCallBack, message, messageType);
                 CommAPI.Send(_aaComMessage);
@@ -101,22 +105,59 @@ namespace Essentium3D.Agito.Messaging
 
         }
 
+        public void SendMessage(Message message)
+        {
+            try
+            {
+                EventHandler<AACommEventArgs> eventHandler = null;
+                AACommMessage aaCommMessage = null;
+
+                if(message.ShowInConsole == true)
+                {
+                    DisplayMessageInConsole(message.Body);
+                }
+
+                if(message.Action != null)
+                {
+                    eventHandler = new EventHandler<AACommEventArgs>(message.Action);
+                    eventHandler += GenericCallBack;
+                    aaCommMessage = new AACommMessage(eventHandler, message.Body, message.MessageType);
+                }
+                else
+                {
+                    aaCommMessage = new AACommMessage(GenericCallBack, message.Body, message.MessageType);
+                }
+                if(aaCommMessage != null)
+                {
+                    CommAPI.Send(aaCommMessage);
+                }
+                else
+                {
+                    throw new Exception("AACommMessage was null");
+                }
+                
+            }catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
         {
-            ErrorIntercepto(arg2);
+            HandleResponse(arg2);
             if (arg2.MsgReceived.Length > 100)
             {
                 if (_showAllStat)
                     Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived.Substring(0, 20)}...");
             }
-
             else
+            {
                 Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived}");
+            } 
 
         }
 
-
-        private static void ErrorIntercepto(AACommEventArgs response)
+        private static void HandleResponse(AACommEventArgs response)
         {
             if (response.IsError)
             {
@@ -128,5 +169,17 @@ namespace Essentium3D.Agito.Messaging
             }
         }
 
+        private void DisplayMessageInConsole(string message)
+        {
+            if (message.Substring(0, 4) == "AAll")
+            {
+                if (_showAllStat)
+                {
+                    Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
+                }
+            }
+            else
+                Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
+        }
     }
 }

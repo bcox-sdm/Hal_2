@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Enum;
+using Essentium3D.Agito.Core.Enum;
 using Essentium3D.HAL.Builder.Wrapper;
 namespace Essentium3D.HAL.Builder.Wrapper
 {   
