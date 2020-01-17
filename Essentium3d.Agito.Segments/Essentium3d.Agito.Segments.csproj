@@ -44,6 +44,8 @@
     <Compile Include="AgitoConverter.cs" />
     <Compile Include="CNCSegment.cs" />
     <Compile Include="CNCSegmentWrapper.cs" />
+    <Compile Include="Factory\CNCSegmentFactory.cs" />
+    <Compile Include="Factory\Methods.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="CNCSegmentTypes.cs" />
     <Compile Include="Simulators\CNCStatus.cs" />
