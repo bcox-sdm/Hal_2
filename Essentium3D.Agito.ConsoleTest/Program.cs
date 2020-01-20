@@ -1,5 +1,4 @@
-﻿using Essentium3D.AgitoController.Process;
-using System;
+﻿using System;
 
 namespace Essentium3D.Agito.ConsoleTest
 {
@@ -14,7 +13,6 @@ namespace Essentium3D.Agito.ConsoleTest
             //presskey();
             //process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
             //process.Start();
-            
 
             //presskey();
             //process.SetJogXYDistance(20000);

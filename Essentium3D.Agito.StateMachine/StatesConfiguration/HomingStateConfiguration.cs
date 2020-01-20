@@ -3,36 +3,35 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
+using System.Threading.Tasks;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class HomingStateConfiguration : IStateConfiguration
     {
-        private static IRutines _rutine;
+        private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _rutine = rutines;
+            _routine = routines;
             _machine = machine;
             _machine.Configure(MainState.HOMING)
-                    .Permit(MainTrigger.End, MainState.TURNING_OFF)
-                    .Permit(MainTrigger.Abort, MainState.ABORTING)
-                    .Permit(MainTrigger.Ready, MainState.READY)
-                    .OnEntry(() => OnEntry())
-                    .OnActivate(() => OnActivate())
-                    .OnDeactivate(() => OnDeactivate())
-                    .OnExit(() => OnExit());
+                .SubstateOf(MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER)
+                .Permit(MainTrigger.GoToReady, MainState.READY)
+                .OnEntry(OnEntry)
+                .OnActivateAsync(OnActivate)
+                .OnExit(OnExit);
         }
 
-        private static void OnActivate()
+        private static void OnEntry()
         {
-            Console.WriteLine("Homing Activated");
+            Console.WriteLine("Homing Started");
             try
             {
-                _rutine.Home();
-                _machine.Fire(MainTrigger.Ready);
-
+                _routine.Home();
             }
             catch (Exception)
             {
@@ -40,24 +39,27 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.Abort);
             }
 
-
-
         }
-
-        private static void OnEntry()
+        private static async Task OnActivate()
         {
 
+            await StartCheckTask();
+
         }
 
-        private static void OnDeactivate()
+        public static async Task StartCheckTask()
         {
+            await Task.Run(() => {
+                while (_routine.IsHoming)
+                {
 
+                }
+                _machine.Fire(MainTrigger.Halt);
+            });
         }
-
         private static void OnExit()
         {
-
-
+            _routine.Halt();
         }
     }
 }

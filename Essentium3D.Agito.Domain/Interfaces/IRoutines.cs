@@ -1,10 +1,10 @@
 ﻿namespace Essentium3D.Agito.Domain.Interfaces
 {
-    public interface IRutines
+    public interface IRoutines
     {
         bool Connect();
         dynamic CurrentValues();
-        void Disconect();
+        void Disconnect();
         void EJogDistance(Directions direction);
         void Hozzle(bool value);
         void KillAll();
@@ -31,5 +31,15 @@
         void YJogDistance(Directions direction);
         void YJogVelocity(Directions direction);
         void ZJogDistance(Directions direction);
+        void Halt();
+        void ZJogVelocity(Directions direction);
+        void EJogVelocity(Directions direction);
+        void Park();
+        bool IsPrinting { get; set; }
+        bool IsHoming { get; set; }
+        bool IsJogging { get; set; }
+        bool IsParking { get; set; }
+        bool PermitABL();
+        bool CheckFaults();
     }
 }

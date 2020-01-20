@@ -1,4 +1,6 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
+﻿using System;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -7,35 +9,50 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     class JogVelStateConfiguration
     {
-        private static IRutines _rutine;
+        private static IRoutines _routine;
+        private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRutines rutines, StateMachine<MainState, MainTrigger> _machine)
+        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine,
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> jogVelTrigger)
         {
-            _rutine = rutines;
-            _machine.Configure(MainState.JOG_VEL)
+            _routine = routines;
+            _machine = machine;
+            _machine.Configure(MainState.JOGGING_VEL)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.Halt, MainState.HALT)
-                .Permit(MainTrigger.Abort, MainState.ABORTING)
-                    .OnEntry(() => OnEntry())
-                    .OnActivate(() => OnActivate())
-                    .OnDeactivate(() => OnDeactivate())
-                    .OnExit(() => OnExit());
+                .Permit(MainTrigger.Halt, MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
+                                                                      //.PermitReentry()
+                .OnEntryFrom(jogVelTrigger, OnEntry)
+                .OnExit(OnExit);
         }
 
-        private static void OnActivate()
+        private static void OnEntry(Tuple<char, Directions> jogCommand)
         {
-        }
 
-        private static void OnEntry()
-        {
-        }
+            switch (jogCommand.Item1)
+            {
+                case 'X':
+                    _routine.XJogVelocity(jogCommand.Item2);
+                    break;
+                case 'Y':
+                    _routine.YJogVelocity(jogCommand.Item2);
+                    break;
+                case 'Z':
+                    _routine.ZJogVelocity(jogCommand.Item2);
+                    break;
+                case 'E':
+                    _routine.EJogVelocity(jogCommand.Item2);
+                    break;
 
-        private static void OnDeactivate()
-        {
+            }
         }
 
         private static void OnExit()
         {
+            _routine.Halt();
+
         }
+
     }
 }
