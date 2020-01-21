@@ -8,7 +8,7 @@ using Stateless.Graph;
 using System;
 using System.CodeDom;
 using System.Collections.Generic;
-
+using Essentium3D.Archimedes;
 namespace Essentium3D.Agito.StateMachine.Process
 {
     public class PrintProcess
@@ -19,6 +19,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> JogVelTrigger;
         private readonly IRoutines _routines;
+        private readonly ArchimedesWrapper archimedes;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         #endregion
@@ -30,6 +31,12 @@ namespace Essentium3D.Agito.StateMachine.Process
         public PrintProcess(IRoutines routines)
         {
             _routines = routines;
+            InitializeStateMachine();
+        }
+
+        public PrintProcess(ArchimedesWrapper archimedes)
+        {
+            this.archimedes = archimedes;
             InitializeStateMachine();
         }
 
