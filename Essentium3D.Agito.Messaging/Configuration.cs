@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.Messaging
         private const string defaultNamespace = "/Messaging/{0}";
         public void SetParameters(string configurationPropertiesFile)
         {
-            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL("Essentium3D.HAL.Builder.dll", $"Essentium3D.HAL.Builder.Configuration.Vendor.Agito.Axis.{configurationPropertiesFile}");
+            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL("Essentium3D.HAL.Builder.dll", $"Essentium3D.HAL.Builder.Configuration.Vendor.Agito.Messaging.{configurationPropertiesFile}");
 
             IpAddress = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "IpAddress"));
             AACommControllerType = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "AACommControllerType")));

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Axis>
+  <Port>A</Port>
+  <UserUnits>
+    <!-- type: mm-->
+    <Numerator>1</Numerator>
+    <Denominator>1000</Denominator>
+  </UserUnits>
+  <PositionLimits>
+    <Min>0</Min>
+    <Max>730</Max>
+  </PositionLimits>
+  <MaxVelocity>1000</MaxVelocity>
+  <!--mm/s-->
+  <MaxAcceleration>10000</MaxAcceleration>
+  <!-- mm/s^2 -->
+  <MaxDeceleration>10000</MaxDeceleration>
+  <EmergencyDeceleration>10000</EmergencyDeceleration>
+  <!-- mm/s^2 -->
+  <MaxJerk>250000</MaxJerk>
+</Axis>

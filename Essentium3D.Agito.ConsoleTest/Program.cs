@@ -1,4 +1,6 @@
 ﻿using System;
+using Essentium3D.Agito.Product;
+using Essentium3D.Agito.StateMachine.Process;
 
 namespace Essentium3D.Agito.ConsoleTest
 {
@@ -6,7 +8,8 @@ namespace Essentium3D.Agito.ConsoleTest
     {
         static void Main(string[] args)
         {
-            //PrintProcess process = new PrintProcess(new JALOPYPrintController());
+            PrintProcess process = new ProductBuilder().BuildSingleHeadHSE();
+            
             //process.Connect();
             //presskey();
             //process.Homing();

@@ -30,7 +30,7 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
         public Axis Create(string propertiesConfigurationFile, Messenger messenger) {
-            return new Axis(propertiesConfigurationFile);
+            return new Axis(propertiesConfigurationFile,messenger);
         }
 
     }

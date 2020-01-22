@@ -77,6 +77,10 @@
       <Project>{a23dd104-ad06-43b6-94a8-b9aea53abbc4}</Project>
       <Name>Essentium3D.Agito.StateMachine</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Archimedes\Essentium3D.Archimedes.csproj">
+      <Project>{7C27D93D-690C-4437-A493-3F7B589E63A7}</Project>
+      <Name>Essentium3D.Archimedes</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets" Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -80,6 +80,13 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\H.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\E.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z3.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z2.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z1.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Y.xml" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

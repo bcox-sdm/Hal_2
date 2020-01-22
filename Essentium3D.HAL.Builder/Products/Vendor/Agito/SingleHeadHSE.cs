@@ -13,6 +13,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public class SingleHeadHSE : Product, IBuilder
     {
+        public SingleHeadHSE()
+        {
+            Build();
+        }
+
         Axis x, y, e, h; // gantry and head 
         Axis z1, z2, z3; // bed
 

@@ -45,6 +45,10 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
+      <Project>{592CF0AB-4204-403A-B78D-DC939BC0EE2C}</Project>
+      <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.StateMachine\Essentium3D.Agito.StateMachine.csproj">
       <Project>{a23dd104-ad06-43b6-94a8-b9aea53abbc4}</Project>
       <Name>Essentium3D.Agito.StateMachine</Name>
