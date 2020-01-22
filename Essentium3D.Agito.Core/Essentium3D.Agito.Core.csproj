@@ -61,6 +61,7 @@
     <Compile Include="Enum\ControllerPort.cs" />
     <Compile Include="Enum\ControllerType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ToolHead.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">

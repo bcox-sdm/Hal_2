@@ -41,7 +41,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AgitoConverter.cs" />
+    <Compile Include="GnodeConversionRules.cs" />
     <Compile Include="CNCSegment.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="CNCSegmentTypes.cs" />
@@ -50,9 +50,13 @@
     <Compile Include="Utils.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Config\CNCInit.xml" />
+    <Content Include="Config\CNCInitConfig.xml" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
+      <Project>{d5eb3fe2-6013-45f0-9878-586bd7a5a73c}</Project>
+      <Name>Essentium.Converter</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
@@ -60,6 +64,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Gcodes\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
