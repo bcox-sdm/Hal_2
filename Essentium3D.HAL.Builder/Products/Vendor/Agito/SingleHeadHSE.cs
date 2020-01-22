@@ -38,6 +38,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateControllers();
         }
 
+        public void Connect()
+        {
+            PrimaryController.Connect();
+            SecondaryController.Connect();
+        }
+
         public void CreateMessaging()
         {
             PrimaryMessenger = MessagingFactory.Instance.Create("Primary.xml");
@@ -59,16 +65,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateAxisLists()
         {
-            PrimaryControllerAxes = new List<Axis> { x, y, z1,e };
-            SecondaryControllerAxes = new List<Axis> { z2, z3, h};
+            PrimaryControllerAxes = new List<Axis> { x, y, z1, e };
+            SecondaryControllerAxes = new List<Axis> { z2, z3, h };
         }
 
         public void CreateControllers()
         {
-            PrimaryController = ControllerFactory.Instance.Create("Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
-            SecondaryController = ControllerFactory.Instance.Create("Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
+            PrimaryController = ControllerFactory.Instance.Create("SingleHeadHSE.Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
+            SecondaryController = ControllerFactory.Instance.Create("SingleHeadHSE.Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
         }
 
-        
+
     }
 }

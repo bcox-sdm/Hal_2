@@ -34,12 +34,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             InitializeStateMachine();
         }
 
-        public PrintProcess(ArchimedesWrapper archimedes)
-        {
-            this.archimedes = archimedes;
-            InitializeStateMachine();
-        }
-
         /// <summary>
         /// Execute Trigger to change state machine
         /// </summary>

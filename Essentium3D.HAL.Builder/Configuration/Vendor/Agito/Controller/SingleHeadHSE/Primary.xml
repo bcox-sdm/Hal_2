@@ -2,6 +2,6 @@
 <Controller>
   <Vendor>Agito</Vendor>
   <Type>CI_Master</Type>
-  <AACommControllerType>5</AACommControllerType>
+  <AACommControllerType>6</AACommControllerType>
   <IpAddress>172.1.1.101</IpAddress>
 </Controller>

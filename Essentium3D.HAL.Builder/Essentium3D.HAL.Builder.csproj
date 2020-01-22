@@ -67,18 +67,30 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Template\Default.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\X.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\Template\Default.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Primary.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Secondary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\Template\Default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Primary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Secondary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Primary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Primary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Secondary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Secondary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\H.xml" />

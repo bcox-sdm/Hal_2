@@ -9,8 +9,9 @@ namespace Essentium3D.Agito.ConsoleTest
         static void Main(string[] args)
         {
             PrintProcess process = new ProductBuilder().BuildSingleHeadHSE();
+            process.Connect();
             
-            //process.Connect();
+            
             //presskey();
             //process.Homing();
             //presskey();

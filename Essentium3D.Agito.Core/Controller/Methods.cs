@@ -1,101 +1,92 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AAComm.Services;
+﻿using AAComm.Services;
 using AAComm.Shared;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
-using Essentium3D.Agito.Messaging;
+using System;
+using System.Threading.Tasks;
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
-        
+
         public void CreatePorts()
         {
 
         }
 
-        public bool Connect(int attempts = 10)
+        public void Connect()
         {
             bool forceAboutData = false;
-            for (int i = 1; i <= attempts; i++)
+            ConnectResult connectResult = messenger.Connect(forceAboutData);
+            switch (connectResult)
             {
-                ConnectResult connectResult = messenger.Connect(IpAddress, forceAboutData);
+                case ConnectResult.Success:
+                    Console.WriteLine($"Successful Connection to { messenger.IpAddress } Controller at address {messenger.IpAddress}");
+                    Task.Run(() =>
+                    {
+                        CreatePorts();
+                        GenerateAllStat();
+                        CreateCNC();
+                    });
 
-                switch (connectResult)
-                {
-                    case ConnectResult.Success:
-                        Console.WriteLine($"Successful Connection to { IpAddress } Controller at address {IpAddress}");
-                        Task.Run(() =>
-                        {
-
-                            CreatePorts();
-                            GenerateAllStat();
-                            CreateCNC();
-                        });
-                        return true;
-                    case ConnectResult.AlreadyConnected:
-                        Console.WriteLine($"Already exist a connection to { IpAddress } Controller at address {IpAddress}");
-                        return true;
-                    case ConnectResult.AACommServerNotRunning:
-                        Console.WriteLine("Server not running, Start server in progress...");
-                        StartServer("");
-                        break;
-                    case ConnectResult.CorruptAboutFile:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.InvalidConnectionData:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.RequiredConnectionUnavailable:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailIOOperation:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailOpenSocket:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailOpenCommHandler:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailRS232ClearBuffer:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailControllerInBootMode:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailControllerType:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailRS232CableType:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailCANDelay:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailIdentity:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.FailAboutData:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.InvalidControllerType:
-                        // TODO: create logic to handle this
-                        break;
-                    case ConnectResult.CANLibMissing:
-                        // TODO: create logic to handle this
-                        break;
-                    default:
-                        Console.WriteLine($"Connection to  {IpAddress} does not work correctly, ({connectResult.ToString()})");
-                        throw new AAConnectionException(connectResult);
-                }
-
+                    break;
+                case ConnectResult.AlreadyConnected:
+                    Console.WriteLine($"Already exist a connection to { messenger.IpAddress } Controller at address {messenger.IpAddress}");
+                    break;
+                case ConnectResult.AACommServerNotRunning:
+                    Console.WriteLine("AAComm Server Not Running");
+                    StartServer("");
+                    Connect();
+                    break;
+                case ConnectResult.CorruptAboutFile:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.InvalidConnectionData:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.RequiredConnectionUnavailable:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailIOOperation:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailOpenSocket:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailOpenCommHandler:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailRS232ClearBuffer:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailControllerInBootMode:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailControllerType:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailRS232CableType:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailCANDelay:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailIdentity:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.FailAboutData:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.InvalidControllerType:
+                    // TODO: create logic to handle this
+                    break;
+                case ConnectResult.CANLibMissing:
+                    // TODO: create logic to handle this
+                    break;
+                default:
+                    Console.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
+                    throw new AAConnectionException(connectResult);
             }
-            return false;
         }
         public void Disconnect()
         {
@@ -128,6 +119,7 @@ namespace Essentium3D.Agito.Core
         }
         private string StartServer(string path)
         {
+            Console.WriteLine("Start Server...");
             return messenger.StartServer(path);
         }
         private void CreateCNC()

@@ -37,12 +37,13 @@ namespace Essentium3D.Agito.Messaging
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             SetParameters(configurationPropertiesFile);
+            CommAPI = new CommAPI();
         }
 
 
         internal ControllerIdentityContainer IdentityContainer { get { return CommAPI.IdentityContainer; } }
         
-        public ConnectResult Connect(string connectionName, bool forceAboutData)
+        public ConnectResult Connect(bool forceAboutData)
         {
             var _segments = IpAddress.Split('.').ToList();
             return CommAPI.Connect(new ConnectionData
@@ -53,7 +54,7 @@ namespace Essentium3D.Agito.Messaging
                 ET_IP_2 = Convert.ToInt32(_segments.ElementAt(1)),
                 ET_IP_3 = Convert.ToInt32(_segments.ElementAt(2)),
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
-                Name = connectionName
+                Name = IpAddress
             }, forceAboutData);
         }
         public string StartServer(string path)

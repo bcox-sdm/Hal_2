@@ -27,7 +27,7 @@ namespace Essentium3D.Agito.Core
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             AxesList = axesList;
-            //SetParameters(configurationPropertiesFile);
+            SetParameters(configurationPropertiesFile);
             this.messenger = messenger;
         }
     }

@@ -19,9 +19,10 @@ namespace Essentium3D.Archimedes
         public bool IsJogging { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
         public bool IsParking { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
 
-        public bool Connect()
+        public void Connect()
         {
-            return true;
+            product.Connect();
+
         }
 
         public dynamic CurrentValues()
