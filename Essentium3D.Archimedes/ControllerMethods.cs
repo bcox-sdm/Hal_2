@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
+using System;
 using System.Collections.Generic;
 
 namespace Essentium3D.Archimedes
@@ -30,12 +31,19 @@ namespace Essentium3D.Archimedes
         }
         #endregion
 
-        public void Connect(List<Controller> controllers) {
+        internal void Connect(List<Controller> controllers) {
             foreach (var ctrl in controllers)
             {
                 ctrl.Connect();
             }
         }
 
+        internal void ResetAllAxes(List<Controller> controllers)
+        {
+            foreach (var ctrl in controllers)
+            {
+                
+            }
+        }
     }
 }

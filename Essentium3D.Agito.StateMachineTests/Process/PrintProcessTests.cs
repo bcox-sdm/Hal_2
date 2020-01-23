@@ -14,7 +14,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
         internal Mock<IRoutines> GetMock()
         {
             var mock = new Mock<IRoutines>();
-            mock.Setup(routine => routine.Connect()).Returns(true);
+            mock.Setup(routine => routine.Connect());
             mock.Setup(routine => routine.PermitPark()).Returns(false);
             mock.Setup(routine => routine.PermitABL()).Returns(false);
             mock.Setup(routine => routine.PermitRunning()).Returns(false);
@@ -63,7 +63,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
         public void ConnectTest()
         {
             Mock<IRoutines> _mock = new Mock<IRoutines>();
-            _mock.Setup(routine => routine.Connect()).Returns(true);
+            _mock.Setup(routine => routine.Connect());
 
             PrintProcess _process = new PrintProcess(_mock.Object);
             _process.Connect();

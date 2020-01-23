@@ -67,7 +67,7 @@ namespace Essentium3D.Archimedes
 
         public void ResetAxes()
         {
-            throw new System.NotImplementedException();
+            ControllerMethods.Instance.ResetAllAxes(product.Controllers);
         }
 
         public void SetFileDirectory(string fileDirectory)
