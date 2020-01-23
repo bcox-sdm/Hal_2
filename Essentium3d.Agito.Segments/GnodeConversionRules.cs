@@ -36,6 +36,7 @@ namespace Essentium3d.Agito.Segments
                 {
                     gnode.Line = i;
                     SegmentsBuffer.AddRange(ConvertGnodeToSegment(gnode));   // Could return one or more segments on a list
+                    //TODO Add AutoCorner if possible
                     lastMotion = new MotionStatus(gnode.Motion);                     // Remember last motion
                 }
             }
@@ -72,10 +73,9 @@ public static List<CNCSegment> ConvertGnodeToSegment(Gnode gnode)
                              *      - Check if gnode.Eratio changed from previous gnode, if yes
                              *              Add Segment as defined in here https://itexico.atlassian.net/wiki/x/-YAJNg
                              *              Update CNCStatus with new ERatio
-                             *      - Add Segment as defined in here TODO LinearMotionSegment
+                             *      - Add Segment as defined in here https://itexico.atlassian.net/wiki/x/AYCCNg
                              * 
                             */
-
                             break;
                         // G2, G3
                         // G2 [E<pos>] [F<rate>] I<offset> J<offset> R<radius> [X<pos>] [Y<pos>] [Z<pos>]
