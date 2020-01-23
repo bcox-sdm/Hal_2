@@ -1,14 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Interfaces;
-//using Essentium3D.HAL.Builder.Wrapper;
-using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Factory;
-using Essentium3D.HAL.Builder.Products.Abstract;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Messaging;
+using Essentium3D.HAL.Builder.Factory;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Abstract;
+using System;
+using System.Collections.Generic;
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public class SingleHeadHSE : Product, IBuilder
@@ -23,6 +19,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         List<Axis> PrimaryControllerAxes { get; set; }
         List<Axis> SecondaryControllerAxes { get; set; }
+        public List<Controller> Controllers { get; set; }
+
 
         Controller PrimaryController { get; set; }
         Controller SecondaryController { get; set; }
@@ -36,13 +34,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateAxes();
             CreateAxisLists();
             CreateControllers();
+            CreateControllersList();
         }
 
-        public void Connect()
-        {
-            PrimaryController.Connect();
-            SecondaryController.Connect();
-        }
 
         public void CreateMessaging()
         {
@@ -75,6 +69,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SecondaryController = ControllerFactory.Instance.Create("SingleHeadHSE.Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
         }
 
-
+        public void CreateControllersList()
+        {
+            Controllers = new List<Controller> { PrimaryController, SecondaryController };
+        }
     }
 }
