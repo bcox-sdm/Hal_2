@@ -47,8 +47,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             //PrimaryMessenger = MessagingFactory.Instance.Create("Primary.xml");
             //SecondaryMessenger = MessagingFactory.Instance.Create("Secondary.xml");
 
-            PrimaryMessenger = MessagingFactory.Instance.Create("Messenger.Primary.xml", new MessagingConfiguration());
-            SecondaryMessenger = MessagingFactory.Instance.Create("Messenger.Secondary.xml", new MessagingConfiguration());
+            PrimaryMessenger = MessagingFactory.Instance.Create("Messaging.Primary.xml", new MessagingConfiguration());
+            SecondaryMessenger = MessagingFactory.Instance.Create("Messaging.Secondary.xml", new MessagingConfiguration());
         }
 
         public void CreateAxes()
@@ -81,8 +81,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             //PrimaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
             //SecondaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
-            PrimaryController = ControllerFactory.Instance.Create("Controller.Primary.xml", new ControllerConfiguration(),PrimaryControllerAxes, PrimaryControllerRegisters, PrimaryMessenger);
-            SecondaryController = ControllerFactory.Instance.Create("Controller.Secondary.xml", new ControllerConfiguration(), SecondaryControllerAxes, SecondaryControllerRegisters, SecondaryMessenger);
+            PrimaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Primary.xml", new ControllerConfiguration(),PrimaryControllerAxes, PrimaryControllerRegisters, PrimaryMessenger);
+            SecondaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Secondary.xml", new ControllerConfiguration(), SecondaryControllerAxes, SecondaryControllerRegisters, SecondaryMessenger);
         }
 
         public void CreateControllersList()
