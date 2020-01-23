@@ -22,6 +22,8 @@ namespace Essentium3D.Agito.Core
         List<Axis> AxesList { get; set; }
 
         List<Register> RegistersList { get; set; }
+
+        public int Order { get; set; }
         
     }
 }

@@ -81,8 +81,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             //PrimaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
             //SecondaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
-            PrimaryController = ControllerFactory.Instance.Create(PrimaryControllerAxes, PrimaryControllerRegisters, PrimaryMessenger);
-            SecondaryController = ControllerFactory.Instance.Create(SecondaryControllerAxes, SecondaryControllerRegisters, SecondaryMessenger);
+            PrimaryController = ControllerFactory.Instance.Create("Controller.Primary.xml", new ControllerConfiguration(),PrimaryControllerAxes, PrimaryControllerRegisters, PrimaryMessenger);
+            SecondaryController = ControllerFactory.Instance.Create("Controller.Secondary.xml", new ControllerConfiguration(), SecondaryControllerAxes, SecondaryControllerRegisters, SecondaryMessenger);
         }
 
         public void CreateControllersList()

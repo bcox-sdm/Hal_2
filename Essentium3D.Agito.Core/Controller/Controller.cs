@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Domain.Configuration;
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
@@ -35,6 +36,14 @@ namespace Essentium3D.Agito.Core
 
         public Controller(List<Axis> axesList, List<Register> registersList, Messenger messenger)
         {
+            AxesList = axesList;
+            RegistersList = registersList;
+            this.messenger = messenger;
+        }
+
+        public Controller(ControllerConfiguration configuration, List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        {
+            Order = configuration.Order;
             AxesList = axesList;
             RegistersList = registersList;
             this.messenger = messenger;
