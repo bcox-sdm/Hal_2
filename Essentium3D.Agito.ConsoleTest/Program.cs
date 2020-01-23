@@ -1,6 +1,8 @@
 ﻿using System;
 using Essentium3D.Agito.Product;
+using Essentium3D.Agito.StateMachine;
 using Essentium3D.Agito.StateMachine.Process;
+using Essentium3D.Archimedes;
 
 namespace Essentium3D.Agito.ConsoleTest
 {
@@ -8,7 +10,8 @@ namespace Essentium3D.Agito.ConsoleTest
     {
         static void Main(string[] args)
         {
-            PrintProcess process = new ProductBuilder().BuildSingleHeadHSE();
+            ArchimedesWrapper archimedes = new ProductBuilder().BuildSingleHeadHSE();
+            PrintProcess process = new PrintProcess(new Rutines(archimedes));
             process.Connect();
             
             

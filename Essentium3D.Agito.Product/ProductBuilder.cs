@@ -8,11 +8,10 @@ namespace Essentium3D.Agito.Product
 {
     public class ProductBuilder
     {
-        public PrintProcess BuildSingleHeadHSE()
+        public ArchimedesWrapper BuildSingleHeadHSE()
         {
             SingleHeadHSE singleHeadHSE = ProductFactory.Instance.Create(ControllerType.CI_Master) as SingleHeadHSE;
-            ArchimedesWrapper archimedesWrapper = new ArchimedesWrapper(singleHeadHSE);
-           return new PrintProcess(archimedesWrapper);
+            return new ArchimedesWrapper(singleHeadHSE);
         }
 
         

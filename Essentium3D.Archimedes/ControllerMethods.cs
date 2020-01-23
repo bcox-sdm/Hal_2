@@ -31,19 +31,17 @@ namespace Essentium3D.Archimedes
         }
         #endregion
 
-        internal void Connect(List<Controller> controllers) {
+        public void Connect(List<Controller> controllers)
+        {
             foreach (var ctrl in controllers)
             {
                 ctrl.Connect();
             }
         }
 
-        internal void ResetAllAxes(List<Controller> controllers)
+        public void ResetAllAxes(List<Controller> controllers)
         {
-            foreach (var ctrl in controllers)
-            {
-                
-            }
+            
         }
     }
 }
