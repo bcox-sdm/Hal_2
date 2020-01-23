@@ -13,6 +13,7 @@ namespace Essentium3D.Archimedes
         }
 
         public AxisMethods AxisMethods { get { return AxisMethods.Instance; } }
+        public ControllerMethods ControllerMethods { get { return ControllerMethods.Instance; } }
 
         public bool IsPrinting { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
         public bool IsHoming { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
@@ -21,8 +22,7 @@ namespace Essentium3D.Archimedes
 
         public void Connect()
         {
-            product.Connect();
-
+            ControllerMethods.Connect(product.Controllers);
         }
 
         public dynamic CurrentValues()
@@ -67,7 +67,7 @@ namespace Essentium3D.Archimedes
 
         public void ResetAxes()
         {
-            throw new System.NotImplementedException();
+            ControllerMethods.Instance.ResetAllAxes(product.Controllers);
         }
 
         public void SetFileDirectory(string fileDirectory)
