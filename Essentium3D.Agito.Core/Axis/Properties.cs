@@ -11,7 +11,7 @@ namespace Essentium3D.Agito.Core
         public OnOff Status { get; set; }
         internal MotionStat MotionStat { get; }
         public bool Homing { get; internal set; }
-
+        public string Port { get; set; }
         public int MaxAcceleration { get; set; }
 
         public int MaxDeceleration { get; set; }
@@ -20,7 +20,7 @@ namespace Essentium3D.Agito.Core
 
         public int MaxJerk { get; set; }
 
-        public string Port { get; set; }
+        
         //TODO: change Port into ControllerPort
 
         public MotionModeType MotionMode

@@ -34,5 +34,9 @@ namespace Essentium3D.HAL.Builder.Factory
             return new Controller(propertiesConfigurationFile, axesList, messenger);
         }
 
+        public Controller Create(List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        {
+            return new Controller(axesList, registersList, messenger);
+        }
     }
 }

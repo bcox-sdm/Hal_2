@@ -53,9 +53,22 @@ namespace Essentium3D.ConfigurationReader
 
         public string GetValueFromXPath(XmlDocument document, string xpath)
         {
-            string result = document.SelectSingleNode(xpath).InnerText;
+            string result = document.SelectSingleNode(xpath).InnerText.Trim();
             return result;
         }
+
+        public XmlNodeList GetValuesListFromXPath(XmlDocument document, string xpath)
+        {
+            XmlNodeList result = document.SelectNodes(xpath);
+            return result;
+        }
+
+        public string GetValueFromXPath(XmlNode node, string xpath)
+        {
+            string result = node.SelectSingleNode(xpath).InnerText.Trim();
+            return result;
+        }
+
         #endregion
     }
 }
