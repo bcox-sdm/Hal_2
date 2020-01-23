@@ -1,9 +1,9 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Abstract;
-using System;
 using System.Collections.Generic;
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -28,11 +28,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         Messenger PrimaryMessenger { get; set; }
         Messenger SecondaryMessenger { get; set; }
 
+        List<Register> PrimaryControllerRegisters { get; set; }
+        List<Register> SecondaryControllerRegisters { get; set; }
+
         public void Build()
         {
             CreateMessaging();
             CreateAxes();
             CreateAxisLists();
+            CreateRegisters();
             CreateControllers();
             CreateControllersList();
         }
@@ -40,20 +44,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateMessaging()
         {
-            PrimaryMessenger = MessagingFactory.Instance.Create("Primary.xml");
-            SecondaryMessenger = MessagingFactory.Instance.Create("Secondary.xml");
+            //PrimaryMessenger = MessagingFactory.Instance.Create("Primary.xml");
+            //SecondaryMessenger = MessagingFactory.Instance.Create("Secondary.xml");
+
+            PrimaryMessenger = MessagingFactory.Instance.Create("Messenger.Primary.xml", new MessagingConfiguration());
+            SecondaryMessenger = MessagingFactory.Instance.Create("Messenger.Secondary.xml", new MessagingConfiguration());
         }
 
         public void CreateAxes()
         {
-            x = AxisFactory.Instance.Create("X.xml", PrimaryMessenger); //X xml configuration file
-            y = AxisFactory.Instance.Create("Y.xml", PrimaryMessenger); //Y xml configuration file
-            z1 = AxisFactory.Instance.Create("Z1.xml", PrimaryMessenger); //Z1 xml configuration file
-            e = AxisFactory.Instance.Create("E.xml", PrimaryMessenger); //E xml configuration file
+            x = AxisFactory.Instance.Create("Axis.X.xml", new AxisConfiguration(), PrimaryMessenger); //X xml configuration file
+            y = AxisFactory.Instance.Create("Axis.Y.xml", new AxisConfiguration(), PrimaryMessenger); //Y xml configuration file
+            z1 = AxisFactory.Instance.Create("Axis.Z1.xml", new AxisConfiguration(), PrimaryMessenger); //Z1 xml configuration file
+            e = AxisFactory.Instance.Create("Axis.E.xml", new AxisConfiguration(), PrimaryMessenger); //E xml configuration file
 
-            z2 = AxisFactory.Instance.Create("Z2.xml", SecondaryMessenger); //Z2 xml configuration file
-            z3 = AxisFactory.Instance.Create("Z3.xml", SecondaryMessenger); //Z3 xml configuration file
-            h = AxisFactory.Instance.Create("H.xml", SecondaryMessenger); //H xml configuration file
+            z2 = AxisFactory.Instance.Create("Axis.Z2.xml", new AxisConfiguration(), SecondaryMessenger); //Z2 xml configuration file
+            z3 = AxisFactory.Instance.Create("Axis.Z3.xml", new AxisConfiguration(), SecondaryMessenger); //Z3 xml configuration file
+            h = AxisFactory.Instance.Create("Axis.H.xml", new AxisConfiguration(), SecondaryMessenger); //H xml configuration file
 
         }
 
@@ -63,10 +70,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SecondaryControllerAxes = new List<Axis> { z2, z3, h };
         }
 
+        private void CreateRegisters()
+        {
+            PrimaryControllerRegisters = RegisterFactory.Instance.CreateList("Register.Primary.xml");
+            SecondaryControllerRegisters = RegisterFactory.Instance.CreateList("Register.Secondary.xml");
+        }
+
+
         public void CreateControllers()
         {
-            PrimaryController = ControllerFactory.Instance.Create("SingleHeadHSE.Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
-            SecondaryController = ControllerFactory.Instance.Create("SingleHeadHSE.Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
+            //PrimaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
+            //SecondaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
+            PrimaryController = ControllerFactory.Instance.Create(PrimaryControllerAxes, PrimaryControllerRegisters, PrimaryMessenger);
+            SecondaryController = ControllerFactory.Instance.Create(SecondaryControllerAxes, SecondaryControllerRegisters, SecondaryMessenger);
         }
 
         public void CreateControllersList()

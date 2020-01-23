@@ -4,6 +4,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
 using System;
 using System.Threading.Tasks;
+using System.Collections;
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
@@ -136,6 +137,11 @@ namespace Essentium3D.Agito.Core
             }
 
             return axesMask;
+        }
+
+        public string GetRegisterCodeByName(string registerName)
+        {
+            return string.Empty;
         }
     }
 }

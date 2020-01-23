@@ -10,6 +10,10 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
+        public Controller()
+        {
+
+        }
         public Controller(int type, string ipAddress)
         {
             //IpAddress = ipAddress;
@@ -20,14 +24,19 @@ namespace Essentium3D.Agito.Core
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             AxesList = axesList;
-            SetParameters(configurationPropertiesFile);
         }
 
         public Controller(string configurationPropertiesFile, List<Axis> axesList, Messenger messenger)
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             AxesList = axesList;
-            SetParameters(configurationPropertiesFile);
+            this.messenger = messenger;
+        }
+
+        public Controller(List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        {
+            AxesList = axesList;
+            RegistersList = registersList;
             this.messenger = messenger;
         }
     }

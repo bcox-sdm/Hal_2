@@ -41,6 +41,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Configuration\XMLConfigurationParameters.cs" />
+    <Compile Include="Factory\RegisterFactory.cs" />
     <Compile Include="Products\Vendor\Agito\Enum\ControllerType.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
@@ -59,9 +61,17 @@
       <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
+      <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
+      <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
       <Project>{9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a}</Project>
       <Name>Essentium3D.Agito.Messaging</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
+      <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>
+      <Name>Essentium3D.ConfigurationReader</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
@@ -99,6 +109,12 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z2.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Y.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Register\Primary.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Register\Secondary.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

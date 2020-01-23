@@ -3,7 +3,7 @@ using AAComm.Services;
 using AAComm.Shared;
 using System;
 using System.Linq;
-
+using Essentium3D.Agito.Domain.Configuration;
 namespace Essentium3D.Agito.Messaging
 {
     public partial class Messenger
@@ -40,6 +40,11 @@ namespace Essentium3D.Agito.Messaging
             CommAPI = new CommAPI();
         }
 
+        public Messenger(MessagingConfiguration configuration)
+        {
+            SetParameters(configuration);
+            CommAPI = new CommAPI();
+        }
 
         internal ControllerIdentityContainer IdentityContainer { get { return CommAPI.IdentityContainer; } }
         
