@@ -116,5 +116,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Register\Secondary.xml" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Configuration\Vendor\Agito\Toolhead\T0.xml" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
