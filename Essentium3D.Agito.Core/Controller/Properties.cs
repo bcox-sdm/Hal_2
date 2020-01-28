@@ -19,7 +19,7 @@ namespace Essentium3D.Agito.Core
 
         public string PropertiesConfigurationFile { get; set; }
 
-        List<Axis> AxesList { get; set; }
+        public List<Axis> AxesList { get; set; }
 
         List<Register> RegistersList { get; set; }
 

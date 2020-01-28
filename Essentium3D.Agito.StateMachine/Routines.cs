@@ -2,28 +2,30 @@
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Archimedes;
 using System;
+using System.Linq;
 
 namespace Essentium3D.Agito.StateMachine
 {
-    public class Rutines : IRoutines
+    public class Routines : IRoutines
     {
         private ArchimedesWrapper _wrapper;
 
-        public Rutines(ArchimedesWrapper wrapper)
+        public Routines(ArchimedesWrapper wrapper)
         {
             _wrapper = wrapper;
         }
 
 
         public bool IsPrinting { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public bool IsHoming { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public bool IsHoming {
+            get {
+                if (_wrapper.Product.Controllers.SelectMany(x => x.AxesList).Any(x => x.Homing == false))
+                    return false;
+                return true;
+            }
+        }
         public bool IsJogging { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public bool IsParking { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-
-        public bool CheckFaults()
-        {
-            throw new NotImplementedException();
-        }
 
         public void Connect()
         {
@@ -52,12 +54,22 @@ namespace Essentium3D.Agito.StateMachine
 
         public void Halt()
         {
-            throw new NotImplementedException();
+            Stop();
         }
 
         public void Home()
         {
-            throw new NotImplementedException();
+            KillAll();
+            foreach (var ctrl in _wrapper.Product.Controllers)
+            {
+                if (ctrl.Order != 1)
+                {
+                    ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("HomeAxes")}=1");
+                }
+                else {
+                    ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Home(axis));
+                }
+            }
         }
 
         public void Hozzle(bool value)
@@ -67,7 +79,7 @@ namespace Essentium3D.Agito.StateMachine
 
         public void KillAll()
         {
-            throw new NotImplementedException();
+            ResetAxes();
         }
 
         public void Park()
@@ -92,12 +104,21 @@ namespace Essentium3D.Agito.StateMachine
 
         public void PrepareMachine()
         {
-            throw new NotImplementedException();
-        }
+            foreach (var ctrl in _wrapper.Product.Controllers)
+                ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.PowerOn(axis));
 
+            _wrapper.ControllerMethods.SyncAxes(_wrapper.Product.Controllers.Where(controller => controller.Order != 1).ToList(), true);
+
+        }
         public void ResetAxes()
         {
-            _wrapper.ControllerMethods.ResetAllAxes(_wrapper.Product.Controllers);
+            foreach (var ctrl in _wrapper.Product.Controllers)
+            {
+                if (ctrl.Order != 1)
+                    ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("AxesReset")}=1");
+                else
+                    ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Reset(axis));
+            }
         }
 
         public void SetFileDirectory(string fileDirectory)
@@ -157,7 +178,7 @@ namespace Essentium3D.Agito.StateMachine
 
         public void Stop()
         {
-            throw new NotImplementedException();
+            _wrapper.Product.Controllers.SelectMany(x => x.AxesList).ToList().ForEach(axis => _wrapper.AxisMethods.Stop(axis));
         }
 
         public void TurningOff()

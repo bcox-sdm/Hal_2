@@ -21,9 +21,15 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
+                .Permit(MainTrigger.Halt, MainState.READY)
                 .OnEntry(OnEntry)
-                .OnActivateAsync(OnActivate)
+                .OnActivate(OnActivate)
                 .OnExit(OnExit);
+        }
+
+        private static void OnActivate()
+        {
+            StartCheckTask();
         }
 
         private static void OnEntry()
@@ -40,22 +46,15 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
 
         }
-        private static async Task OnActivate()
+
+
+        public static void StartCheckTask()
         {
+            while (!_routine.IsHoming)
+            {
 
-            await StartCheckTask();
-
-        }
-
-        public static async Task StartCheckTask()
-        {
-            await Task.Run(() => {
-                while (_routine.IsHoming)
-                {
-
-                }
-                _machine.Fire(MainTrigger.Halt);
-            });
+            }
+            _machine.Fire(MainTrigger.Halt);
         }
         private static void OnExit()
         {
