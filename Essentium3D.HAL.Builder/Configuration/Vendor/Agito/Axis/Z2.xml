@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Axis>
   <Port>A</Port>
+  <CNCName>Z2</CNCName>
   <UserUnits>
     <!-- type: mm-->
     <Numerator>1</Numerator>

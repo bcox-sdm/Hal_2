@@ -28,6 +28,7 @@ namespace Essentium3D.Agito.Core
         public void SetParameters(AxisConfiguration configuration)
         {
             Port = configuration.Port;
+            CNCName = configuration.CNCName;
             Id = Port[0];
             MaxAcceleration = configuration.MaxAcceleration;
             MaxDeceleration = configuration.MaxDeceleration;

@@ -12,6 +12,7 @@ namespace Essentium3D.Agito.Core
         internal MotionStat MotionStat { get; }
         public bool Homing { get; internal set; }
         public string Port { get; set; }
+        public string CNCName { get; set; }
         public int MaxAcceleration { get; set; }
 
         public int MaxDeceleration { get; set; }

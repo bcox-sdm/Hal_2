@@ -9,6 +9,7 @@ namespace Essentium3D.Agito.Domain.Configuration
     public class AxisConfiguration
     {
         public string Port { get; set; }
+        public string CNCName { get; set; }
         public int MaxAcceleration { get; set; }
 
         public int MaxDeceleration { get; set; }
