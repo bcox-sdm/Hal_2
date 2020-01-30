@@ -41,5 +41,10 @@ namespace Essentium3D.HAL.Builder.Factory
         {
             return new Toolhead(name, axes, extruder, heater);
         }
+
+        public Toolhead Create(string name, string suffix, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
+        {
+            return new Toolhead(name, suffix, axes, extruder, heater);
+        }
     }
 }

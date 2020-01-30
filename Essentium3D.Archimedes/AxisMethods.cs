@@ -110,5 +110,10 @@ namespace Essentium3D.Archimedes
         }
         #endregion
 
+        public Axis GetAxisByCNCName(List<Axis> axes, string cncName)
+        {
+            return axes.Where(a => a.CNCName == cncName).FirstOrDefault();
+        }
+
     }
 }
