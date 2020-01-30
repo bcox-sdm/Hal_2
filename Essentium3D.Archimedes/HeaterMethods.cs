@@ -9,69 +9,54 @@ namespace Essentium3D.Archimedes
 {
     public class HeaterMethods : IAxisAdministrationMethods
     {
-        #region Administration
-
-        //TODO: review heaters
-        public void PowerOff(CNCAxis heater)
-        {
-            // motor off
-        }
-
-        public void PowerOn(CNCAxis heater)
-        {
-            // motor on
-        }
-
-        public void ReadRegister(CNCAxis heater)
-        {
-
-        }
-
-        public void WriteRegister(CNCAxis heater, int register, string message)
-        {
-
-        }
-
-        public void ReadTemperature(CNCAxis heater)
-        {
-
-        }
-
-        public void SetTemperature(CNCAxis heater)
-        {
-
-        }
-
-        public void ReadErrors(CNCAxis heater)
-        {
-
-        }
-
-        public void ReadStatus(CNCAxis heater)
-        {
-        }
-
-        public void Reset(CNCAxis heater)
-        {
-
-        }
-
-        public void ReadPosition(CNCAxis heater)
+        public void PowerOff(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadVelocity(CNCAxis heater)
+        public void PowerOn(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void SetPosition(CNCAxis heater, int position)
+        public void ReadErrors(Axis axis)
         {
             throw new NotImplementedException();
         }
 
+        public void ReadPosition(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
 
-        #endregion
+        public void ReadRegister(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void ReadStatus(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void ReadVelocity(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void Reset(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetPosition(Axis axis, int position)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void WriteRegister(Axis axis, int register, string message)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
