@@ -32,6 +32,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         List<Register> PrimaryControllerRegisters { get; set; }
         List<Register> SecondaryControllerRegisters { get; set; }
 
+
+        CNCAxis CNCExtruder { get; set; }
+        CNCAxis CNCHeater { get; set; }
+        Toolhead Toolhead { get; set; }
+
         public void Build()
         {
             CreateMessaging();
@@ -40,6 +45,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateRegisters();
             CreateControllers();
             CreateControllersList();
+            CreateCNCTools();
+            CreateToolhead();
         }
 
 
@@ -89,6 +96,38 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void CreateControllersList()
         {
             Controllers = new List<Controller> { PrimaryController, SecondaryController };
+        }
+
+        public void CreateCNCTools()
+        {
+            CNCExtruder = new CNCAxis();
+            CopyClassProperties(e, CNCExtruder);
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCExtruder.xml", PrimaryControllerRegisters, CNCExtruder, "CNCExtruder/Registers");
+            
+
+            CNCHeater = new CNCAxis();
+            CopyClassProperties(h, CNCHeater);
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCHeater.xml", PrimaryControllerRegisters, CNCExtruder, "CNCHeater/Registers");
+        }
+
+        public void CreateToolhead()
+        {
+            Toolhead = ToolheadFactory.Instance.Create("Toolhead1", new List<Axis> { x, y, z1 }, CNCExtruder, CNCHeater);
+        }
+
+        private void CopyClassProperties<T>(T source, T target)
+        {
+            var type = typeof(T);
+            foreach (var sourceProperty in type.GetProperties())
+            {
+                var targetProperty = type.GetProperty(sourceProperty.Name);
+                targetProperty.SetValue(target, sourceProperty.GetValue(source, null), null);
+            }
+            foreach (var sourceField in type.GetFields())
+            {
+                var targetField = type.GetField(sourceField.Name);
+                targetField.SetValue(target, sourceField.GetValue(source));
+            }
         }
     }
 }

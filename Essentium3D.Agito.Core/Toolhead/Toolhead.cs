@@ -3,32 +3,45 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Linq.Expressions;
 using Essentium3D.Agito.Domain;
 namespace Essentium3D.Agito.Core
 {
     public class Toolhead
     {
-        public List<Axis> Axes { get; set; }
-        public Register TargetTemperature { get; set; }
-        public Register Temperature { get; set; }
+        public string Name { get; set; }
+        public List<Axis> Axes { get; }
+        public CNCAxis Heater { get; }
+        public CNCAxis Extruder { get; }
 
-        public Toolhead()
-        {
-            Axes = new List<Axis>();
-            InitializeRegisters();
-        }
-
-        public Toolhead(List<Axis> axes)
+        public string RegisterSuffix { get; set; }
+        public Toolhead(List<Axis> axes, CNCAxis extruder, CNCAxis heater )
         {
             Axes = axes;
-            InitializeRegisters();
+            Extruder = extruder;
+            Heater = heater;
         }
 
-
-        internal void InitializeRegisters()
+        public Toolhead(string name, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
         {
-            TargetTemperature = new Register(PrimaryRegisters.AT_TEMP_H1);
-            Temperature = new Register(PrimaryRegisters.TEMP_H1);
+            Name = name;
+            Axes = axes;
+            Extruder = extruder;
+            Heater = heater;
+        }
+
+        public Toolhead(string name, string registerSuffix, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
+        {
+            Name = name;
+            RegisterSuffix = registerSuffix;
+            Axes = axes;
+            Extruder = extruder;
+            Heater = heater;
+        }
+
+        public Axis GetAxisByCNCName(string cncName)
+        {
+            return Axes.Where(a => a.CNCName == cncName).FirstOrDefault();
         }
     }
 }

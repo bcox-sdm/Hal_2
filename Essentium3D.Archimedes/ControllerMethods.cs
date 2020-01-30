@@ -33,9 +33,9 @@ namespace Essentium3D.Archimedes
 
         public void Connect(List<Controller> controllers)
         {
-            foreach (var ctrl in controllers)
+            foreach (Controller controller in controllers)
             {
-                ctrl.Connect();
+                controller.Connect();
             }
         }
 

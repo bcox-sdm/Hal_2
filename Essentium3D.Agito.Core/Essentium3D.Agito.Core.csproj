@@ -49,6 +49,7 @@
     <Compile Include="Axis\EventHandlers.cs" />
     <Compile Include="Axis\Methods.cs" />
     <Compile Include="Axis\Properties.cs" />
+    <Compile Include="CNCAxis\CNCAxis.cs" />
     <Compile Include="CNC\CNC.cs" />
     <Compile Include="CNC\EventHandlers.cs" />
     <Compile Include="CNC\Methods.cs" />
@@ -63,6 +64,7 @@
     <Compile Include="Register\Constructors.cs" />
     <Compile Include="Register\Methods.cs" />
     <Compile Include="Register\Register.cs" />
+    <Compile Include="Toolhead\Toolhead.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">

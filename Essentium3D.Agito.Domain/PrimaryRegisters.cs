@@ -8,7 +8,7 @@ namespace Essentium3D.Agito.Domain
 {
     public static class PrimaryRegisters
     {
-        public const string TEMP_REF_CNC_H1_LAST = "TempRefCNC_H1_Last";
+        public const string TEMP_REF_CNC_H1_LAST = "TempRefCNC_H1_Last"; // special case
         public const string TEMP_REF_CNC_H1 = "TempRefCNC_H1";
         public const string EXT_SYNC_ENABLE = "ExtSyncEnable";
         public const string EXT_MOTION_MODE = "ExtMotionMode";
@@ -31,5 +31,8 @@ namespace Essentium3D.Agito.Domain
         public const string K2_H1 = "K2_H1";
         public const string K1_H1 = "K1_H1";
         public const string Z_POS = "ZPos";
+
+        //Generic Heater naemes
+        public const string TEMP_REF_H = "TempRef_H";
     }
 }
