@@ -42,7 +42,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
+    <Compile Include="Factory\CNCAxisRegisterFactory.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
+    <Compile Include="Factory\ToolheadFactory.cs" />
     <Compile Include="Products\Vendor\Agito\Enum\ControllerType.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
@@ -117,7 +119,12 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\Register\Secondary.xml" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\CNCAxis\CNCExtruder.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\CNCAxis\CNCHeater.xml" />
     <Content Include="Configuration\Vendor\Agito\Toolhead\T0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Utilities\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

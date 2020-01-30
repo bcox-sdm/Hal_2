@@ -33,8 +33,10 @@ namespace Essentium3D.Archimedes
 
         public void Connect(List<Controller> controllers)
         {
-            foreach (var ctrl in controllers)
-                ctrl.Connect();
+            foreach (Controller controller in controllers)
+            {
+                controller.Connect();
+            }
         }
 
         public void SyncAxes(List<Controller> controllers, bool value)

@@ -24,6 +24,12 @@ namespace Essentium3D.Archimedes
             return registers.Where(r => r.Name == name).FirstOrDefault();
         }
 
+        public Register GetRegisterByName(List<Register> registers, string name, string suffix)
+        {
+            string registerName = string.Format("{0}{1}", name, suffix);
+            return registers.Where(r => r.Name == registerName).FirstOrDefault();
+        }
+
         public Register GetRegisterByCode(List<Register> registers, string code)
         {
             return registers.Where(r => r.Code == code).FirstOrDefault();
