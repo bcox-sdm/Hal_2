@@ -8,28 +8,28 @@ namespace Essentium3D.Agito.Domain
 {
     public static class PrimaryRegisters
     {
-        public const string REGISTER_TEMP_REF_CNC_H1_LAST = "Temp";
-        public const string REGISTER_TEMP_REF_CNC_H1 = "Temp";
-        public const string REGISTER_EXT_SYNC_ENABLE = "Ext";
-        public const string REGISTER_EXT_MOTION_MODE = "Ext";
-        public const string REGISTER_IS_SIMULATION = "Is";
-        public const string REGISTER_EXT_C_RATIO = "Ext_c_ratio";
-        public const string REGISTER_TEMP_REF_H1 = "Temp";
-        public const string REGISTER_TEMP_REF_H2 = "Temp";
-        public const string REGISTER_PREV_CNCVEL = "Prev";
-        public const string REGISTER_TEMP_MIN_H1 = "Temp";
-        public const string REGISTER_TEMP_MAX_H1 = "Temp";
-        public const string REGISTER_AXES_RESET = "Axes";
-        public const string REGISTER_AXES_VALID = "Axes";
-        public const string REGISTER_AT_TEMP_H1 = "At";
-        public const string REGISTER_LAST_CPOS = "Last";
-        public const string REGISTER_T_XBUFFER = "T";
-        public const string REGISTER_EXT_SPEED = "Ext";
-        public const string REGISTER_K_VALUE = "K_";
-        public const string REGISTER_TEMP_H1 = "Temp_";
-        public const string REGISTER_EXT_TRGT = "Ext";
-        public const string REGISTER_K2_H1 = "K2_";
-        public const string REGISTER_K1_H1 = "K1_";
-        public const string REGISTER_Z_POS = "Z";
+        public const string TEMP_REF_CNC_H1_LAST = "TempRefCNC_H1_Last";
+        public const string TEMP_REF_CNC_H1 = "TempRefCNC_H1";
+        public const string EXT_SYNC_ENABLE = "ExtSyncEnable";
+        public const string EXT_MOTION_MODE = "ExtMotionMode";
+        public const string IS_SIMULATION = "IsSimulation";
+        public const string EXT_C_RATIO = "Ext_c_ratio";
+        public const string TEMP_REF_H1 = "TempRef_H1";
+        public const string TEMP_REF_H2 = "TempRef_H2";
+        public const string PREV_CNCVEL = "PrevCNCVel";
+        public const string TEMP_MIN_H1 = "TempMin_H1";
+        public const string TEMP_MAX_H1 = "TempMax_H1";
+        public const string AXES_RESET = "AxesReset";
+        public const string AXES_VALID = "AxesValid";
+        public const string AT_TEMP_H1 = "AtTemp_H1";
+        public const string LAST_CPOS = "LastCPos";
+        public const string T_XBUFFER = "TXBuffer";
+        public const string EXT_SPEED = "ExtSpeed";
+        public const string K_VALUE = "K_Value";
+        public const string TEMP_H1 = "Temp_H1";
+        public const string EXT_TRGT = "ExtTrgt";
+        public const string K2_H1 = "K2_H1";
+        public const string K1_H1 = "K1_H1";
+        public const string Z_POS = "ZPos";
     }
 }
