@@ -13,7 +13,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         //AxisId
 
-        private Messenger messenger { get; }
+        public Messenger messenger { get; set; }
         private MotionModeType _motorMode;
         private JerkType _jerkType;
         private double _userUnits;

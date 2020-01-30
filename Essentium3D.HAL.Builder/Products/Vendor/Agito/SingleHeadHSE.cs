@@ -100,7 +100,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateCNCTools()
         {
-            CNCExtruder = new CNCAxis();
+            CNCExtruder = new CNCAxis(PrimaryMessenger);
             CopyClassProperties(e, CNCExtruder);
             CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCExtruder.xml", PrimaryControllerRegisters, CNCExtruder, "CNCExtruder/Registers");
             

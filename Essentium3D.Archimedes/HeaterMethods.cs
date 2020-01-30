@@ -12,61 +12,61 @@ namespace Essentium3D.Archimedes
         #region Administration
 
         //TODO: review heaters
-        public void PowerOff(CNCAxis heater)
+        public void PowerOff(Axis axis)
         {
             // motor off
         }
 
-        public void PowerOn(CNCAxis heater)
+        public void PowerOn(Axis axis)
         {
             // motor on
         }
 
-        public void ReadRegister(CNCAxis heater)
+        public void ReadRegister(Axis axis)
         {
 
         }
 
-        public void WriteRegister(CNCAxis heater, int register, string message)
+        public void WriteRegister(Axis axis, int register, string message)
         {
 
         }
 
-        public void ReadTemperature(CNCAxis heater)
+        public void ReadTemperature(Axis axis)
         {
 
         }
 
-        public void SetTemperature(CNCAxis heater)
+        public void SetTemperature(Axis axis)
         {
 
         }
 
-        public void ReadErrors(CNCAxis heater)
+        public void ReadErrors(Axis axis)
         {
 
         }
 
-        public void ReadStatus(CNCAxis heater)
+        public void ReadStatus(Axis axis)
         {
         }
 
-        public void Reset(CNCAxis heater)
+        public void Reset(Axis axis)
         {
 
         }
 
-        public void ReadPosition(CNCAxis heater)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void ReadVelocity(CNCAxis heater)
+        public void ReadPosition(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void SetPosition(CNCAxis heater, int position)
+        public void ReadVelocity(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetPosition(Axis axis, int position)
         {
             throw new NotImplementedException();
         }

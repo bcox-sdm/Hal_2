@@ -20,8 +20,7 @@ namespace Essentium3D.Agito.Core
         public int EmergencyDeceleration { get; set; }
 
         public int MaxJerk { get; set; }
-
-        
+                
         //TODO: change Port into ControllerPort
 
         public MotionModeType MotionMode
