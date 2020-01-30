@@ -35,22 +35,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
 
         private static void OnEntry(Tuple<char,Directions> jogCommand)
         {
-            switch (jogCommand.Item1)
-            {
-                case 'X':
-                    _routine.XJogDistance(jogCommand.Item2);
-                    break;
-                case 'Y':
-                    _routine.YJogDistance(jogCommand.Item2);
-                    break;
-                case 'Z':
-                    _routine.ZJogDistance(jogCommand.Item2);
-                    break;
-                case 'E':
-                    _routine.EJogDistance(jogCommand.Item2);
-                    break;
-
-            }
+            _routine.Jog(jogCommand.Item1, JogType.DISTANCE, jogCommand.Item2);
+            
         }
 
         //TODO Check with ITEXICO

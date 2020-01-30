@@ -6,7 +6,7 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-        
+
         internal char Id { get; set; }
         public OnOff Status { get; set; }
         internal MotionStat MotionStat { get; }
@@ -14,14 +14,14 @@ namespace Essentium3D.Agito.Core
         public string Port { get; set; }
         public string CNCName { get; set; }
         public int MaxAcceleration { get; set; }
-
+        public int Distance { get; set; }
         public int MaxDeceleration { get; set; }
 
         public int EmergencyDeceleration { get; set; }
 
         public int MaxJerk { get; set; }
 
-        
+
         //TODO: change Port into ControllerPort
 
         public MotionModeType MotionMode
@@ -174,7 +174,22 @@ namespace Essentium3D.Agito.Core
                     throw new FieldAccessException($"User Units assigned to Axis {Id} is out of range: 1>={_userUnits}<=2,147,483,647");
             }
         }
-        public bool Stopped { get; private set; }
+        public int Velocity
+        {
+            set
+            {
+                if ((value >= int.MinValue) && (value <= int.MaxValue))
+                {
+                    Speed = value;
+                    while (Speed != value)
+                    {
+                        System.Threading.Thread.Sleep(100);
+                    }
+                }
+            }
+        }
         
+        public bool Stopped { get; private set; }
+
     }
 }

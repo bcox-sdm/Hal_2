@@ -42,5 +42,13 @@ namespace Essentium3D.Archimedes
             foreach (var ctrl in controllers)
                 ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}={Convert.ToInt32(value)}");
         }
+
+        public void Disconnect(List<Controller> controllers)
+        {
+            foreach (var ctrl in controllers)
+            {
+                ctrl.Disconnect();
+            }
+        }
     }
 }
