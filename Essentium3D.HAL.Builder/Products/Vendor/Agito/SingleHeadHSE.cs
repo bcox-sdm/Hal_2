@@ -17,6 +17,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         Axis x, y, e, h; // gantry and head 
         Axis z1, z2, z3; // bed
 
+
         List<Axis> PrimaryControllerAxes { get; set; }
         List<Axis> SecondaryControllerAxes { get; set; }
         public List<Controller> Controllers { get; set; }
