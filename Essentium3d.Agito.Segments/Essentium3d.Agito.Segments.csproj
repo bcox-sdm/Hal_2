@@ -43,15 +43,7 @@
   <ItemGroup>
     <Compile Include="AgitoConverter.cs" />
     <Compile Include="CNCSegment.cs" />
-    <Compile Include="CNCSegmentWrapper.cs" />
-    <Compile Include="Factory\CNCSegmentFactory.cs" />
-    <Compile Include="Factory\Methods.cs" />
-    <Compile Include="GnodeToSegments\GNodeCommand\SCommand .cs" />
-    <Compile Include="GnodeToSegments\GNodeCommand\TCommand.cs" />
-    <Compile Include="GnodeToSegments\GNodeCommand\MCommand.cs" />
-    <Compile Include="GnodeToSegments\GNodeCommand\GCommand.cs" />
     <Compile Include="GnodeToSegments\IConverter.cs" />
-    <Compile Include="GnodeToSegments\IGnodeConverter.cs" />
     <Compile Include="GnodeToSegments\Segment\T4Delay.cs" />
     <Compile Include="GnodeToSegments\Segment\T5SetVectorParams.cs" />
     <Compile Include="GnodeToSegments\Segment\T6SetCornerParams.cs" />

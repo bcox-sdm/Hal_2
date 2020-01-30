@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Enum
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Enums
 {
     public enum ControllerType
     {
