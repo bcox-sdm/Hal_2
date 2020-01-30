@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Archimedes.Interfaces;
+using System;
+
 namespace Essentium3D.Archimedes
 {
     public class HeaterMethods : IAxisAdministrationMethods
