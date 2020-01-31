@@ -63,8 +63,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             if (node.ERatio != 0)
             {
                 if (axis.Count == 0) {
-                    //TODO : Define values Arrain
-                    T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait((ArrayType)Enum.Parse(typeof(ArrayType), registerExtTrgt.ArrayType), registerExtTrgt.Index, new int[] {(int)(node.E_delta* eaxis.Numerator* eaxis.Denominator) , (int)node.ERatio,1,0 },103,TriggerType.EqualTo,0);
+                    
+                    T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait((ArrayType)Enum.Parse(typeof(ArrayType), registerExtTrgt.ArrayType), registerExtTrgt.Index, new int[] {(int)(node.E_delta* eaxis.Numerator* eaxis.Denominator) , (int)node.ERatio,1, (int)ExtruderMotionModeType.PTP },103,TriggerType.EqualTo,0);
                     result.Add(wait.GetSegment());
                 }
                 else
