@@ -14,9 +14,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Build();
         }
 
-        Axis x, y, e, h; // gantry and head 
+        Axis x, y; // gantry and head 
         Axis z1, z2, z3; // bed
-
+        CNCAxis e, h;
 
         List<Axis> PrimaryControllerAxes { get; set; }
         List<Axis> SecondaryControllerAxes { get; set; }
@@ -64,11 +64,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             x = AxisFactory.Instance.Create("Axis.X.xml", new AxisConfiguration(), PrimaryMessenger); //X xml configuration file
             y = AxisFactory.Instance.Create("Axis.Y.xml", new AxisConfiguration(), PrimaryMessenger); //Y xml configuration file
             z1 = AxisFactory.Instance.Create("Axis.Z1.xml", new AxisConfiguration(), PrimaryMessenger); //Z1 xml configuration file
-            e = AxisFactory.Instance.Create("Axis.E.xml", new AxisConfiguration(), PrimaryMessenger); //E xml configuration file
+            e = CNCAxisFactory.Instance.Create("Axis.E.xml", new AxisConfiguration(), PrimaryMessenger); //E xml configuration file
 
             z2 = AxisFactory.Instance.Create("Axis.Z2.xml", new AxisConfiguration(), SecondaryMessenger); //Z2 xml configuration file
             z3 = AxisFactory.Instance.Create("Axis.Z3.xml", new AxisConfiguration(), SecondaryMessenger); //Z3 xml configuration file
-            h = AxisFactory.Instance.Create("Axis.H.xml", new AxisConfiguration(), SecondaryMessenger); //H xml configuration file
+            
+            // Primary Messenger is the CNC messenger
+            // Secondary Messenger is the default messenger used by non-cnc mode
+            h = CNCAxisFactory.Instance.Create("Axis.H.xml", new AxisConfiguration(), PrimaryMessenger, SecondaryMessenger); //H xml configuration file
 
         }
 
@@ -100,19 +103,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateCNCTools()
         {
-            CNCExtruder = new CNCAxis(PrimaryMessenger);
-            CopyClassProperties(e, CNCExtruder);
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCExtruder.xml", PrimaryControllerRegisters, CNCExtruder, "CNCExtruder/Registers");
             
-
-            CNCHeater = new CNCAxis();
-            CopyClassProperties(h, CNCHeater);
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCHeater.xml", PrimaryControllerRegisters, CNCExtruder, "CNCHeater/Registers");
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCExtruder.xml", PrimaryControllerRegisters, e, "CNCExtruder/Registers");
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCHeater.xml", PrimaryControllerRegisters, h, "CNCHeater/Registers");
         }
 
         public void CreateToolhead()
         {
-            Toolhead = ToolheadFactory.Instance.Create("Toolhead1", new List<Axis> { x, y, z1 }, CNCExtruder, CNCHeater);
+            Toolhead = ToolheadFactory.Instance.Create("Toolhead1", new List<Axis> { x, y, z1 }, e, h);
         }
 
         private void CopyClassProperties<T>(T source, T target)

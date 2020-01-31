@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Domain.Configuration;
 namespace Essentium3D.Agito.Core
 {
     public partial class CNCAxis : Axis
@@ -12,14 +13,25 @@ namespace Essentium3D.Agito.Core
         public List<Register> Registers { get; set; }
         public CNCAxis()
         {
-            IsCNCModeEnabled = true;
+            
             Registers = new List<Register>();
         }
 
         public CNCAxis(Messenger messenger)
         {
-            IsCNCModeEnabled = true;
+            
             this.messenger = messenger;
+            Registers = new List<Register>();
+        }
+
+
+        public CNCAxis(AxisConfiguration configuration, Messenger messenger) : base(configuration , messenger)
+        {
+            Registers = new List<Register>();
+        }
+
+        public CNCAxis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger) : base(configuration, messenger, cncMessenger)
+        {
             Registers = new List<Register>();
         }
 

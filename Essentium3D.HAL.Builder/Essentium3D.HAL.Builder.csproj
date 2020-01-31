@@ -42,6 +42,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
+    <Compile Include="Factory\CNCAxisFactory.cs" />
     <Compile Include="Factory\CNCAxisRegisterFactory.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
     <Compile Include="Factory\ToolheadFactory.cs" />

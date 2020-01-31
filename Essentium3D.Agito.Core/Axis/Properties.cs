@@ -1,28 +1,22 @@
 ﻿using AAComm.Shared;
 using Essentium3D.Agito.Domain;
 using System;
+using Essentium3D.Agito.Messaging;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-        
-        internal char Id { get; set; }
-        public OnOff Status { get; set; }
-        internal MotionStat MotionStat { get; }
-        public bool Homing { get; internal set; }
-        public string Port { get; set; }
+
         public string CNCName { get; set; }
-        public int MaxAcceleration { get; set; }
-
-        public int MaxDeceleration { get; set; }
-
         public int EmergencyDeceleration { get; set; }
-
+        public bool Homing { get; internal set; }
+        public char Id { get; set; }
+        public int MaxAcceleration { get; set; }
+        public int MaxDeceleration { get; set; }
         public int MaxJerk { get; set; }
-                
-        //TODO: change Port into ControllerPort
-
+        public Messenger CNCMessenger { get; set; }
+        public Messenger messenger { get; set; }
         public MotionModeType MotionMode
         {
             get
@@ -33,6 +27,63 @@ namespace Essentium3D.Agito.Core
                 messenger.SendMessage(OnMotorModeIsCalled, $"{Id}MotionMode = {(int)value}", MessageType.Regular);
             }
         }
+
+        public string Port { get; set; }
+        public string PropertiesConfigurationFile { get; set; }
+        public OnOff Status { get; set; }
+        public bool Stopped { get; private set; }
+        internal int Accel
+        {
+            get
+            {
+                return _accel;
+            }
+            set
+            {
+                if ((value > 0) && (value <= MaxAcceleration))
+                    messenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
+            }
+
+        }
+
+        internal int Decel
+        {
+            get
+            {
+                return _decel;
+            }
+            set
+            {
+                if ((value > 0) && (value <= MaxDeceleration))
+                    messenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
+            }
+        }
+
+        internal int EmrgDec
+        {
+            get
+            {
+                return _emrgDec;
+            }
+            set
+            {
+                if ((value > 0) && (value <= EmergencyDeceleration))
+                    messenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
+            }
+        }
+
+        internal JerkType Jerk
+        {
+            get
+            {
+                return _jerkType;
+            }
+            set
+            {
+                messenger.SendMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular);
+            }
+        }
+
         internal MotionParamsType MotionParameters
         {
             get
@@ -54,17 +105,8 @@ namespace Essentium3D.Agito.Core
                 Jerk = value.jerk;
             }
         }
-        internal JerkType Jerk
-        {
-            get
-            {
-                return _jerkType;
-            }
-            set
-            {
-                messenger.SendMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular);
-            }
-        }
+
+        internal MotionStat MotionStat { get; }
         internal OperationModeType OperationMode
         {
             get
@@ -77,28 +119,6 @@ namespace Essentium3D.Agito.Core
                 messenger.SendMessage(OnOperatioModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
             }
 
-        }
-        private int Speed
-        {
-            get
-            {
-                return _speed;
-            }
-            set
-            {
-                messenger.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {(int)value}", MessageType.Regular);
-            }
-        }
-        internal int RelTrgt
-        {
-            get
-            {
-                return _relTrgt;
-            }
-            set
-            {
-                this.messenger.SendMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular);
-            }
         }
         internal int Pos
         {
@@ -113,43 +133,19 @@ namespace Essentium3D.Agito.Core
                 return _pos;
             }
         }
-        internal int Accel
-        {
-            get
-            {
-                return _accel;
-            }
-            set
-            {
-                if ((value > 0) && (value <= MaxAcceleration))
-                    messenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
-            }
 
-        }
-        internal int Decel
+        internal int RelTrgt
         {
             get
             {
-                return _decel;
+                return _relTrgt;
             }
             set
             {
-                if ((value > 0) && (value <= MaxDeceleration))
-                    messenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
+                this.messenger.SendMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular);
             }
         }
-        internal int EmrgDec
-        {
-            get
-            {
-                return _emrgDec;
-            }
-            set
-            {
-                if ((value > 0) && (value <= EmergencyDeceleration))
-                    messenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
-            }
-        }
+
         internal double UserUnits
         {
             get
@@ -173,7 +169,17 @@ namespace Essentium3D.Agito.Core
                     throw new FieldAccessException($"User Units assigned to Axis {Id} is out of range: 1>={_userUnits}<=2,147,483,647");
             }
         }
-        public bool Stopped { get; private set; }
-        
+
+        private int Speed
+        {
+            get
+            {
+                return _speed;
+            }
+            set
+            {
+                messenger.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {(int)value}", MessageType.Regular);
+            }
+        }
     }
 }
