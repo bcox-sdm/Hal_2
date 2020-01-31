@@ -52,7 +52,6 @@
     <Compile Include="RegisterMethods.cs" />
     <Compile Include="Routines\Abstract\Routine.cs" />
     <Compile Include="Routines\AxisRoutines\Homing.cs" />
-    <Compile Include="Routines\AxisRoutines\MoveRelative.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">

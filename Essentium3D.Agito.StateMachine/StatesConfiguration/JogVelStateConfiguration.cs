@@ -29,23 +29,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry(Tuple<char, Directions> jogCommand)
         {
-
-            switch (jogCommand.Item1)
-            {
-                case 'X':
-                    _routine.XJogVelocity(jogCommand.Item2);
-                    break;
-                case 'Y':
-                    _routine.YJogVelocity(jogCommand.Item2);
-                    break;
-                case 'Z':
-                    _routine.ZJogVelocity(jogCommand.Item2);
-                    break;
-                case 'E':
-                    _routine.EJogVelocity(jogCommand.Item2);
-                    break;
-
-            }
+            _routine.Jog(jogCommand.Item1, JogType.VELOCITY, jogCommand.Item2);
         }
 
         private static void OnExit()

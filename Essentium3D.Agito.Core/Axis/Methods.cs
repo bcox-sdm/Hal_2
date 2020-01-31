@@ -10,11 +10,16 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-        public void StartHome()
+        public int CalculateInitialPosition()
         {
-            messenger.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
-
+            return Convert.ToInt32(Pos * UserUnits);
         }
+
+        public void CheckFault(Action<object, AACommEventArgs> FunctionToDo = null)
+        {
+            messenger.SendMessage(OnCheckFaultIsCalled, $"{Id}ConFlt", MessageType.Regular);
+        }
+
         public void CheckHome()
         {
             Task.Run(() =>
@@ -26,23 +31,16 @@ namespace Essentium3D.Agito.Core
                 } while (Homing != true);
             });
         }
-        public void CheckFault(Action<object, AACommEventArgs> FunctionToDo = null)
+
+        public void JogDistance()
         {
-            messenger.SendMessage(OnCheckFaultIsCalled, $"{Id}ConFlt", MessageType.Regular);
-        }
-        public int CalculateInitialPosition()
-        {
-            return Convert.ToInt32(Pos * UserUnits);
-        }
-        public void JogDistance(int distance)
-        {
-            // TODO: Validate software Limit
-            Console.WriteLine($"Starting Move with velocity: {Speed} and distance: {distance}");
+            Console.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
             this.MotionMode = MotionModeType.PTP;
-            RelTrgt = distance;
+            RelTrgt = Distance;
             Motor(OnOff.ON);
             Motion();
         }
+
         public void JogVelocity(Directions direction)
         {
 
@@ -55,18 +53,15 @@ namespace Essentium3D.Agito.Core
             Motor(OnOff.ON);
             Motion();
         }
-        public void Stop(Action<object, AACommEventArgs> FunctionToDo = null)
-        {
-            if (FunctionToDo == (null))
-                messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
-            else
-                messenger.SendMessage(FunctionToDo += OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
 
-            while (!Stopped)
-            {
-                System.Threading.Thread.Sleep(100);
-            }
+        public void Motion()
+        {
+            messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
+            messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
+
+
         }
+
         public void Motor(OnOff state, Action<object, AACommEventArgs> FunctionToDo = null)
         {
             if (FunctionToDo == (null))
@@ -82,24 +77,25 @@ namespace Essentium3D.Agito.Core
                 System.Threading.Thread.Sleep(100);
             }
         }
-        public void Motion()
-        {
-            messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
-            messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
 
+        public void StartHome()
+        {
+            messenger.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
 
         }
-        public void Velocity(int velocity)
+        public void Stop(Action<object, AACommEventArgs> FunctionToDo = null)
         {
-            if ((velocity >= int.MinValue) && (velocity <= int.MaxValue))
+            if (FunctionToDo == (null))
+                messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+            else
+                messenger.SendMessage(FunctionToDo += OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+
+            while (!Stopped)
             {
-                Speed = velocity;
-                while (Speed != velocity)
-                {
-                    System.Threading.Thread.Sleep(100);
-                }
+                System.Threading.Thread.Sleep(100);
             }
         }
+        
         
     }
 }

@@ -50,15 +50,15 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogDistTrigger = Machine.SetTriggerParameters<Tuple<char, Directions>>(MainTrigger.JogDist);
             JogVelTrigger = Machine.SetTriggerParameters<Tuple<char, Directions>>(MainTrigger.JogVel);
 
-            OffStateConfiguration.Configure(_routines,Machine);
-            ConnectStateConfiguration.Configure(_routines,Machine);
-            ReadyStateConfiguration.Configure(_routines,Machine);
+            OffStateConfiguration.Configure(_routines, Machine);
+            ConnectStateConfiguration.Configure(_routines, Machine);
+            ReadyStateConfiguration.Configure(_routines, Machine);
             HomingStateConfiguration.Configure(_routines, Machine);
-            JogVelStateConfiguration.Configure(_routines,Machine, JogVelTrigger);
-            JogDistStateConfiguration.Configure(_routines,Machine, JogDistTrigger);
-            ParkingStateConfiguration.Configure(_routines,Machine);
-            RunningStateConfiguration.Configure(_routines,Machine);
-            RecoveryStateConfiguration.Configure(_routines,Machine);
+            JogVelStateConfiguration.Configure(_routines, Machine, JogVelTrigger);
+            JogDistStateConfiguration.Configure(_routines, Machine, JogDistTrigger);
+            ParkingStateConfiguration.Configure(_routines, Machine);
+            RunningStateConfiguration.Configure(_routines, Machine);
+            RecoveryStateConfiguration.Configure(_routines, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
 #endif
@@ -88,7 +88,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         #endregion
 
-        
+
 
         #region Get Values
 
@@ -98,17 +98,14 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         #region Set Values
 
-        public void SelectFile(string fileName, string fileDirectory) => _routines.SetFileName(fileDirectory, fileName);
+        public void SelectFile(string fileName, string fileDirectory) => _routines.FileName = fileName;
         public void SetBedLevel(double z, double y, double x, bool autoBedLevel) => throw new NotImplementedException("Missing Bed Level");
         //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _routine.SetDefaultValues(defaultVaules);
-        public void SetFileDirectory(string fileDirectory) =>_routines.SetFileDirectory(fileDirectory);
-        public void SetHozzleRefTemp(double temp) =>_routines.SetHozzleRefTemp(temp);
-        public void SetJogEDistance(double distance) => _routines.SetJogEDistance(distance);
-        public void SetJogEVelocity(double velocity) =>_routines.SetJogEVelocity(velocity);
-        public void SetJogVelocity(double velocity) => _routines.SetJogXYVelocity(velocity);
-        public void SetJogXYDistance(double distance) => _routines.SetJogXYDistance(distance);
-        public void SetJogZDistance(double distance) => _routines.SetJogZDistance(distance);
-        public void SetJogZVelocity(double velocity) => _routines.SetJogZVelocity(velocity);
+        public void SetFileDirectory(string fileDirectory) => _routines.FileDirectory = fileDirectory;
+        public void SetHozzleRefTemp(double temp) => _routines.SetHozzleRefTemp(temp);
+        public void Jog(char axisId, JogType jogType, Directions directions) => _routines.Jog(axisId, jogType, directions);
+        public void SetVelocity(char axisId, double velocity) => _routines.SetVelocity(axisId.ToString(), velocity);
+        public void SetDistance(char axisId, double distance) => _routines.SetDistance(axisId.ToString(), distance);
         public void SetHozzleStatus(bool value) => _routines.Hozzle(value);
         public void SetHozzleTargetTemp(double temp)
         {

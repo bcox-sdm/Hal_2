@@ -1,62 +1,37 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Archimedes.Interfaces;
+using System;
+
 namespace Essentium3D.Archimedes
 {
     public class HeaterMethods : IAxisAdministrationMethods
     {
-        #region Administration
-
-        //TODO: review heaters
         public void PowerOff(Axis axis)
         {
-            // motor off
+            throw new NotImplementedException();
         }
 
         public void PowerOn(Axis axis)
         {
-            // motor on
-        }
-
-        public void ReadRegister(Axis axis)
-        {
-
-        }
-
-        public void WriteRegister(Axis axis, int register, string message)
-        {
-
-        }
-
-        public void ReadTemperature(Axis axis)
-        {
-
-        }
-
-        public void SetTemperature(Axis axis)
-        {
-
+            throw new NotImplementedException();
         }
 
         public void ReadErrors(Axis axis)
         {
-
-        }
-
-        public void ReadStatus(Axis axis)
-        {
-        }
-
-        public void Reset(Axis axis)
-        {
-
+            throw new NotImplementedException();
         }
 
         public void ReadPosition(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void ReadRegister(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void ReadStatus(Axis axis)
         {
             throw new NotImplementedException();
         }
@@ -66,12 +41,19 @@ namespace Essentium3D.Archimedes
             throw new NotImplementedException();
         }
 
+        public void Reset(Axis axis)
+        {
+            throw new NotImplementedException();
+        }
+
         public void SetPosition(Axis axis, int position)
         {
             throw new NotImplementedException();
         }
 
-
-        #endregion
+        public void WriteRegister(Axis axis, int register, string message)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
