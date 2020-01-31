@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq.Expressions;
-using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 namespace Essentium3D.Agito.Core
 {
     public class Toolhead
@@ -21,6 +21,8 @@ namespace Essentium3D.Agito.Core
             Extruder = extruder;
             Heater = heater;
         }
+
+        
 
         public Toolhead(string name, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
         {
