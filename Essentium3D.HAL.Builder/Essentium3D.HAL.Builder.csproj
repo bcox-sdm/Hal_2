@@ -122,7 +122,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\CNCAxis\CNCExtruder.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\CNCAxis\CNCHeater.xml" />
-    <Content Include="Configuration\Vendor\Agito\Toolhead\T0.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Toolhead\T0.xml" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
