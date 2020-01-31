@@ -44,7 +44,8 @@ namespace Essentium3D.Archimedes
             //logic goes here
         }
 
-        public void MoveAbsolute(Axis axis, double position) {
+        public void MoveAbsolute(Axis axis, double position)
+        {
         }
         public void MoveRelative(Axis axis, double distance)
         {
@@ -56,14 +57,16 @@ namespace Essentium3D.Archimedes
             //JogVelocity equivalent in current system
         }
 
-        public void Stop(Axis axis) {
+        public void Stop(Axis axis)
+        {
+            axis.Stop();
         }
         #endregion
 
         #region Axis administration
         public void PowerOff(Axis axis)
         {
-            // motor off
+            axis.Motor(Agito.Domain.OnOff.OFF);
         }
 
         public void PowerOn(Axis axis)
@@ -96,11 +99,14 @@ namespace Essentium3D.Archimedes
 
         }
 
-        public void ReadStatus(Axis axis) { 
+        public void ReadStatus(Axis axis)
+        {
         }
 
         public void Reset(Axis axis)
         {
+            Stop(axis);
+            PowerOff(axis);
 
         }
 

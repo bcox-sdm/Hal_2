@@ -2,12 +2,21 @@
 {
     public interface IRoutines
     {
+        bool IsHoming { get; }
+        bool IsJogging { get; set; }
+        bool IsParking { get; set; }
+        bool IsPrinting { get; set; }
         void Connect();
         dynamic CurrentValues();
         void Disconnect();
         void EJogDistance(Directions direction);
+        void EJogVelocity(Directions direction);
+        void Halt();
+        void Home();
         void Hozzle(bool value);
         void KillAll();
+        void Park();
+        bool PermitABL();
         bool PermitPark();
         bool PermitRunning();
         void PrepareMachine();
@@ -23,7 +32,6 @@
         void SetJogZDistance(double distance);
         void SetJogZVelocity(double velocity);
         void StartCNC();
-        void Home();
         void Stop();
         void TurningOff();
         void XJogDistance(Directions direction);
@@ -31,15 +39,6 @@
         void YJogDistance(Directions direction);
         void YJogVelocity(Directions direction);
         void ZJogDistance(Directions direction);
-        void Halt();
         void ZJogVelocity(Directions direction);
-        void EJogVelocity(Directions direction);
-        void Park();
-        bool IsPrinting { get; set; }
-        bool IsHoming { get; set; }
-        bool IsJogging { get; set; }
-        bool IsParking { get; set; }
-        bool PermitABL();
-        bool CheckFaults();
     }
 }

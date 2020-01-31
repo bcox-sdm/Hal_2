@@ -34,14 +34,13 @@ namespace Essentium3D.Archimedes
         public void Connect(List<Controller> controllers)
         {
             foreach (var ctrl in controllers)
-            {
                 ctrl.Connect();
-            }
         }
 
-        public void ResetAllAxes(List<Controller> controllers)
+        public void SyncAxes(List<Controller> controllers, bool value)
         {
-            
+            foreach (var ctrl in controllers)
+                ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}={Convert.ToInt32(value)}");
         }
     }
 }

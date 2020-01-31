@@ -11,12 +11,11 @@ namespace Essentium3D.Agito.ConsoleTest
         static void Main(string[] args)
         {
             ArchimedesWrapper archimedes = new ProductBuilder().BuildSingleHeadHSE();
-            PrintProcess process = new PrintProcess(new Rutines(archimedes));
+            PrintProcess process = new PrintProcess(new Routines(archimedes));
             process.Connect();
-            
-            
-            //presskey();
-            //process.Homing();
+            presskey();
+            process.Homing();
+
             //presskey();
             //process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
             //process.Start();

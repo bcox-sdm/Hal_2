@@ -5,6 +5,8 @@ using Essentium3D.Agito.ErrorHandler.Connection;
 using System;
 using System.Threading.Tasks;
 using System.Collections;
+using System.Linq;
+
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
@@ -32,7 +34,7 @@ namespace Essentium3D.Agito.Core
 
                     break;
                 case ConnectResult.AlreadyConnected:
-                    Console.WriteLine($"Already exist a connection to { messenger.IpAddress } Controller at address {messenger.IpAddress}");
+                    Console.WriteLine($"ConnectResult.AlreadyConnected: { messenger.IpAddress }");
                     break;
                 case ConnectResult.AACommServerNotRunning:
                     Console.WriteLine("AAComm Server Not Running");
@@ -40,55 +42,76 @@ namespace Essentium3D.Agito.Core
                     Connect();
                     break;
                 case ConnectResult.CorruptAboutFile:
+                    Console.WriteLine($"ConnectResult.CorruptAboutFile: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.InvalidConnectionData:
+                    Console.WriteLine($"ConnectResult.InvalidConnectionData: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.RequiredConnectionUnavailable:
+                    Console.WriteLine($"ConnectResult.RequiredConnectionUnavailable: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailIOOperation:
+                    Console.WriteLine($"ConnectResult.FailIOOperation: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailOpenSocket:
+                    Console.WriteLine($"ConnectResult.FailOpenSocket: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailOpenCommHandler:
+                    Console.WriteLine($"ConnectResult.FailOpenCommHandler: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailRS232ClearBuffer:
+                    Console.WriteLine($"ConnectResult.FailRS232ClearBuffer: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailControllerInBootMode:
+                    Console.WriteLine($"ConnectResult.FailControllerInBootMode: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailControllerType:
+                    Console.WriteLine($"ConnectResult.FailControllerType: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailRS232CableType:
+                    Console.WriteLine($"ConnectResult.FailRS232CableType: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailCANDelay:
+                    Console.WriteLine($"ConnectResult.FailCANDelay: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailIdentity:
+                    Console.WriteLine($"ConnectResult.FailIdentity: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailAboutData:
+                    Console.WriteLine($"ConnectResult.FailAboutData: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.InvalidControllerType:
+                    Console.WriteLine($"ConnectResult.InvalidControllerType: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 case ConnectResult.CANLibMissing:
+                    Console.WriteLine($"ConnectResult.CANLibMissing: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    break;
+                    throw new AAConnectionException(connectResult);
                 default:
                     Console.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
                     throw new AAConnectionException(connectResult);
             }
         }
+
+        public void ResetAxes()
+        {
+            throw new NotImplementedException();
+        }
+
         public void Disconnect()
         {
             messenger.Disconnect();
@@ -141,7 +164,8 @@ namespace Essentium3D.Agito.Core
 
         public string GetRegisterCodeByName(string registerName)
         {
-            return string.Empty;
+            var register = RegistersList.Where(x => x.Name == registerName).FirstOrDefault();
+            return $"{register.ControllerPort}{register.Code}";
         }
     }
 }
