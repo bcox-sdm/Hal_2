@@ -40,6 +40,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
+            List<AxisMove> axisZ = new List<AxisMove>();
             Axis xaxis = product.GetAxis("X", 0);
             Axis yaxis = product.GetAxis("Y", 0);
             Axis zaxis = product.GetAxis("Z", 0);
@@ -49,8 +50,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             
             if (node.X_delta != 0)
             {
-                
-                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse( typeof(CNCAxisId), xaxis.Port) , TargetPosition = (int)(node.X_delta * xaxis.Denominator* xaxis.Numerator) });
+               axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse( typeof(CNCAxisId), xaxis.Port) , TargetPosition = (int)(node.X_delta * xaxis.Denominator* xaxis.Numerator) });
             }
             if (node.Y_delta != 0)
             {
@@ -58,11 +58,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             }
             if (node.Z_delta != 0)
             {
-                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), zaxis.Port), TargetPosition = (int)(node.Z_delta * xaxis.Denominator * xaxis.Numerator) });
+                axisZ.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), zaxis.Port), TargetPosition = (int)(node.Z_delta * xaxis.Denominator * xaxis.Numerator) });
+                T1LinearMove newSegmentZ = new T1LinearMove(axisZ, (int)node.ERatio, 0);
+                result.Add(newSegmentZ.GetSegment());
             }
             if (node.ERatio != 0)
             {
-                if (axis.Count == 0) {
+                if (axis.Count == 0 && axisZ.Count==0) {
                     
                     T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait((ArrayType)Enum.Parse(typeof(ArrayType), registerExtTrgt.ArrayType), registerExtTrgt.Index, new int[] {(int)(node.E_delta* eaxis.Numerator* eaxis.Denominator) , (int)node.ERatio,1, (int)ExtruderMotionModeType.PTP },103,TriggerType.EqualTo,0);
                     result.Add(wait.GetSegment());
