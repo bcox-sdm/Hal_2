@@ -48,6 +48,7 @@ namespace Essentium3D.HAL.Builder.Factory
             configuration.EmergencyDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "EmergencyDeceleration")));
             configuration.MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "MaxJerk")));
 
+
             return new Axis(configuration, messenger);
         }
 
