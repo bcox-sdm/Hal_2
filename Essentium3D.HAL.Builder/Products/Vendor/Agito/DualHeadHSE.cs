@@ -1,0 +1,127 @@
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Messaging;
+using Essentium3D.HAL.Builder.Factory;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Abstract;
+using System.Collections.Generic;
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+{
+    public class DualHeadHSE : Product, IBuilder
+    {
+        public DualHeadHSE()
+        {
+            Build();
+        }
+
+        Axis X0, X1, Y0, Y1; // gantry and head 
+        Axis Z1, Z2, Z3; // bed
+        CNCAxis E0, E1, H0, H1;
+
+        List<Axis> Controller0Axes { get; set; }
+        List<Axis> Controller1Axes { get; set; }
+        List<Axis> Controller2Axes { get; set; }
+        public List<Controller> Controllers { get; set; }
+
+
+        Controller Controller0 { get; set; }
+        Controller Controller1 { get; set; }
+        Controller Controller2 { get; set; }
+
+        Messenger Messenger0 { get; set; }
+        Messenger Messenger1 { get; set; }
+        Messenger Messenger2 { get; set; }
+
+        List<Register> Controller0Registers { get; set; }
+        List<Register> Controller1Registers { get; set; }
+        List<Register> Controller2Registers { get; set; }
+        List<Toolhead> Toolheads { get; set; }
+
+        public void Build()
+        {
+            CreateMessaging();
+            CreateAxes();
+            CreateAxisLists();
+            CreateRegisters();
+            CreateControllers();
+            CreateControllersList();
+            CreateCNCTools();
+            CreateToolhead();
+        }
+
+
+        public void CreateMessaging()
+        {
+          
+            Messenger0 = MessagingFactory.Instance.Create("Messaging.Primary.xml", new MessagingConfiguration());
+            Messenger1 = MessagingFactory.Instance.Create("Messaging.Secondary.xml", new MessagingConfiguration());
+            Messenger2 = MessagingFactory.Instance.Create("Messaging.Ternary.xml", new MessagingConfiguration());
+        }
+
+        public void CreateAxes()
+        {
+            X0 = AxisFactory.Instance.Create("HSE.DualHead.Axis.X0.xml", new AxisConfiguration(), Messenger0); //X xml configuration file
+            Y0 = AxisFactory.Instance.Create("HSE.DualHead.Axis.Y0.xml", new AxisConfiguration(), Messenger0); //Y xml configuration file
+
+            X1 = AxisFactory.Instance.Create("HSE.DualHead.Axis.X1.xml", new AxisConfiguration(), Messenger0); //X xml configuration file
+            Y1 = AxisFactory.Instance.Create("HSE.DualHead.Axis.Y1.xml", new AxisConfiguration(), Messenger0); //Y xml configuration file
+
+            E0 = CNCAxisFactory.Instance.Create("HSE.DualHead.Axis.E0.xml", new AxisConfiguration(), Messenger0); //E xml configuration file
+            E1 = CNCAxisFactory.Instance.Create("HSE.DualHead.Axis.E1.xml", new AxisConfiguration(), Messenger0); //E xml configuration file
+
+            Z1 = AxisFactory.Instance.Create("HSE.DualHead.Axis.Z1.xml", new AxisConfiguration(), Messenger0); //Z1 xml configuration file
+            Z2 = AxisFactory.Instance.Create("HSE.DualHead.Axis.Z2.xml", new AxisConfiguration(), Messenger1); //Z2 xml configuration file
+            Z3 = AxisFactory.Instance.Create("HSE.DualHead.Axis.Z3.xml", new AxisConfiguration(), Messenger1); //Z3 xml configuration file
+
+            // Primary Messenger is the CNC messenger
+            // Secondary Messenger is the default messenger used by non-cnc mode
+            H0 = CNCAxisFactory.Instance.Create("HSE.DualHead.Axis.H0.xml", new AxisConfiguration(), Messenger0, Messenger1); //H xml configuration file
+            H1 = CNCAxisFactory.Instance.Create("HSE.DualHead.Axis.H1.xml", new AxisConfiguration(), Messenger0, Messenger1); //H xml configuration file
+
+        }
+
+        public void CreateAxisLists()
+        {
+            Controller0Axes = new List<Axis> { X0, Y0, Z1, E0 };
+            Controller1Axes = new List<Axis> { X1, Y1, E1 };
+            Controller2Axes = new List<Axis> { Z2, Z3, H0 };
+        }
+
+        private void CreateRegisters()
+        {
+            Controller0Registers = RegisterFactory.Instance.CreateList("HSE.DualHead.Register.Primary.xml");
+            Controller1Registers = RegisterFactory.Instance.CreateList("HSE.DualHead.Register.Secondary.xml");
+            Controller2Registers = RegisterFactory.Instance.CreateList("HSE.DualHead.Register.Ternary.xml"); // TODO: improve names
+        }
+
+
+        public void CreateControllers()
+        {
+            Controller0 = ControllerFactory.Instance.Create("HSE.DualHead.Controller.Controller0.xml", new ControllerConfiguration(), Controller0Axes, Controller0Registers, Messenger0);
+            Controller1 = ControllerFactory.Instance.Create("HSE.DualHead.Controller.Controller1.xml", new ControllerConfiguration(), Controller1Axes, Controller1Registers, Messenger1);
+            Controller2 = ControllerFactory.Instance.Create("HSE.DualHead.Controller.Controller2.xml", new ControllerConfiguration(), Controller1Axes, Controller2Registers, Messenger2);
+        }
+
+        public void CreateControllersList()
+        {
+            Controllers = new List<Controller> { Controller0, Controller1, Controller2 };
+        }
+
+        public void CreateCNCTools()
+        {
+
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("HSE.DualHead.CNCAXis.E0.xml", Controller0Registers, E0, "CNCExtruder/Registers");
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("HSE.DualHead.CNCAXis.H0.xml", Controller0Registers, H0, "CNCHeater/Registers");
+
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("HSE.DualHead.CNCAXis.E1.xml", Controller0Registers, E1, "CNCExtruder/Registers");
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("HSE.DualHead.CNCAXis.H1.xml", Controller0Registers, H1, "CNCHeater/Registers");
+        }
+
+        public void CreateToolhead()
+        {
+            Toolheads = new List<Toolhead>();
+            Toolheads.Add(ToolheadFactory.Instance.Create("Toolhead0", new List<Axis> { X0, Y0, Z1 }, E0, E0));
+            Toolheads.Add(ToolheadFactory.Instance.Create("Toolhead1", new List<Axis> { X1, Y1, Z1 }, E1, H1));
+        }
+    }
+}
