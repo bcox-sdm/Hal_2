@@ -2,5 +2,5 @@
 <Controller>
   <Vendor>Agito</Vendor>
   <Type>CI_Master</Type>
-  <Order>1</Order>
+  <Order>0</Order>
 </Controller>

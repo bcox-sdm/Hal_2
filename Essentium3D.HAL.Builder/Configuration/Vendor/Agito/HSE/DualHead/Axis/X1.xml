@@ -5,11 +5,12 @@
   <UserUnits>
     <!-- type: mm-->
     <Numerator>1</Numerator>
+    <!-- type: counts-->
     <Denominator>1000</Denominator>
   </UserUnits>
   <PositionLimits>
-    <Min>0</Min>
-    <Max>730</Max>
+    <Min>200</Min>
+    <Max>700</Max>
   </PositionLimits>
   <MaxVelocity>1000</MaxVelocity>
   <!--mm/s-->

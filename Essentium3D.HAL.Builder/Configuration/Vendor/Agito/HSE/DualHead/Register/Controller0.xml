@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Registers>
   <Register>
-    <Name>TempRefCNC_H1_Last</Name>
+    <Name>TempRefCNC_Last</Name>
     <Code>AGenData[205]</Code>
   </Register>
   <Register>
-    <Name>TempRefCNC_H1</Name>
+    <Name>TempRefCNC</Name>
     <Code>AGenData[201]</Code>
   </Register>
   <Register>
@@ -25,11 +25,11 @@
     <Code>AGenData[120]</Code>
   </Register>
   <Register>
-    <Name>TempRef_H1</Name>
+    <Name>TempRef</Name>
     <Code>AGenData[301]</Code>
   </Register>
   <Register>
-    <Name>TempRef_H2</Name>
+    <Name>TempRef</Name>
     <Code>AGenData[302]</Code>
   </Register>
   <Register>
@@ -37,11 +37,11 @@
     <Code>AGenData[901]</Code>
   </Register>
   <Register>
-    <Name>TempMin_H1</Name>
+    <Name>TempMin</Name>
     <Code>AGenData[208]</Code>
   </Register>
   <Register>
-    <Name>TempMax_H1</Name>
+    <Name>TempMax</Name>
     <Code>AGenData[207]</Code>
   </Register>
   <Register>
@@ -53,7 +53,7 @@
     <Code>AGenData[1]</Code>
   </Register>
   <Register>
-    <Name>AtTemp_H1</Name>
+    <Name>AtTemp</Name>
     <Code>AGenData[203]</Code>
   </Register>
   <Register>
@@ -73,7 +73,7 @@
     <Code>AGenData[900]</Code>
   </Register>
   <Register>
-    <Name>Temp_H1</Name>
+    <Name>Temp</Name>
     <Code>AGenData[206]</Code>
   </Register>
   <Register>
@@ -81,11 +81,11 @@
     <Code>AGenData[100]</Code>
   </Register>
   <Register>
-    <Name>K2_H1</Name>
+    <Name>K2</Name>
     <Code>AGenData[802]</Code>
   </Register>
   <Register>
-    <Name>K1_H1</Name>
+    <Name>K1</Name>
     <Code>AGenData[801]</Code>
   </Register>
   <Register>
