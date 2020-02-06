@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Axis>
-  <Port>C</Port>
+  <Port>D</Port>
   <CNCName>H</CNCName>
   <!-- Dummy information no Encoder Connected-->
   <UserUnits>
