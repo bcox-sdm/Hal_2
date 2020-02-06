@@ -2,19 +2,19 @@
 <CNCHeater>
   <Registers>
     <Register>
-      TempRefCNC_H1
+      TempRefCNC
     </Register>
     <Register>
       AtTemp
     </Register>
     <Register>
-      Temp_H1
+      Temp
     </Register>
     <Register>
-      TempMax_H1
+      TempMax
     </Register>
     <Register>
-      TempMin_H1
+      TempMin
     </Register>
   </Registers>
 </CNCHeater>
