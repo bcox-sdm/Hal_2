@@ -28,11 +28,12 @@ namespace Essentium3D.Agito.Core
         
         public Axis()
         {
-
+            InitializeUserUnits();
         }
 
         public Axis(char axisId, Messenger messenger)
         {
+            InitializeUserUnits();
             this.messenger = messenger;
             Id = axisId;
             Status = OnOff.OFF;
@@ -42,6 +43,7 @@ namespace Essentium3D.Agito.Core
 
         public Axis(string propertiesConfigurationFile, char axisId, Messenger messenger)
         {
+            InitializeUserUnits();
             Id = axisId;
             PropertiesConfigurationFile = propertiesConfigurationFile;
             this.messenger = messenger;
@@ -52,13 +54,14 @@ namespace Essentium3D.Agito.Core
 
         public Axis(string propertiesConfigurationFile)
         {
+            InitializeUserUnits();
             PropertiesConfigurationFile = propertiesConfigurationFile;
             SetParameters(propertiesConfigurationFile);
-
         }
 
         public Axis(string propertiesConfigurationFile, Messenger messenger)
         {
+            InitializeUserUnits();
             PropertiesConfigurationFile = propertiesConfigurationFile;
             SetParameters(propertiesConfigurationFile);
             this.messenger = messenger;
@@ -67,17 +70,23 @@ namespace Essentium3D.Agito.Core
 
         public Axis(AxisConfiguration configuration, Messenger messenger)
         {
+            InitializeUserUnits();
             SetParameters(configuration);
             this.messenger = messenger;
         }
 
         public Axis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger)
         {
+            InitializeUserUnits();
             SetParameters(configuration);
             this.messenger = messenger;
             CNCMessenger = cncMessenger; 
         }
 
+        private void InitializeUserUnits()
+        {
+            UserUnits = new UserUnits(); 
+        }
 
         private void HomingError(HomingStat response)
         {
