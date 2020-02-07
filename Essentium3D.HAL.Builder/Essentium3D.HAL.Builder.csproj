@@ -42,6 +42,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
+    <Compile Include="Configuration\XMLFileNames.cs" />
+    <Compile Include="Configuration\XMLFileNamespaces.cs" />
     <Compile Include="Factory\CNCAxisFactory.cs" />
     <Compile Include="Factory\CNCAxisRegisterFactory.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
@@ -80,24 +82,24 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Template\Default.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\X.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\X0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Primary.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\C0.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Secondary.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Primary.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\C1.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Secondary.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Messenger0.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Messenger1.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
@@ -107,25 +109,25 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\H.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\H0.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z3.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z2.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z1.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Y.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Y0.xml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Primary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Controller0.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Secondary.xml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Ternary.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Messenger2.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\CNCExtruder.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\CNCHeater.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\E0.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\H0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\E0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\H0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Template\Default.xml" />

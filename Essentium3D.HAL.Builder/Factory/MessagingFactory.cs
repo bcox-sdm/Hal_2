@@ -46,8 +46,8 @@ namespace Essentium3D.HAL.Builder.Factory
 
             XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
 
-            configuration.IpAddress = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "IpAddress"));
-            configuration.AACommControllerType = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "AACommControllerType")));
+            configuration.IpAddress = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "IpAddress"));
+            configuration.AACommControllerType = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "AACommControllerType")));
 
             return new Messenger(configuration);
         }

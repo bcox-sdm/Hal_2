@@ -22,7 +22,6 @@ namespace Essentium3D.Agito.Core
             MaxDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "MaxDeceleration")));
             EmergencyDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "EmergencyDeceleration")));
             MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "MaxJerk")));
-
         }
 
         public void SetParameters(AxisConfiguration configuration)
