@@ -101,10 +101,10 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\C0.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Controller0.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\C1.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Controller1.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>

@@ -12,7 +12,7 @@ using Essentium.Converter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class DualHeadHSE : Product, IBuilder, IProduct
+    public class DualHeadHSE : IBuilder, IProduct
     {
         private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
         private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
@@ -185,6 +185,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Toolheads = new List<Toolhead>();
             Toolheads.Add(ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, E0));
             Toolheads.Add(ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_1}", new List<Axis> { X1, Y1, Z1 }, E1, H1));
+        }
+
+        public Axis GetAxis(string CNCName, int ToolHead)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public Register GetRegister(string name, int ToolHead)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
+        {
+            throw new System.NotImplementedException();
         }
     }
 }
