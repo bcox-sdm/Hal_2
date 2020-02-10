@@ -2,19 +2,22 @@
 <CNCExtruder>
   <Registers>
     <Register>
-      ExtTrgt
+      extruderTarget_E0
     </Register>
     <Register>
-      ExtSpeed
+      extruderSpeed_E0
     </Register>
     <Register>
-      ExtSyncEnable
+      extruderSynchronizationEnabled_E0
     </Register>
     <Register>
-      ExtMotionMode
+      extruderMotionMode_E0
     </Register>
     <Register>
-      Ext_c_ratio
+      extruderRatio_E0
+    </Register>
+    <Register>
+      extruderKValue_E0
     </Register>
   </Registers>
 </CNCExtruder>
