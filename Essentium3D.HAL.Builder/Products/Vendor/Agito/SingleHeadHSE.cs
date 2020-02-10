@@ -12,7 +12,7 @@ using Essentium.Converter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class SingleHeadHSE : Product, IBuilder, IProduct
+    public class SingleHeadHSE : IBuilder, IProduct
     {
         private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
         private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
