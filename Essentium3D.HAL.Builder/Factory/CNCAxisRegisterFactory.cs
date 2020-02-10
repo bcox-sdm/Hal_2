@@ -42,8 +42,8 @@ namespace Essentium3D.HAL.Builder.Factory
             
             
             XmlDocument registersDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-            XmlNodeList nodeList = ConfigurationFileReader.Instance.GetValuesListFromXPath(registersDocument, defaultXmlFileNamespace);
-            foreach (XmlNode node in nodeList)
+            XmlNode parentNode = ConfigurationFileReader.Instance.GetNodeFromXPath(registersDocument, defaultXmlFileNamespace);
+            foreach (XmlNode node in parentNode.ChildNodes)
             {
                 Register register = inputRegisters.Where(r => r.Name == node.InnerText.Trim()).FirstOrDefault();
                 axis.Registers.Add(register);

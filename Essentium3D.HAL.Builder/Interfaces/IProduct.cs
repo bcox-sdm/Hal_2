@@ -16,5 +16,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         Register GetRegister(string name, int ToolHead);
 
         List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes);
+
+        List<Controller> Controllers { get; set; }
     }
 }
