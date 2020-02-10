@@ -1,7 +1,7 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using System;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
-
-using System;
 
 namespace Essentium3D.Agito.Core
 {
@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         //AxisId
 
-        private Messenger messenger { get; }
+        
         private MotionModeType _motorMode;
         private JerkType _jerkType;
         private double _userUnits;
@@ -26,10 +26,9 @@ namespace Essentium3D.Agito.Core
         private int _pos;
         private bool _getingUsrUnits;
         
-        public string PropertiesConfigurationFile { get; set; }
         public Axis()
         {
-            
+
         }
 
         public Axis(char axisId, Messenger messenger)
@@ -50,7 +49,7 @@ namespace Essentium3D.Agito.Core
             Homing = false;
             SetParameters(propertiesConfigurationFile);
         }
-       
+
         public Axis(string propertiesConfigurationFile)
         {
             PropertiesConfigurationFile = propertiesConfigurationFile;
@@ -64,6 +63,19 @@ namespace Essentium3D.Agito.Core
             SetParameters(propertiesConfigurationFile);
             this.messenger = messenger;
 
+        }
+
+        public Axis(AxisConfiguration configuration, Messenger messenger)
+        {
+            SetParameters(configuration);
+            this.messenger = messenger;
+        }
+
+        public Axis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger)
+        {
+            SetParameters(configuration);
+            this.messenger = messenger;
+            CNCMessenger = cncMessenger; 
         }
 
 

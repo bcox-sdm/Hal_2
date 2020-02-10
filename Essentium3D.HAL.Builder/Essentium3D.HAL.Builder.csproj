@@ -41,14 +41,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Archimedes\Routines\Homing.cs" />
+    <Compile Include="Configuration\XMLConfigurationParameters.cs" />
+    <Compile Include="Factory\CNCAxisFactory.cs" />
+    <Compile Include="Factory\CNCAxisRegisterFactory.cs" />
+    <Compile Include="Factory\RegisterFactory.cs" />
+    <Compile Include="Factory\ToolheadFactory.cs" />
+    <Compile Include="Products\Vendor\Agito\Enum\ControllerType.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
     <Compile Include="Factory\Interfaces\IFactory.cs" />
     <Compile Include="Factory\MessagingFactory.cs" />
     <Compile Include="Factory\ProductFactory.cs" />
     <Compile Include="Interfaces\IBuilder.cs" />
-    <Compile Include="Archimedes\AxisMethods.cs" />
     <Compile Include="Products\Abstract\Product.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />
@@ -60,26 +64,66 @@
       <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
+      <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
+      <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
       <Project>{9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a}</Project>
       <Name>Essentium3D.Agito.Messaging</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
+      <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>
+      <Name>Essentium3D.ConfigurationReader</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Template\Default.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\X.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\Template\Default.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Primary.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Secondary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\Template\Default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Primary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Controller\SingleHeadHSE\Secondary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Primary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Primary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Secondary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Secondary.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\H.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\E.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z3.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z2.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Z1.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Axis\Y.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Register\Primary.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Register\Secondary.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\CNCAxis\CNCExtruder.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\CNCAxis\CNCHeater.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\Toolhead\T0.xml" />
+  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -3,14 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-//using Essentium3D.HAL.Builder.Wrapper;
+using System.Xml;
 using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Factory.Interfaces;
 using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.ConfigurationReader;
+using Essentium3D.HAL.Builder.Configuration;
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class AxisFactory : IFactory<Axis>
     {
+        private const string defaultXmlFileNamespace = "/Axis/{0}";
         #region Singleton
         private static AxisFactory instance = new AxisFactory();
         static AxisFactory()
@@ -30,7 +34,21 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
         public Axis Create(string propertiesConfigurationFile, Messenger messenger) {
-            return new Axis(propertiesConfigurationFile);
+            return new Axis(propertiesConfigurationFile,messenger);
+        }
+
+        public Axis Create(string configurationPropertiesFile, AxisConfiguration configuration,  Messenger messenger)
+        {
+            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
+
+            configuration.Port = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "Port"));
+            configuration.CNCName = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "CNCName"));
+            configuration.MaxAcceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "MaxAcceleration")));
+            configuration.MaxDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "MaxDeceleration")));
+            configuration.EmergencyDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "EmergencyDeceleration")));
+            configuration.MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "MaxJerk")));
+
+            return new Axis(configuration, messenger);
         }
 
     }

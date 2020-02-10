@@ -14,13 +14,16 @@ namespace Essentium3D.Agito.Core
         public CNC CNC { get; private set; }
         public AllStatData AllStat { get; private set; }
         private Messenger messenger { get; }
-        public string IpAddress { get; set; }
         public int AACommControllerType { get; set; }
         public bool IsConnected { get { return messenger.IsConnected; } }
 
         public string PropertiesConfigurationFile { get; set; }
 
         List<Axis> AxesList { get; set; }
+
+        List<Register> RegistersList { get; set; }
+
+        public int Order { get; set; }
         
     }
 }

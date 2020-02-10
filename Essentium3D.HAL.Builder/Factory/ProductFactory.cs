@@ -1,14 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Products.Abstract;
-using Essentium3D.HAL.Builder.Products;
-using Essentium3D.HAL.Builder.Factory.Interfaces;
-using Essentium3D.HAL.Builder.Wrapper;
-using Essentium3D.Agito.Core.Enum;
+﻿using Essentium3D.HAL.Builder.Products.Abstract;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Enum;
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ProductFactory

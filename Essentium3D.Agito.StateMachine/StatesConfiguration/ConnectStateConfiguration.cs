@@ -28,27 +28,20 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             try
             {
-                if (_routine.Connect())
-                {
-                    _routine.ResetAxes();
+                _routine.Connect();
+                _routine.ResetAxes();
 
-                    if (_routine.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
-                    {
-                        //Notify Error to user
-                        _machine.Fire(MainTrigger.TurnOff);
-                    }
+                //if (_routine.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
+                //{
+                //    //Notify Error to user
+                //    _machine.Fire(MainTrigger.TurnOff);
+                //}
 
-                    // TODO: Load Parameters to Axis
-                    // _routine.DownloadConfiguration(); //This are modified on each session and they should be persistent for the next session
-                    //          Software limits.
-                    //          Homing values.
+                // TODO: Load Parameters to Axis
+                // _routine.DownloadConfiguration(); //This are modified on each session and they should be persistent for the next session
+                //          Software limits.
+                //          Homing values.
 
-                    
-
-
-                }
-                else
-                    _machine.Fire(MainTrigger.TurnOff);
 
                 //{
                 //    // TODO: Automatic Handling of KNOWN ERROR 
@@ -63,8 +56,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.GoToReady);
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex);
                 _machine.Fire(MainTrigger.TurnOff);
             }
         }
@@ -80,7 +74,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnExit()
         {
-            
+
 
 
 

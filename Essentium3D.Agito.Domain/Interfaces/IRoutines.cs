@@ -2,7 +2,7 @@
 {
     public interface IRoutines
     {
-        bool Connect();
+        void Connect();
         dynamic CurrentValues();
         void Disconnect();
         void EJogDistance(Directions direction);
