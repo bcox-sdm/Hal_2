@@ -110,8 +110,8 @@ namespace Essentium3D.Agito.Core
             FieldInfo[] allStatFields = AllStat.GetType().GetFields();
             foreach (Axis axis in AxesList)
             {
-                string axisPort = axis.Port;
-                //AllStatAxisData allStatAxisData = GetType(AllStatAxisData)
+                var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.Port.ToString());
+                AllStatDataToAxis((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
             }
         }
 
@@ -120,7 +120,7 @@ namespace Essentium3D.Agito.Core
             if (axis != null)
             {
                 axis.Position = data.Pos;
-                
+
             }
         }
 
