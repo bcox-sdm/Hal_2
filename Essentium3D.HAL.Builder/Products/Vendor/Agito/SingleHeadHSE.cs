@@ -114,10 +114,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Axis axis = Toolhead.GetAxisByCNCName(CNCName);
                 if (axis == null)
                 {
-                    if (CNCName == "D") {
+                    if (CNCName == "E") {
                         return Toolhead.Extruder;
                     }
-                    if (CNCName == "C")
+                    if (CNCName == "H")
                     {
                         return Toolhead.Heater;
                     }

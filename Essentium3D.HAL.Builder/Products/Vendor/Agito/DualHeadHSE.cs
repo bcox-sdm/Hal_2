@@ -134,11 +134,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Axis axis = toolHead.GetAxisByCNCName(CNCName);
                 if (axis == null)
                 {
-                    if (CNCName == "D")
+                    if (CNCName == "E")
                     {
                         return toolHead.Extruder;
                     }
-                    if (CNCName == "C")
+                    if (CNCName == "H")
                     {
                         return toolHead.Heater;
                     }
@@ -187,19 +187,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Toolheads.Add(ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_1}", new List<Axis> { X1, Y1, Z1 }, E1, H1));
         }
 
-        public Axis GetAxis(string CNCName, int ToolHead)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        public Register GetRegister(string name, int ToolHead)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
-        {
-            throw new System.NotImplementedException();
-        }
+        
     }
 }

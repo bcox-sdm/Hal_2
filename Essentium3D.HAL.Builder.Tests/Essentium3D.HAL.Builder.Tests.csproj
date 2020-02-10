@@ -62,7 +62,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="GCodeCommandConverter.cs" />
+    <Compile Include="GCodeCommandConverterSingleHead.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -72,6 +72,10 @@
     <ProjectReference Include="..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
       <Project>{d5eb3fe2-6013-45f0-9878-586bd7a5a73c}</Project>
       <Name>Essentium.Converter</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
+      <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
+      <Name>Essentium3d.Agito.Segments</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
       <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>

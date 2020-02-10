@@ -40,7 +40,6 @@ namespace Essentium3D.ConfigurationReader
             XmlDocument xmlDocument = new XmlDocument();
 
             Assembly assembly = Assembly.ReflectionOnlyLoadFrom(assemblyFilename);
-            string[] resources=assembly.GetManifestResourceNames();
             Stream stream = assembly.GetManifestResourceStream(resourceName);
 
             if (stream != null)
