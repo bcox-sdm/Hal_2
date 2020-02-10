@@ -65,6 +65,7 @@
     <Compile Include="Register\Methods.cs" />
     <Compile Include="Register\Register.cs" />
     <Compile Include="Toolhead\Toolhead.cs" />
+    <Compile Include="UserUnits.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">

@@ -11,7 +11,7 @@ namespace Essentium3D.HAL.Builder.Factory
 {
     public class RegisterFactory
     {
-        private string defaultXmlFileNamespace = "/Registers/Register";
+        private string defaultXmlFileNamespace = $"/{XMLFileNamespaces.REGISTERS}/{XMLFileNamespaces.REGISTER}"; //left like this for readability purposes
         #region Singleton
         private static RegisterFactory instance = null;
         private static object padlock = new object();

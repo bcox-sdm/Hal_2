@@ -43,7 +43,7 @@ namespace Essentium3D.HAL.Builder.Factory
         public Controller Create(string configurationPropertiesFile, ControllerConfiguration configuration,  List<Axis> axesList, List<Register> registersList, Messenger messenger)
         {
             XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-            configuration.Order = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "Order")));
+            configuration.Order = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "Order")));
             return new Controller(configuration, axesList, registersList, messenger);
         }
     }

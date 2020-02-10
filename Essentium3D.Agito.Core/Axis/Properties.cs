@@ -155,7 +155,8 @@ namespace Essentium3D.Agito.Core
             }
         }
 
-        internal double UserUnits
+        public UserUnits UserUnits { get; set; }
+        internal double userUnits
         {
             get
             {

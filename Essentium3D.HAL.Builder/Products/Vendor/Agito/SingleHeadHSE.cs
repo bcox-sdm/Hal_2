@@ -1,26 +1,30 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Abstract;
+using Essentium3D.HAL.Builder.Configuration;
 using System.Collections.Generic;
 using System.Linq;
+using Essentium3d.Agito.Segments;
+using Essentium.Converter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public class SingleHeadHSE : Product, IBuilder, IProduct
     {
+        private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
+        private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
+        private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
         public SingleHeadHSE()
         {
             Build();
         }
 
-        Axis x, y; // gantry and head 
-        Axis z1, z2, z3; // bed
-        CNCAxis e, h;
+        Axis X0, Y0; // gantry and head 
+        Axis Z1, Z2, Z3; // bed
+        CNCAxis E0, H0;
 
         List<Axis> PrimaryControllerAxes { get; set; }
         List<Axis> SecondaryControllerAxes { get; set; }
@@ -30,15 +34,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         Controller PrimaryController { get; set; }
         Controller SecondaryController { get; set; }
 
-        Messenger PrimaryMessenger { get; set; }
-        Messenger SecondaryMessenger { get; set; }
+        Messenger Messenger0 { get; set; }
+        Messenger Messenger1 { get; set; }
 
         List<Register> PrimaryControllerRegisters { get; set; }
         List<Register> SecondaryControllerRegisters { get; set; }
-
-
-        CNCAxis CNCExtruder { get; set; }
-        CNCAxis CNCHeater { get; set; }
         Toolhead Toolhead { get; set; }
 
         public void Build()
@@ -55,43 +55,44 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateMessaging()
         {
-            PrimaryMessenger = MessagingFactory.Instance.Create("Messaging.Primary.xml", new MessagingConfiguration());
-            SecondaryMessenger = MessagingFactory.Instance.Create("Messaging.Secondary.xml", new MessagingConfiguration());
+            Messenger0 = MessagingFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}", new MessagingConfiguration());
+            Messenger1 = MessagingFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_1}", new MessagingConfiguration());
+
         }
 
         public void CreateAxes()
         {
-            x = AxisFactory.Instance.Create("Axis.X.xml", new AxisConfiguration(), PrimaryMessenger); //X xml configuration file
-            y = AxisFactory.Instance.Create("Axis.Y.xml", new AxisConfiguration(), PrimaryMessenger); //Y xml configuration file
-            z1 = AxisFactory.Instance.Create("Axis.Z1.xml", new AxisConfiguration(), PrimaryMessenger); //Z1 xml configuration file
-            e = CNCAxisFactory.Instance.Create("Axis.E.xml", new AxisConfiguration(), PrimaryMessenger); //E xml configuration file
+            X0 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X0}", new AxisConfiguration(), Messenger0); //X xml configuration file
+            Y0 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y0}", new AxisConfiguration(), Messenger0); //Y xml configuration file
+            Z1 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z1}", new AxisConfiguration(), Messenger0); //Z1 xml configuration file
+            E0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", new AxisConfiguration(), Messenger0); //E xml configuration file
 
-            z2 = AxisFactory.Instance.Create("Axis.Z2.xml", new AxisConfiguration(), SecondaryMessenger); //Z2 xml configuration file
-            z3 = AxisFactory.Instance.Create("Axis.Z3.xml", new AxisConfiguration(), SecondaryMessenger); //Z3 xml configuration file
+            Z2 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z2}", new AxisConfiguration(), Messenger1); //Z2 xml configuration file
+            Z3 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z3}", new AxisConfiguration(), Messenger1); //Z3 xml configuration file
             
             // Primary Messenger is the CNC messenger
             // Secondary Messenger is the default messenger used by non-cnc mode
-            h = CNCAxisFactory.Instance.Create("Axis.H.xml", new AxisConfiguration(), PrimaryMessenger, SecondaryMessenger); //H xml configuration file
+            H0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", new AxisConfiguration(), Messenger0, Messenger1); //H xml configuration file
 
         }
 
         public void CreateAxisLists()
         {
-            PrimaryControllerAxes = new List<Axis> { x, y, z1, e };
-            SecondaryControllerAxes = new List<Axis> { z2, z3, h };
+            PrimaryControllerAxes = new List<Axis> { X0, Y0, Z1, E0 };
+            SecondaryControllerAxes = new List<Axis> { Z2, Z3, H0 };
         }
 
         private void CreateRegisters()
         {
-            PrimaryControllerRegisters = RegisterFactory.Instance.CreateList("Register.Primary.xml");
-            SecondaryControllerRegisters = RegisterFactory.Instance.CreateList("Register.Secondary.xml");
+            PrimaryControllerRegisters = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
+            SecondaryControllerRegisters = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames. CONTROLLER_1}");
         }
 
 
         public void CreateControllers()
         {
-            PrimaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Primary.xml", new ControllerConfiguration(),PrimaryControllerAxes, PrimaryControllerRegisters, PrimaryMessenger);
-            SecondaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Secondary.xml", new ControllerConfiguration(), SecondaryControllerAxes, SecondaryControllerRegisters, SecondaryMessenger);
+            PrimaryController = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", new ControllerConfiguration(),PrimaryControllerAxes, PrimaryControllerRegisters, Messenger0);
+            SecondaryController = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_1}", new ControllerConfiguration(), SecondaryControllerAxes, SecondaryControllerRegisters, Messenger1);
         }
 
         public void CreateControllersList()
@@ -99,9 +100,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controllers = new List<Controller> { PrimaryController, SecondaryController };
         }
 
+        public void CreateCNCTools()
+        {
+            
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", PrimaryControllerRegisters, E0, cncExtruderNamespace);
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", PrimaryControllerRegisters, H0, cncHeaterNamespace);
+        }
+
         public Axis GetAxis(string CNCName, int ToolHead)
         {
-            if (ToolHead == 0) {
+            if (ToolHead == 0)
+            {
                 Axis axis = PrimaryControllerAxes.Where(c => c.CNCName == CNCName).FirstOrDefault();
                 if (axis == null)
                 {
@@ -139,24 +148,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
         {
             List<CNCSegment> restult = new List<CNCSegment>();
-            foreach (Gnode node in nodes) {
+            foreach (Gnode node in nodes)
+            {
                 restult.AddRange(GNodeCommandConverterFactory.Instance.Create(node, this).Parse());
             }
             return restult;
         }
 
-        public void CreateCNCTools()
-        {
-            
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCExtruder.xml", PrimaryControllerRegisters, e, "CNCExtruder/Registers");
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList("CNCAXis.CNCHeater.xml", PrimaryControllerRegisters, h, "CNCHeater/Registers");
-        }
-
         public void CreateToolhead()
         {
-            //TODO: change this over to XML configuration based setup
-            //Toolhead = ToolheadFactory.Instance.Create("Toolhead1", new List<Axis> { x, y, z1 }, e, h);
-            Toolhead = ToolheadFactory.Instance.Create("Toolhead.T0.xml", new ToolheadConfiguration(), PrimaryControllerAxes, e, h);
+            Toolhead = ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, H0);
         }
     }
 }

@@ -22,9 +22,9 @@ namespace Essentium3D.Agito.Core
             MaxDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "MaxDeceleration")));
             EmergencyDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "EmergencyDeceleration")));
             MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "MaxJerk")));
-            Numerator = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "UserUnits/Numerator")));
-            Denominator = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "UserUnits/Denominator")));
-
+            XmlNodeList xmlNodeList = ConfigurationFileReader.Instance.GetValuesListFromXPath(configurationDocument, defaultNamespace.Replace("{0}", "UserUnits"));
+            UserUnits.Numerator = int.Parse(xmlNodeList.Item(0).InnerText.Trim());
+            UserUnits.Denominator = int.Parse(xmlNodeList.Item(1).InnerText.Trim());
         }
 
         public void SetParameters(AxisConfiguration configuration)
@@ -36,6 +36,8 @@ namespace Essentium3D.Agito.Core
             MaxDeceleration = configuration.MaxDeceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
+            UserUnits.Numerator = configuration.UserUnitsNumerator;
+            UserUnits.Denominator = configuration.UserUnitsDenominator;
         }
     }
 }

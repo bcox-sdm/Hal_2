@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.Agito.Domain.Configuration
+﻿namespace Essentium3D.Agito.Domain.Configuration
 {
     public class AxisConfiguration
     {
@@ -17,11 +11,7 @@ namespace Essentium3D.Agito.Domain.Configuration
         public int EmergencyDeceleration { get; set; }
 
         public int MaxJerk { get; set; }
-
-        public UserUnits UserUnits { get; set; }
-
-        public string ArrayType { get; set; }
-
-        public int Index { get; set; }
+        public int UserUnitsNumerator { get; set; }
+        public int UserUnitsDenominator { get; set; }
     }
 }

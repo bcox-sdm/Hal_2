@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.Core
     {
         public int CalculateInitialPosition()
         {
-            return Convert.ToInt32(Pos * UserUnits);
+            return Convert.ToInt32(Pos * userUnits);
         }
 
         public void CheckFault(Action<object, AACommEventArgs> FunctionToDo = null)
