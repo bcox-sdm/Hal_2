@@ -53,6 +53,7 @@ namespace Essentium3D.HAL.Builder.Factory
             configuration.UserUnitsNumerator = int.Parse(xmlNodeList.Item(0).InnerText.Trim());
             configuration.UserUnitsDenominator = int.Parse(xmlNodeList.Item(1).InnerText.Trim());
 
+
             return new Axis(configuration, messenger);
         }
 

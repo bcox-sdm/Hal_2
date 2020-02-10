@@ -1,6 +1,6 @@
 ﻿using Essentium3D.HAL.Builder.Products.Abstract;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Enum;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Enums;
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ProductFactory

@@ -48,6 +48,8 @@
     <Compile Include="Factory\CNCAxisRegisterFactory.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
     <Compile Include="Factory\ToolheadFactory.cs" />
+    <Compile Include="Interfaces\IGnodeConverter.cs" />
+    <Compile Include="Interfaces\IProduct.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadHSE.cs" />
     <Compile Include="Products\Vendor\Agito\Enum\ControllerType.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
@@ -57,12 +59,21 @@
     <Compile Include="Factory\ProductFactory.cs" />
     <Compile Include="Interfaces\IBuilder.cs" />
     <Compile Include="Products\Abstract\Product.cs" />
+    <Compile Include="Products\Vendor\Agito\GNodeCommandConverterFactory.cs" />
+    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\GCommand.cs" />
+    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\MCommand.cs" />
+    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\SCommand .cs" />
+    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\TCommand.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />
     <Compile Include="Wrapper\Axis.cs" />
     <Compile Include="Wrapper\Controller.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
+      <Project>{d5eb3fe2-6013-45f0-9878-586bd7a5a73c}</Project>
+      <Name>Essentium.Converter</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
       <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
@@ -74,6 +85,10 @@
     <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
       <Project>{9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a}</Project>
       <Name>Essentium3D.Agito.Messaging</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
+      <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
+      <Name>Essentium3d.Agito.Segments</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
       <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>

@@ -22,6 +22,10 @@ namespace Essentium3D.Agito.Core
         public int MaxJerk { get; set; }
 
 
+        public int Numerator { get; set; }
+        public int Denominator { get; set; }
+        //TODO: change Port into ControllerPort
+
         public Messenger CNCMessenger { get; set; }
         public Messenger messenger { get; set; }
         public MotionModeType MotionMode
