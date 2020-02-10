@@ -49,9 +49,9 @@ namespace Essentium3D.HAL.Builder.Factory
             configuration.MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxJerk")));
 
 
-            XmlNodeList xmlNodeList = ConfigurationFileReader.Instance.GetValuesListFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "UserUnits"));
-            configuration.UserUnitsNumerator = int.Parse(xmlNodeList.Item(0).InnerText.Trim());
-            configuration.UserUnitsDenominator = int.Parse(xmlNodeList.Item(1).InnerText.Trim());
+            
+            configuration.UserUnitsNumerator = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "UserUnits/Numerator")));
+            configuration.UserUnitsDenominator = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "UserUnits/Denominator")));
 
 
             return new Axis(configuration, messenger);

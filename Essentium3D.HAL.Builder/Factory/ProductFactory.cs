@@ -1,6 +1,7 @@
 ﻿using Essentium3D.HAL.Builder.Products.Abstract;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Enums;
+using Essentium3D.HAL.Builder.Interfaces;
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ProductFactory
@@ -24,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public Product Create(ControllerType controllerType) {
+        public IProduct Create(ControllerType controllerType) {
             switch (controllerType)
             {
                 case ControllerType.CI_Master:

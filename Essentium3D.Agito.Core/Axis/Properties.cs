@@ -115,7 +115,7 @@ namespace Essentium3D.Agito.Core
             }
         }
 
-        
+
         internal OperationModeType OperationMode
         {
             get
@@ -129,19 +129,7 @@ namespace Essentium3D.Agito.Core
             }
 
         }
-        internal int Pos
-        {
-            get
-            {
-                _getingPos = true;
-                messenger.SendMessage(OnPositionIsCalled, $"{Id}Pos", MessageType.Regular);
-                while (_getingPos)
-                {
-                    System.Threading.Thread.Sleep(50);
-                }
-                return _pos;
-            }
-        }
+        internal int Position { set; get; }
 
         internal int RelTrgt
         {
@@ -194,8 +182,8 @@ namespace Essentium3D.Agito.Core
                 }
             }
         }
-        
-        
+
+
 
 
         private int Speed

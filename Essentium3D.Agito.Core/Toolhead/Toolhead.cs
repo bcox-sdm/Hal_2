@@ -9,6 +9,7 @@ namespace Essentium3D.Agito.Core
 {
     public class Toolhead
     {
+        public int Id { get; set; }
         public string Name { get; set; }
         public List<Axis> Axes { get; }
         public CNCAxis Heater { get; }

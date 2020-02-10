@@ -3,9 +3,9 @@ using AAComm.Shared;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
 using System;
-using System.Threading.Tasks;
-using System.Collections;
 using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core
 {
@@ -27,7 +27,6 @@ namespace Essentium3D.Agito.Core
                     Console.WriteLine($"Successful Connection to { messenger.IpAddress } Controller at address {messenger.IpAddress}");
                     Task.Run(() =>
                     {
-                        CreatePorts();
                         GenerateAllStat();
                         CreateCNC();
                     });
@@ -104,6 +103,24 @@ namespace Essentium3D.Agito.Core
                 default:
                     Console.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
                     throw new AAConnectionException(connectResult);
+            }
+        }
+        private void DefragmentAllStat()
+        {
+            FieldInfo[] allStatFields = AllStat.GetType().GetFields();
+            foreach (Axis axis in AxesList)
+            {
+                var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.Port.ToString());
+                AllStatDataToAxis((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
+            }
+        }
+
+        private void AllStatDataToAxis(AllStatAxisData data, Axis axis)
+        {
+            if (axis != null)
+            {
+                axis.Position = data.Pos;
+
             }
         }
 
