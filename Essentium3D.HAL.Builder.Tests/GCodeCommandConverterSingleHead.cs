@@ -80,7 +80,7 @@ namespace Essentium3D.HAL.Builder.Tests
         public void MCommandParse()
         {
             Dictionary<char, double?> args = new Dictionary<char, double?>();
-            Gnode node = new Gnode('M', 1,
+            Gnode node = new Gnode('M', 104,
                                     new MotionStatus() { },
                                     args);
             SingleHeadHSE product = new SingleHeadHSE();
