@@ -53,12 +53,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateToolhead();
         }
 
-
         public void CreateMessaging()
         {
-            //PrimaryMessenger = MessagingFactory.Instance.Create("Primary.xml");
-            //SecondaryMessenger = MessagingFactory.Instance.Create("Secondary.xml");
-
             PrimaryMessenger = MessagingFactory.Instance.Create("Messaging.Primary.xml", new MessagingConfiguration());
             SecondaryMessenger = MessagingFactory.Instance.Create("Messaging.Secondary.xml", new MessagingConfiguration());
         }
@@ -94,8 +90,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateControllers()
         {
-            //PrimaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Primary.xml", PrimaryControllerAxes, PrimaryMessenger);
-            //SecondaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Secondary.xml", SecondaryControllerAxes, SecondaryMessenger);
             PrimaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Primary.xml", new ControllerConfiguration(),PrimaryControllerAxes, PrimaryControllerRegisters, PrimaryMessenger);
             SecondaryController = ControllerFactory.Instance.Create("Controller.SingleHeadHSE.Secondary.xml", new ControllerConfiguration(), SecondaryControllerAxes, SecondaryControllerRegisters, SecondaryMessenger);
         }
@@ -160,22 +154,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateToolhead()
         {
-            Toolhead = ToolheadFactory.Instance.Create("Toolhead1", new List<Axis> { x, y, z1 }, e, h);
-        }
-
-        private void CopyClassProperties<T>(T source, T target)
-        {
-            var type = typeof(T);
-            foreach (var sourceProperty in type.GetProperties())
-            {
-                var targetProperty = type.GetProperty(sourceProperty.Name);
-                targetProperty.SetValue(target, sourceProperty.GetValue(source, null), null);
-            }
-            foreach (var sourceField in type.GetFields())
-            {
-                var targetField = type.GetField(sourceField.Name);
-                targetField.SetValue(target, sourceField.GetValue(source));
-            }
+            //TODO: change this over to XML configuration based setup
+            //Toolhead = ToolheadFactory.Instance.Create("Toolhead1", new List<Axis> { x, y, z1 }, e, h);
+            Toolhead = ToolheadFactory.Instance.Create("Toolhead.T0.xml", new ToolheadConfiguration(), PrimaryControllerAxes, e, h);
         }
     }
 }
