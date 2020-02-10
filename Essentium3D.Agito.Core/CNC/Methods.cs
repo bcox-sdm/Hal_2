@@ -2,8 +2,8 @@
 using AAComm.Shared;
 using System.Collections.Generic;
 using System.Text;
-using Essentium3d.Agito.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3d.Agito.Segments;
 
 namespace Essentium3D.Agito.Core
 {

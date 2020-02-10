@@ -81,7 +81,7 @@
       <Name>Essentium3D.Agito.Messaging</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
-      <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
+      <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
       <Name>Essentium3d.Agito.Segments</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">

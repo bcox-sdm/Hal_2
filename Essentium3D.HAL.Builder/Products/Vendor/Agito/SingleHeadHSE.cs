@@ -6,6 +6,8 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Abstract;
 using Essentium3D.HAL.Builder.Configuration;
 using System.Collections.Generic;
+using System.Linq;
+
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public class SingleHeadHSE : Product, IBuilder
@@ -49,11 +51,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateToolhead();
         }
 
-
         public void CreateMessaging()
         {
             Messenger0 = MessagingFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}", new MessagingConfiguration());
             Messenger1 = MessagingFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_1}", new MessagingConfiguration());
+
         }
 
         public void CreateAxes()
