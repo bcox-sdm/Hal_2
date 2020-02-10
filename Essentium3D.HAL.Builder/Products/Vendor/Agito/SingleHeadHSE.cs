@@ -107,33 +107,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", PrimaryControllerRegisters, H0, cncHeaterNamespace);
         }
 
-        public Axis GetAxis(string CNCName, int ToolHead)
+        public Axis GetAxis(string CNCName, int ToolHeadId)
         {
-            if (ToolHead == 0)
+            if (ToolHeadId == Toolhead.Id)
             {
-                Axis axis = PrimaryControllerAxes.Where(c => c.CNCName == CNCName).FirstOrDefault();
+                Axis axis = Toolhead.GetAxisByCNCName(CNCName);
                 if (axis == null)
                 {
-                    axis = SecondaryControllerAxes.Where(c => c.CNCName == CNCName).FirstOrDefault();
+                    if (CNCName == "D") {
+                        return Toolhead.Extruder;
+                    }
+                    if (CNCName == "C")
+                    {
+                        return Toolhead.Heater;
+                    }
                 }
-
                 if (axis != null)
                 {
                     return axis;
                 }
-
             }
             return null;
         }
 
-        public Register GetRegister(string name, int ToolHead)
+        public Register GetRegister(string name, int ToolHeadId)
         {
-            if (ToolHead == 0)
+            if (ToolHeadId == 0)
             {
-                Register register = PrimaryControllerRegisters.Where(c => c.Name == name).FirstOrDefault();
+                Register register = Toolhead.Extruder.GetRegisterByName(name);
                 if (register == null)
                 {
-                    register = SecondaryControllerRegisters.Where(c => c.Name == name).FirstOrDefault();
+                    register = Toolhead.Heater.GetRegisterByName(name);
                 }
 
                 if (register != null)

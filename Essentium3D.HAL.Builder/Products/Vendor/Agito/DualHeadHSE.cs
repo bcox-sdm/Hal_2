@@ -6,10 +6,13 @@ using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Abstract;
 using Essentium3D.HAL.Builder.Configuration;
+using System.Linq;
+using Essentium3d.Agito.Segments;
+using Essentium.Converter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class DualHeadHSE : Product, IBuilder
+    public class DualHeadHSE : Product, IBuilder, IProduct
     {
         private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
         private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
@@ -120,6 +123,61 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_1}", Controller0Registers, E1, cncExtruderNamespace);
             CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_1 }", Controller0Registers, H1, cncHeaterNamespace);
+        }
+
+
+        public Axis GetAxis(string CNCName, int ToolHeadId)
+        {
+            Toolhead toolHead = Toolheads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
+            if (toolHead != null)
+            {
+                Axis axis = toolHead.GetAxisByCNCName(CNCName);
+                if (axis == null)
+                {
+                    if (CNCName == "D")
+                    {
+                        return toolHead.Extruder;
+                    }
+                    if (CNCName == "C")
+                    {
+                        return toolHead.Heater;
+                    }
+                }
+                if (axis != null)
+                {
+                    return axis;
+                }
+            }
+            return null;
+        }
+
+        public Register GetRegister(string name, int ToolHeadId)
+        {
+            Toolhead toolHead = Toolheads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
+            if (toolHead != null)
+            {
+                Register register = toolHead.Extruder.GetRegisterByName(name);
+                if (register == null)
+                {
+                    register = toolHead.Heater.GetRegisterByName(name);
+                }
+
+                if (register != null)
+                {
+                    return register;
+                }
+            }
+            return null;
+        }
+
+        public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
+        {
+            List<CNCSegment> restult = new List<CNCSegment>();
+            foreach (Gnode node in nodes)
+            {
+                restult.AddRange(GNodeCommandConverterFactory.Instance.Create(node, this).Parse());
+            }
+            return restult;
         }
 
         public void CreateToolhead()

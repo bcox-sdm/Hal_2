@@ -35,7 +35,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Archimedes", "E
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder.Tests", "Essentium3D.HAL.Builder.Tests\Essentium3D.HAL.Builder.Tests.csproj", "{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj", "{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj", "{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Hal.Builder", "Hal.Builder", "{C95AE939-1FC5-4520-8303-CF0D530B6F59}"
 EndProject

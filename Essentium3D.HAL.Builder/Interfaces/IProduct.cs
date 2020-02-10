@@ -11,9 +11,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProduct
     {
-        Axis GetAxis(string CNCName, int ToolHead);
+        Axis GetAxis(string CNCName, int ToolHeadId);
 
-        Register GetRegister(string name, int ToolHead);
+        Register GetRegister(string name, int ToolHeadId);
 
         List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes);
     }

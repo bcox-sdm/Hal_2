@@ -6,8 +6,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito; 
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class GNodeCommandConverterFactory
     {
@@ -35,6 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             switch (product)
             {
+                case DualHeadHSE d:
                 case SingleHeadHSE s:
                     switch (node.Command)
                     {

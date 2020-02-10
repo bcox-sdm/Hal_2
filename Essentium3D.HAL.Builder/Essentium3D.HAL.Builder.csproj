@@ -59,7 +59,7 @@
     <Compile Include="Factory\ProductFactory.cs" />
     <Compile Include="Interfaces\IBuilder.cs" />
     <Compile Include="Products\Abstract\Product.cs" />
-    <Compile Include="Products\Vendor\Agito\GNodeCommandConverterFactory.cs" />
+    <Compile Include="Factory\GNodeCommandConverterFactory.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\GCommand.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\MCommand.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\SCommand .cs" />
@@ -70,7 +70,7 @@
     <Compile Include="Wrapper\Controller.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
+    <ProjectReference Include="..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
       <Project>{d5eb3fe2-6013-45f0-9878-586bd7a5a73c}</Project>
       <Name>Essentium.Converter</Name>
     </ProjectReference>
