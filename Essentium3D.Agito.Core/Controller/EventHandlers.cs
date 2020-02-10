@@ -21,14 +21,20 @@ namespace Essentium3D.Agito.Core
                     messenger.CommAPI.IdentityContainer.NumberOfAxes,
                     (int)GroupMask.All,
                     response.MsgReceived);
+
+                DefragmentAllStat();
                 // TODO: Check fault, if exist throw abort, if posible stop machine
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferic
-                // 
+
+
+
                 GenerateAllStat();
             }
 
         }
+
+        
         #endregion
     }
 }

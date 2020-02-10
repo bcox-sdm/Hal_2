@@ -55,8 +55,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateMessaging()
         {
-            Messenger0 = MessagingFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}", new MessagingConfiguration());
-            Messenger1 = MessagingFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_1}", new MessagingConfiguration());
+            Messenger0 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}", new MessagingConfiguration());
+            Messenger1 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_1}", new MessagingConfiguration());
 
         }
 

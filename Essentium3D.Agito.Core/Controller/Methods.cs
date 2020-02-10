@@ -3,9 +3,8 @@ using AAComm.Shared;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Connection;
 using System;
-using System.Threading.Tasks;
-using System.Collections;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core
 {
@@ -27,7 +26,6 @@ namespace Essentium3D.Agito.Core
                     Console.WriteLine($"Successful Connection to { messenger.IpAddress } Controller at address {messenger.IpAddress}");
                     Task.Run(() =>
                     {
-                        CreatePorts();
                         GenerateAllStat();
                         CreateCNC();
                     });
@@ -104,6 +102,26 @@ namespace Essentium3D.Agito.Core
                 default:
                     Console.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
                     throw new AAConnectionException(connectResult);
+            }
+        }
+        private void DefragmentAllStat()
+        {
+            AllStatDataToAxis(AllStat.A, AxesList.Where(axis => axis.CNCName == "A").FirstOrDefault());
+            AllStatDataToAxis(AllStat.B, AxesList.Where(axis => axis.CNCName == "B").FirstOrDefault());
+            AllStatDataToAxis(AllStat.C, AxesList.Where(axis => axis.CNCName == "C").FirstOrDefault());
+            AllStatDataToAxis(AllStat.D, AxesList.Where(axis => axis.CNCName == "D").FirstOrDefault());
+            AllStatDataToAxis(AllStat.E, AxesList.Where(axis => axis.CNCName == "E").FirstOrDefault());
+            AllStatDataToAxis(AllStat.F, AxesList.Where(axis => axis.CNCName == "F").FirstOrDefault());
+            AllStatDataToAxis(AllStat.G, AxesList.Where(axis => axis.CNCName == "G").FirstOrDefault());
+            AllStatDataToAxis(AllStat.H, AxesList.Where(axis => axis.CNCName == "H").FirstOrDefault());
+        }
+
+        private void AllStatDataToAxis(AllStatAxisData data, Axis axis)
+        {
+            if (axis != null)
+            {
+                axis.Position = data.Pos;
+                
             }
         }
 
