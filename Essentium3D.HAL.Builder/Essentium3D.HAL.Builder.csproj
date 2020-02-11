@@ -135,7 +135,7 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Controller0.xml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Secondary.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Controller1.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Messenger2.xml">
