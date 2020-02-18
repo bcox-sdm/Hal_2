@@ -154,11 +154,11 @@ namespace Essentium3D.Agito.Messaging
             if (arg2.MsgReceived.Length > 100)
             {
                 if (_showAllStat)
-                    Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived.Substring(0, 20)}...");
+                    Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived.Substring(0, 20)}...");
             }
             else
             {
-                Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived}");
+                Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
             } 
 
         }

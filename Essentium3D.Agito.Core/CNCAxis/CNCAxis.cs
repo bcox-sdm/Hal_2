@@ -16,7 +16,7 @@ namespace Essentium3D.Agito.Core
         public CNCAxis(Messenger messenger)
         {
             
-            this.messenger = messenger;
+            this.Messenger = messenger;
             Registers = new List<Register>();
         }
 

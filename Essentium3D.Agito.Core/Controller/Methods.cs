@@ -28,7 +28,7 @@ namespace Essentium3D.Agito.Core
                     Task.Run(() =>
                     {
                         GenerateAllStat();
-                        CreateCNC();
+                        //CreateCNC();
                     });
 
                     break;
@@ -56,10 +56,10 @@ namespace Essentium3D.Agito.Core
                     Console.WriteLine($"ConnectResult.FailIOOperation: { messenger.IpAddress }");
                     // TODO: create logic to handle this
                     throw new AAConnectionException(connectResult);
-                case ConnectResult.FailOpenSocket:
-                    Console.WriteLine($"ConnectResult.FailOpenSocket: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                //case ConnectResult.FailOpenSocket:
+                //    Console.WriteLine($"ConnectResult.FailOpenSocket: { messenger.IpAddress }");
+                //    // TODO: create logic to handle this
+                //    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailOpenCommHandler:
                     Console.WriteLine($"ConnectResult.FailOpenCommHandler: { messenger.IpAddress }");
                     // TODO: create logic to handle this
@@ -108,18 +108,29 @@ namespace Essentium3D.Agito.Core
         private void DefragmentAllStat()
         {
             FieldInfo[] allStatFields = AllStat.GetType().GetFields();
+            var homingstat = AllStat.C.HomingStat;
             foreach (Axis axis in AxesList)
             {
                 var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.Port.ToString());
+
                 AllStatDataToAxis((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
             }
         }
 
         private void AllStatDataToAxis(AllStatAxisData data, Axis axis)
         {
+            
             if (axis != null)
             {
+                axis.Motor = (OnOff)data.MotorOn;
                 axis.Position = data.Pos;
+                axis.MotionStat = (MotionStat)data.MotionStat;
+                axis.HomingStat = (HomingStat)data.HomingStat;
+                //axis.MotionReason = (MotionReason)data.MotionReason;
+                //axis.CNCMotionStat = (CNCMotionStat)data.CNCAStatus_10;
+                axis.Faults(data.ConFlt);
+
+
 
             }
         }
@@ -140,14 +151,24 @@ namespace Essentium3D.Agito.Core
         public void SendRegister(string register)
         {
 
-            messenger.SendMessage(register, MessageType.Regular);
+            messenger.SendMessage(OnSendRegisterIsCalled, register, MessageType.Regular);
+            _sendRegisterInProgress = true;
+            do
+            {
+
+            } while (_sendRegisterInProgress);
 
         }
+
         public void SendRegister(Action<object, AACommEventArgs> functionToDo, string register)
         {
 
-            messenger.SendMessage(functionToDo, register, MessageType.Regular);
+            messenger.SendMessage(functionToDo + OnSendRegisterIsCalled, register, MessageType.Regular);
+            _sendRegisterInProgress = true;
+            do
+            {
 
+            } while (_sendRegisterInProgress);
         }
 
         private void GenerateAllStat()
@@ -172,16 +193,17 @@ namespace Essentium3D.Agito.Core
             int axesMask = 0;
             foreach (var axis in AxesList)
             {
-                int mask = 0x1 << ((int)axis.Id - 65);
+                int mask = 0x1 << ((int)axis.Id - 'A');
                 axesMask |= mask;
             }
-
             return axesMask;
         }
 
         public string GetRegisterCodeByName(string registerName)
         {
             var register = RegistersList.Where(x => x.Name == registerName).FirstOrDefault();
+            if (register == null)
+                return "";
             return $"{register.ControllerPort}{register.Code}";
         }
     }

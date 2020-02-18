@@ -11,6 +11,9 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
+        private bool _sendRegisterInProgress;
+
+
         public CNC CNC { get; private set; }
         public AllStatData AllStat { get; private set; }
         private Messenger messenger { get; }

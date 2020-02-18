@@ -18,41 +18,6 @@ namespace Essentium3D.Agito.Core
                 _userUnits = Convert.ToDouble(arg2.MsgReceived) / 65536;
             }
         }
-        private void OnMotionIsCalled(object arg1, AACommEventArgs arg2)
-        {
-            if ((!arg2.IsError) && arg2.MsgReceived == "OK")
-            {
-                Task.Run(() =>
-                {
-
-                    do
-                    {
-                        messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
-                        System.Threading.Thread.Sleep(100);
-
-                    } while (MotionStat != MotionStat.NotInMotion);
-                    Console.WriteLine($"Motor: {Id}, MotionStatus: {MotionStat}"); ;
-                });
-
-            }
-        }
-        private void OnMotionStatCalled(object arg1, AACommEventArgs arg2)
-        {
-            if ((!arg2.IsError))
-            {
-                StringBuilder sb = new StringBuilder();
-                int response = Convert.ToInt32(arg2.MsgReceived);
-                System.Collections.BitArray ba = new System.Collections.BitArray(new int[] { response });
-
-                for (int i = 0; i < ba.Count; i++)
-                {
-                    if (ba[i])
-                        sb.AppendLine($"Motor: {Id}, MotionStatus: {(MotionStat)Convert.ToInt16(Math.Pow(2, i))}");
-                }
-
-                Console.WriteLine(sb.ToString());
-            }
-        }
         private void OnMotorStatusChanged(object arg1, AACommEventArgs arg2)
         {
             if ((!arg2.IsError) && arg2.MsgReceived == "OK")
@@ -78,52 +43,7 @@ namespace Essentium3D.Agito.Core
                 _speed = Convert.ToInt32(arg2.MsgSent.Substring(9, arg2.MsgSent.Length - 9));
             }
         }
-        private void OnCheckHomingStatIsCalled(object arg1, AACommEventArgs arg2)
-        {
 
-            if (!arg2.IsError)
-            {
-                var response = (HomingStat)Convert.ToInt32(arg2.MsgReceived);
-                switch (response)
-                {
-                    case HomingStat.NoHoming:
-                        Homing = false;
-                        Console.WriteLine($"No homing was done after power on or reset on {messenger.IpAddress}-{Id}");
-                        break;
-                    case HomingStat.HomingSuccessfully:
-                        Homing = true;
-                        Console.WriteLine($"Homing Successfully on {messenger.IpAddress}-{Id}");
-                        break;
-                    case HomingStat.Error1:
-                        HomingError(response);
-                        break;
-                    case HomingStat.Error2:
-                        HomingError(response);
-                        break;
-                    case HomingStat.Error3:
-                        HomingError(response);
-                        break;
-                    case HomingStat.Error4:
-                        HomingError(response);
-                        break;
-                    case HomingStat.Error5:
-                        HomingError(response);
-                        break;
-                    case HomingStat.Error6:
-                        HomingError(response);
-                        break;
-                    case HomingStat.Error7:
-                        HomingError(response);
-                        break;
-                    case HomingStat.Error8:
-                        HomingError(response);
-                        break;
-                    default:
-                        Console.WriteLine($"Homing %{response} on {messenger.IpAddress}-{Id}");
-                        break;
-                }
-            }
-        }
         private void OnMotorModeIsCalled(object arg1, AACommEventArgs arg2)
         {
             if (!arg2.IsError)
@@ -207,6 +127,6 @@ namespace Essentium3D.Agito.Core
             }
 
         }
-        
+
     }
 }

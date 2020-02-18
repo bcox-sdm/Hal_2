@@ -6,6 +6,7 @@ namespace Essentium3D.Archimedes
 {
     public static class RegisterMethods
     {
+        
         public static void ReadRegister(Register register)
         {
 

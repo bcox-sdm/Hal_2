@@ -39,6 +39,10 @@ namespace Essentium3D.Archimedes
         public void Home(Axis axis)
         {
             axis.StartHome();
+            do
+            {
+            } while (axis.HomingStat != HomingStat.HomingSuccessfully);
+
         }
 
         public void MoveAbsolute(Axis axis, double position)
@@ -76,12 +80,12 @@ namespace Essentium3D.Archimedes
         #region Axis administration
         public void PowerOff(Axis axis)
         {
-            axis.Motor(OnOff.OFF);
+            axis.Power(OnOff.OFF);
         }
 
         public void PowerOn(Axis axis)
         {
-            axis.Motor(OnOff.ON);
+            axis.Power(OnOff.ON);
         }
 
         public void ReadPosition(Axis axis)
@@ -105,6 +109,7 @@ namespace Essentium3D.Archimedes
 
         public void Reset(Axis axis)
         {
+
             Stop(axis);
             PowerOff(axis);
 

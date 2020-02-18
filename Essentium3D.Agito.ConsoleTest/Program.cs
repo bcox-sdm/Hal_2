@@ -15,8 +15,16 @@ namespace Essentium3D.Agito.ConsoleTest
             process.Connect();
             presskey();
             process.Homing();
+            presskey();
 
-            //presskey();
+            process.SetVelocity('X', 15000);
+            presskey();
+            process.SetDistance('X', 15000);
+            presskey();
+            process.Jog('X', Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+            presskey();
+            process.Jog('Y',Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
+
             //process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
             //process.Start();
 
@@ -47,7 +55,8 @@ namespace Essentium3D.Agito.ConsoleTest
             //
         }
 
-        private static void presskey() {
+        private static void presskey()
+        {
             Console.WriteLine("Press enter to next...");
             Console.ReadLine();
         }

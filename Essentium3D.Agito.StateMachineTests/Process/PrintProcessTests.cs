@@ -141,7 +141,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog('X', JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.Halt();
             AreEqual(MainState.READY, process.CurrentState);
@@ -158,7 +158,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog('X', JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.NonCriticalError();
             AreEqual(MainState.READY, process.CurrentState);
@@ -175,7 +175,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog('X',JogType.VELOCITY,Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.CriticalError();
             AreEqual(MainState.RECOVER, process.CurrentState);

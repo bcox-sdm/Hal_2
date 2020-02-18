@@ -5,31 +5,19 @@ using System.Text;
 using System.Threading.Tasks;
 using AAComm.Services;
 using AAComm.Shared;
+using Essentium3D.Agito.Core.Errors;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler.Axis;
+
 namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
+
+
         public int CalculateInitialPosition()
         {
             return Convert.ToInt32(Position * userUnits);
-        }
-
-        public void CheckFault(Action<object, AACommEventArgs> FunctionToDo = null)
-        {
-            messenger.SendMessage(OnCheckFaultIsCalled, $"{Id}ConFlt", MessageType.Regular);
-        }
-
-        public void CheckHome()
-        {
-            Task.Run(() =>
-            {
-                do
-                {
-                    messenger.SendMessage(OnCheckHomingStatIsCalled, $"{Id}HomingStat", MessageType.Regular);
-                    System.Threading.Thread.Sleep(1000);
-                } while (Homing != true);
-            });
         }
 
         public void JogDistance()
@@ -37,8 +25,10 @@ namespace Essentium3D.Agito.Core
             Console.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
             this.MotionMode = MotionModeType.PTP;
             RelTrgt = Distance;
-            Motor(OnOff.ON);
+            Power(OnOff.ON);
+            _joging = true;
             Motion();
+
         }
 
         public void JogVelocity(Directions direction)
@@ -50,52 +40,131 @@ namespace Essentium3D.Agito.Core
                 Speed = Speed * -1;
 
             MotionMode = MotionModeType.Jog;
-            Motor(OnOff.ON);
+            Power(OnOff.ON);
+            _joging = true;
             Motion();
         }
 
         public void Motion()
         {
-            messenger.SendMessage(OnMotionStatCalled, $"{Id}MotionStat", MessageType.Regular);
-            messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
-
+            Messenger.SendMessage($"{Id}Begin", MessageType.Regular);
 
         }
 
-        public void Motor(OnOff state, Action<object, AACommEventArgs> FunctionToDo = null)
+        public void Power(OnOff state, Action<object, AACommEventArgs> FunctionToDo = null)
         {
             if (FunctionToDo == (null))
-                messenger.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
+                Messenger.SendMessage($"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
             else
-            {
-                FunctionToDo += OnMotorStatusChanged;
-                messenger.SendMessage(FunctionToDo, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
-            }
+                Messenger.SendMessage(FunctionToDo, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
 
-            while (Status != state)
-            {
+
+            while (Motor != state)
                 System.Threading.Thread.Sleep(100);
-            }
         }
 
         public void StartHome()
         {
-            messenger.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
+            Messenger.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
 
         }
         public void Stop(Action<object, AACommEventArgs> FunctionToDo = null)
         {
             if (FunctionToDo == (null))
-                messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+                Messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
             else
-                messenger.SendMessage(FunctionToDo += OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+                Messenger.SendMessage(FunctionToDo += OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
 
             while (!Stopped)
             {
                 System.Threading.Thread.Sleep(100);
             }
         }
-        
-        
+
+        private void HomingStatus()
+        {
+            switch (_homingStat)
+            {
+                case HomingStat.NoHoming:
+                    //Console.WriteLine($"No homing was done after power on or reset on {Messenger.IpAddress}-{Id}");
+                    break;
+                case HomingStat.HomingSuccessfully:
+                    //Console.WriteLine($"Homing Successfully on {Messenger.IpAddress}-{Id}");
+                    break;
+                case HomingStat.Error1:
+                    HomingError(_homingStat);
+                    break;
+                case HomingStat.Error2:
+                    HomingError(_homingStat);
+                    break;
+                case HomingStat.Error3:
+                    HomingError(_homingStat);
+                    break;
+                case HomingStat.Error4:
+                    HomingError(_homingStat);
+                    break;
+                case HomingStat.Error5:
+                    HomingError(_homingStat);
+                    break;
+                case HomingStat.Error6:
+                    HomingError(_homingStat);
+                    break;
+                case HomingStat.Error7:
+                    HomingError(_homingStat);
+                    break;
+                case HomingStat.Error8:
+                    HomingError(_homingStat);
+                    break;
+                default:
+                    Console.WriteLine($"Controller: {Messenger.IpAddress} Motor:{Id}, Homing is in process. currently processed step in the homing process :{_homingStat}");
+                    break;
+            }
+        }
+        private void MotionStatus()
+        {
+            StringBuilder sb = new StringBuilder();
+            int flags = Convert.ToInt32(_motionStat);
+            //if (((MotionStat)flags).HasFlag(MotionStat.NotInMotion))
+            //{
+            //    sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.NotInMotion}");
+            //    //if (_joging)
+            //    //{
+            //    //    _joging = false;
+            //    //}
+            //}
+            if (((MotionStat)flags).HasFlag(MotionStat.InMotion))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InMotion}");
+            if (((MotionStat)flags).HasFlag(MotionStat.Waiting))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.Waiting}");
+            if (((MotionStat)flags).HasFlag(MotionStat.InRepetitiveStop))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InRepetitiveStop}");
+            if (((MotionStat)flags).HasFlag(MotionStat.StopRequested))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.StopRequested}");
+            if (((MotionStat)flags).HasFlag(MotionStat.InAcceleration))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InAcceleration}");
+            if (((MotionStat)flags).HasFlag(MotionStat.InDeceleration))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InDeceleration}");
+            if (((MotionStat)flags).HasFlag(MotionStat.WaitingForSmoothingToEnd))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.WaitingForSmoothingToEnd}");
+            if (((MotionStat)flags).HasFlag(MotionStat.InECAM))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InECAM}");
+            if (((MotionStat)flags).HasFlag(MotionStat.InFIFOStop))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InFIFOStop}");
+            if (((MotionStat)flags).HasFlag(MotionStat.InWaitForInput))
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InWaitForInput}");
+
+            Console.WriteLine(sb.ToString());
+        }
+        public void Faults(int error)
+        {
+            if (error != 0)
+            {
+                uint errorCode = Convert.ToUInt32(error);
+                ErrorListSingleton.Instance.FindErrorByCode(Convert.ToUInt32(error));
+                Console.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
+                throw new AAAxisException(errorCode);
+            }
+
+        }
     }
 }

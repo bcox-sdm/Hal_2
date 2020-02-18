@@ -7,7 +7,8 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 
-namespace Essentium3D.AgitoController.StatesConfiguration { 
+namespace Essentium3D.AgitoController.StatesConfiguration
+{
     class JogDistStateConfiguration
     {
         private static IRoutines _routine;
@@ -28,43 +29,50 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogDistTrigger, OnEntry)
-                .OnActivateAsync(OnActivate)
+                .OnActivate(OnActivate)
                 .OnExit(OnExit);
         }
 
 
-        private static void OnEntry(Tuple<char,Directions> jogCommand)
+        private static void OnEntry(Tuple<char, Directions> jogCommand)
         {
             _routine.Jog(jogCommand.Item1, JogType.DISTANCE, jogCommand.Item2);
-            
+
         }
 
         //TODO Check with ITEXICO
-        private static async Task OnActivate()
+        private static void OnActivate()
         {
             //Not Sure of this code:
-            _tokenSource = new CancellationTokenSource(); 
+            _tokenSource = new CancellationTokenSource();
             var ct = _tokenSource.Token;
 
-            await StartCheckTask(ct);
+            StartCheckTask(ct);
         }
 
         //TODO Check with ITEXICO
-        public static async Task StartCheckTask(CancellationToken ct)
+        public static void StartCheckTask(CancellationToken ct)
         {
-            await Task.Run(() => {
-                // Were we already canceled?
-                ct.ThrowIfCancellationRequested();
+            //Task.Run(() => {
+            //    // Were we already canceled?
+            //    ct.ThrowIfCancellationRequested();
 
-                while (_routine.IsJogging)
-                {
-                    if (ct.IsCancellationRequested)
-                    {
-                        ct.ThrowIfCancellationRequested();
-                    }
-                }
-                _machine.Fire(MainTrigger.Halt);
-            }, _tokenSource.Token);
+            //    while (_routine.IsJogging)
+            //    {
+            //        if (ct.IsCancellationRequested)
+            //        {
+            //            ct.ThrowIfCancellationRequested();
+            //        }
+            //    }
+            //    _machine.Fire(MainTrigger.Halt);
+            //}, _tokenSource.Token);
+
+            do
+            {
+
+            } while (_routine.IsJogging);
+            _machine.Fire(MainTrigger.Halt);
+
         }
 
         private static void OnExit()
@@ -72,7 +80,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             //TODO Check with ITEXICO
             _tokenSource.Cancel();
             _routine.Halt();
-        } 
+        }
 
     }
 }

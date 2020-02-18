@@ -100,7 +100,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _routine.SetDefaultValues(defaultVaules);
         public void SetFileDirectory(string fileDirectory) => _routines.FileDirectory = fileDirectory;
         public void SetHozzleRefTemp(double temp) => _routines.SetHozzleRefTemp(temp);
-        public void Jog(char axisId, JogType jogType, Directions directions) => _routines.Jog(axisId, jogType, directions);
+        //public void Jog(char axisId, JogType jogType, Directions directions) => _routines.Jog(axisId, jogType, directions);
         public void SetVelocity(char axisId, double velocity) => _routines.SetVelocity(axisId.ToString(), velocity);
         public void SetDistance(char axisId, double distance) => _routines.SetDistance(axisId.ToString(), distance);
         public void SetHozzleStatus(bool value) => _routines.Hozzle(value);

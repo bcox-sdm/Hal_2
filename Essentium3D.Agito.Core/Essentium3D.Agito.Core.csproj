@@ -54,12 +54,15 @@
     <Compile Include="CNC\EventHandlers.cs" />
     <Compile Include="CNC\Methods.cs" />
     <Compile Include="CNC\Properties.cs" />
+    <Compile Include="Configuration\XMLConfigurationParameters.cs" />
     <Compile Include="Controller\EventHandlers.cs" />
     <Compile Include="Controller\Controller.cs" />
     <Compile Include="Controller\Methods.cs" />
     <Compile Include="Controller\Properties.cs" />
     <Compile Include="Enum\ControllerPort.cs" />
     <Compile Include="Enum\ControllerType.cs" />
+    <Compile Include="Errors\Error.cs" />
+    <Compile Include="Errors\ErrorListSingleton.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Register\Constructors.cs" />
     <Compile Include="Register\Methods.cs" />
@@ -89,6 +92,8 @@
       <Name>Essentium3D.ConfigurationReader</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Content Include="Errors\ErrorConfiguration.xml" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
