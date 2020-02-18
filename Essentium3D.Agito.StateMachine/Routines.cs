@@ -1,8 +1,14 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium.Converter;
+using Essentium3d.Agito.Segments;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Archimedes;
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
 
 namespace Essentium3D.Agito.StateMachine
 {
@@ -10,13 +16,15 @@ namespace Essentium3D.Agito.StateMachine
     {
         private ArchimedesWrapper _wrapper;
 
+        private int _windowsSize = 64;
+        private int _queueSize = 64;
         public Routines(ArchimedesWrapper wrapper)
         {
             _wrapper = wrapper;
         }
 
-        public string FileDirectory { get ; set ; }
-        public string FileName { get ; set ; }
+        public string FileDirectory { get; set; }
+        public string FileName { get; set; }
         public bool IsHoming
         {
             get
@@ -55,7 +63,8 @@ namespace Essentium3D.Agito.StateMachine
                 {
                     ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("HomeAxes")}=1");
                 }
-                else {
+                else
+                {
                     ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Home(axis));
                 }
             }
@@ -66,7 +75,7 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void Jog(char id, JogType jogType, Directions direction)
         {
-            var axis =_wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id.ToString()).FirstOrDefault();
+            var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id.ToString()).FirstOrDefault();
 
             switch (jogType)
             {
@@ -79,7 +88,7 @@ namespace Essentium3D.Agito.StateMachine
                 default:
                     break;
             }
-            
+
         }
         public void KillAll()
         {
@@ -99,7 +108,8 @@ namespace Essentium3D.Agito.StateMachine
         }
         public bool PermitRunning()
         {
-            throw new NotImplementedException();
+            return true;
+            // throw new NotImplementedException();
         }
         public void PrepareMachine()
         {
@@ -137,9 +147,103 @@ namespace Essentium3D.Agito.StateMachine
             var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id).FirstOrDefault();
             _wrapper.AxisMethods.SetVelocity(axis, velocity);
         }
+
+        private async Task ReadFile(ITargetBlock<IEnumerable<CNCSegment>> target, string file)
+        {
+            List<CNCSegment> window = new List<CNCSegment>();
+
+            window.AddRange(_wrapper.Product.InitialConfigurationSegments());
+            int lineNo = 0; 
+            GnodeConverter GC = new GnodeConverter(); //Similar to a GnodeFactory 
+            MotionStatus lastMotion = null; // Similar to CNCStatus but more customized for AMC
+
+            using (StreamReader reader = File.OpenText(file))
+            {
+
+                while (!reader.EndOfStream)
+                {
+                    string line = await reader.ReadLineAsync();
+                    lineNo++;
+                   // Console.WriteLine("Read line {0}", lineNo);
+                    try
+                    {
+                        Gnode gnode = GC.ConvertToGnode(line, lastMotion);
+                        if (gnode.Code != -1)
+                        {
+                            List<CNCSegment> list = _wrapper.Product.ParseGnodeToSegment(gnode);
+                            if (list != null)
+                            {
+                                window.AddRange(list);
+                                if (window.Count > _wrapper.Product.InitialConfiguration.ComputerBufferSize)
+                                {
+                                    //Console.WriteLine("SendPackage");
+                                    await target.SendAsync(window);
+                                    window.Clear();
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    { }
+                }
+            }
+            if (window.Any())
+            {
+                await target.SendAsync(_wrapper.Product.InitialConfigurationSegments());
+            }
+            target.Complete();
+
+        }
+
+
+        private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
+        {
+            int freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+
+            while (await source.OutputAvailableAsync())
+            {
+                var data = await source.ReceiveAsync();
+                List<CNCSegment> auxProcess = data.ToList();
+                try
+                {
+                    while (auxProcess.Any())
+                    {
+                        int speceNeeded = 0;
+                        var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < freeMemory).ToList();
+                        auxProcess.RemoveRange(0, segmentsNew.Count);
+                        if (segmentsNew.Any())
+                        {
+                            //Console.WriteLine("send package");
+                             _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
+                            await Task.Delay(100);
+                            freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                { }
+            }
+        }
+
         public void StartCNC()
         {
-            throw new NotImplementedException();
+            //DataBlocks  Dataflow Configuration
+            var blockOptions = new DataflowBlockOptions();
+            blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
+            blockOptions.EnsureOrdered = true;
+            var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
+
+
+            string FileToProcess = string.Empty;
+            //TODO: SelectFile Path
+            FileToProcess = "F:\\Projects\\3DEssentium\\GcodeFiles\\Test01.nc";
+
+            Task readFileTask = ReadFile(_buffer, FileToProcess);
+            Task sendSegments = QueueSegments(_buffer);
+
+            Task.WaitAll(sendSegments, readFileTask);
+
+
         }
         public void StopAll()
         {

@@ -9,6 +9,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Essentium3d.Agito.Segments;
 using Essentium.Converter;
+using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
+using Essentium3D.Agito.Domain;
+using System;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -41,6 +44,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         List<Register> SecondaryControllerRegisters { get; set; }
         Toolhead Toolhead { get; set; }
 
+        public InitialValuesConfiguration InitialConfiguration { get; set; }
         public void Build()
         {
             CreateMessaging();
@@ -51,6 +55,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateControllersList();
             CreateCNCTools();
             CreateToolhead();
+            CreateInitialConfiguration();
+        }
+        private void CreateInitialConfiguration() {
+            InitialConfiguration= InitialValuesFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
         }
 
         public void CreateMessaging()
@@ -151,17 +159,58 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
         {
-            List<CNCSegment> restult = new List<CNCSegment>();
+            List<CNCSegment> result = new List<CNCSegment>();
             foreach (Gnode node in nodes)
             {
-                restult.AddRange(GNodeCommandConverterFactory.Instance.Create(node, this).Parse());
+                IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
+                List<CNCSegment> segment= converter != null ? converter.Parse() : null;
+                if (segment != null)
+                {
+                    result.AddRange(segment);
+                }
             }
-            return restult;
+            return result;
         }
 
         public void CreateToolhead()
         {
             Toolhead = ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, H0);
+        }
+
+        List<CNCSegment> IProduct.InitialConfigurationSegments()
+        {
+            List<CNCSegment> configuration = new List<CNCSegment>();
+            T5SetVectorParams  velConfiguration= new T5SetVectorParams((int)InitialConfiguration.SpeedPercent, (int)InitialConfiguration.MaxAcceleration, (int)InitialConfiguration.MaxDesacceleration, (int)InitialConfiguration.Jerk);
+            configuration.Add(velConfiguration.GetSegment());
+
+            T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialConfiguration.Corner.Type, (int)InitialConfiguration.Corner.RadiusMethod, (int)InitialConfiguration.Corner.RadiusOnError, InitialConfiguration.Corner.AxisAcceleration, InitialConfiguration.Corner.MinimalAngle, (int)InitialConfiguration.Corner.LimitType);
+            configuration.Add(cornerConfiguration.GetSegment());
+
+
+            List<AxisMove> auxMoves = new List<AxisMove>();
+            foreach (InitialConfigurationAxisValue value in InitialConfiguration.ToolHeads[0].JumpVelocities) {
+                auxMoves.Add(new AxisMove() {Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis,0).Port),TargetPosition= (int)value.Value });
+            }
+
+            T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+            configuration.Add(maximalVelocityConfiguration.GetSegment());
+
+            auxMoves.Clear();
+            foreach (InitialConfigurationAxisValue value in InitialConfiguration.ToolHeads[0].MaxAxisAcceleration)
+            {
+                auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis, 0).Port), TargetPosition = (int)value.Value });
+            }
+
+            T16SetAxesMaximalAccelerations maximalAccelerationsConfiguration = new T16SetAxesMaximalAccelerations(auxMoves);
+            configuration.Add(maximalAccelerationsConfiguration.GetSegment());
+
+            return configuration;
+        }
+
+        public List<CNCSegment> ParseGnodeToSegment(Gnode node)
+        {
+           IGnodeConverter converter= GNodeCommandConverterFactory.Instance.Create(node, this);
+           return converter!= null?   converter.Parse():null;
         }
     }
 }

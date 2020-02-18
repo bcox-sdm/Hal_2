@@ -1,6 +1,7 @@
 ﻿using Essentium.Converter;
 using Essentium3d.Agito.Segments;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +18,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes);
 
+        List<CNCSegment> ParseGnodeToSegment(Gnode node);
+
         List<Controller> Controllers { get; set; }
+
+        List<CNCSegment> InitialConfigurationSegments();
+        InitialValuesConfiguration InitialConfiguration { get; set; }
     }
 }
