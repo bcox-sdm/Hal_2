@@ -14,8 +14,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Fields
         protected StateMachine<MainState, MainTrigger> Machine;
         protected MainState PreviousState;
-        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> JogDistTrigger;
-        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> JogVelTrigger;
+        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> JogDistTrigger;
+        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> JogVelTrigger;
         private readonly IRoutines _routines;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
@@ -44,8 +44,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             CurrentState = MainState.OFF;
             Machine = new StateMachine<MainState, MainTrigger>(() => CurrentState, s => CurrentState = s);
-            JogDistTrigger = Machine.SetTriggerParameters<Tuple<char, Directions>>(MainTrigger.JogDist);
-            JogVelTrigger = Machine.SetTriggerParameters<Tuple<char, Directions>>(MainTrigger.JogVel);
+            JogDistTrigger = Machine.SetTriggerParameters<Tuple<string, Directions>>(MainTrigger.JogDist);
+            JogVelTrigger = Machine.SetTriggerParameters<Tuple<string, Directions>>(MainTrigger.JogVel);
 
             OffStateConfiguration.Configure(_routines, Machine);
             ConnectStateConfiguration.Configure(_routines, Machine);
@@ -101,8 +101,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetFileDirectory(string fileDirectory) => _routines.FileDirectory = fileDirectory;
         public void SetHozzleRefTemp(double temp) => _routines.SetHozzleRefTemp(temp);
         //public void Jog(char axisId, JogType jogType, Directions directions) => _routines.Jog(axisId, jogType, directions);
-        public void SetVelocity(char axisId, double velocity) => _routines.SetVelocity(axisId.ToString(), velocity);
-        public void SetDistance(char axisId, double distance) => _routines.SetDistance(axisId.ToString(), distance);
+        public void SetVelocity(string axisId, double velocity) => _routines.SetVelocity(axisId, velocity);
+        public void SetDistance(string axisId, double distance) => _routines.SetDistance(axisId, distance);
         public void SetHozzleStatus(bool value) => _routines.Hozzle(value);
         public void SetHozzleTargetTemp(double temp)
         {

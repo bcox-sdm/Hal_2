@@ -1,11 +1,8 @@
 ﻿using AAComm.Services;
-using AAComm.Shared;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Axis;
 using System;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 namespace Essentium3D.Agito.Core
 {
     public partial class Axis
@@ -117,15 +114,17 @@ namespace Essentium3D.Agito.Core
             {
                 // TODO:
             }
-        }
-        private void OnPositionIsCalled(object arg1, AACommEventArgs arg2)
-        {
-            _getingPos = false;
-            if (!arg2.IsError)
-            {
-                _pos = Convert.ToInt32(arg2.MsgReceived);
-            }
 
+        }
+        private void OnMotionIsCalled(object arg1, AACommEventArgs arg2)
+        {
+            if ((!arg2.IsError) && arg2.MsgReceived == "OK")
+            {
+
+            }
+            else {
+                throw new Exception($"{arg2.MsgReceived}");
+            }
         }
 
     }

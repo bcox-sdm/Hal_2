@@ -47,7 +47,7 @@ namespace Essentium3D.Agito.Core
 
         public void Motion()
         {
-            Messenger.SendMessage($"{Id}Begin", MessageType.Regular);
+            Messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
 
         }
 
@@ -124,14 +124,14 @@ namespace Essentium3D.Agito.Core
         {
             StringBuilder sb = new StringBuilder();
             int flags = Convert.ToInt32(_motionStat);
-            //if (((MotionStat)flags).HasFlag(MotionStat.NotInMotion))
-            //{
-            //    sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.NotInMotion}");
-            //    //if (_joging)
-            //    //{
-            //    //    _joging = false;
-            //    //}
-            //}
+            if (((MotionStat)flags).HasFlag(MotionStat.NotInMotion))
+            {
+                sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.NotInMotion}");
+                //if (_joging)
+                //{
+                //    _joging = false;
+                //}
+            }
             if (((MotionStat)flags).HasFlag(MotionStat.InMotion))
                 sb.AppendLine($"Motor: {Id}, Controller: {Messenger.IpAddress } \n MotionStatus: {MotionStat.InMotion}");
             if (((MotionStat)flags).HasFlag(MotionStat.Waiting))

@@ -16,10 +16,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         //TODO Check with ITEXICO
         private static CancellationTokenSource _tokenSource;
-
+        private static string _axisId;
 
         public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> jogDistTrigger)
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> jogDistTrigger)
         {
             _routine = routines;
             _machine = machine;
@@ -34,8 +34,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         }
 
 
-        private static void OnEntry(Tuple<char, Directions> jogCommand)
+        private static void OnEntry(Tuple<string, Directions> jogCommand)
         {
+            _axisId = jogCommand.Item1;
             _routine.Jog(jogCommand.Item1, JogType.DISTANCE, jogCommand.Item2);
 
         }
@@ -53,6 +54,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         //TODO Check with ITEXICO
         public static void StartCheckTask(CancellationToken ct)
         {
+            
             //Task.Run(() => {
             //    // Were we already canceled?
             //    ct.ThrowIfCancellationRequested();
@@ -70,7 +72,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             do
             {
 
-            } while (_routine.IsJogging);
+            } while (_routine.CheckJog(_axisId));
             _machine.Fire(MainTrigger.Halt);
 
         }

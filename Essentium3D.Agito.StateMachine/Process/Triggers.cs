@@ -18,14 +18,14 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Start() => Fire(MainTrigger.Run);
         public void Stop() => Fire(MainTrigger.Stop);
         public void TurningOff() => Fire(MainTrigger.TurnOff);
-        public void Jog(char axisId, JogType jogType, Directions direction) {
+        public void Jog(string axisId, JogType jogType, Directions direction) {
             switch (jogType)
             {
                 case JogType.DISTANCE:
-                    Machine.Fire(JogDistTrigger, new Tuple<char, Directions>(axisId, direction));
+                    Machine.Fire(JogDistTrigger, new Tuple<string, Directions>(axisId, direction));
                     break;
                 case JogType.VELOCITY:
-                    Machine.Fire(JogVelTrigger, new Tuple<char, Directions>(axisId, direction));
+                    Machine.Fire(JogVelTrigger, new Tuple<string, Directions>(axisId, direction));
                     break;
                 default:
                     break;

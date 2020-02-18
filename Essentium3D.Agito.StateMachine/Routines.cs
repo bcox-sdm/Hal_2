@@ -38,6 +38,17 @@ namespace Essentium3D.Agito.StateMachine
         }
         public bool IsParking { get => throw new NotImplementedException(); }
         public bool IsPrinting { get => throw new NotImplementedException(); }
+
+        public bool CheckJog(string axisId)
+        {
+            var x = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(axis => axis.CNCName == axisId).FirstOrDefault();
+            if (x.MotionStat != MotionStat.NotInMotion)
+                return false;
+            return true;
+            
+            
+        }
+
         public void Connect()
         {
             _wrapper.ControllerMethods.Connect(_wrapper.Product.Controllers);
@@ -49,7 +60,7 @@ namespace Essentium3D.Agito.StateMachine
         public void Disconnect()
         {
             KillAll();
-            _wrapper.ControllerMethods.Disconnect(_wrapper.Product.Controllers);
+            _wrapper.ControllerMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
         }
         public void Halt()
         {
@@ -65,16 +76,16 @@ namespace Essentium3D.Agito.StateMachine
 
             foreach (var ctrl in _wrapper.Product.Controllers)
                 ctrl.AxesList
-                    .Where(axis => axis.GetType() != typeof(CNCAxis)).ToList()
+                    .Where(axis => (axis.GetType() != typeof(CNCAxis)) && (axis.HomingStat != HomingStat.HomingSuccessfully)).ToList()
                     .ForEach(axis => _wrapper.AxisMethods.Home(axis));
         }
         public void Hozzle(bool value)
         {
             throw new NotImplementedException();
         }
-        public void Jog(char id, JogType jogType, Directions direction)
+        public void Jog(string id, JogType jogType, Directions direction)
         {
-            var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id.ToString()).FirstOrDefault();
+            var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id).FirstOrDefault();
 
             switch (jogType)
             {
@@ -120,7 +131,7 @@ namespace Essentium3D.Agito.StateMachine
         public void ResetAllAxes()
         {
             _wrapper.Product.Controllers
-                .Where(ctrl => (ctrl.GetRegisterCodeByName("AxesReset").Length > 0)&& ctrl.IsConnected).ToList()
+                .Where(ctrl => (ctrl.GetRegisterCodeByName("AxesReset").Length > 0) && ctrl.IsConnected).ToList()
                 .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("AxesReset")}=1"));
         }
         public void SetDistance(string id, double distance)
