@@ -245,6 +245,9 @@ namespace Essentium3D.Agito.StateMachine
         public void StartCNC()
         {
 
+            _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
+
+
             //DataBlocks  Dataflow Configuration
             var blockOptions = new DataflowBlockOptions();
             blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
@@ -252,10 +255,8 @@ namespace Essentium3D.Agito.StateMachine
             var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
 
 
-            string FileToProcess = string.Empty;
-            //TODO: SelectFile Path
-            FileToProcess = FileDirectory.ToString() + FileName.ToString();
-
+            string FileToProcess = FileDirectory.ToString() + FileName.ToString(); 
+            
             Task readFileTask = ReadFile(_buffer, FileToProcess);
             Task sendSegments = QueueSegments(_buffer);
 
