@@ -237,8 +237,7 @@ namespace Essentium3D.Agito.Core
                 if (_motionReason!= value)
                 {
                     _motionReason = value;
-                    Console.WriteLine("------------------------------------------------------------------------");
-                    Console.WriteLine($"{Messenger.IpAddress}: {Id }, { _motionReason }");
+                    Console.WriteLine($"{Messenger.IpAddress}: {Id }, New MotionReason: { _motionReason }");
                 }
             }
         }
