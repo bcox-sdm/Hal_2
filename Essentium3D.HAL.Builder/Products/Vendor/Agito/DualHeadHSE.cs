@@ -101,7 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller0Axes = new List<Axis> { X0, Y0, Z1, E0 };
             Controller1Axes = new List<Axis> { X1, Y1, E1 };
-            Controller2Axes = new List<Axis> { Z2, Z3, H0 };
+            Controller2Axes = new List<Axis> { Z2, Z3, H0 , H1};
         }
 
         private void CreateRegisters()

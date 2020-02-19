@@ -1,4 +1,5 @@
 ﻿using System;
+using EnumsNET;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
@@ -25,7 +26,8 @@ namespace Essentium3D.Agito.Core
         private bool _getingPos;
         private int _pos;
         private bool _getingUsrUnits;
-        
+        private bool _joging;
+
         public Axis()
         {
             InitializeUserUnits();
@@ -34,10 +36,9 @@ namespace Essentium3D.Agito.Core
         public Axis(char axisId, Messenger messenger)
         {
             InitializeUserUnits();
-            this.messenger = messenger;
+            this.Messenger = messenger;
             Id = axisId;
             Status = OnOff.OFF;
-            Homing = false;
 
         }
 
@@ -46,9 +47,8 @@ namespace Essentium3D.Agito.Core
             InitializeUserUnits();
             Id = axisId;
             PropertiesConfigurationFile = propertiesConfigurationFile;
-            this.messenger = messenger;
+            this.Messenger = messenger;
             Status = OnOff.OFF;
-            Homing = false;
             SetParameters(propertiesConfigurationFile);
         }
 
@@ -64,7 +64,7 @@ namespace Essentium3D.Agito.Core
             InitializeUserUnits();
             PropertiesConfigurationFile = propertiesConfigurationFile;
             SetParameters(propertiesConfigurationFile);
-            this.messenger = messenger;
+            this.Messenger = messenger;
 
         }
 
@@ -72,14 +72,14 @@ namespace Essentium3D.Agito.Core
         {
             InitializeUserUnits();
             SetParameters(configuration);
-            this.messenger = messenger;
+            this.Messenger = messenger;
         }
 
         public Axis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger)
         {
             InitializeUserUnits();
             SetParameters(configuration);
-            this.messenger = messenger;
+            this.Messenger = messenger;
             CNCMessenger = cncMessenger; 
         }
 
@@ -90,8 +90,7 @@ namespace Essentium3D.Agito.Core
 
         private void HomingError(HomingStat response)
         {
-            Homing = false;
-            var error = $"Error in one Axis during Homing. Routine Homing Status Report: {response}";
+            var error = $"Error in one Axis during Homing. Routine Homing Status Report: {((HomingStat)response).AsString(EnumFormat.Description)}";
             Console.WriteLine(error);
             throw new Exception(error);
         }

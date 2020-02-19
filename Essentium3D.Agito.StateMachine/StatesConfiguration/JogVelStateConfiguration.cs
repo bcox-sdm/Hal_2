@@ -13,7 +13,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static StateMachine<MainState, MainTrigger> _machine;
 
         public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> jogVelTrigger)
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> jogVelTrigger)
         {
             _routine = routines;
             _machine = machine;
@@ -27,7 +27,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .OnExit(OnExit);
         }
 
-        private static void OnEntry(Tuple<char, Directions> jogCommand)
+        private static void OnEntry(Tuple<string, Directions> jogCommand)
         {
             _routine.Jog(jogCommand.Item1, JogType.VELOCITY, jogCommand.Item2);
         }

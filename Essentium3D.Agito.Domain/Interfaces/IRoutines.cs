@@ -14,7 +14,7 @@
         void Halt();
         void Home();
         void Hozzle(bool value);
-        void Jog(char id, JogType jogType, Directions direction);
+        void Jog(string id, JogType jogType, Directions direction);
         void KillAll();
         void Park();
         bool PermitABL();
@@ -29,6 +29,6 @@
         void StartCNC();
         void StopAll();
         void TurningOff();
-
+        bool CheckJog(string axisId);
     }
 }

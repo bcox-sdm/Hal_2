@@ -1,5 +1,5 @@
-﻿using Essentium.Converter;
 using Essentium3d.Agito.Segments;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Archimedes;
@@ -29,14 +29,33 @@ namespace Essentium3D.Agito.StateMachine
         {
             get
             {
-                if (_wrapper.Product.Controllers.SelectMany(x => x.AxesList).Any(x => x.Homing == false))
+                if (_wrapper.Product.Controllers.SelectMany(x => x.AxesList).Where(x => x.GetType() != typeof(CNCAxis)).ToList().Any(x => x.HomingStat != HomingStat.HomingSuccessfully))
                     return false;
                 return true;
             }
         }
-        public bool IsJogging { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public bool IsParking { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public bool IsPrinting { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public bool IsJogging
+        {
+            get
+            {
+                if (_wrapper.Product.Controllers.SelectMany(x => x.AxesList)/*.Where(x => x.GetType() != typeof(CNCAxis))*/.ToList().Any(axis => axis.Jogging == true))
+                    return true;
+                return false;
+            }
+        }
+        public bool IsParking { get => throw new NotImplementedException(); }
+        public bool IsPrinting { get => throw new NotImplementedException(); }
+
+        public bool CheckJog(string axisId)
+        {
+            var x = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(axis => axis.CNCName == axisId).FirstOrDefault();
+            if (x.MotionStat != MotionStat.NotInMotion)
+                return false;
+            return true;
+            
+            
+        }
+
         public void Connect()
         {
             _wrapper.ControllerMethods.Connect(_wrapper.Product.Controllers);
@@ -48,7 +67,7 @@ namespace Essentium3D.Agito.StateMachine
         public void Disconnect()
         {
             KillAll();
-            _wrapper.ControllerMethods.Disconnect(_wrapper.Product.Controllers);
+            _wrapper.ControllerMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
         }
         public void Halt()
         {
@@ -57,25 +76,26 @@ namespace Essentium3D.Agito.StateMachine
         public void Home()
         {
             KillAll();
+
+            _wrapper.Product.Controllers
+                .Where(ctrl => ctrl.GetRegisterCodeByName("SyncAxes").Length > 0).ToList()
+                .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}=0"));
+
             foreach (var ctrl in _wrapper.Product.Controllers)
+
             {
-                if (ctrl.Order != 1)
-                {
-                    ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("HomeAxes")}=1");
-                }
-                else
-                {
-                    ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Home(axis));
-                }
+                ctrl.AxesList
+                    .Where(axis => (axis.GetType() != typeof(CNCAxis)) && (axis.HomingStat != HomingStat.HomingSuccessfully)).ToList()
+                    .ForEach(axis => _wrapper.AxisMethods.Home(axis));
             }
         }
         public void Hozzle(bool value)
         {
             throw new NotImplementedException();
         }
-        public void Jog(char id, JogType jogType, Directions direction)
+        public void Jog(string id, JogType jogType, Directions direction)
         {
-            var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id.ToString()).FirstOrDefault();
+            var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id).FirstOrDefault();
 
             switch (jogType)
             {
@@ -121,13 +141,9 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void ResetAllAxes()
         {
-            foreach (var ctrl in _wrapper.Product.Controllers)
-            {
-                if (ctrl.Order != 1)
-                    ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("AxesReset")}=1");
-                else
-                    ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Reset(axis));
-            }
+            _wrapper.Product.Controllers
+                .Where(ctrl => (ctrl.GetRegisterCodeByName("AxesReset").Length > 0) && ctrl.IsConnected).ToList()
+                .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("AxesReset")}=1"));
         }
         public void SetDistance(string id, double distance)
         {
@@ -227,6 +243,7 @@ namespace Essentium3D.Agito.StateMachine
 
         public void StartCNC()
         {
+
             //DataBlocks  Dataflow Configuration
             var blockOptions = new DataflowBlockOptions();
             blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
@@ -236,7 +253,7 @@ namespace Essentium3D.Agito.StateMachine
 
             string FileToProcess = string.Empty;
             //TODO: SelectFile Path
-            FileToProcess = "F:\\Projects\\3DEssentium\\GcodeFiles\\Test01.nc";
+            FileToProcess = "C:\\Test01.nc";
 
             Task readFileTask = ReadFile(_buffer, FileToProcess);
             Task sendSegments = QueueSegments(_buffer);
@@ -244,14 +261,16 @@ namespace Essentium3D.Agito.StateMachine
             Task.WaitAll(sendSegments, readFileTask);
 
 
+
         }
         public void StopAll()
         {
-            _wrapper.Product.Controllers.SelectMany(x => x.AxesList).ToList().ForEach(axis => _wrapper.AxisMethods.Stop(axis));
+            _wrapper.Product.Controllers.Where(x => x.IsConnected).SelectMany(x => x.AxesList).ToList().ForEach(axis => _wrapper.AxisMethods.Stop(axis));
         }
         public void TurningOff()
         {
-            throw new NotImplementedException();
+            StopAll();
+            KillAll();
         }
 
     }

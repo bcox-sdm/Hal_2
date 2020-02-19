@@ -18,22 +18,20 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Start() => Fire(MainTrigger.Run);
         public void Stop() => Fire(MainTrigger.Stop);
         public void TurningOff() => Fire(MainTrigger.TurnOff);
-        public void EJogDistance(Directions direction) =>
-            Machine.Fire(JogDistTrigger, new Tuple<char, Directions>('E', direction));
-        public void XJogDistance(Directions direction) =>
-            Machine.Fire(JogDistTrigger, new Tuple<char, Directions>('X', direction));
-        public void YJogDistance(Directions direction) =>
-            Machine.Fire(JogDistTrigger, new Tuple<char, Directions>('Y', direction));
-        public void ZJogDistance(Directions direction) =>
-            Machine.Fire(JogDistTrigger, new Tuple<char, Directions>('Z', direction));
-        public void XJogVelocity(Directions direction) =>
-            Machine.Fire(JogVelTrigger, new Tuple<char, Directions>('X', direction));
-        public void YJogVelocity(Directions direction) =>
-            Machine.Fire(JogVelTrigger, new Tuple<char, Directions>('Y', direction));
-        public void ZJogVelocity(Directions direction) =>
-            Machine.Fire(JogVelTrigger, new Tuple<char, Directions>('Z', direction));
-        public void EJogVelocity(Directions direction) =>
-            Machine.Fire(JogVelTrigger, new Tuple<char, Directions>('E', direction));
-
+        public void Jog(string axisId, JogType jogType, Directions direction) {
+            switch (jogType)
+            {
+                case JogType.DISTANCE:
+                    Machine.Fire(JogDistTrigger, new Tuple<string, Directions>(axisId, direction));
+                    break;
+                case JogType.VELOCITY:
+                    Machine.Fire(JogVelTrigger, new Tuple<string, Directions>(axisId, direction));
+                    break;
+                default:
+                    break;
+            }
+            
+        }
+        
     }
 }
