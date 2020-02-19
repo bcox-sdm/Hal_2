@@ -48,5 +48,13 @@ namespace Essentium3D.Archimedes
             foreach (var ctrl in controllers)
                 ctrl.Disconnect();
         }
+
+        public void CrearCNC(List<Controller> controllers)
+        {
+            foreach (var ctrl in controllers)
+            {
+                ctrl.CNC.Clear();
+            }
+        }
     }
 }
