@@ -109,18 +109,20 @@ namespace Essentium3D.Agito.Core
         private void DefragmentAllStat()
         {
             FieldInfo[] allStatFields = AllStat.GetType().GetFields();
-            var homingstat = AllStat.C.HomingStat;
+
             foreach (Axis axis in AxesList)
             {
                 var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.Port.ToString());
-
                 AllStatDataToAxis((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
             }
         }
 
         private void AllStatDataToAxis(AllStatAxisData data, Axis axis)
         {
-            
+            if (CNC.FreeSpace < Convert.ToInt32(data.CNCAStatus_7))
+                CNC.FreeSpace = Convert.ToInt32(data.CNCAStatus_7);
+
+
             if (axis != null)
             {
                 axis.Motor = (OnOff)data.MotorOn;
@@ -128,10 +130,10 @@ namespace Essentium3D.Agito.Core
                 axis.MotionStat = (MotionStat)data.MotionStat;
                 axis.HomingStat = (HomingStat)data.HomingStat;
                 axis.MotionReason = (MotionReason)data.MotionReason;
-                axis.CNCMotionStat = (CNCMotionStat)data.CNCAStatus_10;
-                
+
+
                 axis.Faults(data.ConFlt);
-                
+
 
 
             }
@@ -159,8 +161,8 @@ namespace Essentium3D.Agito.Core
             stopWatch.Start();
             do
             {
-                
-                
+
+
             } while (_sendRegisterInProgress);
             stopWatch.Stop();
             TimeSpan ts = stopWatch.Elapsed;

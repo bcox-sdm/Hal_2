@@ -95,7 +95,10 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         #region Set Values
 
-        public void SelectFile(string fileName, string fileDirectory) => _routines.FileName = fileName;
+        public void SelectFile(string fileName, string fileDirectory)  {
+            _routines.FileName = fileName;
+            _routines.FileDirectory = fileDirectory;
+        }
         public void SetBedLevel(double z, double y, double x, bool autoBedLevel) => throw new NotImplementedException("Missing Bed Level");
         //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _routine.SetDefaultValues(defaultVaules);
         public void SetFileDirectory(string fileDirectory) => _routines.FileDirectory = fileDirectory;

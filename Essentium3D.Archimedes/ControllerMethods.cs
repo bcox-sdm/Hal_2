@@ -33,7 +33,7 @@ namespace Essentium3D.Archimedes
 
         public void Connect(List<Controller> controllers)
         {
-            foreach (Controller controller in controllers)
+            foreach (Controller controller in controllers)  
                 controller.Connect();
         }
 

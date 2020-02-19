@@ -18,12 +18,7 @@ namespace Essentium3D.Agito.Core
         {
             _messenger = messenger;
             _stepMode = true;
-            FreeSpace = 1000;
-            Task.Run(() =>
-            {
-                //GetFreeSpace();
-                
-            });
+            
 
         }
     }

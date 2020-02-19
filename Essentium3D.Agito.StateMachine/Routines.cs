@@ -1,3 +1,4 @@
+using Essentium.Converter;
 using Essentium3d.Agito.Segments;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
@@ -253,7 +254,7 @@ namespace Essentium3D.Agito.StateMachine
 
             string FileToProcess = string.Empty;
             //TODO: SelectFile Path
-            FileToProcess = "C:\\Test01.nc";
+            FileToProcess = FileDirectory.ToString() + FileName.ToString();
 
             Task readFileTask = ReadFile(_buffer, FileToProcess);
             Task sendSegments = QueueSegments(_buffer);

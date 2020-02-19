@@ -17,16 +17,16 @@ namespace Essentium3D.Agito.ConsoleTest
             process.Homing();
             presskey();
 
-            process.SetVelocity("X", 100);
-            presskey();
-            process.SetDistance("X", 500);
-            presskey();
-            process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
-            presskey();
-            process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
-
-            //process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
-            //process.Start();
+            //process.SetVelocity("X", 100);
+            //presskey();
+            //process.SetDistance("X", 500);
+            //presskey();
+            //process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+            //presskey();
+            //process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
+            //presskey();
+            process.SelectFile("Test01.nc", "C:/");
+            process.Start();
 
             //presskey();
             //process.SetJogXYDistance(20000);
