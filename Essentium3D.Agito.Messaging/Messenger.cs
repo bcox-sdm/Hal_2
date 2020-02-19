@@ -151,15 +151,15 @@ namespace Essentium3D.Agito.Messaging
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
         {
             HandleResponse(arg2);
-            if (arg2.MsgReceived.Length > 100)
+            if (arg2.MsgReceived.Length > 150)
             {
-                if (_showAllStat)
-                    Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived.Substring(0, 20)}...");
+                //if (_showAllStat)
+                    //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived.Substring(0, 30)}...");
             }
             else
             {
                 Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
-            } 
+            }
 
         }
 
