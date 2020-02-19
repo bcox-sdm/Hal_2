@@ -41,7 +41,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core.Test
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HAL.Builder", "HAL.Builder", "{BBB0CB5F-EA4C-4570-8E2C-828E7F4E71B3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj", "{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj", "{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -252,8 +252,8 @@ namespace Essentium3D.Agito.StateMachine
             var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
 
 
+            _wrapper.Product.InitialPosition();
             string FileToProcess = string.Empty;
-            //TODO: SelectFile Path
             FileToProcess = FileDirectory.ToString() + FileName.ToString();
 
             Task readFileTask = ReadFile(_buffer, FileToProcess);
