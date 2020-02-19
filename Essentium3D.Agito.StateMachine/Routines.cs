@@ -1,7 +1,4 @@
-using Essentium.Converter;
-using Essentium3d.Agito.Segments;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Archimedes;
 using System;
@@ -83,11 +80,14 @@ namespace Essentium3D.Agito.StateMachine
                 .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}=0"));
 
             foreach (var ctrl in _wrapper.Product.Controllers)
-
             {
-                ctrl.AxesList
-                    .Where(axis => (axis.GetType() != typeof(CNCAxis)) && (axis.HomingStat != HomingStat.HomingSuccessfully)).ToList()
-                    .ForEach(axis => _wrapper.AxisMethods.Home(axis));
+                if (ctrl.Order != 1)
+                {
+                    ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("HomeAxes")}=1");
+                }
+                else {
+                    ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Home(axis));
+                }
             }
         }
         public void Hozzle(bool value)
@@ -96,7 +96,7 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void Jog(string id, JogType jogType, Directions direction)
         {
-            var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id).FirstOrDefault();
+            var axis =_wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id.ToString()).FirstOrDefault();
 
             switch (jogType)
             {
@@ -244,26 +244,7 @@ namespace Essentium3D.Agito.StateMachine
 
         public void StartCNC()
         {
-
-            _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
-
-
-            //DataBlocks  Dataflow Configuration
-            var blockOptions = new DataflowBlockOptions();
-            blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
-            blockOptions.EnsureOrdered = true;
-            var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
-
-
-            string FileToProcess = FileDirectory.ToString() + FileName.ToString(); 
-            
-            Task readFileTask = ReadFile(_buffer, FileToProcess);
-            Task sendSegments = QueueSegments(_buffer);
-
-            Task.WaitAll(sendSegments, readFileTask);
-
-
-
+            throw new NotImplementedException();
         }
         public void StopAll()
         {

@@ -243,5 +243,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
             return converter != null ? converter.Parse() : null;
         }
+
+        public void InitialPosition()
+        {
+            X0.CalculateInitialPosition();
+            Y0.CalculateInitialPosition();
+            Z1.CalculateInitialPosition();
+            X1.CalculateInitialPosition();
+            Y1.CalculateInitialPosition();
+        }
     }
 }

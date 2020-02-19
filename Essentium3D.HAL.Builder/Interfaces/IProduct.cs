@@ -22,6 +22,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         List<Controller> Controllers { get; set; }
 
+        void InitialPosition();
         List<CNCSegment> InitialConfigurationSegments();
         InitialValuesConfiguration InitialConfiguration { get; set; }
     }

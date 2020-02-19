@@ -69,7 +69,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
+    <ProjectReference Include="..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
       <Project>{d5eb3fe2-6013-45f0-9878-586bd7a5a73c}</Project>
       <Name>Essentium.Converter</Name>
     </ProjectReference>
