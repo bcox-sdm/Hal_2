@@ -175,7 +175,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Toolhead = ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, H0);
         }
 
-        List<CNCSegment> IProduct.InitialConfigurationSegments()
+        public List<CNCSegment> InitialConfigurationSegments()
         {
             List<CNCSegment> configuration = new List<CNCSegment>();
             T5SetVectorParams  velConfiguration= new T5SetVectorParams((int)InitialConfiguration.SpeedPercent, (int)InitialConfiguration.MaxAcceleration, (int)InitialConfiguration.MaxDesacceleration, (int)InitialConfiguration.Jerk);

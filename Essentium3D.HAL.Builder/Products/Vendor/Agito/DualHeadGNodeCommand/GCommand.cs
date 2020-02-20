@@ -27,6 +27,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             {
                 case 0:
                 case 1:
+                case 28:
                     return Parse_G0_1(_Node, _Product);
                 case 92:
                     return Parse_G92(_Node, _Product);
@@ -75,8 +76,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     result.Add(setRatio.GetSegment());
                 }
             }
-            T1LinearMove newSegment = new T1LinearMove(axis, (int)node.ERatio, 0);
-            result.Add(newSegment.GetSegment());
+            if (axis.Count > 0)
+            {
+                T1LinearMove newSegment = new T1LinearMove(axis, (int)node.ERatio, 0);
+                result.Add(newSegment.GetSegment());
+            }
 
             return result;
         }
