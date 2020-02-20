@@ -130,7 +130,7 @@ namespace Essentium3D.Agito.Core
                 axis.MotionStat = (MotionStat)data.MotionStat;
                 axis.HomingStat = (HomingStat)data.HomingStat;
                 axis.MotionReason = (MotionReason)data.MotionReason;
-
+                axis.CNCMotionStat =  data.CNCAStatus_10;
 
                 axis.Faults(data.ConFlt);
 
