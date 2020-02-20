@@ -225,6 +225,9 @@ namespace Essentium3D.Agito.StateMachine
                 {
                     while (auxProcess.Any())
                     {
+                        if (freeMemory > 64) {
+                            freeMemory = 64;
+                        }
                         int speceNeeded = 0;
                         var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < freeMemory).ToList();
                         auxProcess.RemoveRange(0, segmentsNew.Count);
