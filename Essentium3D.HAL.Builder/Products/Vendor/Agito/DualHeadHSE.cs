@@ -101,7 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller0Axes = new List<Axis> { X0, Y0, Z1, E0 };
             Controller1Axes = new List<Axis> { X1, Y1, E1 };
-            Controller2Axes = new List<Axis> { Z2, Z3, H0 , H1};
+            Controller2Axes = new List<Axis> { Z2, Z3, H0, H1 };
         }
 
         private void CreateRegisters()
@@ -251,6 +251,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z1.CalculateInitialPosition();
             X1.CalculateInitialPosition();
             Y1.CalculateInitialPosition();
+        }
+
+        public void SetCNCStepMode(bool stepMode) {
+            Controller0.CNC.StepMode = stepMode;
+            Controller2.CNC.StepMode = stepMode;
+        }
+
+        public void Start()
+        {
+            X0.Motor = OnOff.ON;
+            X0.MotionMode = MotionModeType.CNC;
+            Y0.Motor = OnOff.ON;
+            Y0.MotionMode = MotionModeType.CNC;
+            Z1.Motor = OnOff.ON;
+            Z1.MotionMode = MotionModeType.CNC;
+
+            Y1.Motor = OnOff.ON;
+            Y1.MotionMode = MotionModeType.CNC;
+            X1.Motor = OnOff.ON;
+            X1.MotionMode = MotionModeType.CNC;
+
+            X0.Motion();
+            X1.Motion();
         }
     }
 }
