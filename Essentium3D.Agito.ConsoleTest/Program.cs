@@ -25,7 +25,7 @@ namespace Essentium3D.Agito.ConsoleTest
             //presskey();
             //process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
             //presskey();
-            process.SelectFile("Test01.nc", "C:/");
+            process.SelectFile(@"House.UserProg.txt", "C:/");
             process.Start();
 
             //presskey();
