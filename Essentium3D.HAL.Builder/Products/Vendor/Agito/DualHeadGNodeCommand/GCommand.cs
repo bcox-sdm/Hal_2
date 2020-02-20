@@ -27,6 +27,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             {
                 case 0:
                 case 1:
+                case 28:
                     return Parse_G0_1(_Node, _Product);
                 case 92:
                     return Parse_G92(_Node, _Product);
