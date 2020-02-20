@@ -1,4 +1,7 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium.Converter;
+using Essentium3d.Agito.Segments;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Archimedes;
 using System;
@@ -42,7 +45,13 @@ namespace Essentium3D.Agito.StateMachine
             }
         }
         public bool IsParking { get => throw new NotImplementedException(); }
-        public bool IsPrinting { get => throw new NotImplementedException(); }
+        public bool IsPrinting
+        {
+            get
+            {
+                return false;
+            }
+        }
 
         public bool CheckJog(string axisId)
         {
@@ -50,8 +59,8 @@ namespace Essentium3D.Agito.StateMachine
             if (x.MotionStat != MotionStat.NotInMotion)
                 return false;
             return true;
-            
-            
+
+
         }
 
         public void Connect()
@@ -85,7 +94,8 @@ namespace Essentium3D.Agito.StateMachine
                 {
                     ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("HomeAxes")}=1");
                 }
-                else {
+                else
+                {
                     ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Home(axis));
                 }
             }
@@ -96,7 +106,7 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void Jog(string id, JogType jogType, Directions direction)
         {
-            var axis =_wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id.ToString()).FirstOrDefault();
+            var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id.ToString()).FirstOrDefault();
 
             switch (jogType)
             {
@@ -170,7 +180,7 @@ namespace Essentium3D.Agito.StateMachine
             List<CNCSegment> window = new List<CNCSegment>();
 
             window.AddRange(_wrapper.Product.InitialConfigurationSegments());
-            int lineNo = 0; 
+            int lineNo = 0;
             GnodeConverter GC = new GnodeConverter(); //Similar to a GnodeFactory 
             MotionStatus lastMotion = null; // Similar to CNCStatus but more customized for AMC
 
@@ -181,13 +191,15 @@ namespace Essentium3D.Agito.StateMachine
                 {
                     string line = await reader.ReadLineAsync();
                     lineNo++;
-                   // Console.WriteLine("Read line {0}", lineNo);
+                    // Console.WriteLine("Read line {0}", lineNo);
                     try
                     {
                         Gnode gnode = GC.ConvertToGnode(line, lastMotion);
                         if (gnode.Code != -1)
                         {
                             List<CNCSegment> list = _wrapper.Product.ParseGnodeToSegment(gnode);
+
+
                             if (list != null)
                             {
                                 window.AddRange(list);
@@ -201,7 +213,9 @@ namespace Essentium3D.Agito.StateMachine
                         }
                     }
                     catch (Exception ex)
-                    { }
+                    { 
+                    
+                    }
                 }
             }
             if (window.Any())
@@ -216,6 +230,9 @@ namespace Essentium3D.Agito.StateMachine
         private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
         {
             int freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+//#if DEBUG
+//            freeMemory = 4;
+//#endif
 
             while (await source.OutputAvailableAsync())
             {
@@ -231,9 +248,13 @@ namespace Essentium3D.Agito.StateMachine
                         if (segmentsNew.Any())
                         {
                             //Console.WriteLine("send package");
-                             _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
+                            _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
                             await Task.Delay(100);
+
                             freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+//#if DEBUG
+//                            freeMemory = 4;
+//#endif
                         }
                     }
                 }
@@ -244,7 +265,32 @@ namespace Essentium3D.Agito.StateMachine
 
         public void StartCNC()
         {
-            throw new NotImplementedException();
+            //DataBlocks  Dataflow Configuration
+            var blockOptions = new DataflowBlockOptions();
+            blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
+            blockOptions.EnsureOrdered = true;
+            var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
+
+
+            _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
+            _wrapper.Product.InitialPosition();
+            _wrapper.Product.SetCNCStepMode(false);
+            
+
+            string FileToProcess = string.Empty;
+            FileToProcess = FileDirectory.ToString() + FileName.ToString();
+
+
+
+            Task readFileTask = ReadFile(_buffer, FileToProcess);
+            Task sendSegments = QueueSegments(_buffer);
+
+
+
+            Task.WaitAll(sendSegments, readFileTask);
+
+
+            _wrapper.Product.Start();
         }
         public void StopAll()
         {
