@@ -1,17 +1,15 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Essentium.Converter;
+using Essentium3d.Agito.Segments;
+using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
+using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Abstract;
-using Essentium3D.HAL.Builder.Configuration;
-using System.Collections.Generic;
-using System.Linq;
-using Essentium3d.Agito.Segments;
-using Essentium.Converter;
-using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
-using Essentium3D.Agito.Domain;
 using System;
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -29,19 +27,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         Axis Z1, Z2, Z3; // bed
         CNCAxis E0, H0;
 
-        List<Axis> PrimaryControllerAxes { get; set; }
-        List<Axis> SecondaryControllerAxes { get; set; }
+        List<Axis> Controller0Axes { get; set; }
+        List<Axis> Controller1Axes { get; set; }
         public List<Controller> Controllers { get; set; }
 
 
-        Controller PrimaryController { get; set; }
-        Controller SecondaryController { get; set; }
+        Controller Controller0 { get; set; }
+        Controller Controller1 { get; set; }
 
         Messenger Messenger0 { get; set; }
         Messenger Messenger1 { get; set; }
 
-        List<Register> PrimaryControllerRegisters { get; set; }
-        List<Register> SecondaryControllerRegisters { get; set; }
+        List<Register> Controller0Registers { get; set; }
+        List<Register> Controller1Registers { get; set; }
         Toolhead Toolhead { get; set; }
 
         public InitialValuesConfiguration InitialConfiguration { get; set; }
@@ -86,33 +84,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateAxisLists()
         {
-            PrimaryControllerAxes = new List<Axis> { X0, Y0, Z1, E0 };
-            SecondaryControllerAxes = new List<Axis> { Z2, Z3, H0 };
+            Controller0Axes = new List<Axis> { X0, Y0, Z1, E0 };
+            Controller1Axes = new List<Axis> { Z2, Z3, H0 };
         }
 
         private void CreateRegisters()
         {
-            PrimaryControllerRegisters = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
-            SecondaryControllerRegisters = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames. CONTROLLER_1}");
+            Controller0Registers = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
+            Controller1Registers = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames. CONTROLLER_1}");
         }
 
 
         public void CreateControllers()
         {
-            PrimaryController = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", new ControllerConfiguration(),PrimaryControllerAxes, PrimaryControllerRegisters, Messenger0);
-            SecondaryController = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_1}", new ControllerConfiguration(), SecondaryControllerAxes, SecondaryControllerRegisters, Messenger1);
+            Controller0 = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", new ControllerConfiguration(),Controller0Axes, Controller0Registers, Messenger0);
+            Controller1 = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_1}", new ControllerConfiguration(), Controller1Axes, Controller1Registers, Messenger1);
         }
 
         public void CreateControllersList()
         {
-            Controllers = new List<Controller> { PrimaryController, SecondaryController };
+            Controllers = new List<Controller> { Controller0, Controller1 };
         }
 
         public void CreateCNCTools()
         {
             
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", PrimaryControllerRegisters, E0, cncExtruderNamespace);
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", PrimaryControllerRegisters, H0, cncHeaterNamespace);
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", Controller0Registers, E0, cncExtruderNamespace);
+            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", Controller0Registers, H0, cncHeaterNamespace);
         }
 
         public Axis GetAxis(string CNCName, int ToolHeadId)
@@ -219,6 +217,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y0.CalculateInitialPosition();
             Z1.CalculateInitialPosition();
             
+        }
+
+        public void SetCNCStepMode(bool stepMode)
+        {
+            Controller0.CNC.StepMode = stepMode;
+        }
+
+        public void Start()
+        {
+            X0.Motor = OnOff.ON;
+            X0.MotionMode = MotionModeType.CNC;
+            Y0.Motor = OnOff.ON;
+            Y0.MotionMode = MotionModeType.CNC;
+            Z1.Motor = OnOff.ON;
+            Z1.MotionMode = MotionModeType.CNC;
+
+            X0.Motion();
+
         }
     }
 }
