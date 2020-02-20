@@ -183,45 +183,47 @@ namespace Essentium3D.Agito.StateMachine
             int lineNo = 0;
             GnodeConverter GC = new GnodeConverter(); //Similar to a GnodeFactory 
             MotionStatus lastMotion = null; // Similar to CNCStatus but more customized for AMC
+            List<CNCSegment> list = UserProgram.ConvertToSegments(file);
+            await target.SendAsync(list);
 
-            using (StreamReader reader = File.OpenText(file))
-            {
+            //using (StreamReader reader = File.OpenText(file))
+            //{
 
-                while (!reader.EndOfStream)
-                {
-                    string line = await reader.ReadLineAsync();
-                    lineNo++;
-                    // Console.WriteLine("Read line {0}", lineNo);
-                    try
-                    {
-                        Gnode gnode = GC.ConvertToGnode(line, lastMotion);
-                        if (gnode.Code != -1)
-                        {
-                            List<CNCSegment> list = _wrapper.Product.ParseGnodeToSegment(gnode);
+            //    while (!reader.EndOfStream)
+            //    {
+            //        string line = await reader.ReadLineAsync();
+            //        lineNo++;
+            //        // Console.WriteLine("Read line {0}", lineNo);
+            //        try
+            //        {
+            //            Gnode gnode = GC.ConvertToGnode(line, lastMotion);
+            //            if (gnode.Code != -1)
+            //            {
+            //                List<CNCSegment> list = _wrapper.Product.ParseGnodeToSegment(gnode);
 
 
-                            if (list != null)
-                            {
-                                window.AddRange(list);
-                                if (window.Count > _wrapper.Product.InitialConfiguration.ComputerBufferSize)
-                                {
-                                    //Console.WriteLine("SendPackage");
-                                    await target.SendAsync(window);
-                                    window.Clear();
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    { 
+            //                if (list != null)
+            //                {
+            //                    window.AddRange(list);
+            //                    if (window.Count > _wrapper.Product.InitialConfiguration.ComputerBufferSize)
+            //                    {
+            //                        //Console.WriteLine("SendPackage");
+            //                        await target.SendAsync(window);
+            //                        window.Clear();
+            //                    }
+            //                }
+            //            }
+            //        }
+            //        catch (Exception ex)
+            //        { 
                     
-                    }
-                }
-            }
-            if (window.Any())
-            {
-                await target.SendAsync(_wrapper.Product.InitialConfigurationSegments());
-            }
+            //        }
+            //    }
+            //}
+            //if (window.Any())
+            //{
+            //    await target.SendAsync(_wrapper.Product.InitialConfigurationSegments());
+            //}
             target.Complete();
 
         }
