@@ -75,8 +75,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     result.Add(setRatio.GetSegment());
                 }
             }
-            T1LinearMove newSegment = new T1LinearMove(axis, (int)node.ERatio, 0);
-            result.Add(newSegment.GetSegment());
+            if (axis.Count > 0)
+            {
+                T1LinearMove newSegment = new T1LinearMove(axis, (int)node.ERatio, 0);
+                result.Add(newSegment.GetSegment());
+            }
 
             return result;
         }

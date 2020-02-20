@@ -8,7 +8,7 @@
   <SpeedPercent>10000</SpeedPercent>
   <!-- UserUnits/sec^2-->
   <Jerk>55000</Jerk>
-  <ComputerBufferSize>20</ComputerBufferSize>
+  <ComputerBufferSize>1000</ComputerBufferSize>
   <!-- UserUnits/sec^3-->
   <Corner>
     <!-- Corners are added only if the user pushed an Automatic Corner Motion segment between the two relevant linear motion segments.
