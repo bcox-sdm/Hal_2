@@ -196,7 +196,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             auxMoves.Clear();
             foreach (InitialConfigurationAxisValue value in InitialConfiguration.ToolHeads[0].MaxAxisAcceleration)
             {
-                auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis, 0).Port), TargetPosition = (int)value.Value });
+                auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis, 0).Port), MaxAcceleration = (int)value.Value });
             }
 
             T16SetAxesMaximalAccelerations maximalAccelerationsConfiguration = new T16SetAxesMaximalAccelerations(auxMoves);

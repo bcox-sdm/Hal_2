@@ -54,8 +54,7 @@ namespace Essentium3D.Agito.Core
         public int MaxJerk { get; set; }
         public bool Jogging { get { return _joging; } }
 
-        public int Numerator { get; set; }
-        public int Denominator { get; set; }
+        
         //TODO: change Port into ControllerPort
 
         public Messenger CNCMessenger { get; set; }
