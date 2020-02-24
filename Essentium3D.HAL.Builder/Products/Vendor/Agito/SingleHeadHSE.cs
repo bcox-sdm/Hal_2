@@ -29,6 +29,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         List<Axis> Controller0Axes { get; set; }
         List<Axis> Controller1Axes { get; set; }
+        public List<Axis> MainAxes { get; set; }
+        public List<Axis> SynchronizedAxes { get; set; }
+        public List<CNCAxis> Heaters { get; set; }
+        public List<CNCAxis> Extruders { get; set; }
 
         public List<Controller> Controllers { get; set; }
 

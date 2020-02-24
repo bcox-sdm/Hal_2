@@ -32,6 +32,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         List<Axis> Controller0Axes { get; set; }
         List<Axis> Controller1Axes { get; set; }
         List<Axis> Controller2Axes { get; set; }
+        public List<Axis> MainAxes { get; set; }
+        public List<Axis> SynchronizedAxes { get; set; }
+        public List<CNCAxis> Heaters { get; set; }
+        public List<CNCAxis> Extruders { get; set; }
         public List<Controller> Controllers { get; set; }
 
 
@@ -102,6 +106,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0Axes = new List<Axis> { X0, Y0, Z1, E0 };
             Controller1Axes = new List<Axis> { X1, Y1, E1 };
             Controller2Axes = new List<Axis> { Z2, Z3, H0, H1 };
+
+            MainAxes = new List<Axis> { X0, X1, Y0, Y1, Z1 };
+            SynchronizedAxes = new List<Axis> { Z2, Z3 };
+
+            Heaters = new List<CNCAxis> { H0, H1 };
+            Extruders = new List<CNCAxis> { E0, E1 };
         }
 
         private void CreateRegisters()

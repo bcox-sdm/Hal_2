@@ -21,6 +21,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         List<CNCSegment> ParseGnodeToSegment(Gnode node);
 
         List<Controller> Controllers { get; set; }
+        List<Axis> MainAxes { get; set; }
+        List<Axis> SynchronizedAxes { get; set; }
+        List<CNCAxis> Heaters { get; set; }
+        List<CNCAxis> Extruders { get; set; }
 
         void InitialPosition();
         void SetCNCStepMode(bool stepMode);
