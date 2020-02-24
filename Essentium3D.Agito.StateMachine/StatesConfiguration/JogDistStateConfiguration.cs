@@ -72,7 +72,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             do
             {
 
-            } while (_routine.CheckJog(_axisId));
+            } while (_routine.IsJogging(_axisId));
             _machine.Fire(MainTrigger.Halt);
 
         }

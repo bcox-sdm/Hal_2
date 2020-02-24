@@ -5,7 +5,6 @@
         string FileDirectory { get; set; }
         string FileName { get; set; }
         bool IsHoming { get; }
-        bool IsJogging { get;  }
         bool IsParking { get; }
         bool IsPrinting { get;  }
         void Connect();
@@ -14,6 +13,8 @@
         void Halt();
         void Home();
         void Hozzle(bool value);
+        bool IsJogging(string axisId);
+
         void Jog(string id, JogType jogType, Directions direction);
         void KillAll();
         void Park();
@@ -29,6 +30,5 @@
         void StartCNC();
         void StopAll();
         void TurningOff();
-        bool CheckJog(string axisId);
     }
 }

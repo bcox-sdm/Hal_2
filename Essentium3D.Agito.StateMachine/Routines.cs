@@ -35,15 +35,6 @@ namespace Essentium3D.Agito.StateMachine
                 return true;
             }
         }
-        public bool IsJogging
-        {
-            get
-            {
-                if (_wrapper.Product.Controllers.SelectMany(x => x.AxesList)/*.Where(x => x.GetType() != typeof(CNCAxis))*/.ToList().Any(axis => axis.Jogging == true))
-                    return true;
-                return false;
-            }
-        }
         public bool IsParking
         {
             get
@@ -55,7 +46,6 @@ namespace Essentium3D.Agito.StateMachine
         {
             get
             {
-
                 var list = _wrapper.Product.Controllers.SelectMany(x => x.AxesList).Where(x => x.CNCName != "Z2" && x.CNCName != "Z3" && x.CNCName != "H").ToList();
                 if (list.Any(axis => axis.CNCMotionStat == CNCMotionStat.InMotion && axis.CNCMotionStat != CNCMotionStat.NotInMotion))
                     return true;
@@ -64,14 +54,12 @@ namespace Essentium3D.Agito.StateMachine
             }
         }
 
-        public bool CheckJog(string axisId)
+        public bool IsJogging(string axisId)
         {
             var x = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(axis => axis.CNCName == axisId).FirstOrDefault();
             if (x.MotionStat != MotionStat.NotInMotion)
-                return false;
-            return true;
-
-
+                return true;
+            return false;
         }
 
         public void Connect()
@@ -93,13 +81,11 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void Home()
         {
-            
+            KillAll();
 
             _wrapper.Product.Controllers
-                .Where(ctrl => ctrl.GetRegisterCodeByName("SyncAxes").Length > 0).ToList()
+                .Where(ctrl => ctrl.Order > 0).ToList()
                 .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}=0"));
-
-            KillAll();
 
             _wrapper.Product
                 .Controllers
@@ -153,15 +139,18 @@ namespace Essentium3D.Agito.StateMachine
         public void PrepareMachine()
         {
             foreach (var ctrl in _wrapper.Product.Controllers)
-                ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.PowerOn(axis));
+                ctrl.AxesList.Where(axis=>axis.GetType() != typeof(CNCAxis)).ToList().ForEach(axis => _wrapper.AxisMethods.PowerOn(axis));
 
-            _wrapper.ControllerMethods.SyncAxes(_wrapper.Product.Controllers.Where(controller => controller.Order != 1).ToList(), true);
+            _wrapper.ControllerMethods.SyncAxes(_wrapper.Product.Controllers.Where(controller => controller.Order > 0).ToList(), true);
+
+
+            //_wrapper.AxisMethods.PowerOn(_wrapper.Product.GetAxisToPrepare());
 
         }
         public void ResetAllAxes()
         {
             _wrapper.Product.Controllers
-                .Where(ctrl => (ctrl.GetRegisterCodeByName("AxesReset").Length > 0) && ctrl.IsConnected).ToList()
+                .Where(ctrl => (ctrl.GetRegisterCodeByName("AxesReset").Length > 0 && ctrl.Order>0) && ctrl.IsConnected).ToList()
                 .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("AxesReset")}=1"));
         }
         public void SetDistance(string id, double distance)

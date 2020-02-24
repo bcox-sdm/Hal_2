@@ -20,7 +20,6 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             mock.Setup(routine => routine.PermitRunning()).Returns(false);
             mock.Setup(routine => routine.IsHoming).Returns(false);
             mock.Setup(routine => routine.IsPrinting).Returns(false);
-            mock.Setup(routine => routine.IsJogging).Returns(false);
             mock.Setup(routine => routine.IsParking).Returns(false);
             return mock;
         }

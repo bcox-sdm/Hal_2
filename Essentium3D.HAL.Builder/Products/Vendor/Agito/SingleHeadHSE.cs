@@ -29,6 +29,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         List<Axis> Controller0Axes { get; set; }
         List<Axis> Controller1Axes { get; set; }
+
         public List<Controller> Controllers { get; set; }
 
 
@@ -76,9 +77,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z2 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z2}", new AxisConfiguration(), Messenger1); //Z2 xml configuration file
             Z3 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z3}", new AxisConfiguration(), Messenger1); //Z3 xml configuration file
             
-            // Primary Messenger is the CNC messenger
-            // Secondary Messenger is the default messenger used by non-cnc mode
-            H0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_0}", new AxisConfiguration(), Messenger0, Messenger1); //H xml configuration file
+            // Messenger0 is the CNC messenger
+            // Messenger1 is the default messenger used by non-cnc mode
+            H0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_0}", new AxisConfiguration(), Messenger1, Messenger0); //H xml configuration file
 
         }
 
@@ -236,5 +237,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             X0.Motion();
 
         }
+        //// MainAxis
+        //// Extruden
+        //// H
+
+
+        //public void GetAxisToPrepare()
+        //{
+        //    return new List<>() { X0, Z2 };
+        //}
     }
 }

@@ -14,19 +14,7 @@ namespace Essentium3D.Agito.Core
         //AxisId
 
         
-        private MotionModeType _motorMode;
-        private JerkType _jerkType;
-        private double _userUnits;
-        private OperationModeType _operationMode;
-        private int _speed;
-        private int _emrgDec;
-        private int _decel;
-        private int _accel;
-        private int _relTrgt;
-        private bool _getingPos;
-        private int _pos;
-        private bool _getingUsrUnits;
-        private bool _joging;
+        
 
         public Axis()
         {
@@ -36,7 +24,7 @@ namespace Essentium3D.Agito.Core
         public Axis(char axisId, Messenger messenger)
         {
             InitializeUserUnits();
-            this.Messenger = messenger;
+            this.Messenger0 = messenger;
             Id = axisId;
             Status = OnOff.OFF;
 
@@ -47,7 +35,7 @@ namespace Essentium3D.Agito.Core
             InitializeUserUnits();
             Id = axisId;
             PropertiesConfigurationFile = propertiesConfigurationFile;
-            this.Messenger = messenger;
+            this.Messenger0 = messenger;
             Status = OnOff.OFF;
             SetParameters(propertiesConfigurationFile);
         }
@@ -64,7 +52,7 @@ namespace Essentium3D.Agito.Core
             InitializeUserUnits();
             PropertiesConfigurationFile = propertiesConfigurationFile;
             SetParameters(propertiesConfigurationFile);
-            this.Messenger = messenger;
+            this.Messenger0 = messenger;
 
         }
 
@@ -72,15 +60,15 @@ namespace Essentium3D.Agito.Core
         {
             InitializeUserUnits();
             SetParameters(configuration);
-            this.Messenger = messenger;
+            this.Messenger0 = messenger;
         }
 
         public Axis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger)
         {
             InitializeUserUnits();
             SetParameters(configuration);
-            this.Messenger = messenger;
-            CNCMessenger = cncMessenger; 
+            this.Messenger0 = messenger;
+            Messenger1 = cncMessenger; 
         }
 
         private void InitializeUserUnits()
