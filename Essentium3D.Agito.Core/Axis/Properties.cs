@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.Core
         private HomingStat _homingStat;
         private MotionStat _motionStat;
         private MotionReason _motionReason;
-        private int _cncMotionStat;
+        private CNCMotionStat _cncMotionStat;
 
         public char Id { get; set; }
         public string Port { get; set; }
@@ -242,17 +242,16 @@ namespace Essentium3D.Agito.Core
                 }
             }
         }
-        public int CNCMotionStat
+        public CNCMotionStat CNCMotionStat
         {
             get { return _cncMotionStat; }
             set
             {
-                value &= 0x1;
                 if (_cncMotionStat != value)
                 {
                     _cncMotionStat = value;
                     //return inMotion == 1 ? true : false;
-                    Console.WriteLine($"{DateTime.Now} - Controller: {Messenger.IpAddress}, Motor: {Id } MotionStatus:{_cncMotionStat}");
+                    Console.WriteLine($"{DateTime.Now} - Controller: {Messenger.IpAddress}, Motor: {Id } CNCMotionStat:{_cncMotionStat}");
                 }
             }
         }
