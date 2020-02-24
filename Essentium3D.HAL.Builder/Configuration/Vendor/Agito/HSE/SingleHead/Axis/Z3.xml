@@ -4,8 +4,8 @@
   <CNCName>Z3</CNCName>
   <UserUnits>
     <!-- type: mm-->
-    <Numerator>1</Numerator>
-    <Denominator>1000</Denominator>
+    <Numerator>5</Numerator>
+    <Denominator>10000</Denominator>
   </UserUnits>
   <PositionLimits>
     <Min>0</Min>

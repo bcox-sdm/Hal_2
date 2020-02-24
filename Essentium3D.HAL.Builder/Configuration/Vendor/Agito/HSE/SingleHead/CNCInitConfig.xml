@@ -2,18 +2,18 @@
 <InitialValues>
   <UserUnits>mm</UserUnits>
   <!-- Define the units to be used in this configuration file, the user of this file is responsible to convert to counts before sending to controller-->
-  <MaxAccel>10000</MaxAccel>
+  <MaxAccel>10000000</MaxAccel>
   <!-- UserUnits/sec^2-->
-  <MaxDecel>10000</MaxDecel>
-  <SpeedPercent>10000</SpeedPercent>
+  <MaxDecel>10000000</MaxDecel>
+  <SpeedPercent>100</SpeedPercent>
   <!-- UserUnits/sec^2-->
-  <Jerk>55000</Jerk>
+  <Jerk>55000000</Jerk>
   <ComputerBufferSize>1000</ComputerBufferSize>
   <!-- UserUnits/sec^3-->
   <Corner>
     <!-- Corners are added only if the user pushed an Automatic Corner Motion segment between the two relevant linear motion segments.
                 If an Automatic Corner Motion segment was not pushed, the controller will not add a corner -->
-    <Type>1</Type>
+    <Type>0</Type>
     <!--1 for ARC (round) corner.
                        2 for Continuous Acceleration corner.-->
     <RadiusMethod>0</RadiusMethod>
@@ -45,24 +45,24 @@
     <JumpVelocites>
       <!--Repeat in all toolheads XY axes-->
       <Axis>X</Axis>
-      <Value>15</Value>
+      <Value>15000</Value>
     </JumpVelocites>
     <JumpVelocites>
       <!--Repeat in all toolheads XY axes-->
       <Axis>Y</Axis>
-      <Value>15</Value>
+      <Value>15000</Value>
     </JumpVelocites>
     <MaxAxisAcceleration>
       <Axis>X</Axis>
-      <Value>10000</Value>
+      <Value>10000000</Value>
     </MaxAxisAcceleration>
     <MaxAxisAcceleration>
       <Axis>Y</Axis>
-      <Value>10000</Value>
+      <Value>10000000</Value>
     </MaxAxisAcceleration>
     <MaxAxisAcceleration>
       <Axis>Z1</Axis>
-      <Value>10000</Value>
+      <Value>250000</Value>
     </MaxAxisAcceleration>
   </ToolHead>
 </InitialValues>

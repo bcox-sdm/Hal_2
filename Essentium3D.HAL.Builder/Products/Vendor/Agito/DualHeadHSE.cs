@@ -228,7 +228,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 foreach (InitialConfigurationAxisValue value in toolhead.MaxAxisAcceleration)
                 {
-                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis, toolhead.Id).Port), TargetPosition = (int)value.Value });
+                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis, toolhead.Id).Port), MaxAcceleration = (int)value.Value });
                 }
             }
 
