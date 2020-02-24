@@ -44,12 +44,23 @@ namespace Essentium3D.Agito.StateMachine
                 return false;
             }
         }
-        public bool IsParking { get => throw new NotImplementedException(); }
-        public bool IsPrinting
+        public bool IsParking
         {
             get
             {
                 return false;
+            }
+        }
+        public bool IsPrinting
+        {
+            get
+            {
+
+                var list = _wrapper.Product.Controllers.SelectMany(x => x.AxesList).Where(x => x.CNCName != "Z2" && x.CNCName != "Z3" && x.CNCName != "H").ToList();
+                if (list.Any(axis => axis.CNCMotionStat == CNCMotionStat.InMotion && axis.CNCMotionStat != CNCMotionStat.NotInMotion))
+                    return true;
+                return false;
+
             }
         }
 
@@ -82,23 +93,20 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void Home()
         {
-            KillAll();
+            
 
             _wrapper.Product.Controllers
                 .Where(ctrl => ctrl.GetRegisterCodeByName("SyncAxes").Length > 0).ToList()
                 .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}=0"));
 
-            foreach (var ctrl in _wrapper.Product.Controllers)
-            {
-                if (ctrl.Order != 1)
-                {
-                    ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("HomeAxes")}=1");
-                }
-                else
-                {
-                    ctrl.AxesList.ForEach(axis => _wrapper.AxisMethods.Home(axis));
-                }
-            }
+            KillAll();
+
+            _wrapper.Product
+                .Controllers
+                .SelectMany(ctrl => ctrl.AxesList)
+                .Where(axis => axis.GetType() != typeof(CNCAxis)).ToList()
+                .ForEach(axis => _wrapper.AxisMethods.Home(axis));
+            
         }
         public void Hozzle(bool value)
         {
@@ -216,7 +224,7 @@ namespace Essentium3D.Agito.StateMachine
             //        }
             //        catch (Exception ex)
             //        { 
-                    
+
             //        }
             //    }
             //}
@@ -232,9 +240,9 @@ namespace Essentium3D.Agito.StateMachine
         private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
         {
             int freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
-//#if DEBUG
-//            freeMemory = 4;
-//#endif
+            //#if DEBUG
+            //            freeMemory = 4;
+            //#endif
 
             while (await source.OutputAvailableAsync())
             {
@@ -244,7 +252,8 @@ namespace Essentium3D.Agito.StateMachine
                 {
                     while (auxProcess.Any())
                     {
-                        if (freeMemory > 64) {
+                        if (freeMemory > 64)
+                        {
                             freeMemory = 64;
                         }
                         int speceNeeded = 0;
@@ -257,9 +266,9 @@ namespace Essentium3D.Agito.StateMachine
                             await Task.Delay(100);
 
                             freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
-//#if DEBUG
-//                            freeMemory = 4;
-//#endif
+                            //#if DEBUG
+                            //                            freeMemory = 4;
+                            //#endif
                         }
                     }
                 }
@@ -280,7 +289,7 @@ namespace Essentium3D.Agito.StateMachine
             _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
             _wrapper.Product.InitialPosition();
             _wrapper.Product.SetCNCStepMode(false);
-            
+
 
             string FileToProcess = string.Empty;
             FileToProcess = FileDirectory.ToString() + FileName.ToString();
