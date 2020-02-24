@@ -36,7 +36,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         public static void StartCheckTask()
         {
-            while (!_routine.IsPrinting)
+            while (_routine.IsPrinting)
             {
 
             }
