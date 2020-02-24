@@ -63,7 +63,6 @@
     <Compile Include="Factory\MessagingFactory.cs" />
     <Compile Include="Factory\ProductFactory.cs" />
     <Compile Include="Interfaces\IBuilder.cs" />
-    <Compile Include="Products\Abstract\Product.cs" />
     <Compile Include="Factory\GNodeCommandConverterFactory.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\GCommand.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\MCommand.cs" />

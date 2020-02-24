@@ -91,6 +91,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller0Axes = new List<Axis> { X0, Y0, Z1, E0 };
             Controller1Axes = new List<Axis> { Z2, Z3, H0 };
+
+            MainAxes = new List<Axis> { X0, Y0, Z1 };
+            SynchronizedAxes = new List<Axis> { Z2, Z3 };
+
+            Heaters = new List<CNCAxis> { H0 };
+            Extruders = new List<CNCAxis> { E0 };
         }
 
         private void CreateRegisters()
