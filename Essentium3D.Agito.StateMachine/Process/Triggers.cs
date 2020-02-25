@@ -16,7 +16,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Pause() => Fire(MainTrigger.Pause);
         public void Resume() => Fire(MainTrigger.Resume);
         public void Start() => Fire(MainTrigger.Run);
-        public void Stop() => Fire(MainTrigger.Stop);
+        
         public void TurningOff() => Fire(MainTrigger.TurnOff);
         public void Jog(string axisId, JogType jogType, Directions direction) {
             switch (jogType)
@@ -32,6 +32,5 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
             
         }
-        
     }
 }

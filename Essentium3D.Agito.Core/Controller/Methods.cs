@@ -133,7 +133,7 @@ namespace Essentium3D.Agito.Core
                 var cncMotionStatus = data.CNCAStatus_10;
                 cncMotionStatus &= 0x1;
                 axis.CNCMotionStat = (CNCMotionStat)cncMotionStatus; 
-
+                
                 axis.Faults(data.ConFlt);
 
 

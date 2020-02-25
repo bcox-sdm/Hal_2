@@ -1,17 +1,16 @@
-﻿using System.Collections.Generic;
+﻿using Essentium.Converter;
+using Essentium3d.Agito.Segments;
+using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
+using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Abstract;
-using Essentium3D.HAL.Builder.Configuration;
-using System.Linq;
-using Essentium3d.Agito.Segments;
-using Essentium.Converter;
-using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
-using Essentium3D.Agito.Domain;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {

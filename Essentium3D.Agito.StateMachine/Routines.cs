@@ -15,10 +15,9 @@ namespace Essentium3D.Agito.StateMachine
 {
     public class Routines : IRoutines
     {
-        private ArchimedesWrapper _wrapper;
-
-        private int _windowsSize = 64;
         private int _queueSize = 64;
+        private int _windowsSize = 64;
+        private ArchimedesWrapper _wrapper;
         public Routines(ArchimedesWrapper wrapper)
         {
             _wrapper = wrapper;
@@ -54,31 +53,27 @@ namespace Essentium3D.Agito.StateMachine
             }
         }
 
-        public bool IsJogging(string axisId)
-        {
-            var x = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(axis => axis.CNCName == axisId).FirstOrDefault();
-            if (x.MotionStat != MotionStat.NotInMotion)
-                return true;
-            return false;
-        }
-
         public void Connect()
         {
             _wrapper.ControllerMethods.Connect(_wrapper.Product.Controllers);
         }
+
         public dynamic CurrentValues()
         {
             throw new NotImplementedException();
         }
+
         public void Disconnect()
         {
             KillAll();
             _wrapper.ControllerMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
         }
+
         public void Halt()
         {
             StopAll();
         }
+
         public void Home()
         {
             KillAll();
@@ -90,13 +85,22 @@ namespace Essentium3D.Agito.StateMachine
             _wrapper.Product
                 .Controllers
                 .SelectMany(ctrl => ctrl.AxesList)
-                .Where(axis => axis.GetType() != typeof(CNCAxis)).ToList()
+                .Where(axis => axis.GetType() != typeof(CNCAxis) && axis.HomingStat != HomingStat.HomingSuccessfully).ToList()
                 .ForEach(axis => _wrapper.AxisMethods.Home(axis));
-            
+
         }
+
         public void Hozzle(bool value)
         {
             throw new NotImplementedException();
+        }
+
+        public bool IsJogging(string axisId)
+        {
+            var x = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(axis => axis.CNCName == axisId).FirstOrDefault();
+            if (x.MotionStat != MotionStat.NotInMotion)
+                return true;
+            return false;
         }
         public void Jog(string id, JogType jogType, Directions direction)
         {
@@ -138,13 +142,10 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void PrepareMachine()
         {
-            foreach (var ctrl in _wrapper.Product.Controllers)
-                ctrl.AxesList.Where(axis=>axis.GetType() != typeof(CNCAxis)).ToList().ForEach(axis => _wrapper.AxisMethods.PowerOn(axis));
+            _wrapper.Product.MainAxes.ForEach(axis => _wrapper.AxisMethods.PowerOn(axis));
 
             _wrapper.ControllerMethods.SyncAxes(_wrapper.Product.Controllers.Where(controller => controller.Order > 0).ToList(), true);
 
-
-            //_wrapper.AxisMethods.PowerOn(_wrapper.Product.GetAxisToPrepare());
 
         }
         public void ResetAllAxes()
@@ -170,6 +171,92 @@ namespace Essentium3D.Agito.StateMachine
         {
             var axis = _wrapper.Product.Controllers.SelectMany(ctrl => ctrl.AxesList).Where(x => x.CNCName == id).FirstOrDefault();
             _wrapper.AxisMethods.SetVelocity(axis, velocity);
+        }
+
+        public void StartCNC()
+        {
+            //DataBlocks  Dataflow Configuration
+            var blockOptions = new DataflowBlockOptions();
+            blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
+            blockOptions.EnsureOrdered = true;
+            var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
+
+
+            _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
+            _wrapper.Product.InitialPosition();
+            _wrapper.Product.SetCNCStepMode(false);
+
+
+            string FileToProcess = string.Empty;
+            FileToProcess = FileDirectory.ToString() + FileName.ToString();
+
+
+
+            Task readFileTask = ReadFile(_buffer, FileToProcess);
+            Task sendSegments = QueueSegments(_buffer);
+
+
+
+            Task.WaitAll(sendSegments, readFileTask);
+
+
+            _wrapper.Product.Start();
+        }
+
+        public void Stop(string axisId)
+        {
+            _wrapper.AxisMethods.Stop(_wrapper.Product.Controllers.Where(x => x.IsConnected).SelectMany(x => x.AxesList).FirstOrDefault(axis => axis.CNCName == axisId));
+        }
+
+        public void StopAll()
+        {
+            _wrapper.Product.Controllers.Where(x => x.IsConnected).SelectMany(x => x.AxesList).ToList().ForEach(axis => _wrapper.AxisMethods.Stop(axis));
+        }
+
+        public void TurningOff()
+        {
+            StopAll();
+            KillAll();
+        }
+
+        private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
+        {
+            int freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+            //#if DEBUG
+            //            freeMemory = 4;
+            //#endif
+
+            while (await source.OutputAvailableAsync())
+            {
+                var data = await source.ReceiveAsync();
+                List<CNCSegment> auxProcess = data.ToList();
+                try
+                {
+                    while (auxProcess.Any())
+                    {
+                        if (freeMemory > 64)
+                        {
+                            freeMemory = 64;
+                        }
+                        int speceNeeded = 0;
+                        var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < freeMemory).ToList();
+                        auxProcess.RemoveRange(0, segmentsNew.Count);
+                        if (segmentsNew.Any())
+                        {
+                            //Console.WriteLine("send package");
+                            _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
+                            await Task.Delay(100);
+
+                            freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+                            //#if DEBUG
+                            //                            freeMemory = 4;
+                            //#endif
+                        }
+                    }
+                }
+                catch (Exception ex)
+                { }
+            }
         }
 
         private async Task ReadFile(ITargetBlock<IEnumerable<CNCSegment>> target, string file)
@@ -224,86 +311,5 @@ namespace Essentium3D.Agito.StateMachine
             target.Complete();
 
         }
-
-
-        private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
-        {
-            int freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
-            //#if DEBUG
-            //            freeMemory = 4;
-            //#endif
-
-            while (await source.OutputAvailableAsync())
-            {
-                var data = await source.ReceiveAsync();
-                List<CNCSegment> auxProcess = data.ToList();
-                try
-                {
-                    while (auxProcess.Any())
-                    {
-                        if (freeMemory > 64)
-                        {
-                            freeMemory = 64;
-                        }
-                        int speceNeeded = 0;
-                        var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < freeMemory).ToList();
-                        auxProcess.RemoveRange(0, segmentsNew.Count);
-                        if (segmentsNew.Any())
-                        {
-                            //Console.WriteLine("send package");
-                            _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
-                            await Task.Delay(100);
-
-                            freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
-                            //#if DEBUG
-                            //                            freeMemory = 4;
-                            //#endif
-                        }
-                    }
-                }
-                catch (Exception ex)
-                { }
-            }
-        }
-
-        public void StartCNC()
-        {
-            //DataBlocks  Dataflow Configuration
-            var blockOptions = new DataflowBlockOptions();
-            blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
-            blockOptions.EnsureOrdered = true;
-            var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
-
-
-            _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
-            _wrapper.Product.InitialPosition();
-            _wrapper.Product.SetCNCStepMode(false);
-
-
-            string FileToProcess = string.Empty;
-            FileToProcess = FileDirectory.ToString() + FileName.ToString();
-
-
-
-            Task readFileTask = ReadFile(_buffer, FileToProcess);
-            Task sendSegments = QueueSegments(_buffer);
-
-
-
-            Task.WaitAll(sendSegments, readFileTask);
-
-
-            _wrapper.Product.Start();
-        }
-        public void StopAll()
-        {
-            _wrapper.Product.Controllers.Where(x => x.IsConnected).SelectMany(x => x.AxesList).ToList().ForEach(axis => _wrapper.AxisMethods.Stop(axis));
-        }
-        public void TurningOff()
-        {
-            StopAll();
-            KillAll();
-        }
-
     }
 }

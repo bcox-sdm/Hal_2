@@ -112,7 +112,10 @@ namespace Essentium3D.Agito.StateMachine.Process
             if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RECOVER))
                 _routines.SetHozzleTargetTemp(temp);
         }
-
+        public void Stop(string axisId)
+        {
+            _routines.Stop(axisId);
+        }
         #endregion Set Values
 
     }

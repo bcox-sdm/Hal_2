@@ -28,8 +28,8 @@ namespace Essentium3D.Agito.Core
         {
             if ((!arg2.IsError) && arg2.MsgReceived == "OK")
             {
-                Stopped = true;
-                Console.WriteLine($"Motor: {Id} Stopped: {Stopped}");
+                _stoping = false;
+                Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id} Axis:{CNCName}... Stoped");
 
             }
         }
@@ -48,9 +48,8 @@ namespace Essentium3D.Agito.Core
                 var response = arg2.MsgSent.Substring(14, arg2.MsgSent.Length - 14);
                 _motorMode = (MotionModeType)Convert.ToInt32(response);
             }
-            else
-            {
-
+            else {
+                throw new Exception();
             }
         }
         private void OnCheckFaultIsCalled(object arg1, AACommEventArgs arg2)

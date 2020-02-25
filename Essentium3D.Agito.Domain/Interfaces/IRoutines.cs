@@ -30,5 +30,6 @@
         void StartCNC();
         void StopAll();
         void TurningOff();
+        void Stop(string axisId);
     }
 }

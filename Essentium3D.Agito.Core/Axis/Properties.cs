@@ -25,6 +25,7 @@ namespace Essentium3D.Agito.Core
         private int _relTrgt;
         private bool _getingUsrUnits;
         private OnOff _motorStat;
+        private bool _stoping;
 
         public char Id { get; set; }
         public string Port { get; set; }
@@ -73,12 +74,22 @@ namespace Essentium3D.Agito.Core
             { return _motorMode; }
             set
             {
+
                 Stop();
-                Messenger0.SendMessage(OnMotorModeIsCalled, $"{Id}MotionMode = {(int)value}", MessageType.Regular);
+                if (_motorMode!=value)
+                {
+                    Messenger0.SendMessage(OnMotorModeIsCalled, $"{Id}MotionMode = {(int)value}", MessageType.Regular);
+                    while (_motorMode != value)
+                    {
+
+                    }
+                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionMode:{_motorMode}");
+                }
+                
             }
         }
         public string PropertiesConfigurationFile { get; set; }
-        public bool Stopped { get; private set; }
+        
         internal int Accel
         {
             get
@@ -265,7 +276,7 @@ namespace Essentium3D.Agito.Core
                 if (_motionReason != value)
                 {
                     _motionReason = value;
-                    Console.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionReason:{_motionReason}");
+                    //Console.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionReason:{_motionReason}");
                 }
             }
         }

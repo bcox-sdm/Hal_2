@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AAComm.Services;
 using AAComm.Shared;
+using EnumsNET;
 using Essentium3D.Agito.Core.Errors;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Axis;
@@ -41,7 +42,7 @@ namespace Essentium3D.Agito.Core
 
             MotionMode = MotionModeType.Jog;
             Power(OnOff.ON);
-            Jogging = true;
+
             Motion();
         }
 
@@ -51,13 +52,9 @@ namespace Essentium3D.Agito.Core
 
         }
 
-        public void Power(OnOff state, Action<object, AACommEventArgs> FunctionToDo = null)
+        public void Power(OnOff state)
         {
-            if (FunctionToDo == (null))
-                Messenger0.SendMessage($"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
-            else
-                Messenger0.SendMessage(FunctionToDo, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
-
+            Messenger0.SendMessage($"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
 
             while (Motor != state)
                 System.Threading.Thread.Sleep(100);
@@ -68,17 +65,16 @@ namespace Essentium3D.Agito.Core
             Messenger0.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
 
         }
-        public void Stop(Action<object, AACommEventArgs> FunctionToDo = null)
+        public void Stop()
         {
-            if (FunctionToDo == (null))
-                Messenger0.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
-            else
-                Messenger0.SendMessage(FunctionToDo += OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+            _stoping = true;
+            Messenger0.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
 
-            while (!Stopped)
+            while (_stoping)
             {
-                System.Threading.Thread.Sleep(100);
+
             }
+
         }
 
         private void HomingStatus()
@@ -86,10 +82,10 @@ namespace Essentium3D.Agito.Core
             switch (_homingStat)
             {
                 case HomingStat.NoHoming:
-                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, No homing was done after power on or reset");
+                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
                     break;
                 case HomingStat.HomingSuccessfully:
-                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}");
+                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
                     break;
                 case HomingStat.Error1:
                     HomingError(_homingStat);
@@ -125,13 +121,7 @@ namespace Essentium3D.Agito.Core
             StringBuilder sb = new StringBuilder();
             int flags = Convert.ToInt32(_motionStat);
             if (((MotionStat)flags).HasFlag(MotionStat.NotInMotion))
-            {
                 sb.AppendLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.NotInMotion}");
-                //if (_joging)
-                //{
-                //    _joging = false;
-                //}
-            }
             if (((MotionStat)flags).HasFlag(MotionStat.InMotion))
                 sb.AppendLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InMotion}");
             if (((MotionStat)flags).HasFlag(MotionStat.Waiting))
@@ -165,6 +155,19 @@ namespace Essentium3D.Agito.Core
                 throw new AAAxisException(errorCode);
             }
 
+        }
+
+        public void SetMotionMode(MotionModeType mode)
+        {
+            Stop();
+            if (_motorMode != mode)
+            {
+                Messenger0.SendMessage(OnMotorModeIsCalled, $"{Id}MotionMode = {(int)mode}", MessageType.Regular);
+                while (_motorMode != mode)
+                {
+
+                }
+            }
         }
     }
 }

@@ -49,6 +49,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
         private static void OnActivate()
         {
         }
+
+
         private static void OnEntry()
         {
             try
