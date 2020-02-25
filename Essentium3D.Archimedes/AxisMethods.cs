@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Archimedes
 {
@@ -35,50 +36,56 @@ namespace Essentium3D.Archimedes
         #endregion
 
         #region Single axis motion
-        public void Halt(Axis axis)
-        {
-
-        }
         public void Home(Axis axis)
         {
-            //logic goes here
+            axis.StartHome();
+            do
+            {
+            } while (axis.HomingStat != HomingStat.HomingSuccessfully);
+
         }
 
-        public void MoveAbsolute(Axis axis, double position) {
-        }
-        public void MoveRelative(Axis axis, double distance)
+        public void MoveAbsolute(Axis axis, double position)
         {
-
         }
-
-        public void MoveVelocity(Axis axis, double velocity)
+        public void MoveRelative(Axis axis, Directions direction)
         {
-            //JogVelocity equivalent in current system
+            switch (direction)
+            {
+                case Directions.POSITIVE:
+                    if (!(axis.Distance > 0))
+                        axis.Distance = axis.Distance * -1;
+                    break;
+                case Directions.NEGATIVE:
+                    if (!(axis.Distance < 0))
+                        axis.Distance = axis.Distance * -1;
+                    break;
+                default:
+                    break;
+            }
+            axis.JogDistance();
         }
 
-        public void Stop(Axis axis) {
+        public void MoveVelocity(Axis axis, Directions direction)
+        {
+            axis.JogVelocity(direction);
+        }
+
+        public void Stop(Axis axis)
+        {
+            axis.Stop();
         }
         #endregion
 
         #region Axis administration
         public void PowerOff(Axis axis)
         {
-            // motor off
+            axis.Power(OnOff.OFF);
         }
 
         public void PowerOn(Axis axis)
         {
-            // motor on
-        }
-
-        public void ReadRegister(Axis axis)
-        {
-
-        }
-
-        public void WriteRegister(Axis axis, int register, string message)
-        {
-
+            axis.Power(OnOff.ON);
         }
 
         public void ReadPosition(Axis axis)
@@ -96,17 +103,31 @@ namespace Essentium3D.Archimedes
 
         }
 
-        public void ReadStatus(Axis axis) { 
+        public void ReadStatus(Axis axis)
+        {
         }
 
         public void Reset(Axis axis)
         {
+
+            Stop(axis);
+            PowerOff(axis);
 
         }
 
         public void SetPosition(Axis axis, int position)
         {
 
+        }
+
+        public void SetDistance(Axis axis, double distance)
+        {
+            axis.Distance = Convert.ToInt32(distance);
+        }
+
+        public void SetVelocity(Axis axis, double velocity)
+        {
+            axis.Velocity = Convert.ToInt32(velocity);
         }
         #endregion
 

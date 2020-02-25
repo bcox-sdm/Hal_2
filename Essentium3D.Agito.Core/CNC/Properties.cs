@@ -11,9 +11,22 @@ namespace Essentium3D.Agito.Core
 {
     public partial class CNC
     {
+        private int _freememory;
+
         public bool Sending { get; private set; }
 
-        public int FreeSpace { get; private set; }
+        public int FreeSpace
+        {
+            get { return _freememory; }
+            set
+            {
+                if (_freememory != value)
+                {
+                    _freememory = value;
+                    Console.WriteLine($"Controller: {_messenger.IpAddress} With {_freememory} of Free Memory");
+                }
+            }
+        }
         public bool StepMode
         {
             get

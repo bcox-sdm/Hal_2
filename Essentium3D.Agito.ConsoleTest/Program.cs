@@ -11,15 +11,22 @@ namespace Essentium3D.Agito.ConsoleTest
         static void Main(string[] args)
         {
             ArchimedesWrapper archimedes = new ProductBuilder().BuildSingleHeadHSE();
-            PrintProcess process = new PrintProcess(new Rutines(archimedes));
+            PrintProcess process = new PrintProcess(new Routines(archimedes));
             process.Connect();
-            
-            
+            presskey();
+            process.Homing();
+            presskey();
+
+            //process.SetVelocity("X", 100);
             //presskey();
-            //process.Homing();
+            //process.SetDistance("X", 500);
             //presskey();
-            //process.SelectFile("House.UserProg.txt", "C:/Users/Developer/Code/Repositorios/Essentium3D.GCodeTestFiles/Agito/House/");
-            //process.Start();
+            //process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+            //presskey();
+            //process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
+            //presskey();
+            process.SelectFile(@"House.UserProg.txt", "C:/");
+            process.Start();
 
             //presskey();
             //process.SetJogXYDistance(20000);
@@ -48,7 +55,8 @@ namespace Essentium3D.Agito.ConsoleTest
             //
         }
 
-        private static void presskey() {
+        private static void presskey()
+        {
             Console.WriteLine("Press enter to next...");
             Console.ReadLine();
         }

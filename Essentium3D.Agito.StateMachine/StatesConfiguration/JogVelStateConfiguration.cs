@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
@@ -11,9 +13,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
     {
         private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
+        private static string _axisId;
+
 
         public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> jogVelTrigger)
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> jogVelTrigger)
         {
             _routine = routines;
             _machine = machine;
@@ -22,30 +26,32 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.Halt, MainState.READY)
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
-                                                                      //.PermitReentry()
+                .OnActivate(OnActivate)                                                 //.PermitReentry()
                 .OnEntryFrom(jogVelTrigger, OnEntry)
                 .OnExit(OnExit);
         }
 
-        private static void OnEntry(Tuple<char, Directions> jogCommand)
+        private static void OnActivate()
         {
+            StartCheckTask();
+        }
 
-            switch (jogCommand.Item1)
-            {
-                case 'X':
-                    _routine.XJogVelocity(jogCommand.Item2);
-                    break;
-                case 'Y':
-                    _routine.YJogVelocity(jogCommand.Item2);
-                    break;
-                case 'Z':
-                    _routine.ZJogVelocity(jogCommand.Item2);
-                    break;
-                case 'E':
-                    _routine.EJogVelocity(jogCommand.Item2);
-                    break;
+        //TODO Check with ITEXICO
+        public static void StartCheckTask()
+        {
+            
+                do
+                {
+                    Thread.Sleep(1000);
+                } while (_routine.IsJogging(_axisId));
+               
+            
+        }
 
-            }
+        private static void OnEntry(Tuple<string, Directions> jogCommand)
+        {
+            _axisId = jogCommand.Item1;
+            _routine.Jog(jogCommand.Item1, JogType.VELOCITY, jogCommand.Item2);
         }
 
         private static void OnExit()

@@ -31,6 +31,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="AAComm, Version=3.0.0.0, Culture=neutral, PublicKeyToken=null" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -51,7 +52,6 @@
     <Compile Include="RegisterMethods.cs" />
     <Compile Include="Routines\Abstract\Routine.cs" />
     <Compile Include="Routines\AxisRoutines\Homing.cs" />
-    <Compile Include="Routines\AxisRoutines\MoveRelative.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">

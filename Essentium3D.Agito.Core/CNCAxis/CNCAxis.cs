@@ -1,11 +1,7 @@
-﻿using System;
+﻿using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Messaging;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Messaging;
-using Essentium3D.Agito.Domain.Configuration;
 namespace Essentium3D.Agito.Core
 {
     public partial class CNCAxis : Axis
@@ -20,17 +16,17 @@ namespace Essentium3D.Agito.Core
         public CNCAxis(Messenger messenger)
         {
             
-            this.messenger = messenger;
+            this.Messenger0 = messenger;
             Registers = new List<Register>();
         }
 
 
-        public CNCAxis(AxisConfiguration configuration, Messenger messenger) : base(configuration , messenger)
+        public CNCAxis(AxisConfiguration configuration, Messenger messenger0) : base(configuration , messenger0)
         {
             Registers = new List<Register>();
         }
 
-        public CNCAxis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger) : base(configuration, messenger, cncMessenger)
+        public CNCAxis(AxisConfiguration configuration, Messenger messenger0, Messenger messenger1) : base(configuration, messenger0, messenger1)
         {
             Registers = new List<Register>();
         }

@@ -26,16 +26,6 @@ namespace Essentium3D.Agito.Core
                 _stepMode = Convert.ToBoolean(Convert.ToInt32(arg2.MsgSent.Substring(15)));
             }
         }
-        private void OnFreeSpaceIsCalled(object arg1, AACommEventArgs arg2)
-        {
-            if (!arg2.IsError)
-            {
-                FreeSpace = Convert.ToInt32(arg2.MsgReceived);
-
-                CalculateFreeSpace();
-            }
-
-        }
         private void OnPushSegmentsIsCalled(object arg1, AACommEventArgs arg2)
         {
             Sending = false;

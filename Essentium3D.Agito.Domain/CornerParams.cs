@@ -8,11 +8,7 @@ namespace Essentium3D.Agito.Domain
         CCW = 0,
         CW = 1
     }
-    public enum CornerType
-    {
-        Round = 1,
-        ContinousAccel = 2
-    }
+  
 
     public enum CNCAEndSegMode
     {
