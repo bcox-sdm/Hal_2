@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using Essentium3D.Agito.Product;
 using Essentium3D.Agito.StateMachine;
 using Essentium3D.Agito.StateMachine.Process;
@@ -10,49 +11,37 @@ namespace Essentium3D.Agito.ConsoleTest
     {
         static void Main(string[] args)
         {
+            var axis = "X";
+
             ArchimedesWrapper archimedes = new ProductBuilder().BuildSingleHeadHSE();
             PrintProcess process = new PrintProcess(new Routines(archimedes));
+            presskey();
             process.Connect();
             presskey();
             process.Homing();
             presskey();
 
-            //process.SetVelocity("X", 100);
-            //presskey();
-            //process.SetDistance("X", 500);
-            //presskey();
-            //process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
-            //presskey();
-            //process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
-            //presskey();
+            process.SetVelocity(axis, 100);
+            presskey();
+            process.SetDistance(axis, 1000);
+            presskey();
+            Task.Run(() => {
+                process.Jog(axis, Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+            });
+            presskey();
+            process.Stop(axis);
+            presskey();
+            Task.Run(()=> {
+                process.Jog(axis, Domain.JogType.VELOCITY, Domain.Directions.POSITIVE);
+            });
+            presskey();
+            process.Stop(axis);
+            presskey();
             process.SelectFile(@"House.UserProg.txt", "C:/");
             process.Start();
 
-            //presskey();
-            //process.SetJogXYDistance(20000);
-            //process.SetJogZDistance(20000);
-            //process.SetJogEDistance(20000);
-            //process.SetJogVelocity(15000);
-            //process.SetJogZVelocity(15000);
-            //process.SetJogEVelocity(15000);
-            //presskey();
-
-            //process.XJogVelocity(Directions.POSITIVE);
-            //process.YJogVelocity(Directions.POSITIVE);
-            //presskey();
-            //process.XJogDistance(Directions.NEGATIVE);
-            //Console.WriteLine(process.GetCurrentValues().ToString());
-            //presskey();
-            //process.ZJogDistance(Directions.POSITIVE);
-            //Console.WriteLine(process.GetCurrentValues().ToString());
-            //presskey();
-            //process.ZJogDistance(Directions.NEGATIVE);
-            //Console.WriteLine(process.GetCurrentValues().ToString());
             presskey();
-            //
-            //
-            //
-            //
+           
         }
 
         private static void presskey()
