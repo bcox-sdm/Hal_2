@@ -25,7 +25,7 @@ namespace Essentium3D.Agito.ConsoleTest
             //presskey();
             //process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
             //presskey();
-            process.SelectFile(@"Test00- SimpleSquare.nc.txt", "C:\\Essentium\\");
+            process.SelectFile(@"Test00- SimpleSquare.nc", "C:\\Essentium\\");
             process.Start();
 
             //presskey();

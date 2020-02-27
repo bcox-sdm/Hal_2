@@ -197,7 +197,7 @@ namespace Essentium3D.Agito.StateMachine
 
 
 
-            Task.WaitAll(sendSegments, readFileTask);
+           // Task.WaitAll(sendSegments, readFileTask);
 
 
             _wrapper.Product.Start();
@@ -307,7 +307,7 @@ namespace Essentium3D.Agito.StateMachine
             }
             if (window.Any())
             {
-                await target.SendAsync(_wrapper.Product.InitialConfigurationSegments());
+                await target.SendAsync(window);
             }
             target.Complete();
 
