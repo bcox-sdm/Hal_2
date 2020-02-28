@@ -352,7 +352,7 @@ namespace Essentium3d.Agito.Segments
         ///
         /// </summary>
         /// <param name="involvedAxes"></param>
-        /// <param name="maxVel"></param>
+        /// <param name="maxVel"> Counts/sec </param>
         /// <param name="jumpMode"></param>
         /// <returns></returns>
         public static CNCSegment Get_T15_SetMaximalVelocityJumpParameters(List<CNCAxisId> involvedAxes, int[] maxVel, VelocityJumpMode jumpMode = VelocityJumpMode.ApplyJumpMode)

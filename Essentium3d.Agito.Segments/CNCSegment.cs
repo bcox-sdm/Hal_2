@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Essentium3D.Agito.Domain;
 
 namespace Essentium3d.Agito.Segments
@@ -135,6 +136,17 @@ namespace Essentium3d.Agito.Segments
         }
 
         #endregion
+
+        public string ToUserProgram()
+        {
+            StringBuilder strSegments = new StringBuilder();
+            strSegments.AppendLine($"ACNCAPushType,{this.EncryptedType}");
+            foreach (int parameter in this.Parameters)
+            {
+                strSegments.AppendLine($"ACNCAPushParam,{parameter}");
+            }
+            return strSegments.ToString();
+        }
 
     }
 
