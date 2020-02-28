@@ -1,95 +1,102 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Registers>
   <Register>
-    <Name>TempRefCNC_Last</Name>
-    <Code>AGenData[205]</Code>
-  </Register>
+		<Name>extruderSynchronizationEnabled_E0</Name>
+		<Code>AGenData[102]</Code> 
+ </Register> 
+
   <Register>
-    <Name>TempRefCNC</Name>
-    <Code>AGenData[201]</Code>
-  </Register>
+		<Name>temperatureReferenceLast_H0</Name>
+		<Code>AGenData[205]</Code> 
+ </Register> 
+
   <Register>
-    <Name>ExtSyncEnable</Name>
-    <Code>AGenData[102]</Code>
-  </Register>
+		<Name>temperatureReference_H0</Name>
+		<Code>AGenData[201]</Code> 
+ </Register> 
+
   <Register>
-    <Name>ExtMotionMode</Name>
-    <Code>AGenData[103]</Code>
-  </Register>
+		<Name>temperatureMaxLimit_H0</Name>
+		<Code>AGenData[207]</Code> 
+ </Register> 
+
   <Register>
-    <Name>IsSimulation</Name>
-    <Code>AGenData[800]</Code>
-  </Register>
+		<Name>temperatureMinLimit_H0</Name>
+		<Code>AGenData[208]</Code> 
+ </Register> 
+
   <Register>
-    <Name>Ext_c_ratio</Name>
-    <Code>AGenData[120]</Code>
-  </Register>
+		<Name>extruderMotionMode_E0</Name>
+		<Code>AGenData[103]</Code> 
+ </Register> 
+
   <Register>
-    <Name>TempRef</Name>
-    <Code>AGenData[301]</Code>
-  </Register>
+		<Name>aboveTemperature_H0</Name>
+		<Code>AGenData[203]</Code> 
+ </Register> 
+
   <Register>
-    <Name>TempRef</Name>
-    <Code>AGenData[302]</Code>
-  </Register>
+		<Name>previousCNCVelocity</Name>
+		<Code>AGenData[191]</Code> 
+ </Register> 
+
   <Register>
-    <Name>PrevCNCVel</Name>
-    <Code>AGenData[901]</Code>
-  </Register>
+		<Name>extruderKValue_E0</Name>
+		<Code>AGenData[190]</Code> 
+ </Register> 
+
   <Register>
-    <Name>TempMin</Name>
-    <Code>AGenData[208]</Code>
-  </Register>
+		<Name>extruderTarget_E0</Name>
+		<Code>AGenData[100]</Code> 
+ </Register> 
+
   <Register>
-    <Name>TempMax</Name>
-    <Code>AGenData[207]</Code>
-  </Register>
+		<Name>extruderRatio_E0</Name>
+		<Code>AGenData[120]</Code> 
+ </Register> 
+
   <Register>
-    <Name>AxesReset</Name>
-    <Code>AGenData[2]</Code>
-  </Register>
+		<Name>extruderSpeed_E0</Name>
+		<Code>AGenData[101]</Code> 
+ </Register> 
+
   <Register>
-    <Name>AxesValid</Name>
-    <Code>AGenData[1]</Code>
-  </Register>
+		<Name>temperature_H0</Name>
+		<Code>AGenData[206]</Code> 
+ </Register> 
+
   <Register>
-    <Name>AtTemp</Name>
-    <Code>AGenData[203]</Code>
-  </Register>
+		<Name>lastZ1Position</Name>
+		<Code>AGenData[400]</Code> 
+ </Register> 
+
   <Register>
-    <Name>LastCPos</Name>
-    <Code>AGenData[400]</Code>
-  </Register>
+		<Name>IsSimulation</Name>
+		<Code>AGenData[800]</Code> 
+ </Register> 
+
   <Register>
-    <Name>TXBuffer</Name>
-    <Code>AGenData[300]</Code>
-  </Register>
+		<Name>g_TXBuffer</Name>
+		<Code>AGenData[300]</Code> 
+ </Register> 
+
   <Register>
-    <Name>ExtSpeed</Name>
-    <Code>AGenData[101]</Code>
-  </Register>
+		<Name>K1_H1</Name>
+		<Code>AGenData[803]</Code> 
+ </Register> 
+
   <Register>
-    <Name>K_Value</Name>
-    <Code>AGenData[900]</Code>
-  </Register>
+		<Name>K2_H1</Name>
+		<Code>AGenData[804]</Code> 
+ </Register> 
+
   <Register>
-    <Name>Temp</Name>
-    <Code>AGenData[206]</Code>
-  </Register>
+		<Name>K2_H0</Name>
+		<Code>AGenData[802]</Code> 
+ </Register> 
+
   <Register>
-    <Name>ExtTrgt</Name>
-    <Code>AGenData[100]</Code>
-  </Register>
-  <Register>
-    <Name>K2</Name>
-    <Code>AGenData[802]</Code>
-  </Register>
-  <Register>
-    <Name>K1</Name>
-    <Code>AGenData[801]</Code>
-  </Register>
-  <Register>
-    <Name>ZPos</Name>
-    <Code>AGenData[303]</Code>
-  </Register>
+		<Name>K1_H0</Name>
+		<Code>AGenData[801]</Code> 
+ </Register> 
 </Registers>
