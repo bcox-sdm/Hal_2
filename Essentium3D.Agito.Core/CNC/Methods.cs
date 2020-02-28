@@ -1,10 +1,8 @@
-﻿using AAComm.Services;
-using AAComm.Shared;
+﻿using AAComm.Shared;
+using Essentium3d.Agito.Segments;
+using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
 using System.Text;
-using Essentium3D.Agito.Domain;
-using Essentium3d.Agito.Segments;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core
 {

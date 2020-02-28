@@ -1,23 +1,19 @@
-﻿using System.Diagnostics.Eventing;
-using System.Net.Mail;
-using Essentium3D.Agito.Domain;
-
-namespace Essentium3D.Agito.Core
+﻿namespace Essentium3D.Agito.Domain
 {
-    public class Register
-    {
-        public int Index;
-        public ArrayType ArrayType;
-        public ControllerPort UserParamPort;
+    //public class Register
+    //{
+    //    public int Index;
+    //    public ArrayType ArrayType;
+    //    public ControllerPort UserParamPort;
 
-        void Write()
-        {
+    //    void Write()
+    //    {
 
-        }
+    //    }
 
-        void Read()
-        {
+    //    void Read()
+    //    {
 
-        }
-    }
+    //    }
+    //}
 }

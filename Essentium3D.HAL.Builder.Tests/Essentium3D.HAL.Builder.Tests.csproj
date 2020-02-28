@@ -73,9 +73,17 @@
       <Project>{d5eb3fe2-6013-45f0-9878-586bd7a5a73c}</Project>
       <Name>Essentium.Converter</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
+      <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
+      <Name>Essentium3d.Agito.Segments</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Archimedes\Essentium3D.Archimedes.csproj">
       <Project>{7C27D93D-690C-4437-A493-3F7B589E63A7}</Project>
       <Name>Essentium3D.Archimedes</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
+      <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
+      <Name>Essentium3D.HAL.Builder</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets" Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />

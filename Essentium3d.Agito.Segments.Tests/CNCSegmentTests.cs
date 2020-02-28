@@ -1,7 +1,5 @@
-﻿using Essentium3d.Agito.Segments;
-using System;
+﻿using Essentium3D.Agito.Domain;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
 
 namespace Essentium3d.Agito.Segments.Tests
@@ -60,7 +58,7 @@ namespace Essentium3d.Agito.Segments.Tests
         public void ConstructorsTests()
         {
             //Only Type no Axes
-            CNCSegment segmentTest = new CNCSegment(SegmentType.T10_RelativeAbsolute);
+            CNCASegment segmentTest = new CNCSegment(SegmentType.T10_RelativeAbsolute);
             Assert.AreEqual(SegmentType.T10_RelativeAbsolute, segmentTest.Type);
             Assert.AreEqual(0,segmentTest.InvolvedAxes.Count);
             int encryptedTypeTest = (int)0xAFFFFFF;

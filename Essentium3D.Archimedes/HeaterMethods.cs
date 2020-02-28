@@ -1,63 +1,58 @@
-﻿using Essentium3D.Agito.Core;
-using Essentium3D.Archimedes.Interfaces;
+﻿using Essentium3D.Archimedes.Interfaces;
 using System;
 
 namespace Essentium3D.Archimedes
 {
     public class HeaterMethods : IAxisAdministrationMethods
     {
-        #region Administration
-
-        //TODO: review heaters
-        public void PowerOff(Axis axis)
-        {
-            // motor off
-        }
-
-        public void PowerOn(Axis axis)
-        {
-            // motor on
-        }
-
-        public void ReadRegister(Axis axis)
-        {
-            throw new NotImplementedException();
-        }
-        public void WriteRegister(Axis axis, int register, string message)
+        public void PowerOff(HAL.Builder.Wrapper.Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadErrors(Axis axis) {
-        }
-        public void ReadTemperature(Axis axis)
+        public void PowerOn(HAL.Builder.Wrapper.Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadPosition(Axis axis) { }
-        public void SetTemperature(Axis axis)
+        public void ReadErrors(HAL.Builder.Wrapper.Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadStatus(Axis axis)
+        public void ReadPosition(HAL.Builder.Wrapper.Axis axis)
         {
             throw new NotImplementedException();
         }
 
-
-        public void ReadVelocity(Axis axis) { }
-
-        public void Reset(Axis axis)
+        public void ReadRegister(HAL.Builder.Wrapper.Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void SetPosition(Axis axis, int position) { }
+        public void ReadStatus(HAL.Builder.Wrapper.Axis axis)
+        {
+            throw new NotImplementedException();
+        }
 
+        public void ReadVelocity(HAL.Builder.Wrapper.Axis axis)
+        {
+            throw new NotImplementedException();
+        }
 
-        #endregion
+        public void Reset(HAL.Builder.Wrapper.Axis axis)
+        {
+            throw new NotImplementedException();
+        }
 
+        public void SetPosition(HAL.Builder.Wrapper.Axis axis, int position)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void WriteRegister(HAL.Builder.Wrapper.Axis axis, int register, string message)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

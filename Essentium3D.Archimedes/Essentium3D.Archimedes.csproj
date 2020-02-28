@@ -54,9 +54,17 @@
     <Compile Include="Routines\AxisRoutines\Homing.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
+      <Project>{6323F103-2B31-4515-BEE2-A13A28BF70B3}</Project>
+      <Name>Essentium3D.Agito.Core</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
+      <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
+      <Name>Essentium3D.HAL.Builder</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Archimedes.Routines.Abstract;
+using System.Collections.Generic;
+
 namespace Essentium3D.Archimedes.Routines.AxisRoutines
 {
     public class Homing : Routine

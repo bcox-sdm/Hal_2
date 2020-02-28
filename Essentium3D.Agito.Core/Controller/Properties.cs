@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AAComm.Services;
-using AAComm.Shared;
+﻿using AAComm.Shared;
 using Essentium3D.Agito.Messaging;
+using System.Collections.Generic;
 
 namespace Essentium3D.Agito.Core
 {

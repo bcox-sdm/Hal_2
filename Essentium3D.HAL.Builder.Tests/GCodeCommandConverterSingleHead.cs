@@ -1,14 +1,13 @@
-﻿using System;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Essentium.Converter;
-using System.Collections.Generic;
+﻿using Essentium.Converter;
+using Essentium3d.Agito.Segments;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using System.Collections.Generic;
 using System.IO;
-using Essentium3d.Agito.Segments;
-using Essentium3D.Archimedes;
 
 namespace Essentium3D.HAL.Builder.Tests
 {

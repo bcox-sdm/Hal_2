@@ -1,12 +1,6 @@
-﻿using AAComm.Services;
-using AAComm.Shared;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler.Connection;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
-using Essentium3D.Agito.Domain.Configuration;
+using System.Collections.Generic;
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller

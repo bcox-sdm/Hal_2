@@ -45,6 +45,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "Esse
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.PrinterHandler.Argus", "..\Essentium3D.PrinterHandler\Essentium3D.PrinterHandler\Essentium3D.PrinterHandler.Argus\Essentium3D.PrinterHandler.Argus.csproj", "{356FDD94-4CFC-411E-8001-9582E3D593EF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder", "Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -119,6 +121,10 @@ Global
 		{356FDD94-4CFC-411E-8001-9582E3D593EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{356FDD94-4CFC-411E-8001-9582E3D593EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{356FDD94-4CFC-411E-8001-9582E3D593EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -132,6 +138,7 @@ Global
 		{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593} = {BBB0CB5F-EA4C-4570-8E2C-828E7F4E71B3}
 		{CC83F462-1482-49F2-86EC-D6359144BB61} = {F82CEE71-8792-47AB-A904-E0012AB2BB9B}
 		{FD0A2D4B-F750-4F02-A078-0EE025B64B5B} = {F60089EE-91CF-4549-8A3E-2132DA3475F0}
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030} = {BBB0CB5F-EA4C-4570-8E2C-828E7F4E71B3}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {553BB71E-5C24-4FF3-ADE9-B30006176A0A}

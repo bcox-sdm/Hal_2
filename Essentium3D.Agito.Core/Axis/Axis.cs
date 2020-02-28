@@ -1,8 +1,8 @@
-﻿using System;
-using EnumsNET;
+﻿using EnumsNET;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
+using System;
 
 namespace Essentium3D.Agito.Core
 {

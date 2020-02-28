@@ -1,5 +1,4 @@
-﻿using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.Archimedes;
+﻿using Essentium3D.Archimedes;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Enums;
