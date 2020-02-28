@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<CNCHeater>
+  <Registers>
+    <Register>
+      TempRefCNC_H1
+    </Register>
+    <Register>
+      AtTemp
+    </Register>
+    <Register>
+      Temp_H1
+    </Register>
+    <Register>
+      TempMax_H1
+    </Register>
+    <Register>
+      TempMin_H1
+    </Register>
+  </Registers>
+</CNCHeater>

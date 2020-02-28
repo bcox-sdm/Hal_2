@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Axis>
+  <Port>A</Port>
+  <CNCName>Z2</CNCName>
+  <UserUnits>
+    <Numerator>5</Numerator>
+    <!-- mm-->
+    <Denominator>10000</Denominator>
+    <!-- counts-->
+    <Numerator>5</Numerator>
+    <Denominator>10000</Denominator>
+  </UserUnits>
+  <PositionLimits>
+    <Min>-20</Min>
+    <Max>605</Max>
+  </PositionLimits>
+  <MaxVelocity>50</MaxVelocity>
+  <!--mm/s-->
+  <MaxAcceleration>250</MaxAcceleration>
+  <!-- mm/s^2 -->
+  <MaxDeceleration>250</MaxDeceleration>
+  <EmergencyDeceleration>500</EmergencyDeceleration>
+  <!-- mm/s^2 -->
+  <MaxJerk>1000</MaxJerk>
+</Axis>

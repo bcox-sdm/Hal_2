@@ -3,7 +3,7 @@ using AAComm.Services;
 using AAComm.Shared;
 using System;
 using System.Linq;
-
+using Essentium3D.Agito.Domain.Configuration;
 namespace Essentium3D.Agito.Messaging
 {
     public partial class Messenger
@@ -37,12 +37,18 @@ namespace Essentium3D.Agito.Messaging
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             SetParameters(configurationPropertiesFile);
+            CommAPI = new CommAPI();
         }
 
+        public Messenger(MessagingConfiguration configuration)
+        {
+            SetParameters(configuration);
+            CommAPI = new CommAPI();
+        }
 
         internal ControllerIdentityContainer IdentityContainer { get { return CommAPI.IdentityContainer; } }
         
-        public ConnectResult Connect(string connectionName, bool forceAboutData)
+        public ConnectResult Connect(bool forceAboutData)
         {
             var _segments = IpAddress.Split('.').ToList();
             return CommAPI.Connect(new ConnectionData
@@ -53,7 +59,7 @@ namespace Essentium3D.Agito.Messaging
                 ET_IP_2 = Convert.ToInt32(_segments.ElementAt(1)),
                 ET_IP_3 = Convert.ToInt32(_segments.ElementAt(2)),
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
-                Name = connectionName
+                Name = IpAddress
             }, forceAboutData);
         }
         public string StartServer(string path)
@@ -145,15 +151,15 @@ namespace Essentium3D.Agito.Messaging
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
         {
             HandleResponse(arg2);
-            if (arg2.MsgReceived.Length > 100)
+            if (arg2.MsgReceived.Length > 150)
             {
-                if (_showAllStat)
-                    Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived.Substring(0, 20)}...");
+                //if (_showAllStat)
+                    //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived.Substring(0, 30)}...");
             }
             else
             {
-                Console.WriteLine($"{DateTime.Now} - {arg2.MsgSent} is {arg2.MsgReceived}");
-            } 
+                Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
+            }
 
         }
 

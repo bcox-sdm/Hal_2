@@ -59,10 +59,6 @@
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
-      <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
-      <Name>Essentium3d.Agito.Segments</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
       <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>
       <Name>Essentium3D.ConfigurationReader</Name>

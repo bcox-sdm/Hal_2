@@ -1,7 +1,8 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using System;
+using EnumsNET;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
-
-using System;
 
 namespace Essentium3D.Agito.Core
 {
@@ -12,65 +13,72 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         //AxisId
 
-        private Messenger messenger { get; }
-        private MotionModeType _motorMode;
-        private JerkType _jerkType;
-        private double _userUnits;
-        private OperationModeType _operationMode;
-        private int _speed;
-        private int _emrgDec;
-        private int _decel;
-        private int _accel;
-        private int _relTrgt;
-        private bool _getingPos;
-        private int _pos;
-        private bool _getingUsrUnits;
         
-        public string PropertiesConfigurationFile { get; set; }
+        
+
         public Axis()
         {
-            
+            InitializeUserUnits();
         }
 
         public Axis(char axisId, Messenger messenger)
         {
-            this.messenger = messenger;
+            InitializeUserUnits();
+            this.Messenger0 = messenger;
             Id = axisId;
             Status = OnOff.OFF;
-            Homing = false;
 
         }
 
         public Axis(string propertiesConfigurationFile, char axisId, Messenger messenger)
         {
+            InitializeUserUnits();
             Id = axisId;
             PropertiesConfigurationFile = propertiesConfigurationFile;
-            this.messenger = messenger;
+            this.Messenger0 = messenger;
             Status = OnOff.OFF;
-            Homing = false;
             SetParameters(propertiesConfigurationFile);
         }
-       
+
         public Axis(string propertiesConfigurationFile)
         {
+            InitializeUserUnits();
             PropertiesConfigurationFile = propertiesConfigurationFile;
             SetParameters(propertiesConfigurationFile);
-
         }
 
         public Axis(string propertiesConfigurationFile, Messenger messenger)
         {
+            InitializeUserUnits();
             PropertiesConfigurationFile = propertiesConfigurationFile;
             SetParameters(propertiesConfigurationFile);
-            this.messenger = messenger;
+            this.Messenger0 = messenger;
 
         }
 
+        public Axis(AxisConfiguration configuration, Messenger messenger)
+        {
+            InitializeUserUnits();
+            SetParameters(configuration);
+            this.Messenger0 = messenger;
+        }
+
+        public Axis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger)
+        {
+            InitializeUserUnits();
+            SetParameters(configuration);
+            this.Messenger0 = messenger;
+            Messenger1 = cncMessenger; 
+        }
+
+        private void InitializeUserUnits()
+        {
+            UserUnits = new UserUnits(); 
+        }
 
         private void HomingError(HomingStat response)
         {
-            Homing = false;
-            var error = $"Error in one Axis during Homing. Routine Homing Status Report: {response}";
+            var error = $"Error in one Axis during Homing. Routine Homing Status Report: {((HomingStat)response).AsString(EnumFormat.Description)}";
             Console.WriteLine(error);
             throw new Exception(error);
         }

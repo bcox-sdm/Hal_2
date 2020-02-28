@@ -14,10 +14,13 @@
 
   <ItemGroup>
     <PackageReference Include="Stateless" Version="4.0.0" />
+    <PackageReference Include="System.Threading.Tasks.Dataflow" Version="4.11.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
+    <ProjectReference Include="..\Essentium3D.Archimedes\Essentium3D.Archimedes.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder.Tests\Essentium3D.HAL.Builder.Tests.csproj" />
   </ItemGroup>
 
 </Project>

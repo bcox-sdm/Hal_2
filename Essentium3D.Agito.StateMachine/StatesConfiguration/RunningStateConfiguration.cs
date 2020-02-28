@@ -22,29 +22,28 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.PrintDone, MainState.READY)
                 .OnEntry(OnEntry)
-                .OnActivateAsync(OnActivate)
+                .OnActivate(OnActivate)
                 .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
-        private static async Task OnActivate()
+        private static void OnActivate()
         {
-            
-            await StartCheckTask();
+
+            StartCheckTask();
 
         }
 
-        public static async Task StartCheckTask()
+        public static void StartCheckTask()
         {
-            await Task.Run(() => {
-                while (_routine.IsPrinting)
-                {
+            while (_routine.IsPrinting)
+            {
 
-                }
-                _machine.Fire(MainTrigger.PrintDone);
-            });
+            }
+            _machine.Fire(MainTrigger.PrintDone);
+
         }
-        
+
 
         private static void OnEntry()
         {
@@ -57,7 +56,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnExit()
         {
-           
+
         }
 
     }

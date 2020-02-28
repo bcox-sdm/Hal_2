@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.ErrorHandler.Connection
             {ConnectResult.FailIdentity, "connection error - timeout reading controller Identity data" },
             {ConnectResult.FailIOOperation, "system IO read/write failure" },
             {ConnectResult.FailOpenCommHandler, "communications error - failed sending the 'Open' command to AACommServer"},
-            {ConnectResult.FailOpenSocket, "system error - failed opening communications socket"},
+            //{ConnectResult.FailOpenSocket, "system error - failed opening communications socket"},
             {ConnectResult.InvalidConnectionData, "invalid connection data object was passed"},
             {ConnectResult.InvalidControllerType, "connection error - connected controller doesn't match the controller type within ConnectionData"},
             {ConnectResult.RequiredConnectionUnavailable, "the connection channel specified in ConnectionData is unavailable"},
