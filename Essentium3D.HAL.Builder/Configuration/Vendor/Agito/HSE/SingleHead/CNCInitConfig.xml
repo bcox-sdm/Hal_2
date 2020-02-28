@@ -13,7 +13,7 @@
   <Corner>
     <!-- Corners are added only if the user pushed an Automatic Corner Motion segment between the two relevant linear motion segments.
                 If an Automatic Corner Motion segment was not pushed, the controller will not add a corner -->
-    <Type>0</Type>
+    <Type>1</Type>
     <!--1 for ARC (round) corner.
                        2 for Continuous Acceleration corner.-->
     <RadiusMethod>0</RadiusMethod>

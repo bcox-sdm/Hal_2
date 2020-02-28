@@ -21,22 +21,14 @@ namespace Essentium3D.Agito.ConsoleTest
             process.Homing();
             presskey();
 
-            process.SetVelocity(axis, 100);
-            presskey();
-            process.SetDistance(axis, 1000);
-            presskey();
-            Task.Run(() => {
-                process.Jog(axis, Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
-            });
-            presskey();
-            process.Stop(axis);
-            presskey();
-            Task.Run(()=> {
-                process.Jog(axis, Domain.JogType.VELOCITY, Domain.Directions.POSITIVE);
-            });
-            presskey();
-            process.Stop(axis);
-            presskey();
+            //process.SetVelocity("X", 100);
+            //presskey();
+            //process.SetDistance("X", 500);
+            //presskey();
+            //process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+            //presskey();
+            //process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
+            //presskey();
             process.SelectFile(@"House.UserProg.txt", "C:/");
             process.Start();
 
