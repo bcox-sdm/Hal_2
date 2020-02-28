@@ -1,30 +1,33 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Remoting.Messaging;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 
 namespace Essentium3d.Agito.Segments.Simulators
 {
-    class CNCStatus
+    internal class CNCStatus
     {
         
-        public static readonly CNCStatus Instance = new CNCStatus();
+        //public static readonly CNCStatus Instance = new CNCStatus();
 
-        public void Display()
+        private CNCStatus()//ToolHead toolhead)
         {
-            Console.WriteLine(true);
+            //TODO Method to Load Defaults Values from XML CNCInitConfig.xml
+            // Tool Configuration
+            // Can't add ToolHead due problem with Circular Reference
+            //ToolHead = toolHead;  
+            ToolId = 0; // 0 -> ToolHead/ToolId
         }
-        CNCStatus() { }
-
         #region Properties
         //public DistanceUnits Units { get; set; }
-        public bool isRelativeXY { get; set; }
-        
-        public bool isAbsoluteXY { get; set; }
-        public bool isRelativeE { get; set; }
-        public bool isAbsoluteE { get; set; }
+        public int ToolId { get; set; }
+        //public ToolHead ToolHead { get; set; }
+
+        //TODO Corner
+
         #endregion
     }
 

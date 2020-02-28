@@ -68,6 +68,7 @@
     <Compile Include="Errors\Error.cs" />
     <Compile Include="Errors\ErrorListSingleton.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ToolHead.cs" />
     <Compile Include="Register\Constructors.cs" />
     <Compile Include="Register\Methods.cs" />
     <Compile Include="Register\Register.cs" />
