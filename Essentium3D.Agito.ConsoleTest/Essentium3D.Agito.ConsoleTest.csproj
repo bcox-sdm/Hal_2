@@ -66,10 +66,6 @@
       <Project>{7C27D93D-690C-4437-A493-3F7B589E63A7}</Project>
       <Name>Essentium3D.Archimedes</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
-      <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
-      <Name>Essentium3D.HAL.Builder</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
