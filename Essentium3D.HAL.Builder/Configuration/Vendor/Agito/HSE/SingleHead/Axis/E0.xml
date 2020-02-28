@@ -3,13 +3,15 @@
   <Port>D</Port>
   <CNCName>E</CNCName>
   <UserUnits>
-    <!-- type: mm-->
-    <Numerator>1</Numerator>
-    <Denominator>1000</Denominator>
+    <Numerator>85.678</Numerator>
+    <!-- mm-->
+    <Denominator>10000</Denominator>
+    <!-- counts-->
   </UserUnits>
   <PositionLimits>
+     <!-- Extruder is endless rotation-->
     <Min>0</Min>
-    <Max>730</Max>
+    <Max>0</Max>
   </PositionLimits>
   <MaxVelocity>1000</MaxVelocity>
   <!--mm/s-->

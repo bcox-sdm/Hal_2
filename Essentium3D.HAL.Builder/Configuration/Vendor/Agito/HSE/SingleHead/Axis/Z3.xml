@@ -3,20 +3,22 @@
   <Port>B</Port>
   <CNCName>Z3</CNCName>
   <UserUnits>
-    <!-- type: mm-->
     <Numerator>5</Numerator>
+    <!-- mm-->
+    <Denominator>10000</Denominator>
+    <!-- counts-->
     <Denominator>10000</Denominator>
   </UserUnits>
   <PositionLimits>
-    <Min>0</Min>
-    <Max>730</Max>
+    <Min>-20</Min>
+    <Max>605</Max>
   </PositionLimits>
-  <MaxVelocity>1000</MaxVelocity>
+  <MaxVelocity>50</MaxVelocity>
   <!--mm/s-->
-  <MaxAcceleration>10000</MaxAcceleration>
+  <MaxAcceleration>250</MaxAcceleration>
   <!-- mm/s^2 -->
-  <MaxDeceleration>10000</MaxDeceleration>
-  <EmergencyDeceleration>10000</EmergencyDeceleration>
+  <MaxDeceleration>250</MaxDeceleration>
+  <EmergencyDeceleration>500</EmergencyDeceleration>
   <!-- mm/s^2 -->
-  <MaxJerk>250000</MaxJerk>
+  <MaxJerk>1000</MaxJerk>
 </Axis>
