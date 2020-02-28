@@ -97,7 +97,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Template\Default.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\X0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -122,14 +121,6 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\H0.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E0.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z3.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z2.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z1.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Y0.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Controller0.xml" />
@@ -199,6 +190,27 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Register\Controller0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\H0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\X0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Y0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z1.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z2.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z3.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
