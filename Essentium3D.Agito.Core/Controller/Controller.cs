@@ -1,15 +1,14 @@
-﻿using AAComm.Services;
-using AAComm.Shared;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler.Connection;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
+using System.Collections.Generic;
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
+        public Controller()
+        {
+
+        }
         public Controller(int type, string ipAddress)
         {
             //IpAddress = ipAddress;
@@ -20,14 +19,28 @@ namespace Essentium3D.Agito.Core
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             AxesList = axesList;
-            SetParameters(configurationPropertiesFile);
         }
 
         public Controller(string configurationPropertiesFile, List<Axis> axesList, Messenger messenger)
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             AxesList = axesList;
-            SetParameters(configurationPropertiesFile);
+            this.messenger = messenger;
+        }
+
+        public Controller(List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        {
+            AxesList = axesList;
+            RegistersList = registersList;
+            this.messenger = messenger;
+        }
+
+        public Controller(ControllerConfiguration configuration, List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        {
+            Order = configuration.Order;
+            AxesList = axesList;
+            RegistersList = registersList;
+            CNC = new CNC(messenger);
             this.messenger = messenger;
         }
     }

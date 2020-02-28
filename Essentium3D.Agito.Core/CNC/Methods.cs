@@ -1,9 +1,8 @@
-﻿using AAComm.Services;
-using AAComm.Shared;
-using System.Collections.Generic;
-using System.Text;
+﻿using AAComm.Shared;
 using Essentium3d.Agito.Segments;
 using Essentium3D.Agito.Domain;
+using System.Collections.Generic;
+using System.Text;
 
 namespace Essentium3D.Agito.Core
 {
@@ -17,10 +16,6 @@ namespace Essentium3D.Agito.Core
         public void Clear()
         {
             _messenger.SendMessage(OnCNCACLearIsCalled, string.Format("ACNCAClear"), MessageType.Regular);
-        }
-        private void CalculateFreeSpace()
-        {
-            _messenger.SendMessage(OnFreeSpaceIsCalled, "ACNCAStatus[7]");
         }
 
         public void Push(CNCSegment segment)

@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<CNCExtruder>
+  <Registers>
+    <Register>
+      extruderTarget_E1
+    </Register>
+    <Register>
+      extruderSpeed_E1
+    </Register>
+    <Register>
+      extruderSynchronizationEnabled_E1
+    </Register>
+    <Register>
+      extruderMotionMode_E1
+    </Register>
+    <Register>
+      extruderRatio_E1
+    </Register>
+    <Register>
+      extruderKValue_E1
+    </Register>
+  </Registers>
+</CNCExtruder>

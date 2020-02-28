@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<CNCHeater>
+  <Registers>
+    <Register>
+      temperatureReference_H1
+    </Register>
+    <Register>
+      aboveTemperature_H1
+    </Register>
+    <Register>
+      temperature_H1
+    </Register>
+    <Register>
+      temperatureMaxLimit_H1
+    </Register>
+    <Register>
+      temperatureMinLimit_H1
+    </Register>
+  </Registers>
+</CNCHeater>

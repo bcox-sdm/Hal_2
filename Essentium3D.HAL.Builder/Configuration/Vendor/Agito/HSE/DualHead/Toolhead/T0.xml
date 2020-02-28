@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Toolhead>
+  <Id>0</Id>
+  <Name>
+    Toolhead0
+  </Name>
+  <CNCHeaterSuffix>
+    H0
+  </CNCHeaterSuffix>
+  <Axes>
+    <Axis>
+      X
+    </Axis>
+    <Axis>
+      Y
+    </Axis>
+    <Axis>
+      Z1
+    </Axis>
+  </Axes>
+</Toolhead>

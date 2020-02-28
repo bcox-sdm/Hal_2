@@ -14,13 +14,12 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
         internal Mock<IRoutines> GetMock()
         {
             var mock = new Mock<IRoutines>();
-            mock.Setup(routine => routine.Connect()).Returns(true);
+            mock.Setup(routine => routine.Connect());
             mock.Setup(routine => routine.PermitPark()).Returns(false);
             mock.Setup(routine => routine.PermitABL()).Returns(false);
             mock.Setup(routine => routine.PermitRunning()).Returns(false);
             mock.Setup(routine => routine.IsHoming).Returns(false);
             mock.Setup(routine => routine.IsPrinting).Returns(false);
-            mock.Setup(routine => routine.IsJogging).Returns(false);
             mock.Setup(routine => routine.IsParking).Returns(false);
             return mock;
         }
@@ -63,7 +62,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
         public void ConnectTest()
         {
             Mock<IRoutines> _mock = new Mock<IRoutines>();
-            _mock.Setup(routine => routine.Connect()).Returns(true);
+            _mock.Setup(routine => routine.Connect());
 
             PrintProcess _process = new PrintProcess(_mock.Object);
             _process.Connect();
@@ -141,7 +140,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog("X", JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.Halt();
             AreEqual(MainState.READY, process.CurrentState);
@@ -158,7 +157,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog("X", JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.NonCriticalError();
             AreEqual(MainState.READY, process.CurrentState);
@@ -175,7 +174,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog("X",JogType.VELOCITY,Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.CriticalError();
             AreEqual(MainState.RECOVER, process.CurrentState);

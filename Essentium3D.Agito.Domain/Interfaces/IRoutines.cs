@@ -2,44 +2,34 @@
 {
     public interface IRoutines
     {
-        bool Connect();
+        string FileDirectory { get; set; }
+        string FileName { get; set; }
+        bool IsHoming { get; }
+        bool IsParking { get; }
+        bool IsPrinting { get;  }
+        void Connect();
         dynamic CurrentValues();
         void Disconnect();
-        void EJogDistance(Directions direction);
+        void Halt();
+        void Home();
         void Hozzle(bool value);
+        bool IsJogging(string axisId);
+
+        void Jog(string id, JogType jogType, Directions direction);
         void KillAll();
+        void Park();
+        bool PermitABL();
         bool PermitPark();
         bool PermitRunning();
         void PrepareMachine();
-        void ResetAxes();
-        void SetFileDirectory(string fileDirectory);
-        void SetFileName(string fileDirectory, string fileName);
+        void ResetAllAxes();
+        void SetDistance(string id, double distance);
         void SetHozzleRefTemp(double temp);
         void SetHozzleTargetTemp(double temp);
-        void SetJogEDistance(double distance);
-        void SetJogEVelocity(double velocity);
-        void SetJogXYDistance(double distance);
-        void SetJogXYVelocity(double velocity);
-        void SetJogZDistance(double distance);
-        void SetJogZVelocity(double velocity);
+        void SetVelocity(string id, double velocity);
         void StartCNC();
-        void Home();
-        void Stop();
+        void StopAll();
         void TurningOff();
-        void XJogDistance(Directions direction);
-        void XJogVelocity(Directions direction);
-        void YJogDistance(Directions direction);
-        void YJogVelocity(Directions direction);
-        void ZJogDistance(Directions direction);
-        void Halt();
-        void ZJogVelocity(Directions direction);
-        void EJogVelocity(Directions direction);
-        void Park();
-        bool IsPrinting { get; set; }
-        bool IsHoming { get; set; }
-        bool IsJogging { get; set; }
-        bool IsParking { get; set; }
-        bool PermitABL();
-        bool CheckFaults();
+        void Stop(string axisId);
     }
 }

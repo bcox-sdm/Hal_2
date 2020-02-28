@@ -1,11 +1,5 @@
 ﻿using AAComm.Services;
-using AAComm.Shared;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler.Connection;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Messaging;
 
 namespace Essentium3D.Agito.Core
 {
@@ -16,19 +10,25 @@ namespace Essentium3D.Agito.Core
         {
             if (!response.IsError)
             {
-                AllStat = new AllStatInterpreter()
+                // TODO AIdentity[25] gives the 127 hardcode 
+                AllStat = new AllStatInterpreter(127)
                 .ParseAllStatData(GetAxesMask(),
                     messenger.CommAPI.IdentityContainer.NumberOfAxes,
                     (int)GroupMask.All,
                     response.MsgReceived);
-                // TODO: Check fault, if exist throw abort, if posible stop machine
+
+                DefragmentAllStat();
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferic
-                // 
                 GenerateAllStat();
             }
 
         }
+        private void OnSendRegisterIsCalled(object arg1, AACommEventArgs arg2)
+        {
+            _sendRegisterInProgress = false;
+        }
+
         #endregion
     }
 }
