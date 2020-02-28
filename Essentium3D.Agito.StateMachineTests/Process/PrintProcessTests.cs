@@ -20,7 +20,6 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             mock.Setup(routine => routine.PermitRunning()).Returns(false);
             mock.Setup(routine => routine.IsHoming).Returns(false);
             mock.Setup(routine => routine.IsPrinting).Returns(false);
-            mock.Setup(routine => routine.IsJogging).Returns(false);
             mock.Setup(routine => routine.IsParking).Returns(false);
             return mock;
         }
@@ -141,7 +140,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog("X", JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.Halt();
             AreEqual(MainState.READY, process.CurrentState);
@@ -158,7 +157,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog("X", JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.NonCriticalError();
             AreEqual(MainState.READY, process.CurrentState);
@@ -175,7 +174,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.XJogVelocity(Directions.POSITIVE);
+            process.Jog("X",JogType.VELOCITY,Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.CriticalError();
             AreEqual(MainState.RECOVER, process.CurrentState);

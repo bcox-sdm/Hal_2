@@ -14,6 +14,5 @@ namespace Essentium3D.Archimedes
         public AxisMethods AxisMethods { get { return AxisMethods.Instance; } }
         public ControllerMethods ControllerMethods { get { return ControllerMethods.Instance; } }
 
-
     }
 }

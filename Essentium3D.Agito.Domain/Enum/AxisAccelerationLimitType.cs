@@ -4,9 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Abstract
+namespace Essentium3D.Agito.Domain.Enum
 {
-    public abstract class Product
+    public enum AxisAccelerationLimitType
     {
+        Avoid=0,
+        Limiting=1,
     }
 }

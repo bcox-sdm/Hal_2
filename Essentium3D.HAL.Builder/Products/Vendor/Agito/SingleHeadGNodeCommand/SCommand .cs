@@ -21,7 +21,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
         public List<CNCSegment> Parse()
         {
-            throw new NotImplementedException();
+            return null;
         }
     }
 }

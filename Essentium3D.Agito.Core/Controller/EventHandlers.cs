@@ -16,25 +16,25 @@ namespace Essentium3D.Agito.Core
         {
             if (!response.IsError)
             {
-                AllStat = new AllStatInterpreter()
+                // TODO AIdentity[25] gives the 127 hardcode 
+                AllStat = new AllStatInterpreter(127)
                 .ParseAllStatData(GetAxesMask(),
                     messenger.CommAPI.IdentityContainer.NumberOfAxes,
                     (int)GroupMask.All,
                     response.MsgReceived);
 
                 DefragmentAllStat();
-                // TODO: Check fault, if exist throw abort, if posible stop machine
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferic
-
-
-
                 GenerateAllStat();
             }
 
         }
+        private void OnSendRegisterIsCalled(object arg1, AACommEventArgs arg2)
+        {
+            _sendRegisterInProgress = false;
+        }
 
-        
         #endregion
     }
 }

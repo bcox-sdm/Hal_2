@@ -37,6 +37,18 @@ namespace Essentium3D.HAL.Builder.Factory
             switch (product)
             {
                 case DualHeadHSE d:
+                    switch (node.Command)
+                    {
+                        case 'G':
+                            return new Products.Vendor.Agito.GnodeToSegments.GNodeCommand.DualHeadGNodeCommand.GCommand(node, product);
+                        case 'M':
+                            return new Products.Vendor.Agito.GnodeToSegments.GNodeCommand.DualHeadGNodeCommand.MCommand(node, product);
+                        case 'S':
+                            return new Products.Vendor.Agito.GnodeToSegments.GNodeCommand.DualHeadGNodeCommand.SCommand(node, product);
+                        case 'T':
+                            return new Products.Vendor.Agito.GnodeToSegments.GNodeCommand.DualHeadGNodeCommand.TCommand(node, product);
+                    }
+                    break;
                 case SingleHeadHSE s:
                     switch (node.Command)
                     {

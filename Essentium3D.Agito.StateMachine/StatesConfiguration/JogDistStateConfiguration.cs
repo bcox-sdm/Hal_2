@@ -7,18 +7,17 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 
-namespace Essentium3D.AgitoController.StatesConfiguration { 
+namespace Essentium3D.AgitoController.StatesConfiguration
+{
     class JogDistStateConfiguration
     {
         private static IRoutines _routine;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        //TODO Check with ITEXICO
-        private static CancellationTokenSource _tokenSource;
-
+        private static string _axisId;
 
         public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<char, Directions>> jogDistTrigger)
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> jogDistTrigger)
         {
             _routine = routines;
             _machine = machine;
@@ -28,51 +27,40 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogDistTrigger, OnEntry)
-                .OnActivateAsync(OnActivate)
+                .OnActivate(OnActivate)
                 .OnExit(OnExit);
         }
 
 
-        private static void OnEntry(Tuple<char,Directions> jogCommand)
+        private static void OnEntry(Tuple<string, Directions> jogCommand)
         {
+            _axisId = jogCommand.Item1;
             _routine.Jog(jogCommand.Item1, JogType.DISTANCE, jogCommand.Item2);
+
+        }
+
+        
+        private static void OnActivate()
+        {
+            StartCheckTask();
+        }
+
+        public static void StartCheckTask()
+        {
             
-        }
-
-        //TODO Check with ITEXICO
-        private static async Task OnActivate()
-        {
-            //Not Sure of this code:
-            _tokenSource = new CancellationTokenSource(); 
-            var ct = _tokenSource.Token;
-
-            await StartCheckTask(ct);
-        }
-
-        //TODO Check with ITEXICO
-        public static async Task StartCheckTask(CancellationToken ct)
-        {
-            await Task.Run(() => {
-                // Were we already canceled?
-                ct.ThrowIfCancellationRequested();
-
-                while (_routine.IsJogging)
+                do
                 {
-                    if (ct.IsCancellationRequested)
-                    {
-                        ct.ThrowIfCancellationRequested();
-                    }
-                }
+                    Thread.Sleep(1000);
+                } while (_routine.IsJogging(_axisId));
                 _machine.Fire(MainTrigger.Halt);
-            }, _tokenSource.Token);
+            
+
         }
 
         private static void OnExit()
         {
-            //TODO Check with ITEXICO
-            _tokenSource.Cancel();
             _routine.Halt();
-        } 
+        }
 
     }
 }

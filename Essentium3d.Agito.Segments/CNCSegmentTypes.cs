@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Enum;
 
 namespace Essentium3d.Agito.Segments
 {
@@ -135,14 +136,14 @@ namespace Essentium3d.Agito.Segments
             segment.Parameters.Add((int)type);
             switch (type)
             {
-                case CornerType.ContinousAccel:
+                case CornerType.ContinuousAcceleration:
                     segment.Parameters.Add(0);
                     segment.Parameters.Add(0);
                     segment.Parameters.Add(0);
                     segment.Parameters.Add(minimalAngleForCorner);
                     segment.Parameters.Add(axisAccelLimitType);
                     break;
-                case CornerType.Round:
+                case CornerType.ARC:
                     segment.Parameters.Add(radiusMethod);
                     segment.Parameters.Add(radiusOrError);
                     segment.Parameters.Add(axisAccel);

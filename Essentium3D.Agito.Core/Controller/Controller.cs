@@ -46,6 +46,7 @@ namespace Essentium3D.Agito.Core
             Order = configuration.Order;
             AxesList = axesList;
             RegistersList = registersList;
+            CNC = new CNC(messenger);
             this.messenger = messenger;
         }
     }

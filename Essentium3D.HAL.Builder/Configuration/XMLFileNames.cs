@@ -48,5 +48,7 @@ namespace Essentium3D.HAL.Builder.Configuration
         public static string TOOLHEAD_0 = "T0";
         public static string TOOLHEAD_1 = "T1";
 
+
+        public static string CNCINITCONFIG = "CNCInitConfig.xml";
     }
 }

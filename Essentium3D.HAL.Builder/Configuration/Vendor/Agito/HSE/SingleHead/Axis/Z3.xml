@@ -7,6 +7,7 @@
     <!-- mm-->
     <Denominator>10000</Denominator>
     <!-- counts-->
+    <Denominator>10000</Denominator>
   </UserUnits>
   <PositionLimits>
     <Min>-20</Min>

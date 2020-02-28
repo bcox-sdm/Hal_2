@@ -39,7 +39,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
                 _routine.Home();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
 
                 _machine.Fire(MainTrigger.Abort);
@@ -54,6 +54,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
 
             }
+            _routine.ResetAllAxes();
             _machine.Fire(MainTrigger.Halt);
         }
         private static void OnExit()
