@@ -4,6 +4,7 @@
   <MaxAccel>10000</MaxAccel> <!-- UserUnits/sec^2-->
   <MaxDecel>10000</MaxDecel> <!-- UserUnits/sec^2-->
   <Jerk>55000</Jerk>         <!-- UserUnits/sec^3-->
+  <SpeedPercentInternal>100</SpeedPercentInternal>  <!-- Internal multiplier for feedrate -->
   <Corner> <!-- Corners are added only if the user pushed an Automatic Corner Motion segment between the two relevant linear motion segments. 
                 If an Automatic Corner Motion segment was not pushed, the controller will not add a corner -->
     <Type>1</Type> <!--1 for ARC (round) corner. 
@@ -27,4 +28,5 @@
     <AxisAccelerationLimitType>0</AxisAccelerationLimitType> <!-- 0 for avoid applying corner speed reduction for axis acceleration limitation.
                                                                   1 for limiting Automatic Corner Motion segment speed according to the user provided acceleration limitation per axis.-->
   </Corner>
+  <ToolId>0</ToolId>
 </InitialValues>
