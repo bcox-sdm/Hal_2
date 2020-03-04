@@ -8,7 +8,13 @@ namespace Essentium3D.Agito.StateMachine.Process
     {
         public void NonCriticalError() => Fire(MainTrigger.NonCriticalError);
         public void CriticalError() => Fire(MainTrigger.CriticalError);
-        public void Abort() => Fire(MainTrigger.Abort);
+        public void Abort()
+        {
+            if (this.CurrentState == AgitoController.States.MainState.RECOVER)
+                Fire(MainTrigger.TurnOff);
+            else
+                Fire(MainTrigger.CriticalError);
+        }
         public void Cancel() => Fire(MainTrigger.Cancel);
         public void Connect() => Fire(MainTrigger.Connect);
         public void Halt() => Fire(MainTrigger.Halt);
