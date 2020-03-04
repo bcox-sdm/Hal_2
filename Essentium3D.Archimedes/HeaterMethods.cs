@@ -1,56 +1,57 @@
-﻿using Essentium3D.Archimedes.Interfaces;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Archimedes.Interfaces;
 using System;
 
 namespace Essentium3D.Archimedes
 {
     public class HeaterMethods : IAxisAdministrationMethods
     {
-        public void PowerOff(HAL.Builder.Wrapper.Axis axis)
+        public void PowerOff(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void PowerOn(HAL.Builder.Wrapper.Axis axis)
+        public void PowerOn(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadErrors(HAL.Builder.Wrapper.Axis axis)
+        public void ReadErrors(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadPosition(HAL.Builder.Wrapper.Axis axis)
+        public void ReadPosition(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadRegister(HAL.Builder.Wrapper.Axis axis)
+        public void ReadRegister(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadStatus(HAL.Builder.Wrapper.Axis axis)
+        public void ReadStatus(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void ReadVelocity(HAL.Builder.Wrapper.Axis axis)
+        public void ReadVelocity(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void Reset(HAL.Builder.Wrapper.Axis axis)
+        public void Reset(Axis axis)
         {
             throw new NotImplementedException();
         }
 
-        public void SetPosition(HAL.Builder.Wrapper.Axis axis, int position)
+        public void SetPosition(Axis axis, int position)
         {
             throw new NotImplementedException();
         }
 
-        public void WriteRegister(HAL.Builder.Wrapper.Axis axis, int register, string message)
+        public void WriteRegister(Axis axis, int register, string message)
         {
             throw new NotImplementedException();
         }

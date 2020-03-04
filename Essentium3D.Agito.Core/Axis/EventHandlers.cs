@@ -1,8 +1,7 @@
 ﻿using AAComm.Services;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler.Axis;
 using System;
-using System.Linq;
+
 namespace Essentium3D.Agito.Core
 {
     public partial class Axis
@@ -11,58 +10,35 @@ namespace Essentium3D.Agito.Core
         {
             _getingUsrUnits = false;
             if (!arg2.IsError)
-            {
                 _userUnits = Convert.ToDouble(arg2.MsgReceived) / 65536;
-            }
+            
         }
         private void OnMotorStatusChanged(object arg1, AACommEventArgs arg2)
         {
             if ((!arg2.IsError) && arg2.MsgReceived == "OK")
-            {
-                var status = arg2.MsgSent.Substring(11, 1);
-                Status = (OnOff)Convert.ToInt32(status);
-                Console.WriteLine($"Motor: {Id} with Status : {(OnOff)Convert.ToInt32(status)}");
-            }
+                Motor = (OnOff)Convert.ToInt32(arg2.MsgSent.Substring(11, 1));
         }
         private void OnMotorStopIsCalled(object arg1, AACommEventArgs arg2)
         {
-            if ((!arg2.IsError) && arg2.MsgReceived == "OK")
-            {
-                _stoping = false;
-                Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id} Axis:{CNCName}... Stoped");
-
+            if ((!arg2.IsError) && arg2.MsgReceived == "OK") {
+                // Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id} Axis:{CNCName}... Stoped");
             }
         }
         private void OnSpeedIsCalled(object arg1, AACommEventArgs arg2)
         {
             if (!arg2.IsError)
             {
-                _speed = Convert.ToInt32(arg2.MsgSent.Substring(9, arg2.MsgSent.Length - 9));
+                Speed = Convert.ToInt32(arg2.MsgSent.Substring(9, arg2.MsgSent.Length - 9));
             }
         }
-
-        private void OnMotorModeIsCalled(object arg1, AACommEventArgs arg2)
+        private void OnMotinModeIsCalled(object arg1, AACommEventArgs arg2)
         {
             if (!arg2.IsError)
             {
-                var response = arg2.MsgSent.Substring(14, arg2.MsgSent.Length - 14);
-                _motorMode = (MotionModeType)Convert.ToInt32(response);
+                MotionMode = (MotionModeType)Convert.ToInt32(arg2.MsgSent.Substring(14, arg2.MsgSent.Length - 14));
             }
             else {
                 throw new Exception();
-            }
-        }
-        private void OnCheckFaultIsCalled(object arg1, AACommEventArgs arg2)
-        {
-            if (!arg2.IsError)
-            {
-                uint errorCode = Convert.ToUInt32(arg2.MsgReceived);
-                if (errorCode != 0)
-                {
-                    Console.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
-                    throw new AAAxisException(errorCode);
-                }
-
             }
         }
         private void OnUpdateEmrgDecIsCalled(object arg1, AACommEventArgs arg2)

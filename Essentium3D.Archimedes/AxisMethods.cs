@@ -125,7 +125,7 @@ namespace Essentium3D.Archimedes
 
         public void SetVelocity(Axis axis, double velocity)
         {
-            axis.Velocity = Convert.ToInt32(velocity);
+            axis.SetSpeed(Convert.ToInt32(velocity));
         }
         #endregion
 

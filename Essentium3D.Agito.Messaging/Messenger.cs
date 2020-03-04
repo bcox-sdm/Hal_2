@@ -69,8 +69,8 @@ namespace Essentium3D.Agito.Messaging
         public void Disconnect()
         {
             CommAPI.Disconnect();
-            CommAPI.CloseAACommServer(true);
-            Console.WriteLine(CommAPI.MessagesContainer);
+            //CommAPI.CloseAACommServer(true);
+            //Console.WriteLine(CommAPI.MessagesContainer);
         }
         public void CloserServer()
         {
@@ -81,8 +81,8 @@ namespace Essentium3D.Agito.Messaging
         {
             try
             {
-                if (showInConsole)
-                    DisplayMessageInConsole(message);
+                //if (showInConsole)
+                //    DisplayMessageInConsole(message);
 
                 CommAPI.Send(new AACommMessage(GenericCallBack, message, messageType));
             }
@@ -98,8 +98,8 @@ namespace Essentium3D.Agito.Messaging
             try
             {
 
-                if (showInConsole)
-                    DisplayMessageInConsole(message);
+                //if (showInConsole)
+                //    DisplayMessageInConsole(message);
                 EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
                 var _aaComMessage = new AACommMessage(eventHandler += GenericCallBack, message, messageType);
                 CommAPI.Send(_aaComMessage);
@@ -118,10 +118,10 @@ namespace Essentium3D.Agito.Messaging
                 EventHandler<AACommEventArgs> eventHandler = null;
                 AACommMessage aaCommMessage = null;
 
-                if(message.ShowInConsole == true)
-                {
-                    DisplayMessageInConsole(message.Body);
-                }
+                //if(message.ShowInConsole == true)
+                //{
+                //    DisplayMessageInConsole(message.Body);
+                //}
 
                 if(message.Action != null)
                 {
@@ -158,7 +158,7 @@ namespace Essentium3D.Agito.Messaging
             }
             else
             {
-                Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
+                //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
             }
 
         }
@@ -175,17 +175,17 @@ namespace Essentium3D.Agito.Messaging
             }
         }
 
-        private void DisplayMessageInConsole(string message)
-        {
-            if (message.Substring(0, 4) == "AAll")
-            {
-                if (_showAllStat)
-                {
-                    Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
-                }
-            }
-            else
-                Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
-        }
+        //private void DisplayMessageInConsole(string message)
+        //{
+        //    if (message.Substring(0, 4) == "AAll")
+        //    {
+        //        if (_showAllStat)
+        //        {
+        //            Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
+        //        }
+        //    }
+        //    else
+        //        Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
+        //}
     }
 }

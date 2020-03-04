@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Wrapper;
+﻿using Essentium3D.Agito.Core;
 
 namespace Essentium3D.Archimedes.Interfaces
 {

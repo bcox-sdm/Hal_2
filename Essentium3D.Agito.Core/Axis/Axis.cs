@@ -79,7 +79,7 @@ namespace Essentium3D.Agito.Core
         private void HomingError(HomingStat response)
         {
             var error = $"Error in one Axis during Homing. Routine Homing Status Report: {((HomingStat)response).AsString(EnumFormat.Description)}";
-            Console.WriteLine(error);
+            // Console.WriteLine(error);
             throw new Exception(error);
         }
     }
