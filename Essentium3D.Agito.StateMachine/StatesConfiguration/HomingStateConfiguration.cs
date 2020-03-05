@@ -34,7 +34,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry()
         {
-            Console.WriteLine("Homing Started");
             try
             {
                 _routine.Home();

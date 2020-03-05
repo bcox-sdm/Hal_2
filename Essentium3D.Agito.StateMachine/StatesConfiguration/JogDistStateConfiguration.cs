@@ -39,7 +39,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         }
 
-        
+
         private static void OnActivate()
         {
             StartCheckTask();
@@ -47,14 +47,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         public static void StartCheckTask()
         {
-            
-                do
-                {
-                    Thread.Sleep(1000);
-                } while (_routine.IsJogging(_axisId));
-                _machine.Fire(MainTrigger.Halt);
-            
-
+            do
+            {
+                Thread.Sleep(1000);
+            } while (_routine.IsJogging(_axisId));
+            _machine.Fire(MainTrigger.Halt);
         }
 
         private static void OnExit()

@@ -45,12 +45,12 @@ namespace Essentium3D.Agito.Core
         public void Motion()
         {
             Messenger0.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
-            
+
         }
 
         public void Power(OnOff state)
         {
-            Messenger0.SendMessage(OnMotorStatusChanged,$"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
+            Messenger0.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
 
             while (Motor != state)
                 System.Threading.Thread.Sleep(100);
@@ -63,7 +63,7 @@ namespace Essentium3D.Agito.Core
         public void Stop()
         {
             Messenger0.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
-            while (MotionStat !=  MotionStat.NotInMotion)
+            while (MotionStat != MotionStat.NotInMotion)
                 System.Threading.Thread.Sleep(100);
         }
 
@@ -72,10 +72,10 @@ namespace Essentium3D.Agito.Core
             switch (_homingStat)
             {
                 case HomingStat.NoHoming:
-                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
+                    //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
                     break;
                 case HomingStat.HomingSuccessfully:
-                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
+                    //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
                     break;
                 case HomingStat.Error1:
                     HomingError(_homingStat);
@@ -102,7 +102,7 @@ namespace Essentium3D.Agito.Core
                     HomingError(_homingStat);
                     break;
                 default:
-                    Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}");
+                    //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}");
                     break;
             }
         }
@@ -133,7 +133,7 @@ namespace Essentium3D.Agito.Core
             if (((MotionStat)flags).HasFlag(MotionStat.InWaitForInput))
                 sb.AppendLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InWaitForInput}");
 
-            Console.WriteLine(sb.ToString());
+            //Console.WriteLine(sb.ToString());
         }
         public void Faults(int error)
         {
@@ -141,7 +141,7 @@ namespace Essentium3D.Agito.Core
             {
                 uint errorCode = Convert.ToUInt32(error);
                 ErrorListSingleton.Instance.FindErrorByCode(Convert.ToUInt32(error));
-                Console.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
+                //Console.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
                 throw new AAAxisException(errorCode);
             }
 
@@ -159,12 +159,31 @@ namespace Essentium3D.Agito.Core
                 //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionMode:{_motorMode}");
             }
         }
-        public void SetSpeed(int speed) {
-            Messenger0.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {speed}", MessageType.Regular);
-            while (Speed != speed)
+        public void SetMotorStatus(OnOff status) {
+            if (Motor != status)
             {
+                Messenger0.SendMessage(OnMotinModeIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
+                while (Motor != status)
+                {
 
+                }
+                
             }
+        }
+        public void SetSpeed(int speed)
+        {
+            if ((speed > -60000000) && (speed <= 60000000))
+            {
+                Messenger0.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {speed}", MessageType.Regular);
+                while (Speed != speed)
+                {
+
+                }
+            }
+            else {
+                throw new Exception($"Invalid number {speed}, MaxValue: {60000000}, MinValue: {-60000000}");
+            }
+
         }
     }
 }

@@ -262,24 +262,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y1.CalculateInitialPosition();
         }
 
-        public void SetCNCStepMode(bool stepMode) {
+        public void SetCNCStepMode(bool stepMode)
+        {
             Controller0.CNC.StepMode = stepMode;
             Controller2.CNC.StepMode = stepMode;
         }
 
         public void Start()
         {
-            X0.Motor = OnOff.ON;
+            X0.SetMotorStatus(OnOff.ON);
             X0.SetMotionMode(MotionModeType.CNC);
-            Y0.Motor = OnOff.ON;
+            Y0.SetMotorStatus(OnOff.ON);
             Y0.SetMotionMode(MotionModeType.CNC);
-            Z1.Motor = OnOff.ON;
-            Z1.MotionMode = MotionModeType.CNC;
+            Z1.SetMotorStatus(OnOff.ON);
+            Z1.SetMotionMode(MotionModeType.CNC);
 
-            Y1.Motor = OnOff.ON;
+            Y1.SetMotorStatus(OnOff.ON);
             Y1.SetMotionMode(MotionModeType.CNC);
 
-            X1.Motor = OnOff.ON;
+            X1.SetMotorStatus(OnOff.ON);
             X1.SetMotionMode(MotionModeType.CNC);
 
             X0.Motion();

@@ -159,20 +159,9 @@ namespace Essentium3D.Agito.Core
 
             messenger.SendMessage(OnSendRegisterIsCalled, register, MessageType.Regular);
             _sendRegisterInProgress = true;
-            Stopwatch stopWatch = new Stopwatch();
-            stopWatch.Start();
             do
             {
-
-
             } while (_sendRegisterInProgress);
-            stopWatch.Stop();
-            TimeSpan ts = stopWatch.Elapsed;
-
-            string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}.{3:00}",
-                ts.Hours, ts.Minutes, ts.Seconds,
-                ts.Milliseconds / 10);
-            Console.WriteLine("SendRegister with RunTime: " + elapsedTime);
         }
 
         public void SendRegister(Action<object, AACommEventArgs> functionToDo, string register)
@@ -184,20 +173,6 @@ namespace Essentium3D.Agito.Core
             {
 
             } while (_sendRegisterInProgress);
-            Stopwatch stopWatch = new Stopwatch();
-            stopWatch.Start();
-            do
-            {
-
-
-            } while (_sendRegisterInProgress);
-            stopWatch.Stop();
-            TimeSpan ts = stopWatch.Elapsed;
-
-            string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}.{3:00}",
-                ts.Hours, ts.Minutes, ts.Seconds,
-                ts.Milliseconds / 10);
-            Console.WriteLine("SendRegister with RunTime: " + elapsedTime);
         }
 
         private void GenerateAllStat()

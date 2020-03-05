@@ -17,7 +17,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
         public void Cancel() => Fire(MainTrigger.Cancel);
         public void Connect() => Fire(MainTrigger.Connect);
-        public void Halt() => Fire(MainTrigger.Halt);
+        public void Halt()
+        {
+            // Fire(MainTrigger.Halt);
+            _routines.Halt();
+        }
         public void Homing() => Fire(MainTrigger.Home);
         public void Start() => Fire(MainTrigger.Run);
         public void TurningOff() => Fire(MainTrigger.TurnOff);

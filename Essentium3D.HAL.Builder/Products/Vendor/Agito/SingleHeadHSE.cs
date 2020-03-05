@@ -237,13 +237,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void Start()
         {
-            X0.Motor = OnOff.ON;
+            X0.SetMotorStatus(OnOff.ON);
             X0.SetMotionMode(MotionModeType.CNC);
-            Y0.Motor = OnOff.ON;
+            Y0.SetMotorStatus(OnOff.ON);
             Y0.SetMotionMode(MotionModeType.CNC);
-            Z1.Motor = OnOff.ON;
+            Z1.SetMotorStatus(OnOff.ON);
             Z1.SetMotionMode(MotionModeType.CNC);
-
+            
             X0.Motion();
 
         }

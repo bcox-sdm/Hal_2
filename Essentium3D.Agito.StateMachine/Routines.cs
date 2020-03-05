@@ -15,8 +15,6 @@ namespace Essentium3D.Agito.StateMachine
 {
     public class Routines : IRoutines
     {
-        private int _queueSize = 64;
-        private int _windowsSize = 64;
         private ArchimedesWrapper _wrapper;
         public Routines(ArchimedesWrapper wrapper)
         {
