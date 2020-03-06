@@ -170,7 +170,7 @@ namespace Essentium3D.Agito.Messaging
                 int code = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(response.MsgReceived);
                 string description = ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code);
                 string error = $"\n Error in message {response.MsgSent}\n Response {response.MsgReceived}\n Error Code: {code}\n Descripton: {description}\n";
-                //Console.WriteLine(error);
+                Console.WriteLine(error);
                 throw new Exception(error);
             }
         }
