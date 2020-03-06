@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AAComm" Version="3.0.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="AAComm">
       <HintPath>..\lib\AAComm3.0.0\AAComm.dll</HintPath>
     </Reference>
