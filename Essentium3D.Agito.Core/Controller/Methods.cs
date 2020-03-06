@@ -119,10 +119,7 @@ namespace Essentium3D.Agito.Core
 
         private void AllStatDataToAxis(AllStatAxisData data, Axis axis)
         {
-            if (CNC.FreeSpace < Convert.ToInt32(data.CNCAStatus_7))
-                CNC.FreeSpace = Convert.ToInt32(data.CNCAStatus_7);
-
-
+            CNC.FreeSpace = Convert.ToInt32(data.CNCAStatus_7);
             if (axis != null)
             {
                 axis.Motor = (OnOff)data.MotorOn;
@@ -132,12 +129,9 @@ namespace Essentium3D.Agito.Core
                 axis.MotionReason = (MotionReason)data.MotionReason;
                 var cncMotionStatus = data.CNCAStatus_10;
                 cncMotionStatus &= 0x1;
-                axis.CNCMotionStat = (CNCMotionStat)cncMotionStatus; 
-                
+                axis.CNCMotionStat = (CNCMotionStat)cncMotionStatus;
+
                 axis.Faults(data.ConFlt);
-
-
-
             }
         }
 
