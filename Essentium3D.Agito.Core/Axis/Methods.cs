@@ -1,4 +1,5 @@
-﻿using AAComm.Shared;
+﻿using AAComm.Services;
+using AAComm.Shared;
 using EnumsNET;
 using Essentium3D.Agito.Core.Errors;
 using Essentium3D.Agito.Domain;
@@ -58,8 +59,10 @@ namespace Essentium3D.Agito.Core
 
         public void StartHome()
         {
-            Messenger0.SendMessage($"{Id}HomingOn = 1", MessageType.Regular);
+            Messenger0.SendMessage(OnHomingOnIsCalled,$"{Id}HomingOn = 1", MessageType.Regular);
         }
+
+
         public void Stop()
         {
             Messenger0.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);

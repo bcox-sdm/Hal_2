@@ -102,5 +102,11 @@ namespace Essentium3D.Agito.Core
             }
         }
 
+
+        private void OnHomingOnIsCalled(object arg1, AACommEventArgs arg2)
+        {
+            
+        }
+
     }
 }
