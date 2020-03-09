@@ -22,8 +22,6 @@ namespace Essentium3D.Agito.Messaging
         public string PropertiesConfigurationFile { get; set; }
         public int AACommControllerType { get; set; }
 
-        private const bool _showAllStat = false;
-
         public Messenger()
         {
             CommAPI = new CommAPI();
@@ -81,35 +79,36 @@ namespace Essentium3D.Agito.Messaging
 
         public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
         {
-                EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
-                var _aaComMessage = new AACommMessage(eventHandler += GenericCallBack, message, messageType);
-                CommAPI.Send(_aaComMessage);
+            EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
+            var _aaComMessage = new AACommMessage(eventHandler += GenericCallBack, message, messageType);
+            CommAPI.Send(_aaComMessage);
         }
 
         public void SendMessage(Message message)
         {
-            
-                EventHandler<AACommEventArgs> eventHandler = null;
-                AACommMessage aaCommMessage = null;
 
-                if (message.Action != null)
-                {
-                    eventHandler = new EventHandler<AACommEventArgs>(message.Action);
-                    eventHandler += GenericCallBack;
-                    aaCommMessage = new AACommMessage(eventHandler, message.Body, message.MessageType);
-                }
-                else
-                {
-                    aaCommMessage = new AACommMessage(GenericCallBack, message.Body, message.MessageType);
-                }
-                if (aaCommMessage != null)
-                {
-                    CommAPI.Send(aaCommMessage);
-                }
-                else
-                {
-                    throw new Exception("AACommMessage was null");
-                }
+            EventHandler<AACommEventArgs> eventHandler = null;
+            AACommMessage aaCommMessage = null;
+
+            if (message.Action != null)
+            {
+                eventHandler = new EventHandler<AACommEventArgs>(message.Action);
+                eventHandler += GenericCallBack;
+                aaCommMessage = new AACommMessage(eventHandler, message.Body, message.MessageType);
+            }
+            else
+            {
+                aaCommMessage = new AACommMessage(GenericCallBack, message.Body, message.MessageType);
+            }
+
+            if (aaCommMessage != null)
+            {
+                CommAPI.Send(aaCommMessage);
+            }
+            else
+            {
+                throw new Exception("AACommMessage was null");
+            }
         }
 
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
