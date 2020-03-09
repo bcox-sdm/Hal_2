@@ -177,7 +177,7 @@ namespace Essentium3D.Agito.Messaging
                 var erros = response.MsgReceived.Split('>').ToList();
                 sb.AppendLine($"Message: {response.MsgSent}");
                 sb.AppendLine($"Response: {response.MsgReceived}");
-                foreach (var errorCode in erros)
+                foreach (var errorCode in erros.Distinct())
                 {
                     var code = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(errorCode);
                     var description = ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code);
