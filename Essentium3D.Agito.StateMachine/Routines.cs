@@ -29,7 +29,7 @@ namespace Essentium3D.Agito.StateMachine
         {
             get
             {
-                if (_wrapper.Product.Controllers.SelectMany(x => x.AxesList).Where(x => x.GetType() != typeof(CNCAxis)).ToList().Any(x => x.HomingStat != HomingStat.HomingSuccessfully))
+                if (_wrapper.Product.MainAxes.Any(x => x.HomingStat != HomingStat.HomingSuccessfully))
                     return false;
                 return true;
             }
@@ -83,9 +83,8 @@ namespace Essentium3D.Agito.StateMachine
                 .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}=0"));
 
             _wrapper.Product
-                .Controllers
-                .SelectMany(ctrl => ctrl.AxesList)
-                .Where(axis => axis.GetType() != typeof(CNCAxis) && axis.HomingStat != HomingStat.HomingSuccessfully).ToList()
+                .MainAxes
+                .Where(axis => axis.HomingStat != HomingStat.HomingSuccessfully).ToList()
                 .ForEach(axis => _wrapper.AxisMethods.Home(axis));
 
         }
