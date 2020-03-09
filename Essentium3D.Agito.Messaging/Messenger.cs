@@ -4,6 +4,8 @@ using AAComm.Shared;
 using System;
 using System.Linq;
 using Essentium3D.Agito.Domain.Configuration;
+using System.Text;
+
 namespace Essentium3D.Agito.Messaging
 {
     public partial class Messenger
@@ -19,7 +21,7 @@ namespace Essentium3D.Agito.Messaging
 
         public string PropertiesConfigurationFile { get; set; }
         public int AACommControllerType { get; set; }
-        
+
         private const bool _showAllStat = false;
 
         public Messenger()
@@ -47,7 +49,7 @@ namespace Essentium3D.Agito.Messaging
         }
 
         internal ControllerIdentityContainer IdentityContainer { get { return CommAPI.IdentityContainer; } }
-        
+
         public ConnectResult Connect(bool forceAboutData)
         {
             var _segments = IpAddress.Split('.').ToList();
@@ -123,7 +125,7 @@ namespace Essentium3D.Agito.Messaging
                 //    DisplayMessageInConsole(message.Body);
                 //}
 
-                if(message.Action != null)
+                if (message.Action != null)
                 {
                     eventHandler = new EventHandler<AACommEventArgs>(message.Action);
                     eventHandler += GenericCallBack;
@@ -133,7 +135,7 @@ namespace Essentium3D.Agito.Messaging
                 {
                     aaCommMessage = new AACommMessage(GenericCallBack, message.Body, message.MessageType);
                 }
-                if(aaCommMessage != null)
+                if (aaCommMessage != null)
                 {
                     CommAPI.Send(aaCommMessage);
                 }
@@ -141,8 +143,9 @@ namespace Essentium3D.Agito.Messaging
                 {
                     throw new Exception("AACommMessage was null");
                 }
-                
-            }catch(Exception ex)
+
+            }
+            catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
             }
@@ -151,15 +154,18 @@ namespace Essentium3D.Agito.Messaging
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
         {
             HandleResponse(arg2);
-            if (arg2.MsgReceived.Length > 150)
-            {
-                //if (_showAllStat)
-                    //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived.Substring(0, 30)}...");
-            }
-            else
-            {
-                //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
-            }
+
+
+
+            //if (arg2.MsgReceived.Length > 150)
+            //{
+            //    //if (_showAllStat)
+            //        //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived.Substring(0, 30)}...");
+            //}
+            //else
+            //{
+            //    //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
+            //}
 
         }
 
@@ -168,7 +174,21 @@ namespace Essentium3D.Agito.Messaging
             if (response.IsError)
             {
                 int code = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(response.MsgReceived);
-                string description = ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code);
+                StringBuilder description = new StringBuilder();
+                if (code != 0)
+                {
+                    description.AppendLine( ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code));
+                }
+                else
+                {
+                    var erros = response.MsgReceived.Split('>').ToList();
+                    foreach (var errorCode in erros)
+                    {
+                        description.AppendLine(ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(Convert.ToInt32(errorCode.Substring(3, errorCode.Length - 1))));
+                    }
+
+                }
+
                 string error = $"\n Error in message {response.MsgSent}\n Response {response.MsgReceived}\n Error Code: {code}\n Descripton: {description}\n";
                 Console.WriteLine(error);
                 throw new Exception(error);
