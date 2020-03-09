@@ -26,12 +26,7 @@ namespace Essentium3D.Agito.Core
             {
                 case ConnectResult.Success:
                     Console.WriteLine($"Successful Connection to { messenger.IpAddress } Controller at address {messenger.IpAddress}");
-                    Task.Run(() =>
-                    {
-                        GenerateAllStat();
-                        //CreateCNC();
-                    });
-
+                    Task.Run(() => { GenerateAllStat(); });
                     break;
                 case ConnectResult.AlreadyConnected:
                     Console.WriteLine($"ConnectResult.AlreadyConnected: { messenger.IpAddress }");
@@ -57,10 +52,6 @@ namespace Essentium3D.Agito.Core
                     Console.WriteLine($"ConnectResult.FailIOOperation: { messenger.IpAddress }");
                     // TODO: create logic to handle this
                     throw new AAConnectionException(connectResult);
-                //case ConnectResult.FailOpenSocket:
-                //    Console.WriteLine($"ConnectResult.FailOpenSocket: { messenger.IpAddress }");
-                //    // TODO: create logic to handle this
-                //    throw new AAConnectionException(connectResult);
                 case ConnectResult.FailOpenCommHandler:
                     Console.WriteLine($"ConnectResult.FailOpenCommHandler: { messenger.IpAddress }");
                     // TODO: create logic to handle this
@@ -87,8 +78,11 @@ namespace Essentium3D.Agito.Core
                     throw new AAConnectionException(connectResult);
                 case ConnectResult.FailIdentity:
                     Console.WriteLine($"ConnectResult.FailIdentity: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    //CloserServer();
+                    //Console.WriteLine("AAComm Server Not Running");
+                    //StartServer("");
+                    //Connect();
+                    break;
                 case ConnectResult.FailAboutData:
                     Console.WriteLine($"ConnectResult.FailAboutData: { messenger.IpAddress }");
                     // TODO: create logic to handle this
