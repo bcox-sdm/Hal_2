@@ -79,22 +79,8 @@ namespace Essentium3D.Agito.Messaging
             CommAPI.CloseAACommServer();
         }
 
-        public void SendMessage(string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
-        {
-           
-                //if (showInConsole)
-                //    DisplayMessageInConsole(message);
-
-                CommAPI.Send(new AACommMessage(GenericCallBack, message, messageType));
-            
-        }
-
         public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
         {
-            
-
-                //if (showInConsole)
-                //    DisplayMessageInConsole(message);
                 EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
                 var _aaComMessage = new AACommMessage(eventHandler += GenericCallBack, message, messageType);
                 CommAPI.Send(_aaComMessage);
@@ -105,11 +91,6 @@ namespace Essentium3D.Agito.Messaging
             
                 EventHandler<AACommEventArgs> eventHandler = null;
                 AACommMessage aaCommMessage = null;
-
-                //if(message.ShowInConsole == true)
-                //{
-                //    DisplayMessageInConsole(message.Body);
-                //}
 
                 if (message.Action != null)
                 {
@@ -155,18 +136,5 @@ namespace Essentium3D.Agito.Messaging
                 throw new Exception(sb.ToString());
             }
         }
-
-        //private void DisplayMessageInConsole(string message)
-        //{
-        //    if (message.Substring(0, 4) == "AAll")
-        //    {
-        //        if (_showAllStat)
-        //        {
-        //            Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
-        //        }
-        //    }
-        //    else
-        //        Console.WriteLine($"{DateTime.Now} - Controllador: { IpAddress  }, SendMessage: { message} ");
-        //}
     }
 }
