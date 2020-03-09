@@ -81,42 +81,28 @@ namespace Essentium3D.Agito.Messaging
 
         public void SendMessage(string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
         {
-            try
-            {
+           
                 //if (showInConsole)
                 //    DisplayMessageInConsole(message);
 
                 CommAPI.Send(new AACommMessage(GenericCallBack, message, messageType));
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-
+            
         }
 
         public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
         {
-            try
-            {
+            
 
                 //if (showInConsole)
                 //    DisplayMessageInConsole(message);
                 EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
                 var _aaComMessage = new AACommMessage(eventHandler += GenericCallBack, message, messageType);
                 CommAPI.Send(_aaComMessage);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-
         }
 
         public void SendMessage(Message message)
         {
-            try
-            {
+            
                 EventHandler<AACommEventArgs> eventHandler = null;
                 AACommMessage aaCommMessage = null;
 
@@ -143,30 +129,11 @@ namespace Essentium3D.Agito.Messaging
                 {
                     throw new Exception("AACommMessage was null");
                 }
-
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
         }
 
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
         {
             HandleResponse(arg2);
-
-
-
-            //if (arg2.MsgReceived.Length > 150)
-            //{
-            //    //if (_showAllStat)
-            //        //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived.Substring(0, 30)}...");
-            //}
-            //else
-            //{
-            //    //Console.WriteLine($"{DateTime.Now} - Controller: { IpAddress} Message: {arg2.MsgSent} \n Received: {arg2.MsgReceived}");
-            //}
-
         }
 
         private static void HandleResponse(AACommEventArgs response)
