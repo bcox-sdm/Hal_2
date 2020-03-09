@@ -173,25 +173,19 @@ namespace Essentium3D.Agito.Messaging
         {
             if (response.IsError)
             {
-                int code = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(response.MsgReceived);
-                StringBuilder description = new StringBuilder();
-                if (code != 0)
+                StringBuilder sb = new StringBuilder();
+                var erros = response.MsgReceived.Split('>').ToList();
+                sb.AppendLine($"Message: {response.MsgSent}");
+                sb.AppendLine($"Response: {response.MsgReceived}");
+                foreach (var errorCode in erros.Distinct())
                 {
-                    description.AppendLine( ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code));
-                }
-                else
-                {
-                    var erros = response.MsgReceived.Split('>').ToList();
-                    foreach (var errorCode in erros)
-                    {
-                        description.AppendLine(ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(Convert.ToInt32(errorCode.Substring(3, errorCode.Length - 3))));
-                    }
-
+                    var code = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(errorCode);
+                    var description = ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code);
+                    sb.AppendLine($"-- Code: {errorCode}, Description: {description}");
                 }
 
-                string error = $"\n Error in message {response.MsgSent}\n Response {response.MsgReceived}\n Error Code: {code}\n Descripton: {description}\n";
-                Console.WriteLine(error);
-                throw new Exception(error);
+                Console.WriteLine(sb);
+                throw new Exception(sb.ToString());
             }
         }
 
