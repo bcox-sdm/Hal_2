@@ -58,7 +58,7 @@ namespace Essentium3d.Agito.Segments.Tests
         public void ConstructorsTests()
         {
             //Only Type no Axes
-            CNCASegment segmentTest = new CNCSegment(SegmentType.T10_RelativeAbsolute);
+            CNCSegment segmentTest = new CNCSegment(SegmentType.T10_RelativeAbsolute);
             Assert.AreEqual(SegmentType.T10_RelativeAbsolute, segmentTest.Type);
             Assert.AreEqual(0,segmentTest.InvolvedAxes.Count);
             int encryptedTypeTest = (int)0xAFFFFFF;

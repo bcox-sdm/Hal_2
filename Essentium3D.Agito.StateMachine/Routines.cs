@@ -16,6 +16,8 @@ namespace Essentium3D.Agito.StateMachine
     public class Routines : IRoutines
     {
         private ArchimedesWrapper _wrapper;
+        private bool _start = false;
+        private bool _endFile = false;
         public Routines(ArchimedesWrapper wrapper)
         {
             _wrapper = wrapper;
@@ -171,7 +173,7 @@ namespace Essentium3D.Agito.StateMachine
             _wrapper.AxisMethods.SetVelocity(axis, velocity);
         }
 
-        public void StartCNC()
+        public async void StartCNC()
         {
             //DataBlocks  Dataflow Configuration
             var blockOptions = new DataflowBlockOptions();
@@ -179,7 +181,8 @@ namespace Essentium3D.Agito.StateMachine
             blockOptions.EnsureOrdered = true;
             var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
 
-
+            _start = false;
+            _endFile = false;
             _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
             _wrapper.Product.InitialPosition();
             _wrapper.Product.SetCNCStepMode(false);
@@ -195,10 +198,9 @@ namespace Essentium3D.Agito.StateMachine
 
 
 
-           // Task.WaitAll(sendSegments, readFileTask);
+            //Task.WaitAll(sendSegments, readFileTask);
 
-
-            _wrapper.Product.Start();
+          
         }
 
         public void Stop(string axisId)
@@ -226,34 +228,59 @@ namespace Essentium3D.Agito.StateMachine
 
             while (await source.OutputAvailableAsync())
             {
+                freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
                 var data = await source.ReceiveAsync();
                 List<CNCSegment> auxProcess = data.ToList();
                 try
                 {
                     while (auxProcess.Any())
                     {
-                        if (freeMemory > 64)
-                        {
-                            freeMemory = 64;
+
+                        if (freeMemory > 256)
+                        { 
+                            freeMemory = 128;
                         }
+                        else {
+                            if (!_start)
+                            {
+                                _wrapper.Product.Start();
+                                _start = true;
+                            }
+                            freeMemory = 0;
+                        }
+                        
                         int speceNeeded = 0;
-                        var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < freeMemory).ToList();
+                        var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < (freeMemory-64)).ToList();
+                        //var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + 1) < freeMemory).ToList();
+
+                        if (segmentsNew.Count == 0) {
+                            await Task.Delay(10000);
+                        }
+
+                       
                         auxProcess.RemoveRange(0, segmentsNew.Count);
                         if (segmentsNew.Any())
                         {
                             //Console.WriteLine("send package");
                             _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
-                            await Task.Delay(100);
 
-                            freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+                           
                             //#if DEBUG
                             //                            freeMemory = 4;
                             //#endif
                         }
+
+                        await Task.Delay(100);
+                        _wrapper.Product.Controllers[0].DefragmentAllStat();
+                        freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
                     }
                 }
                 catch (Exception ex)
                 { }
+            }
+            if (_endFile && !_start) {
+                _wrapper.Product.Start();
+                _start = true;
             }
         }
 
@@ -288,6 +315,7 @@ namespace Essentium3D.Agito.StateMachine
                             if (list != null)
                             {
                                 window.AddRange(list);
+                                //int bufferAvalible = _wrapper.Product.InitialConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialConfiguration.ComputerBufferSize : _wrapper.Product.InitialConfiguration.ComputerBufferSize;
                                 if (window.Count > _wrapper.Product.InitialConfiguration.ComputerBufferSize)
                                 {
                                     //Console.WriteLine("SendPackage");
@@ -303,6 +331,7 @@ namespace Essentium3D.Agito.StateMachine
                     }
                 }
             }
+            _endFile = true;
             if (window.Any())
             {
                 await target.SendAsync(window);

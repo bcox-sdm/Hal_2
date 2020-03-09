@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Enum;
 
 namespace Essentium3d.Agito.Segments.ConsoleTester
 {
@@ -41,7 +42,7 @@ namespace Essentium3d.Agito.Segments.ConsoleTester
             //
             sb.AppendLine("// Type 6: Corner Parameters");
             sb.AppendLine("// Default Values on CNCInit");
-            segment = CNCSegmentTypes.Get_T6_SetCornerParameter(CornerType.Round, 0, 1, 0, 5, 0);
+            segment = CNCSegmentTypes.Get_T6_SetCornerParameter(CornerType.ARC, 0, 1, 0, 5, 0);
             sb.AppendLine(segment.ToUserProgram());
             //
             sb.AppendLine("// Type 15: Maximal Jump Parameters");

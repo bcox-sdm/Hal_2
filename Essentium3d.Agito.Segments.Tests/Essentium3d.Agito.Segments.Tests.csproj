@@ -67,6 +67,10 @@
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
+      <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
+      <Name>Essentium3d.Agito.Segments</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets" Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

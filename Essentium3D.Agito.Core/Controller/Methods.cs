@@ -106,7 +106,7 @@ namespace Essentium3D.Agito.Core
                     throw new AAConnectionException(connectResult);
             }
         }
-        private void DefragmentAllStat()
+        public void DefragmentAllStat()
         {
             FieldInfo[] allStatFields = AllStat.GetType().GetFields();
 
