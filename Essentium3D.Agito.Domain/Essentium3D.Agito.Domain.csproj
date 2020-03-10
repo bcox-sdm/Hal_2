@@ -9,13 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AAComm" Version="3.0.0.14" />
     <PackageReference Include="System.Numerics.Vectors" Version="4.4.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="AAComm">
-      <HintPath>..\lib\AAComm2.0.0\AAComm.dll</HintPath>
-    </Reference>
   </ItemGroup>
 
 </Project>
