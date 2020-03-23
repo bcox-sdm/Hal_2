@@ -43,7 +43,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3d.Agito.Segments.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium.Converter", "Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj", "{D5EB3FE2-6013-45F0-9878-586BD7A5A73C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.PrinterHandler.Argus", "..\PrinterHandler\Essentium3D.PrinterHandler\Essentium3D.PrinterHandler.Argus\Essentium3D.PrinterHandler.Argus.csproj", "{356FDD94-4CFC-411E-8001-9582E3D593EF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.PrinterHandler.Argus", "..\Essentium3D.PrinterHandler\Essentium3D.PrinterHandler\Essentium3D.PrinterHandler.Argus\Essentium3D.PrinterHandler.Argus.csproj", "{356FDD94-4CFC-411E-8001-9582E3D593EF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder", "Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
 EndProject
