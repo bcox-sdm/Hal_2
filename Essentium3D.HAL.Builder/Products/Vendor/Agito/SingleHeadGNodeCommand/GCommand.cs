@@ -43,10 +43,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
-            Axis xaxis = product.GetAxis("X", 0);
-            Axis yaxis = product.GetAxis("Y", 0);
-            Axis zaxis = product.GetAxis("Z1", 0);
-            Axis eaxis = product.GetAxis("E", 0);
+            Axis xaxis = product.GetToolHeadAxis("X", 0);
+            Axis yaxis = product.GetToolHeadAxis("Y", 0);
+            Axis zaxis = product.GetToolHeadAxis("Z1", 0);
+            Axis eaxis = product.GetToolHeadAxis("E", 0);
             Register registerExtRation = product.GetRegister("Ext_c_ratio", 0);
             Register registerExtTrgt = product.GetRegister("ExtTrgt", 0);
 
@@ -111,10 +111,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
-            Axis xaxis = product.GetAxis("X", 0);
-            Axis yaxis = product.GetAxis("Y", 0);
-            Axis zaxis = product.GetAxis("Z", 0);
-            Axis eaxis = product.GetAxis("E", 0);
+            Axis xaxis = product.GetToolHeadAxis("X", 0);
+            Axis yaxis = product.GetToolHeadAxis("Y", 0);
+            Axis zaxis = product.GetToolHeadAxis("Z", 0);
+            Axis eaxis = product.GetToolHeadAxis("E", 0);
             Register registerExtRation = product.GetRegister("Ext_c_ratio", 0);
             Register registerExtTrgt = product.GetRegister("ExtTrgt", 0);
 

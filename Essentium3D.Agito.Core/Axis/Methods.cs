@@ -24,9 +24,8 @@ namespace Essentium3D.Agito.Core
             //Console.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
             SetMotionMode(MotionModeType.PTP);
             RelTrgt = Distance;
-            Power(OnOff.ON);
+            Power(MotorStatus.ON);
             Motion();
-
         }
 
         public void JogVelocity(Directions direction)
@@ -38,7 +37,7 @@ namespace Essentium3D.Agito.Core
                 SetSpeed(Speed * -1);
 
             SetMotionMode(MotionModeType.Jog);
-            Power(OnOff.ON);
+            Power(MotorStatus.ON);
 
             Motion();
         }
@@ -49,7 +48,7 @@ namespace Essentium3D.Agito.Core
 
         }
 
-        public void Power(OnOff state)
+        public void Power(MotorStatus state)
         {
             Messenger0.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
 
@@ -145,7 +144,7 @@ namespace Essentium3D.Agito.Core
                 uint errorCode = Convert.ToUInt32(error);
                 ErrorListSingleton.Instance.FindErrorByCode(Convert.ToUInt32(error));
                 //Console.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
-                throw new AAAxisException(errorCode);
+                throw new AgitoAxisException(errorCode);
             }
 
         }
@@ -162,7 +161,7 @@ namespace Essentium3D.Agito.Core
                 //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionMode:{_motorMode}");
             }
         }
-        public void SetMotorStatus(OnOff status) {
+        public void SetMotorStatus(MotorStatus status) {
             if (Motor != status)
             {
                 Messenger0.SendMessage(OnMotinModeIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);

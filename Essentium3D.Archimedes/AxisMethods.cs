@@ -78,12 +78,12 @@ namespace Essentium3D.Archimedes
         #region Axis administration
         public void PowerOff(Axis axis)
         {
-            axis.Power(OnOff.OFF);
+            axis.Power(MotorStatus.OFF);
         }
 
         public void PowerOn(Axis axis)
         {
-            axis.Power(OnOff.ON);
+            axis.Power(MotorStatus.ON);
         }
 
         public void ReadPosition(Axis axis)

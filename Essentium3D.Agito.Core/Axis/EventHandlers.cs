@@ -16,7 +16,7 @@ namespace Essentium3D.Agito.Core
         private void OnMotorStatusChanged(object arg1, AACommEventArgs arg2)
         {
             if ((!arg2.IsError) && arg2.MsgReceived == "OK")
-                Motor = (OnOff)Convert.ToInt32(arg2.MsgSent.Substring(11, 1));
+                Motor = (MotorStatus)Convert.ToInt32(arg2.MsgSent.Substring(11, 1));
         }
         private void OnMotorStopIsCalled(object arg1, AACommEventArgs arg2)
         {

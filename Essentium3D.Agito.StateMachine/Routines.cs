@@ -176,7 +176,7 @@ namespace Essentium3D.Agito.StateMachine
         {
             //DataBlocks  Dataflow Configuration
             var blockOptions = new DataflowBlockOptions();
-            blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
+            blockOptions.BoundedCapacity = _wrapper.Product.InitialCncConfiguration.ComputerBufferSize;
             blockOptions.EnsureOrdered = true;
             var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
 
@@ -242,7 +242,7 @@ namespace Essentium3D.Agito.StateMachine
                         else {
                             if (!_start)
                             {
-                                _wrapper.Product.Start();
+                                _wrapper.Product.StartCNC();
                                 _start = true;
                             }
                             freeMemory = 0;
@@ -278,7 +278,7 @@ namespace Essentium3D.Agito.StateMachine
                 { }
             }
             if (_endFile && !_start) {
-                _wrapper.Product.Start();
+                _wrapper.Product.StartCNC();
                 _start = true;
             }
         }
@@ -314,8 +314,8 @@ namespace Essentium3D.Agito.StateMachine
                             if (list != null)
                             {
                                 window.AddRange(list);
-                                //int bufferAvalible = _wrapper.Product.InitialConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialConfiguration.ComputerBufferSize : _wrapper.Product.InitialConfiguration.ComputerBufferSize;
-                                if (window.Count > _wrapper.Product.InitialConfiguration.ComputerBufferSize)
+                                //int bufferAvalible = _wrapper.Product.InitialCncConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialCncConfiguration.ComputerBufferSize : _wrapper.Product.InitialCncConfiguration.ComputerBufferSize;
+                                if (window.Count > _wrapper.Product.InitialCncConfiguration.ComputerBufferSize)
                                 {
                                     //Console.WriteLine("SendPackage");
                                     await target.SendAsync(window);

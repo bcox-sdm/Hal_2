@@ -51,7 +51,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         List<Register> Controller2Registers { get; set; }
         List<Toolhead> Toolheads { get; set; }
 
-        public InitialValuesConfiguration InitialConfiguration { get; set; }
+        public InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
 
         public void Build()
         {
@@ -68,7 +68,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private void CreateInitialConfiguration()
         {
-            InitialConfiguration = InitialValuesFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
+            InitialCncConfiguration = InitialValuesFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
         }
         public void CreateMessaging()
         {
@@ -144,7 +144,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
 
-        public Axis GetAxis(string CNCName, int ToolHeadId)
+        public Axis GetToolHeadAxis(string CNCName, int ToolHeadId)
         {
             Toolhead toolHead = Toolheads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
             if (toolHead != null)
@@ -213,19 +213,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         List<CNCSegment> IProduct.InitialConfigurationSegments()
         {
             List<CNCSegment> configuration = new List<CNCSegment>();
-            T5SetVectorParams velConfiguration = new T5SetVectorParams((int)InitialConfiguration.SpeedPercent, (int)InitialConfiguration.MaxAcceleration, (int)InitialConfiguration.MaxDesacceleration, (int)InitialConfiguration.Jerk);
+            T5SetVectorParams velConfiguration = new T5SetVectorParams((int)InitialCncConfiguration.SpeedPercent, (int)InitialCncConfiguration.MaxAcceleration, (int)InitialCncConfiguration.MaxDeceleration, (int)InitialCncConfiguration.Jerk);
             configuration.Add(velConfiguration.GetSegment());
 
-            T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialConfiguration.Corner.Type, (int)InitialConfiguration.Corner.RadiusMethod, (int)InitialConfiguration.Corner.RadiusOnError, InitialConfiguration.Corner.AxisAcceleration, InitialConfiguration.Corner.MinimalAngle, (int)InitialConfiguration.Corner.LimitType);
+            T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
             configuration.Add(cornerConfiguration.GetSegment());
 
 
             List<AxisMove> auxMoves = new List<AxisMove>();
-            foreach (InitialValuesToolHeadConfiguration toolhead in InitialConfiguration.ToolHeads)
+            foreach (InitialValuesToolHeadConfiguration toolhead in InitialCncConfiguration.ToolHeads)
             {
                 foreach (InitialConfigurationAxisValue value in toolhead.JumpVelocities)
                 {
-                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis, toolhead.Id).Port), TargetPosition = (int)value.Value });
+                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetToolHeadAxis(value.Axis, toolhead.Id).Port), TargetPosition = (int)value.Value });
                 }
             }
 
@@ -233,11 +233,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             configuration.Add(maximalVelocityConfiguration.GetSegment());
 
             auxMoves.Clear();
-            foreach (InitialValuesToolHeadConfiguration toolhead in InitialConfiguration.ToolHeads)
+            foreach (InitialValuesToolHeadConfiguration toolhead in InitialCncConfiguration.ToolHeads)
             {
                 foreach (InitialConfigurationAxisValue value in toolhead.MaxAxisAcceleration)
                 {
-                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetAxis(value.Axis, toolhead.Id).Port), MaxAcceleration = (int)value.Value });
+                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetToolHeadAxis(value.Axis, toolhead.Id).Port), MaxAcceleration = (int)value.Value });
                 }
             }
 
@@ -268,19 +268,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller2.CNC.StepMode = stepMode;
         }
 
-        public void Start()
+        public void StartCNC()
         {
-            X0.SetMotorStatus(OnOff.ON);
+            X0.SetMotorStatus(MotorStatus.ON);
             X0.SetMotionMode(MotionModeType.CNC);
-            Y0.SetMotorStatus(OnOff.ON);
+            Y0.SetMotorStatus(MotorStatus.ON);
             Y0.SetMotionMode(MotionModeType.CNC);
-            Z1.SetMotorStatus(OnOff.ON);
+            Z1.SetMotorStatus(MotorStatus.ON);
             Z1.SetMotionMode(MotionModeType.CNC);
 
-            Y1.SetMotorStatus(OnOff.ON);
+            Y1.SetMotorStatus(MotorStatus.ON);
             Y1.SetMotionMode(MotionModeType.CNC);
 
-            X1.SetMotorStatus(OnOff.ON);
+            X1.SetMotorStatus(MotorStatus.ON);
             X1.SetMotionMode(MotionModeType.CNC);
 
             X0.Motion();

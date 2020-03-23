@@ -39,43 +39,43 @@ namespace Essentium3D.Agito.Core
                 case ConnectResult.CorruptAboutFile:
                     Console.WriteLine($"ConnectResult.CorruptAboutFile: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.InvalidConnectionData:
                     Console.WriteLine($"ConnectResult.InvalidConnectionData: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.RequiredConnectionUnavailable:
                     Console.WriteLine($"ConnectResult.RequiredConnectionUnavailable: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailIOOperation:
                     Console.WriteLine($"ConnectResult.FailIOOperation: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailOpenCommHandler:
                     Console.WriteLine($"ConnectResult.FailOpenCommHandler: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailRS232ClearBuffer:
                     Console.WriteLine($"ConnectResult.FailRS232ClearBuffer: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailControllerInBootMode:
                     Console.WriteLine($"ConnectResult.FailControllerInBootMode: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailControllerType:
                     Console.WriteLine($"ConnectResult.FailControllerType: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailRS232CableType:
                     Console.WriteLine($"ConnectResult.FailRS232CableType: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailCANDelay:
                     Console.WriteLine($"ConnectResult.FailCANDelay: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailIdentity:
                     Console.WriteLine($"ConnectResult.FailIdentity: { messenger.IpAddress }");
                     //CloserServer();
@@ -86,18 +86,18 @@ namespace Essentium3D.Agito.Core
                 case ConnectResult.FailAboutData:
                     Console.WriteLine($"ConnectResult.FailAboutData: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.InvalidControllerType:
                     Console.WriteLine($"ConnectResult.InvalidControllerType: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.CANLibMissing:
                     Console.WriteLine($"ConnectResult.CANLibMissing: { messenger.IpAddress }");
                     // TODO: create logic to handle this
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
                 default:
                     Console.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
-                    throw new AAConnectionException(connectResult);
+                    throw new AgitoConnectionException(connectResult);
             }
         }
         public void DefragmentAllStat()
@@ -116,7 +116,7 @@ namespace Essentium3D.Agito.Core
             CNC.FreeSpace = Convert.ToInt32(data.CNCAStatus_7);
             if (axis != null)
             {
-                axis.Motor = (OnOff)data.MotorOn;
+                axis.Motor = (MotorStatus)data.MotorOn;
                 axis.Position = data.Pos;
                 axis.MotionStat = (MotionStat)data.MotionStat;
                 axis.HomingStat = (HomingStat)data.HomingStat;

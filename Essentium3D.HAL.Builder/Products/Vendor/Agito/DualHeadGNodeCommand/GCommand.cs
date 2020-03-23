@@ -42,10 +42,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
-            Axis xaxis = product.GetAxis("X", node.Motion.ActiveTool);
-            Axis yaxis = product.GetAxis("Y", node.Motion.ActiveTool);
-            Axis zaxis = product.GetAxis("Z1",node.Motion.ActiveTool);
-            Axis eaxis = product.GetAxis("E", node.Motion.ActiveTool);
+            Axis xaxis = product.GetToolHeadAxis("X", node.Motion.ActiveTool);
+            Axis yaxis = product.GetToolHeadAxis("Y", node.Motion.ActiveTool);
+            Axis zaxis = product.GetToolHeadAxis("Z1",node.Motion.ActiveTool);
+            Axis eaxis = product.GetToolHeadAxis("E", node.Motion.ActiveTool);
             Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Motion.ActiveTool);
             Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Motion.ActiveTool);
             if (node.ArgsDictionary.ContainsKey('X'))
@@ -108,10 +108,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
-            Axis xaxis = product.GetAxis("X", node.Motion.ActiveTool);
-            Axis yaxis = product.GetAxis("Y", node.Motion.ActiveTool);
-            Axis zaxis = product.GetAxis("Z", node.Motion.ActiveTool);
-            Axis eaxis = product.GetAxis("E", node.Motion.ActiveTool);
+            Axis xaxis = product.GetToolHeadAxis("X", node.Motion.ActiveTool);
+            Axis yaxis = product.GetToolHeadAxis("Y", node.Motion.ActiveTool);
+            Axis zaxis = product.GetToolHeadAxis("Z", node.Motion.ActiveTool);
+            Axis eaxis = product.GetToolHeadAxis("E", node.Motion.ActiveTool);
             Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Motion.ActiveTool);
             Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Motion.ActiveTool);
 

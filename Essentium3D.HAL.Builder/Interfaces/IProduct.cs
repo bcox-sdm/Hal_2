@@ -8,7 +8,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProduct
     {
-        Axis GetAxis(string CNCName, int ToolHeadId);
+        Axis GetToolHeadAxis(string CNCName, int ToolHeadId);
 
         Register GetRegister(string name, int ToolHeadId);
 
@@ -25,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void InitialPosition();
         void SetCNCStepMode(bool stepMode);
         List<CNCSegment> InitialConfigurationSegments();
-        InitialValuesConfiguration InitialConfiguration { get; set; }
-        void Start();
+        InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
+        void StartCNC();
     }
 }

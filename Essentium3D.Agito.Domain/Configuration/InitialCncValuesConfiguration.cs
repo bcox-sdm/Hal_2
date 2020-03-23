@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Agito.Domain.Configuration
 {
-    public class InitialValuesConfiguration
+    public class InitialCncValuesConfiguration
     {
         public string Units { get; set; }
         
         public Double MaxAcceleration { get; set; }
 
-        public Double MaxDesacceleration { get; set; }
+        public Double MaxDeceleration { get; set; }
 
         public Double SpeedPercent { get; set; }
 

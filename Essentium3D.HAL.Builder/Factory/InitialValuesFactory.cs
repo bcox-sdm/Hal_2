@@ -13,7 +13,7 @@ using System.Xml;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
-    public sealed class InitialValuesFactory : IFactory<InitialValuesConfiguration>
+    public sealed class InitialValuesFactory : IFactory<InitialCncValuesConfiguration>
     {
         #region Singleton
         private static InitialValuesFactory instance = new InitialValuesFactory();
@@ -62,15 +62,15 @@ namespace Essentium3D.HAL.Builder.Factory
 
         #endregion
 
-        public InitialValuesConfiguration Create(string InitialConfigurationFile, Messenger messenger)
+        public InitialCncValuesConfiguration Create(string InitialConfigurationFile, Messenger messenger)
         {
             XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{InitialConfigurationFile}");
 
-            InitialValuesConfiguration result = new InitialValuesConfiguration();
+            InitialCncValuesConfiguration result = new InitialCncValuesConfiguration();
 
             result.Jerk = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", JERK)));
             result.MaxAcceleration = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", MAXACCEL)));
-            result.MaxDesacceleration = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", MAXDECEL)));
+            result.MaxDeceleration = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", MAXDECEL)));
             result.SpeedPercent = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", SPEEDPERCENT)));
             result.Units = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", USERUNITS));
             result.Corner = new InitialValuesCornerConfiguration();

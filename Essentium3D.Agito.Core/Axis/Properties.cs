@@ -20,12 +20,12 @@ namespace Essentium3D.Agito.Core
         private int _accel;
         private int _relTrgt;
         private bool _getingUsrUnits;
-        private OnOff _motorStat;
+        private MotorStatus _motorStat;
 
         public char Id { get; set; }
         public string Port { get; set; }
         public string CNCName { get; set; }
-        public OnOff Status { get; set; }
+        public MotorStatus Status { get; set; }
         public MotionStat MotionStat
         {
             get { return _motionStat; }
@@ -142,7 +142,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                Power(OnOff.OFF);
+                Power(MotorStatus.OFF);
                 Messenger0.SendMessage(OnOperatioModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
             }
 
@@ -199,7 +199,7 @@ namespace Essentium3D.Agito.Core
             }
         }
         private int Speed { get; set; }
-        public OnOff Motor
+        public MotorStatus Motor
         {
             get { return _motorStat; }
             set
