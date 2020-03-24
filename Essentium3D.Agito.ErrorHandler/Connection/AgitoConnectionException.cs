@@ -17,19 +17,19 @@ namespace Essentium3D.Agito.ErrorHandler.Connection
         public AgitoConnectionException(ConnectResult connectResult) : base()
         {
             ConnectResult = connectResult;
-            ErrorCode = (uint)connectResult + AACommErrors;
+            ErrorCode = (uint)connectResult + AGITO_ERROR_CODE;
         }
 
         public AgitoConnectionException(ConnectResult connectResult, string message) : base(message)
         {
             ConnectResult = connectResult;
-            ErrorCode = (uint)connectResult + AACommErrors;
+            ErrorCode = (uint)connectResult + AGITO_ERROR_CODE;
         }
 
         public AgitoConnectionException(ConnectResult connectResult, string message, System.Exception inner) : base(message, inner)
         {
             ConnectResult = connectResult;
-            ErrorCode = (uint)connectResult + AACommErrors;
+            ErrorCode = (uint)connectResult + AGITO_ERROR_CODE;
         }
 
         public override string ToString()// Replace with Struct that holds both message
