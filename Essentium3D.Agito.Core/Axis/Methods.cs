@@ -164,7 +164,7 @@ namespace Essentium3D.Agito.Core
         public void SetMotorStatus(ON_OFF status) {
             if (Motor != status)
             {
-                Messenger0.SendMessage(OnMotionModeIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
+                Messenger0.SendMessage(OnMotorOnIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
                 while (Motor != status)
                 {
 

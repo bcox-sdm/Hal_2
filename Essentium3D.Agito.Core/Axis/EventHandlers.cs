@@ -35,10 +35,35 @@ namespace Essentium3D.Agito.Core
         {
             if (!arg2.IsError)
             {
-                MotionMode = (MotionModeType)Convert.ToInt32(arg2.MsgSent.Substring(14, arg2.MsgSent.Length - 14));
+                string command = "?MotionMode =";
+                int value = 0;
+                bool okParse = int.TryParse(arg2.MsgSent.Substring(command.Length, arg2.MsgSent.Length - command.Length), out value);
+                if (okParse)
+                    MotionMode = (MotionModeType)value;
+                else
+                    throw new Exception("OnMotorOn Event Parsing Error");
             }
-            else {
-                throw new Exception();
+            else
+            {
+                throw new Exception($"Error on AAcomm Msg: {arg2.MsgSent}");
+            }
+        }
+
+        private void OnMotorOnIsCalled(object arg1, AACommEventArgs arg2)
+        {
+            if (!arg2.IsError)
+            {
+                string command = "?MotorOn =";
+                int value = 0;
+                bool okParse = int.TryParse(arg2.MsgSent.Substring(command.Length, arg2.MsgSent.Length - command.Length),out value);
+                if (okParse)
+                    Motor = (ON_OFF)value;
+                else
+                    throw new Exception("OnMotorOn Event Parsing Error");
+            }
+            else
+            {
+                throw new Exception($"Error on AAcomm Msg: {arg2.MsgSent}");
             }
         }
         private void OnUpdateEmrgDecIsCalled(object arg1, AACommEventArgs arg2)
@@ -74,7 +99,7 @@ namespace Essentium3D.Agito.Core
                 _relTrgt = Convert.ToInt32(value);
             }
         }
-        private void OnOperatioModeIsCalled(object arg1, AACommEventArgs arg2)
+        private void OnOperationModeIsCalled(object arg1, AACommEventArgs arg2)
         {
             _operationMode = (OperationModeType)Convert.ToInt32(arg2.MsgReceived);
             if (arg2.IsError)

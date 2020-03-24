@@ -145,7 +145,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 Power(ON_OFF.OFF);
-                Messenger0.SendMessage(OnOperatioModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
+                Messenger0.SendMessage(OnOperationModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
             }
 
         }
