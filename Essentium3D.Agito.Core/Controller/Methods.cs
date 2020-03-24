@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core.Errors;
+using Essentium3D.Agito.ErrorHandler.Register;
 
 namespace Essentium3D.Agito.Core
 {
@@ -118,7 +119,7 @@ namespace Essentium3D.Agito.Core
             
             if (axis != null)
             {
-                axis.Motor = (MotorStatus)data.MotorOn;
+                axis.Motor = (ON_OFF)data.MotorOn;
                 axis.Position = data.Pos;
                 axis.MotionStat = (MotionStat)data.MotionStat;
                 axis.HomingStat = (HomingStat)data.HomingStat;
@@ -197,7 +198,7 @@ namespace Essentium3D.Agito.Core
         {
             var register = RegistersList.Where(x => x.Name == registerName).FirstOrDefault();
             if (register == null)
-               throw new Exception();
+               throw new RegisterException(REGISTER_ERRORS.NOT_FOUND);
             return $"{register.ControllerPort}{register.Code}";
         }
     }

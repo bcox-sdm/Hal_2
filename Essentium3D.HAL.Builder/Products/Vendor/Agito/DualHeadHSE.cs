@@ -270,21 +270,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void StartCNC()
         {
-            X0.SetMotorStatus(MotorStatus.ON);
+            X0.SetMotorStatus(ON_OFF.ON);
             X0.SetMotionMode(MotionModeType.CNC);
-            Y0.SetMotorStatus(MotorStatus.ON);
+            Y0.SetMotorStatus(ON_OFF.ON);
             Y0.SetMotionMode(MotionModeType.CNC);
-            Z1.SetMotorStatus(MotorStatus.ON);
+            Z1.SetMotorStatus(ON_OFF.ON);
             Z1.SetMotionMode(MotionModeType.CNC);
 
-            Y1.SetMotorStatus(MotorStatus.ON);
+            Y1.SetMotorStatus(ON_OFF.ON);
             Y1.SetMotionMode(MotionModeType.CNC);
 
-            X1.SetMotorStatus(MotorStatus.ON);
+            X1.SetMotorStatus(ON_OFF.ON);
             X1.SetMotionMode(MotionModeType.CNC);
 
             X0.Motion();
             X1.Motion();
+        }
+
+        public void SyncAxes(bool syncEnable)
+        {
+            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesSynchronize_Z")}={Convert.ToInt32(syncEnable)}");
+        }
+
+        public void ResetAxes()
+        {
+            foreach (var axis in MainAxes)
+            {
+                axis.SetMotorStatus(ON_OFF.OFF);
+                axis.SetMotorStatus(ON_OFF.ON);
+            }
+
+            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesReset_Z")}=1");
         }
     }
 }

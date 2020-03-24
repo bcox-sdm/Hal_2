@@ -27,5 +27,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         List<CNCSegment> InitialConfigurationSegments();
         InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
         void StartCNC();
+        void SyncAxes(bool syncEnable);
+        void ResetAxes();
     }
 }

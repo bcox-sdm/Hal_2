@@ -26,7 +26,7 @@ namespace Essentium3D.Agito.Core
             InitializeUserUnits();
             this.Messenger0 = messenger;
             Id = axisId;
-            Status = MotorStatus.OFF;
+            Status = ON_OFF.OFF;
 
         }
 
@@ -36,7 +36,7 @@ namespace Essentium3D.Agito.Core
             Id = axisId;
             PropertiesConfigurationFile = propertiesConfigurationFile;
             this.Messenger0 = messenger;
-            Status = MotorStatus.OFF;
+            Status = ON_OFF.OFF;
             SetParameters(propertiesConfigurationFile);
         }
 

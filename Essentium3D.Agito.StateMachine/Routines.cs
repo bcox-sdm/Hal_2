@@ -55,7 +55,7 @@ namespace Essentium3D.Agito.StateMachine
 
         public void Connect()
         {
-            _wrapper.ControllerMethods.Connect(_wrapper.Product.Controllers);
+            _wrapper.PrinterMethods.Connect(_wrapper.Product.Controllers);
         }
 
         public dynamic CurrentValues()
@@ -66,7 +66,7 @@ namespace Essentium3D.Agito.StateMachine
         public void Disconnect()
         {
             KillAll();
-            _wrapper.ControllerMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
+            _wrapper.PrinterMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
         }
 
         public void Halt()
@@ -142,16 +142,22 @@ namespace Essentium3D.Agito.StateMachine
         public void PrepareMachine()
         {
             _wrapper.Product.MainAxes.ForEach(axis => _wrapper.AxisMethods.PowerOn(axis));
-
-            _wrapper.ControllerMethods.SyncAxes(_wrapper.Product.Controllers.Where(controller => controller.Order > 0).ToList(), true);
+            _wrapper.Product.SyncAxes(true);
+            //_wrapper.PrinterMethods.SyncAxes(product, true);
 
 
         }
         public void ResetAllAxes()
-        {
+        { 
+
+            //_wrapper.PrinterMethods.SyncAxes(f);
+            //_wrapper.Product.SyncAxes(true);
+            _wrapper.Product.ResetAxes();
+            /*
             _wrapper.Product.Controllers
-                .Where(ctrl => (ctrl.GetRegisterCodeByName("AxesReset").Length > 0 && ctrl.Order>0) && ctrl.IsConnected).ToList()
-                .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("AxesReset")}=1"));
+                .Where(ctrl => (ctrl.GetRegisterCodeByName("axesReset_Z").Length > 0 && ctrl.Order>0) && ctrl.IsConnected).ToList()
+                .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("axesReset_Z")}=1"));
+            */
         }
         public void SetDistance(string id, double distance)
         {
@@ -182,7 +188,7 @@ namespace Essentium3D.Agito.StateMachine
 
             _start = false;
             _endFile = false;
-            _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
+            _wrapper.PrinterMethods.ClearCNC(_wrapper.Product.Controllers);
             _wrapper.Product.InitialPosition();
             _wrapper.Product.SetCNCStepMode(false);
 

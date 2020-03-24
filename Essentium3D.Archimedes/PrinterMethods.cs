@@ -2,21 +2,23 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Essentium3D.HAL.Builder.Factory;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.Archimedes
 {
-    public class ControllerMethods
+    public class PrinterMethods
     {
 
         #region Singleton
-        private static ControllerMethods instance = null;
+        private static PrinterMethods instance = null;
         private static object padlock = new object();
-        ControllerMethods()
+        PrinterMethods()
         {
 
         }
 
-        public static ControllerMethods Instance
+        public static PrinterMethods Instance
         {
             get
             {
@@ -24,7 +26,7 @@ namespace Essentium3D.Archimedes
                 {
                     if (instance == null)
                     {
-                        instance = new ControllerMethods();
+                        instance = new PrinterMethods();
                     }
                 }
                 return instance;
@@ -34,15 +36,16 @@ namespace Essentium3D.Archimedes
 
         public void Connect(List<Controller> controllers)
         {
+            
             foreach (Controller controller in controllers)  
                 controller.Connect();
         }
 
-        public void SyncAxes(List<Controller> controllers, bool value)
+        public void SyncAxes(IProduct product, bool value)
         {
-            foreach (var ctrl in controllers)
-                ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}={Convert.ToInt32(value)}");
+           product.SyncAxes(value);
         }
+
 
         public void Disconnect(List<Controller> controllers)
         {
@@ -50,7 +53,7 @@ namespace Essentium3D.Archimedes
                 ctrl.Disconnect();
         }
 
-        public void CrearCNC(List<Controller> controllers)
+        public void ClearCNC(List<Controller> controllers)
         {
             foreach (var ctrl in controllers)
             {
