@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Core.Errors;
 
 namespace Essentium3D.Agito.Core
 {
@@ -114,6 +115,7 @@ namespace Essentium3D.Agito.Core
         private void AllStatDataToAxis(AllStatAxisData data, Axis axis)
         {
             CNC.FreeSpace = Convert.ToInt32(data.CNCAStatus_7);
+            
             if (axis != null)
             {
                 axis.Motor = (MotorStatus)data.MotorOn;
@@ -121,11 +123,11 @@ namespace Essentium3D.Agito.Core
                 axis.MotionStat = (MotionStat)data.MotionStat;
                 axis.HomingStat = (HomingStat)data.HomingStat;
                 axis.MotionReason = (MotionReason)data.MotionReason;
-                var cncMotionStatus = data.CNCAStatus_10;
+                var cncMotionStatus = data.CNCAStatus_10 ;
                 cncMotionStatus &= 0x1;
                 axis.CNCMotionStat = (CNCMotionStat)cncMotionStatus;
-
-                axis.Faults(data.ConFlt);
+                //axis.MotorFault =  new MotorFault(data.ConFlt);
+                //axis.Faults(data.ConFlt);
             }
         }
 
@@ -195,7 +197,7 @@ namespace Essentium3D.Agito.Core
         {
             var register = RegistersList.Where(x => x.Name == registerName).FirstOrDefault();
             if (register == null)
-                return "";
+               throw new Exception();
             return $"{register.ControllerPort}{register.Code}";
         }
     }

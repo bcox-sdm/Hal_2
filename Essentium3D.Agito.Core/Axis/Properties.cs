@@ -2,6 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Messaging;
 using System;
+using Essentium3D.Agito.Core.Errors;
 
 namespace Essentium3D.Agito.Core
 {
@@ -61,6 +62,7 @@ namespace Essentium3D.Agito.Core
         public Messenger Messenger0 { get; set; }
         public MotionModeType MotionMode { get; set; }
         public string PropertiesConfigurationFile { get; set; }
+        //public Error MotorFault { get; set; }
 
         internal int Accel
         {

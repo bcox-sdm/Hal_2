@@ -142,9 +142,9 @@ namespace Essentium3D.Agito.Core
             if (error != 0)
             {
                 uint errorCode = Convert.ToUInt32(error);
-                ErrorListSingleton.Instance.FindErrorByCode(Convert.ToUInt32(error));
+                ErrorListSingleton.Instance.FindErrorByCode(Convert.ToUInt32(error));  //TODO: Not implemented
                 //Console.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
-                throw new AgitoAxisException(errorCode);
+                throw new AxisException(errorCode);
             }
 
         }

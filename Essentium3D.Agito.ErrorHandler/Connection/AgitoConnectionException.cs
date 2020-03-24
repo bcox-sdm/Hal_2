@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Agito.ErrorHandler.Connection
 {
-    public class AAConnectionException : AAException
+    public class AgitoConnectionException : AgitoException
     {
         /// <summary>
         /// Errors related to connection to AAcontroller are assigned to 10000 + ConnectResult
@@ -14,19 +14,19 @@ namespace Essentium3D.Agito.ErrorHandler.Connection
         //public AAConnectionException() : base() { }
         //public AAConnectionException(string message) : base(message) { }
         //public AAConnectionException(string message, System.Exception inner) : base(message, inner) { }
-        public AAConnectionException(ConnectResult connectResult) : base()
+        public AgitoConnectionException(ConnectResult connectResult) : base()
         {
             ConnectResult = connectResult;
             ErrorCode = (uint)connectResult + AACommErrors;
         }
 
-        public AAConnectionException(ConnectResult connectResult, string message) : base(message)
+        public AgitoConnectionException(ConnectResult connectResult, string message) : base(message)
         {
             ConnectResult = connectResult;
             ErrorCode = (uint)connectResult + AACommErrors;
         }
 
-        public AAConnectionException(ConnectResult connectResult, string message, System.Exception inner) : base(message, inner)
+        public AgitoConnectionException(ConnectResult connectResult, string message, System.Exception inner) : base(message, inner)
         {
             ConnectResult = connectResult;
             ErrorCode = (uint)connectResult + AACommErrors;
@@ -35,9 +35,9 @@ namespace Essentium3D.Agito.ErrorHandler.Connection
         public override string ToString()// Replace with Struct that holds both message
         {
             if (string.IsNullOrEmpty(Message))
-                return AAConnectionError.Error[ConnectResult];
+                return AgitoConnectionError.Error[ConnectResult];
             else
-                return "Connection Exception Message:" + AAConnectionError.Error[ConnectResult] + "\nBase Exception Message:" + Message;
+                return "Connection Exception Message:" + AgitoConnectionError.Error[ConnectResult] + "\nBase Exception Message:" + Message;
         }
 
 

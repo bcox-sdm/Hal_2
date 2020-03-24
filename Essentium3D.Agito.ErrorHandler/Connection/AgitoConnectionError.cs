@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Agito.ErrorHandler.Connection
 {
-    public static class AAConnectionError
+    public static class AgitoConnectionError
     {
         public static readonly Dictionary<ConnectResult, string> Error = new Dictionary<ConnectResult, string>()
         {

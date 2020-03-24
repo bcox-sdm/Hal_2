@@ -1,9 +1,37 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Essentium3D.Agito.ErrorHandler.Axis
 {
-    public static class AAAxisFault
+    public class AxisException : AgitoException
     {
+        /// <summary>
+        /// Errors related to AAaxis are assigned to 10000 + code_val returned from *ConFlt
+        /// </summary>
+
+        public AxisException(uint errorCode) : base()
+        {
+            ErrorCode =  errorCode;
+        }
+
+        public AxisException(uint errorCode, string message) : base(message)
+        {
+            ErrorCode = errorCode;
+        }
+
+        public AxisException(uint errorCode, string message, Exception inner) : base(message, inner)
+        {
+            ErrorCode = errorCode;
+        }
+
+        public override string ToString()
+        {
+            if (string.IsNullOrEmpty(Message))
+                return Error[ErrorCode];
+            else
+                return $"\nAxis Exception Message: {Error[ErrorCode]} \nBase Exception Message: {Message}";
+        }
+
         public static readonly Dictionary<uint, string> Error = new Dictionary<uint, string>()
         {
             { 0    ,  "No fault has occurred" },
@@ -38,5 +66,6 @@ namespace Essentium3D.Agito.ErrorHandler.Axis
             {1029  ,  "The selected auxiliary encoder type is currently not supported" },
             {1034  ,  "STO2 activated or internal amp. power failure, Motion ended: Unexpected Motor Off" }
         };
+
     }
 }
