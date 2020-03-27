@@ -207,7 +207,11 @@ namespace Essentium3D.Agito.StateMachine
                 Task readFileTask = ReadFile(_buffer, FileToProcess);
                 Task sendSegments = QueueSegments(_buffer);
 
+                if(readFileTask.IsFaulted)
+                    throw readFileTask.Exception;
 
+                if (sendSegments.IsFaulted)
+                    throw sendSegments.Exception;
 
                 Task.WaitAll(sendSegments, readFileTask);
             }
@@ -334,8 +338,7 @@ namespace Essentium3D.Agito.StateMachine
                             if (list != null)
                             {
                                 window.AddRange(list);
-                                //int bufferAvalible = _wrapper.Product.InitialCncConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialCncConfiguration.ComputerBufferSize : _wrapper.Product.InitialCncConfiguration.ComputerBufferSize;
-                                //TODO Wrong Buffer Size Calculation
+                                //int bufferAvalible = _wrapper.Product.InitialCncConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialCncConfiguration.ComputerBufferSize : _wrapper.Product.InitialCncConfiguration.ComputerBufferSize; 
                                 if (window.Count > _wrapper.Product.InitialCncConfiguration.ComputerBufferSize)
                                 {
                                     //Console.WriteLine("SendPackage");
