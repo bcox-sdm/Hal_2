@@ -41,12 +41,6 @@ namespace Essentium3D.Archimedes
                 controller.Connect();
         }
 
-        public void SyncAxes(IProduct product, bool value)
-        {
-           product.SyncAxes(value);
-        }
-
-
         public void Disconnect(List<Controller> controllers)
         {
             foreach (var ctrl in controllers)

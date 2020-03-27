@@ -13,7 +13,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class SingleHeadHSE : IBuilder, IProduct
+    public class SingleHeadHSE :  IBuilder, IProduct
     {
         #region Config Files Namespaces
         private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
@@ -390,12 +390,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion
 
-        #region Extension Methods
+        #region Concrete Methods
 
-        public void SyncAxes(bool syncEnable)
-        {
-            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesSynchronize_Z")}={Convert.ToInt32(syncEnable)}");
-        }
 
         public void ResetAxes()
         {
@@ -405,8 +401,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 axis.SetMotorStatus(ON_OFF.ON);
             }
 
+            SyncAxes_Reset();
+        }
+
+
+        #endregion
+
+        #region Synchronize Axes Methods
+
+
+        public void SyncAxes_Enable()
+        {
+            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesSynchronize_Z")}=1");
+        }
+
+        public void SyncAxes_Disable()
+        {
+            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesSynchronize_Z")}=0");
+        }
+
+        public void SyncAxes_Home()
+        {
+            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesHome_Z")}=1");
+        }
+
+        public void SyncAxes_Reset()
+        {
             Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesReset_Z")}=1");
         }
+
 
         #endregion
 

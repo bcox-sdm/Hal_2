@@ -76,32 +76,16 @@ namespace Essentium3D.Agito.Core
                 case HomingStat.NoHoming:
                     //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
                     break;
-                case HomingStat.HomingSuccessfully:
-                    //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
-                    break;
+                case HomingStat.HomingSuccessfully:break;
                 case HomingStat.Error1:
-                    HomingError(_homingStat);
-                    break;
                 case HomingStat.Error2:
-                    HomingError(_homingStat);
-                    break;
                 case HomingStat.Error3:
-                    HomingError(_homingStat);
-                    break;
                 case HomingStat.Error4:
-                    HomingError(_homingStat);
-                    break;
                 case HomingStat.Error5:
-                    HomingError(_homingStat);
-                    break;
                 case HomingStat.Error6:
-                    HomingError(_homingStat);
-                    break;
                 case HomingStat.Error7:
-                    HomingError(_homingStat);
-                    break;
                 case HomingStat.Error8:
-                    HomingError(_homingStat);
+                  //  HomingError(_homingStat);
                     break;
                 default:
                     //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}");
@@ -154,24 +138,13 @@ namespace Essentium3D.Agito.Core
             if (MotionMode != mode)
             {
                 Messenger0.SendMessage(OnMotionModeIsCalled, $"{Id}MotionMode = {(int)mode}", MessageType.Regular);
-                while (MotionMode != mode)
-                {
-
-                }
-                //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionMode:{_motorMode}");
             }
         }
         public void SetMotorStatus(ON_OFF status) {
-            if (Motor != status)
-            {
-                Messenger0.SendMessage(OnMotorOnIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
-                while (Motor != status)
-                {
-
-                }
-                
-            }
+            Messenger0.SendMessage(OnMotorOnIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
         }
+
+
         public void SetSpeed(int speed)
         {
             if ((speed > -60000000) && (speed <= 60000000))

@@ -17,23 +17,17 @@ namespace Essentium3D.Agito.ConsoleTest
             PrintProcess process = new PrintProcess(new Routines(archimedes));
             presskey();
             process.Connect();
-            presskey();
-            process.Homing();
-            presskey();
-
-            //process.SetVelocity("X", 100);
-            //presskey();
-            //process.SetDistance("X", 500);
-            //presskey();
-            //process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
-            //presskey();
-            //process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
-            //presskey();
-            process.SelectFile(@"House.UserProg.txt", "C:/");
-            process.Start();
-
-            presskey();
-           
+            process.Home();
+            //  process.SetVelocity("X", 10000);
+            //  process.SetDistance("X", 50000);
+            //  process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+            //  presskey();
+            //  process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
+            //   presskey();
+              process.SelectFile(@"Test01-SolidCube_RoomTemp.nc", @"C:\GcodeFiles\");
+              process.Start();
+            //  presskey();
+            process.TurnOff();
         }
 
         private static void presskey()

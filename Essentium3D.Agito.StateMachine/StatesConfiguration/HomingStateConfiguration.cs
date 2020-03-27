@@ -3,6 +3,7 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
@@ -29,14 +30,26 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnActivate()
         {
-            StartCheckTask();
+            try
+            {
+                //Wait for the messages to be received
+                Thread.Sleep(500);
+                //Start monitoring the routine
+                StartCheckTask();
+            }
+            catch (Exception ex)
+            {
+
+                _machine.Fire(MainTrigger.Abort);
+            }
+           
         }
 
         private static void OnEntry()
         {
             try
             {
-                _routine.Home();
+                _routine.HomeAll();
             }
             catch (Exception ex)
             {

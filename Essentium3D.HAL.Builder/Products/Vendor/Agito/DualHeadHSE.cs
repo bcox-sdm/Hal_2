@@ -287,7 +287,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             X1.Motion();
         }
 
-        public void SyncAxes(bool syncEnable)
+        public void SyncAxes_Enable()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SyncAxes_Disable()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SyncAxes_Enable(bool syncEnable)
         {
             Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesSynchronize_Z")}={Convert.ToInt32(syncEnable)}");
         }
@@ -301,6 +311,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
 
             Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesReset_Z")}=1");
+        }
+
+        public void SyncAxes_Home()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SyncAxes_Reset()
+        {
+            throw new NotImplementedException();
         }
     }
 }

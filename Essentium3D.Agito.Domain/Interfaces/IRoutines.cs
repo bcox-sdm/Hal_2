@@ -11,7 +11,7 @@
         dynamic CurrentValues();
         void Disconnect();
         void Halt();
-        void Home();
+        void HomeAll();
         void Hozzle(bool value);
         bool IsJogging(string axisId);
 

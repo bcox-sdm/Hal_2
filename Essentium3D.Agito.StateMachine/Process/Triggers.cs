@@ -22,9 +22,9 @@ namespace Essentium3D.Agito.StateMachine.Process
             // Fire(MainTrigger.Halt);
             _routines.Halt();
         }
-        public void Homing() => Fire(MainTrigger.Home);
+        public void Home() => Fire(MainTrigger.Home);
         public void Start() => Fire(MainTrigger.Run);
-        public void TurningOff() => Fire(MainTrigger.TurnOff);
+        public void TurnOff() => Fire(MainTrigger.TurnOff);
         public void Jog(string axisId, JogType jogType, Directions direction) {
             switch (jogType)
             {
