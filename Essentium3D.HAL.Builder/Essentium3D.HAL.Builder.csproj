@@ -71,6 +71,7 @@
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\MCommand.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\SCommand .cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\TCommand.cs" />
+    <Compile Include="Products\Vendor\Agito\Toolhead\Toolhead.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />
   </ItemGroup>

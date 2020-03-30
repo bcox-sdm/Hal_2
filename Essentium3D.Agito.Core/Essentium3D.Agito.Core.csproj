@@ -71,7 +71,6 @@
     <Compile Include="Register\Constructors.cs" />
     <Compile Include="Register\Methods.cs" />
     <Compile Include="Register\Register.cs" />
-    <Compile Include="Toolhead\Toolhead.cs" />
     <Compile Include="UserUnits.cs" />
   </ItemGroup>
   <ItemGroup>

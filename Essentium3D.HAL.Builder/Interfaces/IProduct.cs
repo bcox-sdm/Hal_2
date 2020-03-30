@@ -3,6 +3,7 @@ using Essentium3d.Agito.Segments;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {

@@ -4,8 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq.Expressions;
+using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-namespace Essentium3D.Agito.Core
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public class Toolhead
     {
