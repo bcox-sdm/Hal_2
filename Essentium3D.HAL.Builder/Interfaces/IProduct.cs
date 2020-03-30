@@ -9,19 +9,19 @@ namespace Essentium3D.HAL.Builder.Interfaces
     public interface IProduct
     {
         Axis GetToolHeadAxis(string CNCName, int ToolHeadId);
+        Toolhead GetToolHeadById(int toolHeadId);
 
-        Register GetRegister(string name, int ToolHeadId);
-
-        List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes);
-
-        List<CNCSegment> ParseGnodeToSegment(Gnode node);
-
-        List<Controller> Controllers { get; set; }
         List<Axis> MainAxes { get; set; }
         List<Axis> SynchronizedAxes { get; set; }
         List<CNCAxis> Heaters { get; set; }
         List<CNCAxis> Extruders { get; set; }
+        List<Toolhead> ToolHeads { get; set; }
 
+        //TODO: These methods are too specific of Agito
+        Register GetRegister(string name, int ToolHeadId);
+        List<Controller> Controllers { get; set; }
+        List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes);
+        List<CNCSegment> ParseGnodeToSegment(Gnode node);
         void InitialPosition();
         void SetCNCStepMode(bool stepMode);
         List<CNCSegment> InitialConfigurationSegments();
@@ -32,5 +32,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void ResetAxes();
         void SyncAxes_Home();
         void SyncAxes_Reset();
+
     }
 }

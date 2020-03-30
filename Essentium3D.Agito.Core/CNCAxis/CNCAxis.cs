@@ -1,7 +1,11 @@
-﻿using Essentium3D.Agito.Domain.Configuration;
+﻿using System;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Messaging;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization.Formatters;
+using Essentium3D.Agito.ErrorHandler;
+
 namespace Essentium3D.Agito.Core
 {
     public partial class CNCAxis : Axis

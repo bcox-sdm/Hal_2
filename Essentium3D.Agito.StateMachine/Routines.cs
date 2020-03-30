@@ -217,7 +217,7 @@ namespace Essentium3D.Agito.StateMachine
             }
             catch (Exception ex)
             {
-                throw new Exception($"{ex}");
+                throw ex;
             }
             
 

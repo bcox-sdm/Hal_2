@@ -199,7 +199,7 @@ namespace Essentium3D.Agito.Core
             var register = RegistersList.Where(x => x.Name == registerName).FirstOrDefault();
             if (register == null)
                throw new RegisterException(REGISTER_ERRORS.NOT_FOUND);
-            return $"{register.ControllerPort}{register.Code}";
+            return register.ToString();
         }
     }
 }

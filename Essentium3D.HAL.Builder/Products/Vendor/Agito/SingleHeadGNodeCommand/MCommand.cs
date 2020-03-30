@@ -40,7 +40,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
   
             Register registerExtruderTemp = product.GetRegister("TempRefCNC_H1", 0);
           
-            T9WriteToArray setRatio = new T9WriteToArray((ArrayType)Enum.Parse(typeof(ArrayType), registerExtruderTemp.ArrayType), registerExtruderTemp.Index, (int)node.Motion.ExtruderTemp* 1000);
+            T9WriteToArray setRatio = new T9WriteToArray( registerExtruderTemp.ArrayType, registerExtruderTemp.Index, (int)node.Motion.ExtruderTemp* 1000);
             result.Add(setRatio.GetSegment());
 
             return result;
@@ -52,7 +52,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             Register registerExtruderTemp = product.GetRegister("TempRefCNC_H1", 0);
 
-            T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait((ArrayType)Enum.Parse(typeof(ArrayType), registerExtruderTemp.ArrayType), registerExtruderTemp.Index, new int[] {0 , (int)node.Motion.ExtruderTemp*1000,0, 1 }, 203, TriggerType.EqualTo, 0);
+            T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(registerExtruderTemp.ArrayType, registerExtruderTemp.Index, new int[] {0 , (int)node.Motion.ExtruderTemp*1000,0, 1 }, 203, TriggerType.EqualTo, 0);
             result.Add(wait.GetSegment());
 
             return result;

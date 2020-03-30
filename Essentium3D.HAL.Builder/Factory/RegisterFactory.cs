@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 namespace Essentium3D.HAL.Builder.Factory
@@ -46,11 +47,11 @@ namespace Essentium3D.HAL.Builder.Factory
             return new Register(name, code);
         }
 
-        public Register Create(string controllerPort, string arrayType, int index)
+        public Register Create(string controllerPort, ArrayType arrayType, int index)
         {
             return new Register(controllerPort, arrayType, index);
         }
-        public Register Create(string name, string controllerPort, string arrayType, int index)
+        public Register Create(string name, string controllerPort, ArrayType arrayType, int index)
         {
             return new Register(name, controllerPort, arrayType, index);
         }

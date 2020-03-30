@@ -36,6 +36,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
             catch (Exception e)
             {
+                Console.WriteLine($"NonCriticalError: {e}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
            

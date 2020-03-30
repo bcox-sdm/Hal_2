@@ -11,6 +11,7 @@ namespace Essentium3D.HAL.Builder.Configuration
         public static string HSE = "HSE";
         public static string SINGLE_HEAD = "SingleHead";
         public static string DUAL_HEAD = "DualHead";
+        public static string COMMON = "Common";
 
         public static string MESSAGING = "Messaging";
 
@@ -50,5 +51,7 @@ namespace Essentium3D.HAL.Builder.Configuration
 
 
         public static string CNCINITCONFIG = "CNCInitConfig.xml";
+
+
     }
 }

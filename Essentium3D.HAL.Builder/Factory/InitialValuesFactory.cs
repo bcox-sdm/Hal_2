@@ -53,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Factory
 
         private const string TOOLHEAD = "ToolHead";
         private const string JUMPVELOCITES = "JumpVelocites";
-        private const string MAXAXISACCELERATION = "MaxAxisAcceleration";
+        private const string MAxAxisACCELERATION = "MaxAxisAcceleration";
 
         private const string AXIS = "Axis";
         private const string VALUE = "Value";
@@ -99,7 +99,7 @@ namespace Essentium3D.HAL.Builder.Factory
                     toolhead.JumpVelocities.Add(value);
                 }
 
-                foreach (XmlNode child in node.SelectNodes(MAXAXISACCELERATION))
+                foreach (XmlNode child in node.SelectNodes(MAxAxisACCELERATION))
                 {
                     InitialConfigurationAxisValue value = new InitialConfigurationAxisValue();
                     value.Axis = child.SelectSingleNode(AXIS).InnerText;

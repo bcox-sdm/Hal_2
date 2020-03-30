@@ -11,6 +11,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -19,6 +20,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
         private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
         private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
+        private string commontNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.COMMON}";
         public DualHeadHSE()
         {
             Build();
@@ -36,7 +38,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public List<CNCAxis> Heaters { get; set; }
         public List<CNCAxis> Extruders { get; set; }
         public List<Controller> Controllers { get; set; }
-
+        public List<Toolhead> ToolHeads { get; set; }
 
         Controller Controller0 { get; set; }
         Controller Controller1 { get; set; }
@@ -49,7 +51,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         List<Register> Controller0Registers { get; set; }
         List<Register> Controller1Registers { get; set; }
         List<Register> Controller2Registers { get; set; }
-        List<Toolhead> Toolheads { get; set; }
 
         public InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
 
@@ -115,9 +116,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private void CreateRegisters()
         {
-            Controller0Registers = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
-            Controller1Registers = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_1}");
-            Controller2Registers = RegisterFactory.Instance.CreateList($"{defaultNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_2}"); // TODO: improve names
+            Controller0Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
+            Controller1Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_1}");
+            Controller2Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_2}"); // TODO: improve names
         }
 
 
@@ -146,7 +147,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public Axis GetToolHeadAxis(string CNCName, int ToolHeadId)
         {
-            Toolhead toolHead = Toolheads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
+            Toolhead toolHead = ToolHeads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
             if (toolHead != null)
             {
                 Axis axis = toolHead.GetAxisByCNCName(CNCName);
@@ -171,7 +172,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public Register GetRegister(string name, int ToolHeadId)
         {
-            Toolhead toolHead = Toolheads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
+            Toolhead toolHead = ToolHeads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
             if (toolHead != null)
             {
                 Register register = toolHead.Extruder.GetRegisterByName(name);
@@ -186,6 +187,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 }
             }
             return null;
+        }
+
+        /// <summary>
+        /// IProduct method that returns the ToolHead with Id = <paramref name="toolHeadId"/>
+        /// If  <paramref name="toolHeadId"/> is not found on the product an exception is thrown.
+        /// </summary>
+        /// <param name="toolHeadId"> T0 = 0, T1 = 1</param>
+        /// <returns></returns>
+        public Toolhead GetToolHeadById(int toolHeadId)
+        {
+            var toolHead = ToolHeads.FirstOrDefault(C => C.Id == toolHeadId);
+            if (toolHead == null)
+                throw new Exception($"Product do not support ToolHead Id: T{toolHeadId}");
+            return toolHead;
         }
 
         public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
@@ -205,9 +220,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void CreateToolhead()
         {
-            Toolheads = new List<Toolhead>();
-            Toolheads.Add(ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, E0));
-            Toolheads.Add(ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_1}", new List<Axis> { X1, Y1, Z1 }, E1, H1));
+            ToolHeads = new List<Toolhead>(){
+                ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, E0),
+                ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_1}", new List<Axis> { X1, Y1, Z1 }, E1, H1)
+        };
+            
         }
 
         List<CNCSegment> IProduct.InitialConfigurationSegments()
@@ -287,20 +304,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             X1.Motion();
         }
 
-        public void SyncAxes_Enable()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void SyncAxes_Disable()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void SyncAxes_Enable(bool syncEnable)
-        {
-            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesSynchronize_Z")}={Convert.ToInt32(syncEnable)}");
-        }
 
         public void ResetAxes()
         {
@@ -310,17 +313,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 axis.SetMotorStatus(ON_OFF.ON);
             }
 
-            Controller2.SendRegister($"{Controller2.GetRegisterCodeByName("axesReset_Z")}=1");
+            SyncAxes_Reset();
+        }
+
+        #region Synchronize Axes Methods
+
+
+        public void SyncAxes_Enable()
+        {
+            Controller2.SendRegister($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}=1");
+        }
+
+        public void SyncAxes_Disable()
+        {
+            Controller2.SendRegister($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}=0");
         }
 
         public void SyncAxes_Home()
         {
-            throw new NotImplementedException();
+            Controller2.SendRegister($"{Controller2_Registers.AXES_HOME_Z}=1");
         }
 
         public void SyncAxes_Reset()
         {
-            throw new NotImplementedException();
+            Controller2.SendRegister($"{Controller2_Registers.AXES_RESET_Z}=1");
         }
+
+        #endregion
     }
 }
