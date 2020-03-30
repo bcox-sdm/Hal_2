@@ -9,6 +9,7 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
@@ -39,12 +40,12 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public ToolHead Create(List<Axis> axes, CNCAxis extruder, CNCAxis heater) 
+        public ToolHead Create(List<Axis> axes, Extruder extruder, Heater heater) 
         {
             return new ToolHead(axes, extruder, heater);
         }
 
-        public ToolHead Create(string name, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
+        public ToolHead Create(string name, List<Axis> axes, Extruder extruder, Heater heater)
         {
             return new ToolHead(name, axes, extruder, heater);
         }
@@ -54,7 +55,7 @@ namespace Essentium3D.HAL.Builder.Factory
         //    return new Toolhead(name, suffix, axes, extruder, heater);
         //}
 
-        public ToolHead Create(string configurationPropertiesFile, ToolheadConfiguration configuration, List<Axis> inputAxes , CNCAxis extruder, CNCAxis heater)
+        public ToolHead Create(string configurationPropertiesFile, ToolheadConfiguration configuration, List<Axis> inputAxes , Extruder extruder, Heater heater)
         {
             string axisName = string.Empty;
             List<Axis> axes = new List<Axis>();

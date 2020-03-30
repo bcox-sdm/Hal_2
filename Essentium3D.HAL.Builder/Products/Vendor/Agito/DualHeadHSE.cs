@@ -263,7 +263,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void CreateToolhead()
         {
             ToolHeads = new List<ToolHead>(){
-                ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, E0),
+                ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, H0),
                 ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_1}", new List<Axis> { X1, Y1, Z1 }, E1, H1)
         };
             

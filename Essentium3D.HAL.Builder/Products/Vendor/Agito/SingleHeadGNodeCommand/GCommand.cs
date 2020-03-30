@@ -45,17 +45,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
-            Axis xAxis = product.GetToolHeadAxis("X", 0);
-            Axis yAxis = product.GetToolHeadAxis("Y", 0);
-            Axis zAxis = product.GetToolHeadAxis("Z1", 0);
-            Axis eAxis = product.GetToolHeadAxis("E", 0);
 
             var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
 
-            //Register registerExtRatio = toolHead.
-            // TODO Make it Flexible for dual head
-            Register registerExtRatio = new Register(nameof(Controller0_Registers.EXTRUDER_RATIO_E0), Controller0_Registers.EXTRUDER_RATIO_E0); // product.GetRegister(nameof(EXTRUDER_RATIO_E0), 0);
-            Register registerExtTarget = new Register(nameof(Controller0_Registers.EXTRUDER_TARGET_E0), Controller0_Registers.EXTRUDER_TARGET_E0);//product.GetRegister("ExtTrgt", 0);
+            Axis xAxis = toolHead.X;
+            Axis yAxis = toolHead.Y;
+            Axis zAxis = toolHead.Z;
+            Axis eAxis = toolHead.Extruder;
+            Register registerExtRatio = toolHead.Extruder.CncRatio;
+            Register registerExtTarget = toolHead.Extruder.CncTarget;
+            Register registerMotionMode = toolHead.Extruder.CncMotionMode;
+            Register registerExtSpeed = toolHead.Extruder.CncSpeed;
 
 
             if (node.ArgsDictionary.ContainsKey('X'))
@@ -82,19 +82,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             if (node.ArgsDictionary.ContainsKey('E'))
             {
-                if (axis.Count == 0 && axisZ.Count == 0)
+                if (axis.Count == 0 && axisZ.Count == 0)  //Only E motion || node.IsOnlyEMove
                 {
-                    int feedRate = (int)(node.Motion.Feedrate  * 1000 );
+                    //Conversion to Micrometers
+                    int feedRate = (int)(node.Motion.Feedrate  * 1000 );  // [um/s] 
+                    int targetPosition = (int)(node.E * 1000);  // [um] 
                     if (node.Code == 28)
                     {
-                        feedRate = 100000;
+                        feedRate = 100000;  // [um/s] TODO: Use CNCInit default Home Speed
                     }
-                    var wait = new T18MultipleWriteToUserArrayAndWait( registerExtTarget.ArrayType, registerExtTarget.Index, new int[] { (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator), feedRate, 1, (int)ExtruderMotionModeType.PTP }, 103, TriggerType.EqualTo, (int)ExtruderMotionModeType.STANDBY);
+                    var wait = new T18MultipleWriteToUserArrayAndWait( 
+                        registerExtTarget.ArrayType,
+                        registerExtTarget.Index,
+                        new int[] { targetPosition,feedRate, 1, (int)ExtruderMotionModeType.PTP },
+                        registerMotionMode.Index,
+                        TriggerType.EqualTo,
+                        (int)ExtruderMotionModeType.STANDBY);
                     result.Add(wait.GetSegment());
                 }
                 else
                 {
-                    var setRatio = new T9WriteToArray(registerExtRatio.ArrayType, registerExtRatio.Index, (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator));
+                    var setRatio = new T9WriteToArray(
+                        registerExtRatio.ArrayType,
+                        registerExtRatio.Index,
+                        (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator));
                     result.Add(setRatio.GetSegment());
                 }
             }
@@ -103,7 +114,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 int feedRate = (int)(node.Motion.Feedrate * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator);
                 if (node.Code == 28)
                 {
-                    feedRate = 100000;
+                    feedRate = 100000; // [um/s] TODO: Use CNCInit default Home Speed
                 }
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, 0);
                 result.Add(newSegment.GetSegment());
@@ -118,13 +129,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
-            Axis xAxis = product.GetToolHeadAxis("X", 0);
-            Axis yAxis = product.GetToolHeadAxis("Y", 0);
-            Axis zAxis = product.GetToolHeadAxis("Z", 0);
-            Axis eAxis = product.GetToolHeadAxis("E", 0);
-            Register registerExtRatio = new Register(nameof(Controller0_Registers.EXTRUDER_RATIO_E0), Controller0_Registers.EXTRUDER_RATIO_E0); // product.GetRegister("Ext_c_ratio", 0);
-            Register registerExtTarget = new Register(nameof(Controller0_Registers.EXTRUDER_TARGET_E0), Controller0_Registers.EXTRUDER_TARGET_E0);//product.GetRegister("ExtTrgt", 0);
+            var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
 
+            Axis xAxis = toolHead.X;
+            Axis yAxis = toolHead.Y;
+            Axis zAxis = toolHead.Z;
+            Axis eAxis = toolHead.Extruder;
+            Register registerExtRatio = toolHead.Extruder.CncRatio;
+            Register registerExtTarget = toolHead.Extruder.CncTarget;
+            Register registerMotionMode = toolHead.Extruder.CncMotionMode;
+            Register registerExtSpeed = toolHead.Extruder.CncSpeed;
 
             if (node.ArgsDictionary.ContainsKey('X'))
             {
@@ -140,8 +154,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             }
             if (node.ArgsDictionary.ContainsKey('E'))
             {
-
-                var wait = new T18MultipleWriteToUserArrayAndWait(registerExtTarget.ArrayType, registerExtTarget.Index, new int[] { (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator), 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, 103, TriggerType.EqualTo, (int)ExtruderMotionModeType.STANDBY);
+                //Conversion to Micrometers
+                int targetPosition = (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator);  // [denominator] 
+                var wait = new T18MultipleWriteToUserArrayAndWait(
+                    registerExtTarget.ArrayType, registerExtTarget.Index,
+                    new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION },
+                    registerMotionMode.Index,
+                    TriggerType.EqualTo,
+                    (int)ExtruderMotionModeType.STANDBY);
                 result.Add(wait.GetSegment());
             }
             if (axis.Count > 0)
