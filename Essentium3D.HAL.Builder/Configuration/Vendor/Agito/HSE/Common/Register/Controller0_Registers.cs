@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers
+﻿namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers
 {
     public static class Controller0_Registers
     {
@@ -31,5 +25,4 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string K1_H0 = "AGenData[802]";	//From file: controller0.main.pup2
         public const string LOCK = "AGenData[806]";	//From file: controller0.main.pup2
     }
-
 }

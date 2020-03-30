@@ -57,7 +57,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             Register registerMotionMode = toolHead.Extruder.CncMotionMode;
             Register registerExtSpeed = toolHead.Extruder.CncSpeed;
 
-
+            //TODO: Change to Enum
             if (node.ArgsDictionary.ContainsKey('X'))
             {
                 axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), xAxis.Port), TargetPosition = (int)(node.X * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator) });

@@ -17,7 +17,7 @@ namespace Essentium3D.Agito.Core
         /// <returns></returns>
         public override string ToString()
         {
-            return $"{ControllerPort}{nameof(ArrayType)}[{Index}]";
+            return $"{ControllerPort}{System.Enum.GetName(typeof(ArrayType), ArrayType)}[{Index}]";
         }
 
         public string Code { get { return $"{nameof(ArrayType)}[{Index}]"; } }

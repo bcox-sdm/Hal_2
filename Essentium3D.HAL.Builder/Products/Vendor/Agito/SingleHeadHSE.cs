@@ -25,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
         private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
         private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
-        private string commontNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.COMMON}";
+        private string commonNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.COMMON}";
 
         #endregion
 
@@ -199,9 +199,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private void CreateRegisters()
         {
 
-            Controller0Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
-            Controller2Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_2}");
-            
+            Controller0Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller0_Registers)); 
+            // RegisterFactory.Instance.CreateList($"{commonNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
+            Controller2Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller2_Registers)); 
+            // RegisterFactory.Instance.CreateList($"{commonNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_2}");
+
         }
 
         /// <summary>

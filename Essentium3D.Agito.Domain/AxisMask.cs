@@ -2,17 +2,7 @@
 
 namespace Essentium3D.Agito.Domain
 {
-    public enum AxisMask
-    {
-        [Description("A")] A = 1,
-        [Description("B")] B = 2,
-        [Description("C")] C = 4,
-        [Description("D")] D = 8,
-        [Description("E")] E = 16,
-        [Description("F")] F = 32,
-        [Description("G")] G = 64
-    };
-
+    
     public enum CNCAxisId
     {
         [Description("A")] A = 0,
@@ -24,7 +14,6 @@ namespace Essentium3D.Agito.Domain
         [Description("G")] G = 6,
         [Description("H")] H = 7,
         [Description("None")] None = 0xF,
-
     }
 
     public enum ControllerPort

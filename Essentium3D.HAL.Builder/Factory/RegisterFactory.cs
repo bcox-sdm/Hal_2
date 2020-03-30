@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
@@ -71,6 +73,27 @@ namespace Essentium3D.HAL.Builder.Factory
                 registers.Add(register);
             }
 
+            return registers;
+        }
+
+        public List<Register> CreateListFromObject(System.Type type)
+        {
+            var registers = new List<Register>();
+
+            // Gets all public and static fields
+            FieldInfo[] fieldInfos = type.GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+
+            // Go through the list and only pick out the constants
+            foreach (FieldInfo fi in fieldInfos)
+                // IsLiteral determines if its value is written at  compile time and not changeable
+                // IsInitOnly determine if the field can be set in the body of the constructor
+                // For C# a field which is readonly keyword would have both true but a const field would have only IsLiteral equal to true
+                if (fi.IsLiteral && !fi.IsInitOnly) 
+                {
+                    var name = fi.Name;
+                    var code = fi.GetValue(null) as string;
+                    registers.Add(new Register(name, code));
+                }
             return registers;
         }
     }

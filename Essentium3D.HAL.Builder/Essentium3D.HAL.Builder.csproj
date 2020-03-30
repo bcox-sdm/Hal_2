@@ -41,9 +41,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Registers\Controller0_Registers.cs" />
-    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Registers\Controller1_Registers.cs" />
-    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Registers\Controller2_Registers.cs" />
+    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller0_Registers.cs" />
+    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller1_Registers.cs" />
+    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller2_Registers.cs" />
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
     <Compile Include="Configuration\XMLFileNames.cs" />
     <Compile Include="Configuration\XMLFileNamespaces.cs" />
@@ -164,7 +164,7 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Messaging\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Registers\Controller2.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller2.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\E1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\H1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Controller\Controller2.xml">
@@ -187,10 +187,10 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Registers\Controller1.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller1.xml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Registers\Controller0.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller0.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E0.xml" />
