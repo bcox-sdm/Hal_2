@@ -13,9 +13,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         //AxisId
 
-        
-        
-
         public Axis()
         {
             InitializeUserUnits();

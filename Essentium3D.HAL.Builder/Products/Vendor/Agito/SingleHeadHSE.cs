@@ -15,6 +15,7 @@ using System.Linq;
 using Essentium3D.Agito.ErrorHandler.Axis;
 using Essentium3D.Agito.ErrorHandler.Register;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -49,10 +50,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// Bed Axes
         /// </summary>
         private Axis Z1, Z2, Z3;
+
         /// <summary>
         /// T0 Extruder and Heater
         /// </summary>
-        private CNCAxis E0, H0;
+        private Extruder E0;
+        private Heater   H0;
 
         /// <summary>
         /// Controller #0 contains the main axes of T0 and the lead Z axis
@@ -74,11 +77,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Heaters: H0
         /// </summary>
-        public List<CNCAxis> Heaters { get; set; }
+        public List<Heater> Heaters { get; set; }
         /// <summary>
         /// Extruders: E0
         /// </summary>
-        public List<CNCAxis> Extruders { get; set; }
+        public List<Extruder> Extruders { get; set; }
 
 
         /// <summary>
@@ -112,14 +115,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// List of registers used on the User Programs of Controller #2
         /// </summary>
         private List<Register> Controller2Registers { get; set; }
+
         /// <summary>
         /// Toolheads of Single Head Product: Only T0 is declared on build process
         /// </summary>
-        public List<Toolhead> ToolHeads { get; set; }
+        public List<ToolHead> ToolHeads { get; set; }
+
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
         public InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
+
         #endregion
 
         #region Builder Methods
@@ -135,7 +141,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateControllers();
             CreateControllersList();
             CreateCncAxes();
-            CreateToolhead();
+            CreateToolHead();
             CreateInitialCncConfiguration();
         }
         /// <summary>
@@ -161,14 +167,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             X0 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X0}", new AxisConfiguration(), Messenger0); //X xml configuration file
             Y0 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y0}", new AxisConfiguration(), Messenger0); //Y xml configuration file
             Z1 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z1}", new AxisConfiguration(), Messenger0); //Z1 xml configuration file
-            E0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_0}", new AxisConfiguration(), Messenger0); //E xml configuration file
+            E0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_0}", new AxisConfiguration(), Messenger0) as Extruder; //E xml configuration file
 
             Z2 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z2}", new AxisConfiguration(), Messenger2); //Z2 xml configuration file
             Z3 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z3}", new AxisConfiguration(), Messenger2); //Z3 xml configuration file
             
             // Messenger0 is the CNC messenger
             // Messenger2 is the default messenger used by non-cnc mode
-            H0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_0}", new AxisConfiguration(), Messenger2, Messenger0); //H xml configuration file
+            H0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_0}", new AxisConfiguration(), Messenger2, Messenger0) as Heater; //H xml configuration file
 
         }
 
@@ -183,8 +189,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes = new List<Axis> { X0, Y0, Z1 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
 
-            Heaters = new List<CNCAxis> { H0 };
-            Extruders = new List<CNCAxis> { E0 };
+            Heaters = new List<Heater> { H0 };
+            Extruders = new List<Extruder> { E0 };
         }
 
         /// <summary>
@@ -192,8 +198,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         private void CreateRegisters()
         {
+
             Controller0Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
             Controller2Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_2}");
+            
         }
 
         /// <summary>
@@ -216,9 +224,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Create Toolhead using Axis and CNCAxes
         /// </summary>
-        public void CreateToolhead()
+        public void CreateToolHead()
         {
-            ToolHeads = new List<Toolhead>(){ 
+            ToolHeads = new List<ToolHead>(){ 
                 ToolheadFactory.Instance.Create($"{XMLFileNames.TOOLHEAD_0}", new List<Axis> { X0, Y0, Z1 }, E0, H0)
             };
         }
@@ -228,9 +236,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void CreateCncAxes()
         {
-            
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", Controller0Registers, E0, cncExtruderNamespace);
-            CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", Controller0Registers, H0, cncHeaterNamespace);
+            E0.CncTarget = new Register(Controller0_Registers.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(Controller0_Registers.EXTRUDER_KVALUE_E0);
+            E0.CncMotionMode = new Register(Controller0_Registers.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(Controller0_Registers.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(Controller0_Registers.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(Controller0_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.SetRegisters();
+
+            H0.AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H0);
+            H0.MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H0);
+            H0.MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H0);
+            H0.Temperature = new Register(Controller0_Registers.TEMPERATURE_H0);
+            H0.TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H0);
+            H0.SetRegisters();
+
+            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", Controller0Registers, E0, cncExtruderNamespace);
+            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", Controller0Registers, H0, cncHeaterNamespace);
+
         }
 
         #endregion
@@ -297,7 +320,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         /// <param name="toolHeadId"> T0 = 0, T1 = 1</param>
         /// <returns></returns>
-        public Toolhead GetToolHeadById(int toolHeadId)
+        public ToolHead GetToolHeadById(int toolHeadId)
         {
             var toolHead = ToolHeads.FirstOrDefault(C => C.Id == toolHeadId);
             if (toolHead == null)

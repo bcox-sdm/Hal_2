@@ -4,19 +4,20 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProduct
     {
         Axis GetToolHeadAxis(string CNCName, int ToolHeadId);
-        Toolhead GetToolHeadById(int toolHeadId);
+        ToolHead GetToolHeadById(int toolHeadId);
 
         List<Axis> MainAxes { get; set; }
         List<Axis> SynchronizedAxes { get; set; }
-        List<CNCAxis> Heaters { get; set; }
-        List<CNCAxis> Extruders { get; set; }
-        List<Toolhead> ToolHeads { get; set; }
+        List<Heater> Heaters { get; set; }
+        List<Extruder> Extruders { get; set; }
+        List<ToolHead> ToolHeads { get; set; }
 
         //TODO: These methods are too specific of Agito
         Register GetRegister(string name, int ToolHeadId);
