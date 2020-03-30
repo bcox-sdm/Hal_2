@@ -1,7 +1,8 @@
 ﻿using Essentium3D.Archimedes;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Enums;
+using Essentium3D.Agito;
+using Essentium3D.Agito.Core.Enum;
 
 namespace Essentium3D.Agito.Product
 {
@@ -12,7 +13,5 @@ namespace Essentium3D.Agito.Product
             SingleHeadHSE singleHeadHSE = ProductFactory.Instance.Create(ControllerType.CI_Master) as SingleHeadHSE;
             return new ArchimedesWrapper(singleHeadHSE);
         }
-
-        
     }
 }
