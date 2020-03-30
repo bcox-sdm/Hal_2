@@ -25,7 +25,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             Registers.Add(CncMotionMode);
             Registers.Add(CncRatio);
             Registers.Add(CncKValue);
+            if ((Registers != null) && (Registers.FindAll(reg => reg == null).Count != 0))
+            {
+                throw new Exception("null element on extruder registers");
+            }
         }
 
+        public Extruder() : base()
+        {
+        }
+
+        public Extruder(Messenger messenger) : base(messenger)
+        {
+        }
+
+
+        public Extruder(AxisConfiguration configuration, Messenger messenger0) : base(configuration, messenger0)
+        {
+        }
+
+        public Extruder(AxisConfiguration configuration, Messenger messenger0, Messenger messenger1) : base(configuration, messenger0, messenger1)
+        {
+        }
     }
 }

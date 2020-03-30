@@ -90,12 +90,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             X1 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X1}", new AxisConfiguration(), Messenger0); //X xml configuration file
             Y1 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y1}", new AxisConfiguration(), Messenger0); //Y xml configuration file
 
-            E0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", 
-                new AxisConfiguration(), 
-                Messenger0) as Extruder; //E xml configuration file
-            E1 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_1}",
-                new AxisConfiguration(),
-                Messenger0) as Extruder; //E xml configuration file
+            E0 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", new AxisConfiguration(), Messenger0); //E xml configuration file
+            E1 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_1}", new AxisConfiguration(), Messenger0); //E xml configuration file
 
             Z1 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z1}", new AxisConfiguration(), Messenger0); //Z1 xml configuration file
             Z2 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z2}", new AxisConfiguration(), Messenger1); //Z2 xml configuration file
@@ -103,14 +99,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             // Primary Messenger is the CNC messenger
             // Secondary Messenger is the default messenger used by non-cnc mode
-            H0 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", 
-                new AxisConfiguration(),
-                Messenger0,
-                Messenger1) as Heater; //H xml configuration file
-            H1 = CNCAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_1}",
-                new AxisConfiguration(),
-                Messenger0,
-                Messenger1) as Heater; ; //H xml configuration file
+            H0 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", new AxisConfiguration(), Messenger0, Messenger1); //H xml configuration file
+            H1 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_1}", new AxisConfiguration(), Messenger0, Messenger1); ; //H xml configuration file
 
         }
 

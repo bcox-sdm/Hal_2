@@ -27,7 +27,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             Registers.Add(AboveTemperature);
             Registers.Add(MaxLimit);
             Registers.Add(MinLimit);
+            if ((Registers != null) && (Registers.FindAll(reg => reg == null).Count !=0))
+            {
+                throw new Exception("null element on heater registers");
+            }
         }
 
+        public Heater() : base()
+        {
+        }
+
+        public Heater(Messenger messenger) : base(messenger)
+        {
+        }
+
+
+        public Heater(AxisConfiguration configuration, Messenger messenger0) : base(configuration, messenger0)
+        {
+        }
+
+        public Heater(AxisConfiguration configuration, Messenger messenger0, Messenger messenger1) : base(configuration, messenger0, messenger1)
+        {
+        }
     }
 }
