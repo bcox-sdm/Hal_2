@@ -15,17 +15,20 @@ namespace Essentium3D.Agito.Messaging
         /// TODO: move this messenger to its Agito folder so that we can have more than one Messaging services
         /// </summary>
         /// 
-        public bool IsConnected { get { return CommAPI.IsConnected; } }
+        public bool IsConnected => CommAPI.IsConnected;
         public string IpAddress { get; set; }
         public CommAPI CommAPI { get; }
-
+        public bool IsServerRunning => CommAPI.IsAACommServerRunning;
+        internal ControllerIdentityContainer IdentityContainer => CommAPI.IdentityContainer;
         public string PropertiesConfigurationFile { get; set; }
         public int AACommControllerType { get; set; }
 
+        #region Contructors
         public Messenger()
         {
             CommAPI = new CommAPI();
         }
+
         public Messenger(int type, string ipAddress)
         {
             CommAPI = new CommAPI();
@@ -45,8 +48,9 @@ namespace Essentium3D.Agito.Messaging
             SetParameters(configuration);
             CommAPI = new CommAPI();
         }
+        #endregion
 
-        internal ControllerIdentityContainer IdentityContainer { get { return CommAPI.IdentityContainer; } }
+        #region Concrete Methods
 
         public ConnectResult Connect(bool forceAboutData)
         {
@@ -62,21 +66,19 @@ namespace Essentium3D.Agito.Messaging
                 Name = IpAddress
             }, forceAboutData);
         }
-        public string StartServer(string path)
-        {
-            return CommAPI.StartAACommServer(path);
-        }
-        public void Disconnect()
-        {
-            CommAPI.Disconnect();
-            //CommAPI.CloseAACommServer(true);
-            //Console.WriteLine(CommAPI.MessagesContainer);
-        }
-        public void CloserServer()
-        {
-            CommAPI.CloseAACommServer();
-        }
+        public string StartServer(string path) => CommAPI.StartAACommServer(path);
+        public void Disconnect() => CommAPI.Disconnect();
+        public void CloserServer() => CommAPI.CloseAACommServer();
+        #endregion
 
+        #region Asynch SendMessage 
+        /// <summary>
+        /// Asynchronous message to Agito Controller
+        /// </summary>
+        /// <param name="function"></param>
+        /// <param name="message"></param>
+        /// <param name="messageType"></param>
+        /// <param name="showInConsole"></param>
         public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
         {
             EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
@@ -86,29 +88,18 @@ namespace Essentium3D.Agito.Messaging
 
         public void SendMessage(Message message)
         {
-
-            EventHandler<AACommEventArgs> eventHandler = null;
             AACommMessage aaCommMessage = null;
 
             if (message.Action != null)
             {
-                eventHandler = new EventHandler<AACommEventArgs>(message.Action);
+                EventHandler<AACommEventArgs>  eventHandler = new EventHandler<AACommEventArgs>(message.Action);
                 eventHandler += GenericCallBack;
                 aaCommMessage = new AACommMessage(eventHandler, message.Body, message.MessageType);
             }
             else
-            {
                 aaCommMessage = new AACommMessage(GenericCallBack, message.Body, message.MessageType);
-            }
 
-            if (aaCommMessage != null)
-            {
-                CommAPI.Send(aaCommMessage);
-            }
-            else
-            {
-                throw new Exception("AACommMessage was null");
-            }
+            CommAPI.Send(aaCommMessage);
         }
 
         private void GenericCallBack(object arg1, AACommEventArgs arg2)
@@ -135,5 +126,9 @@ namespace Essentium3D.Agito.Messaging
                 throw new Exception(sb.ToString());
             }
         }
+
+
+        #endregion
+
     }
 }

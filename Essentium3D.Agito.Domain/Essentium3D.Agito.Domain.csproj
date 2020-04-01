@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Essentium3D.Agito.Core\Axis\Configuration.cs" Link="Configuration\Configuration.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AAComm" Version="3.0.0.14" />
     <PackageReference Include="System.Numerics.Vectors" Version="4.4.0" />
   </ItemGroup>
