@@ -122,9 +122,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller0_Registers));
             Controller1Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller1_Registers));
             Controller2Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller2_Registers));
-            //Controller0Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_0}");
-            //Controller1Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_1}");
-            //Controller2Registers = RegisterFactory.Instance.CreateList($"{commontNamespace}.{XMLFileNames.REGISTER}.{XMLFileNames.CONTROLLER_2}"); // TODO: improve names
+
         }
 
 
