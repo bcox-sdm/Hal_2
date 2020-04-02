@@ -19,7 +19,7 @@ namespace Essentium3D.Agito.Core
 
                 DefragmentAllStat();
                 // TODO: check Axis Limits
-                // TODO: Sensors and periferic
+                // TODO: Sensors and periferals
                 GenerateAllStat();
             }
 

@@ -26,6 +26,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .OnExit(OnExit);
         }
 
+
+
         private static void OnActivate()
         {
         }

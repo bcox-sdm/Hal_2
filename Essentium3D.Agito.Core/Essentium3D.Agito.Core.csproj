@@ -83,8 +83,6 @@
     <Compile Include="Controller.Properties.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
-    <Compile Include="Enum\ControllerPort.cs" />
-    <Compile Include="Enum\ControllerType.cs" />
     <Compile Include="Errors\Error.cs" />
     <Compile Include="Errors\ErrorListSingleton.cs" />
     <Compile Include="Message.cs" />

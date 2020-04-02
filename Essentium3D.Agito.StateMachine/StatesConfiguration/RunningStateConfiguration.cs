@@ -47,7 +47,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             while (_routine.IsPrinting)
             {
-
             }
             _machine.Fire(MainTrigger.PrintDone);
 

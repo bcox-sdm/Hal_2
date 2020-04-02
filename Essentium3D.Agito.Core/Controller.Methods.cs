@@ -1,12 +1,14 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler.Connection;
 using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Core.Enum;
 using Essentium3D.Agito.Core.Errors;
 using Essentium3D.Agito.ErrorHandler.Register;
 
@@ -27,81 +29,64 @@ namespace Essentium3D.Agito.Core
             switch (connectResult)
             {
                 case ConnectResult.Success:
-                    Console.WriteLine($"Successful Connection to { messenger.IpAddress } Controller at address {messenger.IpAddress}");
+                    ControllerType controllerType = (ControllerType) messenger.AACommControllerType;
+                    Console.WriteLine($"Successful Connection to {messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType),controllerType)} ");
                     Task.Run(() => { GenerateAllStat(); });
                     break;
                 case ConnectResult.AlreadyConnected:
                     Console.WriteLine($"ConnectResult.AlreadyConnected: { messenger.IpAddress }");
                     break;
                 case ConnectResult.AACommServerNotRunning:
-                    Console.WriteLine("AAComm Server Not Running");
-                    StartServer("");
-                    Connect();
-                    break;
-                case ConnectResult.CorruptAboutFile:
-                    Console.WriteLine($"ConnectResult.CorruptAboutFile: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.InvalidConnectionData:
-                    Console.WriteLine($"ConnectResult.InvalidConnectionData: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.RequiredConnectionUnavailable:
-                    Console.WriteLine($"ConnectResult.RequiredConnectionUnavailable: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.FailIOOperation:
-                    Console.WriteLine($"ConnectResult.FailIOOperation: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.FailOpenCommHandler:
-                    Console.WriteLine($"ConnectResult.FailOpenCommHandler: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.FailRS232ClearBuffer:
-                    Console.WriteLine($"ConnectResult.FailRS232ClearBuffer: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.FailControllerInBootMode:
-                    Console.WriteLine($"ConnectResult.FailControllerInBootMode: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
+                case ConnectResult.InvalidControllerType:
+                case ConnectResult.FailIdentity:
                 case ConnectResult.FailControllerType:
                     Console.WriteLine($"ConnectResult.FailControllerType: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
+                    if (RestartAACommServer())
+                        break;
                     throw new AgitoConnectionException(connectResult);
+                case ConnectResult.FailControllerInBootMode:
+                case ConnectResult.CorruptAboutFile:
+                case ConnectResult.InvalidConnectionData:
+                case ConnectResult.RequiredConnectionUnavailable:
+                case ConnectResult.FailIOOperation:
+                case ConnectResult.FailOpenCommHandler:
+                case ConnectResult.FailRS232ClearBuffer:
                 case ConnectResult.FailRS232CableType:
-                    Console.WriteLine($"ConnectResult.FailRS232CableType: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailCANDelay:
-                    Console.WriteLine($"ConnectResult.FailCANDelay: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.FailIdentity:
-                    Console.WriteLine($"ConnectResult.FailIdentity: { messenger.IpAddress }");
-                    //CloserServer();
-                    //Console.WriteLine("AAComm Server Not Running");
-                    //StartServer("");
-                    //Connect();
-                    break;
                 case ConnectResult.FailAboutData:
-                    Console.WriteLine($"ConnectResult.FailAboutData: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.InvalidControllerType:
-                    Console.WriteLine($"ConnectResult.InvalidControllerType: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
-                    throw new AgitoConnectionException(connectResult);
                 case ConnectResult.CANLibMissing:
-                    Console.WriteLine($"ConnectResult.CANLibMissing: { messenger.IpAddress }");
-                    // TODO: create logic to handle this
+                    Console.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { messenger.IpAddress }");
                     throw new AgitoConnectionException(connectResult);
                 default:
                     Console.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
                     throw new AgitoConnectionException(connectResult);
             }
         }
+
+        /// <summary>
+        /// Routine to close and open AACommServer
+        /// </summary>
+        /// <returns></returns>
+        public bool RestartAACommServer()
+        {
+            Console.WriteLine($"Attempting reconnection by restarting AACommServer");
+            Console.WriteLine($"Restarting AACommServer...");
+            if(messenger.IsServerRunning) 
+                CloserServer();
+            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !messenger.IsServerRunning,
+                TimeSpan.FromSeconds(10)))
+            {
+                StartServer("");
+                if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => messenger.IsServerRunning,
+                    TimeSpan.FromSeconds(10)))
+                {
+                    Connect();
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public void DefragmentAllStat()
         {
             FieldInfo[] allStatFields = AllStat.GetType().GetFields();

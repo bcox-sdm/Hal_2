@@ -34,6 +34,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void ResetAxes();
         void SyncAxes_Home();
         void SyncAxes_Reset();
-
+        void Connect();
+        void Disconnect();
+        void ClearCNC();
     }
 }

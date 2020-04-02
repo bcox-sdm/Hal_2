@@ -16,15 +16,4 @@ namespace Essentium3D.Agito.Domain
         [Description("None")] None = 0xF,
     }
 
-    public enum ControllerPort
-    {
-        [Description("A")] A,
-        [Description("B")] B,
-        [Description("C")] C,
-        [Description("D")] D,
-        [Description("E")] E,
-        [Description("F")] F,
-        [Description("G")] G,
-        [Description("H")] H
-    }
 }

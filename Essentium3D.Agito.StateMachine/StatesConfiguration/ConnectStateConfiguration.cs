@@ -18,10 +18,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine.Configure(MainState.CONNECTING)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
-                .OnEntry(OnEntry)
                 .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
-                .OnExit(OnExit);
+                .OnDeactivate(OnDeactivate);
         }
 
         private static void OnActivate()
@@ -64,23 +62,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
         }
 
-        private static void OnEntry()
-        {
-
-        }
 
         private static void OnDeactivate()
         {
         }
 
-        private static void OnExit()
-        {
-
-
-
-
-
-        }
 
     }
 }

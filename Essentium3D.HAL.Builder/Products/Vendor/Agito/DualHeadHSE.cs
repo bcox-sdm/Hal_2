@@ -349,6 +349,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SyncAxes_Reset();
         }
 
+
+        public void Connect()
+        {
+            Controllers.ForEach(ctrl => ctrl.Connect());
+        }
+
+        public void Disconnect()
+        {
+            Controllers.ForEach(ctrl => ctrl.Disconnect());
+        }
+
+        public void ClearCNC()
+        {
+            Controllers.ForEach(ctrl => ctrl.CNC.Clear());
+        }
+
         #region Synchronize Axes Methods
 
 
@@ -371,6 +387,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller2.SendRegister($"{Controller2_Registers.AXES_RESET_Z}=1");
         }
+
+
 
         #endregion
     }

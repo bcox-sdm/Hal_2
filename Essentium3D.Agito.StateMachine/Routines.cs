@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
+using Essentium3D.Agito.ErrorHandler;
 
 namespace Essentium3D.Agito.StateMachine
 {
@@ -21,6 +22,14 @@ namespace Essentium3D.Agito.StateMachine
         public Routines(ArchimedesWrapper wrapper)
         {
             _wrapper = wrapper;
+        }
+
+
+        public event EventHandler<AgitoWrapperEventArgs> WarningEvent;
+
+        protected virtual void OnWarningEvent(AgitoWrapperEventArgs e)
+        {
+            WarningEvent?.Invoke(this, e);
         }
 
         public string FileDirectory { get; set; }
@@ -56,7 +65,8 @@ namespace Essentium3D.Agito.StateMachine
 
         public void Connect()
         {
-            _wrapper.PrinterMethods.Connect(_wrapper.Product.Controllers);
+            _wrapper.Product.Connect();
+            //_wrapper.PrinterMethods.Connect(_wrapper.Product.Controllers);
         }
 
         public dynamic CurrentValues()
@@ -67,7 +77,8 @@ namespace Essentium3D.Agito.StateMachine
         public void Disconnect()
         {
             KillAll();
-            _wrapper.PrinterMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
+            _wrapper.Product.Disconnect();
+            //_wrapper.PrinterMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
         }
 
         public void Halt()
@@ -77,13 +88,15 @@ namespace Essentium3D.Agito.StateMachine
 
         public void HomeAll()
         {
-
+            
             //Disable SyncAxes
            
             //// Disable Axes 
             //KillAll();
             _wrapper.Product.SyncAxes_Disable();
             _wrapper.Product.SyncAxes_Home();
+            //OnWarningEvent(new AgitoWrapperEventArgs(1000, $"{this.ToString()}, {nameof(HomeAll)}"));
+            //throw new Exception("Homing Exception Test");
             _wrapper.Product.MainAxes.ForEach(axis => _wrapper.AxisMethods.Home(axis));
         }
 
@@ -194,7 +207,7 @@ namespace Essentium3D.Agito.StateMachine
 
                 _start = false;
                 _endFile = false;
-                _wrapper.PrinterMethods.ClearCNC(_wrapper.Product.Controllers);
+                _wrapper.Product.ClearCNC();
                 _wrapper.Product.InitialPosition();
                 _wrapper.Product.SetCNCStepMode(false);
 

@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -23,7 +24,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.Halt, MainState.READY)
-                .OnEntry(OnEntry)
                 .OnActivate(OnActivate)
                 .OnExit(OnExit);
         }
@@ -32,43 +32,45 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             try
             {
+                _routine.HomeAll();
                 //Wait for the messages to be received
                 Thread.Sleep(500);
                 //Start monitoring the routine
                 StartCheckTask();
+                _routine.ResetAllAxes();
+                _machine.Fire(MainTrigger.Halt);
             }
             catch (Exception ex)
             {
-
-                _machine.Fire(MainTrigger.Abort);
+                Console.WriteLine("Error OnActivate of Homing Routing");
+                _routine.Halt();
+                _machine.Fire(MainTrigger.CriticalError);
             }
            
         }
 
-        private static void OnEntry()
-        {
-            try
-            {
-                _routine.HomeAll();
-            }
-            catch (Exception ex)
-            {
-
-                _machine.Fire(MainTrigger.Abort);
-            }
-
-        }
-
-
         public static void StartCheckTask()
         {
-            while (!_routine.IsHoming)
+            TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
+            while (_routine.IsHoming)
             {
-
             }
-            _routine.ResetAllAxes();
-            _machine.Fire(MainTrigger.Halt);
+
+            /*
+
+            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => _routine.IsHoming,
+                homingTimeOut))
+            {
+                _routine.ResetAllAxes();
+                _machine.Fire(MainTrigger.Halt);
+                return;
+            }
+            _routine.Halt();
+            Console.WriteLine($"Homing routine Timeout after: {homingTimeOut} seconds");
+            _machine.Fire(MainTrigger.NonCriticalError);
+            */
         }
+
         private static void OnExit()
         {
             _routine.Halt();

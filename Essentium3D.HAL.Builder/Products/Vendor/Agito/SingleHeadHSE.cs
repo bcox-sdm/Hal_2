@@ -434,7 +434,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion
 
-        #region Concrete Methods
+        #region Printer Methods
+
+
+
+        public void Connect()
+        {
+            Controllers.ForEach(ctrl => ctrl.Connect());
+        }
+
+        public void Disconnect()
+        {
+            Controllers.ForEach(ctrl => ctrl.Disconnect());
+        }
+
+        public void ClearCNC()
+        {
+            Controllers.ForEach(ctrl => ctrl.CNC.Clear());
+        }
 
 
         public void ResetAxes()
@@ -447,6 +464,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             SyncAxes_Reset();
         }
+
 
 
         #endregion

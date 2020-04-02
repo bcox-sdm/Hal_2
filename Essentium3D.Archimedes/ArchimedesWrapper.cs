@@ -1,5 +1,6 @@
 ﻿using Essentium3D.HAL.Builder.Interfaces;
 
+
 namespace Essentium3D.Archimedes
 {
     public class ArchimedesWrapper
@@ -10,8 +11,7 @@ namespace Essentium3D.Archimedes
             Product = product;
         }
 
-        public AxisMethods AxisMethods { get { return AxisMethods.Instance; } }
-        public PrinterMethods PrinterMethods { get { return PrinterMethods.Instance; } }
-
+        public AxisMethods AxisMethods => AxisMethods.Instance;
+        //public PrinterMethods PrinterMethods => PrinterMethods.Instance;
     }
 }

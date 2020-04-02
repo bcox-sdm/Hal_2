@@ -30,7 +30,7 @@ namespace Essentium3D.HAL.Builder.Factory
                 case ControllerType.CI_Master:
                     return new SingleHeadHSE();
                 case ControllerType.CI_Master_V2:
-                    return new DualHeadHSE();
+                    return null;
                 case ControllerType.AG300:
                     return null;
                 default:
@@ -38,6 +38,5 @@ namespace Essentium3D.HAL.Builder.Factory
             }
         
         }
-
     }
 }

@@ -1,4 +1,6 @@
-﻿using Essentium3D.Agito.Domain;
+﻿#define EVENT_HANDLER
+
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.StatesConfiguration;
@@ -7,6 +9,8 @@ using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using Essentium3D.Agito.ErrorHandler;
+
 namespace Essentium3D.Agito.StateMachine.Process
 {
     public partial class PrintProcess
@@ -60,7 +64,10 @@ namespace Essentium3D.Agito.StateMachine.Process
             Machine.OnTransitioned(_OnTransitioned);
 #endif
 
-
+#if EVENT_HANDLER
+            _routines.WarningEvent += _OnWarning;
+#endif
+            Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
         }
 
 #if DEBUG
@@ -68,32 +75,49 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             Console.WriteLine($"State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
         }
+
+        private static void _OnUnhandledTrigger(MainState state, MainTrigger trigger)
+        {
+            Console.WriteLine($"Invalid Trigger:{Enum.GetName(typeof(MainTrigger), trigger)} | Source:{Enum.GetName(typeof(MainState), state)}");
+        }
+
 #endif
 
-        #region Properties
+#if EVENT_HANDLER
+        private  void _OnWarning(object sender, AgitoWrapperEventArgs e)
+        {
+            Console.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
+            Machine.Fire(MainTrigger.NonCriticalError);
+        }
+#endif
+
+
+        
+
+#region Properties
 
         public MainState CurrentState { get; set; }
         public IEnumerable<MainTrigger> PermittedTriggers => Machine.PermittedTriggers;
         public bool EnableDebug { get; set; }
 
-        #endregion Properties
+#endregion Properties
 
-        #region State Machine Methods
+#region State Machine Methods
 
         public bool IsInState(MainState state) => Machine.IsInState(state);
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
-        #endregion
+#endregion
 
 
 
-        #region Get Values
+#region Get Values
 
         public dynamic GetCurrentValues() => _routines.CurrentValues();
 
-        #endregion Get Values
+#endregion Get Values
 
-        #region Set Values
+#region Set Values
 
         public void SelectFile(string fileName, string fileDirectory)  {
             _routines.FileName = fileName;
@@ -115,7 +139,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _routines.Stop(axisId);
         }
-        #endregion Set Values
+#endregion Set Values
 
     }
 
