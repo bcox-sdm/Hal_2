@@ -87,6 +87,11 @@
     <Compile Include="Enum\ControllerType.cs" />
     <Compile Include="Errors\Error.cs" />
     <Compile Include="Errors\ErrorListSingleton.cs" />
+    <Compile Include="Message.cs" />
+    <Compile Include="Messenger.Configuration.cs">
+      <DependentUpon>Messenger.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Messenger.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Register.Constructors.cs">
       <DependentUpon>Register.cs</DependentUpon>
@@ -105,10 +110,6 @@
     <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
-      <Project>{9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a}</Project>
-      <Name>Essentium3D.Agito.Messaging</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
       <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>

@@ -1,6 +1,6 @@
 ﻿using AAComm.Shared;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Core;
 using System;
 using Essentium3D.Agito.Core.Errors;
 

@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {

@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 //using Essentium3D.HAL.Builder.Wrapper;
 using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Core;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.Agito.Domain.Configuration;

@@ -4,7 +4,7 @@ using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;

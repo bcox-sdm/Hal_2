@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AAComm.Services;
 using AAComm.Shared;
-namespace Essentium3D.Agito.Messaging
+namespace Essentium3D.Agito.Core
 {
     public class Message
     {

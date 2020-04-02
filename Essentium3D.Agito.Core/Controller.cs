@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Core;
 using System.Collections.Generic;
 namespace Essentium3D.Agito.Core
 {

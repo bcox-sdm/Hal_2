@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Enum;
-using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Core;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory.Interfaces;

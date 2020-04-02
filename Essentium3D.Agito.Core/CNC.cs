@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.Messaging;
+﻿using Essentium3D.Agito.Core;
 
 namespace Essentium3D.Agito.Core
 {
