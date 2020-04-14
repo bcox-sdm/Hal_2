@@ -8,6 +8,9 @@ using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.ConfigurationReader;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ToolheadFactory
@@ -37,14 +40,14 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public Toolhead Create(List<Axis> axes, CNCAxis extruder, CNCAxis heater) 
+        public ToolHead Create(List<Axis> axes, Extruder extruder, Heater heater) 
         {
-            return new Toolhead(axes, extruder, heater);
+            return new ToolHead(axes, extruder, heater);
         }
 
-        public Toolhead Create(string name, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
+        public ToolHead Create(string name, List<Axis> axes, Extruder extruder, Heater heater)
         {
-            return new Toolhead(name, axes, extruder, heater);
+            return new ToolHead(name, axes, extruder, heater);
         }
 
         //public Toolhead Create(string name, string suffix, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
@@ -52,7 +55,7 @@ namespace Essentium3D.HAL.Builder.Factory
         //    return new Toolhead(name, suffix, axes, extruder, heater);
         //}
 
-        public Toolhead Create(string configurationPropertiesFile, ToolheadConfiguration configuration, List<Axis> inputAxes , CNCAxis extruder, CNCAxis heater)
+        public ToolHead Create(string configurationPropertiesFile, ToolheadConfiguration configuration, List<Axis> inputAxes , Extruder extruder, Heater heater)
         {
             string axisName = string.Empty;
             List<Axis> axes = new List<Axis>();
@@ -68,7 +71,7 @@ namespace Essentium3D.HAL.Builder.Factory
                 axes.Add(inputAxes.Where(i => i.CNCName == node.InnerText.Trim()).FirstOrDefault());
 
             }
-            return new Toolhead(axes, extruder, heater);
+            return new ToolHead(axes, extruder, heater);
         }
     }
 }

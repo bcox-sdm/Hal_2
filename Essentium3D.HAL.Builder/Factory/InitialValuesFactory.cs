@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Enum;
-using Essentium3D.Agito.Messaging;
+using Essentium3D.Agito.Core;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory.Interfaces;
@@ -13,7 +13,7 @@ using System.Xml;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
-    public sealed class InitialValuesFactory : IFactory<InitialValuesConfiguration>
+    public sealed class InitialValuesFactory : IFactory<InitialCncValuesConfiguration>
     {
         #region Singleton
         private static InitialValuesFactory instance = new InitialValuesFactory();
@@ -53,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Factory
 
         private const string TOOLHEAD = "ToolHead";
         private const string JUMPVELOCITES = "JumpVelocites";
-        private const string MAXAXISACCELERATION = "MaxAxisAcceleration";
+        private const string MAxAxisACCELERATION = "MaxAxisAcceleration";
 
         private const string AXIS = "Axis";
         private const string VALUE = "Value";
@@ -62,15 +62,15 @@ namespace Essentium3D.HAL.Builder.Factory
 
         #endregion
 
-        public InitialValuesConfiguration Create(string InitialConfigurationFile, Messenger messenger)
+        public InitialCncValuesConfiguration Create(string InitialConfigurationFile, Messenger messenger)
         {
             XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{InitialConfigurationFile}");
 
-            InitialValuesConfiguration result = new InitialValuesConfiguration();
+            InitialCncValuesConfiguration result = new InitialCncValuesConfiguration();
 
             result.Jerk = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", JERK)));
             result.MaxAcceleration = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", MAXACCEL)));
-            result.MaxDesacceleration = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", MAXDECEL)));
+            result.MaxDeceleration = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", MAXDECEL)));
             result.SpeedPercent = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", SPEEDPERCENT)));
             result.Units = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", USERUNITS));
             result.Corner = new InitialValuesCornerConfiguration();
@@ -99,7 +99,7 @@ namespace Essentium3D.HAL.Builder.Factory
                     toolhead.JumpVelocities.Add(value);
                 }
 
-                foreach (XmlNode child in node.SelectNodes(MAXAXISACCELERATION))
+                foreach (XmlNode child in node.SelectNodes(MAxAxisACCELERATION))
                 {
                     InitialConfigurationAxisValue value = new InitialConfigurationAxisValue();
                     value.Axis = child.SelectSingleNode(AXIS).InnerText;

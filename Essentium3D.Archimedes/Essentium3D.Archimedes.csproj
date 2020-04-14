@@ -43,7 +43,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ArchimedesWrapper.cs" />
-    <Compile Include="ControllerMethods.cs" />
+    <Compile Include="PrinterMethods.cs" />
     <Compile Include="AxisMethods.cs" />
     <Compile Include="HeaterMethods.cs" />
     <Compile Include="Interfaces\IAxisAdministrationMethods.cs" />

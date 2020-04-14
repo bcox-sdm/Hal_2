@@ -2,19 +2,19 @@
 <CNCHeater>
   <Registers>
     <Register>
-      TempRefCNC_H1
+      temperatureReference_H0
     </Register>
     <Register>
-      AtTemp
+      aboveTemperature_H0
     </Register>
     <Register>
-      Temp_H1
+      temperature_H0
     </Register>
     <Register>
-      TempMax_H1
+      temperatureMaxLimit_H0
     </Register>
     <Register>
-      TempMin_H1
+      temperatureMinLimit_H0
     </Register>
   </Registers>
 </CNCHeater>

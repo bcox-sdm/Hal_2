@@ -37,10 +37,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         private List<CNCSegment> Parse_M104(Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-  
-            Register registerExtruderTemp = product.GetRegister("TempRefCNC_H1", 0);
+            var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
+            Register registerTempRef = toolHead.Heater.TemperatureReference;
           
-            T9WriteToArray setRatio = new T9WriteToArray((ArrayType)Enum.Parse(typeof(ArrayType), registerExtruderTemp.ArrayType), registerExtruderTemp.Index, (int)node.Motion.ExtruderTemp* 1000);
+            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)node.Motion.ExtruderTemp* 1000);
             result.Add(setRatio.GetSegment());
 
             return result;
@@ -49,10 +49,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         private List<CNCSegment> Parse_M109(Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
+            var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
+            Register registerTempRef = toolHead.Heater.TemperatureReference;
+            Register registerTemp = toolHead.Heater.Temperature;
+            Register registerAboveTemp = toolHead.Heater.AboveTemperature;
 
-            Register registerExtruderTemp = product.GetRegister("TempRefCNC_H1", 0);
-
-            T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait((ArrayType)Enum.Parse(typeof(ArrayType), registerExtruderTemp.ArrayType), registerExtruderTemp.Index, new int[] {0 , (int)node.Motion.ExtruderTemp*1000,0, 1 }, 203, TriggerType.EqualTo, 0);
+            T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
+                registerTempRef.ArrayType,
+                registerTempRef.Index-1,   
+                new int[] {0 , (int)node.Motion.ExtruderTemp*1000,0, 1 },
+                registerAboveTemp.Index,
+                TriggerType.EqualTo,
+                0);
             result.Add(wait.GetSegment());
 
             return result;

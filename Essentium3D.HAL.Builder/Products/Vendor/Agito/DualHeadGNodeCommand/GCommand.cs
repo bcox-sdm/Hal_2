@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand.DualHeadGNodeCommand
 {
@@ -42,30 +43,48 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
-            Axis xaxis = product.GetAxis("X", node.Motion.ActiveTool);
-            Axis yaxis = product.GetAxis("Y", node.Motion.ActiveTool);
-            Axis zaxis = product.GetAxis("Z1",node.Motion.ActiveTool);
-            Axis eaxis = product.GetAxis("E", node.Motion.ActiveTool);
-            Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Motion.ActiveTool);
-            Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Motion.ActiveTool);
+            Axis xAxis = product.GetToolHeadAxis("X", node.Motion.ActiveTool);
+            Axis yAxis = product.GetToolHeadAxis("Y", node.Motion.ActiveTool);
+            Axis zAxis = product.GetToolHeadAxis("Z1",node.Motion.ActiveTool);
+            Axis eAxis = product.GetToolHeadAxis("E", node.Motion.ActiveTool);
+            //TODO: Replace for generic method
+            Register registerExtRatio;
+            Register registerExtTarget;
+            switch (node.Motion.ActiveTool)
+            {
+                case 0:
+                    registerExtRatio = new Register(nameof(Controller0_Registers.EXTRUDER_RATIO_E0), Controller0_Registers.EXTRUDER_RATIO_E0);
+                    registerExtTarget = new Register(nameof(Controller0_Registers.EXTRUDER_TARGET_E0), Controller0_Registers.EXTRUDER_TARGET_E0);
+                    break;
+                case 1:
+                    registerExtRatio = new Register(nameof(Controller1_Registers.EXTRUDER_RATIO_E1), Controller1_Registers.EXTRUDER_RATIO_E1);
+                    registerExtTarget = new Register(nameof(Controller1_Registers.EXTRUDER_TARGET_E1), Controller1_Registers.EXTRUDER_TARGET_E1);
+                    break;
+                default:
+                    throw new Exception("Tool not found");
+            }
+
+            //Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Motion.ActiveTool);
+            //Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Motion.ActiveTool);
+
             if (node.ArgsDictionary.ContainsKey('X'))
             {
-                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), xaxis.Port), TargetPosition = (int)(node.X * xaxis.UserUnits.Denominator / xaxis.UserUnits.Numerator) });
+                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), xAxis.Port), TargetPosition = (int)(node.X * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator) });
             }
             if (node.ArgsDictionary.ContainsKey('Y'))
             {
-                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), yaxis.Port), TargetPosition = (int)(node.Y * yaxis.UserUnits.Denominator / yaxis.UserUnits.Numerator) });
+                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), yAxis.Port), TargetPosition = (int)(node.Y * yAxis.UserUnits.Denominator / yAxis.UserUnits.Numerator) });
             }
 
 
             if (node.ArgsDictionary.ContainsKey('Z'))
             {
-                int feedRate = (int)(node.Motion.Feedrate * zaxis.UserUnits.Denominator / zaxis.UserUnits.Numerator);
+                int feedRate = (int)(node.Motion.Feedrate * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator);
                 if (node.Code == 28)
                 {
                     feedRate = 100000;
                 }
-                axisZ.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), zaxis.Port), TargetPosition = (int)(node.Z * zaxis.UserUnits.Denominator / zaxis.UserUnits.Numerator) });
+                axisZ.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), zAxis.Port), TargetPosition = (int)(node.Z * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator) });
                 T1LinearMove newSegmentZ = new T1LinearMove(axisZ, feedRate, 0);
                 result.Add(newSegmentZ.GetSegment());
             }
@@ -79,18 +98,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     {
                         feedRate = 100000;
                     }
-                    T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait((ArrayType)Enum.Parse(typeof(ArrayType), registerExtTrgt.ArrayType), registerExtTrgt.Index, new int[] { (int)(node.E * eaxis.UserUnits.Denominator / eaxis.UserUnits.Numerator), feedRate, 1, (int)ExtruderMotionModeType.PTP }, 103, TriggerType.EqualTo, (int)ExtruderMotionModeType.STANDBY);
+                    T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(registerExtTarget.ArrayType, registerExtTarget.Index, new int[] { (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator), feedRate, 1, (int)ExtruderMotionModeType.PTP }, 103, TriggerType.EqualTo, (int)ExtruderMotionModeType.STANDBY);
                     result.Add(wait.GetSegment());
                 }
                 else
                 {
-                    T9WriteToArray setRatio = new T9WriteToArray((ArrayType)Enum.Parse(typeof(ArrayType), registerExtRation.ArrayType), registerExtRation.Index, (int)(node.E * eaxis.UserUnits.Denominator / eaxis.UserUnits.Numerator));
+                    T9WriteToArray setRatio = new T9WriteToArray( registerExtRatio.ArrayType, registerExtRatio.Index, (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator));
                     result.Add(setRatio.GetSegment());
                 }
             }
             if (axis.Count > 0)
             {
-                int feedRate = (int)(node.Motion.Feedrate  * xaxis.UserUnits.Denominator / xaxis.UserUnits.Numerator);
+                int feedRate = (int)(node.Motion.Feedrate  * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator);
                 if (node.Code == 28)
                 {
                     feedRate = 100000;
@@ -108,29 +127,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
-            Axis xaxis = product.GetAxis("X", node.Motion.ActiveTool);
-            Axis yaxis = product.GetAxis("Y", node.Motion.ActiveTool);
-            Axis zaxis = product.GetAxis("Z", node.Motion.ActiveTool);
-            Axis eaxis = product.GetAxis("E", node.Motion.ActiveTool);
+            Axis xAxis = product.GetToolHeadAxis("X", node.Motion.ActiveTool);
+            Axis yAxis = product.GetToolHeadAxis("Y", node.Motion.ActiveTool);
+            Axis zAxis = product.GetToolHeadAxis("Z", node.Motion.ActiveTool);
+            Axis eAxis = product.GetToolHeadAxis("E", node.Motion.ActiveTool);
             Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Motion.ActiveTool);
             Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Motion.ActiveTool);
 
             if (node.ArgsDictionary.ContainsKey('X'))
             {
-                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), xaxis.Port), TargetPosition = (int)(node.X * xaxis.UserUnits.Denominator / xaxis.UserUnits.Numerator) });
+                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), xAxis.Port), TargetPosition = (int)(node.X * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator) });
             }
             if (node.ArgsDictionary.ContainsKey('Y'))
             {
-                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), yaxis.Port), TargetPosition = (int)(node.Y * yaxis.UserUnits.Denominator / yaxis.UserUnits.Numerator) });
+                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), yAxis.Port), TargetPosition = (int)(node.Y * yAxis.UserUnits.Denominator / yAxis.UserUnits.Numerator) });
             }
             if (node.ArgsDictionary.ContainsKey('Z'))
             {
-                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), zaxis.Port), TargetPosition = (int)(node.Z * zaxis.UserUnits.Denominator / zaxis.UserUnits.Numerator) });
+                axis.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), zAxis.Port), TargetPosition = (int)(node.Z * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator) });
             }
             if (node.ArgsDictionary.ContainsKey('E'))
             {
 
-                T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait((ArrayType)Enum.Parse(typeof(ArrayType), registerExtTrgt.ArrayType), registerExtTrgt.Index, new int[] { (int)(node.E * eaxis.UserUnits.Denominator / eaxis.UserUnits.Numerator), 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, 103, TriggerType.EqualTo, (int)ExtruderMotionModeType.STANDBY);
+                T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(registerExtTrgt.ArrayType, registerExtTrgt.Index, new int[] { (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator), 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, 103, TriggerType.EqualTo, (int)ExtruderMotionModeType.STANDBY);
                 result.Add(wait.GetSegment());
             }
             if (axis.Count > 0)

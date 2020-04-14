@@ -41,22 +41,28 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller0_Registers.cs" />
+    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller1_Registers.cs" />
+    <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller2_Registers.cs" />
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
     <Compile Include="Configuration\XMLFileNames.cs" />
     <Compile Include="Configuration\XMLFileNamespaces.cs" />
     <Compile Include="Factory\CNCAxisFactory.cs" />
     <Compile Include="Factory\CNCAxisRegisterFactory.cs" />
+    <Compile Include="Factory\ExtruderFactory.cs" />
+    <Compile Include="Factory\HeaterFactory.cs" />
     <Compile Include="Factory\InitialValuesFactory.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
     <Compile Include="Factory\ToolheadFactory.cs" />
     <Compile Include="Interfaces\IGnodeConverter.cs" />
     <Compile Include="Interfaces\IProduct.cs" />
+    <Compile Include="Products\Vendor\Agito\CNCAxes\Extruder.cs" />
+    <Compile Include="Products\Vendor\Agito\CNCAxes\Heater.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\GCommand.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\MCommand.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\SCommand .cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\TCommand.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadHSE.cs" />
-    <Compile Include="Products\Vendor\Agito\Enum\ControllerType.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
     <Compile Include="Factory\Interfaces\IFactory.cs" />
@@ -68,6 +74,7 @@
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\MCommand.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\SCommand .cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\TCommand.cs" />
+    <Compile Include="Products\Vendor\Agito\Toolhead\ToolHead.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />
   </ItemGroup>
@@ -84,9 +91,9 @@
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Messaging\Essentium3D.Agito.Messaging.csproj">
-      <Project>{9b1c36b4-4a23-464e-b9d2-fd7cf6d8864a}</Project>
-      <Name>Essentium3D.Agito.Messaging</Name>
+    <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
+      <Project>{f29bc2a5-5274-4fcc-93c8-c42b007243c7}</Project>
+      <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
       <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
@@ -103,9 +110,6 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Controller0.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Controller1.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
@@ -125,17 +129,9 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Controller0.xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Register\Controller1.xml" />
-  </ItemGroup>
-  <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Messenger2.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\E0.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\H0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\E0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\H0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Template\Default.xml" />
@@ -164,7 +160,7 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Messaging\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Register\Controller2.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller2.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\E1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\H1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Controller\Controller2.xml">
@@ -174,7 +170,6 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Y1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Toolhead\T1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Toolhead\T0.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Toolhead\T0.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\E1.xml" />
@@ -188,10 +183,10 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Register\Controller1.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller1.xml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Register\Controller0.xml" />
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller0.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E0.xml" />
@@ -221,7 +216,37 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCInitConfig.xml" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Products\Vendor\Agito\Enum\" />
     <Folder Include="Wrapper\" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\E0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\H0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Controller2.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Messaging\Controller0.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Messaging\Controller2.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Messaging\Template\Default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Toolhead\T0.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

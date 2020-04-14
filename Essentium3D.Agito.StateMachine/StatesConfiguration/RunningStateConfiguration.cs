@@ -29,8 +29,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnActivate()
         {
-
-            StartCheckTask();
+            try
+            {
+                _routine.StartCNC();
+                StartCheckTask();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"NonCriticalError: {e}");
+                _machine.Fire(MainTrigger.NonCriticalError);
+            }
+           
 
         }
 
@@ -38,7 +47,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             while (_routine.IsPrinting)
             {
-
             }
             _machine.Fire(MainTrigger.PrintDone);
 
@@ -47,7 +55,15 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry()
         {
-            _routine.StartCNC();
+            try
+            {
+                
+            }
+            catch (Exception e)
+            {
+                _machine.Fire(MainTrigger.NonCriticalError);
+            }
+           
         }
 
         private static void OnDeactivate()

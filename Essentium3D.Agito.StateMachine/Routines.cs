@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
+using Essentium3D.Agito.ErrorHandler;
 
 namespace Essentium3D.Agito.StateMachine
 {
@@ -23,13 +24,22 @@ namespace Essentium3D.Agito.StateMachine
             _wrapper = wrapper;
         }
 
+
+        public event EventHandler<AgitoWrapperEventArgs> WarningEvent;
+
+        protected virtual void OnWarningEvent(AgitoWrapperEventArgs e)
+        {
+            WarningEvent?.Invoke(this, e);
+        }
+
         public string FileDirectory { get; set; }
         public string FileName { get; set; }
         public bool IsHoming
         {
             get
             {
-                if (_wrapper.Product.MainAxes.Any(x => x.HomingStat != HomingStat.HomingSuccessfully))
+                if (_wrapper.Product.MainAxes.Any(x => x.HomingStat != HomingStat.HomingSuccessfully) ||
+                    _wrapper.Product.SynchronizedAxes.Any(x => x.HomingStat != HomingStat.HomingSuccessfully))
                     return false;
                 return true;
             }
@@ -55,7 +65,8 @@ namespace Essentium3D.Agito.StateMachine
 
         public void Connect()
         {
-            _wrapper.ControllerMethods.Connect(_wrapper.Product.Controllers);
+            _wrapper.Product.Connect();
+            //_wrapper.PrinterMethods.Connect(_wrapper.Product.Controllers);
         }
 
         public dynamic CurrentValues()
@@ -66,7 +77,8 @@ namespace Essentium3D.Agito.StateMachine
         public void Disconnect()
         {
             KillAll();
-            _wrapper.ControllerMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
+            _wrapper.Product.Disconnect();
+            //_wrapper.PrinterMethods.Disconnect(_wrapper.Product.Controllers.Where(ctrl => ctrl.IsConnected).ToList());
         }
 
         public void Halt()
@@ -74,20 +86,20 @@ namespace Essentium3D.Agito.StateMachine
             StopAll();
         }
 
-        public void Home()
+        public void HomeAll()
         {
-            KillAll();
-
-            _wrapper.Product.Controllers
-                .Where(ctrl => ctrl.Order > 0).ToList()
-                .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("SyncAxes")}=0"));
-
-            _wrapper.Product
-                .MainAxes
-                .Where(axis => axis.HomingStat != HomingStat.HomingSuccessfully).ToList()
-                .ForEach(axis => _wrapper.AxisMethods.Home(axis));
-
+            
+            //Disable SyncAxes
+           
+            //// Disable Axes 
+            //KillAll();
+            _wrapper.Product.SyncAxes_Disable();
+            _wrapper.Product.SyncAxes_Home();
+            //OnWarningEvent(new AgitoWrapperEventArgs(1000, $"{this.ToString()}, {nameof(HomeAll)}"));
+            //throw new Exception("Homing Exception Test");
+            _wrapper.Product.MainAxes.ForEach(axis => _wrapper.AxisMethods.Home(axis));
         }
+
 
         public void Hozzle(bool value)
         {
@@ -120,7 +132,11 @@ namespace Essentium3D.Agito.StateMachine
         }
         public void KillAll()
         {
-            ResetAllAxes();
+            _wrapper.Product.SyncAxes_Enable();
+            _wrapper.Product.MainAxes.ForEach(axis => axis.Power(ON_OFF.OFF));
+            _wrapper.Product.SynchronizedAxes.ForEach(axis => axis.Power(ON_OFF.OFF));
+            _wrapper.Product.Extruders.ForEach(axis => axis.Power(ON_OFF.OFF));
+            //_wrapper.Product.DisableHeaters();
         }
         public void Park()
         {
@@ -142,16 +158,23 @@ namespace Essentium3D.Agito.StateMachine
         public void PrepareMachine()
         {
             _wrapper.Product.MainAxes.ForEach(axis => _wrapper.AxisMethods.PowerOn(axis));
-
-            _wrapper.ControllerMethods.SyncAxes(_wrapper.Product.Controllers.Where(controller => controller.Order > 0).ToList(), true);
+            _wrapper.Product.SyncAxes_Enable();
+            //_wrapper.PrinterMethods.SyncAxes(product, true);
 
 
         }
         public void ResetAllAxes()
-        {
+        { 
+
+            //_wrapper.PrinterMethods.SyncAxes(f);
+            //_wrapper.Product.SyncAxes(true);
+            _wrapper.Product.ResetAxes();
+            
+            /*
             _wrapper.Product.Controllers
-                .Where(ctrl => (ctrl.GetRegisterCodeByName("AxesReset").Length > 0 && ctrl.Order>0) && ctrl.IsConnected).ToList()
-                .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("AxesReset")}=1"));
+                .Where(ctrl => (ctrl.GetRegisterCodeByName("axesReset_Z").Length > 0 && ctrl.Order>0) && ctrl.IsConnected).ToList()
+                .ForEach(ctrl => ctrl.SendRegister($"{ctrl.GetRegisterCodeByName("axesReset_Z")}=1"));
+            */
         }
         public void SetDistance(string id, double distance)
         {
@@ -174,30 +197,42 @@ namespace Essentium3D.Agito.StateMachine
 
         public async void StartCNC()
         {
-            //DataBlocks  Dataflow Configuration
-            var blockOptions = new DataflowBlockOptions();
-            blockOptions.BoundedCapacity = _wrapper.Product.InitialConfiguration.ComputerBufferSize;
-            blockOptions.EnsureOrdered = true;
-            var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
+            try
+            {
+                //DataBlocks  Dataflow Configuration
+                var blockOptions = new DataflowBlockOptions();
+                blockOptions.BoundedCapacity = _wrapper.Product.InitialCncConfiguration.ComputerBufferSize;
+                blockOptions.EnsureOrdered = true;
+                var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
 
-            _start = false;
-            _endFile = false;
-            _wrapper.ControllerMethods.CrearCNC(_wrapper.Product.Controllers);
-            _wrapper.Product.InitialPosition();
-            _wrapper.Product.SetCNCStepMode(false);
-
-
-            string FileToProcess = string.Empty;
-            FileToProcess = FileDirectory.ToString() + FileName.ToString();
+                _start = false;
+                _endFile = false;
+                _wrapper.Product.ClearCNC();
+                _wrapper.Product.InitialPosition();
+                _wrapper.Product.SetCNCStepMode(false);
 
 
-
-            Task readFileTask = ReadFile(_buffer, FileToProcess);
-            Task sendSegments = QueueSegments(_buffer);
+                string FileToProcess = string.Empty;
+                FileToProcess = FileDirectory.ToString() + FileName.ToString();
 
 
 
-            //Task.WaitAll(sendSegments, readFileTask);
+                Task readFileTask = ReadFile(_buffer, FileToProcess);
+                Task sendSegments = QueueSegments(_buffer);
+
+                if(readFileTask.IsFaulted)
+                    throw readFileTask.Exception;
+
+                if (sendSegments.IsFaulted)
+                    throw sendSegments.Exception;
+
+                Task.WaitAll(sendSegments, readFileTask);
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            
 
           
         }
@@ -242,7 +277,7 @@ namespace Essentium3D.Agito.StateMachine
                         else {
                             if (!_start)
                             {
-                                _wrapper.Product.Start();
+                                _wrapper.Product.StartCNC();
                                 _start = true;
                             }
                             freeMemory = 0;
@@ -278,7 +313,7 @@ namespace Essentium3D.Agito.StateMachine
                 { }
             }
             if (_endFile && !_start) {
-                _wrapper.Product.Start();
+                _wrapper.Product.StartCNC();
                 _start = true;
             }
         }
@@ -305,6 +340,8 @@ namespace Essentium3D.Agito.StateMachine
                     // Console.WriteLine("Read line {0}", lineNo);
                     try
                     {
+                        if ((line.Length == 0 || line[0] == ';'))
+                            continue;
                         Gnode gnode = GC.ConvertToGnode(line, lastMotion);
                         if (gnode.Code != -1)
                         {
@@ -314,8 +351,8 @@ namespace Essentium3D.Agito.StateMachine
                             if (list != null)
                             {
                                 window.AddRange(list);
-                                //int bufferAvalible = _wrapper.Product.InitialConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialConfiguration.ComputerBufferSize : _wrapper.Product.InitialConfiguration.ComputerBufferSize;
-                                if (window.Count > _wrapper.Product.InitialConfiguration.ComputerBufferSize)
+                                //int bufferAvalible = _wrapper.Product.InitialCncConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialCncConfiguration.ComputerBufferSize : _wrapper.Product.InitialCncConfiguration.ComputerBufferSize; 
+                                if (window.Count > _wrapper.Product.InitialCncConfiguration.ComputerBufferSize)
                                 {
                                     //Console.WriteLine("SendPackage");
                                     await target.SendAsync(window);
@@ -323,10 +360,12 @@ namespace Essentium3D.Agito.StateMachine
                                 }
                             }
                         }
+
+                        lastMotion = gnode.Motion;
                     }
                     catch (Exception ex)
                     { 
-
+                        throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
                     }
                 }
             }

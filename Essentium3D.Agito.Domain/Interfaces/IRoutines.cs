@@ -1,7 +1,13 @@
-﻿namespace Essentium3D.Agito.Domain.Interfaces
+﻿using Essentium3D.Agito.ErrorHandler;
+using System;
+
+namespace Essentium3D.Agito.Domain.Interfaces
 {
     public interface IRoutines
     {
+
+        event EventHandler<AgitoWrapperEventArgs> WarningEvent;
+
         string FileDirectory { get; set; }
         string FileName { get; set; }
         bool IsHoming { get; }
@@ -11,7 +17,7 @@
         dynamic CurrentValues();
         void Disconnect();
         void Halt();
-        void Home();
+        void HomeAll();
         void Hozzle(bool value);
         bool IsJogging(string axisId);
 

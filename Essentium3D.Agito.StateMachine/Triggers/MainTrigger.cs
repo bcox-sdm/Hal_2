@@ -4,7 +4,6 @@ using System.Text;
 
 namespace Essentium3D.AgitoController.Triggers
 {
-    [Flags]
     public enum MainTrigger
     {
         Connect, 
