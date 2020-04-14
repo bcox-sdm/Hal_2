@@ -41,7 +41,7 @@ namespace Essentium3d.Agito.Segments.Factory
                 case SegmentType.T2_ArcMotion:
                     return GetT2ArcMotion(segmentWrapper.InvolvedAxes, segmentWrapper.TargetPositions, segmentWrapper.Centers, segmentWrapper.ArcDirection, segmentWrapper.Speed, segmentWrapper.EndSpeed, segmentWrapper.AdditionalCycles);
                 case SegmentType.T3_HelixMotion:
-                    return GetT3HelixMotion(segmentWrapper.InvolvedAxes, segmentWrapper.TargetPositions, segmentWrapper.Centers, segmentWrapper.ArcDirection, segmentWrapper.Speed, segmentWrapper.EndSpeed, segmentWrapper.AdditionalCycles)
+                    return GetT3HelixMotion(segmentWrapper.InvolvedAxes, segmentWrapper.TargetPositions, segmentWrapper.Centers, segmentWrapper.ArcDirection, segmentWrapper.Speed, segmentWrapper.EndSpeed, segmentWrapper.AdditionalCycles);
                 default:
                     return null;
 
