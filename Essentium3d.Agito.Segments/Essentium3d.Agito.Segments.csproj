@@ -45,6 +45,9 @@
   <ItemGroup>
     <Compile Include="GnodeConversionRules.cs" />
     <Compile Include="CNCSegment.cs" />
+    <Compile Include="CNCSegmentWrapper.cs" />
+    <Compile Include="Factory\CNCSegmentFactory.cs" />
+    <Compile Include="Factory\Methods.cs" />
     <Compile Include="GnodeToSegments\IConverter.cs" />
     <Compile Include="GnodeToSegments\Segment\T4Delay.cs" />
     <Compile Include="GnodeToSegments\Segment\T5SetVectorParams.cs" />

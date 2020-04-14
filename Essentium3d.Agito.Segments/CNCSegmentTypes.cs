@@ -49,7 +49,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="endSpeed"> counts/sec, desired end vector speed at the end-point of the segment. </param>
         /// <param name="additionalCycles"> defines how many full circles to add to the motion </param>
         /// <returns></returns>
-        public static CNCSegment Get_T2_ArcMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, arcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment Get_T2_ArcMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             //Vector Parameters are taken from last executed vector parameters segment
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, 2))
@@ -81,7 +81,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="endSpeed"></param>
         /// <param name="additionalCycles"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T3_HelixMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, arcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment Get_T3_HelixMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             throw new NotImplementedException();
         }

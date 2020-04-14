@@ -3,7 +3,7 @@ using System.ComponentModel;
 
 namespace Essentium3D.Agito.Domain
 {
-    public enum arcDirection
+    public enum ArcDirection
     {
         CCW = 0,
         CW = 1
