@@ -13,8 +13,8 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         private int _Speed;
         private int _EndSpeed;
         private int _AditionalCycles;
-        private arcDirection _Direction;
-        public T2ArcMotion(List<AxisArcMove> moves, arcDirection direction, int speed, int endSpeed)
+        private ArcDirection _Direction;
+        public T2ArcMotion(List<AxisArcMove> moves, ArcDirection direction, int speed, int endSpeed)
         {
             _Moves = moves;
             _Speed = speed;
@@ -23,7 +23,7 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
             _Direction = direction;
         }
 
-        public T2ArcMotion(List<AxisArcMove> moves, arcDirection direction, int speed, int endSpeed,int aditionalCycles)
+        public T2ArcMotion(List<AxisArcMove> moves, ArcDirection direction, int speed, int endSpeed,int aditionalCycles)
         {
             _Moves = moves;
             _Speed = speed;
