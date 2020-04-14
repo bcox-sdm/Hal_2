@@ -44,7 +44,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"> Exactly two only</param>
         /// <param name="targetPositions"> In counts </param>
         /// <param name="centers"> In counts </param>
-        /// <param name="direction"> Agito.Arcdirection, the direction of the motion (CW (1) or CCW (0)) </param>
+        /// <param name="direction"> Agito.ArcDirection, the direction of the motion (CW (1) or CCW (0)) </param>
         /// <param name="speed"> counts/sec, desired vector speed. </param>
         /// <param name="endSpeed"> counts/sec, desired end vector speed at the end-point of the segment. </param>
         /// <param name="additionalCycles"> defines how many full circles to add to the motion </param>
