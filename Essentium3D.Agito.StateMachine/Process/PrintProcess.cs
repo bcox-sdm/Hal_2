@@ -68,7 +68,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 #if EVENT_HANDLER
             _routines.WarningEvent += _OnWarning;
 #endif
-            
         }
 
 #if DEBUG
