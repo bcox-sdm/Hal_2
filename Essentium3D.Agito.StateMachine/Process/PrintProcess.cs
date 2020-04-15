@@ -62,12 +62,13 @@ namespace Essentium3D.Agito.StateMachine.Process
             RecoveryStateConfiguration.Configure(_routines, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
+            Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
 #endif
 
 #if EVENT_HANDLER
             _routines.WarningEvent += _OnWarning;
 #endif
-            Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
+            
         }
 
 #if DEBUG
