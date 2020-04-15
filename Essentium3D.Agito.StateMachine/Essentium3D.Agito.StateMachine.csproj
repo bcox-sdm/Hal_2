@@ -3,6 +3,12 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <Version>0.1.0</Version>
+    <Authors>Essentium3D</Authors>
+    <Company>Essentium3D</Company>
+    <RepositoryUrl>https://essentiumhse.visualstudio.com/_git/Essentium3D.Agito</RepositoryUrl>
+    <RepositoryType>Git</RepositoryType>
+    <PackageProjectUrl>https://essentiumhse.visualstudio.com/Essentium3D.Agito</PackageProjectUrl>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
