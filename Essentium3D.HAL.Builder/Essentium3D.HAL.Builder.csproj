@@ -31,8 +31,16 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Essentium.Converter, Version=0.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium.Converter.0.1.0\lib\net472\Essentium.Converter.dll</HintPath>
+    </Reference>
+    <Reference Include="MathNet.Numerics, Version=4.9.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\MathNet.Numerics.4.9.0\lib\net461\MathNet.Numerics.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -79,10 +87,6 @@
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Essentium.Converter\Essentium.Converter\Essentium.Converter.csproj">
-      <Project>{d5eb3fe2-6013-45f0-9878-586bd7a5a73c}</Project>
-      <Name>Essentium.Converter</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
       <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
       <Name>Essentium3D.Agito.Core</Name>
@@ -247,6 +251,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Toolhead\T0.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
