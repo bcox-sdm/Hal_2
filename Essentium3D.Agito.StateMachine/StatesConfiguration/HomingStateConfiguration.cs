@@ -24,11 +24,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.Halt, MainState.READY)
-                .OnActivate(OnActivate)
+                .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }
 
-        private static void OnActivate()
+        private static void OnEntry()
         {
             try
             {

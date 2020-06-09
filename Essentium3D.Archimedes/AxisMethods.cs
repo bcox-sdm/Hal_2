@@ -37,9 +37,9 @@ namespace Essentium3D.Archimedes
         public void Home(Axis axis)
         {
             axis.StartHome();
-            do
-            {
-            } while (axis.HomingStat != HomingStat.HomingSuccessfully);
+            //do
+            //{
+            //} while (axis.HomingStat != HomingStat.HomingSuccessfully);
 
         }
 

@@ -38,12 +38,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             _axisId = jogCommand.Item1;
             _direction = jogCommand.Item2;
-            
-        }
-
-
-        private static void OnActivate()
-        {
             try
             {
                 _routine.Jog(_axisId, JogType.DISTANCE, _direction);
@@ -58,6 +52,13 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _routine.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
+
+        }
+
+
+        private static void OnActivate()
+        {
+            
 
         }
 

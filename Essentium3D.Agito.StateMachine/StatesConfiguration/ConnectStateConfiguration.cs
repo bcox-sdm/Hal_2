@@ -3,6 +3,7 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
+using System.Diagnostics;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -18,11 +19,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine.Configure(MainState.CONNECTING)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
+                .OnEntry(OnEntry)
                 .OnActivate(OnActivate)
                 .OnDeactivate(OnDeactivate);
         }
 
-        private static void OnActivate()
+        private static void OnEntry()
         {
             try
             {
@@ -60,6 +62,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 Console.WriteLine(ex);
                 _machine.Fire(MainTrigger.TurnOff);
             }
+        }
+
+            private static void OnActivate()
+        {
+            Debug.WriteLine("Connecting OnActivate");
+            
         }
 
 
