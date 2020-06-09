@@ -26,6 +26,7 @@ namespace Essentium3D.Agito.Core
             CommAPI.Send(_aaComMessage);
         }
 
+
         /// <summary>
         /// Asynchronous message to Agito Controller 
         /// </summary>

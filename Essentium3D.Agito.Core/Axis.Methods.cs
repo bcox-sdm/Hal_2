@@ -45,7 +45,6 @@ namespace Essentium3D.Agito.Core
         public void Motion()
         {
             Messenger0.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
-
         }
 
         public void Power(ON_OFF state)

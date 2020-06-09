@@ -36,10 +36,6 @@ namespace Essentium3D.HAL.Builder.Factory
             }
         }
         #endregion
-        public Messenger Create(string propertiesConfigurationFile)
-        {
-            return new Messenger(propertiesConfigurationFile);
-        }
 
         public Messenger Create(string configurationPropertiesFile, MessagingConfiguration configuration)
         {
