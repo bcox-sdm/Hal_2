@@ -20,8 +20,10 @@ namespace Essentium3D.Agito.Core
             return $"{ControllerPort}{System.Enum.GetName(typeof(ArrayType), ArrayType)}[{Index}]";
         }
 
-        public string Code { get { return $"{nameof(ArrayType)}[{Index}]"; } }
-
+        /// <summary>
+        /// Converts Agito CAN message in Register
+        /// </summary>
+        /// <param name="code"> Example CUserParam[100], AGenData[300]</param>
         private void ConvertCodeToRegisterData(string code)
         {
             ControllerPort = code[0].ToString();
