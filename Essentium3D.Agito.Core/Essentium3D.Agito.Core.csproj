@@ -110,7 +110,6 @@
       <DependentUpon>Register.cs</DependentUpon>
     </Compile>
     <Compile Include="Register.cs" />
-    <Compile Include="UserUnits.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">

@@ -15,7 +15,7 @@ namespace Essentium3D.Agito.Core
         /// <param name="code"> Example: CUserParam[100], AGenData[100] </param>
         public Register(string code)
         {
-            ConvertCodeToRegisterData(code);
+            GetRegisterParametersFromCode(code);
         }
 
         /// <summary>
@@ -26,7 +26,7 @@ namespace Essentium3D.Agito.Core
         public Register(string name, string code)
         {
             Name = name;
-            ConvertCodeToRegisterData(code);
+            GetRegisterParametersFromCode(code);
         }
 
         /// <summary>

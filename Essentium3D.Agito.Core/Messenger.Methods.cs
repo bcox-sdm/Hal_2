@@ -42,6 +42,7 @@ namespace Essentium3D.Agito.Core
         /// Disconnects Controller
         /// </summary>
         public void Disconnect() => CommAPI.Disconnect();
+
         /// <summary>
         /// Close AAComm Server
         /// </summary>

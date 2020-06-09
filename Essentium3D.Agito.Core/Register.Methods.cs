@@ -21,10 +21,10 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
-        /// Converts Agito CAN message in Register
+        /// Extract register parameters from Agito CAN message
         /// </summary>
         /// <param name="code"> Example CUserParam[100], AGenData[300]</param>
-        private void ConvertCodeToRegisterData(string code)
+        private void GetRegisterParametersFromCode(string code)
         {
             ControllerPort = code[0].ToString();
             var arrayTypeTag = code.Substring(1, code.IndexOf("[") - 1);
@@ -39,11 +39,16 @@ namespace Essentium3D.Agito.Core
                 default:
                     throw new RegisterException(REGISTER_ERRORS.ARRAY_TYPE_NOT_FOUND, $"ArrayType = {arrayTypeTag}");
             }
-            Index = GetRegisterIndex(code);
+            Index = GetIndexFromCode(code);
 
         }
 
-        private int GetRegisterIndex(string code)
+        /// <summary>
+        /// Returns the index for a given code
+        /// </summary>
+        /// <param name="code"> Example CUserParam[100], AGenData[300]</param>
+        /// <returns></returns>
+        private int GetIndexFromCode(string code)
         {
             Regex regex = new Regex(pattern, RegexOptions.IgnoreCase);
             Match match = regex.Match(code);
