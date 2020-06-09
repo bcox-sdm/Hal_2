@@ -208,10 +208,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHead toolHead = ToolHeads.Where(C => C.Id == ToolHeadId).FirstOrDefault();
             if (toolHead != null)
             {
-                Register register = toolHead.Extruder.GetRegisterByName(name);
+                Register register = toolHead.Extruder.Registers.Where(r => r.Name == name).FirstOrDefault();
                 if (register == null)
                 {
-                    register = toolHead.Heater.GetRegisterByName(name);
+                    register = toolHead.Heater.Registers.Where(r => r.Name == name).FirstOrDefault();
                 }
 
                 if (register != null)

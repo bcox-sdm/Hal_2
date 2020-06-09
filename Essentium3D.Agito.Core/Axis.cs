@@ -6,66 +6,44 @@ using System;
 
 namespace Essentium3D.Agito.Core
 {
+    /// <summary>
+    /// Class <c>Axis</c> models a Port on an Agito Controller of the Centralized series. The class is a wrapper for all the agito CAN commands that are port related. 
+    /// This class needs to aggregate a Messenger to be able to communicate.
+    /// </summary>
     public partial class Axis
     {
         /// <summary>
-        /// When connecting to the State Machine, make sure this configuration is sent to the controller
+        /// Initialize Axis and UserUnits
         /// </summary>
-        //AxisId
-
         public Axis()
         {
             InitializeUserUnits();
-        }
-
-        public Axis(char axisId, Messenger messenger)
-        {
-            InitializeUserUnits();
-            this.Messenger0 = messenger;
-            Id = axisId;
             Status = ON_OFF.OFF;
-
         }
 
-        public Axis(string propertiesConfigurationFile, char axisId, Messenger messenger)
+        /// <summary>
+        /// Initialize Axis with Axis ID, 
+        /// </summary>
+        /// <param name="axisId"></param>
+        /// <param name="messenger"></param>
+        public Axis(char axisId, Messenger messenger) : this()
         {
-            InitializeUserUnits();
+            this.AxisMessenger = messenger;
             Id = axisId;
-            PropertiesConfigurationFile = propertiesConfigurationFile;
-            this.Messenger0 = messenger;
-            Status = ON_OFF.OFF;
-            SetParameters(propertiesConfigurationFile);
-        }
-
-        public Axis(string propertiesConfigurationFile)
-        {
-            InitializeUserUnits();
-            PropertiesConfigurationFile = propertiesConfigurationFile;
-            SetParameters(propertiesConfigurationFile);
-        }
-
-        public Axis(string propertiesConfigurationFile, Messenger messenger)
-        {
-            InitializeUserUnits();
-            PropertiesConfigurationFile = propertiesConfigurationFile;
-            SetParameters(propertiesConfigurationFile);
-            this.Messenger0 = messenger;
 
         }
 
-        public Axis(AxisConfiguration configuration, Messenger messenger)
+        public Axis(string propertiesConfigurationFile, Messenger messenger) : this()
         {
-            InitializeUserUnits();
+            PropertiesConfigurationFile = propertiesConfigurationFile;
+            SetParameters(propertiesConfigurationFile);
+            this.AxisMessenger = messenger;
+        }
+
+        public Axis(AxisConfiguration configuration, Messenger messenger) : this()
+        {
             SetParameters(configuration);
-            this.Messenger0 = messenger;
-        }
-
-        public Axis(AxisConfiguration configuration, Messenger messenger, Messenger cncMessenger)
-        {
-            InitializeUserUnits();
-            SetParameters(configuration);
-            this.Messenger0 = messenger;
-            Messenger1 = cncMessenger; 
+            this.AxisMessenger = messenger;
         }
 
         private void InitializeUserUnits()
@@ -73,11 +51,5 @@ namespace Essentium3D.Agito.Core
             UserUnits = new UserUnits(); 
         }
 
-        private void HomingError(HomingStat response)
-        {
-            var error = $"Error in one Axis during Homing. Routine Homing Status Report: {((HomingStat)response).AsString(EnumFormat.Description)}";
-            // Console.WriteLine(error);
-            throw new Exception(error);
-        }
     }
 }

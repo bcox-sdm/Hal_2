@@ -65,7 +65,6 @@
     <Compile Include="Axis.Properties.cs">
       <DependentUpon>Axis.cs</DependentUpon>
     </Compile>
-    <Compile Include="CNCAxis.cs" />
     <Compile Include="CNC.cs" />
     <Compile Include="CNC.EventHandlers.cs">
       <DependentUpon>CNC.cs</DependentUpon>

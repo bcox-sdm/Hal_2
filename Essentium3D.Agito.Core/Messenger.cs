@@ -30,16 +30,6 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
-        /// Initialize CommAPI and loads configuration properties from file
-        /// </summary>
-        /// <param name="configurationPropertiesFile"></param>
-        public Messenger(string configurationPropertiesFile): this()
-        {
-            PropertiesConfigurationFile = configurationPropertiesFile;
-            SetParameters(configurationPropertiesFile);
-        }
-
-        /// <summary>
         /// Initialize CommAPI and loads configuration 
         /// </summary>
         /// <param name="configuration"></param>

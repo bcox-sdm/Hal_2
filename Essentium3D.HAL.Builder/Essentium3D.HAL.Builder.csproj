@@ -55,8 +55,6 @@
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
     <Compile Include="Configuration\XMLFileNames.cs" />
     <Compile Include="Configuration\XMLFileNamespaces.cs" />
-    <Compile Include="Factory\CNCAxisFactory.cs" />
-    <Compile Include="Factory\CNCAxisRegisterFactory.cs" />
     <Compile Include="Factory\ExtruderFactory.cs" />
     <Compile Include="Factory\HeaterFactory.cs" />
     <Compile Include="Factory\InitialValuesFactory.cs" />

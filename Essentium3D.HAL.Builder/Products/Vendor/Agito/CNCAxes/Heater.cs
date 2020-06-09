@@ -5,12 +5,13 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Heater : CNCAxis
+    public class Heater : Axis
     {
+        public List<Register> Registers { get; set; }
+        public Messenger CncMessenger { get; set; }
 
         public Register TemperatureReference { get; set; } 
         public Register Temperature { get; set; }
@@ -36,19 +37,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 
         public Heater() : base()
         {
+            Registers = new List<Register>();
         }
 
-        public Heater(Messenger messenger) : base(messenger)
+        public Heater(AxisConfiguration configuration, Messenger axisMessenger) : base(configuration, axisMessenger)
         {
+            Registers = new List<Register>();
         }
 
-
-        public Heater(AxisConfiguration configuration, Messenger messenger0) : base(configuration, messenger0)
+        public Heater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger) : this(configuration, axisMessenger)
         {
-        }
-
-        public Heater(AxisConfiguration configuration, Messenger messenger0, Messenger messenger1) : base(configuration, messenger0, messenger1)
-        {
+            this.CncMessenger = cncMessenger;
         }
     }
 }

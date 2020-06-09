@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using System.Xml;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Core;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory.Interfaces;
@@ -18,7 +17,6 @@ namespace Essentium3D.HAL.Builder.Factory
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}";
         #region Singleton
-
         private static ExtruderFactory instance = new ExtruderFactory();
         static ExtruderFactory()
         {
@@ -57,20 +55,5 @@ namespace Essentium3D.HAL.Builder.Factory
 
             return new Extruder(configuration, messenger);
         }
-
-        public Extruder Create(string configurationPropertiesFile, AxisConfiguration configuration, Messenger primaryMessenger, Messenger secondaryMessenger)
-        {
-            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-
-            configuration.Port = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "Port"));
-            configuration.CNCName = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "CNCName"));
-            configuration.MaxAcceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxAcceleration")));
-            configuration.MaxDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxDeceleration")));
-            configuration.EmergencyDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "EmergencyDeceleration")));
-            configuration.MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxJerk")));
-
-            return new Extruder(configuration, primaryMessenger, secondaryMessenger);
-        }
-
     }
 }

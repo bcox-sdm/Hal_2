@@ -5,12 +5,12 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Extruder : CNCAxis
+    public class Extruder : Axis
     {
+        public List<Register> Registers { get; set; }
         public Register CncTarget {get; set; }
         public Register CncSpeed { get; set; }
         public Register CncSynchronizationEnabled { get; set; }
@@ -32,21 +32,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             }
         }
 
-        public Extruder() : base()
+        public Extruder(AxisConfiguration configuration, Messenger messenger) : base(configuration, messenger)
         {
-        }
-
-        public Extruder(Messenger messenger) : base(messenger)
-        {
-        }
-
-
-        public Extruder(AxisConfiguration configuration, Messenger messenger0) : base(configuration, messenger0)
-        {
-        }
-
-        public Extruder(AxisConfiguration configuration, Messenger messenger0, Messenger messenger1) : base(configuration, messenger0, messenger1)
-        {
+            Registers = new List<Register>();
         }
     }
 }

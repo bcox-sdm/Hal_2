@@ -298,10 +298,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             var toolHead = GetToolHeadById(toolHeadId);
             if (toolHead != null)
             {
-                Register register = toolHead.Extruder.GetRegisterByName(name);
+                Register register = toolHead.Extruder.Registers.Where(r => r.Name == name).FirstOrDefault();
                 if (register == null)
                 {
-                    register = toolHead.Heater.GetRegisterByName(name);
+                    register = toolHead.Heater.Registers.Where(r => r.Name == name).FirstOrDefault();
                 }
 
                 if (register != null)
@@ -435,8 +435,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         #endregion
 
         #region Printer Methods
-
-
 
         public void Connect()
         {
