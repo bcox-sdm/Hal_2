@@ -10,120 +10,43 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
-        public bool IsConnected => CommAPI.IsConnected;
-        public string IpAddress { get; set; }
-        public CommAPI CommAPI { get; }
-        public bool IsServerRunning => CommAPI.IsAACommServerRunning;
-        internal ControllerIdentityContainer IdentityContainer => CommAPI.IdentityContainer;
-        public string PropertiesConfigurationFile { get; set; }
-        public int AACommControllerType { get; set; }
-
-        #region Contructors
+        /// <summary>
+        /// Default contructor, Initialize CommAPI. missing to define IP address and Controller Type to establish a connection with the controller
+        /// </summary>
         public Messenger()
         {
             CommAPI = new CommAPI();
         }
 
-        public Messenger(int type, string ipAddress)
+        /// <summary>
+        /// Initialize CommAPI and defines IPaddress and ControllerType, Messager is ready to establish a connection with controller
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="ipAddress"></param>
+        public Messenger(int type, string ipAddress): this()
         {
-            CommAPI = new CommAPI();
             IpAddress = ipAddress;
             AACommControllerType = type;
         }
 
-        public Messenger(string configurationPropertiesFile)
+        /// <summary>
+        /// Initialize CommAPI and loads configuration properties from file
+        /// </summary>
+        /// <param name="configurationPropertiesFile"></param>
+        public Messenger(string configurationPropertiesFile): this()
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
             SetParameters(configurationPropertiesFile);
-            CommAPI = new CommAPI();
         }
 
-        public Messenger(MessagingConfiguration configuration)
+        /// <summary>
+        /// Initialize CommAPI and loads configuration 
+        /// </summary>
+        /// <param name="configuration"></param>
+        public Messenger(MessagingConfiguration configuration): this()
         {
             SetParameters(configuration);
-            CommAPI = new CommAPI();
         }
-        #endregion
-
-        #region Concrete Methods
-
-        public ConnectResult Connect(bool forceAboutData)
-        {
-            var _segments = IpAddress.Split('.').ToList();
-            return CommAPI.Connect(new ConnectionData
-            {
-                ControllerType = AACommControllerType,
-                CommChannelType = ChannelType.Ethernet,
-                ET_IP_1 = Convert.ToInt32(_segments.ElementAt(0)),
-                ET_IP_2 = Convert.ToInt32(_segments.ElementAt(1)),
-                ET_IP_3 = Convert.ToInt32(_segments.ElementAt(2)),
-                ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
-                Name = IpAddress
-            }, forceAboutData);
-        }
-        public string StartServer(string path) => CommAPI.StartAACommServer(path);
-        public void Disconnect() => CommAPI.Disconnect();
-        public void CloserServer() => CommAPI.CloseAACommServer();
-        #endregion
-
-        #region Asynch SendMessage 
-        /// <summary>
-        /// Asynchronous message to Agito Controller
-        /// </summary>
-        /// <param name="function"></param>
-        /// <param name="message"></param>
-        /// <param name="messageType"></param>
-        /// <param name="showInConsole"></param>
-        public void SendMessage(Action<object, AACommEventArgs> function, string message, MessageType messageType = MessageType.Regular, bool showInConsole = true)
-        {
-            EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(function);
-            var _aaComMessage = new AACommMessage(eventHandler += GenericCallBack, message, messageType);
-            CommAPI.Send(_aaComMessage);
-        }
-
-        public void SendMessage(Message message)
-        {
-            AACommMessage aaCommMessage = null;
-
-            if (message.Action != null)
-            {
-                EventHandler<AACommEventArgs>  eventHandler = new EventHandler<AACommEventArgs>(message.Action);
-                eventHandler += GenericCallBack;
-                aaCommMessage = new AACommMessage(eventHandler, message.Body, message.MessageType);
-            }
-            else
-                aaCommMessage = new AACommMessage(GenericCallBack, message.Body, message.MessageType);
-
-            CommAPI.Send(aaCommMessage);
-        }
-
-        private void GenericCallBack(object arg1, AACommEventArgs arg2)
-        {
-            HandleResponse(arg2);
-        }
-
-        private static void HandleResponse(AACommEventArgs response)
-        {
-            if (response.IsError)
-            {
-                StringBuilder sb = new StringBuilder();
-                var erros = response.MsgReceived.Split('>').ToList();
-                sb.AppendLine($"Message: {response.MsgSent}");
-                sb.AppendLine($"Response: {response.MsgReceived}");
-                foreach (var errorCode in erros.Distinct())
-                {
-                    var code = ControllerErrorInterpreter.Instance.GetErrorCodeFromErrorString(errorCode);
-                    var description = ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(code);
-                    sb.AppendLine($"-- Code: {errorCode}, Description: {description}");
-                }
-
-                Console.WriteLine(sb);
-                //throw new Exception(sb.ToString());
-            }
-        }
-
-
-        #endregion
 
     }
 }

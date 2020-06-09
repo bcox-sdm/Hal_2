@@ -88,10 +88,19 @@
     <Compile Include="Errors\Error.cs" />
     <Compile Include="Errors\ErrorListSingleton.cs" />
     <Compile Include="Message.cs" />
+    <Compile Include="Messenger.AsyncSendMessage.cs">
+      <DependentUpon>Messenger.cs</DependentUpon>
+    </Compile>
     <Compile Include="Messenger.Configuration.cs">
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Messenger.cs" />
+    <Compile Include="Messenger.Methods.cs">
+      <DependentUpon>Messenger.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Messenger.Properties.cs">
+      <DependentUpon>Messenger.cs</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Register.Constructors.cs">
       <DependentUpon>Register.cs</DependentUpon>
