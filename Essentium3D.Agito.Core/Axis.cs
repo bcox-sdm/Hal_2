@@ -16,39 +16,32 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public Axis()
         {
-            InitializeUserUnits();
             Status = ON_OFF.OFF;
         }
 
         /// <summary>
-        /// Initialize Axis with Axis ID, 
+        /// Initialize Axis with Axis ID and Messenger without initialize parameters
         /// </summary>
         /// <param name="axisId"></param>
         /// <param name="messenger"></param>
         public Axis(char axisId, Messenger messenger) : this()
         {
-            this.AxisMessenger = messenger;
+            this.Messenger = messenger;
             Id = axisId;
 
         }
 
-        public Axis(string propertiesConfigurationFile, Messenger messenger) : this()
-        {
-            PropertiesConfigurationFile = propertiesConfigurationFile;
-            SetParameters(propertiesConfigurationFile);
-            this.AxisMessenger = messenger;
-        }
-
+        /// <summary>
+        /// Initialize Axis with <paramref name="configuration"/> and <paramref name="messenger"/>
+        /// </summary>
+        /// <param name="configuration"></param>
+        /// <param name="messenger"></param>
         public Axis(AxisConfiguration configuration, Messenger messenger) : this()
         {
             SetParameters(configuration);
-            this.AxisMessenger = messenger;
+            this.Messenger = messenger;
         }
 
-        private void InitializeUserUnits()
-        {
-            UserUnits = new UserUnits(); 
-        }
 
     }
 }

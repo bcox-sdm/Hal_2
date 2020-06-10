@@ -13,7 +13,6 @@ namespace Essentium3D.Agito.Core
     public partial class Axis
     {
 
-
         public int CalculateInitialPosition()
         {
             return Convert.ToInt32(Position * userUnits);
@@ -44,12 +43,12 @@ namespace Essentium3D.Agito.Core
 
         public void Motion()
         {
-            AxisMessenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
+            Messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
         }
 
         public void Power(ON_OFF state)
         {
-            AxisMessenger.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
+            Messenger.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
 
             while (Motor != state)
                 System.Threading.Thread.Sleep(100);
@@ -57,13 +56,13 @@ namespace Essentium3D.Agito.Core
 
         public void StartHome()
         {
-            AxisMessenger.SendMessage(OnHomingOnIsCalled,$"{Id}HomingOn = 1", MessageType.Regular);
+            Messenger.SendMessage(OnHomingOnIsCalled,$"{Id}HomingOn = 1", MessageType.Regular);
         }
 
 
         public void Stop()
         {
-            AxisMessenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+            Messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
             while (MotionStat != MotionStat.NotInMotion)
                 System.Threading.Thread.Sleep(100);
         }
@@ -96,27 +95,27 @@ namespace Essentium3D.Agito.Core
             StringBuilder sb = new StringBuilder();
             int flags = Convert.ToInt32(_motionStat);
             if (((MotionStat)flags).HasFlag(MotionStat.NotInMotion))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.NotInMotion}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.NotInMotion}");
             if (((MotionStat)flags).HasFlag(MotionStat.InMotion))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InMotion}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InMotion}");
             if (((MotionStat)flags).HasFlag(MotionStat.Waiting))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.Waiting}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.Waiting}");
             if (((MotionStat)flags).HasFlag(MotionStat.InRepetitiveStop))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InRepetitiveStop}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InRepetitiveStop}");
             if (((MotionStat)flags).HasFlag(MotionStat.StopRequested))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.StopRequested}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.StopRequested}");
             if (((MotionStat)flags).HasFlag(MotionStat.InAcceleration))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InAcceleration}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InAcceleration}");
             if (((MotionStat)flags).HasFlag(MotionStat.InDeceleration))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InDeceleration}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InDeceleration}");
             if (((MotionStat)flags).HasFlag(MotionStat.WaitingForSmoothingToEnd))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.WaitingForSmoothingToEnd}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.WaitingForSmoothingToEnd}");
             if (((MotionStat)flags).HasFlag(MotionStat.InECAM))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InECAM}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InECAM}");
             if (((MotionStat)flags).HasFlag(MotionStat.InFIFOStop))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InFIFOStop}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InFIFOStop}");
             if (((MotionStat)flags).HasFlag(MotionStat.InWaitForInput))
-                sb.AppendLine($"{DateTime.Now}: Controller: {AxisMessenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InWaitForInput}");
+                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InWaitForInput}");
 
             //Console.WriteLine(sb.ToString());
         }
@@ -136,11 +135,11 @@ namespace Essentium3D.Agito.Core
             Stop();
             if (MotionMode != mode)
             {
-                AxisMessenger.SendMessage(OnMotionModeIsCalled, $"{Id}MotionMode = {(int)mode}", MessageType.Regular);
+                Messenger.SendMessage(OnMotionModeIsCalled, $"{Id}MotionMode = {(int)mode}", MessageType.Regular);
             }
         }
         public void SetMotorStatus(ON_OFF status) {
-            AxisMessenger.SendMessage(OnMotorOnIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
+            Messenger.SendMessage(OnMotorOnIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
         }
 
 
@@ -148,7 +147,7 @@ namespace Essentium3D.Agito.Core
         {
             if ((speed > -60000000) && (speed <= 60000000))
             {
-                AxisMessenger.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {speed}", MessageType.Regular);
+                Messenger.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {speed}", MessageType.Regular);
                 while (Speed != speed)
                 {
 

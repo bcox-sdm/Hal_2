@@ -15,7 +15,6 @@ namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ExtruderFactory : IFactory<Extruder>
     {
-        private const string defaultXmlFileNamespace = "/Axis/{0}";
         #region Singleton
         private static ExtruderFactory instance = new ExtruderFactory();
         static ExtruderFactory()
@@ -34,22 +33,23 @@ namespace Essentium3D.HAL.Builder.Factory
 
         }
         #endregion
+
+        /*
         public Extruder Create(string propertiesConfigurationFile, Messenger messenger)
         {
             throw new NotImplementedException();
         }
-
-        public Extruder Create(string configurationPropertiesFile, AxisConfiguration configuration, Messenger messenger)
+        */
+        public Extruder Create(string configurationPropertiesFile, Messenger messenger)
         {
             XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-
+            AxisConfiguration configuration = new AxisConfiguration();
             configuration.Port = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "Port"));
             configuration.CNCName = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "CNCName"));
             configuration.MaxAcceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxAcceleration")));
             configuration.MaxDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxDeceleration")));
             configuration.EmergencyDeceleration = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "EmergencyDeceleration")));
             configuration.MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxJerk")));
-
             configuration.UserUnitsNumerator = Convert.ToInt32(Convert.ToDecimal(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "UserUnits/Numerator"))));
             configuration.UserUnitsDenominator = Convert.ToInt32(Convert.ToDecimal(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "UserUnits/Denominator"))));
 

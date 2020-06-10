@@ -8,6 +8,10 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
+
+        #region AllStat data
+
+        #endregion
         private HomingStat _homingStat;
         private MotionStat _motionStat;
         private MotionReason _motionReason;
@@ -23,10 +27,21 @@ namespace Essentium3D.Agito.Core
         private bool _getingUsrUnits;
         private ON_OFF _motorStat;
 
+
+        public int EmergencyDeceleration { get; set; }
+        public int MaxAcceleration { get; set; }
+        public int Distance { get; set; }
+        public int MaxDeceleration { get; set; }
+        public int MaxJerk { get; set; }
+        public Messenger Messenger { get; set; }
+        public MotionModeType MotionMode { get; set; }
+        public string PropertiesConfigurationFile { get; set; }
+
         public char Id { get; set; }
         public string Port { get; set; }
         public string CNCName { get; set; }
         public ON_OFF Status { get; set; }
+
         public MotionStat MotionStat
         {
             get { return _motionStat; }
@@ -40,6 +55,7 @@ namespace Essentium3D.Agito.Core
 
             }
         }
+
         public HomingStat HomingStat
         {
             get { return _homingStat; }
@@ -53,14 +69,6 @@ namespace Essentium3D.Agito.Core
 
             }
         }
-        public int EmergencyDeceleration { get; set; }
-        public int MaxAcceleration { get; set; }
-        public int Distance { get; set; }
-        public int MaxDeceleration { get; set; }
-        public int MaxJerk { get; set; }
-        public Messenger AxisMessenger { get; set; }
-        public MotionModeType MotionMode { get; set; }
-        public string PropertiesConfigurationFile { get; set; }
         //public Error MotorFault { get; set; }
 
         internal int Accel
@@ -72,7 +80,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxAcceleration))
-                    AxisMessenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
+                    Messenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
             }
 
         }
@@ -86,7 +94,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxDeceleration))
-                    AxisMessenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
+                    Messenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
             }
         }
 
@@ -99,7 +107,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= EmergencyDeceleration))
-                    AxisMessenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
+                    Messenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
             }
         }
 
@@ -111,7 +119,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                AxisMessenger.SendMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular);
+                Messenger.SendMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular);
             }
         }
         internal MotionParamsType MotionParameters
@@ -144,7 +152,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 Power(ON_OFF.OFF);
-                AxisMessenger.SendMessage(OnOperationModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
+                Messenger.SendMessage(OnOperationModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
             }
 
         }
@@ -171,7 +179,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                this.AxisMessenger.SendMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular);
+                this.Messenger.SendMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular);
             }
         }
 
@@ -181,7 +189,7 @@ namespace Essentium3D.Agito.Core
             get
             {
                 _getingUsrUnits = true;
-                AxisMessenger.SendMessage(OnCheckUserUnitsIsCalled, $"{Id}UsrUnits", MessageType.Regular);
+                Messenger.SendMessage(OnCheckUserUnitsIsCalled, $"{Id}UsrUnits", MessageType.Regular);
                 while (_getingUsrUnits)
                 {
                     System.Threading.Thread.Sleep(50);
@@ -193,13 +201,14 @@ namespace Essentium3D.Agito.Core
                 int _userUnits = (int)(value * 65536);
                 if ((_userUnits >= 1) && (_userUnits <= 2147483647))
                 {
-                    AxisMessenger.SendMessage(OnUserUnitIsCalled, $"{Id}UsrUnits, {_userUnits}", MessageType.Regular);
+                    Messenger.SendMessage(OnUserUnitIsCalled, $"{Id}UsrUnits, {_userUnits}", MessageType.Regular);
                 }
                 else
                     throw new FieldAccessException($"User Units assigned to Axis {Id} is out of range: 1>={_userUnits}<=2,147,483,647");
             }
         }
         private int Speed { get; set; }
+
         public ON_OFF Motor
         {
             get { return _motorStat; }
@@ -212,6 +221,7 @@ namespace Essentium3D.Agito.Core
                 }
             }
         }
+
         public MotionReason MotionReason
         {
             get { return _motionReason; }
@@ -224,6 +234,7 @@ namespace Essentium3D.Agito.Core
                 }
             }
         }
+
         public CNCMotionStat CNCMotionStat
         {
             get { return _cncMotionStat; }

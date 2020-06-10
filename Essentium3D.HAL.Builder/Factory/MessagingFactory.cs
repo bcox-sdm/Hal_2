@@ -12,7 +12,6 @@ namespace Essentium3D.HAL.Builder.Factory
 {
     public class MessagingFactory
     {
-        private const string defaultXmlFileNamespace = "/Messaging/{0}";
         #region Singleton
         private static MessagingFactory instance = null;
         private static object padlock = new object();
@@ -37,13 +36,15 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public Messenger Create(string configurationPropertiesFile, MessagingConfiguration configuration)
+        public Messenger Create(string configurationPropertiesFile)
         {
 
             XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-
-            configuration.IpAddress = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "IpAddress"));
-            configuration.AACommControllerType = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "AACommControllerType")));
+            MessagingConfiguration configuration = new MessagingConfiguration
+            {
+                IpAddress = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "IpAddress")),
+                AACommControllerType = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "AACommControllerType")))
+            };
 
             return new Messenger(configuration);
         }
