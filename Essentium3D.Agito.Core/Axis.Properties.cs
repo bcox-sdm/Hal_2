@@ -167,7 +167,7 @@ namespace Essentium3D.Agito.Core
                 if (_position != value)
                 {
                     _position = value;
-                    // Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, Position:{_position}");
+                    // Logger.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, Position:{_position}");
                 }
             }
         }
@@ -217,7 +217,7 @@ namespace Essentium3D.Agito.Core
                 if (_motorStat != value)
                 {
                     _motorStat = value;
-                    //Console.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, Status:{_motorStat}");
+                    //Logger.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, Status:{_motorStat}");
                 }
             }
         }
@@ -230,7 +230,7 @@ namespace Essentium3D.Agito.Core
                 if (_motionReason != value)
                 {
                     _motionReason = value;
-                    //Console.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionReason:{_motionReason}");
+                    //Logger.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionReason:{_motionReason}");
                 }
             }
         }
@@ -243,7 +243,7 @@ namespace Essentium3D.Agito.Core
                 if (_cncMotionStat != value)
                 {
                     _cncMotionStat = value;
-                    //Console.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, CNCMotionStat:{_cncMotionStat}");
+                    //Logger.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, CNCMotionStat:{_cncMotionStat}");
                 }
             }
         }

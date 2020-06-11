@@ -13,7 +13,11 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
-    
+        /// <summary>
+        /// Set Messenger to syncrhonous or asynchronous send message mode
+        /// </summary>
+        public bool SyncMode { get; set;}
+        
         /// <summary>
         /// Returns if communication is established with Agito Controller
         /// </summary>

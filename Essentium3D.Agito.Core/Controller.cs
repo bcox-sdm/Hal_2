@@ -3,16 +3,20 @@ using Essentium3D.Agito.Core;
 using System.Collections.Generic;
 namespace Essentium3D.Agito.Core
 {
+    /// <summary>
+    /// Class <c>Controller</c> models an Agito Controller of the Centralized series. The class is a wrapper for all the agito CAN commands that NON-port related. 
+    /// This class needs to aggregate a Messenger to be able to communicate with a real controller
+    /// The object controller is responsable for:
+    /// - CNC methods and Status
+    /// - Retrieve information
+    /// </summary>
     public partial class Controller
     {
+        /// <summary>
+        /// Initialize Controller with no messenger or axes aggregated.
+        /// </summary>
         public Controller()
         {
-
-        }
-        public Controller(int type, string ipAddress)
-        {
-            //IpAddress = ipAddress;
-            // SetMessenger(type, ipAddress);
         }
 
         public Controller(string configurationPropertiesFile, List<Axis> axesList)

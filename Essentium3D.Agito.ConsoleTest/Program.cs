@@ -25,14 +25,14 @@ namespace Essentium3D.Agito.ConsoleTest
                 PressKey();
                 process.Home();
                 PressKey();
-                //  process.SetVelocity("X", 10000);
-                //  process.SetDistance("X", 50000);
-                //  process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
-                //  presskey();
+                process.SetVelocity("X", 100);
+                process.SetDistance("X", 100);
+                process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+                PressKey();
                 //  process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
                 //   presskey();
-                process.SelectFile(@"Test01-SolidCube_RoomTemp.nc", @"C:\GcodeFiles\");
-                process.Start();
+                //process.SelectFile(@"Test01-SolidCube_RoomTemp.nc", @"C:\GcodeFiles\");
+                //process.Start();
                 //  presskey();
             }
             finally

@@ -20,7 +20,7 @@ namespace Essentium3D.Agito.Core
 
         public void JogDistance()
         {
-            //Console.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
+            //Logger.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
             SetMotionMode(MotionModeType.PTP);
             RelTrgt = Distance;
             Power(ON_OFF.ON);
@@ -72,7 +72,7 @@ namespace Essentium3D.Agito.Core
             switch (_homingStat)
             {
                 case HomingStat.NoHoming:
-                    //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
+                    //Logger.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
                     break;
                 case HomingStat.HomingSuccessfully:break;
                 case HomingStat.Error1:
@@ -86,7 +86,7 @@ namespace Essentium3D.Agito.Core
                   //  HomingError(_homingStat);
                     break;
                 default:
-                    //Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}");
+                    //Logger.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}");
                     break;
             }
         }
@@ -117,7 +117,7 @@ namespace Essentium3D.Agito.Core
             if (((MotionStat)flags).HasFlag(MotionStat.InWaitForInput))
                 sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {Id}, Axis:{CNCName}, MotionStatus: {MotionStat.InWaitForInput}");
 
-            //Console.WriteLine(sb.ToString());
+            //Logger.WriteLine(sb.ToString());
         }
         public void Faults(int error)
         {
@@ -125,7 +125,7 @@ namespace Essentium3D.Agito.Core
             {
                 uint errorCode = Convert.ToUInt32(error);
                 ErrorListSingleton.Instance.FindErrorByCode(Convert.ToUInt32(error));  //TODO: Not implemented
-                //Console.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
+                //Logger.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
                 throw new AxisException(errorCode);
             }
 

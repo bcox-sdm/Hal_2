@@ -1,5 +1,6 @@
 ﻿using System;
 using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -28,9 +29,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static void OnEntry()
         {
             //if(_routine.Connect())
-            Console.WriteLine($"Turning TurnOff....");
+            Logger.WriteLine($"Turning TurnOff....");
             _routine.TurningOff();
-            Console.WriteLine($"Disconnecting....");
+            Logger.WriteLine($"Disconnecting....");
             _routine.Disconnect();
         }
 

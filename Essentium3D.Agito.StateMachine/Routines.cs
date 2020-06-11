@@ -295,7 +295,7 @@ namespace Essentium3D.Agito.StateMachine
                         auxProcess.RemoveRange(0, segmentsNew.Count);
                         if (segmentsNew.Any())
                         {
-                            //Console.WriteLine("send package");
+                            //Logger.WriteLine("send package");
                             _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
 
                            
@@ -337,7 +337,7 @@ namespace Essentium3D.Agito.StateMachine
                 {
                     string line = await reader.ReadLineAsync();
                     lineNo++;
-                    // Console.WriteLine("Read line {0}", lineNo);
+                    // Logger.WriteLine("Read line {0}", lineNo);
                     try
                     {
                         if ((line.Length == 0 || line[0] == ';'))
@@ -354,7 +354,7 @@ namespace Essentium3D.Agito.StateMachine
                                 //int bufferAvalible = _wrapper.Product.InitialCncConfiguration.ComputerBufferSize > _wrapper.Product.Controllers[0].CNC.FreeSpace ? _wrapper.Product.InitialCncConfiguration.ComputerBufferSize : _wrapper.Product.InitialCncConfiguration.ComputerBufferSize; 
                                 if (window.Count > _wrapper.Product.InitialCncConfiguration.ComputerBufferSize)
                                 {
-                                    //Console.WriteLine("SendPackage");
+                                    //Logger.WriteLine("SendPackage");
                                     await target.SendAsync(window);
                                     window.Clear();
                                 }

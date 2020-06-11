@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -36,7 +37,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
             catch (Exception e)
             {
-                Console.WriteLine($"NonCriticalError: {e}");
+                Logger.WriteLine($"NonCriticalError: {e}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
            

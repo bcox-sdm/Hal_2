@@ -16,6 +16,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public Axis()
         {
+            this.UserUnits = new UserUnits();
             Status = ON_OFF.OFF;
         }
 

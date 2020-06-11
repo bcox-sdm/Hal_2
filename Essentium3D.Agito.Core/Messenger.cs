@@ -5,9 +5,15 @@ using System;
 using System.Linq;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Text;
+using Essentium3D.Agito.ErrorHandler;
+using System.Diagnostics;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.Agito.Core
 {
+    /// <summary>
+    /// Class <c>Messenger</c> models the communication hub between the class <c>Controller</c>, the class <c>Axis</c> and the real Agito Controller
+    /// </summary>
     public partial class Messenger
     {
         /// <summary>
@@ -16,7 +22,11 @@ namespace Essentium3D.Agito.Core
         public Messenger()
         {
             CommAPI = new CommAPI();
+            CommAPI.OnCommsError += CommAPI_OnCommsError;
+            CommAPI.OnPushMessageReceived += CommAPI_OnPushMessageReceived;
+            CommAPI.OnResetProgress += CommAPI_OnResetProgress;
         }
+
 
         /// <summary>
         /// Initialize CommAPI and defines IPaddress and ControllerType, Messager is ready to establish a connection with controller

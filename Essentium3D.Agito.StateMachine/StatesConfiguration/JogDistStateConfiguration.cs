@@ -48,7 +48,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error OnActivate of Homing Routing");
+                Logger.WriteLine("Error OnActivate of Homing Routing");
                 _routine.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
@@ -79,7 +79,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 return;
             }
             _routine.Halt();
-            Console.WriteLine($"Homing routine Timeout after: {homingTimeOut} seconds");
+            Logger.WriteLine($"Homing routine Timeout after: {homingTimeOut} seconds");
             _machine.Fire(MainTrigger.NonCriticalError);
             */
         }

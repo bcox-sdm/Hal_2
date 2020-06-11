@@ -3,9 +3,11 @@ using AAComm.Services;
 using AAComm.Shared;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.Agito.Core
 {
@@ -47,6 +49,31 @@ namespace Essentium3D.Agito.Core
         /// Close AAComm Server
         /// </summary>
         public void CloserServer() => CommAPI.CloseAACommServer();
+
+        #region AAcomm Server Methods
+        /// <summary>
+        /// Routine to close and open AACommServer
+        /// </summary>
+        /// <returns></returns>
+        public bool RestartAACommServer()
+        {
+            Logger.WriteLine($"Attempting reconnection by restarting AACommServer");
+            Logger.WriteLine($"Restarting AACommServer...");
+            if (IsServerRunning)
+                CloserServer();
+            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning,
+                TimeSpan.FromSeconds(10)))
+            {
+                StartServer(path:"");
+                if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => IsServerRunning,
+                    TimeSpan.FromSeconds(10)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        #endregion
 
     }
 }

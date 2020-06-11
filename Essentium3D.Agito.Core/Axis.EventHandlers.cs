@@ -21,7 +21,7 @@ namespace Essentium3D.Agito.Core
         private void OnMotorStopIsCalled(object arg1, AACommEventArgs arg2)
         {
             if ((!arg2.IsError) && arg2.MsgReceived == "OK") {
-                // Console.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id} Axis:{CNCName}... Stoped");
+                // Logger.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id} Axis:{CNCName}... Stoped");
             }
         }
         private void OnSpeedIsCalled(object arg1, AACommEventArgs arg2)

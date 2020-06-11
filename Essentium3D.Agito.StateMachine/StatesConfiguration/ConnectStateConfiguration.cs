@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
@@ -59,7 +60,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                Logger.WriteLine(ex.ToString());
                 _machine.Fire(MainTrigger.TurnOff);
             }
         }

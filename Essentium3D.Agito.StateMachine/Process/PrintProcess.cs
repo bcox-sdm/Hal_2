@@ -10,6 +10,7 @@ using Stateless.Graph;
 using System;
 using System.Collections.Generic;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -73,12 +74,12 @@ namespace Essentium3D.Agito.StateMachine.Process
 #if DEBUG
         private static void _OnTransitioned(StateMachine<MainState, MainTrigger>.Transition obj)
         {
-            Console.WriteLine($"State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
+            Logger.WriteLine($"State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
         }
-
+        
         private static void _OnUnhandledTrigger(MainState state, MainTrigger trigger)
         {
-            Console.WriteLine($"Invalid Trigger:{Enum.GetName(typeof(MainTrigger), trigger)} | Source:{Enum.GetName(typeof(MainState), state)}");
+            Logger.WriteLine($"Invalid Trigger:{Enum.GetName(typeof(MainTrigger), trigger)} | Source:{Enum.GetName(typeof(MainState), state)}");
         }
 
 #endif
@@ -86,7 +87,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 #if EVENT_HANDLER
         private  void _OnWarning(object sender, AgitoWrapperEventArgs e)
         {
-            Console.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
+            Logger.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
             Machine.Fire(MainTrigger.NonCriticalError);
         }
 #endif

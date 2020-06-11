@@ -17,7 +17,7 @@ namespace Essentium3D.Agito.Core
                 if (_freememory != value)
                 {
                     _freememory = value;
-//                    Console.WriteLine($"Controller: {_messenger.IpAddress} With {_freememory} of Free Memory");
+//                    Logger.WriteLine($"Controller: {_messenger.IpAddress} With {_freememory} of Free Memory");
                 }
             }
         }

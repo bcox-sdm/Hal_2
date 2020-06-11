@@ -96,10 +96,16 @@
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Messenger.cs" />
+    <Compile Include="Messenger.Events.cs">
+      <DependentUpon>Messenger.cs</DependentUpon>
+    </Compile>
     <Compile Include="Messenger.Methods.cs">
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Messenger.Properties.cs">
+      <DependentUpon>Messenger.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Messenger.SyncSendMessage.cs">
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />

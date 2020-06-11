@@ -15,7 +15,7 @@ namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ControllerFactory
     {
-        private const string defaultXmlFileNamespace = "/Controller/{0}";
+        //private const string defaultXmlFileNamespace = "/Controller/{0}";
         #region Singleton
         private static ControllerFactory instance = new ControllerFactory();
         static ControllerFactory()
