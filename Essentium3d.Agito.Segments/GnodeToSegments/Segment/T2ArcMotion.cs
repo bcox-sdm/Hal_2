@@ -33,7 +33,7 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         }
         public CNCSegment GetSegment()
         {
-            return CNCSegmentTypes.Get_T2_ArcMotion(_Moves.Select(x => x.Axis).ToList(), _Moves.Select(x => x.TargetPosition).ToArray(), _Moves.Select(x => x.Center).ToArray(),_Direction, _Speed, _EndSpeed, _AditionalCycles);
+            return CNCSegmentTypes.Get_T2_ArcMotion(_Moves.Select(x => x.Port).ToList(), _Moves.Select(x => x.TargetPosition).ToArray(), _Moves.Select(x => x.Center).ToArray(),_Direction, _Speed, _EndSpeed, _AditionalCycles);
         }
     }
 }

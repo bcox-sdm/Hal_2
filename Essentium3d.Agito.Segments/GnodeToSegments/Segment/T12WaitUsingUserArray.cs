@@ -13,18 +13,18 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         private int _Index;
         private TriggerType _TriggerType;
         private int _TriggerValue;
-        private CNCAxisId _CncAxisId;
+        private PortId _CncAxisId;
         public T12WaitUsingUserArray(ArrayType arrayType, int index, TriggerType triggerType, int triggerValue)
         {
             _ArrayType = arrayType;
             _Index = index;
             _TriggerType = triggerType;
             _TriggerValue = triggerValue;
-            _CncAxisId = CNCAxisId.A;
+            _CncAxisId = PortId.A;
 
         }
 
-        public T12WaitUsingUserArray(ArrayType arrayType, int index, TriggerType triggerType, int triggerValue, CNCAxisId cncAxisId)
+        public T12WaitUsingUserArray(ArrayType arrayType, int index, TriggerType triggerType, int triggerValue, PortId cncAxisId)
         {
             _ArrayType = arrayType;
             _Index = index;

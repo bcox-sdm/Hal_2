@@ -45,7 +45,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="segmentType"></param>
         /// <param name="involvedAxes"></param>
         /// <returns></returns>
-        internal static int CalculateEncryptedType(SegmentType segmentType, List<CNCAxisId> involvedAxes)
+        internal static int CalculateEncryptedType(SegmentType segmentType, List<PortId> involvedAxes)
         {
             /*
              * Example 1:
@@ -57,9 +57,9 @@ namespace Essentium3d.Agito.Segments
              */
 
             // Check for error in number of involved axes
-            involvedAxes = involvedAxes ?? new List<CNCAxisId>();
+            involvedAxes = involvedAxes ?? new List<PortId>();
             // Copy list to avoid modifications to original list
-            var copyList = new List<CNCAxisId>(involvedAxes);
+            var copyList = new List<PortId>(involvedAxes);
 
             if (copyList.Count > CncSupportedAxes)
                 throw new ArgumentException($"Invalid number of involved Axes, " +
@@ -68,7 +68,7 @@ namespace Essentium3d.Agito.Segments
 
             // Complete involved of axes to CNC_Supported_Axes
             while (copyList.Count < CncSupportedAxes)
-                copyList.Add(CNCAxisId.None);
+                copyList.Add(PortId.None);
 
             // Build encrypted type
             int Type = (int)segmentType << 24;
@@ -105,17 +105,17 @@ namespace Essentium3d.Agito.Segments
         /// </summary>
         /// <param name="encryptedType"></param>
         /// <returns></returns>
-        public static List<CNCAxisId> GetInvolvedAxes(int encryptedType)
+        public static List<PortId> GetInvolvedAxes(int encryptedType)
         {
-            List<CNCAxisId> involvedAxes = new List<CNCAxisId>();
+            List<PortId> involvedAxes = new List<PortId>();
             for (int i = 0; i < CncSupportedAxes; ++i)
             {
-                int axisMask = (int)CNCAxisId.None << ((CncSupportedAxes - i - 1) * 4);
+                int axisMask = (int)PortId.None << ((CncSupportedAxes - i - 1) * 4);
 
                 int axisId = (axisMask & encryptedType) >> ((CncSupportedAxes - i - 1) * 4);
 
-                if (axisId != (int)CNCAxisId.None) //Check that is not 0xF
-                    involvedAxes.Add((CNCAxisId)axisId);
+                if (axisId != (int)PortId.None) //Check that is not 0xF
+                    involvedAxes.Add((PortId)axisId);
             }
             return involvedAxes;
         }
@@ -180,7 +180,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"></param>
         /// <param name="expectedNumber"></param>
         /// <returns></returns>
-        public static bool CheckValidNumberOfAxes(List<CNCAxisId> involvedAxes, int expectedNumber) => (involvedAxes?.Count ?? 0) == expectedNumber;
+        public static bool CheckValidNumberOfAxes(List<PortId> involvedAxes, int expectedNumber) => (involvedAxes?.Count ?? 0) == expectedNumber;
 
         /// <summary>
         /// Validation of correct Segment format like expected number of parameters and InvolvedAxes

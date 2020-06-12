@@ -1,6 +1,8 @@
-﻿using Essentium3D.Agito.Domain.Configuration;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.ConfigurationReader;
 using System.Xml;
+using System;
 
 namespace Essentium3D.Agito.Core
 {
@@ -12,9 +14,8 @@ namespace Essentium3D.Agito.Core
         /// <param name="configuration"></param>
         public void SetParameters(AxisConfiguration configuration)
         {
-            Port = configuration.Port;
             CNCName = configuration.CNCName;
-            Id = Port[0];
+            PortId = (PortId)((int)(configuration.Port[0] - 'A'));
             MaxAcceleration = configuration.MaxAcceleration;
             MaxDeceleration = configuration.MaxDeceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;

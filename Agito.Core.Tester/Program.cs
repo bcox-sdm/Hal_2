@@ -3,12 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Enum;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 
-namespace Agito.Core.Tester
+namespace Essentium3D.Agito.Core.ConsoleTester
 {
     class Program
     {
@@ -20,6 +19,9 @@ namespace Agito.Core.Tester
                 IpAddress = "172.1.1.101"
             };
             Messenger messenger = new Messenger(configuration);
+            Axis X = new Axis(PortId.A, messenger);
+
+            Controller controller = new Controller(messenger);
         }
     }
 }

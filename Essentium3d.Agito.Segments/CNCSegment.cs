@@ -19,7 +19,7 @@ namespace Essentium3d.Agito.Segments
         /// <summary>
         /// Enumeration that describes the involved axes
         /// </summary>
-        public List<CNCAxisId> InvolvedAxes { get; set; }
+        public List<PortId> InvolvedAxes { get; set; }
 
         /// <summary>
         /// Returns the Segment type using the Agito definition of type (0x(type)(ABCDEF))
@@ -99,11 +99,11 @@ namespace Essentium3d.Agito.Segments
         /// </summary>
         /// <param name="type"></param>
         /// <param name="involvedAxes"></param>
-        public CNCSegment(SegmentType type, List<CNCAxisId> involvedAxes = null)
+        public CNCSegment(SegmentType type, List<PortId> involvedAxes = null)
         {
             Type = type;
             Parameters = new List<int>();
-            InvolvedAxes = involvedAxes ?? new List<CNCAxisId>();
+            InvolvedAxes = involvedAxes ?? new List<PortId>();
             var motionFlags = Utils.GetAgitoMotionFlags(Type);
             isMotion = motionFlags.Item1;
             isMotionBlocking = motionFlags.Item2;
@@ -115,10 +115,10 @@ namespace Essentium3d.Agito.Segments
         /// <param name="type"></param>
         /// <param name="parameters"></param>
         /// <param name="involvedAxes"></param>
-        public CNCSegment(SegmentType type, List<int> parameters, List<CNCAxisId> involvedAxes = null)
+        public CNCSegment(SegmentType type, List<int> parameters, List<PortId> involvedAxes = null)
         {
             Type = type;
-            InvolvedAxes = involvedAxes ?? new List<CNCAxisId>();
+            InvolvedAxes = involvedAxes ?? new List<PortId>();
             Parameters = parameters ?? new List<int>();
             var motionFlags = Utils.GetAgitoMotionFlags(Type);
             isMotion = motionFlags.Item1;

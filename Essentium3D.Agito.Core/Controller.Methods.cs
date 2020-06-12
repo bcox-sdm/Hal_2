@@ -122,7 +122,7 @@ namespace Essentium3D.Agito.Core
 
             foreach (Axis axis in AxesList)
             {
-                var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.Port.ToString());
+                var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.PortId.ToString());
                 ExtractAxisDataFromAllStat((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
             }
 
@@ -163,7 +163,7 @@ namespace Essentium3D.Agito.Core
             int axesMask = 0;
             foreach (Axis axis in AxesList)
             {
-                int mask = 0x1 << ((int)axis.Id - 'A');
+                int mask = 0x1 << ((int)axis.PortId - 'A');
                 axesMask |= mask;
             }
             return axesMask;

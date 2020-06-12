@@ -26,7 +26,7 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         }
         public CNCSegment GetSegment()
         {
-            return CNCSegmentTypes.Get_T15_SetMaximalVelocityJumpParameters(_Moves.Select(x => x.Axis).ToList(), _Moves.Select(x => x.TargetPosition).ToArray(), _velocityJumpMode);
+            return CNCSegmentTypes.Get_T15_SetMaximalVelocityJumpParameters(_Moves.Select(x => x.Port).ToList(), _Moves.Select(x => x.TargetPosition).ToArray(), _velocityJumpMode);
         }
     }
 }

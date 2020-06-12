@@ -9,9 +9,9 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
 {
     public class T14AutomaticCornerMotion : IConverter
     {
-        private List<CNCAxisId> _InvolvedAxes;
+        private List<PortId> _InvolvedAxes;
         private CNCSegment _PreviousSegment;
-        public T14AutomaticCornerMotion(List<CNCAxisId> involvedAxes, CNCSegment previousSegment)
+        public T14AutomaticCornerMotion(List<PortId> involvedAxes, CNCSegment previousSegment)
         {
             _InvolvedAxes = involvedAxes;
             _PreviousSegment = previousSegment;

@@ -9,10 +9,10 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
 {
     public class T8WriteDOutPort : IConverter
     {
-        private CNCAxisId _CncAxisId;
+        private PortId _CncAxisId;
         private int _DO_Port;
         private int _EndSpeed;
-        public T8WriteDOutPort(CNCAxisId cncAxisId, int DO_Port)
+        public T8WriteDOutPort(PortId cncAxisId, int DO_Port)
         {
             _CncAxisId= cncAxisId;
             _DO_Port = DO_Port;

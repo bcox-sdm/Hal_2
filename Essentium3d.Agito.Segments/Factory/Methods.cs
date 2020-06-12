@@ -18,7 +18,7 @@ namespace Essentium3d.Agito.Segments.Factory
         /// <param name="speed"> In counts/sec, Feedrate </param>
         /// <param name="endSpeed"> In counts/sec </param>
         /// <returns></returns>
-        public CNCSegment GetT1LinearMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int speed, int endSpeed)
+        public CNCSegment GetT1LinearMotion(List<PortId> involvedAxes, int[] targetPositions, int speed, int endSpeed)
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, targetPositions.Length))
                 throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of target Positions array: {targetPositions.Length}");
@@ -48,7 +48,7 @@ namespace Essentium3d.Agito.Segments.Factory
         /// <param name="endSpeed"> counts/sec, desired end vector speed at the end-point of the segment. </param>
         /// <param name="additionalCycles"> defines how many full circles to add to the motion </param>
         /// <returns></returns>
-        public static CNCSegment GetT2ArcMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment GetT2ArcMotion(List<PortId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             //Vector Parameters are taken from last executed vector parameters segment
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, 2))
@@ -82,7 +82,7 @@ namespace Essentium3d.Agito.Segments.Factory
         /// <param name="endSpeed"></param>
         /// <param name="additionalCycles"></param>
         /// <returns></returns>
-        public static CNCSegment GetT3HelixMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment GetT3HelixMotion(List<PortId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             throw new NotImplementedException();
         }

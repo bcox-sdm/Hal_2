@@ -9,7 +9,7 @@ namespace Essentium3D.Agito.Core
 {
     public partial class CNC
     {
-        public void InitialPosition(List<CNCAxisId> involvedAxes, int[] initialPositions)
+        public void InitialPosition(List<PortId> involvedAxes, int[] initialPositions)
         {
             CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
             Push(segment);

@@ -10,7 +10,7 @@ namespace Essentium3d.Agito.Segments
     {
         public SegmentType SegmentType { get; set; }
         public int EncryptedType { get; set; }
-        public List<CNCAxisId> InvolvedAxes { get; set; }
+        public List<PortId> InvolvedAxes { get; set; }
         public List<int> Parameters { get; set; }
         public int Speed { get; set; }
         public int EndSpeed { get; set; }

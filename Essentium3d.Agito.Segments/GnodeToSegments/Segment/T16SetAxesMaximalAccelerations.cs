@@ -16,7 +16,7 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         }
         public CNCSegment GetSegment()
         {
-            return CNCSegmentTypes.Get_T16_SetAxesMaximalAcceleration(_Moves.Select(x => x.Axis).ToList(), _Moves.Select(x => x.MaxAcceleration).ToArray());
+            return CNCSegmentTypes.Get_T16_SetAxesMaximalAcceleration(_Moves.Select(x => x.Port).ToList(), _Moves.Select(x => x.MaxAcceleration).ToArray());
         }
     }
 }

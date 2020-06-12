@@ -377,7 +377,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             List<AxisMove> auxMoves = new List<AxisMove>();
             foreach (InitialConfigurationAxisValue value in InitialCncConfiguration.ToolHeads[0].JumpVelocities)
             {
-                auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetToolHeadAxis(value.Axis, 0).Port), TargetPosition = (int)value.Value });
+                auxMoves.Add(new AxisMove() { Port = GetToolHeadAxis(value.Axis, 0).PortId, TargetPosition = (int)value.Value });
             }
 
             T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
@@ -386,7 +386,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             auxMoves.Clear();
             foreach (InitialConfigurationAxisValue value in InitialCncConfiguration.ToolHeads[0].MaxAxisAcceleration)
             {
-                auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetToolHeadAxis(value.Axis, 0).Port), MaxAcceleration = (int)value.Value });
+                auxMoves.Add(new AxisMove() { Port = GetToolHeadAxis(value.Axis, 0).PortId, MaxAcceleration = (int)value.Value });
             }
 
             T16SetAxesMaximalAccelerations maximalAccelerationsConfiguration = new T16SetAxesMaximalAccelerations(auxMoves);

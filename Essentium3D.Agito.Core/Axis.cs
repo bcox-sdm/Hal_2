@@ -12,23 +12,14 @@ namespace Essentium3D.Agito.Core
     public partial class Axis
     {
         /// <summary>
-        /// Initialize Axis and UserUnits
-        /// </summary>
-        public Axis()
-        {
-            this.UserUnits = new UserUnits();
-            Status = ON_OFF.OFF;
-        }
-
-        /// <summary>
         /// Initialize Axis with Axis ID and Messenger without initialize parameters
         /// </summary>
-        /// <param name="axisId"></param>
+        /// <param name="portId"></param>
         /// <param name="messenger"></param>
-        public Axis(char axisId, Messenger messenger) : this()
+        public Axis(PortId portId, Messenger messenger) 
         {
+            this.PortId = portId;
             this.Messenger = messenger;
-            Id = axisId;
 
         }
 
@@ -37,7 +28,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         /// <param name="configuration"></param>
         /// <param name="messenger"></param>
-        public Axis(AxisConfiguration configuration, Messenger messenger) : this()
+        public Axis(AxisConfiguration configuration, Messenger messenger)
         {
             SetParameters(configuration);
             this.Messenger = messenger;

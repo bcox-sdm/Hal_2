@@ -19,33 +19,31 @@ namespace Essentium3D.Agito.Core
         {
         }
 
-        public Controller(string configurationPropertiesFile, List<Axis> axesList)
+        public Controller(Messenger messenger)
         {
-            PropertiesConfigurationFile = configurationPropertiesFile;
-            AxesList = axesList;
-        }
-
-        public Controller(string configurationPropertiesFile, List<Axis> axesList, Messenger messenger)
-        {
-            PropertiesConfigurationFile = configurationPropertiesFile;
-            AxesList = axesList;
             this.messenger = messenger;
+            CNC = new CNC(messenger);
         }
 
-        public Controller(List<Axis> axesList, List<Register> registersList, Messenger messenger)
+
+        public Controller(Messenger messenger, List<Axis> axesList) : this(messenger)
         {
             AxesList = axesList;
+        }
+
+        public Controller(Messenger messenger, List<Axis> axesList, List<Register> registersList) : this(messenger, axesList)
+        {
             RegistersList = registersList;
-            this.messenger = messenger;
         }
 
-        public Controller(ControllerConfiguration configuration, List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        public Controller(string configurationPropertiesFile, Messenger messenger, List<Axis> axesList) : this(messenger, axesList) 
+        {
+            PropertiesConfigurationFile = configurationPropertiesFile;
+        }
+
+        public Controller(ControllerConfiguration configuration, Messenger messenger, List<Axis> axesList, List<Register> registersList) : this(messenger, axesList, registersList)
         {
             Order = configuration.Order;
-            AxesList = axesList;
-            RegistersList = registersList;
-            CNC = new CNC(messenger);
-            this.messenger = messenger;
         }
     }
 }

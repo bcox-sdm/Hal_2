@@ -12,16 +12,16 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         private ArrayType _ArrayType;
         private int _Index;
         private int _Value;
-        private CNCAxisId _CncAxisId;
+        private PortId _CncAxisId;
         public T9WriteToArray(ArrayType arrayType, int index, int value)
         {
             _ArrayType = arrayType;
             _Index = index;
             _Value = value;
-            _CncAxisId = CNCAxisId.A;
+            _CncAxisId = PortId.A;
         }
 
-        public T9WriteToArray(ArrayType arrayType, int index, int value, CNCAxisId cncAxisId)
+        public T9WriteToArray(ArrayType arrayType, int index, int value, PortId cncAxisId)
         {
             _ArrayType = arrayType;
             _Index = index;

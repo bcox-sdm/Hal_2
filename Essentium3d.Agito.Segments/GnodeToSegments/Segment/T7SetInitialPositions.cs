@@ -17,7 +17,7 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         }
         public CNCSegment GetSegment()
         {
-            return CNCSegmentTypes.Get_T7_SetInitialPositions(_Moves.Select(x => x.Axis).ToList(), _Moves.Select(x => x.TargetPosition).ToArray());
+            return CNCSegmentTypes.Get_T7_SetInitialPositions(_Moves.Select(x => x.Port).ToList(), _Moves.Select(x => x.TargetPosition).ToArray());
         }
     }
 }

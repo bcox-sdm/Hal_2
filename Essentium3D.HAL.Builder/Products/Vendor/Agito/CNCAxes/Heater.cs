@@ -35,11 +35,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             }
         }
 
-        public Heater() : base()
-        {
-            Registers = new List<Register>();
-        }
-
         public Heater(AxisConfiguration configuration, Messenger axisMessenger) : base(configuration, axisMessenger)
         {
             Registers = new List<Register>();

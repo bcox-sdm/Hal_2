@@ -2,7 +2,7 @@
 {
     public class AxisMove
     {
-        public CNCAxisId Axis { get; set; }
+        public PortId Port { get; set; }
 
         public int TargetPosition { get; set; }
 

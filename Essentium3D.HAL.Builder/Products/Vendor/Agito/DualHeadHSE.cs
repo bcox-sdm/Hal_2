@@ -275,7 +275,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 foreach (InitialConfigurationAxisValue value in toolhead.JumpVelocities)
                 {
-                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetToolHeadAxis(value.Axis, toolhead.Id).Port), TargetPosition = (int)value.Value });
+                    auxMoves.Add(new AxisMove() { Port = GetToolHeadAxis(value.Axis, toolhead.Id).PortId, TargetPosition = (int)value.Value });
                 }
             }
 
@@ -287,7 +287,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 foreach (InitialConfigurationAxisValue value in toolhead.MaxAxisAcceleration)
                 {
-                    auxMoves.Add(new AxisMove() { Axis = (CNCAxisId)Enum.Parse(typeof(CNCAxisId), GetToolHeadAxis(value.Axis, toolhead.Id).Port), MaxAcceleration = (int)value.Value });
+                    auxMoves.Add(new AxisMove() { Port = GetToolHeadAxis(value.Axis, toolhead.Id).PortId, MaxAcceleration = (int)value.Value });
                 }
             }
 

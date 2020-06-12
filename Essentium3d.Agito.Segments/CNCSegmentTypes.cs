@@ -20,7 +20,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="speed"> In counts/sec, Feedrate </param>
         /// <param name="endSpeed"> In counts/sec </param>
         /// <returns></returns>
-        public static CNCSegment Get_T1_LinearMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int speed, int endSpeed)
+        public static CNCSegment Get_T1_LinearMotion(List<PortId> involvedAxes, int[] targetPositions, int speed, int endSpeed)
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, targetPositions.Length))
                 throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of target Positions array: {targetPositions.Length}");
@@ -49,7 +49,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="endSpeed"> counts/sec, desired end vector speed at the end-point of the segment. </param>
         /// <param name="additionalCycles"> defines how many full circles to add to the motion </param>
         /// <returns></returns>
-        public static CNCSegment Get_T2_ArcMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment Get_T2_ArcMotion(List<PortId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             //Vector Parameters are taken from last executed vector parameters segment
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, 2))
@@ -81,7 +81,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="endSpeed"></param>
         /// <param name="additionalCycles"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T3_HelixMotion(List<CNCAxisId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
+        public static CNCSegment Get_T3_HelixMotion(List<PortId> involvedAxes, int[] targetPositions, int[] centers, ArcDirection direction, int speed, int endSpeed, int additionalCycles = 0)
         {
             throw new NotImplementedException();
         }
@@ -167,7 +167,7 @@ namespace Essentium3d.Agito.Segments
         /// 
         /// </summary>
         /// <returns></returns>
-        public static CNCSegment Get_T7_SetInitialPositions(List<CNCAxisId> involvedAxes, int[] initialPositions)
+        public static CNCSegment Get_T7_SetInitialPositions(List<PortId> involvedAxes, int[] initialPositions)
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, initialPositions.Length))
                 throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of initial Positions array: {initialPositions.Length}");
@@ -185,7 +185,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="cncAxisId"></param>
         /// <param name="DO_Port"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T8_WriteDiscreteOutput(CNCAxisId cncAxisId, int DO_Port)
+        public static CNCSegment Get_T8_WriteDiscreteOutput(PortId cncAxisId, int DO_Port)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T8_WriteDOutPort);
             segment.Parameters.Add((int)cncAxisId);
@@ -202,7 +202,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="value"></param>
         /// <param name="cncAxisId"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T9_WriteToUserArray(ArrayType arrayType, int index, int value, CNCAxisId cncAxisId = CNCAxisId.A)
+        public static CNCSegment Get_T9_WriteToUserArray(ArrayType arrayType, int index, int value, PortId cncAxisId = PortId.A)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T9_WriteToArray);
             segment.Parameters.Add((int)arrayType);
@@ -240,7 +240,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="triggerValue"></param>
         /// <param name="cncAxisId"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T12_WaitUsingArray(ArrayType arrayType, int index, TriggerType triggerType, int triggerValue, CNCAxisId cncAxisId = CNCAxisId.A)
+        public static CNCSegment Get_T12_WaitUsingArray(ArrayType arrayType, int index, TriggerType triggerType, int triggerValue, PortId cncAxisId = PortId.A)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T12_WaitUsingUserArray);
             segment.Parameters.Add((int)arrayType);
@@ -262,7 +262,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"></param>
         /// <param name="positions"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T13_SetPositions(List<CNCAxisId> involvedAxes, int[] positions)
+        public static CNCSegment Get_T13_SetPositions(List<PortId> involvedAxes, int[] positions)
         {
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, positions.Length))
                 throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of positions array: {positions.Length}");
@@ -282,7 +282,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"></param>
         /// <param name="previousSegment"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T14_AutomaticCorner(List<CNCAxisId> involvedAxes, CNCSegment previousSegment)
+        public static CNCSegment Get_T14_AutomaticCorner(List<PortId> involvedAxes, CNCSegment previousSegment)
         {
             #region TestsDoneBeforePush
             /*
@@ -356,7 +356,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="maxVel"> Counts/sec </param>
         /// <param name="jumpMode"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T15_SetMaximalVelocityJumpParameters(List<CNCAxisId> involvedAxes, int[] maxVel, VelocityJumpMode jumpMode = VelocityJumpMode.ApplyJumpMode)
+        public static CNCSegment Get_T15_SetMaximalVelocityJumpParameters(List<PortId> involvedAxes, int[] maxVel, VelocityJumpMode jumpMode = VelocityJumpMode.ApplyJumpMode)
         {
             #region Details
             /*
@@ -400,7 +400,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="involvedAxes"></param>
         /// <param name="maxAccel"> All MaxAccel parameters are in counts/sec2 (positive, not including 0) </param>
         /// <returns></returns>
-        public static CNCSegment Get_T16_SetAxesMaximalAcceleration(List<CNCAxisId> involvedAxes, int[] maxAccel)
+        public static CNCSegment Get_T16_SetAxesMaximalAcceleration(List<PortId> involvedAxes, int[] maxAccel)
         {
 
             if (!Utils.CheckValidNumberOfAxes(involvedAxes, maxAccel.Length))
@@ -422,7 +422,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="value"></param>
         /// <param name="cncAxisId"> used for arrayType = UserParam only </param>
         /// <returns></returns>
-        public static CNCSegment Get_T17_MultipleWriteToArray(ArrayType arrayType, int index, int[] value, CNCAxisId cncAxisId = CNCAxisId.A)
+        public static CNCSegment Get_T17_MultipleWriteToArray(ArrayType arrayType, int index, int[] value, PortId cncAxisId = PortId.A)
         {
             if (value.Length != 4)
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");
@@ -448,7 +448,7 @@ namespace Essentium3d.Agito.Segments
         /// <param name="triggervalue"> value to be used as reference for trigger </param>
         /// <param name="cncAxisId">  used for arrayType = UserParam only </param>
         /// <returns></returns>
-        public static CNCSegment Get_T18_MultipleWriteToArrayAndWait(ArrayType arrayType, int index, int[] value, int triggerIndex, TriggerType triggerType, int triggervalue, CNCAxisId cncAxisId = CNCAxisId.A)
+        public static CNCSegment Get_T18_MultipleWriteToArrayAndWait(ArrayType arrayType, int index, int[] value, int triggerIndex, TriggerType triggerType, int triggervalue, PortId cncAxisId = PortId.A)
         {
             if (value.Length != 4)
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");

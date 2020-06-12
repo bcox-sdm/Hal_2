@@ -36,9 +36,7 @@ namespace Essentium3D.Agito.Core
         public Messenger Messenger { get; set; }
         public MotionModeType MotionMode { get; set; }
         public string PropertiesConfigurationFile { get; set; }
-
-        public char Id { get; set; }
-        public string Port { get; set; }
+        public PortId PortId { get; set; }
         public string CNCName { get; set; }
         public ON_OFF Status { get; set; }
 
@@ -83,7 +81,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxAcceleration))
-                    Messenger.SendMessage(new AACommMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular));
+                    Messenger.SendMessage(new AACommMessage(OnAccelIsCalled, $"{PortId}Accel = {(int)value}", MessageType.Regular));
             }
 
         }
@@ -97,7 +95,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxDeceleration))
-                    Messenger.SendMessage(new AACommMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular));
+                    Messenger.SendMessage(new AACommMessage(OnDecelIsCalled, $"{PortId}Decel = {(int)value}", MessageType.Regular));
             }
         }
 
@@ -110,7 +108,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= EmergencyDeceleration))
-                    Messenger.SendMessage(new AACommMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular));
+                    Messenger.SendMessage(new AACommMessage(OnUpdateEmrgDecIsCalled, $"{PortId}EmrgDec = {(int)value}", MessageType.Regular));
             }
         }
 
@@ -122,7 +120,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                Messenger.SendMessage(new AACommMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular));
+                Messenger.SendMessage(new AACommMessage(OnUpdateJerkTypeIsCalled, $"{PortId}Jerk = {(int)value}", MessageType.Regular));
             }
         }
         internal MotionParamsType MotionParameters
@@ -155,7 +153,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 Power(ON_OFF.OFF);
-                Messenger.SendMessage(new AACommMessage(OnOperationModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular));
+                Messenger.SendMessage(new AACommMessage(OnOperationModeIsCalled, $"{PortId}OperationMode = {(int)value}", MessageType.Regular));
             }
 
         }
@@ -182,7 +180,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                this.Messenger.SendMessage(new AACommMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular));
+                this.Messenger.SendMessage(new AACommMessage(OnRelTrgtIsCalled, $"{PortId}RelTrgt = {(int)value}", MessageType.Regular));
             }
         }
 
@@ -193,7 +191,7 @@ namespace Essentium3D.Agito.Core
             {
                 MessageData message = new MessageData();
                 _getingUsrUnits = true;
-                Messenger.SendMessage(new AACommMessage(OnCheckUserUnitsIsCalled, $"{Id}UsrUnits", MessageType.Regular));
+                Messenger.SendMessage(new AACommMessage(OnCheckUserUnitsIsCalled, $"{PortId}UsrUnits", MessageType.Regular));
                 while (_getingUsrUnits)
                 {
                     System.Threading.Thread.Sleep(50);
@@ -205,10 +203,10 @@ namespace Essentium3D.Agito.Core
                 int _userUnits = (int)(value * 65536);
                 if ((_userUnits >= 1) && (_userUnits <= 2147483647))
                 {
-                    Messenger.SendMessage(new AACommMessage(OnUserUnitIsCalled, $"{Id}UsrUnits, {_userUnits}", MessageType.Regular));
+                    Messenger.SendMessage(new AACommMessage(OnUserUnitIsCalled, $"{PortId}UsrUnits, {_userUnits}", MessageType.Regular));
                 }
                 else
-                    throw new FieldAccessException($"User Units assigned to Axis {Id} is out of range: 1>={_userUnits}<=2,147,483,647");
+                    throw new FieldAccessException($"User Units assigned to Axis {PortId} is out of range: 1>={_userUnits}<=2,147,483,647");
             }
         }
         private int Speed { get; set; }

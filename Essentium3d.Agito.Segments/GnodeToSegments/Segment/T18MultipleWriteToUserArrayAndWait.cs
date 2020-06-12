@@ -15,7 +15,7 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
         private int _TriggerIndex;
         private int _TriggerValue;
         private int[] _Values;
-        private CNCAxisId _CncAxisId;
+        private PortId _CncAxisId;
         public T18MultipleWriteToUserArrayAndWait(ArrayType arrayType, int index, int[] values, int triggerIndex, TriggerType triggerType, int triggervalue)
         {
             _ArrayType = arrayType;
@@ -25,11 +25,11 @@ namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
             _Values = values;
             _TriggerIndex = triggerIndex;
             _TriggerValue = triggervalue;
-            _CncAxisId = CNCAxisId.A;
+            _CncAxisId = PortId.A;
 
         }
 
-        public T18MultipleWriteToUserArrayAndWait(ArrayType arrayType, int index, int[] values, int triggerIndex, TriggerType triggerType, int triggervalue, CNCAxisId cncAxisId)
+        public T18MultipleWriteToUserArrayAndWait(ArrayType arrayType, int index, int[] values, int triggerIndex, TriggerType triggerType, int triggervalue, PortId cncAxisId)
         {
             _ArrayType = arrayType;
             _Index = index;

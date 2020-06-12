@@ -3,7 +3,7 @@
 namespace Essentium3D.Agito.Domain
 {
     
-    public enum CNCAxisId
+    public enum PortId
     {
         [Description("A")] A = 0,
         [Description("B")] B = 1,
