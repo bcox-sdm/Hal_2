@@ -85,7 +85,6 @@
     <Compile Include="Controller.Properties.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
-    <Compile Include="Message.cs" />
     <Compile Include="Messenger.SendMessage.cs">
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
