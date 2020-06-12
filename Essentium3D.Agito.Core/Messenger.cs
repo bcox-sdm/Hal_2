@@ -8,6 +8,8 @@ using System.Text;
 using Essentium3D.Agito.ErrorHandler;
 using System.Diagnostics;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Core.Enum;
 
 namespace Essentium3D.Agito.Core
 {
@@ -22,6 +24,7 @@ namespace Essentium3D.Agito.Core
         public Messenger()
         {
             CommAPI = new CommAPI();
+            MessageMode = SyncMode.ASYNC;
             CommAPI.OnCommsError += CommAPI_OnCommsError;
             CommAPI.OnPushMessageReceived += CommAPI_OnPushMessageReceived;
             CommAPI.OnResetProgress += CommAPI_OnResetProgress;
@@ -33,7 +36,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         /// <param name="type"></param>
         /// <param name="ipAddress"></param>
-        public Messenger(int type, string ipAddress): this()
+        public Messenger(ControllerType type, string ipAddress): this()
         {
             IpAddress = ipAddress;
             AACommControllerType = type;

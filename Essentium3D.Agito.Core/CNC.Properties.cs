@@ -1,4 +1,5 @@
 ﻿//using Essentium.Converter.Agito;
+using AAComm.Services;
 using System;
 
 namespace Essentium3D.Agito.Core
@@ -30,7 +31,7 @@ namespace Essentium3D.Agito.Core
             set
             {
 
-                _messenger.SendMessage(OnStepModeIsCalled, $"ACNCAStepMode, {Convert.ToInt32(value)}");
+                _messenger.SendMessage(new AACommMessage(OnStepModeIsCalled, $"ACNCAStepMode, {Convert.ToInt32(value)}"));
                 do
                 {
                     System.Threading.Thread.Sleep(100);

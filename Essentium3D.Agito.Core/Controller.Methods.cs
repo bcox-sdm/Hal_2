@@ -9,7 +9,6 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core.Enum;
-using Essentium3D.Agito.Core.Errors;
 using Essentium3D.Agito.ErrorHandler.Register;
 
 namespace Essentium3D.Agito.Core
@@ -84,21 +83,10 @@ namespace Essentium3D.Agito.Core
         public void SendRegister(string register)
         {
 
-            messenger.SendMessage(OnSendRegisterIsCalled, register, MessageType.Regular);
+            messenger.SendMessage(new AACommMessage(OnSendRegisterIsCalled, register, MessageType.Regular));
             _sendRegisterInProgress = true;
             do
             {
-            } while (_sendRegisterInProgress);
-        }
-
-        public void SendRegister(Action<object, AACommEventArgs> functionToDo, string register)
-        {
-
-            messenger.SendMessage(functionToDo + OnSendRegisterIsCalled, register, MessageType.Regular);
-            _sendRegisterInProgress = true;
-            do
-            {
-
             } while (_sendRegisterInProgress);
         }
 
@@ -122,16 +110,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         private void RequestAllStat()
         {
-            if (IsConnected)
-            {
-                Message message = new Message
-                {
-                    Body = $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",
-                    Action = OnAllstatIsCalled,
-                    MessageType = MessageType.About
-                };
-                messenger.SendMessage(message);
-            }
+            messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",MessageType.About));
         }
 
         /// <summary>

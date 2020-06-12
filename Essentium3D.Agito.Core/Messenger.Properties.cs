@@ -1,22 +1,39 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.AccessControl;
 using System.Text;
 using System.Threading.Tasks;
 
 using AAComm;
 using AAComm.Services;
 using AAComm.Shared;
-
+using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
+        private SyncMode _messageMode;
         /// <summary>
-        /// Set Messenger to syncrhonous or asynchronous send message mode
+        /// Set Messenger to syncrhonous or asynchronous send message mode, the function SendMessage will change depending of this value
         /// </summary>
-        public bool SyncMode { get; set;}
+        public SyncMode MessageMode {
+            get { return _messageMode; }
+            set {
+                switch(value)
+                {
+                    case SyncMode.ASYNC:
+                        SendMessage = AsyncSendMessage;
+                        break;
+                    case SyncMode.SYNC:
+                        SendMessage = SyncSendMessage;
+                        break;
+                }
+                _messageMode = value;
+            }
+        }
         
         /// <summary>
         /// Returns if communication is established with Agito Controller
@@ -51,7 +68,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Controller Type as defined in Agito documentation
         /// </summary>
-        public int AACommControllerType { get; set; }
+        public ControllerType AACommControllerType { get; set; }
 
     }
 }

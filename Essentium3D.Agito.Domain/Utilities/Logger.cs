@@ -17,7 +17,7 @@ namespace Essentium3D.Agito.Domain.Utilities
         /// </summary>
         /// <param name="msg"> Message </param>
         /// <param name="debugMode"> True to use Debug.WriteLine or False for Console.WriteLine</param>
-        public static void WriteLine(string msg, bool debugMode = true)
+        public static void WriteLine(string msg, bool debugMode = false)
         {
             msg = DateTime.Now + " " + msg;
             if (debugMode)

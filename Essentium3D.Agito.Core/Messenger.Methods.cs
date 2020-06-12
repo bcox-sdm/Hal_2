@@ -23,7 +23,7 @@ namespace Essentium3D.Agito.Core
             var _segments = IpAddress.Split('.').ToList();
             return CommAPI.Connect(new ConnectionData
             {
-                ControllerType = AACommControllerType,
+                ControllerType = (int)AACommControllerType,
                 CommChannelType = ChannelType.Ethernet,
                 ET_IP_1 = Convert.ToInt32(_segments.ElementAt(0)),
                 ET_IP_2 = Convert.ToInt32(_segments.ElementAt(1)),

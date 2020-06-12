@@ -1,0 +1,90 @@
+﻿using AAComm;
+using AAComm.Services;
+using AAComm.Shared;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.ErrorHandler;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Agito.Core
+{
+    public partial class Messenger
+    {
+        /// <summary>
+        /// Delegate to switch between Async and sync calls
+        /// </summary>
+        /// <param name="message"></param>
+        public delegate AACommEventArgs SendMessageDelegate (AACommMessage message);
+
+        /// <summary>
+        /// Delegate function that could be Async or sync depending of the property SyncMode
+        /// </summary>
+        public SendMessageDelegate SendMessage;
+
+
+        /// <summary>
+        /// Asynchronous message to Agito Controller
+        /// </summary>
+        /// <param name="aaCommMessage"></param>
+        /// <returns></returns>
+        public AACommEventArgs AsyncSendMessage(AACommMessage aaCommMessage)
+        {
+            if (this.MessageMode == SyncMode.SYNC)
+                throw new AgitoException($"Ilegal Async Message Request, Message is in SYNC mode");
+            //Subscribe to ErrorHandler
+            if (aaCommMessage.OnReplyReceived != null)
+            {
+                EventHandler<AACommEventArgs> eventHandler = new EventHandler<AACommEventArgs>(aaCommMessage.OnReplyReceived);
+                eventHandler += ErrorHandlerCallBack;
+                aaCommMessage = new AACommMessage(eventHandler, aaCommMessage.Message, aaCommMessage.MessageType, aaCommMessage.TimeoutMs);
+            }
+            else
+                aaCommMessage = new AACommMessage(ErrorHandlerCallBack, aaCommMessage.Message, aaCommMessage.MessageType, aaCommMessage.TimeoutMs);
+            CommAPI.Send(aaCommMessage);
+
+            return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");
+        }
+
+
+        private readonly object lockMe = new object();
+
+        /// <summary>
+        /// Synchronous message to Agito Controller
+        /// </summary>
+        /// <param name="aaCommMessage"></param>
+        /// <returns></returns>
+        public AACommEventArgs SyncSendMessage(AACommMessage aaCommMessage)
+        {
+            lock(lockMe)
+            {
+                if (this.MessageMode == SyncMode.ASYNC)
+                    throw new AgitoException($"Ilegal Sync Message Request, Message is in ASYNC mode");
+                AACommEventArgs response = CommAPI.SendReceive(aaCommMessage);
+                CheckResponseError(response);
+                return response;
+            }
+        }
+
+        private bool CheckResponseError(AACommEventArgs response)
+        {
+            if (response.IsBoot)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(1000, $"Controller is BOOT mode, Please Contact Service"));
+                return true;
+            }
+            if (response.IsError)
+            {
+                string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(1001, error));
+                return true;
+            }
+            return false;
+        }
+
+    }
+}

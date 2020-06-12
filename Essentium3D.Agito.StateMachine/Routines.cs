@@ -24,7 +24,6 @@ namespace Essentium3D.Agito.StateMachine
             _wrapper = wrapper;
         }
 
-
         public event EventHandler<AgitoWrapperEventArgs> WarningEvent;
 
         protected virtual void OnWarningEvent(AgitoWrapperEventArgs e)

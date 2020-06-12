@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Enum;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
@@ -43,7 +44,7 @@ namespace Essentium3D.HAL.Builder.Factory
             MessagingConfiguration configuration = new MessagingConfiguration
             {
                 IpAddress = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "IpAddress")),
-                AACommControllerType = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "AACommControllerType")))
+                AACommControllerType = (ControllerType)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "AACommControllerType")))
             };
 
             return new Messenger(configuration);

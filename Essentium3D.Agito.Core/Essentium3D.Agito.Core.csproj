@@ -35,8 +35,8 @@
     <DocumentationFile>bin\Release\Essentium3D.Agito.Core.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="AAComm, Version=3.0.0.17, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\AAComm.3.0.0.17\lib\net40\AAComm.dll</HintPath>
+    <Reference Include="AAComm, Version=3.0.0.18, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\AAComm.3.0.0.18\lib\net40\AAComm.dll</HintPath>
     </Reference>
     <Reference Include="Enums.NET, Version=3.0.0.0, Culture=neutral, PublicKeyToken=7ea1c1650d506225, processorArchitecture=MSIL">
       <HintPath>..\packages\Enums.NET.3.0.3\lib\net45\Enums.NET.dll</HintPath>
@@ -86,10 +86,8 @@
     <Compile Include="Controller.Properties.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
-    <Compile Include="Errors\Error.cs" />
-    <Compile Include="Errors\ErrorListSingleton.cs" />
     <Compile Include="Message.cs" />
-    <Compile Include="Messenger.AsyncSendMessage.cs">
+    <Compile Include="Messenger.SendMessage.cs">
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Messenger.Configuration.cs">
@@ -103,9 +101,6 @@
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Messenger.Properties.cs">
-      <DependentUpon>Messenger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Messenger.SyncSendMessage.cs">
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -134,9 +129,6 @@
       <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>
       <Name>Essentium3D.ConfigurationReader</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Errors\ErrorConfiguration.xml" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

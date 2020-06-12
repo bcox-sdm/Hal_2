@@ -2,7 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Core;
 using System;
-using Essentium3D.Agito.Core.Errors;
+using AAComm.Services;
 
 namespace Essentium3D.Agito.Core
 {
@@ -42,6 +42,9 @@ namespace Essentium3D.Agito.Core
         public string CNCName { get; set; }
         public ON_OFF Status { get; set; }
 
+
+        public MessageData testData { get; set; }
+
         public MotionStat MotionStat
         {
             get { return _motionStat; }
@@ -80,7 +83,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxAcceleration))
-                    Messenger.SendMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular);
+                    Messenger.SendMessage(new AACommMessage(OnAccelIsCalled, $"{Id}Accel = {(int)value}", MessageType.Regular));
             }
 
         }
@@ -94,7 +97,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= MaxDeceleration))
-                    Messenger.SendMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular);
+                    Messenger.SendMessage(new AACommMessage(OnDecelIsCalled, $"{Id}Decel = {(int)value}", MessageType.Regular));
             }
         }
 
@@ -107,7 +110,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 if ((value > 0) && (value <= EmergencyDeceleration))
-                    Messenger.SendMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular);
+                    Messenger.SendMessage(new AACommMessage(OnUpdateEmrgDecIsCalled, $"{Id}EmrgDec = {(int)value}", MessageType.Regular));
             }
         }
 
@@ -119,7 +122,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                Messenger.SendMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular);
+                Messenger.SendMessage(new AACommMessage(OnUpdateJerkTypeIsCalled, $"{Id}Jerk = {(int)value}", MessageType.Regular));
             }
         }
         internal MotionParamsType MotionParameters
@@ -152,7 +155,7 @@ namespace Essentium3D.Agito.Core
             set
             {
                 Power(ON_OFF.OFF);
-                Messenger.SendMessage(OnOperationModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular);
+                Messenger.SendMessage(new AACommMessage(OnOperationModeIsCalled, $"{Id}OperationMode = {(int)value}", MessageType.Regular));
             }
 
         }
@@ -179,7 +182,7 @@ namespace Essentium3D.Agito.Core
             }
             set
             {
-                this.Messenger.SendMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular);
+                this.Messenger.SendMessage(new AACommMessage(OnRelTrgtIsCalled, $"{Id}RelTrgt = {(int)value}", MessageType.Regular));
             }
         }
 
@@ -188,8 +191,9 @@ namespace Essentium3D.Agito.Core
         {
             get
             {
+                MessageData message = new MessageData();
                 _getingUsrUnits = true;
-                Messenger.SendMessage(OnCheckUserUnitsIsCalled, $"{Id}UsrUnits", MessageType.Regular);
+                Messenger.SendMessage(new AACommMessage(OnCheckUserUnitsIsCalled, $"{Id}UsrUnits", MessageType.Regular));
                 while (_getingUsrUnits)
                 {
                     System.Threading.Thread.Sleep(50);
@@ -201,7 +205,7 @@ namespace Essentium3D.Agito.Core
                 int _userUnits = (int)(value * 65536);
                 if ((_userUnits >= 1) && (_userUnits <= 2147483647))
                 {
-                    Messenger.SendMessage(OnUserUnitIsCalled, $"{Id}UsrUnits, {_userUnits}", MessageType.Regular);
+                    Messenger.SendMessage(new AACommMessage(OnUserUnitIsCalled, $"{Id}UsrUnits, {_userUnits}", MessageType.Regular));
                 }
                 else
                     throw new FieldAccessException($"User Units assigned to Axis {Id} is out of range: 1>={_userUnits}<=2,147,483,647");

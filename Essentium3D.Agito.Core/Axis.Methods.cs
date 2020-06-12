@@ -1,7 +1,6 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
 using EnumsNET;
-using Essentium3D.Agito.Core.Errors;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Axis;
 using System;
@@ -43,12 +42,12 @@ namespace Essentium3D.Agito.Core
 
         public void Motion()
         {
-            Messenger.SendMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular);
+            Messenger.SendMessage(new AACommMessage(OnMotionIsCalled, $"{Id}Begin", MessageType.Regular));
         }
 
         public void Power(ON_OFF state)
         {
-            Messenger.SendMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular);
+            Messenger.SendMessage(new AACommMessage(OnMotorStatusChanged, $"{Id}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular));
 
             while (Motor != state)
                 System.Threading.Thread.Sleep(100);
@@ -56,13 +55,13 @@ namespace Essentium3D.Agito.Core
 
         public void StartHome()
         {
-            Messenger.SendMessage(OnHomingOnIsCalled,$"{Id}HomingOn = 1", MessageType.Regular);
+            Messenger.SendMessage(new AACommMessage(OnHomingOnIsCalled, $"{Id}HomingOn = 1", MessageType.Regular));
         }
 
 
         public void Stop()
         {
-            Messenger.SendMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular);
+            Messenger.SendMessage(new AACommMessage(OnMotorStopIsCalled, $"{Id}Stop", MessageType.Regular));
             while (MotionStat != MotionStat.NotInMotion)
                 System.Threading.Thread.Sleep(100);
         }
@@ -119,27 +118,17 @@ namespace Essentium3D.Agito.Core
 
             //Logger.WriteLine(sb.ToString());
         }
-        public void Faults(int error)
-        {
-            if (error != 0)
-            {
-                uint errorCode = Convert.ToUInt32(error);
-                ErrorListSingleton.Instance.FindErrorByCode(Convert.ToUInt32(error));  //TODO: Not implemented
-                //Logger.WriteLine($"Error: {errorCode} in Axis: { Id}, {AAAxisFault.Error.FirstOrDefault(x => x.Key == errorCode).Value}");
-                throw new AxisException(errorCode);
-            }
 
-        }
         public void SetMotionMode(MotionModeType mode)
         {
             Stop();
             if (MotionMode != mode)
             {
-                Messenger.SendMessage(OnMotionModeIsCalled, $"{Id}MotionMode = {(int)mode}", MessageType.Regular);
+                Messenger.SendMessage(new AACommMessage(OnMotionModeIsCalled, $"{Id}MotionMode = {(int)mode}", MessageType.Regular));
             }
         }
         public void SetMotorStatus(ON_OFF status) {
-            Messenger.SendMessage(OnMotorOnIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular);
+            Messenger.SendMessage(new AACommMessage(OnMotorOnIsCalled, $"{Id}MotorOn = {(int)status}", MessageType.Regular));
         }
 
 
@@ -147,7 +136,7 @@ namespace Essentium3D.Agito.Core
         {
             if ((speed > -60000000) && (speed <= 60000000))
             {
-                Messenger.SendMessage(OnSpeedIsCalled, $"{Id}Speed = {speed}", MessageType.Regular);
+                Messenger.SendMessage(new AACommMessage(OnSpeedIsCalled, $"{Id}Speed = {speed}", MessageType.Regular));
                 while (Speed != speed)
                 {
 

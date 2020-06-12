@@ -16,6 +16,7 @@ using Essentium3D.Agito.ErrorHandler.Axis;
 using Essentium3D.Agito.ErrorHandler.Register;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -128,6 +129,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion
 
+
+        private void _OnAgitoError(object sender, AgitoWrapperEventArgs e)
+        {
+            //Logger.WriteLine($"Error in Agito Message");
+            throw new Exception(e.Module);
+        }
+
+
         #region Builder Methods
         /// <summary>
         /// Calls the build sequence to configure the product from the configuration files
@@ -157,6 +166,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Messenger0 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}");
             Messenger2 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_2}");
+
+            Messenger0.MessageErrorEvent += _OnAgitoError;
 
         }
         /// <summary>

@@ -1,4 +1,5 @@
-﻿using AAComm.Shared;
+﻿using AAComm.Services;
+using AAComm.Shared;
 using Essentium3d.Agito.Segments;
 using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
@@ -15,7 +16,7 @@ namespace Essentium3D.Agito.Core
         }
         public void Clear()
         {
-            _messenger.SendMessage(OnCNCACLearIsCalled, string.Format("ACNCAClear"), MessageType.Regular);
+            _messenger.SendMessage(new AACommMessage(OnCNCACLearIsCalled, string.Format("ACNCAClear"), MessageType.Regular));
         }
 
         public void Push(CNCSegment segment)
@@ -27,7 +28,7 @@ namespace Essentium3D.Agito.Core
                 strSegments.Append($"ACNCAPushParam,{parameter};");
             }
             Sending = true;
-            _messenger.SendMessage(OnPushSegmentsIsCalled, strSegments.ToString(), MessageType.BulkMessage);
+            _messenger.SendMessage(new AACommMessage(OnPushSegmentsIsCalled, strSegments.ToString(), MessageType.BulkMessage));
         }
         public void Push(List<CNCSegment> segments)
         {
@@ -41,7 +42,7 @@ namespace Essentium3D.Agito.Core
                     strSegments.Append($"ACNCAPushParam,{parameter};");
                 }
             }
-            _messenger.SendMessage(OnPushSegmentsIsCalled, strSegments.ToString(), MessageType.BulkMessage);
+            _messenger.SendMessage(new AACommMessage(OnPushSegmentsIsCalled, strSegments.ToString(), MessageType.BulkMessage));
         }
     }
 }

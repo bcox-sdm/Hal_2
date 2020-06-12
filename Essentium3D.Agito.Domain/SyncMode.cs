@@ -4,10 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
-    public partial class Messenger
+    public enum SyncMode
     {
-        
+        SYNC = 0,
+        ASYNC = 1
     }
 }

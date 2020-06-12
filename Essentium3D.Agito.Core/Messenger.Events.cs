@@ -11,24 +11,22 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
+        public event EventHandler<AgitoWrapperEventArgs> MessageErrorEvent;
+
+        protected virtual void OnMessageErrorEvent(AgitoWrapperEventArgs e)
+        {
+            MessageErrorEvent?.Invoke(this, e);
+        }
+
 
         /// <summary>
         /// Default Callback for all Async Send Message 
         /// </summary>
         /// <param name="arg1"></param>
-        /// <param name="reply"></param>
-        private void ErrorHandlerCallBack(object arg1, AACommEventArgs reply)
+        /// <param name="response"></param>
+        private void ErrorHandlerCallBack(object arg1, AACommEventArgs response)
         {
-            if (reply.IsBoot)
-            {
-                throw new AgitoException("Controller is BOOT mode, Please Contact Service");
-            }
-            if (reply.IsError)
-            {
-                string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(reply, CommAPI.MessagesContainer);
-                throw new AgitoException(error);
-            }
-            //HandleResponse(arg2);
+            CheckResponseError(response);
         }
 
         /// <summary>
