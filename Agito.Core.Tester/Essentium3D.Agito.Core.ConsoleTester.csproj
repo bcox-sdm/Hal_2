@@ -34,6 +34,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="AAComm, Version=3.0.0.18, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\AAComm.3.0.0.18\lib\net40\AAComm.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -49,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
@@ -58,6 +62,10 @@
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
+      <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
+      <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

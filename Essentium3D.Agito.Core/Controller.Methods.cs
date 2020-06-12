@@ -36,12 +36,23 @@ namespace Essentium3D.Agito.Core
                 case ConnectResult.FailIdentity:
                 case ConnectResult.FailControllerType:
                     Logger.WriteLine($"ConnectResult.FailControllerType: { messenger.IpAddress }");
+                    Logger.WriteLine($"Attempting to reconnect AACommServer...");
                     if (messenger.RestartAACommServer())
                     {
+                        Logger.WriteLine("AACommServer Restarted Succesfully");
                         connectResult = messenger.Connect(forceAboutData);
                         if(connectResult == ConnectResult.Success)
+                        {
+                            controllerType = (ControllerType)messenger.AACommControllerType;
+                            Logger.WriteLine($"Successful Connection to {messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
                             break;
+                        }
+                        else
+                            Logger.WriteLine($"Connection to {messenger.IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
+                        
                     }
+                    else
+                        Logger.WriteLine("Failed to Restart Server");
                     throw new AgitoConnectionException(connectResult);
                 case ConnectResult.FailControllerInBootMode:
                 case ConnectResult.CorruptAboutFile:
@@ -108,9 +119,22 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Request AllStat to Agito controller 
         /// </summary>
-        private void RequestAllStat()
+        public void RequestAllStat()
         {
-            messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",MessageType.About));
+            AACommEventArgs response = messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",MessageType.About));
+            if(messenger.MessageMode == SyncMode.SYNC)
+            {
+                // TODO AIdentity[25] gives the 127 hardcode 
+                AllStat = new AllStatInterpreter(127)
+                .ParseAllStatData(GetAxesMask(),
+                    messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                    (int)GroupMask.All,
+                    response.MsgReceived);
+
+                DefragmentAllStat();
+                // TODO: check Axis Limits
+                // TODO: Sensors and periferals
+            }
         }
 
         /// <summary>
@@ -163,7 +187,7 @@ namespace Essentium3D.Agito.Core
             int axesMask = 0;
             foreach (Axis axis in AxesList)
             {
-                int mask = 0x1 << ((int)axis.PortId - 'A');
+                int mask = 0x1 << (int)(axis.PortId - PortId.A);
                 axesMask |= mask;
             }
             return axesMask;

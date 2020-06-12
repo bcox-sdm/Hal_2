@@ -32,7 +32,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         /// <param name="aaCommMessage"></param>
         /// <returns></returns>
-        public AACommEventArgs AsyncSendMessage(AACommMessage aaCommMessage)
+        private AACommEventArgs AsyncSendMessage(AACommMessage aaCommMessage)
         {
             if (this.MessageMode == SyncMode.SYNC)
                 throw new AgitoException($"Ilegal Async Message Request, Message is in SYNC mode");
@@ -58,7 +58,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         /// <param name="aaCommMessage"></param>
         /// <returns></returns>
-        public AACommEventArgs SyncSendMessage(AACommMessage aaCommMessage)
+        private AACommEventArgs SyncSendMessage(AACommMessage aaCommMessage)
         {
             lock(lockMe)
             {
