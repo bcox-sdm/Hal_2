@@ -13,34 +13,61 @@ namespace Essentium3D.Agito.Core
     public partial class Controller
     {
         /// <summary>
-        /// Initialize Controller with no messenger or axes aggregated.
+        /// Default Constructor with no <c>Messenger</c> or <c>Axis</c> aggregated. Not useful without aggregating a <c>Messenger</c>
         /// </summary>
         public Controller()
         {
         }
 
+        /// <summary>
+        /// Constructor capable 
+        /// </summary>
+        /// <param name="messenger"></param>
         public Controller(Messenger messenger)
         {
             this.messenger = messenger;
             CNC = new CNC(messenger);
         }
 
-
+        /// <summary>
+        /// Functional Constructor where registers calls should be done with SendMessage using GenData[] or UserParam[]
+        /// </summary>
+        /// <param name="messenger"></param>
+        /// <param name="axesList"></param>
         public Controller(Messenger messenger, List<Axis> axesList) : this(messenger)
         {
             AxesList = axesList;
         }
 
+        /// <summary>
+        /// Full Constructor with calls to registers 
+        /// </summary>
+        /// <param name="messenger"></param>
+        /// <param name="axesList"></param>
+        /// <param name="registersList"></param>
         public Controller(Messenger messenger, List<Axis> axesList, List<Register> registersList) : this(messenger, axesList)
         {
             RegistersList = registersList;
         }
 
+        /// <summary>
+        /// Constructor used for Controller Factory, missing to call method to set properties from file
+        /// </summary>
+        /// <param name="configurationPropertiesFile"></param>
+        /// <param name="messenger"></param>
+        /// <param name="axesList"></param>
         public Controller(string configurationPropertiesFile, Messenger messenger, List<Axis> axesList) : this(messenger, axesList) 
         {
             PropertiesConfigurationFile = configurationPropertiesFile;
         }
 
+        /// <summary>
+        /// Full constructor used for Controller Factory, use configuration to preload parameters on controller
+        /// </summary>
+        /// <param name="configuration"> Used to preload parameters on controller </param>
+        /// <param name="messenger"></param>
+        /// <param name="axesList"></param>
+        /// <param name="registersList"></param>
         public Controller(ControllerConfiguration configuration, Messenger messenger, List<Axis> axesList, List<Register> registersList) : this(messenger, axesList, registersList)
         {
             Order = configuration.Order;

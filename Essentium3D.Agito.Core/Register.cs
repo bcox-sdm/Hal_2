@@ -8,6 +8,9 @@ using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.Core
 {
+    /// <summary>
+    /// Class <c>Register</c> is used to facilitate the access to Agito Controller registers by name.
+    /// </summary>
     public partial class Register
     {
         /// <summary>
