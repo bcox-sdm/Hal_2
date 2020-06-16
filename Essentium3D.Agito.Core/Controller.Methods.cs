@@ -20,35 +20,35 @@ namespace Essentium3D.Agito.Core
         {
             
             bool forceAboutData = false;
-            ConnectResult connectResult = messenger.Connect(forceAboutData);
+            ConnectResult connectResult = Messenger.Connect(forceAboutData);
             switch (connectResult)
             {
                 case ConnectResult.Success:
-                    ControllerType controllerType = (ControllerType) messenger.AACommControllerType;
-                    Logger.WriteLine($"Successful Connection to {messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType),controllerType)} ");
+                    ControllerType controllerType = (ControllerType) Messenger.AACommControllerType;
+                    Logger.WriteLine($"Successful Connection to {Messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType),controllerType)} ");
                     Task.Run(() => { RequestAllStat(); });
                     break;
                 case ConnectResult.AlreadyConnected:
-                    Logger.WriteLine($"ConnectResult.AlreadyConnected: { messenger.IpAddress }");
+                    Logger.WriteLine($"ConnectResult.AlreadyConnected: { Messenger.IpAddress }");
                     break;
                 case ConnectResult.AACommServerNotRunning:
                 case ConnectResult.InvalidControllerType:
                 case ConnectResult.FailIdentity:
                 case ConnectResult.FailControllerType:
-                    Logger.WriteLine($"ConnectResult.FailControllerType: { messenger.IpAddress }");
+                    Logger.WriteLine($"ConnectResult.FailControllerType: { Messenger.IpAddress }");
                     Logger.WriteLine($"Attempting to reconnect AACommServer...");
-                    if (messenger.RestartAACommServer())
+                    if (Messenger.RestartAACommServer())
                     {
                         Logger.WriteLine("AACommServer Restarted Succesfully");
-                        connectResult = messenger.Connect(forceAboutData);
+                        connectResult = Messenger.Connect(forceAboutData);
                         if(connectResult == ConnectResult.Success)
                         {
-                            controllerType = (ControllerType)messenger.AACommControllerType;
-                            Logger.WriteLine($"Successful Connection to {messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
+                            controllerType = (ControllerType)Messenger.AACommControllerType;
+                            Logger.WriteLine($"Successful Connection to {Messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
                             break;
                         }
                         else
-                            Logger.WriteLine($"Connection to {messenger.IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
+                            Logger.WriteLine($"Connection to {Messenger.IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
                         
                     }
                     else
@@ -65,17 +65,30 @@ namespace Essentium3D.Agito.Core
                 case ConnectResult.FailCANDelay:
                 case ConnectResult.FailAboutData:
                 case ConnectResult.CANLibMissing:
-                    Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { messenger.IpAddress }");
+                    Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { Messenger.IpAddress }");
                     throw new AgitoConnectionException(connectResult);
                 default:
-                    Logger.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
+                    Logger.WriteLine($"Connection to  {Messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
                     throw new AgitoConnectionException(connectResult);
             }
         }
 
+        public void StartAllStatTimer()
+        {
+            this.AllStatTimer.Interval = this.AllStatRefreshPeriod;
+            this.AllStatTimer.Start();
+        }
+
+        public void StopAllStatTimer()
+        {
+            this.AllStatTimer.Stop();
+        }
+
+
+
         private void CreateCNC()
         {
-            CNC = new CNC(messenger);
+            CNC = new CNC(Messenger);
         }
 
         
@@ -87,14 +100,14 @@ namespace Essentium3D.Agito.Core
 
         public void Disconnect()
         {
-            messenger.Disconnect();
+            Messenger.Disconnect();
         }
 
 
         public void SendRegister(string register)
         {
 
-            messenger.SendMessage(new AACommMessage(OnSendRegisterIsCalled, register, MessageType.Regular));
+            Messenger.SendMessage(new AACommMessage(OnSendRegisterIsCalled, register, MessageType.Regular));
             _sendRegisterInProgress = true;
             do
             {
@@ -121,13 +134,13 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void RequestAllStat()
         {
-            AACommEventArgs response = messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",MessageType.About));
-            if(messenger.MessageMode == SyncMode.SYNC)
+            AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",MessageType.About));
+            if(Messenger.MessageMode == SyncMode.SYNC)
             {
                 // TODO AIdentity[25] gives the 127 hardcode 
                 AllStat = new AllStatInterpreter(127)
                 .ParseAllStatData(GetAxesMask(),
-                    messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
                     (int)GroupMask.All,
                     response.MsgReceived);
 

@@ -3,15 +3,82 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Core;
 using System;
 using AAComm.Services;
+using Essentium3D.Agito.Core.Keywords;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
+        /// <summary>
+        /// Use to configure the Port Id of the Axis
+        /// </summary>
+        public PortId PortId { get; private set; }
 
-        #region AllStat data
+        /// <summary>
+        /// Returns Port Id as Char
+        /// </summary>
+        public char PortIdChar => this.PortId.ToString()[0];
 
-        #endregion
+        /// <summary>
+        /// Contains all position parameters
+        /// </summary>
+        public PositionParameters PositionParams { get; private set; }
+
+        /// <summary>
+        /// Contains all velocity parameters
+        /// </summary>
+        public VelocityParameters VelocityParams { get; private set; }
+
+        /// <summary>
+        /// Contains all force parameters
+        /// </summary>
+        public ForceParameters ForceParams { get; private set; }
+
+        /// <summary>
+        /// Contains all current parameters
+        /// </summary>
+        public CurrentParameters CurrentParams { get; private set; }
+
+        /// <summary>
+        /// Contains all voltage parameters
+        /// </summary>
+        public VoltageParameters VoltageParams { get; private set; }
+
+        /// <summary>
+        /// Contains all analog parameters
+        /// </summary>
+        public AnalogParameters AnalogParams { get; private set; }
+
+        /// <summary>
+        /// Contains all status parameters
+        /// </summary>
+        public StatusParameters StatusParams { get; private set; }
+        /// <summary>
+        /// Contains all motion parameters
+        /// </summary>
+        public MotionParameters MotionParams { get; private set; }
+
+
+        private int _speed;
+
+        /// <summary>
+        /// Configure the Motion speed for the Axis
+        /// </summary>
+        public int Speed
+        {
+            get
+            {
+                _speed = Messenger.GetParameter<int>("Speed", this.PortIdChar);
+                return _speed;
+            }
+            set
+            {
+                if (Messenger.SetParameter("Speed", value, this.PortIdChar))
+                    _speed = value;
+            }
+        }
+
+
         private HomingStat _homingStat;
         private MotionStat _motionStat;
         private MotionReason _motionReason;
@@ -36,7 +103,7 @@ namespace Essentium3D.Agito.Core
         public Messenger Messenger { get; set; }
         public MotionModeType MotionMode { get; set; }
         public string PropertiesConfigurationFile { get; set; }
-        public PortId PortId { get; set; }
+        
         public string CNCName { get; set; }
         public ON_OFF Status { get; set; }
 
@@ -209,7 +276,6 @@ namespace Essentium3D.Agito.Core
                     throw new FieldAccessException($"User Units assigned to Axis {PortId} is out of range: 1>={_userUnits}<=2,147,483,647");
             }
         }
-        private int Speed { get; set; }
 
         public ON_OFF Motor
         {

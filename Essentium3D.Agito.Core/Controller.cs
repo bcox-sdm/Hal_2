@@ -1,6 +1,9 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Core;
 using System.Collections.Generic;
+using System.Linq.Expressions;
+using Essentium3D.Agito.Domain;
+
 namespace Essentium3D.Agito.Core
 {
     /// <summary>
@@ -25,8 +28,11 @@ namespace Essentium3D.Agito.Core
         /// <param name="messenger"></param>
         public Controller(Messenger messenger)
         {
-            this.messenger = messenger;
+            this.Messenger = messenger;
+            this.Messenger.MessageMode = SyncMode.SYNC;
             CNC = new CNC(messenger);
+            AllStatTimer = new System.Timers.Timer();
+            AllStatTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnAllStatTimedEvent);
         }
 
         /// <summary>
@@ -48,17 +54,6 @@ namespace Essentium3D.Agito.Core
         public Controller(Messenger messenger, List<Axis> axesList, List<Register> registersList) : this(messenger, axesList)
         {
             RegistersList = registersList;
-        }
-
-        /// <summary>
-        /// Constructor used for Controller Factory, missing to call method to set properties from file
-        /// </summary>
-        /// <param name="configurationPropertiesFile"></param>
-        /// <param name="messenger"></param>
-        /// <param name="axesList"></param>
-        public Controller(string configurationPropertiesFile, Messenger messenger, List<Axis> axesList) : this(messenger, axesList) 
-        {
-            PropertiesConfigurationFile = configurationPropertiesFile;
         }
 
         /// <summary>

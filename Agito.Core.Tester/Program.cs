@@ -15,6 +15,7 @@ namespace Essentium3D.Agito.Core.ConsoleTester
 {
     class Program
     {
+        
         static void Main(string[] args)
         {
 
@@ -47,7 +48,6 @@ namespace Essentium3D.Agito.Core.ConsoleTester
                     }
                     else
                     {
-
                         Logger.WriteLine($"Testing AllStat Mutex APosRef = {response.MsgReceived}");
                     }
                         
@@ -63,8 +63,6 @@ namespace Essentium3D.Agito.Core.ConsoleTester
                     controller.Disconnect();
             }
             Console.ReadLine();
-            
-            
         }
 
         private static void _OnAgitoError(object sender, AgitoWrapperEventArgs e)
@@ -81,7 +79,7 @@ namespace Essentium3D.Agito.Core.ConsoleTester
                 Logger.WriteLine($": X Position = {controller.AllStat.A.Pos}");
                 Logger.WriteLine($": Y Position = {controller.AllStat.B.Pos}");
                 Logger.WriteLine($": Z Position = {controller.AllStat.C.Pos}");
-                Thread.Sleep(100);
+                //Thread.Sleep(100);
             }
 
         }

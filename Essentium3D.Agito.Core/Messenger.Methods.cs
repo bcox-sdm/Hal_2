@@ -8,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.ErrorHandler;
 
 namespace Essentium3D.Agito.Core
 {
@@ -31,6 +33,45 @@ namespace Essentium3D.Agito.Core
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
                 Name = IpAddress
             }, forceAboutData);
+        }
+
+        /// <summary>
+        /// Returns true if set value is succesful
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="param"></param>
+        /// <param name="value"></param>
+        /// <param name="portId"> Optional </param>
+        public bool SetParameter<T>(string param, T value, char portId = 'A')
+        {
+            if (!IsConnected)
+                return false;
+            //Helper class to check limits
+            KeywordParameter<T> keyword = new KeywordParameter<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
+            AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic} = ");
+            AACommEventArgs result = SendMessage(message);
+            if (result.IsError)
+                return false;
+            return true;
+
+        }
+
+        /// <summary>
+        /// Helper function used to request parameters from Axis or controllers. Do not use for isCommand type keywords.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="param"></param>
+        /// <param name="portId"></param>
+        /// <returns></returns>
+        public T GetParameter<T>(string param, char portId = 'A')
+        {
+            if (!IsConnected)
+                return default;
+            //Helper class to check limits and convert values to desired units
+            KeywordParameter<T> keyword = new KeywordParameter<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
+            AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+            AACommEventArgs result = SendMessage(message);
+            return keyword.GetValueFromResponse(result);
         }
 
         /// <summary>

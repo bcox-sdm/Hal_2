@@ -1,22 +1,107 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Enum;
+using System;
 using System.Collections.Generic;
+using System.Dynamic;
+using System.Threading;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
+        /// <summary>
+        /// Timer that controls the request rate for AllStat.
+        /// </summary>
+        private System.Timers.Timer AllStatTimer;
 
-        private bool _sendRegisterInProgress;
+        
+        #region Composition Objects
+
+        /// <summary>
+        /// Object that contais all Agito FIFO Commands
+        /// </summary>
+        public FIFO FIFOmanager { get; set; }
+
+        /// <summary>
+        /// Object that models the CNC functions inside the Agito Controller
+        /// </summary>
         public CNC CNC { get; private set; }
+
+        #endregion
+
+        #region AllStat Parameters
+        /// <summary>
+        /// Contains all the values of the controller at the moment of acquisition, the refresh rate is configured with
+        /// </summary>
         public AllStatData AllStat { get; private set; }
-        private Messenger messenger { get; }
-        public int AACommControllerType { get; set; }
-        public bool IsConnected { get { return messenger.IsConnected; } }
-        public string PropertiesConfigurationFile { get; set; }
+
+        /// <summary>
+        /// Configures the refresh rate in milliseconds to pull AllStat data
+        /// </summary>
+        public double AllStatRefreshPeriod { get; set; }
+
+        #endregion
+
+
+        #region Async Support Properties
+        /// <summary>
+        /// Signals when register Async call is returned, could be used for an await call.
+        /// </summary>
+        private bool _sendRegisterInProgress;
+
+        #endregion
+
+        #region Aggregated Objects
+
+        /// <summary>
+        /// Aggregated object which is used to communicated with the Agito Controller
+        /// </summary>
+        private Messenger Messenger { get; }
+
+        #endregion
+
+        #region Agito Controller Properties
+
+        /// <summary>
+        /// Retrieve all the controller information.
+        /// </summary>
+        public ControllerIdentityContainer About => Messenger.CommAPI.IdentityContainer;
+
+        /// <summary>
+        /// Time is a read only parameter that holds the time in seconds since power on.
+        /// </summary>
+        public int Time { get; private set; }
+
+        /// <summary>
+        /// Returns the controller type
+        /// </summary>
+        public ControllerType ControllerType => (ControllerType)Messenger.CommAPI.CurrentConnectionData.ControllerType;
+
+        /// <summary>
+        /// Returns connection status of controller
+        /// </summary>
+        public bool IsConnected { get { return Messenger.IsConnected; } }
+        #endregion
+
+
+        #region Lists
+        /// <summary>
+        /// Return all the aggregated <c>Axis</c> to the controller
+        /// </summary>
         public List<Axis> AxesList { get; set; }
+
+        /// <summary>
+        /// Contains all the named Registers to the controller
+        /// </summary>
         List<Register> RegistersList { get; set; }
+        #endregion
+
+
+        /// <summary>
+        /// TBD. Depecrated Propertie to access controller by this tag
+        /// </summary>
         public int Order { get; set; }
         
     }

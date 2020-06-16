@@ -24,6 +24,20 @@ namespace Essentium3D.Agito.Domain
         Error7 = -7,
         [Description("The homing process failed(and aborted) due to unexpected limit.This error is relevant only to one of the homing steps type: HOMING_TYPE_CHECK_THAT_OUT_OF_LIMITS.See more details below. ")]
         Error8 = -8,
-
+        Step1 = 1,
+        Step2 = 2,
+        Step3 = 3,
+        Step4 = 4,
+        Step5 = 5,
+        Step6 = 6,
+        Step7 = 7,
+        Step8 = 8,
+        Step9 = 9,
+        Step10 = 10,
+        Step11 = 11,
+        Step12 = 12,
+        Step13 = 13,
+        Step14 = 14,
+        Step15 = 15,
     }
 }

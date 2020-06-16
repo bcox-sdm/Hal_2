@@ -20,6 +20,7 @@ namespace Essentium3D.Agito.Core
         {
             this.PortId = portId;
             this.Messenger = messenger;
+            this.Messenger.MessageMode = SyncMode.SYNC;
 
         }
 
@@ -32,6 +33,7 @@ namespace Essentium3D.Agito.Core
         {
             SetParameters(configuration);
             this.Messenger = messenger;
+            this.Messenger.MessageMode = SyncMode.SYNC;
         }
 
 
