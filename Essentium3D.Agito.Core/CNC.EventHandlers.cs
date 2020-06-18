@@ -5,7 +5,7 @@ namespace Essentium3D.Agito.Core
 {
     public partial class CNC
     {
-       
+       /*
         private void OnCNCACLearIsCalled(object arg1, AACommEventArgs arg2)
         {
             if (!arg2.IsError)
@@ -28,5 +28,6 @@ namespace Essentium3D.Agito.Core
 
             }
         }
+        */
     }
 }

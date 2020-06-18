@@ -9,13 +9,13 @@ namespace Essentium3D.Agito.Core.Keywords
     /// <summary>
     /// Contains all the Force parameter information
     /// </summary>
-    public struct ForceParameters
+    public class ForceParameters
     {
-        public int ForceRef;
-        public int Force;
-        public int ForceErr;
-        public int ForceCmdIndex;
-        public int ForceCmdCntr;
-        public int BeginOnToPos;
+        public int ForceRef => throw new NotImplementedException();
+        public int Force => throw new NotImplementedException();
+        public int ForceErr => throw new NotImplementedException();
+        public int ForceCmdIndex => throw new NotImplementedException();
+        public int ForceCmdCntr => throw new NotImplementedException();
+        public int BeginOnToPos => throw new NotImplementedException();
     }
 }

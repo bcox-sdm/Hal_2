@@ -312,10 +312,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y1.CalculateInitialPosition();
         }
 
-        public void SetCNCStepMode(bool stepMode)
+        public void SetCNCStepMode(ON_OFF stepMode)
         {
-            Controller0.CNC.StepMode = stepMode;
-            Controller2.CNC.StepMode = stepMode;
+            Controller0.CNCA.StepMode = stepMode;
+            Controller2.CNCA.StepMode = stepMode;
         }
 
         public void StartCNC()
@@ -362,7 +362,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void ClearCNC()
         {
-            Controllers.ForEach(ctrl => ctrl.CNC.Clear());
+            Controllers.ForEach(ctrl => ctrl.CNCA.Clear());
         }
 
         #region Synchronize Axes Methods

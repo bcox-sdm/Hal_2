@@ -8,12 +8,12 @@ namespace Essentium3D.Archimedes.Routines.AxisRoutines
     {
         public override void DoRoutine(Axis axis)
         {
-            axis.StartHome();
+            axis.StartHoming();
             //axis.CheckHome();
         }
         public override void DoRoutine(List<Axis> axisList) {
             foreach (Axis axis in axisList) {
-                axis.StartHome();
+                axis.StartHoming();
                 //axis.CheckHome();
             }
         }

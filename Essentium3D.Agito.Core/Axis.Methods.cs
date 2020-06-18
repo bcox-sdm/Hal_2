@@ -11,7 +11,6 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-
         public int CalculateInitialPosition()
         {
             return Convert.ToInt32(Position * userUnits);
@@ -53,7 +52,7 @@ namespace Essentium3D.Agito.Core
                 System.Threading.Thread.Sleep(100);
         }
 
-        public void StartHome()
+        public void StartHoming()
         {
             Messenger.SendMessage(new AACommMessage(OnHomingOnIsCalled, $"{PortId}HomingOn = 1", MessageType.Regular));
         }
@@ -119,6 +118,12 @@ namespace Essentium3D.Agito.Core
             //Logger.WriteLine(sb.ToString());
         }
 
+        internal void Start()
+        {
+            Messenger.SendMessage(new AACommMessage(string.Format($"{this.PortIdChar}Begin")));
+        }
+    
+
         public void SetMotionMode(MotionModeType mode)
         {
             Stop();
@@ -127,6 +132,17 @@ namespace Essentium3D.Agito.Core
                 Messenger.SendMessage(new AACommMessage(OnMotionModeIsCalled, $"{PortId}MotionMode = {(int)mode}", MessageType.Regular));
             }
         }
+
+        internal void Disable()
+        {
+            throw new NotImplementedException();
+        }
+
+        internal void Enable()
+        {
+            throw new NotImplementedException();
+        }
+
         public void SetMotorStatus(ON_OFF status) {
             Messenger.SendMessage(new AACommMessage(OnMotorOnIsCalled, $"{PortId}MotorOn = {(int)status}", MessageType.Regular));
         }

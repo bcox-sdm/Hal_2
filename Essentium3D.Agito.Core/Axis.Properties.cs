@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Use to configure the Port Id of the Axis
         /// </summary>
-        public PortId PortId { get; private set; }
+        public PortId PortId { get; internal set; }
 
         /// <summary>
         /// Returns Port Id as Char
@@ -22,41 +22,36 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Contains all position parameters
         /// </summary>
-        public PositionParameters PositionParams { get; private set; }
+        public PositionParameters PositionParams { get; internal set; }
 
         /// <summary>
         /// Contains all velocity parameters
         /// </summary>
-        public VelocityParameters VelocityParams { get; private set; }
+        public VelocityParameters VelocityParams { get; internal set; }
 
         /// <summary>
         /// Contains all force parameters
         /// </summary>
-        public ForceParameters ForceParams { get; private set; }
+        public ForceParameters ForceParams { get; internal set; }
 
         /// <summary>
         /// Contains all current parameters
         /// </summary>
-        public CurrentParameters CurrentParams { get; private set; }
+        public CurrentParameters CurrentParams { get; internal set; }
 
         /// <summary>
         /// Contains all voltage parameters
         /// </summary>
-        public VoltageParameters VoltageParams { get; private set; }
-
-        /// <summary>
-        /// Contains all analog parameters
-        /// </summary>
-        public AnalogParameters AnalogParams { get; private set; }
+        public VoltageParameters VoltageParams { get; internal set; }
 
         /// <summary>
         /// Contains all status parameters
         /// </summary>
-        public StatusParameters StatusParams { get; private set; }
+        public StatusParameters StatusParams { get; internal set; }
         /// <summary>
         /// Contains all motion parameters
         /// </summary>
-        public MotionParameters MotionParams { get; private set; }
+        public MotionParameters MotionParams { get; internal set; }
 
 
         private int _speed;
@@ -105,7 +100,7 @@ namespace Essentium3D.Agito.Core
         public string PropertiesConfigurationFile { get; set; }
         
         public string CNCName { get; set; }
-        public ON_OFF Status { get; set; }
+        //public ON_OFF Status { get; set; }
 
 
         public MessageData testData { get; set; }

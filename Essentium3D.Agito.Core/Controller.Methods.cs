@@ -84,15 +84,6 @@ namespace Essentium3D.Agito.Core
             this.AllStatTimer.Stop();
         }
 
-
-
-        private void CreateCNC()
-        {
-            CNC = new CNC(Messenger);
-        }
-
-        
-
         public void ResetAxes()
         {
             throw new NotImplementedException();
@@ -127,84 +118,6 @@ namespace Essentium3D.Agito.Core
             return register.ToString();
         }
 
-        #region AllStat Methods
-
-        /// <summary>
-        /// Request AllStat to Agito controller 
-        /// </summary>
-        public void RequestAllStat()
-        {
-            AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",MessageType.About));
-            if(Messenger.MessageMode == SyncMode.SYNC)
-            {
-                // TODO AIdentity[25] gives the 127 hardcode 
-                AllStat = new AllStatInterpreter(127)
-                .ParseAllStatData(GetAxesMask(),
-                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                    (int)GroupMask.All,
-                    response.MsgReceived);
-
-                DefragmentAllStat();
-                // TODO: check Axis Limits
-                // TODO: Sensors and periferals
-            }
-        }
-
-        /// <summary>
-        /// Extract AllStat data
-        /// </summary>
-        public void DefragmentAllStat()
-        {
-            FieldInfo[] allStatFields = AllStat.GetType().GetFields();
-
-            foreach (Axis axis in AxesList)
-            {
-                var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.PortId.ToString());
-                ExtractAxisDataFromAllStat((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
-            }
-
-            //TODO: Get Controller Data
-            //TODO: Error Management
-        }
-
-        /// <summary>
-        /// Extract Allstat data from requested <paramref name="axis"/>
-        /// </summary>
-        /// <param name="allStatdata"></param>
-        /// <param name="axis"></param>
-        private void ExtractAxisDataFromAllStat(AllStatAxisData allStatdata, Axis axis)
-        {
-            CNC.FreeSpace = Convert.ToInt32(allStatdata.CNCAStatus_7);
-
-            if (axis != null)
-            {
-                axis.Motor = (ON_OFF)allStatdata.MotorOn;
-                axis.Position = allStatdata.Pos;
-                axis.MotionStat = (MotionStat)allStatdata.MotionStat;
-                axis.HomingStat = (HomingStat)allStatdata.HomingStat;
-                axis.MotionReason = (MotionReason)allStatdata.MotionReason;
-                var cncMotionStatus = allStatdata.CNCAStatus_10;
-                cncMotionStatus &= 0x1;
-                axis.CNCMotionStat = (CNCMotionStat)cncMotionStatus;
-                //axis.MotorFault =  new MotorFault(data.ConFlt);
-                //axis.Faults(data.ConFlt);
-            }
-        }
-
-        /// <summary>
-        /// Function used on AllStat. Calculates the mask that represent the connected axes.
-        /// </summary>
-        /// <returns></returns>
-        private int GetAxesMask()
-        {
-            int axesMask = 0;
-            foreach (Axis axis in AxesList)
-            {
-                int mask = 0x1 << (int)(axis.PortId - PortId.A);
-                axesMask |= mask;
-            }
-            return axesMask;
-        }
-        #endregion
+        
     }
 }

@@ -422,9 +422,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// Enable/Disable CNC step mode
         /// </summary>
         /// <param name="stepMode"> Enable = True, Disable = False</param>
-        public void SetCNCStepMode(bool stepMode)
+        public void SetCNCStepMode(ON_OFF stepMode)
         {
-            Controller0.CNC.StepMode = stepMode;
+            Controller0.CNCA.StepMode = stepMode;
         }
 
         /// <summary>
@@ -459,7 +459,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void ClearCNC()
         {
-            Controllers.ForEach(ctrl => ctrl.CNC.Clear());
+            Controllers.ForEach(ctrl => ctrl.CNCA.Clear());
         }
 
 

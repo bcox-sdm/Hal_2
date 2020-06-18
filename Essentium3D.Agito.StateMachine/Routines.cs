@@ -208,7 +208,7 @@ namespace Essentium3D.Agito.StateMachine
                 _endFile = false;
                 _wrapper.Product.ClearCNC();
                 _wrapper.Product.InitialPosition();
-                _wrapper.Product.SetCNCStepMode(false);
+                _wrapper.Product.SetCNCStepMode(ON_OFF.OFF);
 
 
                 string FileToProcess = string.Empty;
@@ -254,14 +254,14 @@ namespace Essentium3D.Agito.StateMachine
 
         private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
         {
-            int freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+            int freeMemory = _wrapper.Product.Controllers[0].CNCA.FreeSpace;
             //#if DEBUG
             //            freeMemory = 4;
             //#endif
 
             while (await source.OutputAvailableAsync())
             {
-                freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+                freeMemory = _wrapper.Product.Controllers[0].CNCA.FreeSpace;
                 var data = await source.ReceiveAsync();
                 List<CNCSegment> auxProcess = data.ToList();
                 try
@@ -295,7 +295,7 @@ namespace Essentium3D.Agito.StateMachine
                         if (segmentsNew.Any())
                         {
                             //Logger.WriteLine("send package");
-                            _wrapper.Product.Controllers[0].CNC.Push(segmentsNew);
+                            _wrapper.Product.Controllers[0].CNCA.PushMultipleSegments(segmentsNew);
 
                            
                             //#if DEBUG
@@ -305,7 +305,7 @@ namespace Essentium3D.Agito.StateMachine
 
                         await Task.Delay(100);
                         _wrapper.Product.Controllers[0].DefragmentAllStat();
-                        freeMemory = _wrapper.Product.Controllers[0].CNC.FreeSpace;
+                        freeMemory = _wrapper.Product.Controllers[0].CNCA.FreeSpace;
                     }
                 }
                 catch (Exception ex)

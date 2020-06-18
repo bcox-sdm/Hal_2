@@ -27,7 +27,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Object that models the CNC functions inside the Agito Controller
         /// </summary>
-        public CNC CNC { get; private set; }
+        public CNC CNCA { get; internal set; }
 
         #endregion
 
@@ -35,12 +35,23 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Contains all the values of the controller at the moment of acquisition, the refresh rate is configured with
         /// </summary>
-        public AllStatData AllStat { get; private set; }
+        public AllStatData AllStat { get; internal set; }
 
         /// <summary>
         /// Configures the refresh rate in milliseconds to pull AllStat data
         /// </summary>
         public double AllStatRefreshPeriod { get; set; }
+
+        /// <summary>
+        /// Error Status of User Programs in Controller
+        /// </summary>
+        public int[] ProgError { get; private set; } = new int[8];
+
+
+        /// <summary>
+        /// Status of User Programs in Controller
+        /// </summary>
+        public int[] ProgStatus { get; private set; } = new int[8];
 
         #endregion
 
@@ -72,7 +83,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Time is a read only parameter that holds the time in seconds since power on.
         /// </summary>
-        public int Time { get; private set; }
+        public int Time { get; internal set; }
 
         /// <summary>
         /// Returns the controller type

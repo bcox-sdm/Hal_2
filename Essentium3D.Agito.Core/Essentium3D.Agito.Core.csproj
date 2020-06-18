@@ -75,21 +75,23 @@
     <Compile Include="CNC.Properties.cs">
       <DependentUpon>CNC.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controller.AllStat.cs">
+      <DependentUpon>Controller.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controller.EventHandlers.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
     <Compile Include="Controller.cs" />
+    <Compile Include="Controller.FIFO.cs">
+      <DependentUpon>Controller.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controller.Methods.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
     <Compile Include="Controller.Properties.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
-    <Compile Include="Keywords\AllStat.cs" />
     <Compile Include="Keywords\CurrentParameters.cs" />
-    <Compile Include="Controller.FIFO.cs">
-      <DependentUpon>Controller.cs</DependentUpon>
-    </Compile>
     <Compile Include="Keywords\ForceParameters.cs" />
     <Compile Include="Axis.IO.cs">
       <DependentUpon>Axis.cs</DependentUpon>
@@ -99,7 +101,6 @@
     <Compile Include="Keywords\PositionParameters.cs" />
     <Compile Include="Keywords\StatusParameters.cs" />
     <Compile Include="Keywords\VelocityParameters.cs" />
-    <Compile Include="Keywords\AnalogParameters .cs" />
     <Compile Include="Keywords\VoltageParameters.cs" />
     <Compile Include="Messenger.SendMessage.cs">
       <DependentUpon>Messenger.cs</DependentUpon>

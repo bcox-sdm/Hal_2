@@ -5,6 +5,7 @@ using Essentium3D.Agito.Domain.Configuration;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
@@ -25,7 +26,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes);
         List<CNCSegment> ParseGnodeToSegment(Gnode node);
         void InitialPosition();
-        void SetCNCStepMode(bool stepMode);
+        void SetCNCStepMode(ON_OFF stepMode);
         List<CNCSegment> InitialConfigurationSegments();
         InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
         void StartCNC();

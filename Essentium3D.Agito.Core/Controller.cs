@@ -30,7 +30,7 @@ namespace Essentium3D.Agito.Core
         {
             this.Messenger = messenger;
             this.Messenger.MessageMode = SyncMode.SYNC;
-            CNC = new CNC(messenger);
+            CNCA = new CNC('A', messenger);
             AllStatTimer = new System.Timers.Timer();
             AllStatTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnAllStatTimedEvent);
         }

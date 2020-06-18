@@ -9,7 +9,7 @@ namespace Essentium3D.Agito.Core.Keywords
     /// <summary>
     /// Structure that contains all axis motion parameters
     /// </summary>
-    public struct MotionParameters
+    public class MotionParameters
     {
         /// <summary>
         /// AbsTrgt is the absolute target for a point to point and for repetitive motions. AbsTrgt defines the desired target position in the end of the motion regardless of the current position.
@@ -17,7 +17,7 @@ namespace Essentium3D.Agito.Core.Keywords
         /// If RelTrgt is not 0 than AbsTrgt is ignored and RelTrgt is used to determine the actual target of the next motion.
         /// AbsTrgt can be changed during motion and the target of the current motion will change immediately.
         /// </summary>
-        public int AbsTrgt;
+        public int AbsTrgt => throw new NotImplementedException();
 
 
         /// <summary>
@@ -26,6 +26,6 @@ namespace Essentium3D.Agito.Core.Keywords
         /// If RelTrgt is not 0 than AbsTrgt is ignored and RelTrgt is used to determine the actual target of the next motion.
         /// RelTrgt can be changed during motion and the target of the current motion will change immediately.
         /// </summary>
-        public int RelTrgt;
+        public int RelTrgt => throw new NotImplementedException();
     }
 }

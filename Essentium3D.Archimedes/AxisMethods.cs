@@ -36,7 +36,7 @@ namespace Essentium3D.Archimedes
         #region Single axis motion
         public void Home(Axis axis)
         {
-            axis.StartHome();
+            axis.StartHoming();
             //do
             //{
             //} while (axis.HomingStat != HomingStat.HomingSuccessfully);
