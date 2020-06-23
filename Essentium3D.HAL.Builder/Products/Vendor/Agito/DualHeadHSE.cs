@@ -1,10 +1,8 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
-using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
+﻿using Essentium3D.Agito.Segments;
+using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
@@ -56,6 +54,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         List<Register> Controller2Registers { get; set; }
 
         public InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
+        public double XYDistance { get; set; }
+        public double ZDistance { get; set; }
+        public double EDistance { get; set; }
+        public double XYSpeed { get; set; }
+        public double ZSpeed { get; set; }
+        public double ESpeed { get; set; }
+        
 
         public void Build()
         {
@@ -236,10 +241,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return toolHead;
         }
 
-        public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
+        public List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            foreach (Gnode node in nodes)
+            foreach (Gnode.Gnode node in nodes)
             {
                 IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
                 List<CNCSegment> segment = converter != null ? converter.Parse() : null;
@@ -297,20 +302,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return configuration;
         }
 
-        public List<CNCSegment> ParseGnodeToSegment(Gnode node)
+        public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
             IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
             return converter != null ? converter.Parse() : null;
         }
 
-        public void InitialPosition()
-        {
-            X0.CalculateInitialPosition();
-            Y0.CalculateInitialPosition();
-            Z1.CalculateInitialPosition();
-            X1.CalculateInitialPosition();
-            Y1.CalculateInitialPosition();
-        }
 
         public void SetCNCStepMode(ON_OFF stepMode)
         {
@@ -320,34 +317,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void StartCNC()
         {
-            X0.SetMotorStatus(ON_OFF.ON);
-            X0.SetMotionMode(MotionModeType.CNC);
-            Y0.SetMotorStatus(ON_OFF.ON);
-            Y0.SetMotionMode(MotionModeType.CNC);
-            Z1.SetMotorStatus(ON_OFF.ON);
-            Z1.SetMotionMode(MotionModeType.CNC);
+            Controller0.CNCA.Start();
+            Controller1.CNCA.Start();
 
-            Y1.SetMotorStatus(ON_OFF.ON);
-            Y1.SetMotionMode(MotionModeType.CNC);
-
-            X1.SetMotorStatus(ON_OFF.ON);
-            X1.SetMotionMode(MotionModeType.CNC);
-
-            X0.Motion();
-            X1.Motion();
         }
+
+        public bool IsPrinting()
+        {
+            if (Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION || Controller1.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
+                return true;
+            return false;
+        }
+
 
 
         public void ResetAxes()
         {
-            foreach (var axis in MainAxes)
+            foreach (Axis axis in MainAxes)
             {
-                axis.SetMotorStatus(ON_OFF.OFF);
-                axis.SetMotorStatus(ON_OFF.ON);
+                axis.Disable();
+                axis.Enable();
             }
 
             SyncAxes_Reset();
         }
+
+
 
 
         public void Connect()
@@ -387,9 +382,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller2.SendRegister($"{Controller2_Registers.AXES_RESET_Z}=1");
         }
-
-
-
         #endregion
+
+        
     }
 }

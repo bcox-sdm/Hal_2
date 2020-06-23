@@ -9,10 +9,10 @@ namespace Essentium3D.Agito.ErrorHandler
     
     public class AgitoWrapperEventArgs : EventArgs
     {
-        public readonly decimal Code;
+        public readonly AgitoWrapperErrorCodes Code;
         public readonly string Module;
 
-        public AgitoWrapperEventArgs(int code, string module)
+        public AgitoWrapperEventArgs(AgitoWrapperErrorCodes code, string module)
         {
             Code = code;
             Module = module;

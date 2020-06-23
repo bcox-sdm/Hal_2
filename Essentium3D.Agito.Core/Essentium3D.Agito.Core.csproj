@@ -41,6 +41,18 @@
     <Reference Include="Enums.NET, Version=3.0.0.0, Culture=neutral, PublicKeyToken=7ea1c1650d506225, processorArchitecture=MSIL">
       <HintPath>..\packages\Enums.NET.3.0.3\lib\net45\Enums.NET.dll</HintPath>
     </Reference>
+    <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Gnode, Version=0.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
@@ -91,13 +103,13 @@
     <Compile Include="Controller.Properties.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
+    <Compile Include="Interfaces\IMessenger.cs" />
     <Compile Include="Keywords\CurrentParameters.cs" />
     <Compile Include="Keywords\ForceParameters.cs" />
     <Compile Include="Axis.IO.cs">
       <DependentUpon>Axis.cs</DependentUpon>
     </Compile>
-    <Compile Include="Keywords\KeywordParameter.cs" />
-    <Compile Include="Keywords\MotionParameters.cs" />
+    <Compile Include="Keywords\Keyword.cs" />
     <Compile Include="Keywords\PositionParameters.cs" />
     <Compile Include="Keywords\StatusParameters.cs" />
     <Compile Include="Keywords\VelocityParameters.cs" />
@@ -136,9 +148,9 @@
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj">
       <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
-      <Name>Essentium3d.Agito.Segments</Name>
+      <Name>Essentium3D.Agito.Segments</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
       <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>

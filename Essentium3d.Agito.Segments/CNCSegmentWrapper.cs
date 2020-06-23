@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
-namespace Essentium3d.Agito.Segments
+namespace Essentium3D.Agito.Segments
 {
     public class CNCSegmentWrapper
     {

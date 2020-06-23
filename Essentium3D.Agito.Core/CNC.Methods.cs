@@ -1,6 +1,6 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
-using Essentium3d.Agito.Segments;
+using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;
@@ -18,7 +18,7 @@ namespace Essentium3D.Agito.Core
         {
             if (StepMode == ON_OFF.ON & CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
             {
-                AACommEventArgs response = _messenger.SendMessage(new AACommMessage(string.Format($"{_involvedAxes[0].PortIdChar}CNC{this.Id}DoStep = 1")));
+                _messenger.SetParameter<int>($"CNC{ this.Id}DoStep", 1, _involvedAxes[0].PortIdChar);
             }
 
         }
@@ -28,8 +28,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Pause()
         {
-            AACommEventArgs response = _messenger.SendMessage(new AACommMessage(string.Format($"{_involvedAxes[0].PortIdChar}CNC{this.Id}Pause = 1")));
-            if (!response.IsError)
+            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 1, _involvedAxes[0].PortIdChar))
                 IsPaused = true;
         }
 
@@ -38,8 +37,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Resume()
         {
-            AACommEventArgs response = _messenger.SendMessage(new AACommMessage(string.Format($"{_involvedAxes[0].PortIdChar}CNC{this.Id}Pause = 0")));
-            if (!response.IsError)
+            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 0, _involvedAxes[0].PortIdChar))
                 IsPaused = false;
         }
 
@@ -48,7 +46,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Clear()
         {
-            _messenger.SendMessage(new AACommMessage(string.Format($"{_involvedAxes[0].PortIdChar}CNC{this.Id}Clear")));
+            _messenger.SendCommand($"CNC{ this.Id}Clear", _involvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -58,7 +56,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void StopCNC()
         {
-            _messenger.SendMessage(new AACommMessage(string.Format($"{_involvedAxes[0].PortIdChar}StopCNC{this.Id}")));
+            _messenger.SendCommand($"StopCNC{ this.Id}", _involvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -66,7 +64,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Abort()
         {
-            _messenger.SendMessage(new AACommMessage(string.Format($"{_involvedAxes[0].PortIdChar}Abort")));
+            _messenger.SendCommand($"Abort", _involvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -74,7 +72,8 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Stop()
         {
-            _messenger.SendMessage(new AACommMessage(string.Format($"{_involvedAxes[0].PortIdChar}Stop")));
+
+            _messenger.SendCommand($"Stop", _involvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -85,18 +84,24 @@ namespace Essentium3D.Agito.Core
             _involvedAxes.ForEach(a => a.Disable());
             _involvedAxes.ForEach(a => a.MotionMode = MotionModeType.CNC);
             _involvedAxes.ForEach(a => a.Enable());
-            _involvedAxes[0].Start();
+            _involvedAxes[0].BeginMotion();
         }
 
         /// <summary>
         /// MISSING TO MODIFY METHOD
         /// </summary>
-        /// <param name="involvedAxes"></param>
         /// <param name="initialPositions"></param>
-        public void PushInitialPosition(List<PortId> involvedAxes, int[] initialPositions)
+        public void PushInitialPosition()
         {
             //TODO: Needs to change to send current involved axis initial Positions
-            throw new NotImplementedException();
+            List<PortId> involvedAxes = new List<PortId>();
+            int[] initialPositions = new int[_involvedAxes.Count];
+            int i = 0;
+            foreach(Axis axis in _involvedAxes)
+            {
+                involvedAxes.Add(axis.PortId);
+                initialPositions[i] = axis.ConvertToCounts(axis.Position);
+            }
             CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
             this.Clear();
             PushSegment(segment);

@@ -9,7 +9,11 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core.Keywords
 {
-    internal class KeywordParameter<T>
+    /// <summary>
+    /// Helper Class used to validate the keywords and limits before sending to controller.
+    /// This class could also be used to perform conversion of data types <typeparamref name="T"/> from or to Int32
+    /// </summary>
+    internal class Keyword<T>
     {
         /// <summary>
         /// Contains all information extracted from Agito Keywords, use:
@@ -32,6 +36,16 @@ namespace Essentium3D.Agito.Core.Keywords
                 throw new AgitoException($"Conversion to Int32 error, value to parse:{response.MsgReceived}");
         }
 
+        /// <summary>
+        /// Returns if Command is Ok in Motion
+        /// </summary>
+        public bool OkInMotion => InfoData.OKInMotion;
+
+        /// <summary>
+        /// Returns if Command is Ok in MotorOn
+        /// </summary>
+        public bool OkInMotorOn => InfoData.OKMotorOn;
+
 
         /// <summary>
         /// 
@@ -42,7 +56,7 @@ namespace Essentium3D.Agito.Core.Keywords
         {
             
             if(InfoData.ReadOnly)
-                    throw new InvalidOperationException($"{this} is readonly");
+                    throw new AgitoException($"{this} is readonly");
             if (!CheckLimits(value))
                     throw new AgitoException($"value = {value} is out of keyword {this} limits");
             //Check UserUnits
@@ -55,7 +69,7 @@ namespace Essentium3D.Agito.Core.Keywords
         }
 
         /// <summary>
-        /// Check if <paramref name="value"/> is in the limits of the accepted Agito Keyword
+        /// Check if <paramref name="value"/> is in the limits of the accepted Agito Keyword, Returns true if Limits are Ok
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
@@ -74,11 +88,9 @@ namespace Essentium3D.Agito.Core.Keywords
         /// Base constructor requires MessageData instance.
         /// </summary>
         /// <param name="infoData"></param>
-        public KeywordParameter(MessageData infoData)
+        public Keyword(MessageData infoData)
         {
             InfoData = infoData;
-            if (InfoData.IsCommand)
-                throw new AgitoException($"Invalid usage of {typeof(KeywordParameter<>).Name}, not valid for Command Keywords");
         }
 
     }

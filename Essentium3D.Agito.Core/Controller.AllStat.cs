@@ -114,14 +114,14 @@ namespace Essentium3D.Agito.Core
                 axis.StatusParams.CIStatus[6] = axisData.CiStatus_7;
                 axis.StatusParams.ComtStatus = axisData.ComtStatus_1;
                 axis.StatusParams.ConFlt = (ConFlt)axisData.ConFlt;
-                axis.StatusParams.HomingStat = (HomingStat)axisData.HomingStat;
-                axis.StatusParams.InTargetStat = (InTargetStat)axisData.InTargetStat;
-                axis.StatusParams.LimitStat = (LimitStat)axisData.LimitStat;
-                axis.StatusParams.MotionReason = (MotionReason)axisData.MotionReason;
+                axis.StatusParams.HomingStat = (HomingStatType)axisData.HomingStat;
+                axis.StatusParams.InTargetStat = (InTargetStatType)axisData.InTargetStat;
+                axis.StatusParams.LimitStat = (LimitStatType)axisData.LimitStat;
+                axis.StatusParams.MotionReason = (MotionReasonType)axisData.MotionReason;
                 axis.StatusParams.MotionSamples[0] = axisData.MotionSamples_1;
                 axis.StatusParams.MotionSamples[1] = axisData.MotionSamples_2;
                 axis.StatusParams.MotionSamples[2] = axisData.MotionSamples_3;
-                axis.StatusParams.MotionStat = (MotionStat)axisData.MotionStat;
+                axis.StatusParams.MotionStat = (MotionStatType)axisData.MotionStat;
                 axis.StatusParams.MotorOn = (ON_OFF)axisData.MotorOn;
                 axis.StatusParams.MotorTemp = axisData.MotorTemp;
                 axis.StatusParams.PwrTemp = axisData.PwrTemp;
@@ -174,22 +174,14 @@ namespace Essentium3D.Agito.Core
                 //axisData.LockEn
                 //axisData.LockVal
 
-                /*
-                axis.Motor = (ON_OFF)axisData.MotorOn;
-                axis.Position = axisData.Pos;
-                axis.MotionStat = (MotionStat)axisData.MotionStat;
-                axis.HomingStat = (HomingStat)axisData.HomingStat;
-                axis.MotionReason = (MotionReason)axisData.MotionReason;
-                var cncMotionStatus = axisData.CNCAStatus_10;
-                cncMotionStatus &= 0x1;
-                axis.CNCMotionStat = (CNCMotionStat)cncMotionStatus;
-                //axis.MotorFault =  new MotorFault(data.ConFlt);
-                //axis.Faults(data.ConFlt);
-
-                */
             }
         }
 
+
+        /// <summary>
+        /// Check if axis is in undervoltage
+        /// </summary>
+        /// <param name="statReg"></param>
         private void CheckStatReg(StatReg statReg)
         {
             throw new NotImplementedException();

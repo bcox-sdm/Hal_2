@@ -9,7 +9,7 @@ namespace Essentium3D.Agito.Domain
     /// <summary>
     /// From Agito Table InTargtStat
     /// </summary>
-    public enum InTargetStat
+    public enum InTargetStatType
     {
         MOTOR_OFF = 0,
         MOTOR_ON = 1,

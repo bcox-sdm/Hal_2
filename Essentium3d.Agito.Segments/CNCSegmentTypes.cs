@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Enum;
 
-namespace Essentium3d.Agito.Segments
+namespace Essentium3D.Agito.Segments
 {
 
     public static class CNCSegmentTypes
@@ -163,9 +163,9 @@ namespace Essentium3d.Agito.Segments
         /// 
         /// The segment must include the definitions of the start positions for all member axes (not more, not less). In case a wrong number of involved axes (and parameters) is defined,
         /// or in case there is no match between the specific involved axes of this segment and the member axes of the CNC motion, the Begin message will fail with a proper error.
-        /// 
-        /// 
         /// </summary>
+        /// <param name="involvedAxes"> List of PortId of the involved axes</param>
+        /// <param name="initialPositions"> In Encoder Counts </param>
         /// <returns></returns>
         public static CNCSegment Get_T7_SetInitialPositions(List<PortId> involvedAxes, int[] initialPositions)
         {

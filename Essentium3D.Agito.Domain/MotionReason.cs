@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Agito.Domain
 {
-    public enum MotionReason
+    public enum MotionReasonType
     {
         [Description("Current motion still not ended or Motion Ended normally")]
         Motion0 = 0,

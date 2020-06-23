@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core.Keywords
 {
+    /// <summary>
+    /// Contains Parameters related to current as defined in Agito Documentation
+    /// </summary>
     public class CurrentParameters
     {
         #region AllStatAxisData
@@ -41,7 +44,6 @@ namespace Essentium3D.Agito.Core.Keywords
         public int MotorCurr { get; internal set; }
 
         #endregion
-
 
         /// <summary> 
 		/// IqRef is the reference for the Iq control loop, in [mA]. It is actually always equals to CurrRef.

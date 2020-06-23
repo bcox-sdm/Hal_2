@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Agito.Domain
 {
-    public enum HomingStat
+    public enum HomingStatType
     {
         [Description("No homing was done after power on or reset")]
         NoHoming = 0,

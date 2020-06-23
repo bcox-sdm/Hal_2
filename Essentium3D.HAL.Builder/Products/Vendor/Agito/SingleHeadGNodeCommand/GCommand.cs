@@ -1,6 +1,5 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
-using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
+﻿using Essentium3D.Agito.Segments;
+using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
@@ -15,9 +14,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 {
     public class GCommand : IGnodeConverter
     {
-        private Gnode _Node;
+        private Gnode.Gnode _Node;
         private IProduct _Product;
-        public GCommand(Gnode node, IProduct product)
+        public GCommand(Gnode.Gnode node, IProduct product)
         {
             _Node = node;
             _Product = product;
@@ -38,7 +37,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             return null;
         }
 
-        private List<CNCSegment> Parse_G0_1(Gnode node, IProduct product)
+        private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, IProduct product)
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
@@ -46,7 +45,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
 
-            var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
+            var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
 
             Axis xAxis = toolHead.X;
             Axis yAxis = toolHead.Y;
@@ -58,19 +57,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             Register registerExtSpeed = toolHead.Extruder.CncSpeed;
 
             //TODO: Change to Enum
-            if (node.ArgsDictionary.ContainsKey('X'))
+            if (node.Arguments.ContainsKey('X'))
             {
                 axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = (int)(node.X * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('Y'))
+            if (node.Arguments.ContainsKey('Y'))
             {
                 axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = (int)(node.Y * yAxis.UserUnits.Denominator / yAxis.UserUnits.Numerator) });
             }
 
 
-            if (node.ArgsDictionary.ContainsKey('Z'))
+            if (node.Arguments.ContainsKey('Z'))
             {
-                int feedRate = (int)(node.Motion.Feedrate * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator);
+                int feedRate = (int)(node.Machine.Feedrate * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator);
                 if (node.Code == 28)
                 {
                     feedRate = 100000;
@@ -80,12 +79,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 result.Add(newSegmentZ.GetSegment());
             }
 
-            if (node.ArgsDictionary.ContainsKey('E'))
+            if (node.Arguments.ContainsKey('E'))
             {
                 if (axis.Count == 0 && axisZ.Count == 0)  //Only E motion || node.IsOnlyEMove
                 {
                     //Conversion to Micrometers
-                    int feedRate = (int)(node.Motion.Feedrate  * 1000 );  // [um/s] 
+                    int feedRate = (int)(node.Machine.Feedrate  * 1000 );  // [um/s] 
                     int targetPosition = (int)(node.E * 1000);  // [um] 
                     if (node.Code == 28)
                     {
@@ -111,7 +110,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             }
             if (axis.Count > 0)
             {
-                int feedRate = (int)(node.Motion.Feedrate * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator);
+                int feedRate = (int)(node.Machine.Feedrate * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator);
                 if (node.Code == 28)
                 {
                     feedRate = 100000; // [um/s] TODO: Use CNCInit default Home Speed
@@ -124,12 +123,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         }
 
 
-        private List<CNCSegment> Parse_G92(Gnode node, IProduct product)
+        private List<CNCSegment> Parse_G92(Gnode.Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
-            var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
+            var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
 
             Axis xAxis = toolHead.X;
             Axis yAxis = toolHead.Y;
@@ -140,19 +139,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             Register registerMotionMode = toolHead.Extruder.CncMotionMode;
             Register registerExtSpeed = toolHead.Extruder.CncSpeed;
 
-            if (node.ArgsDictionary.ContainsKey('X'))
+            if (node.Arguments.ContainsKey('X'))
             {
                 axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = (int)(node.X * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('Y'))
+            if (node.Arguments.ContainsKey('Y'))
             {
                 axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = (int)(node.Y * yAxis.UserUnits.Denominator / yAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('Z'))
+            if (node.Arguments.ContainsKey('Z'))
             {
                 axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = (int)(node.Z * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('E'))
+            if (node.Arguments.ContainsKey('E'))
             {
                 //Conversion to Micrometers
                 int targetPosition = (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator);  // [denominator] 

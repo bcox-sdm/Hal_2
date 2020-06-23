@@ -44,10 +44,6 @@ namespace Essentium3D.Agito.Core.Keywords
 
         #endregion
 
-        #region Read/Write Parameters
-
-
-        #endregion
         /// <summary> 
         /// The Vq is the output of the PI controller at the Iq current control loop.
         /// </summary> 

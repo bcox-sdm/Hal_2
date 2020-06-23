@@ -15,8 +15,6 @@ namespace Essentium3D.Agito.Core
         private List<Axis> _involvedAxes;
         internal int[] status = new int[12];
 
-        #region Read Only Parameters
-
         /// <summary>
         /// To support multiple CNC. Example CNCA, CNCB
         /// </summary>
@@ -27,6 +25,8 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public bool IsPaused { get; internal set; } = false;
 
+
+        #region AllStat ReadOnly Parameters
         /// <summary>
         /// Status[1] Index to CNC$FIFO[] (CNC FIFO memory buffer) to the entry of the oldest element in the CNC FIFO. 
         /// Note: it is also the location of the start of the oldest segment in the CNC FIFO.
@@ -95,42 +95,6 @@ namespace Essentium3D.Agito.Core
         public CNCMemberAxes CNC_FIFO_Involved_Axes => (CNCMemberAxes)status[11];
 
         /// <summary>
-        /// Represent the desired vector acceleration along the CNC path, for the currently active segment.
-        /// Affected by Speed Factor (Percentage)
-        /// </summary>
-        public int Accel { get; internal set; }
-
-        /// <summary>
-        /// Represent the desired vector speed along the CNC path, for the currently active segment. 
-        /// Affected by Speed Factor (Percentage)
-        /// </summary>
-        public int Speed { get; internal set; }
-
-        /// <summary>
-        /// Represent the desired vector deceleration along the CNC path, for the currently active segment.
-        /// Affected by Speed Factor (Percentage)
-        /// </summary>
-        public int Decel { get; internal set; }
-
-        /// <summary>
-        /// NOT SUPPORTED YET. Represent the desired vector Jerk along the CNC path, for the currently active segment.
-        /// Affected by Speed Factor (Percentage)
-        /// </summary>
-        public int Jerk { get; internal set; }
-
-
-        /// <summary>
-        /// Represent the desired end vector speed along the CNC path, for the currently active segment.
-        /// Affected by Speed Factor (Percentage)
-        /// </summary>
-        public int EndSpeed { get; internal set; }
-
-        /// <summary>
-        /// Distance to move, at the currently active segment, along the CNC path.
-        /// </summary>
-        public int AbsTrgt { get; internal set; }
-
-        /// <summary>
         /// Current desired position along the CNC 
         /// </summary>
         public int PosRef { get; internal set; }
@@ -142,7 +106,46 @@ namespace Essentium3D.Agito.Core
 
         #endregion
 
+        #region Read Only Parameters
+        /// <summary>
+        /// Represent the desired vector acceleration along the CNC path, for the currently active segment.
+        /// Affected by Speed Factor (Percentage)
+        /// </summary>
+        public int Accel =>_messenger.GetParameter<int>($"CNC{this.Id}Accel", _involvedAxes[0].PortIdChar);
+       
+        /// <summary>
+        /// Represent the desired vector speed along the CNC path, for the currently active segment. 
+        /// Affected by Speed Factor (Percentage)
+        /// </summary>
+        public int Speed => _messenger.GetParameter<int>($"CNC{this.Id}Speed", _involvedAxes[0].PortIdChar);
+            
+        /// <summary>
+        /// Represent the desired vector deceleration along the CNC path, for the currently active segment.
+        /// Affected by Speed Factor (Percentage)
+        /// </summary>
+        public int Decel => _messenger.GetParameter<int>($"CNC{this.Id}Decel", _involvedAxes[0].PortIdChar);
+
+        /// <summary>
+        /// NOT SUPPORTED YET. Represent the desired vector Jerk along the CNC path, for the currently active segment.
+        /// Affected by Speed Factor (Percentage)
+        /// </summary>
+        public int Jerk => _messenger.GetParameter<int>($"CNC{this.Id}Jerk", _involvedAxes[0].PortIdChar);
+
+        /// <summary>
+        /// Represent the desired end vector speed along the CNC path, for the currently active segment.
+        /// Affected by Speed Factor (Percentage)
+        /// </summary>
+        public int EndSpeed => _messenger.GetParameter<int>($"CNC{this.Id}EndSpeed", _involvedAxes[0].PortIdChar);
+
+        /// <summary>
+        /// Distance to move, at the currently active segment, along the CNC path.
+        /// </summary>
+        public int AbsTrgt => _messenger.GetParameter<int>($"CNC{this.Id}AbsTrgt", _involvedAxes[0].PortIdChar);
+
+        #endregion
+
         #region Write/Read Parameters
+
         /// <summary>
         /// The CNC vector deceleration to use in case of emergency stop (hitting hardware Reverse/Forward Limit Switches, or reaching software RevPLim/FwdPLim position limits).
         /// </summary>

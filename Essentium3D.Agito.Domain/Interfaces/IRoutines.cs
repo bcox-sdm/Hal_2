@@ -29,13 +29,17 @@ namespace Essentium3D.Agito.Domain.Interfaces
         bool PermitRunning();
         void PrepareMachine();
         void ResetAllAxes();
-        void SetDistance(string id, double distance);
         void SetHozzleRefTemp(double temp);
         void SetHozzleTargetTemp(double temp);
-        void SetVelocity(string id, double velocity);
         void StartCNC();
         void StopAll();
         void TurningOff();
         void Stop(string axisId);
+        void SetXYDistance(double distance);
+        void SetEDistance(double distance);
+        void SetZDistance(double distance);
+        void SetXYVelocity(double velocity);
+        void SetZVelocity(double velocity);
+        void SetEVelocity(double velocity);
     }
 }

@@ -10,6 +10,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core.Enum;
 using Essentium3D.Agito.ErrorHandler.Register;
+using System.Threading;
 
 namespace Essentium3D.Agito.Core
 {
@@ -72,6 +73,32 @@ namespace Essentium3D.Agito.Core
                     throw new AgitoConnectionException(connectResult);
             }
         }
+
+        /// <summary>
+        /// Reset will perform a software reset of the controller.
+        /// All the processes will start the same as during power up.
+        /// All the parameters that are saved in flash will be reloaded from flash and override their current values.Any parameters that are not saved to flash will have their default values.
+        /// </summary>
+
+        public void ResetController()
+        {
+            Logger.WriteLine($"Reseting Controller {Messenger.IpAddress}");
+            AllStatTimer.Stop();
+            Messenger.SendMessage(new AACommMessage($"AReset"));
+            
+            //TODO:Wait for controller to Reset.
+        }
+
+        /// <summary>
+        /// Save will save the parameters to a non-volatile (flash) memory.
+        /// After the Save command is entered, first the previous contents of the parameter area in the non-volatile memory is erased.Then, all the parameters that should be saved to flash are copied from the volatile memory to the flash.
+        /// All axis should be turned off when this command is called.
+        /// </summary>
+        public void Save()
+        {
+            Messenger.SendMessage(new AACommMessage($"ASave"));
+        }
+
 
         public void StartAllStatTimer()
         {

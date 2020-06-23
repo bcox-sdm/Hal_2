@@ -17,7 +17,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "StateMachine", "StateMachin
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMachineTests", "Essentium3D.Agito.StateMachineTests\Essentium3D.Agito.StateMachineTests.csproj", "{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3d.Agito.Segments", "Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj", "{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Segments", "Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj", "{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Segments", "Segments", "{F60089EE-91CF-4549-8A3E-2132DA3475F0}"
 EndProject

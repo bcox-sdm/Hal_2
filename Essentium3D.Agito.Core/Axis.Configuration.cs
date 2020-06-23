@@ -17,7 +17,6 @@ namespace Essentium3D.Agito.Core
             CNCName = configuration.CNCName;
             PortId = (PortId)((int)(configuration.Port[0] - 'A'));
             MaxAcceleration = configuration.MaxAcceleration;
-            MaxDeceleration = configuration.MaxDeceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
             UserUnits.Numerator = configuration.UserUnitsNumerator;

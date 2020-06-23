@@ -29,7 +29,7 @@ namespace Essentium3D.Agito.Core.Keywords
         /// <summary> 
         /// Used to report status of homing
         /// </summary> 
-        public HomingStat HomingStat { get; internal set; }
+        public HomingStatType HomingStat { get; internal set; }
 
         /// <summary> 
         /// Documentation is not available yet for this keyword. Please contact Agito-Akribis for support..
@@ -40,17 +40,17 @@ namespace Essentium3D.Agito.Core.Keywords
         /// <summary> 
         /// InTargetStat indicates the progress of the motion until the target is reached.  If the position error in user units is less than InTargetTol for at least InTargetTime milliseconds then InTargetStat receives the value that indicates that the target was reached.
         /// </summary> 
-        public InTargetStat InTargetStat { get; internal set; }
+        public InTargetStatType InTargetStat { get; internal set; }
 
         /// <summary> 
         /// The LimitsStat parameter reflects the current status of the RLS (Reverse Limit Switch) and the FLS (Forward Limit Switch) inputs
         /// </summary> 
-        public LimitStat LimitStat { get; internal set; }
+        public LimitStatType LimitStat { get; internal set; }
 
         /// <summary> 
         /// MotionReason returns a value that represents the reason that caused the end of the latest motion. The Begin command resets MotionReason to 0.
         /// </summary> 
-        public MotionReason MotionReason { get; internal set; }
+        public MotionReasonType MotionReason { get; internal set; }
 
         /// <summary> 
         /// MotionSamples[] is an array parameter that reports the time duration of the last (recently completed) motion.
@@ -63,10 +63,10 @@ namespace Essentium3D.Agito.Core.Keywords
         /// </summary> 
         public int[] MotionSamples { get; internal set; } = new int[3];
 
-    /// <summary> 
-    /// MotionStat reports the status of the current motion. Each bit in MotionStat represents a motion state. It is possible that more than one bit will be on in certain cases. When the motor is not in motion MotionStat = 0. 
-    /// </summary> 
-    public MotionStat MotionStat { get; internal set; }
+        /// <summary> 
+        /// MotionStat reports the status of the current motion. Each bit in MotionStat represents a motion state. It is possible that more than one bit will be on in certain cases. When the motor is not in motion MotionStat = 0. 
+        /// </summary> 
+        public MotionStatType MotionStat { get; internal set; }
 
         /// <summary> 
         /// MotorOn: Enable/ Disable the motor.
@@ -97,7 +97,6 @@ namespace Essentium3D.Agito.Core.Keywords
 
         #endregion
 
-        #region Read/Write Parameters
 
 
         /// <summary> 
@@ -146,14 +145,8 @@ namespace Essentium3D.Agito.Core.Keywords
         /// </summary>
         public int[] DCDC => throw new NotImplementedException();
 
-        /// <summary>
-        /// OperationMode determines what control loops will be activated. The values for OperationMode are:
-        /// </summary>
-        public OperationModeType OperationMode => throw new NotImplementedException();
-
         //ModeSwitchPos
 
-        #endregion
 
 
 

@@ -15,6 +15,7 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
+         
         /// <summary>
         /// Starts connection to Agito controller based on IP address and controller type 
         /// </summary>
@@ -36,6 +37,12 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Disconnects Controller
+        /// </summary>
+        public void Disconnect() => CommAPI.Disconnect();
+
+
+        /// <summary>
         /// Returns true if set value is succesful
         /// </summary>
         /// <typeparam name="T"></typeparam>
@@ -45,15 +52,26 @@ namespace Essentium3D.Agito.Core
         public bool SetParameter<T>(string param, T value, char portId = 'A')
         {
             if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SetParameters: {portId}{param} = {value}"));
+                return default;
+            }
+            try
+            {
+                //Helper class to check limits
+                Keyword<T> keyword = new Keyword<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic} = {keyword.SetValueForMessage(value)}");
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return false;
+                return true;
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_PARAMETER, ex.ToString()));
                 return false;
-            //Helper class to check limits
-            KeywordParameter<T> keyword = new KeywordParameter<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
-            AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic} = ");
-            AACommEventArgs result = SendMessage(message);
-            if (result.IsError)
-                return false;
-            return true;
-
+            }
         }
 
         /// <summary>
@@ -66,13 +84,71 @@ namespace Essentium3D.Agito.Core
         public T GetParameter<T>(string param, char portId = 'A')
         {
             if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"GetParameters: {portId}{param}"));
                 return default;
+            }
             //Helper class to check limits and convert values to desired units
-            KeywordParameter<T> keyword = new KeywordParameter<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
-            AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
-            AACommEventArgs result = SendMessage(message);
-            return keyword.GetValueFromResponse(result);
+            try
+            {
+                Keyword<T> keyword = new Keyword<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+
+                //Prepare and Send Message
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return default;
+                return keyword.GetValueFromResponse(result);
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
+                return default;
+            }
         }
+
+        /// <summary>
+        /// Returns true if send command is succesful
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="command"></param>
+        /// <param name="argument"> Some Commands need an argument</param>
+        /// <param name="portId"></param>
+        public bool SendCommand(string command, char portId = 'A')
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SendCommand: {portId}{command}"));
+                return false;
+            }
+            try
+            {
+                //Helper class to check limits and convert values to desired units
+                Keyword<int> keyword = new Keyword<int>(CommAPI.MessagesContainer.GetDataFromMnemonic(command));
+
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return false;
+                return true;
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SEND_COMMAND, ex.ToString()));
+                return default;
+            }
+            
+
+        }
+
+        #region AAcomm Server Methods
+
+        /// <summary>
+        /// Close AAComm Server
+        /// </summary>
+        public void CloserServer() => CommAPI.CloseAACommServer();
+
 
         /// <summary>
         /// Starts AACommServer
@@ -81,17 +157,6 @@ namespace Essentium3D.Agito.Core
         /// <returns></returns>
         public string StartServer(string path) => CommAPI.StartAACommServer(path);
 
-        /// <summary>
-        /// Disconnects Controller
-        /// </summary>
-        public void Disconnect() => CommAPI.Disconnect();
-
-        /// <summary>
-        /// Close AAComm Server
-        /// </summary>
-        public void CloserServer() => CommAPI.CloseAACommServer();
-
-        #region AAcomm Server Methods
         /// <summary>
         /// Routine to close and open AACommServer
         /// </summary>

@@ -25,7 +25,8 @@ namespace Essentium3D.Agito.Core
         public bool GetDigitalInput(int inputNumber) => (DInPort & (1 << inputNumber - 1)) != 0;
 
         /// <summary>
-        /// Read only array that contains the processed and original reading of the analog input port. The first half of the array holds the readings after they were filtered and after offset, dead band and gain were applied.
+        /// Read only array that contains the processed and original reading of the analog input port. 
+        /// The first half of the array holds the readings after they were filtered and after offset, dead band and gain were applied.
         /// The second half of the array holds the original values of the input.
         /// </summary>
         public int[] AInPort { get; internal set; } = new int[4];
@@ -64,8 +65,6 @@ namespace Essentium3D.Agito.Core
         /// Contains the value of the Hall State
         /// </summary>
         public int HallState { get; internal set; }
-
-
 
     }
 }

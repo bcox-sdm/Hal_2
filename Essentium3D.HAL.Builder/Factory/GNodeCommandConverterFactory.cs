@@ -1,5 +1,4 @@
-﻿using Essentium.Converter;
-using Essentium3D.HAL.Builder.Interfaces;
+﻿using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand;
 using System;
 using System.Collections.Generic;
@@ -32,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public IGnodeConverter Create(Gnode node, IProduct product)
+        public IGnodeConverter Create(Gnode.Gnode node, IProduct product)
         {
             switch (product)
             {

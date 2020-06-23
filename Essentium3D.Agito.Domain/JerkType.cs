@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.Agito.Domain
 {
-    public enum JerkType
+    public enum JerkTime
     {
         No_Jerk = 0,
         us122 = 1,
