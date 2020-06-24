@@ -13,7 +13,7 @@ namespace Essentium3D.Agito.ErrorHandler
         [Description("Not possible to send message to controller")]
         MESSAGE_ERROR = 1000,
         [Description("Value or keyword invalid to set parameter")]
-        SET_PARAMETER = 1001,
+        SET_REGISTER = 1001,
         [Description("Keyword invalid to set parameter")]
         GET_PARAMETER = 1002,
         [Description("Keyword invalid to send command")]

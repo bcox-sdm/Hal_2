@@ -472,27 +472,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #region Synchronize Axes Methods
 
-
         public void SyncAxes_Enable()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}=1");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
         }
 
         public void SyncAxes_Disable()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}=0");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
         }
 
         public void SyncAxes_Home()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_HOME_Z}=1");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_HOME_Z}", ON_OFF.ON);
         }
 
         public void SyncAxes_Reset()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_RESET_Z}=1");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_RESET_Z}", ON_OFF.OFF);
         }
-
         #endregion
 
     }

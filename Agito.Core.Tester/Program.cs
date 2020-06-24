@@ -18,40 +18,36 @@ namespace Essentium3D.Agito.Core.ConsoleTester
         
         static void Main(string[] args)
         {
-
+            //Messenger Configuration
             MessagingConfiguration configuration = new MessagingConfiguration()
             {
                 AACommControllerType = ControllerType.CI_Master,
                 IpAddress = "172.1.1.101"
             };
             Messenger messenger = new Messenger(configuration);
-            messenger.MessageErrorEvent += _OnAgitoError;
             messenger.MessageMode = SyncMode.SYNC;
+            messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
+            messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+
+            //Axes Configuration
             Axis X = new Axis(PortId.A, messenger);
             Axis Y = new Axis(PortId.B, messenger);
             Axis Z = new Axis(PortId.C, messenger);
             List<Axis> axesList = new List<Axis> { X, Y, Z };
+            foreach (Axis axis in axesList)
+            {
+                axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent;
+            }
+
+            //Controller Configuration
             Controller controller = new Controller(messenger, axesList);
+
+            //Main Program
             try
             {
                 controller.Connect();
-
-                if(messenger.IsConnected)
-                    Task.Run(() => AllStatRead(controller));
-                while (!Console.KeyAvailable)
-                {
-                    AAComm.Services.AACommEventArgs response = messenger.SendMessage(new AAComm.Services.AACommMessage("APosRef"));
-                    if (response.IsError)
-                    {
-                        Logger.WriteLine($"Error on message {response.MsgReceived}");
-                        break;
-                    }
-                    else
-                    {
-                        Logger.WriteLine($"Testing AllStat Mutex APosRef = {response.MsgReceived}");
-                    }
-                        
-                }
+                controller.StartAllStatTimer();
+                Console.ReadLine();
             }
             catch(Exception ex)
             {
@@ -65,23 +61,30 @@ namespace Essentium3D.Agito.Core.ConsoleTester
             Console.ReadLine();
         }
 
+
+        // Event Handlers
+        private static void Messenger_MessageErrorEvent(object sender, AgitoWrapperEventArgs e)
+        {
+            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
+        }
+
+        private static void Axis_ParameterLimitsEvent(object sender, EventArgs e)
+        {
+            Logger.WriteLine($"Parameters List Error: {e}");
+        }
+
+        private static void Messenger_ConnectionErrorEvent(object sender, AgitoWrapperEventArgs e)
+        {
+            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
+        }
+
         private static void _OnAgitoError(object sender, AgitoWrapperEventArgs e)
         {
             //Logger.WriteLine($"Error in Agito Message");
             throw new Exception(e.Module);
         }
 
-        private static void AllStatRead(Controller controller)
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                controller.RequestAllStat();
-                Logger.WriteLine($": X Position = {controller.AllStat.A.Pos}");
-                Logger.WriteLine($": Y Position = {controller.AllStat.B.Pos}");
-                Logger.WriteLine($": Z Position = {controller.AllStat.C.Pos}");
-                //Thread.Sleep(100);
-            }
 
-        }
+
     }
 }

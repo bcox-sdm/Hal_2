@@ -69,7 +69,7 @@ namespace Essentium3D.Agito.Core
             }
             catch (AgitoException ex)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_PARAMETER, ex.ToString()));
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
                 return false;
             }
         }
@@ -98,7 +98,7 @@ namespace Essentium3D.Agito.Core
                 AACommEventArgs result = SendMessage(message);
                 if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
                     return default;
-                return keyword.GetValueFromResponse(result);
+                return Keyword<T>.GetValueFromResponse(result);
             }
             catch (AgitoException ex)
             {
@@ -140,6 +140,66 @@ namespace Essentium3D.Agito.Core
             }
             
 
+        }
+
+        /// <summary>
+        /// Returns true if set register is succesful
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="register"></param>
+        /// <param name="value"></param>
+        public bool SetRegister<T>(string register, T value)
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SetRegister: {register} = {value}"));
+                return default;
+            }
+            try
+            {
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage($"{register} = {Convert.ToInt32(value)}");
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return false;
+                return true;
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Helper function used to request register data
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="register"></param>
+        /// <returns></returns>
+        public T GetRegister<T>(string register)
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"GetRegister: {register}"));
+                return default;
+            }
+            //Helper class to check limits and convert values to desired units
+            try
+            {
+                AACommMessage message = new AACommMessage($"{register}");
+
+                //Prepare and Send Message
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return default;
+                return Keyword<T>.GetValueFromResponse(result);
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
+                return default;
+            }
         }
 
         #region AAcomm Server Methods

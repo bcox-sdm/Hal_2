@@ -27,7 +27,6 @@ namespace Essentium3D.Agito.Core
                 case ConnectResult.Success:
                     ControllerType controllerType = (ControllerType) Messenger.AACommControllerType;
                     Logger.WriteLine($"Successful Connection to {Messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType),controllerType)} ");
-                    Task.Run(() => { RequestAllStat(); });
                     break;
                 case ConnectResult.AlreadyConnected:
                     Logger.WriteLine($"ConnectResult.AlreadyConnected: { Messenger.IpAddress }");
@@ -99,38 +98,55 @@ namespace Essentium3D.Agito.Core
             Messenger.SendMessage(new AACommMessage($"ASave"));
         }
 
-
+        /// <summary>
+        /// Starts pulling AllStat data
+        /// </summary>
         public void StartAllStatTimer()
         {
             this.AllStatTimer.Interval = this.AllStatRefreshPeriod;
             this.AllStatTimer.Start();
         }
 
+        /// <summary>
+        /// Stop requesting AllStat Data
+        /// </summary>
         public void StopAllStatTimer()
         {
             this.AllStatTimer.Stop();
         }
 
+
         public void ResetAxes()
         {
-            throw new NotImplementedException();
+            foreach(Axis axis in this.AxesList)
+            {
+                axis.Reset();
+            }
         }
 
+        /// <summary>
+        /// Disconnect from Controller
+        /// </summary>
         public void Disconnect()
         {
             Messenger.Disconnect();
         }
 
-
-        public void SendRegister(string register)
+        /// <summary>
+        /// Send Data to a Register
+        /// </summary>
+        /// <param name="register"></param>
+        /// <param name="value"></param>
+        public void SetRegister<T>(string register, T value)
         {
-
-            Messenger.SendMessage(new AACommMessage(OnSendRegisterIsCalled, register, MessageType.Regular));
-            _sendRegisterInProgress = true;
-            do
-            {
-            } while (_sendRegisterInProgress);
+            Messenger.SetRegister<T>(register, value);
         }
+
+        /// <summary>
+        /// Get Data from Register
+        /// </summary>
+        /// <param name="register"></param>
+        public T GetRegister<T>(string register) => Messenger.GetRegister<T>(register);
 
         /// <summary>
         /// Returns register by using the Register name

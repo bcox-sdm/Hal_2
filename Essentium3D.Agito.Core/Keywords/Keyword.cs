@@ -26,7 +26,7 @@ namespace Essentium3D.Agito.Core.Keywords
        /// </summary>
        /// <param name="response"></param>
        /// <returns></returns>
-        public T GetValueFromResponse (AACommEventArgs response)
+        public static T GetValueFromResponse (AACommEventArgs response)
         {
             int result;
             bool isParseOk = Int32.TryParse(response.MsgReceived, out result);
