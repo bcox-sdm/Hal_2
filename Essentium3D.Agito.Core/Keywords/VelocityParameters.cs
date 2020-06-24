@@ -31,7 +31,7 @@ namespace Essentium3D.Agito.Core.Keywords
         /// Vel[3] is the average speed over 16 samples
         /// All the above are in UsrUnits / Sec
         /// </summary>
-        internal int[] Vel = new int[3];
+        internal int[] Vel = new int[4];
 
         /// <summary>
         /// Filtered value of the velocity.The factors of the filter are determined according to VelFilt. UsrUnits / Sec

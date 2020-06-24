@@ -128,8 +128,6 @@ namespace Essentium3D.Agito.Core
                 axis.StatusParams.ScheduleSet = axisData.ScheduleSet;
                 axis.StatusParams.StatReg = (StatReg)axisData.StatReg;
 
-                CheckStatReg(axis.StatusParams.StatReg);  // Useful to detect undervoltage
-
                 //axisData.UserParam_1-5
 
                 // Voltage Parameters
@@ -175,16 +173,6 @@ namespace Essentium3D.Agito.Core
                 //axisData.LockVal
 
             }
-        }
-
-
-        /// <summary>
-        /// Check if axis is in undervoltage
-        /// </summary>
-        /// <param name="statReg"></param>
-        private void CheckStatReg(StatReg statReg)
-        {
-            throw new NotImplementedException();
         }
 
         /// <summary>

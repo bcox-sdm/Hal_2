@@ -65,32 +65,32 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Contains all position parameters collected by AllStat
         /// </summary>
-        public PositionParameters PositionParams { get; internal set; }
+        public PositionParameters PositionParams { get; internal set; } = new PositionParameters();
 
         /// <summary>
         /// Contains all velocity parameters collected by AllStat
         /// </summary>
-        public VelocityParameters VelocityParams { get; internal set; }
+        public VelocityParameters VelocityParams { get; internal set; } = new VelocityParameters();
 
         /// <summary>
         /// Contains all force parameters collected by AllStat
         /// </summary>
-        public ForceParameters ForceParams { get; internal set; }
+        public ForceParameters ForceParams { get; internal set; } = new ForceParameters();
 
         /// <summary>
         /// Contains all current parameters collected by AllStat
         /// </summary>
-        public CurrentParameters CurrentParams { get; internal set; }
+        public CurrentParameters CurrentParams { get; internal set; } = new CurrentParameters();
 
         /// <summary>
         /// Contains all voltage parameters collected by AllStat
         /// </summary>
-        public VoltageParameters VoltageParams { get; internal set; }
+        public VoltageParameters VoltageParams { get; internal set; } = new VoltageParameters();
 
         /// <summary>
         /// Contains all status parameters collected by AllStat
         /// </summary>
-        public StatusParameters StatusParams { get; internal set; }
+        public StatusParameters StatusParams { get; internal set; } = new StatusParameters();
 
 
         /// <summary>

@@ -46,7 +46,9 @@ namespace Essentium3D.Agito.Core.ConsoleTester
             try
             {
                 controller.Connect();
+                Logger.WriteLine("Starting AllStat");
                 controller.StartAllStatTimer();
+                Logger.WriteLine("AllStat Running...");
                 Console.ReadLine();
             }
             catch(Exception ex)

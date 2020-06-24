@@ -16,13 +16,13 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         private System.Timers.Timer AllStatTimer;
 
-        
+
         #region Composition Objects
 
         /// <summary>
         /// Object that contais all Agito FIFO Commands
         /// </summary>
-        public FIFO FIFOmanager { get; set; }
+        public FIFO FIFOmanager { get; set; } = new FIFO();
 
         /// <summary>
         /// Object that models the CNC functions inside the Agito Controller
@@ -40,7 +40,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Configures the refresh rate in milliseconds to pull AllStat data
         /// </summary>
-        public double AllStatRefreshPeriod { get; set; }
+        public double AllStatRefreshPeriod { get; set; } = 500;
 
         /// <summary>
         /// Error Status of User Programs in Controller
