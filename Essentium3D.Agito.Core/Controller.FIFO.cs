@@ -62,6 +62,9 @@ namespace Essentium3D.Agito.Core
             #endregion
 
             #region Methods
+
+            //Missing to implement
+            /*
             /// <summary>
             /// Push a value into the FIFO that will be used as a new value for FIFOCycleTime.
             /// </summary>
@@ -111,6 +114,9 @@ namespace Essentium3D.Agito.Core
             /// </summary>
             public void StopFIFO()
             { throw new NotImplementedException(); }
+
+            */
+
             #endregion
         }
 

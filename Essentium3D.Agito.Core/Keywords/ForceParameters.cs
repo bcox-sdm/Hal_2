@@ -11,11 +11,14 @@ namespace Essentium3D.Agito.Core.Keywords
     /// </summary>
     public class ForceParameters
     {
+        //Missing to implement
+        /*
         public int ForceRef => throw new NotImplementedException();
         public int Force => throw new NotImplementedException();
         public int ForceErr => throw new NotImplementedException();
         public int ForceCmdIndex => throw new NotImplementedException();
         public int ForceCmdCntr => throw new NotImplementedException();
         public int BeginOnToPos => throw new NotImplementedException();
+        */
     }
 }

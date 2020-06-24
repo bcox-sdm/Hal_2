@@ -30,10 +30,12 @@ namespace Essentium3D.Agito.Core.Keywords
 
         #endregion
 
+        //Missing to implement
+        /*
 
         /// <summary> 
-		/// AuxPos reports the auxiliary encoder position reading in auxiliary user units (AuxUsrUnits). If AuxUsrUnits  = 1 then AuxPos is in encoder counts. The value of AuxPos is 0 upon reset.
-  		/// </summary> 
+        /// AuxPos reports the auxiliary encoder position reading in auxiliary user units (AuxUsrUnits). If AuxUsrUnits  = 1 then AuxPos is in encoder counts. The value of AuxPos is 0 upon reset.
+        /// </summary> 
         public int AuxPos => throw new NotImplementedException();
 
         /// <summary> 
@@ -55,6 +57,6 @@ namespace Essentium3D.Agito.Core.Keywords
 		/// The AuxIndexPos holds the last auxiliary encoder position at which an auxiliary encoder index was detected.
   		/// </summary> 
         public int AuxIndexPos => throw new NotImplementedException();
-
+        */
     }
 }

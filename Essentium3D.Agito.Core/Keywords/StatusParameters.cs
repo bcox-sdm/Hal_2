@@ -98,6 +98,8 @@ namespace Essentium3D.Agito.Core.Keywords
         #endregion
 
 
+        //Mising to implement
+        /*
 
         /// <summary> 
         /// Used to Start Homing Process
@@ -147,7 +149,7 @@ namespace Essentium3D.Agito.Core.Keywords
 
         //ModeSwitchPos
 
-
+        */
 
 
 

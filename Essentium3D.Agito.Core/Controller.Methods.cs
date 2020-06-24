@@ -16,62 +16,10 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
-        
-        public void Connect()
-        {
-            
-            bool forceAboutData = false;
-            ConnectResult connectResult = Messenger.Connect(forceAboutData);
-            switch (connectResult)
-            {
-                case ConnectResult.Success:
-                    ControllerType controllerType = (ControllerType) Messenger.AACommControllerType;
-                    Logger.WriteLine($"Successful Connection to {Messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType),controllerType)} ");
-                    break;
-                case ConnectResult.AlreadyConnected:
-                    Logger.WriteLine($"ConnectResult.AlreadyConnected: { Messenger.IpAddress }");
-                    break;
-                case ConnectResult.AACommServerNotRunning:
-                case ConnectResult.InvalidControllerType:
-                case ConnectResult.FailIdentity:
-                case ConnectResult.FailControllerType:
-                    Logger.WriteLine($"ConnectResult.FailControllerType: { Messenger.IpAddress }");
-                    Logger.WriteLine($"Attempting to reconnect AACommServer...");
-                    if (Messenger.RestartAACommServer())
-                    {
-                        Logger.WriteLine("AACommServer Restarted Succesfully");
-                        connectResult = Messenger.Connect(forceAboutData);
-                        if(connectResult == ConnectResult.Success)
-                        {
-                            controllerType = (ControllerType)Messenger.AACommControllerType;
-                            Logger.WriteLine($"Successful Connection to {Messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
-                            break;
-                        }
-                        else
-                            Logger.WriteLine($"Connection to {Messenger.IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
-                        
-                    }
-                    else
-                        Logger.WriteLine("Failed to Restart Server");
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.FailControllerInBootMode:
-                case ConnectResult.CorruptAboutFile:
-                case ConnectResult.InvalidConnectionData:
-                case ConnectResult.RequiredConnectionUnavailable:
-                case ConnectResult.FailIOOperation:
-                case ConnectResult.FailOpenCommHandler:
-                case ConnectResult.FailRS232ClearBuffer:
-                case ConnectResult.FailRS232CableType:
-                case ConnectResult.FailCANDelay:
-                case ConnectResult.FailAboutData:
-                case ConnectResult.CANLibMissing:
-                    Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { Messenger.IpAddress }");
-                    throw new AgitoConnectionException(connectResult);
-                default:
-                    Logger.WriteLine($"Connection to  {Messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
-                    throw new AgitoConnectionException(connectResult);
-            }
-        }
+        /// <summary>
+        /// Initialize the connection with the controller using messenger connection data, if necessary it will restart AACommServer and retry to connect.
+        /// </summary>
+        public bool Connect() => Messenger.Connect();   
 
         /// <summary>
         /// Reset will perform a software reset of the controller.
@@ -115,7 +63,9 @@ namespace Essentium3D.Agito.Core
             this.AllStatTimer.Stop();
         }
 
-
+        /// <summary>
+        /// Reset all connected Axes
+        /// </summary>
         public void ResetAxes()
         {
             foreach(Axis axis in this.AxesList)

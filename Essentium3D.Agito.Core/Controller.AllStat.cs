@@ -14,7 +14,6 @@ namespace Essentium3D.Agito.Core
     public partial class Controller
     {
         
-
         /// <summary>
         /// Request AllStat to Agito controller 
         /// </summary>

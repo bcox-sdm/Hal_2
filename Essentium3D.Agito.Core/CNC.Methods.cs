@@ -88,7 +88,7 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
-        /// MISSING TO MODIFY METHOD
+        /// Should be used always as the initial segment on the CNC motions
         /// </summary>
         /// <param name="initialPositions"></param>
         public void PushInitialPosition()

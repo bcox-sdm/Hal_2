@@ -22,5 +22,6 @@ namespace Essentium3D.Agito.ErrorHandler
         NOT_CONNECTED = 1004,
         IS_BOOT_MODE = 1005,
         OUT_LIMITS = 1006,
+        CONNECTION_ERROR = 1007,
     }
 }

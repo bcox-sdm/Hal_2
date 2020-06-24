@@ -46,7 +46,6 @@ namespace Essentium3D.Agito.Core.Keywords
         /// </summary>
         public bool OkInMotorOn => InfoData.OKMotorOn;
 
-
         /// <summary>
         /// 
         /// </summary>

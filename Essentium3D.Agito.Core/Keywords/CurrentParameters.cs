@@ -45,9 +45,11 @@ namespace Essentium3D.Agito.Core.Keywords
 
         #endregion
 
+        //Missing To Implement
+        /*
         /// <summary> 
-		/// IqRef is the reference for the Iq control loop, in [mA]. It is actually always equals to CurrRef.
-		/// </summary> 
+        /// IqRef is the reference for the Iq control loop, in [mA]. It is actually always equals to CurrRef.
+        /// </summary> 
         public int IqRef => throw new NotImplementedException();
 
         /// <summary> 
@@ -89,5 +91,8 @@ namespace Essentium3D.Agito.Core.Keywords
 		/// Documentation is not available yet for this keyword. Please contact Agito-Akribis for support..
 		/// </summary> 
         public int RegenCurr => throw new NotImplementedException();
+        
+        */
+
     }
 }

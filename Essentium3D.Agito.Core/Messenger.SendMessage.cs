@@ -26,7 +26,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public SendMessageDelegate SendMessage;
 
-
         /// <summary>
         /// Asynchronous message to Agito Controller
         /// </summary>
@@ -49,7 +48,6 @@ namespace Essentium3D.Agito.Core
 
             return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");
         }
-
 
         private readonly object lockMe = new object();
 

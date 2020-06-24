@@ -58,6 +58,8 @@ namespace Essentium3D.Agito.Core.Keywords
 
         #endregion
 
+        //Missing to implement
+        /*
         /// <summary> 
 		/// AuxVel reports the velocity of the auxiliary encoder in auxiliary user units. The auxiliary velocity is reported in user-units / second
 		/// </summary> 
@@ -67,5 +69,7 @@ namespace Essentium3D.Agito.Core.Keywords
 		/// PDVel reports the velocity of the pulse direction input in PDUsrUnits / sec . This velocity is calculated as a derivative of PDPos.
 		/// </summary> 
         public int PDVel => throw new NotImplementedException();
+        */
+
     }
 }

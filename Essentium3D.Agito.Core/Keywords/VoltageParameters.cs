@@ -44,11 +44,13 @@ namespace Essentium3D.Agito.Core.Keywords
 
         #endregion
 
+        //Mising to implement
+        /*
         /// <summary> 
         /// The Vq is the output of the PI controller at the Iq current control loop.
         /// </summary> 
         public int Vq => throw new NotImplementedException();
-
+        */
         
     }
 }

@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.Core.Enum;
 
 namespace Essentium3D.Agito.Core
 {
@@ -17,14 +18,13 @@ namespace Essentium3D.Agito.Core
     {
          
         /// <summary>
-        /// Starts connection to Agito controller based on IP address and controller type 
+        /// Starts connection to Agito controller based on IP address and controller type. Returns true if succesful
         /// </summary>
-        /// <param name="forceAboutData"></param>
         /// <returns></returns>
-        public ConnectResult Connect(bool forceAboutData)
+        public bool Connect()
         {
-            var _segments = IpAddress.Split('.').ToList();
-            return CommAPI.Connect(new ConnectionData
+            List<string> _segments = IpAddress.Split('.').ToList();
+            ConnectionData connectionData = new ConnectionData
             {
                 ControllerType = (int)AACommControllerType,
                 CommChannelType = ChannelType.Ethernet,
@@ -33,7 +33,61 @@ namespace Essentium3D.Agito.Core
                 ET_IP_3 = Convert.ToInt32(_segments.ElementAt(2)),
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
                 Name = IpAddress
-            }, forceAboutData);
+            };
+            ConnectResult connectResult = CommAPI.Connect(connectionData);
+
+            switch (connectResult)
+            {
+                case ConnectResult.Success:
+                    ControllerType controllerType = (ControllerType)AACommControllerType;
+                    Logger.WriteLine($"Successful Connection to {IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
+                    break;
+                case ConnectResult.AlreadyConnected:
+                    Logger.WriteLine($"ConnectResult.AlreadyConnected: { IpAddress }");
+                    break;
+                case ConnectResult.AACommServerNotRunning:
+                case ConnectResult.InvalidControllerType:
+                case ConnectResult.FailIdentity:
+                case ConnectResult.FailControllerType:
+                    Logger.WriteLine($"ConnectResult.FailControllerType: { IpAddress }");
+                    Logger.WriteLine($"Attempting to reconnect AACommServer...");
+                    if (RestartAACommServer())
+                    {
+                        Logger.WriteLine("AACommServer Restarted Succesfully");
+                        connectResult = CommAPI.Connect(connectionData);
+                        if (connectResult == ConnectResult.Success)
+                        {
+                            controllerType = (ControllerType)AACommControllerType;
+                            Logger.WriteLine($"Successful Connection to {IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
+                            break;
+                        }
+                        else
+                            Logger.WriteLine($"Connection to {IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
+
+                    }
+                    else
+                        Logger.WriteLine("Failed to Restart Server");
+                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    return false;
+                case ConnectResult.FailControllerInBootMode:
+                case ConnectResult.CorruptAboutFile:
+                case ConnectResult.InvalidConnectionData:
+                case ConnectResult.RequiredConnectionUnavailable:
+                case ConnectResult.FailIOOperation:
+                case ConnectResult.FailOpenCommHandler:
+                case ConnectResult.FailRS232ClearBuffer:
+                case ConnectResult.FailRS232CableType:
+                case ConnectResult.FailCANDelay:
+                case ConnectResult.FailAboutData:
+                case ConnectResult.CANLibMissing:
+                    Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
+                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    return false;
+                default:
+                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>

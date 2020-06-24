@@ -30,6 +30,7 @@ namespace Essentium3D.Agito.Core
                     response.MsgReceived);
 
                 DefragmentAllStat();
+                // TODO: Check Axis Errors
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferals
             }
