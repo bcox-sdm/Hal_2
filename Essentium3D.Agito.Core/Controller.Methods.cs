@@ -79,6 +79,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Disconnect()
         {
+            StopAllStatTimer();
             Messenger.Disconnect();
         }
 
