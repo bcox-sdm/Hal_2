@@ -1,5 +1,7 @@
 ﻿using AAComm.Services;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler;
+using System;
 using System.Timers;
 
 namespace Essentium3D.Agito.Core
@@ -38,6 +40,21 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// This Event is used to report that a message to Agito responded with IsError or IsBoot
+        /// </summary>
+        public event EventHandler<AgitoWrapperEventArgs> AxesErrorEvent;
+
+        /// <summary>
+        /// This is the trigger to invoke thge Agito Message Error Event
+        /// </summary>
+        /// <param name="e"></param>
+        protected virtual void OnAxesErrorEvent(AgitoWrapperEventArgs e)
+        {
+            AxesErrorEvent?.Invoke(this, e);
+        }
+
+        /*
+        /// <summary>
         /// Callback handler for Register Call
         /// </summary>
         /// <param name="arg1"></param>
@@ -46,6 +63,7 @@ namespace Essentium3D.Agito.Core
         {
             _sendRegisterInProgress = false;
         }
+        */
         #endregion
     }
 }

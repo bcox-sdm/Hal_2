@@ -30,6 +30,14 @@ namespace Essentium3D.Agito.Core
                     response.MsgReceived);
 
                 DefragmentAllStat();
+
+                if (!CheckAxesConnected() & !AxesError)
+                {
+                    AxesError = true;
+                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{this}"));
+                }
+                IsAllStatValid = true;
+                   
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferals
             }
@@ -111,7 +119,7 @@ namespace Essentium3D.Agito.Core
                 axis.StatusParams.CIStatus[4] = axisData.CiStatus_5;
                 axis.StatusParams.CIStatus[5] = axisData.CiStatus_6;
                 axis.StatusParams.CIStatus[6] = axisData.CiStatus_7;
-                axis.StatusParams.ComtStatus = axisData.ComtStatus_1;
+                axis.StatusParams.ComtStatus[0] = axisData.ComtStatus_1;
                 axis.StatusParams.ConFlt = (ConFlt)axisData.ConFlt;
                 axis.StatusParams.HomingStat = (HomingStatType)axisData.HomingStat;
                 axis.StatusParams.InTargetStat = (InTargetStatType)axisData.InTargetStat;

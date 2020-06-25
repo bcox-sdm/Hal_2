@@ -34,7 +34,7 @@ namespace Essentium3D.Agito.Core.Keywords
         /// <summary> 
         /// Documentation is not available yet for this keyword. Please contact Agito-Akribis for support..
         /// </summary> 
-        public int ComtStatus { get; internal set; }
+        public int[] ComtStatus { get; internal set; } = new int[2];
 
 
         /// <summary> 

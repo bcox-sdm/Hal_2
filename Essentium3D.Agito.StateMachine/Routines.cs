@@ -39,8 +39,8 @@ namespace Essentium3D.Agito.StateMachine
         {
             get
             {
-                if (_wrapper.Product.MainAxes.Any(x => x.StatusParams.HomingStat != HomingStatType.HomingSuccessfully) ||
-                    _wrapper.Product.SynchronizedAxes.Any(x => x.StatusParams.HomingStat != HomingStatType.HomingSuccessfully))
+                if (_wrapper.Product.MainAxes.Any(x => x.StatusParams.HomingStat != HomingStatType.HomeSuccesful) ||
+                    _wrapper.Product.SynchronizedAxes.Any(x => x.StatusParams.HomingStat != HomingStatType.HomeSuccesful))
                     return false;
                 return true;
             }
@@ -393,32 +393,32 @@ namespace Essentium3D.Agito.StateMachine
 
         public void SetXYDistance(double distance)
         {
-            throw new NotImplementedException();
+            _wrapper.Product.XYDistance = distance;
         }
 
         public void SetEDistance(double distance)
         {
-            throw new NotImplementedException();
+            _wrapper.Product.EDistance = distance;
         }
 
         public void SetZDistance(double distance)
         {
-            throw new NotImplementedException();
+            _wrapper.Product.ZDistance = distance;
         }
 
         public void SetXYVelocity(double velocity)
         {
-            throw new NotImplementedException();
+            _wrapper.Product.XYSpeed = velocity;
         }
 
         public void SetZVelocity(double velocity)
         {
-            throw new NotImplementedException();
+            _wrapper.Product.ZSpeed = velocity;
         }
 
         public void SetEVelocity(double velocity)
         {
-            throw new NotImplementedException();
+            _wrapper.Product.ESpeed = velocity;
         }
     }
 }

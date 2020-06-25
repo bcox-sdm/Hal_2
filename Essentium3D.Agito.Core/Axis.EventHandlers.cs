@@ -10,7 +10,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Subscribe to this event to receive notifications when Parameter values are out of limits.
         /// </summary>
-        public event EventHandler ParameterLimitsEvent;
+        public event EventHandler<AgitoWrapperEventArgs> ParameterLimitsEvent;
 
         /// <summary>
         /// Event Handler 

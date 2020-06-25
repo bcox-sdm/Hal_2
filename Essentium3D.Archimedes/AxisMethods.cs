@@ -103,11 +103,6 @@ namespace Essentium3D.Archimedes
 
         }
 
-        public void SetDistance(Axis axis, double distance)
-        {
-            axis.Distance = Convert.ToInt32(distance);
-        }
-
         public void SetSpeed(Axis axis, double velocity)
         {
             axis.Speed = velocity;

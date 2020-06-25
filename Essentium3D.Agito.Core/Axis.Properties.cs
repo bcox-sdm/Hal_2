@@ -5,6 +5,8 @@ using System;
 using AAComm.Services;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.Domain.Configuration;
+using System.Security.Policy;
 
 namespace Essentium3D.Agito.Core
 {
@@ -29,7 +31,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Used to define the user units for this axis
         /// </summary>
-        public UserUnits UserUnits { get; private set; }
+        public UserUnits UserUnits { get; private set; } = new UserUnits { Numerator = 1, Denominator = 1 };
 
         /// <summary>
         /// Used to limit the user input on Jerk
@@ -51,13 +53,50 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public char PortIdChar => this.PortId.ToString()[0];
 
-        public int Distance { get; set; }
-
         /// <summary>
         /// Tag Name used to identify this Axis on the Machine. Example CNCName = 'X'
         /// </summary>
         public string CNCName { get; set; }
 
+        /// <summary>
+        /// This parameters stores the initial configuration waiting to be dowloaded by SetParameters()
+        /// </summary>
+        public AxisConfiguration InitialConfiguration { get; set;}
+
+        /// <summary>
+        /// Provides Status information about the connection status to the controller
+        /// </summary>
+        public CiStatus_1 ConnectionStatus => (CiStatus_1)StatusParams.CIStatus[0];
+
+        /// <summary>
+        /// Returns true if there is no fault in the axis
+        /// </summary>
+        public bool NoFault => StatusParams.ConFlt == ConFlt.NO_FAULT;
+
+        /// <summary>
+        /// Returns true if axis is already commutated
+        /// </summary>
+        public bool IsCommutated => StatusParams.ComtStatus[0] >= 100;
+
+        /// <summary>
+        /// Returns true if axis is homing
+        /// </summary>
+        public bool IsHomeInProgress => ((int)StatusParams.HomingStat > 0) & ((int)StatusParams.HomingStat < 100);
+
+        /// <summary>
+        /// Returns true if axis there was an error in homing
+        /// </summary>
+        public bool IsHomeError => ((int)StatusParams.HomingStat < 0);
+
+        /// <summary>
+        /// Returns true if axis has been home succesfully
+        /// </summary>
+        public bool IsHomeSuccesful => StatusParams.HomingStat == HomingStatType.HomeSuccesful;
+
+        /// <summary>
+        /// Returns true if axis is missing home
+        /// </summary>
+        public bool IsHomeMissing => StatusParams.HomingStat == HomingStatType.NoHoming;
 
         #region Agito Keywords Keywords 
 

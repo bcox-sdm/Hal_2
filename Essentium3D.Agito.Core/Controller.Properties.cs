@@ -16,7 +16,10 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         private System.Timers.Timer AllStatTimer;
 
-
+        /// <summary>
+        /// Flag to indicate if Allstat is valid
+        /// </summary>
+        public bool IsAllStatValid { get; set; } = false;
         #region Composition Objects
 
         /// <summary>
@@ -53,8 +56,18 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public int[] ProgStatus { get; private set; } = new int[8];
 
-        #endregion
+        
+        /// <summary>
+        ///  True if controller found an error on any axes
+        /// </summary>
+        public bool AxesError { get; set; } = false;
 
+        /// <summary>
+        ///  True if controller found an error
+        /// </summary>
+        public bool ControllerError { get; set; } = false;
+
+        #endregion
 
         #region Async Support Properties
         /// <summary>

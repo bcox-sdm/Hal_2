@@ -14,13 +14,24 @@ namespace Essentium3D.Agito.Core
         /// <param name="configuration"></param>
         public void SetParameters(AxisConfiguration configuration)
         {
+            UserUnits.Numerator = configuration.UserUnitsNumerator;
+            UserUnits.Denominator = configuration.UserUnitsDenominator;
             CNCName = configuration.CNCName;
             PortId = (PortId)((int)(configuration.Port[0] - 'A'));
+        }
+
+        /// <summary>
+        /// Configure axis parameters based on <paramref name="configuration"/>
+        /// </summary>
+        /// <param name="configuration"></param>
+        public void DownloadParameters(AxisConfiguration configuration)
+        {
+            UserUnits.Numerator = configuration.UserUnitsNumerator;
+            UserUnits.Denominator = configuration.UserUnitsDenominator;
             MaxAcceleration = configuration.MaxAcceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
-            UserUnits.Numerator = configuration.UserUnitsNumerator;
-            UserUnits.Denominator = configuration.UserUnitsDenominator;
+
         }
     }
 }
