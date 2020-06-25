@@ -26,8 +26,8 @@ namespace Essentium3D.Agito.ConsoleTest
                 PressKey();
                 process.Home();
                 PressKey();
-                process.SetVelocity("X", 100);
-                process.SetDistance("X", 100);
+                process.SetXYSpeed(100);
+                process.SetXYDistance(100);
                 process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
                 PressKey();
                 //  process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);

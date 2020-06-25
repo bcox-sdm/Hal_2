@@ -4,7 +4,7 @@ using System;
 namespace Essentium3D.Agito.Domain
 {
     [Flags]
-    public enum MotionStat
+    public enum MotionStatType
     {
         NotInMotion=0,
         InMotion=1,

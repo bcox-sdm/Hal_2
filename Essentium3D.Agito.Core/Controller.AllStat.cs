@@ -1,0 +1,229 @@
+﻿using AAComm.Services;
+using AAComm.Shared;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Agito.Core
+{
+    public partial class Controller
+    {
+        
+        /// <summary>
+        /// Request AllStat to Agito controller 
+        /// </summary>
+        public void RequestAllStat()
+        {
+            AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.About));
+            if (Messenger.MessageMode == SyncMode.SYNC)
+            {
+                // TODO AIdentity[25] gives the 127 hardcode 
+                AllStat = new AllStatInterpreter(127)
+                .ParseAllStatData(GetAxesMask(),
+                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                    (int)GroupMask.All,
+                    response.MsgReceived);
+
+                DefragmentAllStat();
+
+                if (!CheckAxesConnected() & !AxesError)
+                {
+                    AxesError = true;
+                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{this}"));
+                }
+                IsAllStatValid = true;
+                   
+                // TODO: check Axis Limits
+                // TODO: Sensors and periferals
+            }
+        }
+
+        /// <summary>
+        /// Extract AllStat data
+        /// </summary>
+        public void DefragmentAllStat()
+        {
+            FieldInfo[] allStatFields = AllStat.GetType().GetFields();
+            LoadControllerData(AllStat);
+            LoadCNCAData(AllStat, CNCA);
+
+            foreach (Axis axis in AxesList)
+            {
+                var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.PortId.ToString());
+                LoadAxisData((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
+            }
+
+            //TODO: Get Controller Data
+            //TODO: Error Management
+        }
+
+        private void LoadControllerData(AllStatData allStat)
+        {
+            this.FIFOmanager.Status[0] = allStat.A.FifoStatus_1;
+            this.FIFOmanager.Status[1] = allStat.A.FifoStatus_2;
+            this.FIFOmanager.Status[2] = allStat.A.FifoStatus_3;
+            this.FIFOmanager.Status[3] = allStat.A.FifoStatus_4;
+            this.FIFOmanager.Status[4] = allStat.A.FifoStatus_5;
+
+            this.ProgError[0] = allStat.A.ProgErr_1;
+            this.ProgError[1] = allStat.A.ProgErr_2;
+            this.ProgError[2] = allStat.A.ProgErr_3;
+            this.ProgError[3] = allStat.A.ProgErr_4;
+            this.ProgError[4] = allStat.A.ProgErr_5;
+            this.ProgError[5] = allStat.A.ProgErr_6;
+            this.ProgError[6] = allStat.A.ProgErr_7;
+            this.ProgError[7] = allStat.A.ProgErr_8;
+
+            int i = 1;
+            foreach(var errorStatus in this.ProgError)
+            {
+                if (errorStatus != 0)
+                    throw new AgitoException($"Error in User Program {i}: {errorStatus}");
+                i++;
+            }
+
+            this.ProgStatus[0] = allStat.A.ProgStat_1;
+            this.ProgStatus[1] = allStat.A.ProgStat_2;
+            this.ProgStatus[2] = allStat.A.ProgStat_3;
+            this.ProgStatus[3] = allStat.A.ProgStat_4;
+            this.ProgStatus[4] = allStat.A.ProgStat_5;
+            this.ProgStatus[5] = allStat.A.ProgStat_6;
+            this.ProgStatus[6] = allStat.A.ProgStat_7;
+            this.ProgStatus[7] = allStat.A.ProgStat_8;
+
+            this.Time = allStat.A.Time;
+
+        }
+
+        /// <summary>
+        /// Loads Allstat data from requested <paramref name="axis"/>
+        /// </summary>
+        /// <param name="axisData"></param>
+        /// <param name="axis"></param>
+        private void LoadAxisData(AllStatAxisData axisData, Axis axis)
+        {
+            
+
+            if (axis != null)
+            {
+                // Stats Params
+                axis.StatusParams.CIStatus[0] = axisData.CiStatus_1;
+                axis.StatusParams.CIStatus[1] = axisData.CiStatus_2;
+                axis.StatusParams.CIStatus[2] = axisData.CiStatus_3;
+                axis.StatusParams.CIStatus[3] = axisData.CiStatus_4;
+                axis.StatusParams.CIStatus[4] = axisData.CiStatus_5;
+                axis.StatusParams.CIStatus[5] = axisData.CiStatus_6;
+                axis.StatusParams.CIStatus[6] = axisData.CiStatus_7;
+                axis.StatusParams.ComtStatus[0] = axisData.ComtStatus_1;
+                axis.StatusParams.ConFlt = (ConFlt)axisData.ConFlt;
+                axis.StatusParams.HomingStat = (HomingStatType)axisData.HomingStat;
+                axis.StatusParams.InTargetStat = (InTargetStatType)axisData.InTargetStat;
+                axis.StatusParams.LimitStat = (LimitStatType)axisData.LimitStat;
+                axis.StatusParams.MotionReason = (MotionReasonType)axisData.MotionReason;
+                axis.StatusParams.MotionSamples[0] = axisData.MotionSamples_1;
+                axis.StatusParams.MotionSamples[1] = axisData.MotionSamples_2;
+                axis.StatusParams.MotionSamples[2] = axisData.MotionSamples_3;
+                axis.StatusParams.MotionStat = (MotionStatType)axisData.MotionStat;
+                axis.StatusParams.MotorOn = (ON_OFF)axisData.MotorOn;
+                axis.StatusParams.MotorTemp = axisData.MotorTemp;
+                axis.StatusParams.PwrTemp = axisData.PwrTemp;
+                axis.StatusParams.ScheduleSet = axisData.ScheduleSet;
+                axis.StatusParams.StatReg = (StatReg)axisData.StatReg;
+
+                //axisData.UserParam_1-5
+
+                // Voltage Parameters
+                axis.VoltageParams.Va = axisData.Va;
+                axis.VoltageParams.Vb = axisData.Vb;
+                axis.VoltageParams.Vc = axisData.Vc;
+                axis.VoltageParams.VBus = axisData.VBus;
+                axis.VoltageParams.VLogic = axisData.VLogic;
+
+                // Current Params
+                axis.CurrentParams.CurrRef = axisData.CurrRef;
+
+                // IO Ports
+                axis.DInPort = axisData.DInPort;
+                axis.AInPort[0] = axisData.AInPort_1;
+                axis.AInPort[1] = axisData.AInPort_2;
+                axis.AInPort[2] = axisData.AInPort_3;
+                axis.AInPort[3] = axisData.AInPort_4;
+
+                // Position Parameters
+                axis.PositionParams.Pos = axisData.Pos;
+                axis.PositionParams.PosError = axisData.PosErr;
+                axis.PositionParams.PosRef = axisData.PosRef;
+
+                // Velocity Parameters
+                axis.VelocityParams.DPosRef = axisData.dPosRef;
+                axis.VelocityParams.VelError = axisData.VelErr;
+                axis.VelocityParams.VelRef = axisData.VelRef;
+                axis.VelocityParams.Vel[0] = axisData.Vel_1;
+                axis.VelocityParams.Vel[1] = axisData.Vel_2;
+                axis.VelocityParams.Vel[2] = axisData.Vel_3;
+                axis.VelocityParams.Vel[3] = axisData.Vel_4;
+
+                // Current Parameters
+                axis.CurrentParams.Ia = axisData.Ia;
+                axis.CurrentParams.Ib = axisData.Ib;
+                axis.CurrentParams.Id = axisData.Id;
+                axis.CurrentParams.Iq = axisData.Iq;
+                axis.CurrentParams.MotorCurr = axisData.MotorCurr;
+
+                //axisData.LockCntr
+                //axisData.LockEn
+                //axisData.LockVal
+
+            }
+        }
+
+        /// <summary>
+        /// Function used on AllStat. Calculates the mask that represent the connected axes.
+        /// </summary>
+        /// <returns></returns>
+        private int GetAxesMask()
+        {
+            int axesMask = 0;
+            foreach (Axis axis in AxesList)
+            {
+                int mask = 0x1 << (int)(axis.PortId - PortId.A);
+                axesMask |= mask;
+            }
+            return axesMask;
+        }
+
+        /// <summary>
+        /// Loads AllStat data related to CNCA
+        /// </summary>
+        /// <param name="allStatData"></param>
+        /// <param name="cnc"></param>
+        private void LoadCNCAData(AllStatData allStatData, CNC cnc)
+        {
+            if (cnc != null)
+            {
+                //Status 
+                cnc.status[0] = allStatData.A.CNCAStatus_1;
+                cnc.status[1] = allStatData.A.CNCAStatus_2;
+                cnc.status[2] = allStatData.A.CNCAStatus_3;
+                cnc.status[3] = allStatData.A.CNCAStatus_4;
+                cnc.status[4] = allStatData.A.CNCAStatus_5;
+                cnc.status[5] = allStatData.A.CNCAStatus_6;
+                cnc.status[6] = allStatData.A.CNCAStatus_7;
+                cnc.status[7] = allStatData.A.CNCAStatus_8;
+                cnc.status[8] = allStatData.A.CNCAStatus_9;
+                cnc.status[9] = allStatData.A.CNCAStatus_10;
+                cnc.status[10] = allStatData.A.CNCAStatus_11;
+                cnc.status[11] = allStatData.A.CNCAStatus_12;
+
+                //Vector data
+                cnc.DPosRef = allStatData.A.CNCAdPosRef;
+                cnc.PosRef = allStatData.A.CNCAPosRef;
+            }
+        }
+    }
+}

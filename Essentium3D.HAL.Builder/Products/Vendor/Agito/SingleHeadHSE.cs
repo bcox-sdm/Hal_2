@@ -1,6 +1,5 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
-using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
+﻿using Essentium3D.Agito.Segments;
+using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
@@ -126,6 +125,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
         public InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
+        public double XYDistance { get ; set; }
+        public double ZDistance { get; set; }
+        public double EDistance { get; set; }
+        public double XYSpeed { get; set; }
+        public double ZSpeed { get; set; }
+        public double ESpeed { get; set; }
 
         #endregion
 
@@ -168,6 +173,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Messenger2 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_2}");
 
             Messenger0.MessageErrorEvent += _OnAgitoError;
+            Messenger2.MessageErrorEvent += _OnAgitoError;
 
         }
         /// <summary>
@@ -345,10 +351,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         /// <param name="nodes"> Gnode list</param>
         /// <returns></returns>
-        public List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes)
+        public List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            foreach (Gnode node in nodes)
+            foreach (Gnode.Gnode node in nodes)
             {
                 IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
                 List<CNCSegment> segment = converter != null ? converter.Parse() : null;
@@ -400,7 +406,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         /// <param name="node"> Gnode, Essentium structure that represents a line of gcode </param>
         /// <returns></returns>
-        public List<CNCSegment> ParseGnodeToSegment(Gnode node)
+        public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
             IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
             return converter != null ? converter.Parse() : null;
@@ -409,22 +415,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #region CNC Methods //TODO: MOVE THESE METHODS OUT OF BUILDER
 
-        //
-        public void InitialPosition()
-        {
-            X0.CalculateInitialPosition();
-            Y0.CalculateInitialPosition();
-            Z1.CalculateInitialPosition();
-
-        }
-
         /// <summary>
         /// Enable/Disable CNC step mode
         /// </summary>
         /// <param name="stepMode"> Enable = True, Disable = False</param>
-        public void SetCNCStepMode(bool stepMode)
+        public void SetCNCStepMode(ON_OFF stepMode)
         {
-            Controller0.CNC.StepMode = stepMode;
+            Controller0.CNCA.StepMode = stepMode;
         }
 
         /// <summary>
@@ -432,15 +429,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void StartCNC()
         {
-            X0.SetMotorStatus(ON_OFF.ON);
-            X0.SetMotionMode(MotionModeType.CNC);
-            Y0.SetMotorStatus(ON_OFF.ON);
-            Y0.SetMotionMode(MotionModeType.CNC);
-            Z1.SetMotorStatus(ON_OFF.ON);
-            Z1.SetMotionMode(MotionModeType.CNC);
-
-            X0.Motion();
-
+            Controller0.CNCA.Start();
         }
 
         #endregion
@@ -459,48 +448,50 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void ClearCNC()
         {
-            Controllers.ForEach(ctrl => ctrl.CNC.Clear());
+            Controllers.ForEach(ctrl => ctrl.CNCA.Clear());
         }
 
 
         public void ResetAxes()
         {
-            foreach (var axis in MainAxes)
+            foreach (Axis axis in MainAxes)
             {
-                axis.SetMotorStatus(ON_OFF.OFF);
-                axis.SetMotorStatus(ON_OFF.ON);
+                axis.Reset();
             }
 
             SyncAxes_Reset();
         }
 
-
+        public bool IsPrinting()
+        {
+            if (Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
+                return true;
+            return false;
+        }
 
         #endregion
 
         #region Synchronize Axes Methods
 
-
         public void SyncAxes_Enable()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}=1");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
         }
 
         public void SyncAxes_Disable()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}=0");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
         }
 
         public void SyncAxes_Home()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_HOME_Z}=1");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_HOME_Z}", ON_OFF.ON);
         }
 
         public void SyncAxes_Reset()
         {
-            Controller2.SendRegister($"{Controller2_Registers.AXES_RESET_Z}=1");
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_RESET_Z}", ON_OFF.OFF);
         }
-
         #endregion
 
     }

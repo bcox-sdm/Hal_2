@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Remoting.Channels;
 using Essentium3D.Agito.Domain;
 
-namespace Essentium3d.Agito.Segments
+namespace Essentium3D.Agito.Segments
 {
     public static class Utils
     {
@@ -90,11 +90,11 @@ namespace Essentium3d.Agito.Segments
         /// </summary>
         /// <param name="gnode"></param>
         /// <returns></returns>
-        public static InvolvedAxes GetInvolvedAxes(Gnode gnode)
+        public static InvolvedAxes GetInvolvedAxes(Gnode.Gnode gnode)
         {
             InvolvedAxes involvedAxes = InvolvedAxes.None;
             for (int i = Constants.X_AXIS; i <= Constants.Z_AXIS; i++)
-                involvedAxes |= gnode.ArgsDictionary.ContainsKey(Constants.axisCodes[i]) ? (InvolvedAxes)(2 ^ i) : InvolvedAxes.None;
+                involvedAxes |= gnode.Arguments.ContainsKey(Constants.axisCodes[i]) ? (InvolvedAxes)(2 ^ i) : InvolvedAxes.None;
         return involvedAxes;
         }   
 #endif

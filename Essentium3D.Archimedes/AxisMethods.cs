@@ -36,7 +36,7 @@ namespace Essentium3D.Archimedes
         #region Single axis motion
         public void Home(Axis axis)
         {
-            axis.StartHome();
+            axis.Home();
             //do
             //{
             //} while (axis.HomingStat != HomingStat.HomingSuccessfully);
@@ -45,28 +45,16 @@ namespace Essentium3D.Archimedes
 
         public void MoveAbsolute(Axis axis, double position)
         {
+            axis.MoveAbsolute(position);
         }
-        public void MoveRelative(Axis axis, Directions direction)
+        public void MoveRelative(Axis axis, Directions direction, double distance)
         {
-            switch (direction)
-            {
-                case Directions.POSITIVE:
-                    if (!(axis.Distance > 0))
-                        axis.Distance = axis.Distance * -1;
-                    break;
-                case Directions.NEGATIVE:
-                    if (!(axis.Distance < 0))
-                        axis.Distance = axis.Distance * -1;
-                    break;
-                default:
-                    break;
-            }
-            axis.JogDistance();
+            axis.MoveRelative(direction, distance);
         }
 
-        public void MoveVelocity(Axis axis, Directions direction)
+        public void JogVelocity(Axis axis, Directions direction, double speed)
         {
-            axis.JogVelocity(direction);
+            axis.JogVelocity(direction, speed);
         }
 
         public void Stop(Axis axis)
@@ -76,14 +64,14 @@ namespace Essentium3D.Archimedes
         #endregion
 
         #region Axis administration
-        public void PowerOff(Axis axis)
+        public void Disable(Axis axis)
         {
-            axis.Power(ON_OFF.OFF);
+            axis.Disable();
         }
 
-        public void PowerOn(Axis axis)
+        public void Enable(Axis axis)
         {
-            axis.Power(ON_OFF.ON);
+            axis.Enable();
         }
 
         public void ReadPosition(Axis axis)
@@ -107,10 +95,7 @@ namespace Essentium3D.Archimedes
 
         public void Reset(Axis axis)
         {
-
-            Stop(axis);
-            PowerOff(axis);
-
+            axis.Reset();
         }
 
         public void SetPosition(Axis axis, int position)
@@ -118,14 +103,9 @@ namespace Essentium3D.Archimedes
 
         }
 
-        public void SetDistance(Axis axis, double distance)
+        public void SetSpeed(Axis axis, double velocity)
         {
-            axis.Distance = Convert.ToInt32(distance);
-        }
-
-        public void SetVelocity(Axis axis, double velocity)
-        {
-            axis.SetSpeed(Convert.ToInt32(velocity));
+            axis.Speed = velocity;
         }
         #endregion
 

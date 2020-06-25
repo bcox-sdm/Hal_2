@@ -31,8 +31,17 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Essentium.Converter, Version=0.1.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium.Converter.0.1.0\lib\net472\Essentium.Converter.dll</HintPath>
+    <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Gnode, Version=0.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.2.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
     </Reference>
     <Reference Include="MathNet.Numerics, Version=4.9.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\MathNet.Numerics.4.9.0\lib\net461\MathNet.Numerics.dll</HintPath>
@@ -97,9 +106,9 @@
       <Project>{f29bc2a5-5274-4fcc-93c8-c42b007243c7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3d.Agito.Segments.csproj">
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj">
       <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
-      <Name>Essentium3d.Agito.Segments</Name>
+      <Name>Essentium3D.Agito.Segments</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
       <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>

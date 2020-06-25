@@ -8,20 +8,23 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.Core.Enum;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
+         
         /// <summary>
-        /// Starts connection to Agito controller based on IP address and controller type 
+        /// Starts connection to Agito controller based on IP address and controller type. Returns true if succesful
         /// </summary>
-        /// <param name="forceAboutData"></param>
         /// <returns></returns>
-        public ConnectResult Connect(bool forceAboutData)
+        public bool Connect()
         {
-            var _segments = IpAddress.Split('.').ToList();
-            return CommAPI.Connect(new ConnectionData
+            List<string> _segments = IpAddress.Split('.').ToList();
+            ConnectionData connectionData = new ConnectionData
             {
                 ControllerType = (int)AACommControllerType,
                 CommChannelType = ChannelType.Ethernet,
@@ -30,8 +33,236 @@ namespace Essentium3D.Agito.Core
                 ET_IP_3 = Convert.ToInt32(_segments.ElementAt(2)),
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
                 Name = IpAddress
-            }, forceAboutData);
+            };
+            ConnectResult connectResult = CommAPI.Connect(connectionData);
+
+            switch (connectResult)
+            {
+                case ConnectResult.Success:
+                    ControllerType controllerType = (ControllerType)AACommControllerType;
+                    Logger.WriteLine($"Successful Connection to {IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
+                    break;
+                case ConnectResult.AlreadyConnected:
+                    Logger.WriteLine($"ConnectResult.AlreadyConnected: { IpAddress }");
+                    break;
+                case ConnectResult.AACommServerNotRunning:
+                case ConnectResult.InvalidControllerType:
+                case ConnectResult.FailIdentity:
+                case ConnectResult.FailControllerType:
+                    Logger.WriteLine($"ConnectResult.FailControllerType: { IpAddress }");
+                    Logger.WriteLine($"Attempting to reconnect AACommServer...");
+                    if (RestartAACommServer())
+                    {
+                        Logger.WriteLine("AACommServer Restarted Succesfully");
+                        connectResult = CommAPI.Connect(connectionData);
+                        if (connectResult == ConnectResult.Success)
+                        {
+                            controllerType = (ControllerType)AACommControllerType;
+                            Logger.WriteLine($"Successful Connection to {IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
+                            break;
+                        }
+                        else
+                            Logger.WriteLine($"Connection to {IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
+
+                    }
+                    else
+                        Logger.WriteLine("Failed to Restart Server");
+                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    return false;
+                case ConnectResult.FailControllerInBootMode:
+                case ConnectResult.CorruptAboutFile:
+                case ConnectResult.InvalidConnectionData:
+                case ConnectResult.RequiredConnectionUnavailable:
+                case ConnectResult.FailIOOperation:
+                case ConnectResult.FailOpenCommHandler:
+                case ConnectResult.FailRS232ClearBuffer:
+                case ConnectResult.FailRS232CableType:
+                case ConnectResult.FailCANDelay:
+                case ConnectResult.FailAboutData:
+                case ConnectResult.CANLibMissing:
+                    Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
+                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    return false;
+                default:
+                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    return false;
+            }
+            return true;
         }
+
+        /// <summary>
+        /// Disconnects Controller
+        /// </summary>
+        public void Disconnect() => CommAPI.Disconnect();
+
+
+        /// <summary>
+        /// Returns true if set value is succesful
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="param"></param>
+        /// <param name="value"></param>
+        /// <param name="portId"> Optional </param>
+        public bool SetParameter<T>(string param, T value, char portId = 'A')
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SetParameters: {portId}{param} = {value}"));
+                return default;
+            }
+            try
+            {
+                //Helper class to check limits
+                Keyword<T> keyword = new Keyword<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic} = {keyword.SetValueForMessage(value)}");
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return false;
+                return true;
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Helper function used to request parameters from Axis or controllers. Do not use for isCommand type keywords.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="param"></param>
+        /// <param name="portId"></param>
+        /// <returns></returns>
+        public T GetParameter<T>(string param, char portId = 'A')
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"GetParameters: {portId}{param}"));
+                return default;
+            }
+            //Helper class to check limits and convert values to desired units
+            try
+            {
+                Keyword<T> keyword = new Keyword<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+
+                //Prepare and Send Message
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return default;
+                return Keyword<T>.GetValueFromResponse(result);
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
+                return default;
+            }
+        }
+
+        /// <summary>
+        /// Returns true if send command is succesful
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="command"></param>
+        /// <param name="argument"> Some Commands need an argument</param>
+        /// <param name="portId"></param>
+        public bool SendCommand(string command, char portId = 'A')
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SendCommand: {portId}{command}"));
+                return false;
+            }
+            try
+            {
+                //Helper class to check limits and convert values to desired units
+                Keyword<int> keyword = new Keyword<int>(CommAPI.MessagesContainer.GetDataFromMnemonic(command));
+
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return false;
+                return true;
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SEND_COMMAND, ex.ToString()));
+                return default;
+            }
+            
+
+        }
+
+        /// <summary>
+        /// Returns true if set register is succesful
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="register"></param>
+        /// <param name="value"></param>
+        public bool SetRegister<T>(string register, T value)
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SetRegister: {register} = {value}"));
+                return default;
+            }
+            try
+            {
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage($"{register} = {Convert.ToInt32(value)}");
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return false;
+                return true;
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Helper function used to request register data
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="register"></param>
+        /// <returns></returns>
+        public T GetRegister<T>(string register)
+        {
+            if (!IsConnected)
+            {
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"GetRegister: {register}"));
+                return default;
+            }
+            //Helper class to check limits and convert values to desired units
+            try
+            {
+                AACommMessage message = new AACommMessage($"{register}");
+
+                //Prepare and Send Message
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    return default;
+                return Keyword<T>.GetValueFromResponse(result);
+            }
+            catch (AgitoException ex)
+            {
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
+                return default;
+            }
+        }
+
+        #region AAcomm Server Methods
+
+        /// <summary>
+        /// Close AAComm Server
+        /// </summary>
+        public void CloserServer() => CommAPI.CloseAACommServer();
+
 
         /// <summary>
         /// Starts AACommServer
@@ -40,17 +271,6 @@ namespace Essentium3D.Agito.Core
         /// <returns></returns>
         public string StartServer(string path) => CommAPI.StartAACommServer(path);
 
-        /// <summary>
-        /// Disconnects Controller
-        /// </summary>
-        public void Disconnect() => CommAPI.Disconnect();
-
-        /// <summary>
-        /// Close AAComm Server
-        /// </summary>
-        public void CloserServer() => CommAPI.CloseAACommServer();
-
-        #region AAcomm Server Methods
         /// <summary>
         /// Routine to close and open AACommServer
         /// </summary>

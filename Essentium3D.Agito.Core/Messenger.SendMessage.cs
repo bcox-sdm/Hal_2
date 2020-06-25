@@ -26,7 +26,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public SendMessageDelegate SendMessage;
 
-
         /// <summary>
         /// Asynchronous message to Agito Controller
         /// </summary>
@@ -50,7 +49,6 @@ namespace Essentium3D.Agito.Core
             return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");
         }
 
-
         private readonly object lockMe = new object();
 
         /// <summary>
@@ -70,20 +68,21 @@ namespace Essentium3D.Agito.Core
             }
         }
 
-        private bool CheckResponseError(AACommEventArgs response)
+        /// <summary>
+        /// This function checks if the response is error or is boot and triggers the OnMessageErrorEvent with the corresponding message
+        /// </summary>
+        /// <param name="response"></param>
+        private void CheckResponseError(AACommEventArgs response)
         {
             if (response.IsBoot)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(1000, $"Controller is BOOT mode, Please Contact Service"));
-                return true;
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.IS_BOOT_MODE, $"Controller is BOOT mode, Please Contact Service"));
             }
             if (response.IsError)
             {
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(1001, error));
-                return true;
+                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.MESSAGE_ERROR, error));
             }
-            return false;
         }
 
     }

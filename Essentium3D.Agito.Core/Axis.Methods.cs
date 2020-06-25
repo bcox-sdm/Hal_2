@@ -12,140 +12,174 @@ namespace Essentium3D.Agito.Core
     public partial class Axis
     {
 
-        public int CalculateInitialPosition()
+        #region Helpers
+
+        /// <summary>
+        /// Returns the counts for given <paramref name="userUnits"/> as defined in the property UserUnits
+        /// </summary>
+        /// <param name="userUnits"></param>
+        /// <returns></returns>
+        public int ConvertToCounts(double userUnits) => (int)((double)userUnits * UserUnits.CountsPerUnitRatio);
+
+        /// <summary>
+        /// Returns the User Units for given <paramref name="counts"/> as defined in the property UserUnits
+        /// </summary>
+        /// <param name="counts"></param>
+        /// <returns></returns>
+        public double ConvertToUserUnits(int counts) => (double)counts / UserUnits.CountsPerUnitRatio;
+
+        #endregion
+        
+        #region Commands
+
+        /// <summary>
+        /// Abort will stop the current motion immediately. If Abort is entered when no motion is in progress it has no effect.
+        /// </summary>
+        public void Abort()
         {
-            return Convert.ToInt32(Position * userUnits);
+            Messenger.SendCommand("Abort", PortIdChar);
         }
 
-        public void JogDistance()
+        /// <summary>
+        ///  initiates a motion (assuming MotorOn is 1, i.e.: enabled) according to the value of MotionMode and other related parameters (such: as acceleration, speed and target position).
+        /// The Begin command is used to begin a motion after all its parameters were set.This command will take effect only if the motor is enabled.Otherwise, an error will occur.
+        /// The type of motion that will begin depends on MotionMode.
+        /// The motion that begins uses all the relevant parameters as they were set before the Begin command was entered: speed, acceleration, deceleration, jerk, position target.
+        /// After “Begin” is entered the motion parameters can be changed on the fly and will take effect immediately.
+        /// </summary>
+        public void BeginMotion()
         {
-            //Logger.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
-            SetMotionMode(MotionModeType.PTP);
-            RelTrgt = Distance;
-            Power(ON_OFF.ON);
-            Motion();
+            Messenger.SendCommand("Begin", PortIdChar);
         }
 
-        public void JogVelocity(Directions direction)
+        /// <summary>
+        /// The Axis will start the homing process according to the definitions at the HomingDef array parameter, while reporting its status, during the process, at the HomingStat parameter.
+        /// The HomingOn parameter is cleared by the controller upon completion of the homing process(whether successfully or due to some error, as described below).
+        /// </summary>
+        public void Home()
         {
-
-            if (direction == Directions.NEGATIVE && Speed > 0)
-                SetSpeed(Speed * -1);
-            else if (direction == Directions.POSITIVE && Speed < 0)
-                SetSpeed(Speed * -1);
-
-            SetMotionMode(MotionModeType.Jog);
-            Power(ON_OFF.ON);
-
-            Motion();
+            Messenger.SetParameter<ON_OFF>("HomingOn", ON_OFF.ON, PortIdChar);
         }
 
-        public void Motion()
+        /// <summary>
+        /// SetPosition is used to assign a new value to the main axis position reading (and position reference). 
+        /// SetPosition = 0 will change the position reading to become 0. Any value can be used.
+        /// Other related internal variables are updated accordingly to allow a smooth change whether the motor is on or off.
+        /// SetPosition can't be used in the following conditions (the controller will return with a suitable error code):
+        ///     While the motor is in motion.
+        ///     If Error mapping is activated.
+        ///     If Auto Gain(Auto Inertia) is activated.
+        ///     If the SetPosition value is outside of the range defined by RevPLim to FwdPLim(software position limits).
+        ///     If the motor is enabled and Input Shaping is activated.
+        /// </summary>
+        /// <param name="position"></param>
+        /// <param name="useEncoder"></param>
+        public void SetPosition(double position, bool useEncoder = false)
         {
-            Messenger.SendMessage(new AACommMessage(OnMotionIsCalled, $"{PortId}Begin", MessageType.Regular));
+            if (useEncoder)
+                Messenger.SetParameter<int>("SetPosition", (int)position, this.PortIdChar);
+            else
+                Messenger.SetParameter<int>("SetPosition", ConvertToCounts(position), this.PortIdChar);
         }
 
-        public void Power(ON_OFF state)
-        {
-            Messenger.SendMessage(new AACommMessage(OnMotorStatusChanged, $"{PortId}MotorOn = {Convert.ToInt32(state)}", MessageType.Regular));
-
-            while (Motor != state)
-                System.Threading.Thread.Sleep(100);
-        }
-
-        public void StartHome()
-        {
-            Messenger.SendMessage(new AACommMessage(OnHomingOnIsCalled, $"{PortId}HomingOn = 1", MessageType.Regular));
-        }
-
-
+        /// <summary>
+        /// The Stop command will cause the current motion to stop using the deceleration defined in Decel. If Stop is sent when no motion is in progress it has no effect.
+        /// </summary>
         public void Stop()
         {
-            Messenger.SendMessage(new AACommMessage(OnMotorStopIsCalled, $"{PortId}Stop", MessageType.Regular));
-            while (MotionStat != MotionStat.NotInMotion)
-                System.Threading.Thread.Sleep(100);
+            Messenger.SendCommand("Stop", PortIdChar);
         }
 
-        private void HomingStatus()
+
+        /// <summary>
+        /// Enable/ Disable the motor.
+        /// </summary>
+        /// <param name="state"> On or OFF</param>
+        public void SetPower(ON_OFF state)
         {
-            switch (_homingStat)
-            {
-                case HomingStat.NoHoming:
-                    //Logger.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}, {((HomingStat)_homingStat).AsString(EnumFormat.Description)}");
-                    break;
-                case HomingStat.HomingSuccessfully:break;
-                case HomingStat.Error1:
-                case HomingStat.Error2:
-                case HomingStat.Error3:
-                case HomingStat.Error4:
-                case HomingStat.Error5:
-                case HomingStat.Error6:
-                case HomingStat.Error7:
-                case HomingStat.Error8:
-                  //  HomingError(_homingStat);
-                    break;
-                default:
-                    //Logger.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress }, Motor: {Id}, Axis:{CNCName}, HomingStat:{_homingStat}");
-                    break;
-            }
+            Messenger.SetParameter<ON_OFF>("MotorOn", state, this.PortIdChar);
         }
-        private void MotionStatus()
+
+        /// <summary>
+        /// Commands to disable the motor
+        /// </summary>
+        public void Disable()
         {
-            StringBuilder sb = new StringBuilder();
-            int flags = Convert.ToInt32(_motionStat);
-            if (((MotionStat)flags).HasFlag(MotionStat.NotInMotion))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.NotInMotion}");
-            if (((MotionStat)flags).HasFlag(MotionStat.InMotion))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.InMotion}");
-            if (((MotionStat)flags).HasFlag(MotionStat.Waiting))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.Waiting}");
-            if (((MotionStat)flags).HasFlag(MotionStat.InRepetitiveStop))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.InRepetitiveStop}");
-            if (((MotionStat)flags).HasFlag(MotionStat.StopRequested))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.StopRequested}");
-            if (((MotionStat)flags).HasFlag(MotionStat.InAcceleration))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.InAcceleration}");
-            if (((MotionStat)flags).HasFlag(MotionStat.InDeceleration))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.InDeceleration}");
-            if (((MotionStat)flags).HasFlag(MotionStat.WaitingForSmoothingToEnd))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.WaitingForSmoothingToEnd}");
-            if (((MotionStat)flags).HasFlag(MotionStat.InECAM))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.InECAM}");
-            if (((MotionStat)flags).HasFlag(MotionStat.InFIFOStop))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.InFIFOStop}");
-            if (((MotionStat)flags).HasFlag(MotionStat.InWaitForInput))
-                sb.AppendLine($"{DateTime.Now}: Controller: {Messenger.IpAddress }, Motor: {PortId}, Axis:{CNCName}, MotionStatus: {MotionStat.InWaitForInput}");
-
-            //Logger.WriteLine(sb.ToString());
+            Messenger.SetParameter<ON_OFF>("MotorOn", ON_OFF.OFF, this.PortIdChar);
         }
 
-        public void SetMotionMode(MotionModeType mode)
+        /// <summary>
+        /// Commands to enable the motor
+        /// </summary>
+        public void Enable()
+        {
+            Messenger.SetParameter<ON_OFF>("MotorOn", ON_OFF.ON, this.PortIdChar);
+        }
+
+
+        #endregion
+
+        #region Routines
+
+        /// <summary>
+        /// Reset Axes faults by disable -> enable
+        /// </summary>
+        public void Reset()
+        {
+            Disable();
+            Enable();
+        }
+
+        /// <summary>
+        /// Commands a relative Point to Point motion based on <paramref name="direction"/> and <paramref name="distance"/>.
+        /// </summary>
+        /// <param name="direction"> Postive or Negative </param>
+        /// <param name="distance"> In User Units </param>
+        public void MoveRelative(Directions direction, double distance)
+        {
+            //Logger.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
+            Stop();
+            MotionMode = MotionModeType.PTP;
+            if (direction == Directions.NEGATIVE)
+                RelTrgt = Math.Abs(distance) * -1;
+            else if (direction == Directions.POSITIVE)
+                RelTrgt = Math.Abs(distance);
+            Enable();
+            BeginMotion();
+        }
+
+        /// <summary>
+        /// Commands an absolute Point to Point motion based on <paramref name="position"/>.
+        /// </summary>
+        /// <param name="position"> In User Units </param>
+        public void MoveAbsolute(double position)
+        {
+            //Logger.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
+            Stop();
+            MotionMode = MotionModeType.PTP;
+            RelTrgt = 0;
+            AbsTrgt = position;
+            Enable();
+            BeginMotion();
+        }
+
+        /// <summary>
+        /// Commands a continous jog motion at the specified <paramref name="direction"/> and <paramref name="speed"/>.
+        /// </summary>
+        /// <param name="direction"> Positive or Negative </param>
+        /// <param name="speed"> In UserUnits </param>
+        public void JogVelocity(Directions direction, double speed)
         {
             Stop();
-            if (MotionMode != mode)
-            {
-                Messenger.SendMessage(new AACommMessage(OnMotionModeIsCalled, $"{PortId}MotionMode = {(int)mode}", MessageType.Regular));
-            }
+            if (direction == Directions.NEGATIVE)
+                Speed = Math.Abs(speed) * -1;
+            else if (direction == Directions.POSITIVE)
+                Speed = Math.Abs(speed);
+            MotionMode = MotionModeType.Jog;
+            Enable();
+            BeginMotion();
         }
-        public void SetMotorStatus(ON_OFF status) {
-            Messenger.SendMessage(new AACommMessage(OnMotorOnIsCalled, $"{PortId}MotorOn = {(int)status}", MessageType.Regular));
-        }
 
-
-        public void SetSpeed(int speed)
-        {
-            if ((speed > -60000000) && (speed <= 60000000))
-            {
-                Messenger.SendMessage(new AACommMessage(OnSpeedIsCalled, $"{PortId}Speed = {speed}", MessageType.Regular));
-                while (Speed != speed)
-                {
-
-                }
-            }
-            else {
-                throw new Exception($"Invalid number {speed}, MaxValue: {60000000}, MinValue: {-60000000}");
-            }
-
-        }
+        #endregion
     }
 }

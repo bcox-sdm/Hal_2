@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3d.Agito.Segments.GnodeToSegments.Segment
+namespace Essentium3D.Agito.Segments.GnodeToSegments.Segment
 {
     public class T8WriteDOutPort : IConverter
     {

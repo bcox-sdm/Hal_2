@@ -11,13 +11,33 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
+        /// <summary>
+        /// This Event is used to report that a message to Agito responded with IsError or IsBoot
+        /// </summary>
         public event EventHandler<AgitoWrapperEventArgs> MessageErrorEvent;
 
+        /// <summary>
+        /// This is the trigger to invoke thge Agito Message Error Event
+        /// </summary>
+        /// <param name="e"></param>
         protected virtual void OnMessageErrorEvent(AgitoWrapperEventArgs e)
         {
             MessageErrorEvent?.Invoke(this, e);
         }
 
+        /// <summary>
+        /// This Event is used to report that a message was sent while controller is diconnected
+        /// </summary>
+        public event EventHandler<AgitoWrapperEventArgs> ConnectionErrorEvent;
+
+        /// <summary>
+        /// This is the trigger to invoke the Connection Error Event
+        /// </summary>
+        /// <param name="e"></param>
+        protected virtual void OnConnectionErrorEvent(AgitoWrapperEventArgs e)
+        {
+            ConnectionErrorEvent?.Invoke(this, e);
+        }
 
         /// <summary>
         /// Default Callback for all Async Send Message 
@@ -29,13 +49,15 @@ namespace Essentium3D.Agito.Core
             CheckResponseError(response);
         }
 
+        #region CommAPI Events
+
         /// <summary>
         /// Fired when a Reset Message is handled
         /// </summary>
         /// <param name="resetStatus"></param>
         private void CommAPI_OnResetProgress(bool resetStatus)
         {
-            if(resetStatus)
+            if (resetStatus)
                 Logger.WriteLine($"Controller {this.IpAddress}  Reseting");
             else
                 Logger.WriteLine($"Controller {this.IpAddress}  Reset Done");
@@ -59,6 +81,8 @@ namespace Essentium3D.Agito.Core
         {
             throw new AgitoException(obj);
         }
+        #endregion
+
 
 
     }

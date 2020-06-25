@@ -3,15 +3,17 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Core;
 using System;
 using AAComm.Services;
+using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.Domain.Configuration;
+using System.Security.Policy;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-
-        #region AllStat data
-
-        #endregion
+        /*
+        private int _speed;
         private HomingStat _homingStat;
         private MotionStat _motionStat;
         private MotionReason _motionReason;
@@ -20,235 +22,308 @@ namespace Essentium3D.Agito.Core
         private JerkType _jerkType;
         private int _position;
         private double _userUnits;
-        private int _emrgDec;
         private int _decel;
         private int _accel;
-        private int _relTrgt;
         private bool _getingUsrUnits;
         private ON_OFF _motorStat;
+        */
 
+        /// <summary>
+        /// Used to define the user units for this axis
+        /// </summary>
+        public UserUnits UserUnits { get; private set; } = new UserUnits { Numerator = 1, Denominator = 1 };
 
-        public int EmergencyDeceleration { get; set; }
-        public int MaxAcceleration { get; set; }
-        public int Distance { get; set; }
-        public int MaxDeceleration { get; set; }
-        public int MaxJerk { get; set; }
+        /// <summary>
+        /// Used to limit the user input on Jerk
+        /// </summary>
+        public double MaxJerk { get; set; }
+
+        /// <summary>
+        /// Handles all comunication with AAComm
+        /// </summary>
         public Messenger Messenger { get; set; }
-        public MotionModeType MotionMode { get; set; }
-        public string PropertiesConfigurationFile { get; set; }
-        public PortId PortId { get; set; }
+
+        /// <summary>
+        /// Use to configure the Port Id of the Axis
+        /// </summary>
+        public PortId PortId { get; internal set; }
+
+        /// <summary>
+        /// Returns Port Id as Char
+        /// </summary>
+        public char PortIdChar => this.PortId.ToString()[0];
+
+        /// <summary>
+        /// Tag Name used to identify this Axis on the Machine. Example CNCName = 'X'
+        /// </summary>
         public string CNCName { get; set; }
-        public ON_OFF Status { get; set; }
+
+        /// <summary>
+        /// This parameters stores the initial configuration waiting to be dowloaded by SetParameters()
+        /// </summary>
+        public AxisConfiguration InitialConfiguration { get; set;}
+
+        /// <summary>
+        /// Provides Status information about the connection status to the controller
+        /// </summary>
+        public CiStatus_1 ConnectionStatus => (CiStatus_1)StatusParams.CIStatus[0];
+
+        /// <summary>
+        /// Returns true if there is no fault in the axis
+        /// </summary>
+        public bool NoFault => StatusParams.ConFlt == ConFlt.NO_FAULT;
+
+        /// <summary>
+        /// Returns true if axis is already commutated
+        /// </summary>
+        public bool IsCommutated => StatusParams.ComtStatus[0] >= 100;
+
+        /// <summary>
+        /// Returns true if axis is homing
+        /// </summary>
+        public bool IsHomeInProgress => ((int)StatusParams.HomingStat > 0) & ((int)StatusParams.HomingStat < 100);
+
+        /// <summary>
+        /// Returns true if axis there was an error in homing
+        /// </summary>
+        public bool IsHomeError => ((int)StatusParams.HomingStat < 0);
+
+        /// <summary>
+        /// Returns true if axis has been home succesfully
+        /// </summary>
+        public bool IsHomeSuccesful => StatusParams.HomingStat == HomingStatType.HomeSuccesful;
+
+        /// <summary>
+        /// Returns true if axis is missing home
+        /// </summary>
+        public bool IsHomeMissing => StatusParams.HomingStat == HomingStatType.NoHoming;
+
+        #region Agito Keywords Keywords 
 
 
-        public MessageData testData { get; set; }
+        /// <summary>
+        /// Contains all position parameters collected by AllStat
+        /// </summary>
+        public PositionParameters PositionParams { get; internal set; } = new PositionParameters();
 
-        public MotionStat MotionStat
-        {
-            get { return _motionStat; }
-            set
-            {
-                if (_motionStat != value)
-                {
-                    _motionStat = value;
-                    MotionStatus();
-                }
+        /// <summary>
+        /// Contains all velocity parameters collected by AllStat
+        /// </summary>
+        public VelocityParameters VelocityParams { get; internal set; } = new VelocityParameters();
 
-            }
-        }
+        /// <summary>
+        /// Contains all force parameters collected by AllStat
+        /// </summary>
+        public ForceParameters ForceParams { get; internal set; } = new ForceParameters();
 
-        public HomingStat HomingStat
-        {
-            get { return _homingStat; }
-            set
-            {
-                if (_homingStat != value)
-                {
-                    _homingStat = value;
-                    HomingStatus();
-                }
+        /// <summary>
+        /// Contains all current parameters collected by AllStat
+        /// </summary>
+        public CurrentParameters CurrentParams { get; internal set; } = new CurrentParameters();
 
-            }
-        }
-        //public Error MotorFault { get; set; }
+        /// <summary>
+        /// Contains all voltage parameters collected by AllStat
+        /// </summary>
+        public VoltageParameters VoltageParams { get; internal set; } = new VoltageParameters();
 
-        internal int Accel
-        {
-            get
-            {
-                return _accel;
-            }
-            set
-            {
-                if ((value > 0) && (value <= MaxAcceleration))
-                    Messenger.SendMessage(new AACommMessage(OnAccelIsCalled, $"{PortId}Accel = {(int)value}", MessageType.Regular));
-            }
+        /// <summary>
+        /// Contains all status parameters collected by AllStat
+        /// </summary>
+        public StatusParameters StatusParams { get; internal set; } = new StatusParameters();
 
-        }
 
-        internal int Decel
-        {
-            get
-            {
-                return _decel;
-            }
-            set
-            {
-                if ((value > 0) && (value <= MaxDeceleration))
-                    Messenger.SendMessage(new AACommMessage(OnDecelIsCalled, $"{PortId}Decel = {(int)value}", MessageType.Regular));
-            }
-        }
-
-        internal int EmrgDec
-        {
-            get
-            {
-                return _emrgDec;
-            }
-            set
-            {
-                if ((value > 0) && (value <= EmergencyDeceleration))
-                    Messenger.SendMessage(new AACommMessage(OnUpdateEmrgDecIsCalled, $"{PortId}EmrgDec = {(int)value}", MessageType.Regular));
-            }
-        }
-
-        internal JerkType Jerk
-        {
-            get
-            {
-                return _jerkType;
-            }
-            set
-            {
-                Messenger.SendMessage(new AACommMessage(OnUpdateJerkTypeIsCalled, $"{PortId}Jerk = {(int)value}", MessageType.Regular));
-            }
-        }
-        internal MotionParamsType MotionParameters
+        /// <summary>
+        /// AbsTrgt is the absolute target for a point to point and for repetitive motions. AbsTrgt defines the desired target position in the end of the motion regardless of the current position.
+        /// For point to point motion this will be the location in which the motion will end. For repetitive motions AbsTrgt will be one of the locations where the motor stops, and the current position will be the other location.
+        /// If RelTrgt is not 0 than AbsTrgt is ignored and RelTrgt is used to determine the actual target of the next motion.
+        /// AbsTrgt can be changed during motion and the target of the current motion will change immediately.
+        /// </summary>
+        public double AbsTrgt
         {
             get
             {
-                MotionParamsType motionParams;
-                motionParams.accel = Accel;
-                motionParams.decel = Decel;
-                motionParams.emrgDecel = EmrgDec;
-                motionParams.speed = Speed;
-                motionParams.jerk = Jerk;
-                return motionParams;
+                return ConvertToUserUnits(Messenger.GetParameter<int>("AbsTrgt", PortIdChar));
             }
             set
             {
-                Accel = value.accel;
-                Decel = value.decel;
-                EmrgDec = value.emrgDecel;
-                SetSpeed(value.speed);
-                Jerk = value.jerk;
-            }
-        }
-        internal OperationModeType OperationMode
-        {
-            get
-            {
-                return _operationMode;
-            }
-            set
-            {
-                Power(ON_OFF.OFF);
-                Messenger.SendMessage(new AACommMessage(OnOperationModeIsCalled, $"{PortId}OperationMode = {(int)value}", MessageType.Regular));
-            }
-
-        }
-        internal int Position
-        {
-            get
-            {
-                return _position;
-            }
-            set
-            {
-                if (_position != value)
-                {
-                    _position = value;
-                    // Logger.WriteLine($"{DateTime.Now}: Controller: {Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, Position:{_position}");
-                }
-            }
-        }
-        internal int RelTrgt
-        {
-            get
-            {
-                return _relTrgt;
-            }
-            set
-            {
-                this.Messenger.SendMessage(new AACommMessage(OnRelTrgtIsCalled, $"{PortId}RelTrgt = {(int)value}", MessageType.Regular));
+                Messenger.SetParameter<int>("AbsTrgt", ConvertToCounts(value), PortIdChar);
             }
         }
 
-        public UserUnits UserUnits { get; set; }
-        internal double userUnits
+        /// <summary>
+        /// Accel is the acceleration used for all motions in user units / sec2. 
+        /// This acceleration is also used with pulse – direction command input when the indirect mode is applied.
+        /// Accel can be changed during motion and the latest value will be effective immediately.
+        /// If the current motion is still accelerating, the acceleration rate will be changed. 
+        /// If constant velocity was reached the new acceleration value will be used the next time acceleration is required.
+        /// </summary>
+        public double Acceleration
         {
             get
             {
-                MessageData message = new MessageData();
-                _getingUsrUnits = true;
-                Messenger.SendMessage(new AACommMessage(OnCheckUserUnitsIsCalled, $"{PortId}UsrUnits", MessageType.Regular));
-                while (_getingUsrUnits)
-                {
-                    System.Threading.Thread.Sleep(50);
-                }
-                return _userUnits;
+                return ConvertToUserUnits(Messenger.GetParameter<int>("Accel", this.PortIdChar));
             }
             set
             {
-                int _userUnits = (int)(value * 65536);
-                if ((_userUnits >= 1) && (_userUnits <= 2147483647))
-                {
-                    Messenger.SendMessage(new AACommMessage(OnUserUnitIsCalled, $"{PortId}UsrUnits, {_userUnits}", MessageType.Regular));
-                }
+                if (value <= MaxAcceleration)
+                    Messenger.SetParameter<int>("Accel", ConvertToCounts(value), this.PortIdChar);
                 else
-                    throw new FieldAccessException($"User Units assigned to Axis {PortId} is out of range: 1>={_userUnits}<=2,147,483,647");
-            }
-        }
-        private int Speed { get; set; }
+                    OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Acceleration"));
 
-        public ON_OFF Motor
-        {
-            get { return _motorStat; }
-            set
-            {
-                if (_motorStat != value)
-                {
-                    _motorStat = value;
-                    //Logger.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, Status:{_motorStat}");
-                }
             }
         }
 
-        public MotionReason MotionReason
+        /// <summary>
+        /// RelTrgt is the relative target for point to point and for repetitive motions.RelTrgt defines the desired distance of motion from the  current position. 
+        /// For point to point motion this will be the location in which the motion will end.For repetitive motions RelTrgt will determine one of the locations where the motor stops, and the current position will be the other location.
+        /// If RelTrgt is not 0 than AbsTrgt is ignored and RelTrgt is used to determine the actual target of the next motion.
+        /// RelTrgt can be changed during motion and the target of the current motion will change immediately.
+        /// </summary>
+        public double RelTrgt
         {
-            get { return _motionReason; }
+            get
+            {
+                return ConvertToUserUnits(Messenger.GetParameter<int>("RelTrgt", PortIdChar));
+            }
             set
             {
-                if (_motionReason != value)
-                {
-                    _motionReason = value;
-                    //Logger.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, MotionReason:{_motionReason}");
-                }
+                Messenger.SetParameter<int>("RelTrgt", ConvertToCounts(value), PortIdChar);
             }
         }
 
-        public CNCMotionStat CNCMotionStat
+        /// <summary>
+        /// The value of Speed determines the desired speed of the motion in UsrUnits/Sec. Speed can be changed on the fly during motion. 
+        /// If the current motion is in the acceleration phase or in the constant speed phase it will change to the updated speed.  
+        /// </summary>
+        public double Speed
         {
-            get { return _cncMotionStat; }
+            get
+            {
+                return ConvertToUserUnits(Messenger.GetParameter<int>("Speed", this.PortIdChar));
+            }
             set
             {
-                if (_cncMotionStat != value)
-                {
-                    _cncMotionStat = value;
-                    //Logger.WriteLine($"{DateTime.Now}: Controller:{Messenger0.IpAddress}, Motor:{Id}, Axis:{CNCName}, CNCMotionStat:{_cncMotionStat}");
-                }
+                Messenger.SetParameter("Speed", ConvertToCounts(value), this.PortIdChar);
             }
         }
+
+        /// <summary>
+        /// OperationMode determines what control loops will be activated.
+        /// </summary>
+        public OperationModeType OperationMode
+        {
+            get
+            {
+                return Messenger.GetParameter<OperationModeType>("OperationMode", this.PortIdChar);
+            }
+            set
+            {
+                Disable();
+                Messenger.SetParameter<OperationModeType>("OperationMode", value, this.PortIdChar);
+            }
+        }
+
+        /// <summary>
+        /// Determined the type of motion that will be performed after the next Begin command. MotionMode cannot be changed until the current motion ends.
+        /// </summary>
+        public MotionModeType MotionMode
+        {
+            get
+            {
+                return Messenger.GetParameter<MotionModeType>("MotionMode", this.PortIdChar);
+            }
+            set
+            {
+                Messenger.SetParameter<MotionModeType>("MotionMode", value, this.PortIdChar);
+            }
+        }
+
+        /// <summary>
+        /// Decel is the deceleration used for all motions in user units / sec2. 
+        /// This deceleration is also used with pulse – direction command input when the indirect mode is applied.
+        /// Decel can be changed during motion and the latest value will be effective immediately.If the current motion is still decelerating, the deceleration rate will be changed. Otherwise the new acceleration value will be used the next time acceleration is required.
+        /// Decel is also used for deceleration after a Stop command was entered.
+        /// For emergency stops EmrgDec is used.
+        /// </summary>
+        internal double Deceleration
+        {
+            get
+            {
+                return ConvertToUserUnits(Messenger.GetParameter<int>("Decel", this.PortIdChar));
+            }
+            set
+            {
+                if (value <= MaxAcceleration)
+                    Messenger.SetParameter<int>("Decel", ConvertToCounts(value), this.PortIdChar);
+                else
+                    OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Deceleration"));
+
+            }
+        }
+
+        /// <summary>
+        /// Returns the current position of the Axis in UserUnits
+        /// </summary>
+        public double Position
+        {
+            get
+            {
+                return ConvertToUserUnits(Messenger.GetParameter<int>("Pos", this.PortIdChar));
+            }
+        }
+
+        /// <summary>
+        /// EmergDec is the emergency deceleration in UsrUnits/Sec2. This parameter should normally be set to a much higher deceleration than decal. 
+        /// The value in EmrgDec is used when the motion has to be stopped by one of the following reasons:
+        /// Hardware limit
+        /// Software limit
+        /// </summary>
+        public double EmergencyDeceleration
+        {
+            get
+            {
+                return ConvertToUserUnits(Messenger.GetParameter<int>("EmrgDec", this.PortIdChar));
+            }
+            set
+            {
+                if (value <= MaxAcceleration)
+                    Messenger.SetParameter<int>("EmrgDec", ConvertToCounts(value), this.PortIdChar);
+                else
+                    OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.EmergencyDeceleration"));
+            }
+        }
+
+        /// <summary>
+        /// Value used to limit the accepted values for Acceleration property.
+        /// </summary>
+        public double MaxAcceleration
+        {
+            get
+            {
+                return ConvertToUserUnits(Messenger.GetParameter<int>("MaxAcc", this.PortIdChar));
+            }
+            set
+            {
+                Messenger.SetParameter<int>("MaxAcc", ConvertToCounts(value), this.PortIdChar);
+            }
+        }
+        
+        /// <summary>
+        /// Jerk defines the time it takes to build the desired acceleration (or deceleration) in all profiler-based motions.
+        /// </summary>
+        public JerkTime Jerk
+        {
+            get
+            {
+                return Messenger.GetParameter<JerkTime>("Jerk", this.PortIdChar);
+            }
+            set
+            {
+                Messenger.SetParameter<JerkTime>("Jerk", value, this.PortIdChar);
+            }
+        }
+
+        #endregion
 
     }
 }

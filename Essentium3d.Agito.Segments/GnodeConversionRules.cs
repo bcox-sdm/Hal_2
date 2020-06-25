@@ -6,11 +6,11 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3d.Agito.Segments.Simulators;
-using Essentium.Converter;
+using Essentium3D.Agito.Segments.Simulators;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Gnode;
 
-namespace Essentium3d.Agito.Segments
+namespace Essentium3D.Agito.Segments
 {
     static class GnodeConversionRules
     {
@@ -20,8 +20,8 @@ namespace Essentium3d.Agito.Segments
 
             //  Initialize CNCStatus and Segments as defined here: https://itexico.atlassian.net/wiki/x/9oAJNg
 
-            GnodeConverter GC = new GnodeConverter(); //Similar to a GnodeFactory 
-            MotionStatus lastMotion = null; // Similar to CNCStatus but more customized for AMC
+            GnodeFactory gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
+            
             uint i = 0;
 
             foreach (var line in File.ReadLines(selectedFile))
@@ -30,19 +30,18 @@ namespace Essentium3d.Agito.Segments
                 //We could ignore comments here or inside the Segment Factory
                 if ((line.Length == 0 || line[0] == ';'))
                     continue;
-                Gnode gnode = GC.ConvertToGnode(line, lastMotion);   //Parse info and update MotionStatus
+                Gnode.Gnode gnode = gnodeFactory.CreateGnode(line);   //Parse info and update MotionStatus
                 //Check that is a valid Gcode Line by checking Code == -1, Temporary patch for unhandled cases. 
                 if (gnode.Code != -1)
                 {
                     gnode.Line = i;
                     SegmentsBuffer.AddRange(ConvertGnodeToSegment(gnode));   // Could return one or more segments on a list
                     //TODO Add AutoCorner if possible
-                    lastMotion = new MotionStatus(gnode.Motion);                     // Remember last motion
                 }
             }
         }
         
-public static List<CNCSegment> ConvertGnodeToSegment(Gnode gnode)
+public static List<CNCSegment> ConvertGnodeToSegment(Gnode.Gnode gnode)
         {
             /*
              *  Ignore Comments by checking for gnode.Code == 0 and return empty list;
@@ -114,12 +113,12 @@ public static List<CNCSegment> ConvertGnodeToSegment(Gnode gnode)
                                 //_motion.FanSpeed = 0;
                             break;
                         case 109: // Set HotEnd temperature and wait M109 [S<temp>],  wait for cold too  M109 [R<temp>]
-                            if (gnode.ArgsDictionary.ContainsKey('S'))
+                            if (gnode.Arguments.ContainsKey('S'))
                             {
                                 // TODO Set Temp and Wait for greater than Segment
                             }
                             //_motion.ExtruderTemp = (float)_parser.GetCelsiusVal('S');
-                            if (gnode.ArgsDictionary.ContainsKey('R'))
+                            if (gnode.Arguments.ContainsKey('R'))
                             {
                                 // TODO Set Temp and Wait for inside window Segment
                             }

@@ -1,6 +1,5 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
-using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
+﻿using Essentium3D.Agito.Segments;
+using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
@@ -15,9 +14,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 {
     public class GCommand : IGnodeConverter
     {
-        private Gnode _Node;
+        private Gnode.Gnode _Node;
         private IProduct _Product;
-        public GCommand(Gnode node, IProduct product) {
+        public GCommand(Gnode.Gnode node, IProduct product) {
             _Node = node;
             _Product = product;
         }
@@ -37,20 +36,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             return null;
         }
 
-        private List<CNCSegment> Parse_G0_1(Gnode node, IProduct product)
+        private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
-            Axis xAxis = product.GetToolHeadAxis("X", node.Motion.ActiveTool);
-            Axis yAxis = product.GetToolHeadAxis("Y", node.Motion.ActiveTool);
-            Axis zAxis = product.GetToolHeadAxis("Z1",node.Motion.ActiveTool);
-            Axis eAxis = product.GetToolHeadAxis("E", node.Motion.ActiveTool);
+            Axis xAxis = product.GetToolHeadAxis("X", node.Machine.ActiveTool);
+            Axis yAxis = product.GetToolHeadAxis("Y", node.Machine.ActiveTool);
+            Axis zAxis = product.GetToolHeadAxis("Z1",node.Machine.ActiveTool);
+            Axis eAxis = product.GetToolHeadAxis("E", node.Machine.ActiveTool);
             //TODO: Replace for generic method
             Register registerExtRatio;
             Register registerExtTarget;
-            switch (node.Motion.ActiveTool)
+            switch (node.Machine.ActiveTool)
             {
                 case 0:
                     registerExtRatio = new Register(nameof(Controller0_Registers.EXTRUDER_RATIO_E0), Controller0_Registers.EXTRUDER_RATIO_E0);
@@ -64,22 +63,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     throw new Exception("Tool not found");
             }
 
-            //Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Motion.ActiveTool);
-            //Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Motion.ActiveTool);
+            //Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Machine.ActiveTool);
+            //Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Machine.ActiveTool);
 
-            if (node.ArgsDictionary.ContainsKey('X'))
+            if (node.Arguments.ContainsKey('X'))
             {
                 axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = (int)(node.X * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('Y'))
+            if (node.Arguments.ContainsKey('Y'))
             {
                 axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = (int)(node.Y * yAxis.UserUnits.Denominator / yAxis.UserUnits.Numerator) });
             }
 
 
-            if (node.ArgsDictionary.ContainsKey('Z'))
+            if (node.Arguments.ContainsKey('Z'))
             {
-                int feedRate = (int)(node.Motion.Feedrate * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator);
+                int feedRate = (int)(node.Machine.Feedrate * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator);
                 if (node.Code == 28)
                 {
                     feedRate = 100000;
@@ -89,11 +88,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 result.Add(newSegmentZ.GetSegment());
             }
 
-            if (node.ArgsDictionary.ContainsKey('E'))
+            if (node.Arguments.ContainsKey('E'))
             {
                 if (axis.Count == 0 && axisZ.Count == 0)
                 {
-                    int feedRate = (int)(node.Motion.Feedrate * 1000);
+                    int feedRate = (int)(node.Machine.Feedrate * 1000);
                     if (node.Code == 28)
                     {
                         feedRate = 100000;
@@ -109,7 +108,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             }
             if (axis.Count > 0)
             {
-                int feedRate = (int)(node.Motion.Feedrate  * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator);
+                int feedRate = (int)(node.Machine.Feedrate  * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator);
                 if (node.Code == 28)
                 {
                     feedRate = 100000;
@@ -122,31 +121,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         }
 
 
-        private List<CNCSegment> Parse_G92(Gnode node, IProduct product)
+        private List<CNCSegment> Parse_G92(Gnode.Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
-            Axis xAxis = product.GetToolHeadAxis("X", node.Motion.ActiveTool);
-            Axis yAxis = product.GetToolHeadAxis("Y", node.Motion.ActiveTool);
-            Axis zAxis = product.GetToolHeadAxis("Z", node.Motion.ActiveTool);
-            Axis eAxis = product.GetToolHeadAxis("E", node.Motion.ActiveTool);
-            Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Motion.ActiveTool);
-            Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Motion.ActiveTool);
+            Axis xAxis = product.GetToolHeadAxis("X", node.Machine.ActiveTool);
+            Axis yAxis = product.GetToolHeadAxis("Y", node.Machine.ActiveTool);
+            Axis zAxis = product.GetToolHeadAxis("Z", node.Machine.ActiveTool);
+            Axis eAxis = product.GetToolHeadAxis("E", node.Machine.ActiveTool);
+            Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Machine.ActiveTool);
+            Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Machine.ActiveTool);
 
-            if (node.ArgsDictionary.ContainsKey('X'))
+            if (node.Arguments.ContainsKey('X'))
             {
                 axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = (int)(node.X * xAxis.UserUnits.Denominator / xAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('Y'))
+            if (node.Arguments.ContainsKey('Y'))
             {
                 axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = (int)(node.Y * yAxis.UserUnits.Denominator / yAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('Z'))
+            if (node.Arguments.ContainsKey('Z'))
             {
                 axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = (int)(node.Z * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator) });
             }
-            if (node.ArgsDictionary.ContainsKey('E'))
+            if (node.Arguments.ContainsKey('E'))
             {
 
                 T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(registerExtTrgt.ArrayType, registerExtTrgt.Index, new int[] { (int)(node.E * eAxis.UserUnits.Denominator / eAxis.UserUnits.Numerator), 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, 103, TriggerType.EqualTo, (int)ExtruderMotionModeType.STANDBY);

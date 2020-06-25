@@ -1,6 +1,5 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
-using Essentium3d.Agito.Segments.GnodeToSegments.Segment;
+﻿using Essentium3D.Agito.Segments;
+using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
@@ -14,9 +13,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 {
     public class MCommand : IGnodeConverter
     {
-        private Gnode _Node;
+        private Gnode.Gnode _Node;
         private IProduct _Product;
-        public MCommand(Gnode node, IProduct product)
+        public MCommand(Gnode.Gnode node, IProduct product)
         {
             _Node = node;
             _Product = product;
@@ -34,22 +33,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             return null;
         }
 
-        private List<CNCSegment> Parse_M104(Gnode node, IProduct product)
+        private List<CNCSegment> Parse_M104(Gnode.Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
+            var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
             Register registerTempRef = toolHead.Heater.TemperatureReference;
           
-            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)node.Motion.ExtruderTemp* 1000);
+            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)node.Machine.ExtruderTemp* 1000);
             result.Add(setRatio.GetSegment());
 
             return result;
         }
 
-        private List<CNCSegment> Parse_M109(Gnode node, IProduct product)
+        private List<CNCSegment> Parse_M109(Gnode.Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = product.GetToolHeadById(node.Motion.ActiveTool);
+            var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
             Register registerTempRef = toolHead.Heater.TemperatureReference;
             Register registerTemp = toolHead.Heater.Temperature;
             Register registerAboveTemp = toolHead.Heater.AboveTemperature;
@@ -57,7 +56,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
                 registerTempRef.ArrayType,
                 registerTempRef.Index-1,   
-                new int[] {0 , (int)node.Motion.ExtruderTemp*1000,0, 1 },
+                new int[] {0 , (int)node.Machine.ExtruderTemp*1000,0, 1 },
                 registerAboveTemp.Index,
                 TriggerType.EqualTo,
                 0);

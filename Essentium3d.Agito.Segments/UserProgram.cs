@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3d.Agito.Segments
+namespace Essentium3D.Agito.Segments
 {
     public static class UserProgram
     { 

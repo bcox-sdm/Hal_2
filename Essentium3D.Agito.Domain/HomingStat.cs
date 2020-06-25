@@ -2,12 +2,12 @@
 
 namespace Essentium3D.Agito.Domain
 {
-    public enum HomingStat
+    public enum HomingStatType
     {
         [Description("No homing was done after power on or reset")]
         NoHoming = 0,
         [Description("The homing process has been successfully completed.")]
-        HomingSuccessfully = 100,
+        HomeSuccesful = 100,
         [Description("The homing process failed (and aborted) due to wrong parameter at HomingDef[] array parameter (the parameters related to each step are checked when each step starts during the homing process).")]
         Error1 = -1,
         [Description("The homing process failed (and aborted) due to timeout during one of the homing steps. Each step (if relevant) is defined with a timeout. In case this timeout pass and the step has not yet completed, it is an error.")]
@@ -24,6 +24,20 @@ namespace Essentium3D.Agito.Domain
         Error7 = -7,
         [Description("The homing process failed(and aborted) due to unexpected limit.This error is relevant only to one of the homing steps type: HOMING_TYPE_CHECK_THAT_OUT_OF_LIMITS.See more details below. ")]
         Error8 = -8,
-
+        Step1 = 1,
+        Step2 = 2,
+        Step3 = 3,
+        Step4 = 4,
+        Step5 = 5,
+        Step6 = 6,
+        Step7 = 7,
+        Step8 = 8,
+        Step9 = 9,
+        Step10 = 10,
+        Step11 = 11,
+        Step12 = 12,
+        Step13 = 13,
+        Step14 = 14,
+        Step15 = 15,
     }
 }

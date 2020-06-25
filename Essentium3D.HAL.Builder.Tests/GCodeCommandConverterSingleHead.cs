@@ -1,5 +1,4 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
+﻿using Essentium3D.Agito.Segments;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
@@ -8,6 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Essentium3D.Gnode;
 
 namespace Essentium3D.HAL.Builder.Tests
 {
@@ -18,11 +18,11 @@ namespace Essentium3D.HAL.Builder.Tests
         public void FactoryGTest()
         {
             Dictionary<char, double?> args = new Dictionary<char, double?>();
-            Gnode node = new Gnode('G', 1,
-                                    new MotionStatus() { },
+            Gnode.Gnode node = new Gnode.Gnode ('G', 1,
+                                    new MachineState() { },
                                     args);
             SingleHeadHSE product = new SingleHeadHSE();
-            IGnodeConverter result = GNodeCommandConverterFactory.Instance.Create(node, product);
+            IGnodeConverter  result = GNodeCommandConverterFactory.Instance.Create(node, product);
             Assert.IsInstanceOfType(result, typeof(GCommand));
 
         }
@@ -31,11 +31,11 @@ namespace Essentium3D.HAL.Builder.Tests
         public void FactoryMTest()
         {
             Dictionary<char, double?> args = new Dictionary<char, double?>();
-            Gnode node = new Gnode('M', 1,
-                                    new MotionStatus() { },
+            Gnode.Gnode node = new Gnode.Gnode ('M', 1,
+                                    new MachineState() { },
                                     args);
             SingleHeadHSE product = new SingleHeadHSE();
-            IGnodeConverter result = GNodeCommandConverterFactory.Instance.Create(node, product);
+            IGnodeConverter  result = GNodeCommandConverterFactory.Instance.Create(node, product);
             Assert.IsInstanceOfType(result, typeof(MCommand));
         }
 
@@ -43,11 +43,11 @@ namespace Essentium3D.HAL.Builder.Tests
         public void FactorySTest()
         {
             Dictionary<char, double?> args = new Dictionary<char, double?>();
-            Gnode node = new Gnode('S', 1,
-                                    new MotionStatus() { },
+            Gnode.Gnode node = new Gnode.Gnode ('S', 1,
+                                    new MachineState() { },
                                     args);
             SingleHeadHSE product = new SingleHeadHSE();
-            IGnodeConverter result = GNodeCommandConverterFactory.Instance.Create(node, product);
+            IGnodeConverter  result = GNodeCommandConverterFactory.Instance.Create(node, product);
             Assert.IsInstanceOfType(result, typeof(SCommand));
         }
 
@@ -55,11 +55,11 @@ namespace Essentium3D.HAL.Builder.Tests
         public void FactoryTTest()
         {
             Dictionary<char, double?> args = new Dictionary<char, double?>();
-            Gnode node = new Gnode('T', 1,
-                                    new MotionStatus() { },
+            Gnode.Gnode node = new Gnode.Gnode ('T', 1,
+                                    new MachineState() { },
                                     args);
             SingleHeadHSE product = new SingleHeadHSE();
-            IGnodeConverter result = GNodeCommandConverterFactory.Instance.Create(node, product);
+            IGnodeConverter  result = GNodeCommandConverterFactory.Instance.Create(node, product);
             Assert.IsInstanceOfType(result, typeof(TCommand));
         }
 
@@ -68,11 +68,11 @@ namespace Essentium3D.HAL.Builder.Tests
         public void GCommandParse()
         {
             Dictionary<char, double?> args = new Dictionary<char, double?>();
-            Gnode node = new Gnode('G', 1,
-                                    new MotionStatus() { },
+            Gnode.Gnode node = new Gnode.Gnode ('G', 1,
+                                    new MachineState() { },
                                     args);
             SingleHeadHSE product = new SingleHeadHSE();
-            IGnodeConverter result = GNodeCommandConverterFactory.Instance.Create(node, product);
+            IGnodeConverter  result = GNodeCommandConverterFactory.Instance.Create(node, product);
             Assert.IsNotNull(result.Parse());
 
         }
@@ -82,11 +82,11 @@ namespace Essentium3D.HAL.Builder.Tests
         public void MCommandParse()
         {
             Dictionary<char, double?> args = new Dictionary<char, double?>();
-            Gnode node = new Gnode('M', 104,
-                                    new MotionStatus() { },
+            Gnode.Gnode node = new Gnode.Gnode ('M', 104,
+                                    new MachineState() { },
                                     args);
             SingleHeadHSE product = new SingleHeadHSE();
-            IGnodeConverter result = GNodeCommandConverterFactory.Instance.Create(node, product);
+            IGnodeConverter  result = GNodeCommandConverterFactory.Instance.Create(node, product);
             Assert.IsNotNull(result.Parse());
 
         }
@@ -110,7 +110,7 @@ namespace Essentium3D.HAL.Builder.Tests
             using (StreamWriter testFile = new StreamWriter("C:\\Essentium/"+file.Name+".txt", false))
             {
                 SingleHeadHSE product = new SingleHeadHSE();
-                GnodeConverter GC = new GnodeConverter();
+                GnodeFactory  gnodeFactory = new GnodeFactory ();
 
                 List<CNCSegment> segments = product.InitialConfigurationSegments();
                 testFile.WriteLine("//Initial Configuration");
@@ -119,7 +119,6 @@ namespace Essentium3D.HAL.Builder.Tests
                     writeSegment(testFile, segment);
                 }
 
-                MotionStatus lastMotion = null;
                 using (StreamReader reader = File.OpenText(FileToProcess))
                 {
 
@@ -130,7 +129,7 @@ namespace Essentium3D.HAL.Builder.Tests
 
                         try
                         {
-                            Gnode gnode = GC.ConvertToGnode(line, lastMotion);
+                            Gnode.Gnode gnode = gnodeFactory.CreateGnode(line);
                             if (gnode.Code != -1)
                             {
                                 if (gnode.Command == 'G' && gnode.Code == 1) 

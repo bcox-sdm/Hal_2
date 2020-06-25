@@ -51,7 +51,7 @@ namespace Essentium3D.Archimedes
         {
             foreach (var ctrl in controllers)
             {
-                ctrl.CNC.Clear();
+                ctrl.CNCA.Clear();
             }
         }
     }

@@ -1,15 +1,25 @@
-﻿using Essentium.Converter;
-using Essentium3d.Agito.Segments;
+﻿using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Gnode;
+
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProduct
     {
+        double XYDistance { get; set; }
+        double ZDistance { get; set; }
+        double EDistance { get; set; }
+
+        double XYSpeed { get; set; }
+        double ZSpeed { get; set; }
+        double ESpeed { get; set; }
+
         Axis GetToolHeadAxis(string CNCName, int ToolHeadId);
         ToolHead GetToolHeadById(int toolHeadId);
 
@@ -22,12 +32,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         //TODO: These methods are too specific of Agito
         Register GetRegister(string name, int ToolHeadId);
         List<Controller> Controllers { get; set; }
-        List<CNCSegment> ParseGnodeToSegment(List<Gnode> nodes);
-        List<CNCSegment> ParseGnodeToSegment(Gnode node);
-        void InitialPosition();
-        void SetCNCStepMode(bool stepMode);
+        List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes);
+        List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node);
+        void SetCNCStepMode(ON_OFF stepMode);
         List<CNCSegment> InitialConfigurationSegments();
         InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
+
         void StartCNC();
         void SyncAxes_Enable();
         void SyncAxes_Disable();
@@ -37,5 +47,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void Connect();
         void Disconnect();
         void ClearCNC();
+        bool IsPrinting();
     }
 }

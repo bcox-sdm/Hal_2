@@ -10,96 +10,108 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Core.Enum;
 using Essentium3D.Agito.ErrorHandler.Register;
+using System.Threading;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
-        
-        public void Connect()
+        /// <summary>
+        /// Initialize the connection with the controller using messenger connection data, if necessary it will restart AACommServer and retry to connect.
+        /// </summary>
+        public bool Connect()
         {
-            
-            bool forceAboutData = false;
-            ConnectResult connectResult = messenger.Connect(forceAboutData);
-            switch (connectResult)
+            if(Messenger.Connect())
             {
-                case ConnectResult.Success:
-                    ControllerType controllerType = (ControllerType) messenger.AACommControllerType;
-                    Logger.WriteLine($"Successful Connection to {messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType),controllerType)} ");
-                    Task.Run(() => { RequestAllStat(); });
-                    break;
-                case ConnectResult.AlreadyConnected:
-                    Logger.WriteLine($"ConnectResult.AlreadyConnected: { messenger.IpAddress }");
-                    break;
-                case ConnectResult.AACommServerNotRunning:
-                case ConnectResult.InvalidControllerType:
-                case ConnectResult.FailIdentity:
-                case ConnectResult.FailControllerType:
-                    Logger.WriteLine($"ConnectResult.FailControllerType: { messenger.IpAddress }");
-                    Logger.WriteLine($"Attempting to reconnect AACommServer...");
-                    if (messenger.RestartAACommServer())
-                    {
-                        Logger.WriteLine("AACommServer Restarted Succesfully");
-                        connectResult = messenger.Connect(forceAboutData);
-                        if(connectResult == ConnectResult.Success)
-                        {
-                            controllerType = (ControllerType)messenger.AACommControllerType;
-                            Logger.WriteLine($"Successful Connection to {messenger.IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
-                            break;
-                        }
-                        else
-                            Logger.WriteLine($"Connection to {messenger.IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
-                        
-                    }
-                    else
-                        Logger.WriteLine("Failed to Restart Server");
-                    throw new AgitoConnectionException(connectResult);
-                case ConnectResult.FailControllerInBootMode:
-                case ConnectResult.CorruptAboutFile:
-                case ConnectResult.InvalidConnectionData:
-                case ConnectResult.RequiredConnectionUnavailable:
-                case ConnectResult.FailIOOperation:
-                case ConnectResult.FailOpenCommHandler:
-                case ConnectResult.FailRS232ClearBuffer:
-                case ConnectResult.FailRS232CableType:
-                case ConnectResult.FailCANDelay:
-                case ConnectResult.FailAboutData:
-                case ConnectResult.CANLibMissing:
-                    Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { messenger.IpAddress }");
-                    throw new AgitoConnectionException(connectResult);
-                default:
-                    Logger.WriteLine($"Connection to  {messenger.IpAddress} does not work correctly, ({connectResult.ToString()})");
-                    throw new AgitoConnectionException(connectResult);
+                this.AllStatTimer.Start();
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Returns true if all listed axes are connected to the controller
+        /// </summary>
+        private bool CheckAxesConnected() =>  AxesList.All(axis => axis.ConnectionStatus == CiStatus_1.CONNECTED);
+
+
+        /// <summary>
+        /// Reset will perform a software reset of the controller.
+        /// All the processes will start the same as during power up.
+        /// All the parameters that are saved in flash will be reloaded from flash and override their current values.Any parameters that are not saved to flash will have their default values.
+        /// </summary>
+
+        public void ResetController()
+        {
+            Logger.WriteLine($"Reseting Controller {Messenger.IpAddress}");
+            AllStatTimer.Stop();
+            Messenger.SendMessage(new AACommMessage($"AReset"));
+            
+            //TODO:Wait for controller to Reset.
+        }
+
+        /// <summary>
+        /// Save will save the parameters to a non-volatile (flash) memory.
+        /// After the Save command is entered, first the previous contents of the parameter area in the non-volatile memory is erased.Then, all the parameters that should be saved to flash are copied from the volatile memory to the flash.
+        /// All axis should be turned off when this command is called.
+        /// </summary>
+        public void Save()
+        {
+            Messenger.SendMessage(new AACommMessage($"ASave"));
+        }
+
+        /// <summary>
+        /// Starts pulling AllStat data
+        /// </summary>
+        public void StartAllStatTimer()
+        {
+            this.AllStatTimer.Interval = this.AllStatRefreshPeriod;
+            this.AllStatTimer.Start();
+        }
+
+        /// <summary>
+        /// Stop requesting AllStat Data
+        /// </summary>
+        public void StopAllStatTimer()
+        {
+            IsAllStatValid = false;
+            this.AllStatTimer.Stop();
+        }
+
+        /// <summary>
+        /// Reset all connected Axes
+        /// </summary>
+        public void ResetAxes()
+        {
+            foreach(Axis axis in this.AxesList)
+            {
+                axis.Reset();
             }
         }
 
-        private void CreateCNC()
-        {
-            CNC = new CNC(messenger);
-        }
-
-        
-
-        public void ResetAxes()
-        {
-            throw new NotImplementedException();
-        }
-
+        /// <summary>
+        /// Disconnect from Controller
+        /// </summary>
         public void Disconnect()
         {
-            messenger.Disconnect();
+            StopAllStatTimer();
+            Messenger.Disconnect();
         }
 
-
-        public void SendRegister(string register)
+        /// <summary>
+        /// Send Data to a Register
+        /// </summary>
+        /// <param name="register"></param>
+        /// <param name="value"></param>
+        public void SetRegister<T>(string register, T value)
         {
-
-            messenger.SendMessage(new AACommMessage(OnSendRegisterIsCalled, register, MessageType.Regular));
-            _sendRegisterInProgress = true;
-            do
-            {
-            } while (_sendRegisterInProgress);
+            Messenger.SetRegister<T>(register, value);
         }
+
+        /// <summary>
+        /// Get Data from Register
+        /// </summary>
+        /// <param name="register"></param>
+        public T GetRegister<T>(string register) => Messenger.GetRegister<T>(register);
 
         /// <summary>
         /// Returns register by using the Register name
@@ -114,84 +126,6 @@ namespace Essentium3D.Agito.Core
             return register.ToString();
         }
 
-        #region AllStat Methods
-
-        /// <summary>
-        /// Request AllStat to Agito controller 
-        /// </summary>
-        public void RequestAllStat()
-        {
-            AACommEventArgs response = messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}",MessageType.About));
-            if(messenger.MessageMode == SyncMode.SYNC)
-            {
-                // TODO AIdentity[25] gives the 127 hardcode 
-                AllStat = new AllStatInterpreter(127)
-                .ParseAllStatData(GetAxesMask(),
-                    messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                    (int)GroupMask.All,
-                    response.MsgReceived);
-
-                DefragmentAllStat();
-                // TODO: check Axis Limits
-                // TODO: Sensors and periferals
-            }
-        }
-
-        /// <summary>
-        /// Extract AllStat data
-        /// </summary>
-        public void DefragmentAllStat()
-        {
-            FieldInfo[] allStatFields = AllStat.GetType().GetFields();
-
-            foreach (Axis axis in AxesList)
-            {
-                var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.PortId.ToString());
-                ExtractAxisDataFromAllStat((AllStatAxisData)allStatAxisData.GetValue(AllStat), axis);
-            }
-
-            //TODO: Get Controller Data
-            //TODO: Error Management
-        }
-
-        /// <summary>
-        /// Extract Allstat data from requested <paramref name="axis"/>
-        /// </summary>
-        /// <param name="allStatdata"></param>
-        /// <param name="axis"></param>
-        private void ExtractAxisDataFromAllStat(AllStatAxisData allStatdata, Axis axis)
-        {
-            CNC.FreeSpace = Convert.ToInt32(allStatdata.CNCAStatus_7);
-
-            if (axis != null)
-            {
-                axis.Motor = (ON_OFF)allStatdata.MotorOn;
-                axis.Position = allStatdata.Pos;
-                axis.MotionStat = (MotionStat)allStatdata.MotionStat;
-                axis.HomingStat = (HomingStat)allStatdata.HomingStat;
-                axis.MotionReason = (MotionReason)allStatdata.MotionReason;
-                var cncMotionStatus = allStatdata.CNCAStatus_10;
-                cncMotionStatus &= 0x1;
-                axis.CNCMotionStat = (CNCMotionStat)cncMotionStatus;
-                //axis.MotorFault =  new MotorFault(data.ConFlt);
-                //axis.Faults(data.ConFlt);
-            }
-        }
-
-        /// <summary>
-        /// Function used on AllStat. Calculates the mask that represent the connected axes.
-        /// </summary>
-        /// <returns></returns>
-        private int GetAxesMask()
-        {
-            int axesMask = 0;
-            foreach (Axis axis in AxesList)
-            {
-                int mask = 0x1 << (int)(axis.PortId - PortId.A);
-                axesMask |= mask;
-            }
-            return axesMask;
-        }
-        #endregion
+        
     }
 }

@@ -35,10 +35,6 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public Controller Create(string propertiesConfigurationFile, List<Axis> axesList, Messenger messenger)
-        {
-            return new Controller(propertiesConfigurationFile, messenger, axesList);
-        }
 
         public Controller Create(string configurationPropertiesFile, ControllerConfiguration configuration,  List<Axis> axesList, List<Register> registersList, Messenger messenger)
         {

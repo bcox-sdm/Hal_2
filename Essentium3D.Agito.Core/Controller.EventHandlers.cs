@@ -1,11 +1,20 @@
 ﻿using AAComm.Services;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler;
+using System;
+using System.Timers;
 
 namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
-        #region Call Back
+        // Specify what you want to happen when the Elapsed event is raised.
+        private void OnAllStatTimedEvent(object source, ElapsedEventArgs e)
+        {
+            this.RequestAllStat();
+        }
+
+        #region AsyncSendMessage CallBack handlers
         /// <summary>
         /// Callback Handler for AllStat 
         /// </summary>
@@ -18,18 +27,33 @@ namespace Essentium3D.Agito.Core
                 // TODO AIdentity[25] gives the 127 hardcode 
                 AllStat = new AllStatInterpreter(127)
                 .ParseAllStatData(GetAxesMask(),
-                    messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
                     (int)GroupMask.All,
                     response.MsgReceived);
 
                 DefragmentAllStat();
+                // TODO: Check Axis Errors
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferals
-                RequestAllStat();
             }
 
         }
 
+        /// <summary>
+        /// This Event is used to report that a message to Agito responded with IsError or IsBoot
+        /// </summary>
+        public event EventHandler<AgitoWrapperEventArgs> AxesErrorEvent;
+
+        /// <summary>
+        /// This is the trigger to invoke thge Agito Message Error Event
+        /// </summary>
+        /// <param name="e"></param>
+        protected virtual void OnAxesErrorEvent(AgitoWrapperEventArgs e)
+        {
+            AxesErrorEvent?.Invoke(this, e);
+        }
+
+        /*
         /// <summary>
         /// Callback handler for Register Call
         /// </summary>
@@ -39,6 +63,7 @@ namespace Essentium3D.Agito.Core
         {
             _sendRegisterInProgress = false;
         }
+        */
         #endregion
     }
 }
