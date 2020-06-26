@@ -24,5 +24,6 @@ namespace Essentium3D.Agito.ErrorHandler
         OUT_LIMITS = 1006,
         CONNECTION_ERROR = 1007,
         AXES_CONNECTION_ERROR = 1008,
+        AXES_ERRORS = 1009,
     }
 }

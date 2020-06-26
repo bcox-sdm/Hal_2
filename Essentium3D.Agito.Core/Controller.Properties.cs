@@ -41,6 +41,18 @@ namespace Essentium3D.Agito.Core
         public AllStatData AllStat { get; internal set; }
 
         /// <summary>
+        /// Interrupt thread until all stat is refreshed
+        /// </summary>
+        public void WaitNewAllStat()
+        {
+            var startTime = Time;
+            while(startTime == Time)
+            {
+                Thread.Sleep(100);
+            }
+        }
+
+        /// <summary>
         /// Configures the refresh rate in milliseconds to pull AllStat data
         /// </summary>
         public double AllStatRefreshPeriod { get; set; } = 500;

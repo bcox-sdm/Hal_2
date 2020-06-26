@@ -34,14 +34,26 @@ namespace Essentium3D.Agito.Core
                 if (!CheckAxesConnected() & !AxesError)
                 {
                     AxesError = true;
-                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{this}"));
+                    StringBuilder sb = new StringBuilder();
+                    AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
+                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
                 }
+                if (CheckAxesErrors() & !AxesError)
+                {
+                    AxesError = true;
+                    StringBuilder sb = new StringBuilder();
+                    AxesList.FindAll(a => a.StatusParams.ConFlt != ConFlt.NO_FAULT).ForEach(a => sb.Append($"{a.CNCName}.{a.StatusParams.ConFlt}, "));
+                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_ERRORS, $"{sb}"));
+                }
+
                 IsAllStatValid = true;
                    
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferals
             }
         }
+
+        
 
         /// <summary>
         /// Extract AllStat data
