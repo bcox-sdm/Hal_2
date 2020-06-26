@@ -113,9 +113,11 @@ namespace Essentium3D.Agito.Core
             try
             {
                 //Helper class to check limits
-                Keyword<T> keyword = new Keyword<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
-                //Prepare and Send Message
-                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic} = {keyword.SetValueForMessage(value)}");
+                string[] parameters = param.Split('[');
+                MessageData infoData = CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
+                Keyword<T> keyword = new Keyword<T>(infoData);
+                string index = parameters.Length > 1 ? "[" + parameters[1] : "";
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}{index} = {keyword.SetValueForMessage(value)}");
                 AACommEventArgs result = SendMessage(message);
                 if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
                     return false;
@@ -145,8 +147,11 @@ namespace Essentium3D.Agito.Core
             //Helper class to check limits and convert values to desired units
             try
             {
-                Keyword<T> keyword = new Keyword<T>(CommAPI.MessagesContainer.GetDataFromMnemonic(param));
-                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+                string[] parameters = param.Split('[');
+                MessageData infoData = CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
+                Keyword<T> keyword = new Keyword<T>(infoData);
+                string index = parameters.Length > 1 ? "[" + parameters[1] : "";
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}{index}");
 
                 //Prepare and Send Message
                 AACommEventArgs result = SendMessage(message);

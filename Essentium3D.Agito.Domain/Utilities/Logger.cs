@@ -16,15 +16,24 @@ namespace Essentium3D.Agito.Domain.Utilities
         /// Write the messege line with a Time Stamp
         /// </summary>
         /// <param name="msg"> Message </param>
-        /// <param name="debugMode"> True to use Debug.WriteLine or False for Console.WriteLine</param>
-        public static void WriteLine(string msg, bool debugMode = false)
+        public static void WriteLine(string msg)
         {
             msg = DateTime.Now + " " + msg;
-            if (debugMode)
-                Debug.WriteLine(msg);
-            else
-                Console.WriteLine(msg);
+            Console.WriteLine(msg);
         }
+
+        public static void ClearLastLine()
+        {
+            int currentLineCursor = Console.CursorTop;
+            Console.SetCursorPosition(0, Console.CursorTop - 1);
+            Console.SetCursorPosition(0, Console.CursorTop);
+            Console.Write(new string(' ', Console.WindowWidth));
+            Console.SetCursorPosition(0, currentLineCursor -1);
+
+
+        }
+
+
 
     }
 }

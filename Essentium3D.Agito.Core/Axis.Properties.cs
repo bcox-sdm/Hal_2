@@ -81,22 +81,27 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns true if axis is homing
         /// </summary>
-        public bool IsHomeInProgress => ((int)StatusParams.HomingStat > 0) & ((int)StatusParams.HomingStat < 100);
+        public bool IsHomeInProgress => ((int)HomingStatus > 0) & ((int)HomingStatus < 100);
 
         /// <summary>
         /// Returns true if axis there was an error in homing
         /// </summary>
-        public bool IsHomeError => ((int)StatusParams.HomingStat < 0);
+        public bool IsHomeError => ((int)HomingStatus < 0);
 
         /// <summary>
         /// Returns true if axis has been home succesfully
         /// </summary>
-        public bool IsHomeSuccesful => StatusParams.HomingStat == HomingStatType.HomeSuccesful;
+        public bool IsHomeSuccesful => HomingStatus == HomingStatType.HomeSuccesful;
 
         /// <summary>
         /// Returns true if axis is missing home
         /// </summary>
-        public bool IsHomeMissing => StatusParams.HomingStat == HomingStatType.NoHoming;
+        public bool IsHomeMissing => HomingStatus == HomingStatType.NoHoming;
+
+        /// <summary>
+        /// Returns true if in Motion
+        /// </summary>
+        public bool IsInMotion => MotionStatus != MotionStatType.NotInMotion;
 
         #region Agito Keywords Keywords 
 
@@ -210,7 +215,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// OperationMode determines what control loops will be activated.
         /// </summary>
-        public OperationModeType OperationMode
+        internal OperationModeType OperationMode
         {
             get
             {
@@ -226,7 +231,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Determined the type of motion that will be performed after the next Begin command. MotionMode cannot be changed until the current motion ends.
         /// </summary>
-        public MotionModeType MotionMode
+        internal MotionModeType MotionMode
         {
             get
             {
@@ -269,6 +274,27 @@ namespace Essentium3D.Agito.Core
             get
             {
                 return ConvertToUserUnits(Messenger.GetParameter<int>("Pos", this.PortIdChar));
+            }
+        }
+
+        /// <summary> 
+        /// MotionStat reports the status of the current motion. Each bit in MotionStat represents a motion state. It is possible that more than one bit will be on in certain cases. When the motor is not in motion MotionStat = 0. 
+        /// </summary>
+        private MotionStatType MotionStatus => (MotionStatType)Messenger.GetParameter<int>("MotionStat", this.PortIdChar);
+
+        /// <summary> 
+        /// Used to report status of homing
+        /// </summary> 
+        private HomingStatType HomingStatus => (HomingStatType)Messenger.GetParameter<int>("HomingStat", this.PortIdChar);
+
+        /// <summary>
+        /// Returns the current velocity of the Axis in UserUnits
+        /// </summary>
+        public double Velocity
+        {
+            get
+            {
+                return ConvertToUserUnits(Messenger.GetParameter<int>("Vel[2]", this.PortIdChar));
             }
         }
 

@@ -11,7 +11,7 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-
+        
         #region Helpers
 
         /// <summary>
@@ -47,7 +47,7 @@ namespace Essentium3D.Agito.Core
         /// The motion that begins uses all the relevant parameters as they were set before the Begin command was entered: speed, acceleration, deceleration, jerk, position target.
         /// After “Begin” is entered the motion parameters can be changed on the fly and will take effect immediately.
         /// </summary>
-        public void BeginMotion()
+        internal void BeginMotion()
         {
             Messenger.SendCommand("Begin", PortIdChar);
         }
@@ -59,6 +59,17 @@ namespace Essentium3D.Agito.Core
         public void Home()
         {
             Messenger.SetParameter<ON_OFF>("HomingOn", ON_OFF.ON, PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets the position limits for minimum and maximum
+        /// </summary>
+        /// <param name="min"> in UserUnits </param>
+        /// <param name="max"> in UserUnits </param>
+        public void SetPositionLimits(double min, double max)
+        {
+            Messenger.SetParameter<int>("RevPLim", ConvertToCounts(min), this.PortIdChar);
+            Messenger.SetParameter<int>("FwdPLim", ConvertToCounts(max), this.PortIdChar);
         }
 
         /// <summary>
@@ -152,13 +163,14 @@ namespace Essentium3D.Agito.Core
         /// Commands an absolute Point to Point motion based on <paramref name="position"/>.
         /// </summary>
         /// <param name="position"> In User Units </param>
-        public void MoveAbsolute(double position)
+        public void MoveAbsolute(double position, double speed)
         {
             //Logger.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
             Stop();
             MotionMode = MotionModeType.PTP;
             RelTrgt = 0;
             AbsTrgt = position;
+            Speed = speed;
             Enable();
             BeginMotion();
         }
