@@ -20,7 +20,7 @@ namespace Essentium3D.Agito.Core.ConsoleTester
         
         static void Main(string[] args)
         {
-            Demo1_XY_Motion.Demo1_Run();   
+            Demo1_XY_Motion.Run();   
         }
 
        

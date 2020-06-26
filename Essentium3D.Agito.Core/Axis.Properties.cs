@@ -71,7 +71,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns true if there is no fault in the axis
         /// </summary>
-        public bool NoFault => StatusParams.ConFlt == ConFlt.NO_FAULT;
+        public bool NoFault => ConFlt == ConFlt.NO_FAULT;
 
         /// <summary>
         /// Returns true if axis is already commutated
@@ -286,6 +286,12 @@ namespace Essentium3D.Agito.Core
         /// Used to report status of homing
         /// </summary> 
         private HomingStatType HomingStatus => (HomingStatType)Messenger.GetParameter<int>("HomingStat", this.PortIdChar);
+
+
+        /// <summary> 
+        /// Used to report axes errors
+        /// </summary> 
+        private ConFlt ConFlt => (ConFlt)Messenger.GetParameter<int>("ConFlt", this.PortIdChar);
 
         /// <summary>
         /// Returns the current velocity of the Axis in UserUnits

@@ -15,9 +15,14 @@ namespace Agito.Core.Tester
 {
     static class Demo1_XY_Motion
     {
-        public static void Demo1_Run()
-        {
+        private static Task mainLoopTask;
+        private static CancellationTokenSource source = new CancellationTokenSource();
+        private static CancellationToken cancellationToken;
 
+
+
+        public static void Run()
+        {
             ConfigureMessenger(out Messenger messenger);
             ConfigureAxes(out Axis X, out Axis Y, messenger);
             List<Axis> axesList = new List<Axis> { X, Y };
@@ -26,87 +31,97 @@ namespace Agito.Core.Tester
             Controller controller = new Controller(messenger, axesList);
             controller.AxesErrorEvent += Controller_AxesErrorEvent;
 
-            //Main Program
+
+
             try
             {
-                if (!controller.Connect())
-                    throw new Exception("Not Possible to connect to controllers");
-                controller.WaitNewAllStat();
+                cancellationToken = source.Token;
+                Action p = () =>
+                   {
+                    //Main Program
 
-                if (!controller.CheckAxesConnected())
-                    throw new Exception("One of the axis is not connected");
+                    if (!controller.Connect())
+                           throw new Exception("Not Possible to connect to controllers");
+                       controller.WaitNewAllStat();
 
-                //load initial configuration
-                Logger.WriteLine($"Downloading Parameters to Axes...");
-                controller.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
-                Logger.WriteLine($"Waiting for AllStat..");
+                       if (!controller.CheckAxesConnected())
+                           throw new Exception("One of the axis is not connected");
 
-                controller.WaitNewAllStat();
-                Logger.WriteLine($"Checking Commutation..");
-                if (!controller.AxesList.All(axis => axis.IsCommutated))
-                    throw new Exception("One of the axis is not commutated");
+                    //load initial configuration
+                    Logger.WriteLine($"Downloading Parameters to Axes...");
+                       controller.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
+                       Logger.WriteLine($"Waiting for AllStat..");
 
-                Logger.WriteLine($"Reseting Axes..");
-                controller.ResetAxes();
-                Logger.WriteLine($"Checking if all Axes are Ok..");
-                if (!controller.AxesList.All(axis => axis.NoFault))
-                    throw new Exception("One of the axis has a fault");
+                       controller.WaitNewAllStat();
+                       Logger.WriteLine($"Checking Commutation..");
+                       if (!controller.AxesList.All(axis => axis.IsCommutated))
+                           throw new Exception("One of the axis is not commutated");
 
-                Logger.WriteLine($"Starting Homing...");
-                X.Home();
-                Y.Home();
-                Logger.WriteLine($"Waiting for Homing...");
-                while (controller.AxesList.Any(axis => axis.IsHomeInProgress))
-                {
-                    Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
-                    Thread.Sleep(200);
-                    Logger.ClearLastLine();
-                }
-                Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
-                if (controller.AxesList.Any(axis => axis.IsHomeError))
-                    throw new Exception("One of the axis has home error");
-                if (!controller.AxesList.Any(axis => axis.IsHomeSuccesful))
-                    throw new Exception("Unknown Home Error");
-                Logger.WriteLine($"Succesful Home");
+                       Logger.WriteLine($"Reseting Axes..");
+                       controller.ResetAxes();
+                       Logger.WriteLine($"Checking if all Axes are Ok..");
+                       if (!controller.AxesList.All(axis => axis.NoFault))
+                           throw new Exception("One of the axis has a fault");
 
-                X.Disable();
-                Y.Disable();
-                X.SetPosition(0);
-                Y.SetPosition(0);
-                X.SetPositionLimits(-100.0, 100.0);
-                Y.SetPositionLimits(-100.0, 100.0);
+                       Logger.WriteLine($"Starting Homing...");
+                       X.Home();
+                       Y.Home();
+                       Logger.WriteLine($"Waiting for Homing...");
+                       while (controller.AxesList.Any(axis => axis.IsHomeInProgress))
+                       {
+                           Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
+                           Thread.Sleep(200);
+                           Logger.ClearLastLine();
+                       }
+                       Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
+                       if (controller.AxesList.Any(axis => axis.IsHomeError))
+                           throw new Exception("One of the axis has home error");
+                       if (!controller.AxesList.Any(axis => axis.IsHomeSuccesful))
+                           throw new Exception("Unknown Home Error");
+                       Logger.WriteLine($"Succesful Home");
 
-                Logger.WriteLine($"Starting Jogging on X:10mm/s and Y:5mm/s");
-                X.JogVelocity(Directions.POSITIVE, speed: 10);
-                Y.JogVelocity(Directions.NEGATIVE, speed: 5);
-                for (int i = 0; i < 10; ++i)
-                {
-                    Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
-                    Thread.Sleep(1000);
-                    Logger.ClearLastLine();
-                }
-                X.Stop();
-                Y.Stop();
-                Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
-                controller.WaitNewAllStat();
-                while (X.IsInMotion || Y.IsInMotion)
-                {
-                    Thread.Sleep(100);
-                }
+                       X.Disable();
+                       Y.Disable();
+                       X.SetPosition(0);
+                       Y.SetPosition(0);
+                       X.SetPositionLimits(0, 100.0);
+                       Y.SetPositionLimits(0, 100.0);
 
-                Logger.WriteLine($"Starting X Abs Move to 10mm and Y 20mm");
-                X.MoveAbsolute(position: 10, speed: 10);
-                Y.MoveAbsolute(position: 20, speed: 10);
-                controller.WaitNewAllStat();
-                while (X.IsInMotion || Y.IsInMotion)
-                {
-                    Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
-                    Thread.Sleep(500);
-                    Logger.ClearLastLine();
-                }
+                       Logger.WriteLine($"Starting Jogging on X:10mm/s and Y:5mm/s");
+                       X.JogVelocity(Directions.POSITIVE, speed: 5);
+                       Y.JogVelocity(Directions.NEGATIVE, speed: 5);
+                       for (int i = 0; i < 2; ++i)
+                       {
+                           Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
+                           Thread.Sleep(1000);
+                           Logger.ClearLastLine();
+                       }
+                       X.Stop();
+                       Y.Stop();
+                       Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
+                       controller.WaitNewAllStat();
+                       while (X.IsInMotion || Y.IsInMotion)
+                       {
+                           Thread.Sleep(100);
+                       }
 
-                Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
+                       Logger.WriteLine($"Starting X Abs Move to 10mm and Y 20mm");
+                       X.MoveAbsolute(position: 10, speed: 10);
+                       Y.MoveAbsolute(position: 20, speed: 10);
+                       controller.WaitNewAllStat();
+                       while (X.IsInMotion || Y.IsInMotion)
+                       {
+                           Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
+                           Thread.Sleep(500);
+                           Logger.ClearLastLine();
+                       }
 
+                       Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
+                       Logger.WriteLine($"Finished");
+
+                   };
+                mainLoopTask = Task.Run(p, cancellationToken);
+                mainLoopTask.Wait();
             }
             catch (Exception ex)
             {
@@ -174,11 +189,23 @@ namespace Agito.Core.Tester
         private static void Controller_AxesErrorEvent(object sender, AgitoWrapperEventArgs e)
         {
             Logger.WriteLine($"Axes Error in Module: {e.Module} with Code: {e.Code}");
+            switch (e.Code)
+            {
+                case AgitoWrapperErrorCodes.AXES_ERRORS:
+                    source.Cancel();
+                    break;
+            }
         }
 
         private static void Messenger_MessageErrorEvent(object sender, AgitoWrapperEventArgs e)
         {
             Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
+            switch(e.Code)
+            {
+                case AgitoWrapperErrorCodes.MESSAGE_ERROR:
+                    source.Cancel();
+                    break;
+            }
         }
 
         private static void Axis_ParameterLimitsEvent(object sender, AgitoWrapperEventArgs e)
