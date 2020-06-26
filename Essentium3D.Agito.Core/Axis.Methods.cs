@@ -146,7 +146,8 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         /// <param name="direction"> Postive or Negative </param>
         /// <param name="distance"> In User Units </param>
-        public void MoveRelative(Directions direction, double distance)
+        /// <param name="speed"> In User Units/s </param>
+        public void MoveRelative(Directions direction, double distance, double speed)
         {
             //Logger.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");
             Stop();
@@ -155,6 +156,7 @@ namespace Essentium3D.Agito.Core
                 RelTrgt = Math.Abs(distance) * -1;
             else if (direction == Directions.POSITIVE)
                 RelTrgt = Math.Abs(distance);
+            Speed = Math.Abs(speed); 
             Enable();
             BeginMotion();
         }

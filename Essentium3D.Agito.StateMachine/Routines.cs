@@ -133,7 +133,7 @@ namespace Essentium3D.Agito.StateMachine
             switch (jogType)
             {
                 case JogType.DISTANCE:
-                    _wrapper.AxisMethods.MoveRelative(axis, direction, distance);
+                    _wrapper.AxisMethods.MoveRelative(axis, direction, distance, speed);
                     break;
                 case JogType.VELOCITY:
                     _wrapper.AxisMethods.JogVelocity(axis, direction, speed);

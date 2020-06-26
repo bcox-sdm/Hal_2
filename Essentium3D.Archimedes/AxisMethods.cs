@@ -43,13 +43,13 @@ namespace Essentium3D.Archimedes
 
         }
 
-        public void MoveAbsolute(Axis axis, double position)
+        public void MoveAbsolute(Axis axis, double position, double speed)
         {
-            axis.MoveAbsolute(position);
+            axis.MoveAbsolute(position, speed);
         }
-        public void MoveRelative(Axis axis, Directions direction, double distance)
+        public void MoveRelative(Axis axis, Directions direction, double distance, double speed)
         {
-            axis.MoveRelative(direction, distance);
+            axis.MoveRelative(direction, distance, speed);
         }
 
         public void JogVelocity(Axis axis, Directions direction, double speed)
