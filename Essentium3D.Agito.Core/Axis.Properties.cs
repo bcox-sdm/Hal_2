@@ -64,11 +64,6 @@ namespace Essentium3D.Agito.Core
         public AxisConfiguration InitialConfiguration { get; set;}
 
         /// <summary>
-        /// Provides Status information about the connection status to the controller
-        /// </summary>
-        public CiStatus_1 ConnectionStatus => (CiStatus_1)StatusParams.CIStatus[0];
-
-        /// <summary>
         /// Returns true if there is no fault in the axis
         /// </summary>
         public bool NoFault => ConFlt == ConFlt.NO_FAULT;
@@ -76,7 +71,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns true if axis is already commutated
         /// </summary>
-        public bool IsCommutated => StatusParams.ComtStatus[0] >= 100;
+        public bool IsCommutated => ComtStatus_1 >= 100;
 
         /// <summary>
         /// Returns true if axis is homing
@@ -292,6 +287,16 @@ namespace Essentium3D.Agito.Core
         /// Used to report axes errors
         /// </summary> 
         private ConFlt ConFlt => (ConFlt)Messenger.GetParameter<int>("ConFlt", this.PortIdChar);
+
+        /// <summary>
+        /// Provides Status information about the connection status of the Amplifier to the controller
+        /// </summary>
+        public CiStatus_1 ConnectionStatus => (CiStatus_1)Messenger.GetParameter<int>("CIStatus[1]", this.PortIdChar);
+
+        /// <summary>
+        /// Contains the Commutation status
+        /// </summary>
+        private int ComtStatus_1 => Messenger.GetParameter<int>("ComtStatus[1]", this.PortIdChar);
 
         /// <summary>
         /// Returns the current velocity of the Axis in UserUnits
