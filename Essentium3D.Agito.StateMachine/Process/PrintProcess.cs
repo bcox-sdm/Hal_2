@@ -132,7 +132,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetZVelocity(double velocity) => _routines.SetZVelocity(velocity);
         public void SetEVelocity(double velocity) => _routines.SetEVelocity(velocity);
 
-        public void SetXYDistance(double distance) => _routines.SetEDistance(distance);
+        public void SetXYDistance(double distance) => _routines.SetXYDistance(distance);
         public void SetZDistance(double distance) => _routines.SetZDistance(distance);
         public void SetEDistance(double distance) => _routines.SetEDistance(distance);
         public void SetHozzleStatus(bool value) => _routines.Hozzle(value);

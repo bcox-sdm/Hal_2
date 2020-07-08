@@ -214,12 +214,12 @@ namespace Essentium3D.Agito.Core
         {
             get
             {
-                return Messenger.GetParameter<OperationModeType>("OperationMode", this.PortIdChar);
+                return (OperationModeType)Messenger.GetParameter<int>("OperationMode", this.PortIdChar);
             }
             set
             {
                 Disable();
-                Messenger.SetParameter<OperationModeType>("OperationMode", value, this.PortIdChar);
+                Messenger.SetParameter<int>("OperationMode", (int)value, this.PortIdChar);
             }
         }
 
@@ -230,11 +230,11 @@ namespace Essentium3D.Agito.Core
         {
             get
             {
-                return Messenger.GetParameter<MotionModeType>("MotionMode", this.PortIdChar);
+                return (MotionModeType)Messenger.GetParameter<int>("MotionMode", this.PortIdChar);
             }
             set
             {
-                Messenger.SetParameter<MotionModeType>("MotionMode", value, this.PortIdChar);
+                Messenger.SetParameter<int>("MotionMode", (int)value, this.PortIdChar);
             }
         }
 
@@ -352,11 +352,11 @@ namespace Essentium3D.Agito.Core
         {
             get
             {
-                return Messenger.GetParameter<JerkTime>("Jerk", this.PortIdChar);
+                return (JerkTime)Messenger.GetParameter<int>("Jerk", this.PortIdChar);
             }
             set
             {
-                Messenger.SetParameter<JerkTime>("Jerk", value, this.PortIdChar);
+                Messenger.SetParameter<int>("Jerk", (int)value, this.PortIdChar);
             }
         }
 
