@@ -93,13 +93,13 @@ namespace Agito.Core.Tester
                        Y.JogVelocity(Directions.POSITIVE, speed: 5);
                        for (int i = 0; i < 5; ++i)
                        {
-                           Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
+                           Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
                            Thread.Sleep(1000);
                            Logger.ClearLastLine();
                        }
                        X.Stop();
                        Y.Stop();
-                       Logger.WriteLine($"X Pos{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
+                       Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
                        controller.WaitNewAllStat();
                        while (X.IsInMotion || Y.IsInMotion)
                        {
@@ -122,7 +122,11 @@ namespace Agito.Core.Tester
 
                    };
                 mainLoopTask = Task.Run(p, cancellationToken);
-                mainLoopTask.Wait();
+                while(!Console.KeyAvailable)
+                {
+                    Thread.Sleep(500);
+                }
+                source.Cancel();
             }
             catch (Exception ex)
             {
