@@ -31,7 +31,7 @@ namespace Essentium3D.Agito.Core
 
                 DefragmentAllStat();
 
-                if (!CheckAxesConnected() & !AxesError)
+                if (!CheckAxesConnected() & !AxesError & this.IsConnected)
                 {
                     AxesError = true;
                     StringBuilder sb = new StringBuilder();
@@ -39,7 +39,7 @@ namespace Essentium3D.Agito.Core
                     OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
                     throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
                 }
-                if (CheckAxesErrors() & !AxesError)
+                if (CheckAxesErrors() & !AxesError & this.IsConnected)
                 {
                     AxesError = true;
                     StringBuilder sb = new StringBuilder();

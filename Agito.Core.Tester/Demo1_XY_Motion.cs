@@ -139,7 +139,6 @@ namespace Agito.Core.Tester
                 if (messenger.IsConnected)
                 {
                     Logger.WriteLine($"Disconnecting..");
-                    controller.StopAllStatTimer();
                     controller.Disconnect();
                 }
                 Logger.WriteLine($"Finish Program");
