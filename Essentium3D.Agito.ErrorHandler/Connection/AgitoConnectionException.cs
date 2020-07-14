@@ -2,6 +2,7 @@
 
 namespace Essentium3D.Agito.ErrorHandler.Connection
 {
+   
     public class AgitoConnectionException : AgitoException
     {
         /// <summary>
@@ -11,25 +12,26 @@ namespace Essentium3D.Agito.ErrorHandler.Connection
         //public SeverityType Severity { get; } // this should be included here, however it has not yet been implemented
         public ConnectResult ConnectResult { get; }
 
+        /*
         //public AAConnectionException() : base() { }
         //public AAConnectionException(string message) : base(message) { }
         //public AAConnectionException(string message, System.Exception inner) : base(message, inner) { }
         public AgitoConnectionException(ConnectResult connectResult) : base()
         {
             ConnectResult = connectResult;
-            ErrorCode = (uint)connectResult + AGITO_ERROR_CODE;
+            ErrorCode = (uint)connectResult;
         }
 
         public AgitoConnectionException(ConnectResult connectResult, string message) : base(message)
         {
             ConnectResult = connectResult;
-            ErrorCode = (uint)connectResult + AGITO_ERROR_CODE;
+            ErrorCode = (uint)connectResult;
         }
 
         public AgitoConnectionException(ConnectResult connectResult, string message, System.Exception inner) : base(message, inner)
         {
             ConnectResult = connectResult;
-            ErrorCode = (uint)connectResult + AGITO_ERROR_CODE;
+            ErrorCode = (uint)connectResult;
         }
 
         public override string ToString()// Replace with Struct that holds both message
@@ -39,7 +41,8 @@ namespace Essentium3D.Agito.ErrorHandler.Connection
             else
                 return "Connection Exception Message:" + AgitoConnectionError.Error[ConnectResult] + "\nBase Exception Message:" + Message;
         }
-
+        */
+       
 
     }
 }

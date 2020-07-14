@@ -55,7 +55,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Configures the refresh rate in milliseconds to pull AllStat data
         /// </summary>
-        public double AllStatRefreshPeriod { get; set; } = 500;
+        public int AllStatRefreshPeriod { get; set; } = 500;
 
         /// <summary>
         /// Error Status of User Programs in Controller
@@ -78,6 +78,11 @@ namespace Essentium3D.Agito.Core
         ///  True if controller found an error
         /// </summary>
         public bool ControllerError { get; set; } = false;
+
+        public void SetRegister<T>(object aXES_SYNCHRONIZE_Z, T v)
+        {
+            throw new NotImplementedException();
+        }
 
         #endregion
 

@@ -20,7 +20,23 @@ namespace Essentium3D.Agito.Core.ConsoleTester
         
         static void Main(string[] args)
         {
-            Demo1_XY_Motion.Run();   
+            string val;
+            Console.WriteLine("HSE Agito Demos:");
+            Console.WriteLine("Demo1- Single Head X, Y Home JogVel PTP_Relative");
+            Console.WriteLine("Demo2- Single Head X, Y, Z Home JogVel PTP_Relative");
+            Console.Write("Enter Demo: ");
+            val = Console.ReadLine();
+            int a = Convert.ToInt32(val);
+            switch(a)
+            {
+                case 1:
+                    Demo1_XY_Motion.Run();
+                    break;
+                case 2:
+                    Demo2_XYZ_Motion.Run();
+                    break;
+            }
+            
         }
 
        

@@ -149,7 +149,7 @@ namespace Essentium3D.Agito.Core
         public void SetEncoderRatio(Axis axis, int encoderRatio)
         {
             if (!_involvedAxes.Contains(axis))
-                throw new AgitoException($"Involved list do not contains AxisId {axis.PortIdChar}");
+                throw new AgitoException(AgitoWrapperErrorCodes.INVOLVED_AXIS_ERROR, $"Involved list do not contains AxisId {axis.PortIdChar}");
             _messenger.SetParameter<int>($"CNC{this.Id}EncRatio", encoderRatio, axis.PortIdChar);
         }
 

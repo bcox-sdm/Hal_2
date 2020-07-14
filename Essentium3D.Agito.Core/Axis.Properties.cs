@@ -168,7 +168,8 @@ namespace Essentium3D.Agito.Core
                 if (value <= MaxAcceleration)
                     Messenger.SetParameter<int>("Accel", ConvertToCounts(value), this.PortIdChar);
                 else
-                    OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Acceleration"));
+                    throw new AgitoException(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Acceleration");
+                    //OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Acceleration"));
 
             }
         }
@@ -256,7 +257,9 @@ namespace Essentium3D.Agito.Core
                 if (value <= MaxAcceleration)
                     Messenger.SetParameter<int>("Decel", ConvertToCounts(value), this.PortIdChar);
                 else
-                    OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Deceleration"));
+                    
+                    throw new AgitoException(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Decceleration");
+                    //OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.Deceleration"));
 
             }
         }
@@ -326,7 +329,8 @@ namespace Essentium3D.Agito.Core
                 if (value <= MaxAcceleration)
                     Messenger.SetParameter<int>("EmrgDec", ConvertToCounts(value), this.PortIdChar);
                 else
-                    OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.EmergencyDeceleration"));
+                    throw new AgitoException(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.EmergencyDeceleration");
+                    //OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.EmergencyDeceleration"));
             }
         }
 

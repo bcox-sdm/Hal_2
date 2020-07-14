@@ -20,7 +20,7 @@ namespace Essentium3D.Agito.Core
         public void RequestAllStat()
         {
             AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.About));
-            if (Messenger.MessageMode == SyncMode.SYNC)
+            if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
             {
                 // TODO AIdentity[25] gives the 127 hardcode 
                 AllStat = new AllStatInterpreter(127)
@@ -31,19 +31,21 @@ namespace Essentium3D.Agito.Core
 
                 DefragmentAllStat();
 
-                if (!CheckAxesConnected() & !AxesError)
+                if (!CheckAxesConnected() & !AxesError & this.IsConnected)
                 {
                     AxesError = true;
                     StringBuilder sb = new StringBuilder();
                     AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
                     OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
+                    throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
                 }
-                if (CheckAxesErrors() & !AxesError)
+                if (CheckAxesErrors() & !AxesError & this.IsConnected)
                 {
                     AxesError = true;
                     StringBuilder sb = new StringBuilder();
                     AxesList.FindAll(a => a.StatusParams.ConFlt != ConFlt.NO_FAULT).ForEach(a => sb.Append($"{a.CNCName}.{a.StatusParams.ConFlt}, "));
-                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_ERRORS, $"{sb}"));
+                    throw new AgitoException(AgitoWrapperErrorCodes.AXES_ERRORS, $"{ sb }");
+                    //OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_ERRORS, $"{sb}"));
                 }
 
                 IsAllStatValid = true;
@@ -95,7 +97,7 @@ namespace Essentium3D.Agito.Core
             foreach(var errorStatus in this.ProgError)
             {
                 if (errorStatus != 0)
-                    throw new AgitoException($"Error in User Program {i}: {errorStatus}");
+                    throw new AgitoException(AgitoWrapperErrorCodes.USER_PROGRAM_ERROR, $"Error in User Program {i}: {errorStatus}");
                 i++;
             }
 

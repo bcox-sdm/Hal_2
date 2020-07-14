@@ -3,6 +3,8 @@ using Essentium3D.Agito.Core;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler;
+using System;
 
 namespace Essentium3D.Agito.Core
 {
@@ -30,6 +32,8 @@ namespace Essentium3D.Agito.Core
         {
             this.Messenger = messenger;
             this.Messenger.MessageMode = SyncMode.SYNC;
+            messenger.ConnectionErrorEvent -= OnConnectionErrorHandler;
+            messenger.ConnectionErrorEvent += OnConnectionErrorHandler;
             CNCA = new CNC('A', messenger);
             AllStatTimer = new System.Timers.Timer();
             AllStatTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnAllStatTimedEvent);

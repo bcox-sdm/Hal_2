@@ -34,7 +34,7 @@ namespace Essentium3D.Agito.Core
         private AACommEventArgs AsyncSendMessage(AACommMessage aaCommMessage)
         {
             if (this.MessageMode == SyncMode.SYNC)
-                throw new AgitoException($"Ilegal Async Message Request, Message is in SYNC mode");
+                throw new AgitoException(AgitoWrapperErrorCodes.ASYNC_ILEGAL,$"Ilegal Async Message Request, Message is in SYNC mode");
             //Subscribe to ErrorHandler
             if (aaCommMessage.OnReplyReceived != null)
             {
@@ -61,7 +61,7 @@ namespace Essentium3D.Agito.Core
             lock(lockMe)
             {
                 if (this.MessageMode == SyncMode.ASYNC)
-                    throw new AgitoException($"Ilegal Sync Message Request, Message is in ASYNC mode");
+                    throw new AgitoException(AgitoWrapperErrorCodes.SYNC_ILEGAL, $"Ilegal Sync Message Request, Message is in ASYNC mode");
                 AACommEventArgs response = CommAPI.SendReceive(aaCommMessage);
                 CheckResponseError(response);
                 return response;
@@ -76,12 +76,16 @@ namespace Essentium3D.Agito.Core
         {
             if (response.IsBoot)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.IS_BOOT_MODE, $"Controller is BOOT mode, Please Contact Service"));
+                throw new AgitoException(AgitoWrapperErrorCodes.IS_BOOT_MODE, $"Controller is BOOT mode, Please Contact Service");
+                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.IS_BOOT_MODE, $"Controller is BOOT mode, Please Contact Service"));
             }
             if (response.IsError)
             {
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.MESSAGE_ERROR, error));
+                if (error.Contains("Not Connected!"))
+                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
+                //throw new AgitoException(AgitoWrapperErrorCodes.MESSAGE_ERROR, error);
+                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.MESSAGE_ERROR, error));
             }
         }
 

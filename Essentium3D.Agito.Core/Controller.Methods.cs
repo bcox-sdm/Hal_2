@@ -24,7 +24,7 @@ namespace Essentium3D.Agito.Core
         {
             if(Messenger.Connect())
             {
-                //this.AllStatTimer.Start();
+                this.AllStatTimer.Start();
                 return true;
             }
             return false;
@@ -101,6 +101,7 @@ namespace Essentium3D.Agito.Core
         public void Disconnect()
         {
             StopAllStatTimer();
+            Thread.Sleep(AllStatRefreshPeriod + 100);
             Messenger.Disconnect();
         }
 

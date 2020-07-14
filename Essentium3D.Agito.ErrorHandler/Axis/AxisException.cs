@@ -3,8 +3,10 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Agito.ErrorHandler.Axis
 {
+    
     public class AxisException : AgitoException
     {
+        /*
         /// <summary>
         /// Errors related to AAaxis are assigned to 10000 + code_val returned from *ConFlt
         /// </summary>
@@ -31,7 +33,7 @@ namespace Essentium3D.Agito.ErrorHandler.Axis
             else
                 return $"\nAxis Exception Message: {AgitoAxisErrors.Error[ErrorCode]} \nBase Exception Message: {Message}";
         }
-
+        */
 
     }
 }
