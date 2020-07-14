@@ -79,7 +79,7 @@ namespace Essentium3D.Agito.Core
         /// <param name="obj"></param>
         private void CommAPI_OnCommsError(string obj)
         {
-            throw new AgitoException(obj);
+            throw new AgitoException(AgitoWrapperErrorCodes.API_COMMS_ERROR, obj);
         }
         #endregion
 

@@ -33,7 +33,7 @@ namespace Essentium3D.Agito.Core.Keywords
             if (isParseOk)
                 return ConvertFromInt32(result);
             else
-                throw new AgitoException($"Conversion to Int32 error, value to parse:{response.MsgReceived}");
+                throw new AgitoException(AgitoWrapperErrorCodes.KEYWORD_PARSE_ERROR, $"Conversion to Int32 error, value to parse:{response.MsgReceived}");
         }
 
         /// <summary>
@@ -55,9 +55,9 @@ namespace Essentium3D.Agito.Core.Keywords
         {
             
             if(InfoData.ReadOnly)
-                    throw new AgitoException($"{this} is readonly");
+                    throw new AgitoException(AgitoWrapperErrorCodes.KEYWORD_READ_ONLY, $"{this} is readonly");
             if (!CheckLimits(value))
-                    throw new AgitoException($"value = {value} is out of keyword {this} limits");
+                    throw new AgitoException(AgitoWrapperErrorCodes.KEYWORD_OUT_LIMITS, $"value = {value} is out of keyword {this} limits");
             //Check UserUnits
             return Convert.ToInt32(value); 
         }

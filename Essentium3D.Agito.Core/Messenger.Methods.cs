@@ -123,9 +123,10 @@ namespace Essentium3D.Agito.Core
                     return false;
                 return true;
             }
-            catch (AgitoException ex)
+            catch (Exception ex)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_REGISTER, ex);
+                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));=
                 return false;
             }
         }
@@ -159,9 +160,10 @@ namespace Essentium3D.Agito.Core
                     return default;
                 return Keyword<T>.GetValueFromResponse(result);
             }
-            catch (AgitoException ex)
+            catch (Exception ex)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_PARAMETER, ex);
+                //OnMessageErrorEventOnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
                 return default;
             }
         }
@@ -192,9 +194,10 @@ namespace Essentium3D.Agito.Core
                     return false;
                 return true;
             }
-            catch (AgitoException ex)
+            catch (Exception ex)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SEND_COMMAND, ex.ToString()));
+                throw new AgitoException(AgitoWrapperErrorCodes.SEND_COMMAND, ex);
+                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SEND_COMMAND, ex.ToString()));
                 return default;
             }
             
@@ -223,9 +226,10 @@ namespace Essentium3D.Agito.Core
                     return false;
                 return true;
             }
-            catch (AgitoException ex)
+            catch (Exception ex)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_REGISTER, ex);
+                // OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
                 return false;
             }
         }
@@ -254,9 +258,10 @@ namespace Essentium3D.Agito.Core
                     return default;
                 return Keyword<T>.GetValueFromResponse(result);
             }
-            catch (AgitoException ex)
+            catch(Exception ex)
             {
-                OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_REGISTER, ex);
+                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
                 return default;
             }
         }
