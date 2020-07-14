@@ -289,8 +289,7 @@ namespace Essentium3D.Agito.Core
         {
             Logger.WriteLine($"Attempting reconnection by restarting AACommServer");
             Logger.WriteLine($"Restarting AACommServer...");
-            if (IsServerRunning)
-                CloserServer();
+            CloserServer();
             if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning,
                 TimeSpan.FromSeconds(10)))
             {

@@ -20,7 +20,7 @@ namespace Essentium3D.Agito.Core
         public void RequestAllStat()
         {
             AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.About));
-            if (Messenger.MessageMode == SyncMode.SYNC)
+            if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
             {
                 // TODO AIdentity[25] gives the 127 hardcode 
                 AllStat = new AllStatInterpreter(127)
@@ -36,8 +36,8 @@ namespace Essentium3D.Agito.Core
                     AxesError = true;
                     StringBuilder sb = new StringBuilder();
                     AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
+                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
                     throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
-                    //OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
                 }
                 if (CheckAxesErrors() & !AxesError)
                 {

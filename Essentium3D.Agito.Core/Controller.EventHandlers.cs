@@ -11,7 +11,8 @@ namespace Essentium3D.Agito.Core
         // Specify what you want to happen when the Elapsed event is raised.
         private void OnAllStatTimedEvent(object source, ElapsedEventArgs e)
         {
-            this.RequestAllStat();
+            if(this.IsConnected)
+                this.RequestAllStat();
         }
 
         #region AsyncSendMessage CallBack handlers
@@ -50,7 +51,20 @@ namespace Essentium3D.Agito.Core
         /// <param name="e"></param>
         protected virtual void OnAxesErrorEvent(AgitoWrapperEventArgs e)
         {
+            switch(e.Code)
+            {
+                case AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR:
+                    this.AllStatTimer.Stop();
+                    break;
+            }
             AxesErrorEvent?.Invoke(this, e);
+        }
+
+
+        private void OnConnectionErrorHandler(object sender, AgitoWrapperEventArgs e)
+        {
+            this.AllStatTimer.Stop();
+            this.Disconnect();
         }
 
         /*

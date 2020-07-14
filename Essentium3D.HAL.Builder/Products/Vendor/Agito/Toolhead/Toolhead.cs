@@ -28,7 +28,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             X = mainAxes.First(axis => axis.CNCName == "X");
             Y = mainAxes.First(axis => axis.CNCName == "Y");
-            Z = mainAxes.First(axis => axis.CNCName == "Z1");
+            Z = mainAxes.First(axis => axis.CNCName == "Z");
             Extruder = extruder;
             Heater = heater;
             Axes = new List<Axis>(){X,Y,Z,Extruder,Heater};

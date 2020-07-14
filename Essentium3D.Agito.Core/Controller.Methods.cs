@@ -24,7 +24,7 @@ namespace Essentium3D.Agito.Core
         {
             if(Messenger.Connect())
             {
-                //this.AllStatTimer.Start();
+                this.AllStatTimer.Start();
                 return true;
             }
             return false;
