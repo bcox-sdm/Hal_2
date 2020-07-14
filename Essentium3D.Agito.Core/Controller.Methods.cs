@@ -101,6 +101,7 @@ namespace Essentium3D.Agito.Core
         public void Disconnect()
         {
             StopAllStatTimer();
+            Thread.Sleep(AllStatRefreshPeriod + 100);
             Messenger.Disconnect();
         }
 

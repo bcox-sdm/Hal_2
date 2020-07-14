@@ -15,12 +15,6 @@ namespace Agito.Core.Tester
 {
     static class Demo1_XY_Motion
     {
-        private static Task mainLoopTask;
-        private static CancellationTokenSource source = new CancellationTokenSource();
-        private static CancellationToken cancellationToken;
-
-
-
         public static void Run()
         {
             Logger.WriteLine("DEMO 1 - XY Home-Jog-Move Relative");
@@ -136,7 +130,7 @@ namespace Agito.Core.Tester
             finally
             {
                 controller.AxesList.ForEach(a => a.Disable());
-                if (messenger.IsConnected)
+                if (controller.IsConnected)
                 {
                     Logger.WriteLine($"Disconnecting..");
                     controller.Disconnect();

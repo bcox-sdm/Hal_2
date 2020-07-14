@@ -11,6 +11,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Core.Enum;
+using System.Net.Configuration;
 
 namespace Essentium3D.Agito.Core
 {
@@ -107,7 +108,9 @@ namespace Essentium3D.Agito.Core
         {
             if (!IsConnected)
             {
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SetParameters: {portId}{param} = {value}"));
+                string msg = $"SetParameters: {portId}{param} = {value}";
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
             try
@@ -142,7 +145,9 @@ namespace Essentium3D.Agito.Core
         {
             if (!IsConnected)
             {
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"GetParameters: {portId}{param}"));
+                string msg = $"GetParameters: {portId}{param}";
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
             //Helper class to check limits and convert values to desired units
@@ -179,7 +184,9 @@ namespace Essentium3D.Agito.Core
         {
             if (!IsConnected)
             {
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SendCommand: {portId}{command}"));
+                string msg = $"SendCommand: {portId}{command}";
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return false;
             }
             try
@@ -214,7 +221,9 @@ namespace Essentium3D.Agito.Core
         {
             if (!IsConnected)
             {
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"SetRegister: {register} = {value}"));
+                string msg = $"SetRegister: {register} = {value}";
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
             try
@@ -244,7 +253,9 @@ namespace Essentium3D.Agito.Core
         {
             if (!IsConnected)
             {
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, $"GetRegister: {register}"));
+                string msg = $"GetRegister: {register}";
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
             //Helper class to check limits and convert values to desired units

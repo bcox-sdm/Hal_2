@@ -84,7 +84,7 @@ namespace Essentium3D.Agito.Core
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
                 if (error.Contains("Not Connected!"))
                     OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
-                throw new AgitoException(AgitoWrapperErrorCodes.MESSAGE_ERROR, error);
+                //throw new AgitoException(AgitoWrapperErrorCodes.MESSAGE_ERROR, error);
                 //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.MESSAGE_ERROR, error));
             }
         }
