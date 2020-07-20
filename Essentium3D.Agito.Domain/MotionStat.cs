@@ -18,4 +18,5 @@ namespace Essentium3D.Agito.Domain
         InFIFOStop=254,
         InWaitForInput=512,
     }
+
 }

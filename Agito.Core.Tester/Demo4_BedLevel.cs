@@ -23,33 +23,35 @@ namespace Agito.Core.Tester
             Logger.WriteLine("DEMO 4 - Bed Level Routine ");
             ConfigureMessenger0(out Messenger messenger0);
             ConfigureAxesController0(out Axis X0, out Axis Y0, out Axis Z, messenger0);
-            //ConfigureMessenger2(out Messenger messenger2);
-            //ConfigureAxesController2(out Axis Z2, out Axis Z3, messenger2);
+            ConfigureMessenger2(out Messenger messenger2);
+            ConfigureAxesController2(out Axis Z2, out Axis Z3, messenger2);
+
+            List<Axis> mainAxes = new List<Axis> { X0, Y0, Z };
+            List<Axis> syncAxes = new List<Axis> { Z2, Z3 };
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
-            Controller controller0 = new Controller(messenger0, new List<Axis> { Z });
+            Controller controller0 = new Controller(messenger0, new List<Axis> {X0, Y0, Z });
+            Controller controller2 = new Controller(messenger2, syncAxes);
 
             //controller.AxesErrorEvent += Controller_AxesErrorEvent;
 
             try
             {
 
-                //Main Program
-
-                if (!controller0.Connect())
+                if (!controller0.Connect(startAllStat: true) | !controller2.Connect(startAllStat: true))
                     throw new Exception("Not Possible to connect to controllers");
 
+                controller0.ResetAxes();
+                controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
+                controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, true);
 
                 if (!controller0.CheckAxesConnected())
                     throw new Exception("One of the axis is not connected");
 
-
-                controller0.ResetAxes();
-                //controller0.StartAllStatTimer();
-
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
                 controller0.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
+                Logger.WriteLine($"Waiting for AllStat..");
 
                 Logger.WriteLine($"Checking Commutation..");
                 if (!controller0.AxesList.All(axis => axis.IsCommutated))
@@ -60,22 +62,76 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Checking if all Axes are Ok..");
                 if (!controller0.AxesList.All(axis => axis.NoFault))
                     throw new Exception("One of the axis has a fault");
+                
+                Logger.WriteLine($"Starting Homing...");
 
-                Vector3 point1 = new Vector3(50, 50, 25);
-                Vector3 point2 = new Vector3(200, 400, 25);
-                Vector3 point3 = new Vector3(350, 50, 25);
+                controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
+                controller2.SetRegister<bool>(Controller2_Registers.AXES_HOME_Z, true);
+                Z.Home();
+                Logger.WriteLine($"Waiting for Z Homing...");
+                while (Z.IsHomeInProgress | syncAxes.Any(axis => axis.IsHomeInProgress))
+                {
+                    Logger.WriteLine($" Z: {Z.StatusParams.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
+                    Thread.Sleep(200);
+                    Logger.ClearLastLine();
+                }
+                Logger.WriteLine($", Z: {Z.StatusParams.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
+                if (Z.IsHomeError | syncAxes.Any(axis => axis.IsHomeError))
+                    throw new Exception("One of the Z axes has home error");
+                if (!Z.IsHomeSuccesful | !syncAxes.Any(axis => axis.IsHomeSuccesful))
+                    throw new Exception("Unknown Z Home Error");
 
-                List<Vector3> points = new List<Vector3> { point1, point2, point3 };
+                X0.Home();
+                Y0.Home();
+
+                Logger.WriteLine($"Waiting for XY Homing...");
+                while (mainAxes.Any(axis => axis.IsHomeInProgress) | syncAxes.Any(axis => axis.IsHomeInProgress))
+                {
+                    Logger.WriteLine($"X: {X0.StatusParams.HomingStat}, Y: {Y0.StatusParams.HomingStat}");
+                    Thread.Sleep(200);
+                    Logger.ClearLastLine();
+                }
+                Logger.WriteLine($"X: {X0.StatusParams.HomingStat}, Y: {Y0.StatusParams.HomingStat}");
+                if (X0.IsHomeError | Y0.IsHomeError)
+                    throw new Exception("One of the X Y axess has home error");
+                if (!X0.IsHomeSuccesful | !Y0.IsHomeSuccesful)
+                    throw new Exception("Unknown X Y Home Error");
+                Logger.WriteLine($"Succesful Home");
+
+                X0.Disable();
+                Y0.Disable();
+                Z.Disable();
+                controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
+                Z2.Disable();
+                Z3.Disable();
+                X0.SetPosition(0);
+                Y0.SetPosition(0);
+                Z.SetPosition(200);
+                Z2.SetPosition(200);
+                Z3.SetPosition(200);
+                X0.SetPositionLimits(0, 500.0);
+                Y0.SetPositionLimits(0, 500.0);
+                Z.SetPositionLimits(0, 200.0);
+                Z2.SetPositionLimits(-2000, 2000.0);
+                Z3.SetPositionLimits(-2000, 2000.0);
+                controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
+
                 X0.Enable();
                 Y0.Enable();
                 Z.Enable();
+
+                Vector3 point1 = new Vector3(50, 50, 25);
+                Vector3 point2 = new Vector3(200, 100, 25);
+                Vector3 point3 = new Vector3(350, 50, 25);
+
+                List<Vector3> points = new List<Vector3> { point1, point2, point3 };
 
                 List<Vector3> results = new List<Vector3>(); 
 
                 foreach(Vector3 point in points)
                 {
                     Logger.WriteLine($"Moving to Z:{point.Z}");
-                    Z.MoveAbsolute(position: point.Z, speed: 5);
+                    Z.MoveAbsolute(position: point.Z, speed: 10);
                     while (Z.IsInMotion)
                     {
                         Logger.WriteLine($"Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
@@ -84,8 +140,8 @@ namespace Agito.Core.Tester
                     }
 
                     Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
-                    X0.MoveAbsolute(position: point.X, speed: 10);
-                    Y0.MoveAbsolute(position: point.Y, speed: 10);
+                    X0.MoveAbsolute(position: point.X, speed: 100);
+                    Y0.MoveAbsolute(position: point.Y, speed: 100);
                     while (X0.IsInMotion || Y0.IsInMotion)
                     {
                         Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
@@ -166,7 +222,7 @@ namespace Agito.Core.Tester
                 EmergencyDeceleration = 20000,
                 MaxJerk = 55000,
                 UserUnitsNumerator = 1,
-                UserUnitsDenominator = 10000
+                UserUnitsDenominator = 1000
             }
             , messenger);
 
@@ -179,7 +235,7 @@ namespace Agito.Core.Tester
                 EmergencyDeceleration = 20000,
                 MaxJerk = 55000,
                 UserUnitsNumerator = 1,
-                UserUnitsDenominator = 10000
+                UserUnitsDenominator = 1000
             }
             , messenger);
 
