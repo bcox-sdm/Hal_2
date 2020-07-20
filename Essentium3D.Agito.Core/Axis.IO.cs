@@ -15,7 +15,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// DInPort is returns a decimal value that represents the status of the digital input port.
         /// </summary>
-        public int DInPort { get; internal set; }
+        public int DInPort => Messenger.GetParameter<int>("DInPort", this.PortIdChar);
 
         /// <summary>
         /// Reads specific Input
@@ -23,25 +23,32 @@ namespace Essentium3D.Agito.Core
         /// <param name="inputNumber"></param>
         /// <returns></returns>
         public bool GetDigitalInput(int inputNumber) => (DInPort & (1 << inputNumber - 1)) != 0;
-
-        /// <summary>
-        /// Read only array that contains the processed and original reading of the analog input port. 
-        /// The first half of the array holds the readings after they were filtered and after offset, dead band and gain were applied.
-        /// The second half of the array holds the original values of the input.
-        /// </summary>
-        public int[] AInPort { get; internal set; } = new int[4];
-
+        
         /// <summary>
         /// Returns analog read from specific <paramref name="channelNumber"/>
         /// </summary>
         /// <param name="channelNumber"> 1-8 </param>
         /// <returns></returns>
-        public int GetAnalogInput(int channelNumber) => AInPort[channelNumber - 1];
-
+        public int GetAnalogInput(int channelNumber)
+        {
+            return Messenger.GetParameter<int>($"AInPort[{channelNumber}]", this.PortIdChar);
+        }
+        
         /// <summary>
         /// Contains the value of the Digital Output Port
         /// </summary>
-        public int DOutPort { get; internal set; }
+        public int DOutPort
+        {
+            get
+            {
+                return Messenger.GetParameter<int>("DOutPort", this.PortIdChar);
+            }
+            set
+            {
+                Messenger.SetParameter<int>("DOutPort", value, this.PortIdChar);
+            }
+
+        }
 
         /// <summary>
         /// Sets Specific bit of the Digital Output Port
@@ -64,7 +71,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Contains the value of the Hall State
         /// </summary>
-        public int HallState { get; internal set; }
+        public int HallState => Messenger.GetParameter<int>("HallsValue", this.PortIdChar);
 
     }
 }

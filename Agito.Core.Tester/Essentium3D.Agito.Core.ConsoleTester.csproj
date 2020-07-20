@@ -39,6 +39,7 @@
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Numerics" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -50,6 +51,7 @@
     <Compile Include="Demo3_EH_Purge.cs" />
     <Compile Include="Demo2_XYZ_Motion.cs" />
     <Compile Include="Demo1_XY_Motion.cs" />
+    <Compile Include="Demo4_BedLevel.cs" />
     <Compile Include="MainDemo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Registers\Controller0_Registers.cs" />

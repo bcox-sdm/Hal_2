@@ -25,6 +25,7 @@ namespace Essentium3D.Agito.Core.ConsoleTester
             Console.WriteLine("1: Demo 1- Single Head X, Y Home JogVel PTP_Relative");
             Console.WriteLine("2: Demo 2- Single Head X, Y, Z Home JogVel PTP_Relative");
             Console.WriteLine("3: Demo 3- Single Head EH Purge Routine ");
+            Console.WriteLine("4: Demo 4- Bed Level ");
             Console.Write("Enter Demo Number: ");
             val = Console.ReadLine();
             bool ok = Int32.TryParse(val, out int a);
@@ -40,6 +41,9 @@ namespace Essentium3D.Agito.Core.ConsoleTester
                         break;
                     case 3:
                         Demo3_EH_Purge.Run();
+                        break;
+                    case 4:
+                        Demo4_BedLevel.Run();
                         break;
                 }
             }
