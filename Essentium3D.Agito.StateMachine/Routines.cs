@@ -146,10 +146,10 @@ namespace Essentium3D.Agito.StateMachine
 
         public void KillAll()
         {
-            _wrapper.Product.SyncAxes_Enable();
-            _wrapper.Product.MainAxes.ForEach(axis => axis.SetPower(ON_OFF.OFF));
-            _wrapper.Product.SynchronizedAxes.ForEach(axis => axis.SetPower(ON_OFF.OFF));
-            _wrapper.Product.Extruders.ForEach(axis => axis.SetPower(ON_OFF.OFF));
+            _wrapper.Product.SyncAxes_Disable();
+            _wrapper.Product.MainAxes.ForEach(axis => axis.Disable());
+            _wrapper.Product.SynchronizedAxes.ForEach(axis => axis.Disable()); ;
+            _wrapper.Product.Extruders.ForEach(axis => axis.Disable());
             //_wrapper.Product.DisableHeaters();
         }
         public void Park()

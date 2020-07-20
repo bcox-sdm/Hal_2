@@ -107,20 +107,20 @@ namespace Agito.Core.Tester
                 Z3.Disable();
                 X.SetPosition(0);
                 Y.SetPosition(0);
-                Z.SetPosition(100);
-                Z2.SetPosition(100);
-                Z3.SetPosition(100);
-                X.SetPositionLimits(0, 100.0);
-                Y.SetPositionLimits(0, 100.0);
+                Z.SetPosition(200);
+                Z2.SetPosition(200);
+                Z3.SetPosition(200);
+                X.SetPositionLimits(0, 300.0);
+                Y.SetPositionLimits(0, 400.0);
                 Z.SetPositionLimits(0, 200.0);
                 Z2.SetPositionLimits(-2000, 2000.0);
                 Z3.SetPositionLimits(-2000, 2000.0);
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
 
-                Logger.WriteLine($"Starting Jogging on X:5mm/s, Y:5mm/s, Z:1mm/s");
-                X.JogVelocity(Directions.POSITIVE, speed: 5);
+                Logger.WriteLine($"Starting Jogging on X:10mm/s, Y:5mm/s, Z:5mm/s");
+                X.JogVelocity(Directions.POSITIVE, speed: 10);
                 //Y.JogVelocity(Directions.POSITIVE, speed: 5);
-                Z.JogVelocity(Directions.POSITIVE, speed: 1);
+                Z.JogVelocity(Directions.NEGATIVE, speed: 5);
                 for (int i = 0; i < 5; ++i)
                 {
                     Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00} , Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");

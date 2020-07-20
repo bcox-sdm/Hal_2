@@ -33,5 +33,6 @@ namespace Essentium3D.Agito.ErrorHandler
         API_COMMS_ERROR = 1015,
         KEYWORD_OUT_LIMITS = 1016,
         KEYWORD_READ_ONLY = 1017,
+        NO_PORTS_CONNECTED = 1018,
     }
 }

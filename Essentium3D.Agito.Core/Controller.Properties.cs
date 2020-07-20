@@ -79,11 +79,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public bool ControllerError { get; set; } = false;
 
-        public void SetRegister<T>(object aXES_SYNCHRONIZE_Z, T v)
-        {
-            throw new NotImplementedException();
-        }
-
         #endregion
 
         #region Async Support Properties
@@ -123,7 +118,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns connection status of controller
         /// </summary>
-        public bool IsConnected { get { return Messenger.IsConnected; } }
+        public bool IsConnected => Messenger.IsConnected;  
         #endregion
 
 

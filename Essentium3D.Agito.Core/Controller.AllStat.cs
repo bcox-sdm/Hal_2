@@ -13,7 +13,7 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
-        
+
         /// <summary>
         /// Request AllStat to Agito controller 
         /// </summary>
@@ -49,13 +49,17 @@ namespace Essentium3D.Agito.Core
                 }
 
                 IsAllStatValid = true;
-                   
+
                 // TODO: check Axis Limits
                 // TODO: Sensors and periferals
             }
+            else
+            {
+                IsAllStatValid = false;
+            }
         }
 
-        
+
 
         /// <summary>
         /// Extract AllStat data
@@ -78,39 +82,74 @@ namespace Essentium3D.Agito.Core
 
         private void LoadControllerData(AllStatData allStat)
         {
-            this.FIFOmanager.Status[0] = allStat.A.FifoStatus_1;
-            this.FIFOmanager.Status[1] = allStat.A.FifoStatus_2;
-            this.FIFOmanager.Status[2] = allStat.A.FifoStatus_3;
-            this.FIFOmanager.Status[3] = allStat.A.FifoStatus_4;
-            this.FIFOmanager.Status[4] = allStat.A.FifoStatus_5;
+            AllStatAxisData controllerData;
 
-            this.ProgError[0] = allStat.A.ProgErr_1;
-            this.ProgError[1] = allStat.A.ProgErr_2;
-            this.ProgError[2] = allStat.A.ProgErr_3;
-            this.ProgError[3] = allStat.A.ProgErr_4;
-            this.ProgError[4] = allStat.A.ProgErr_5;
-            this.ProgError[5] = allStat.A.ProgErr_6;
-            this.ProgError[6] = allStat.A.ProgErr_7;
-            this.ProgError[7] = allStat.A.ProgErr_8;
+
+            switch (this.AxesList[0].PortId)
+            {
+                case PortId.A:
+                    controllerData = AllStat.A;
+                    break;
+                case PortId.B:
+                    controllerData = AllStat.B;
+                    break;
+                case PortId.C:
+                    controllerData = AllStat.C;
+                    break;
+                case PortId.D:
+                    controllerData = AllStat.D;
+                    break;
+                case PortId.E:
+                    controllerData = AllStat.E;
+                    break;
+                case PortId.F:
+                    controllerData = AllStat.F;
+                    break;
+                case PortId.G:
+                    controllerData = AllStat.G;
+                    break;
+                case PortId.H:
+                    controllerData = AllStat.H;
+                    break;
+                case PortId.None:
+                default:
+                    throw new AgitoException(AgitoWrapperErrorCodes.NO_PORTS_CONNECTED, "Not possible to Extract Controller AllStat");
+
+            }
+
+            this.FIFOmanager.Status[0] = controllerData.FifoStatus_1;
+            this.FIFOmanager.Status[1] = controllerData.FifoStatus_2;
+            this.FIFOmanager.Status[2] = controllerData.FifoStatus_3;
+            this.FIFOmanager.Status[3] = controllerData.FifoStatus_4;
+            this.FIFOmanager.Status[4] = controllerData.FifoStatus_5;
+
+            this.ProgError[0] = controllerData.ProgErr_1;
+            this.ProgError[1] = controllerData.ProgErr_2;
+            this.ProgError[2] = controllerData.ProgErr_3;
+            this.ProgError[3] = controllerData.ProgErr_4;
+            this.ProgError[4] = controllerData.ProgErr_5;
+            this.ProgError[5] = controllerData.ProgErr_6;
+            this.ProgError[6] = controllerData.ProgErr_7;
+            this.ProgError[7] = controllerData.ProgErr_8;
 
             int i = 1;
-            foreach(var errorStatus in this.ProgError)
+            foreach (var errorStatus in this.ProgError)
             {
                 if (errorStatus != 0)
                     throw new AgitoException(AgitoWrapperErrorCodes.USER_PROGRAM_ERROR, $"Error in User Program {i}: {errorStatus}");
                 i++;
             }
 
-            this.ProgStatus[0] = allStat.A.ProgStat_1;
-            this.ProgStatus[1] = allStat.A.ProgStat_2;
-            this.ProgStatus[2] = allStat.A.ProgStat_3;
-            this.ProgStatus[3] = allStat.A.ProgStat_4;
-            this.ProgStatus[4] = allStat.A.ProgStat_5;
-            this.ProgStatus[5] = allStat.A.ProgStat_6;
-            this.ProgStatus[6] = allStat.A.ProgStat_7;
-            this.ProgStatus[7] = allStat.A.ProgStat_8;
+            this.ProgStatus[0] = controllerData.ProgStat_1;
+            this.ProgStatus[1] = controllerData.ProgStat_2;
+            this.ProgStatus[2] = controllerData.ProgStat_3;
+            this.ProgStatus[3] = controllerData.ProgStat_4;
+            this.ProgStatus[4] = controllerData.ProgStat_5;
+            this.ProgStatus[5] = controllerData.ProgStat_6;
+            this.ProgStatus[6] = controllerData.ProgStat_7;
+            this.ProgStatus[7] = controllerData.ProgStat_8;
 
-            this.Time = allStat.A.Time;
+            this.Time = controllerData.Time;
 
         }
 
@@ -121,7 +160,7 @@ namespace Essentium3D.Agito.Core
         /// <param name="axis"></param>
         private void LoadAxisData(AllStatAxisData axisData, Axis axis)
         {
-            
+
 
             if (axis != null)
             {

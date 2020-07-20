@@ -308,7 +308,7 @@ namespace Essentium3D.Agito.Core
         {
             get
             {
-                return ConvertToUserUnits(Messenger.GetParameter<int>("Vel[2]", this.PortIdChar));
+                return ConvertToUserUnits(Messenger.GetParameter<int>("Vel[1]", this.PortIdChar));
             }
         }
 
@@ -329,7 +329,7 @@ namespace Essentium3D.Agito.Core
                 if (value <= MaxAcceleration)
                     Messenger.SetParameter<int>("EmrgDec", ConvertToCounts(value), this.PortIdChar);
                 else
-                    throw new AgitoException(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.EmergencyDeceleration");
+                    throw new AgitoException(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.EmergencyDeceleration = {value} > {MaxAcceleration}");
                     //OnParametersLimitsEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.OUT_LIMITS, $"{this.PortIdChar}.EmergencyDeceleration"));
             }
         }
@@ -341,7 +341,7 @@ namespace Essentium3D.Agito.Core
         {
             get
             {
-                return ConvertToUserUnits(Messenger.GetParameter<int>("MaxAcc", this.PortIdChar));
+                return Math.Round(ConvertToUserUnits(Messenger.GetParameter<int>("MaxAcc", this.PortIdChar)));
             }
             set
             {

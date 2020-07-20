@@ -20,11 +20,12 @@ namespace Essentium3D.Agito.Core
         /// Returns true if connection is succesful.
         /// Initialize the connection with the controller using messenger connection data, if necessary it will restart AACommServer and retry to connect.
         /// </summary>
-        public bool Connect()
+        public bool Connect(bool startAllStat = false)
         {
             if(Messenger.Connect())
             {
-                this.AllStatTimer.Start();
+                if(startAllStat)
+                    this.StartAllStatTimer();
                 return true;
             }
             return false;
@@ -93,6 +94,7 @@ namespace Essentium3D.Agito.Core
             {
                 axis.Reset();
             }
+            AxesError = false;
         }
 
         /// <summary>

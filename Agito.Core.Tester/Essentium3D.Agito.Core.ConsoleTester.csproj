@@ -47,6 +47,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Demo3_EH_Purge.cs" />
     <Compile Include="Demo2_XYZ_Motion.cs" />
     <Compile Include="Demo1_XY_Motion.cs" />
     <Compile Include="MainDemo.cs" />

@@ -9,7 +9,7 @@ namespace Essentium3D.Agito.Core.Enum
     public enum ControllerType
    {
         CI_Master = 6,
-        CI_Master_V2 = 7, //TODO: CHeck Id of MASO2
+        AGM800 = 10,
         AG300 = 5
     }
 }
