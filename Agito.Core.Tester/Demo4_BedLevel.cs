@@ -37,15 +37,20 @@ namespace Agito.Core.Tester
 
             try
             {
-
                 if (!controller0.Connect(startAllStat: true) | !controller2.Connect(startAllStat: true))
                     throw new Exception("Not Possible to connect to controllers");
 
+                if (controller0.AxesList.Any(a => !a.IsCommutated) | controller2.AxesList.Any(a => !a.IsCommutated))
+                {
+                    controller0.AxesList.ForEach(a => a.StartCommutation());
+                    controller2.AxesList.ForEach(a => a.StartCommutation());
+                }
+                
                 controller0.ResetAxes();
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, true);
 
-                if (!controller0.CheckAxesConnected())
+                if (!controller0.CheckAxesConnected() | !controller2.CheckAxesConnected())
                     throw new Exception("One of the axis is not connected");
 
                 //load initial configuration
@@ -75,7 +80,7 @@ namespace Agito.Core.Tester
                     Thread.Sleep(200);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($", Z: {Z.StatusParams.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
+                Logger.WriteLine($", Z: {Z.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
                 if (Z.IsHomeError | syncAxes.Any(axis => axis.IsHomeError))
                     throw new Exception("One of the Z axes has home error");
                 if (!Z.IsHomeSuccesful | !syncAxes.Any(axis => axis.IsHomeSuccesful))
