@@ -174,6 +174,11 @@ namespace Essentium3D.Agito.Core
             }
         }
 
+        /// <summary> 
+        /// Used to report status of homing
+        /// </summary> 
+        public object HomingStat => (HomingStatType)Messenger.GetParameter<int>("HomingStat", this.PortIdChar);
+
         /// <summary>
         /// RelTrgt is the relative target for point to point and for repetitive motions.RelTrgt defines the desired distance of motion from the  current position. 
         /// For point to point motion this will be the location in which the motion will end.For repetitive motions RelTrgt will determine one of the locations where the motor stops, and the current position will be the other location.

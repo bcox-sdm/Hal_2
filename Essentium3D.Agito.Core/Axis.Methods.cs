@@ -11,7 +11,8 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-        
+       
+
         #region Helpers
 
         /// <summary>
@@ -38,6 +39,11 @@ namespace Essentium3D.Agito.Core
         public void Abort()
         {
             Messenger.SendCommand("Abort", PortIdChar);
+        }
+
+        public void StartCommutation()
+        {
+            Messenger.SetParameter<int>("ComtMode[5]", 1282, this.PortIdChar);
         }
 
         /// <summary>

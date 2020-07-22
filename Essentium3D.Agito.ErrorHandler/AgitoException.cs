@@ -9,9 +9,9 @@ namespace Essentium3D.Agito.ErrorHandler
         public uint ErrorCode { get; set; }
         public AgitoException() : base() { }
 
-        public AgitoException(AgitoWrapperErrorCodes agitoErrorCode, string message) : base($"{GetMessage(agitoErrorCode)}: {message}") { }
+        public AgitoException(AgitoWrapperErrorCodes agitoErrorCode, string message) : base($"{GetMessage(agitoErrorCode)}:\n {message}") { }
         public AgitoException(AgitoWrapperErrorCodes agitoErrorCode, Exception innerException) : base(GetMessage(agitoErrorCode), innerException) { }
-        public AgitoException(AgitoWrapperErrorCodes agitoErrorCode, string message, Exception innerException) : base($"{GetMessage(agitoErrorCode)}: {message}", innerException) { }
+        public AgitoException(AgitoWrapperErrorCodes agitoErrorCode, string message, Exception innerException) : base($"{GetMessage(agitoErrorCode)}:\n {message}", innerException) { }
 
         /// <summary>
         /// Convert from <paramref name="type"/> to string
