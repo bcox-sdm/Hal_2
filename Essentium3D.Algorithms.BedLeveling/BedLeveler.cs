@@ -108,9 +108,9 @@ namespace Essentium3D.Algorithms.BedLeveling
             }
             //Assuming current plane is flat support points at 0
             _Z1 = new Vector3((float)_machineBed.Z1Screw[0], (float)_machineBed.Z1Screw[1], 0.0f);
-            _Z2 = new Vector3((float)_machineBed.Z2Screw[0], (float)_machineBed.Z3Screw[1], 0.0f);
+            _Z2 = new Vector3((float)_machineBed.Z2Screw[0], (float)_machineBed.Z2Screw[1], 0.0f);
             _Z3 = new Vector3((float)_machineBed.Z3Screw[0], (float)_machineBed.Z3Screw[1], 0.0f);
-            _origin = new Vector3((float)_machineBed.HomeSensor[0], (float)_machineBed.HomeSensor[1], (float)_machineBed.HomeSensor[2]);
+            _origin = new Vector3((float)_machineBed.HomeSensor[0], (float)_machineBed.HomeSensor[1], 0.0f);
         }
 
         /// <summary>
