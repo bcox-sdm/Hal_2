@@ -13,6 +13,8 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using System.Numerics;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.Agito.Core.Keywords;
 
 namespace Agito.Core.Tester
 {
@@ -30,7 +32,7 @@ namespace Agito.Core.Tester
             List<Axis> syncAxes = new List<Axis> { Z2, Z3 };
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
-            Controller controller0 = new Controller(messenger0, new List<Axis> {X0, Y0, Z });
+            Controller controller0 = new Controller(messenger0, new List<Axis> { X0, Y0, Z });
             Controller controller2 = new Controller(messenger2, syncAxes);
 
             //controller.AxesErrorEvent += Controller_AxesErrorEvent;
@@ -45,7 +47,7 @@ namespace Agito.Core.Tester
                     controller0.AxesList.ForEach(a => a.StartCommutation());
                     controller2.AxesList.ForEach(a => a.StartCommutation());
                 }
-                
+
                 controller0.ResetAxes();
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, true);
@@ -67,7 +69,7 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Checking if all Axes are Ok..");
                 if (!controller0.AxesList.All(axis => axis.NoFault))
                     throw new Exception("One of the axis has a fault");
-                
+
                 Logger.WriteLine($"Starting Homing...");
 
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
@@ -86,6 +88,7 @@ namespace Agito.Core.Tester
                 if (!Z.IsHomeSuccesful | !syncAxes.Any(axis => axis.IsHomeSuccesful))
                     throw new Exception("Unknown Z Home Error");
 
+
                 X0.Home();
                 Y0.Home();
 
@@ -103,40 +106,89 @@ namespace Agito.Core.Tester
                     throw new Exception("Unknown X Y Home Error");
                 Logger.WriteLine($"Succesful Home");
 
+                double[] home = new double[] { 0, 0, 607.182 };
+
                 X0.Disable();
                 Y0.Disable();
                 Z.Disable();
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
                 Z2.Disable();
                 Z3.Disable();
-                X0.SetPosition(0);
-                Y0.SetPosition(0);
-                Z.SetPosition(200);
-                Z2.SetPosition(200);
-                Z3.SetPosition(200);
-                X0.SetPositionLimits(0, 500.0);
-                Y0.SetPositionLimits(0, 500.0);
-                Z.SetPositionLimits(0, 200.0);
+                X0.SetPositionLimits(0, 700.0);
+                Y0.SetPositionLimits(0, 550.0);
+                Z.SetPositionLimits(-10, 600);
                 Z2.SetPositionLimits(-2000, 2000.0);
                 Z3.SetPositionLimits(-2000, 2000.0);
+                X0.SetPosition(home[0]);
+                Y0.SetPosition(home[1]);
+                Z.SetPosition(home[2]);
+                Z2.SetPosition(home[2]);
+                Z3.SetPosition(home[2]);
+                controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(1.317));
+                controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(0.286));
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
 
                 X0.Enable();
                 Y0.Enable();
                 Z.Enable();
 
-                Vector3 point1 = new Vector3(50, 50, 25);
-                Vector3 point2 = new Vector3(200, 100, 25);
-                Vector3 point3 = new Vector3(350, 50, 25);
+                Vector3 point1 = new Vector3(90, 30, 25);
+                Vector3 point2 = new Vector3(370, 480, 25);
+                Vector3 point3 = new Vector3(650, 30, 25);
+
 
                 List<Vector3> points = new List<Vector3> { point1, point2, point3 };
 
-                List<Vector3> results = new List<Vector3>(); 
-
-                foreach(Vector3 point in points)
+                double[] error = new double[] { 1000, 1000, 1000 };
+                double error_limit = 0.05;
+                while (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit)
                 {
-                    Logger.WriteLine($"Moving to Z:{point.Z}");
-                    Z.MoveAbsolute(position: point.Z, speed: 10);
+                    List<Vector3> results = new List<Vector3>();
+
+                    foreach (Vector3 point in points)
+                    {
+                        Logger.WriteLine($"Moving to Z:{point.Z}");
+                        Z.MoveAbsolute(position: point.Z, speed: 10);
+                        while (Z.IsInMotion)
+                        {
+                            Logger.WriteLine($"Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
+                            Thread.Sleep(500);
+                            Logger.ClearLastLine();
+                        }
+
+                        Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                        X0.MoveAbsolute(position: point.X, speed: 100);
+                        Y0.MoveAbsolute(position: point.Y, speed: 100);
+                        while (X0.IsInMotion || Y0.IsInMotion)
+                        {
+                            Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
+                            Thread.Sleep(500);
+                            Logger.ClearLastLine();
+                        }
+
+                        Logger.WriteLine($"Starting Touch Routine");
+                        Z.Enable();
+                        bool lastStartTouch = controller0.GetRegister<bool>(Controller0_Registers.LAST_START_TOUCH_ROUTINE);
+                        controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z.ConvertToCounts(5));
+                        controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
+                        Thread.Sleep(100); //Wait for subroutine to process
+
+                        bool activeTouchRoutine = controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
+                        while (activeTouchRoutine)
+                        {
+                            bool sensor = X0.GetDigitalInput(8);
+                            Logger.WriteLine($"Sensor Value: {sensor}");
+                            Thread.Sleep(500);
+                            activeTouchRoutine = controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
+                            Logger.ClearLastLine();
+                        }
+
+                        double sample = Z.ConvertToUserUnits(controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
+                        results.Add(new Vector3(point.X, point.Y, (float)sample));
+                    }
+
+                    Z.MoveAbsolute(25, 5);
+
                     while (Z.IsInMotion)
                     {
                         Logger.WriteLine($"Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
@@ -144,41 +196,51 @@ namespace Agito.Core.Tester
                         Logger.ClearLastLine();
                     }
 
-                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
-                    X0.MoveAbsolute(position: point.X, speed: 100);
-                    Y0.MoveAbsolute(position: point.Y, speed: 100);
-                    while (X0.IsInMotion || Y0.IsInMotion)
+                    Logger.WriteLine("RESULTS = ");
+                    int i = 0;
+                    foreach (Vector3 result in results)
                     {
-                        Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
-                        Thread.Sleep(500);
-                        Logger.ClearLastLine();
+                        Logger.WriteLine($"{result.Z}");
+                        error[i++] = Math.Abs(result.Z);
                     }
 
-                    Logger.WriteLine($"Starting Touch Routine");
-                    Z.Enable();
-                    bool lastStartTouch = controller0.GetRegister<bool>(Controller0_Registers.LAST_START_TOUCH_ROUTINE);
-                    controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
-                    Thread.Sleep(100); //Wait for subroutine to process
-
-                    bool activeTouchRoutine = controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
-                    while (activeTouchRoutine)
+                    BedLeveler bedLeveler = new BedLeveler();
+                    double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
+                    Logger.WriteLine("Offsets = ");
+                    foreach (double offset in z_offsets)
                     {
-                        bool sensor = X0.GetDigitalInput(8);
-                        Logger.WriteLine($"Sensor Value: {sensor}");
-                        Thread.Sleep(500);
-                        activeTouchRoutine = controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
-                        Logger.ClearLastLine();
+                        Logger.WriteLine($"{offset}");
                     }
 
-                    double sample = Z.ConvertToUserUnits(controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
-                    results.Add(new Vector3(point.X, point.Y, (float)sample));
+                    Logger.WriteLine($"VALUES BEFORE COMPENSATION");
+                    Logger.WriteLine($"Z1 Position: {Z.Position }");
+                    double currentZ2offset = Z2.ConvertToUserUnits(controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
+                    double currentZ3offset = Z3.ConvertToUserUnits(controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
+                    Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
+                    Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
+
+                    Z.SetPosition(Z.Position + z_offsets[0]);
+                    double newZ2offset = currentZ2offset + z_offsets[1];
+                    double newZ3offset = currentZ3offset + z_offsets[2];
+                    controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(newZ2offset));
+                    controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(newZ3offset));
+
+                    Thread.Sleep(1000);
+
+                    Logger.WriteLine($"VALUES AFTER COMPENSATION");
+                    currentZ2offset = Z2.ConvertToUserUnits(controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
+                    currentZ3offset = Z3.ConvertToUserUnits(controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
+
+                    Logger.WriteLine($"Z1 Position: {Z.Position }");
+                    Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
+                    Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
+
+                    Logger.WriteLine($"Z Home Should be: {home[2] + z_offsets[0]}");
+
                 }
 
-                Logger.WriteLine("RESULTS = ");
-                foreach (Vector3 result in results)
-                {
-                    Logger.WriteLine($"{result.Z}");
-                }    
+
+
                 X0.Disable();
                 Y0.Disable();
                 Z.Disable();
