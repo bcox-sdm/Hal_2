@@ -1,4 +1,10 @@
-﻿namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers
 {
     public static class Controller0_Registers
     {

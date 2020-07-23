@@ -1,8 +1,14 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
 namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers
 {
-    public static class Controller2_Registers
+    class Controller2_Registers
     {
+
         public const string FEED_FORWARD_COMPENSATION_H0 = "CUserParam[14]";	//From file: controller2.tempcontrol.pup2
         public const string FEED_FORWARD_COMPENSATION_H1 = "DUserParam[14]";	//From file: controller2.tempcontrol.pup2
         public const string TEMPERATURE_REFERENCE_H1 = "AGenData[302]";	//From file: controller2.tempcontrol.pup2
@@ -58,5 +64,6 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string KP_H0 = "CUserParam[5]";	//From file: controller2.tempcontrol.pup2
         public const string KD_H0 = "CUserParam[7]";	//From file: controller2.tempcontrol.pup2
         public const string LOCK = "AGenData[806]";	//From file: controller2.main.pup2
+
     }
 }

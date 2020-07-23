@@ -6,7 +6,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Gnode;
-
+using System.Numerics;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
@@ -19,6 +19,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double XYSpeed { get; set; }
         double ZSpeed { get; set; }
         double ESpeed { get; set; }
+
+        Vector3 HomePositions { get; set; }
 
         Axis GetToolHeadAxis(string CNCName, int ToolHeadId);
         ToolHead GetToolHeadById(int toolHeadId);
@@ -39,6 +41,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
 
         void StartCNC();
+        void StartABL();
         void SyncAxes_Enable();
         void SyncAxes_Disable();
         void ResetAxes();

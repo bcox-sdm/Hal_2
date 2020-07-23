@@ -45,6 +45,7 @@ namespace Essentium3D.Agito.StateMachine
                 return true;
             }
         }
+
         public bool IsParking
         {
             get
@@ -52,6 +53,7 @@ namespace Essentium3D.Agito.StateMachine
                 return false;
             }
         }
+
         public bool IsPrinting => _wrapper.Product.IsPrinting();
 
         public void Connect()
