@@ -27,8 +27,8 @@ namespace Essentium3D.Agito.Product
         /// <returns></returns>
         public ArchimedesWrapper BuildDualHeadHSE()
         {
-            var dualHeadHse = ProductFactory.Instance.Create(ControllerType.CI_Master) as DualHeadHSE;
-            return new ArchimedesWrapper(dualHeadHse);
+            var dualHeadHSE = ProductFactory.Instance.Create(ControllerType.AGM800) as DualHeadHSE;
+            return new ArchimedesWrapper(dualHeadHSE);
         }
     }
 }

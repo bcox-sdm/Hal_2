@@ -1,0 +1,26 @@
+{
+  "exclude": [
+    "**/bin",
+    "**/bower_components",
+    "**/jspm_packages",
+    "**/node_modules",
+    "**/obj",
+    "**/platforms"
+  ],
+  "Z1Screw": [
+    0,
+    0
+  ],
+  "Z2Screw": [
+    610,
+    1001
+  ],
+  "Z3Screw": [
+    1200,
+    0
+  ],
+  "HomeSensor": [
+    409.81,
+    158
+  ]
+}

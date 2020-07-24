@@ -153,7 +153,7 @@ namespace Agito.Core.Tester
                 EmergencyDeceleration = 20000,
                 MaxJerk = 55000,
                 UserUnitsNumerator = 1,
-                UserUnitsDenominator = 10000
+                UserUnitsDenominator = 1000
             }
            , messenger);
             y = new Axis(new AxisConfiguration
@@ -165,7 +165,7 @@ namespace Agito.Core.Tester
                 EmergencyDeceleration = 20000,
                 MaxJerk = 55000,
                 UserUnitsNumerator = 1,
-                UserUnitsDenominator = 10000
+                UserUnitsDenominator = 1000
             }
             , messenger);
         }

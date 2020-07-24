@@ -201,11 +201,11 @@ namespace Essentium3D.Agito.Core
                 axis.CurrentParams.CurrRef = axisData.CurrRef;
 
                 // IO Ports
-                axis.DInPort = axisData.DInPort;
-                axis.AInPort[0] = axisData.AInPort_1;
-                axis.AInPort[1] = axisData.AInPort_2;
-                axis.AInPort[2] = axisData.AInPort_3;
-                axis.AInPort[3] = axisData.AInPort_4;
+                //axis.DInPort = axisData.DInPort;
+                //axis.AInPort[0] = axisData.AInPort_1;
+                //axis.AInPort[1] = axisData.AInPort_2;
+                //axis.AInPort[2] = axisData.AInPort_3;
+                //axis.AInPort[3] = axisData.AInPort_4;
 
                 // Position Parameters
                 axis.PositionParams.Pos = axisData.Pos;

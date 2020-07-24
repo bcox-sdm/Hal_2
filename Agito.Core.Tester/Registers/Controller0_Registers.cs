@@ -29,6 +29,12 @@ namespace Agito.Core.Tester.Registers
         public const string K2_H1 = "AGenData[805]";	//From file: controller0.main.pup2
         public const string K1_H1 = "AGenData[804]";	//From file: controller0.main.pup2
         public const string K1_H0 = "AGenData[802]";	//From file: controller0.main.pup2
-        public const string LOCK = "AGenData[806]";	//From file: controller0.main.pup2
+        public const string LOCK = "AGenData[806]"; //From file: controller0.main.pup2
+        public const string START_TOUCH_ROUTINE = "AGenData[500]";	//From file: controller0.routines.pup2
+        public const string LAST_START_TOUCH_ROUTINE = "AGenData[501]";	//From file: controller0.routines.pup2
+        public const string TOUCH_ROUTINE_ACTIVE = "AGenData[502]";	//From file: controller0.routines.pup2
+        public const string FAST_SPEED = "AGenData[504]";	//From file: controller0.routines.pup2
+        public const string LOW_SPEED = "AGenData[505]";	//From file: controller0.routines.pup2
+        public const string SAMPLE = "AGenData[503]";	//From file: controller0.routines.pup2
     }
 }

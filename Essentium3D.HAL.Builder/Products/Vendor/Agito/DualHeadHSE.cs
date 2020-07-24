@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using System.Numerics;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -60,7 +61,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double XYSpeed { get; set; }
         public double ZSpeed { get; set; }
         public double ESpeed { get; set; }
-        
+        public Vector3 HomePositions { get; set; }
 
         public void Build()
         {
@@ -382,8 +383,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_RESET_Z}", ON_OFF.OFF);
         }
+
+        public void StartABL()
+        {
+            throw new NotImplementedException();
+        }
         #endregion
 
-        
+
     }
 }
