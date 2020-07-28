@@ -167,7 +167,7 @@ namespace Essentium3D.Agito.Core
             }
             catch (Exception ex)
             {
-                throw new AgitoException(AgitoWrapperErrorCodes.GET_PARAMETER, ex);
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_CAN_CODE, ex);
                 //OnMessageErrorEventOnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
                 return default;
             }
@@ -274,6 +274,36 @@ namespace Essentium3D.Agito.Core
                 throw new AgitoException(AgitoWrapperErrorCodes.GET_REGISTER, ex);
                 //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
                 return default;
+            }
+        }
+
+        /// <summary>
+        /// Returns ComplexCAN Message
+        /// </summary>
+        /// <param name="param"></param>
+        /// <returns></returns>
+        public int GetCANCode(string param)
+        {
+            if (!IsConnected)
+            {
+                string msg = $"GetCanCode: {param}";
+                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
+                return 0;
+            }
+            try
+            {
+                //Helper class to check limits
+                string[] parameters = param.Split('[');
+                MessageData infoData = CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
+                string index = parameters.Length > 1 ? "[" + parameters[1] : "";
+                return infoData.CANCode;
+            }
+            catch (Exception ex)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_CAN_CODE, ex);
+                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));=
+                return 0;
             }
         }
 

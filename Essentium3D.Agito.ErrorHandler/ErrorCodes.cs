@@ -15,7 +15,7 @@ namespace Essentium3D.Agito.ErrorHandler
         [Description("Value or keyword invalid to set parameter")]
         GET_REGISTER = 1001,
         [Description("Keyword invalid to set parameter")]
-        GET_PARAMETER = 1002,
+        GET_CAN_CODE = 1002,
         [Description("Keyword invalid to send command")]
         SEND_COMMAND = 1003,
         [Description("Invalid operation while controller is disconnected")]
@@ -34,5 +34,7 @@ namespace Essentium3D.Agito.ErrorHandler
         KEYWORD_OUT_LIMITS = 1016,
         KEYWORD_READ_ONLY = 1017,
         NO_PORTS_CONNECTED = 1018,
+        GROUP_NOT_VALID = 1019,
+        GROUP_ENTRY_NOT_VALID = 1020,
     }
 }

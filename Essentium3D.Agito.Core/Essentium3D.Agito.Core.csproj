@@ -138,6 +138,13 @@
       <DependentUpon>Register.cs</DependentUpon>
     </Compile>
     <Compile Include="Register.cs" />
+    <Compile Include="SlowLogger.cs" />
+    <Compile Include="SlowLogger.Properties.cs">
+      <DependentUpon>SlowLogger.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SlowLogger.Methods.cs">
+      <DependentUpon>SlowLogger.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
