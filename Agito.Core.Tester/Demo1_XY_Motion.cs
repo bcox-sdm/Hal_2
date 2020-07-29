@@ -174,7 +174,7 @@ namespace Agito.Core.Tester
         {
             MessagingConfiguration configuration = new MessagingConfiguration()
             {
-                AACommControllerType = ControllerType.CI_Master,
+                AACommControllerType = ControllerType.AGM800,
                 IpAddress = "172.1.1.101"
             };
             messenger = new Messenger(configuration);
