@@ -51,6 +51,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void StartUploadTimer()
         {
+            this.Restart();
             this.UploadTimer.Interval = this.UploadRefreshPeriod;
             this.UploadTimer.Start();
         }
@@ -60,6 +61,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void StopUploadTimer()
         {
+            this.Disable();
             this.UploadTimer.Stop();
         }
 
@@ -117,10 +119,14 @@ namespace Essentium3D.Agito.Core
         /// <returns></returns>
         public string Upload()
         {
-            AACommEventArgs response = _messenger.SendMessage(new AACommMessage("ALoggerUpload",AAComm.Shared.MessageType.RecUpload));
-            if (response.IsError)
-                throw new AgitoException(AgitoWrapperErrorCodes.UNKNOWN, "Error on test for ALoggerUpload");
-            return response.MsgReceived;
+            if (_messenger.IsConnected)
+            {
+                AACommEventArgs response = _messenger.SendMessage(new AACommMessage("ALoggerUpload", AAComm.Shared.MessageType.RecUpload));
+                if (response.IsError)
+                    throw new AgitoException(AgitoWrapperErrorCodes.MESSAGE_ERROR, $"{response.MsgReceived}");
+                return response.MsgReceived;
+            }
+            return "Not Connected";
         }
 
         /// <summary>

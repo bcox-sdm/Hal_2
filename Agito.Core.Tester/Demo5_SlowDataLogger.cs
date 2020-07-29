@@ -41,7 +41,6 @@ namespace Agito.Core.Tester
                     throw new Exception("One of the axis is not connected");
 
                 ConfigureLogger(controller);
-                controller.DataLogger.Enable();
                 controller.DataLogger.StartUploadTimer();
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");

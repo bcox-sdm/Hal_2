@@ -14,11 +14,7 @@ namespace Essentium3D.Agito.Core
         // Specify what you want to happen when the Elapsed event is raised.
         private void OnUploadTimedEvent(object source, ElapsedEventArgs e)
         {
-            while(FreeSpace < 8192)
-            {
-                Logger.WriteLine(this.Upload());
-            }
-            
+            Logger.WriteLine(this.Upload());
         }
     }
 }

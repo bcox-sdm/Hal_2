@@ -19,6 +19,7 @@ namespace Essentium3D.Agito.Core
         {
             _messenger = messenger;
             UploadTimer = new System.Timers.Timer();
+            UploadTimer.Elapsed -= new System.Timers.ElapsedEventHandler(OnUploadTimedEvent);
             UploadTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnUploadTimedEvent);
         }
     }
