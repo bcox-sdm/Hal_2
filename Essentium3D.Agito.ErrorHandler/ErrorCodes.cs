@@ -36,5 +36,7 @@ namespace Essentium3D.Agito.ErrorHandler
         NO_PORTS_CONNECTED = 1018,
         GROUP_NOT_VALID = 1019,
         GROUP_ENTRY_NOT_VALID = 1020,
+        UNKNOWN = 1021,
+        LOGGER_ABOUT_PARSE_ERROR = 1022,
     }
 }

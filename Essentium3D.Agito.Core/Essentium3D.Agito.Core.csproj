@@ -36,7 +36,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="AAComm, Version=3.0.0.18, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\AAComm.3.0.0.18\lib\net40\AAComm.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>.\AAComm.dll</HintPath>
     </Reference>
     <Reference Include="Enums.NET, Version=3.0.0.0, Culture=neutral, PublicKeyToken=7ea1c1650d506225, processorArchitecture=MSIL">
       <HintPath>..\packages\Enums.NET.3.0.3\lib\net45\Enums.NET.dll</HintPath>
@@ -138,12 +139,15 @@
       <DependentUpon>Register.cs</DependentUpon>
     </Compile>
     <Compile Include="Register.cs" />
-    <Compile Include="SlowLogger.cs" />
-    <Compile Include="SlowLogger.Properties.cs">
-      <DependentUpon>SlowLogger.cs</DependentUpon>
+    <Compile Include="SlowDataLogger.cs" />
+    <Compile Include="SlowDataLogger.Events.cs">
+      <DependentUpon>SlowDataLogger.cs</DependentUpon>
     </Compile>
-    <Compile Include="SlowLogger.Methods.cs">
-      <DependentUpon>SlowLogger.cs</DependentUpon>
+    <Compile Include="SlowDataLogger.Methods.cs">
+      <DependentUpon>SlowDataLogger.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SlowDataLogger.Properties.cs">
+      <DependentUpon>SlowDataLogger.cs</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>

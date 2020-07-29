@@ -37,6 +37,8 @@ namespace Essentium3D.Agito.Core
             CNCA = new CNC('A', messenger);
             AllStatTimer = new System.Timers.Timer();
             AllStatTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnAllStatTimedEvent);
+            DataLogger = new SlowDataLogger(this.Messenger);
+
         }
 
         /// <summary>
