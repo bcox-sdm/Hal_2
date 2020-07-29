@@ -51,9 +51,9 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void StartUploadTimer()
         {
-            this.Restart();
+            this.Restart(); //Starts the logger on the controller
             this.UploadTimer.Interval = this.UploadRefreshPeriod;
-            this.UploadTimer.Start();
+            this.UploadTimer.Start(); //Starts the uploader event
         }
 
         /// <summary>
@@ -61,8 +61,8 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void StopUploadTimer()
         {
-            this.Disable();
-            this.UploadTimer.Stop();
+            this.Disable(); //Stops the data logger on the controller
+            this.UploadTimer.Stop(); //Stops the uploader event
         }
 
         /// <summary>
@@ -121,7 +121,7 @@ namespace Essentium3D.Agito.Core
         {
             if (_messenger.IsConnected)
             {
-                AACommEventArgs response = _messenger.SendMessage(new AACommMessage("ALoggerUpload", AAComm.Shared.MessageType.RecUpload));
+                AACommEventArgs response = _messenger.SendMessage(new AACommMessage("ALoggerUpload"));
                 if (response.IsError)
                     throw new AgitoException(AgitoWrapperErrorCodes.MESSAGE_ERROR, $"{response.MsgReceived}");
                 return response.MsgReceived;

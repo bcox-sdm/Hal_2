@@ -6,6 +6,8 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -41,6 +43,7 @@ namespace Agito.Core.Tester
                     throw new Exception("One of the axis is not connected");
 
                 ConfigureLogger(controller);
+                controller.DataLogger.LogFileName = Environment.CurrentDirectory + $"\\LogFile_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}.txt";
                 controller.DataLogger.StartUploadTimer();
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
@@ -110,12 +113,8 @@ namespace Agito.Core.Tester
 
                 Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
                 Logger.WriteLine($"Finished");
+                Process.Start("notepad.exe", controller.DataLogger.LogFileName);
 
-
-                while (!Console.KeyAvailable)
-                {
-                    Thread.Sleep(500);
-                }
             }
             catch (AgitoException ex)
             {
@@ -134,16 +133,16 @@ namespace Agito.Core.Tester
                     controller.Disconnect();
                 }
                 Logger.WriteLine($"Finish Program");
+                
 
             }
-            Console.ReadLine();
         }
 
         private static void ConfigureLogger(Controller controller)
         {
-            controller.DataLogger.Gap = 1000;
+            controller.DataLogger.Gap = 10;
             controller.DataLogger.LogMode = LoggerMode.FULL_PAUSE;
-            controller.DataLogger.UploadRefreshPeriod = 1000;
+            controller.DataLogger.UploadRefreshPeriod = 100;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
 

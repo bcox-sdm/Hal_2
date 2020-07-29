@@ -334,7 +334,7 @@ namespace Essentium3D.Agito.Core
             if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning,
                 TimeSpan.FromSeconds(10)))
             {
-                StartServer(path:"./");
+                StartServer(path: Environment.CurrentDirectory);
                 if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => IsServerRunning,
                     TimeSpan.FromSeconds(10)))
                 {

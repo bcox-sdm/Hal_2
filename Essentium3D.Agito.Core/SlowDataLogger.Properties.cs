@@ -5,6 +5,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
@@ -46,6 +47,12 @@ namespace Essentium3D.Agito.Core
                 _messenger.SetParameter<int>($"LoggerGap", value);
             }
         }
+
+        /// <summary>
+        /// Specifies the log file name to dump data.
+        /// Default is Environment.CurrentDirectory + "\\Logfile.txt"
+        /// </summary>
+        public string LogFileName { get; set; } = Environment.CurrentDirectory + "\\Logfile.txt";
 
         /// <summary>
         /// 0: FULL_PAUSE Logger halts(paused) when the Logger FIFO is too full.

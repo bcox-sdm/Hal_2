@@ -116,11 +116,6 @@ namespace Agito.Core.Tester
 
 
                 Logger.WriteLine($"Finished");
-
-                while (!Console.KeyAvailable)
-                {
-                    Thread.Sleep(500);
-                }
             }
             catch (AgitoException ex)
             {
@@ -148,7 +143,6 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Finish Program");
 
             }
-            Console.ReadLine();
         }
 
 
