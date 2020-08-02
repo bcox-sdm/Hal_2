@@ -45,22 +45,24 @@ namespace Agito.Core.Tester
                 controller0.ResetAxes();
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, true);
-                controller0.WaitNewAllStat();
+                
                 if (!controller0.CheckAxesConnected())
                     throw new Exception("One of the axis is not connected");
 
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
                 controller0.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
-                Logger.WriteLine($"Waiting for AllStat..");
+                
 
-                controller0.WaitNewAllStat();
+                
                 Logger.WriteLine($"Checking Commutation..");
                 if (!controller0.AxesList.All(axis => axis.IsCommutated))
                     throw new Exception("One of the axis is not commutated");
 
                 Logger.WriteLine($"Reseting Axes..");
                 controller0.ResetAxes();
+
+
                 Logger.WriteLine($"Checking if all Axes are Ok..");
                 if (!controller0.AxesList.All(axis => axis.NoFault))
                     throw new Exception("One of the axis has a fault");
@@ -72,11 +74,11 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Waiting for Z Homing...");
                 while (Z.IsHomeInProgress | syncAxes.Any(axis => axis.IsHomeInProgress))
                 {
-                    Logger.WriteLine($" Z: {Z.StatusParams.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
+                    Logger.WriteLine($" Z: {Z.HomingStat}, Z2: {Z2.HomingStat}, Z3: {Z3.HomingStat}");
                     Thread.Sleep(200);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine( $", Z: {Z.StatusParams.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
+                Logger.WriteLine( $", Z: {Z.HomingStat}, Z2: {Z2.HomingStat}, Z3: {Z3.HomingStat}");
                 if (Z.IsHomeError | syncAxes.Any(axis => axis.IsHomeError))
                     throw new Exception("One of the Z axes has home error");
                 if (!Z.IsHomeSuccesful | !syncAxes.Any(axis => axis.IsHomeSuccesful))
@@ -88,11 +90,11 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Waiting for XY Homing...");
                 while (mainAxes.Any(axis => axis.IsHomeInProgress) | syncAxes.Any(axis => axis.IsHomeInProgress))
                 {
-                    Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
+                    Logger.WriteLine($"X: {X.HomingStat}, Y: {Y.HomingStat}");
                     Thread.Sleep(200);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}" );
+                Logger.WriteLine($"X: {X.HomingStat}, Y: {Y.HomingStat}" );
                 if (X.IsHomeError | Y.IsHomeError)
                     throw new Exception("One of the X Y axess has home error");
                 if (!X.IsHomeSuccesful | !Y.IsHomeSuccesful)
@@ -167,16 +169,16 @@ namespace Agito.Core.Tester
             }
             finally
             {
-                controller0.AxesList.ForEach(a => a.Disable());
-                controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
 
                 if (controller0.IsConnected)
                 {
+                    controller0.AxesList.ForEach(a => a.Disable());
                     Logger.WriteLine($"Disconnecting Controller 0..");
                     controller0.Disconnect();
                 }
                 if (controller2.IsConnected)
                 {
+                    controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
                     Logger.WriteLine($"Disconnecting Controller 2..");
                     controller2.Disconnect();
                 }

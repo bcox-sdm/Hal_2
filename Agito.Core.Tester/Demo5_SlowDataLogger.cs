@@ -48,7 +48,7 @@ namespace Agito.Core.Tester
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
                 controller.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
-                Logger.WriteLine($"Waiting for AllStat..");
+                
 
                 Logger.WriteLine($"Checking Commutation..");
                 if (!controller.AxesList.All(axis => axis.IsCommutated))
@@ -66,11 +66,11 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Waiting for Homing...");
                 while (controller.AxesList.Any(axis => axis.IsHomeInProgress))
                 {
-                    Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
+                    Logger.WriteLine($"X: {X.HomingStat}, Y: {Y.HomingStat}");
                     Thread.Sleep(200);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
+                Logger.WriteLine($"X: {X.HomingStat}, Y: {Y.HomingStat}");
                 if (controller.AxesList.Any(axis => axis.IsHomeError))
                     throw new Exception("One of the axis has home error");
                 if (!controller.AxesList.Any(axis => axis.IsHomeSuccesful))
@@ -113,7 +113,7 @@ namespace Agito.Core.Tester
 
                 Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
                 Logger.WriteLine($"Finished");
-                Process.Start("notepad.exe", controller.DataLogger.LogFileName);
+                //Process.Start("notepad.exe", controller.DataLogger.LogFileName);
 
             }
             catch (AgitoException ex)
@@ -126,16 +126,18 @@ namespace Agito.Core.Tester
             }
             finally
             {
-                controller.AxesList.ForEach(a => a.Disable());
                 if (controller.IsConnected)
                 {
+                    controller.AxesList.ForEach(a => a.Disable());
                     Logger.WriteLine($"Disconnecting..");
                     controller.Disconnect();
                 }
                 Logger.WriteLine($"Finish Program");
-                
+
+                Console.ReadLine();
 
             }
+
         }
 
         private static void ConfigureLogger(Controller controller)
