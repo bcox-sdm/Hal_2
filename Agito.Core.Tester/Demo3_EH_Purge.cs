@@ -116,11 +116,6 @@ namespace Agito.Core.Tester
 
 
                 Logger.WriteLine($"Finished");
-
-                while (!Console.KeyAvailable)
-                {
-                    Thread.Sleep(500);
-                }
             }
             catch (AgitoException ex)
             {
@@ -148,7 +143,6 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Finish Program");
 
             }
-            Console.ReadLine();
         }
 
 
@@ -189,7 +183,7 @@ namespace Agito.Core.Tester
         {
             MessagingConfiguration configuration = new MessagingConfiguration()
             {
-                AACommControllerType = ControllerType.CI_Master,
+                AACommControllerType = ControllerType.AGM800,
                 IpAddress = "172.1.1.101"
             };
             messenger = new Messenger(configuration);

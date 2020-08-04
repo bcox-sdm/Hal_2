@@ -119,7 +119,7 @@ namespace Essentium3D.Agito.Core
             {
                 strSegments.Append($"ACNC{this.Id}PushParam,{parameter};");
             }
-            _messenger.SendMessage(new AACommMessage(strSegments.ToString(), MessageType.BulkMessage));
+            _messenger.SendMessage(new AACommMessage(strSegments.ToString()));
         }
 
         /// <summary>
@@ -137,7 +137,7 @@ namespace Essentium3D.Agito.Core
                     strSegments.Append($"ACNC{this.Id}PushParam,{parameter};");
                 }
             }
-            _messenger.SendMessage(new AACommMessage(strSegments.ToString(), MessageType.BulkMessage));
+            _messenger.SendMessage(new AACommMessage(strSegments.ToString()));
         }
 
         /// <summary>

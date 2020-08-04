@@ -40,6 +40,8 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public AllStatData AllStat { get; internal set; }
 
+        public SlowDataLogger DataLogger { get; set; }
+
         /// <summary>
         /// Interrupt thread until all stat is refreshed
         /// </summary>

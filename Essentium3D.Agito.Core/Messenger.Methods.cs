@@ -68,7 +68,7 @@ namespace Essentium3D.Agito.Core
                     }
                     else
                         Logger.WriteLine("Failed to Restart Server");
-                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
                     return false;
                 case ConnectResult.FailControllerInBootMode:
                 case ConnectResult.CorruptAboutFile:
@@ -82,10 +82,10 @@ namespace Essentium3D.Agito.Core
                 case ConnectResult.FailAboutData:
                 case ConnectResult.CANLibMissing:
                     Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
-                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
                     return false;
                 default:
-                    OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
                     return false;
             }
             return true;
@@ -109,7 +109,7 @@ namespace Essentium3D.Agito.Core
             if (!IsConnected)
             {
                 string msg = $"SetParameters: {portId}{param} = {value}";
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
@@ -146,7 +146,7 @@ namespace Essentium3D.Agito.Core
             if (!IsConnected)
             {
                 string msg = $"GetParameters: {portId}{param}";
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
@@ -167,7 +167,7 @@ namespace Essentium3D.Agito.Core
             }
             catch (Exception ex)
             {
-                throw new AgitoException(AgitoWrapperErrorCodes.GET_PARAMETER, ex);
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_CAN_CODE, ex);
                 //OnMessageErrorEventOnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
                 return default;
             }
@@ -185,7 +185,7 @@ namespace Essentium3D.Agito.Core
             if (!IsConnected)
             {
                 string msg = $"SendCommand: {portId}{command}";
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return false;
             }
@@ -222,7 +222,7 @@ namespace Essentium3D.Agito.Core
             if (!IsConnected)
             {
                 string msg = $"SetRegister: {register} = {value}";
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
@@ -254,7 +254,7 @@ namespace Essentium3D.Agito.Core
             if (!IsConnected)
             {
                 string msg = $"GetRegister: {register}";
-                OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
                 return default;
             }
@@ -274,6 +274,36 @@ namespace Essentium3D.Agito.Core
                 throw new AgitoException(AgitoWrapperErrorCodes.GET_REGISTER, ex);
                 //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.GET_PARAMETER, ex.ToString()));
                 return default;
+            }
+        }
+
+        /// <summary>
+        /// Returns ComplexCAN Message
+        /// </summary>
+        /// <param name="param"></param>
+        /// <returns></returns>
+        public int GetCANCode(string param)
+        {
+            if (!IsConnected)
+            {
+                string msg = $"GetCanCode: {param}";
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
+                return 0;
+            }
+            try
+            {
+                //Helper class to check limits
+                string[] parameters = param.Split('[');
+                MessageData infoData = CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
+                string index = parameters.Length > 1 ? "[" + parameters[1] : "";
+                return infoData.CANCode;
+            }
+            catch (Exception ex)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.GET_CAN_CODE, ex);
+                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));=
+                return 0;
             }
         }
 
@@ -304,7 +334,7 @@ namespace Essentium3D.Agito.Core
             if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning,
                 TimeSpan.FromSeconds(10)))
             {
-                StartServer(path:"");
+                StartServer(path: Environment.CurrentDirectory);
                 if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => IsServerRunning,
                     TimeSpan.FromSeconds(10)))
                 {

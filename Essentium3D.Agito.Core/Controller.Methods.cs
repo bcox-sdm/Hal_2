@@ -52,6 +52,7 @@ namespace Essentium3D.Agito.Core
         {
             Logger.WriteLine($"Reseting Controller {Messenger.IpAddress}");
             AllStatTimer.Stop();
+            DataLogger.StopUploadTimer();
             Messenger.SendMessage(new AACommMessage($"AReset"));
             
             //TODO:Wait for controller to Reset.
@@ -103,6 +104,7 @@ namespace Essentium3D.Agito.Core
         public void Disconnect()
         {
             StopAllStatTimer();
+            DataLogger.StopUploadTimer();
             Thread.Sleep(AllStatRefreshPeriod + 100);
             Messenger.Disconnect();
         }

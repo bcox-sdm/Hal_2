@@ -19,7 +19,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void RequestAllStat()
         {
-            AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.About));
+            AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}"));
             if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
             {
                 // TODO AIdentity[25] gives the 127 hardcode 

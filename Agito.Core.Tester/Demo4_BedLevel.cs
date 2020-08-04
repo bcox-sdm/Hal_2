@@ -58,7 +58,7 @@ namespace Agito.Core.Tester
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
                 controller0.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
-                Logger.WriteLine($"Waiting for AllStat..");
+                
 
                 Logger.WriteLine($"Checking Commutation..");
                 if (!controller0.AxesList.All(axis => axis.IsCommutated))
@@ -78,11 +78,11 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Waiting for Z Homing...");
                 while (Z.IsHomeInProgress | syncAxes.Any(axis => axis.IsHomeInProgress))
                 {
-                    Logger.WriteLine($" Z: {Z.StatusParams.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
+                    Logger.WriteLine($" Z: {Z.HomingStat}, Z2: {Z2.HomingStat}, Z3: {Z3.HomingStat}");
                     Thread.Sleep(200);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($", Z: {Z.HomingStat}, Z2: {Z2.StatusParams.HomingStat}, Z3: {Z3.StatusParams.HomingStat}");
+                Logger.WriteLine($", Z: {Z.HomingStat}, Z2: {Z2.HomingStat}, Z3: {Z3.HomingStat}");
                 if (Z.IsHomeError | syncAxes.Any(axis => axis.IsHomeError))
                     throw new Exception("One of the Z axes has home error");
                 if (!Z.IsHomeSuccesful | !syncAxes.Any(axis => axis.IsHomeSuccesful))
@@ -95,11 +95,11 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Waiting for XY Homing...");
                 while (mainAxes.Any(axis => axis.IsHomeInProgress) | syncAxes.Any(axis => axis.IsHomeInProgress))
                 {
-                    Logger.WriteLine($"X: {X0.StatusParams.HomingStat}, Y: {Y0.StatusParams.HomingStat}");
+                    Logger.WriteLine($"X: {X0.HomingStat}, Y: {Y0.HomingStat}");
                     Thread.Sleep(200);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($"X: {X0.StatusParams.HomingStat}, Y: {Y0.StatusParams.HomingStat}");
+                Logger.WriteLine($"X: {X0.HomingStat}, Y: {Y0.HomingStat}");
                 if (X0.IsHomeError | Y0.IsHomeError)
                     throw new Exception("One of the X Y axess has home error");
                 if (!X0.IsHomeSuccesful | !Y0.IsHomeSuccesful)
@@ -264,10 +264,11 @@ namespace Agito.Core.Tester
             }
             finally
             {
-                Z.Disable();
+                
 
                 if (controller0.IsConnected)
                 {
+                    Z.Disable();
                     Logger.WriteLine($"Disconnecting Controller 0..");
                     controller0.Disconnect();
                 }

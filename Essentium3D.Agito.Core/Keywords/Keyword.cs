@@ -61,6 +61,11 @@ namespace Essentium3D.Agito.Core.Keywords
             //Check UserUnits
             return Convert.ToInt32(value); 
         }
+
+        public int GetCANCode()
+        {
+            return InfoData.CANCode;
+        }
             
         private static T ConvertFromInt32(int value)
         {

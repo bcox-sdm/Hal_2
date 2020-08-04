@@ -37,16 +37,16 @@ namespace Agito.Core.Tester
                     throw new Exception("Not Possible to connect to controllers");
 
                 controller.ResetAxes();
-                controller.WaitNewAllStat();
+                
                 if (!controller.CheckAxesConnected())
                     throw new Exception("One of the axis is not connected");
 
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
                 controller.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
-                Logger.WriteLine($"Waiting for AllStat..");
+                
 
-                controller.WaitNewAllStat();
+                
                 Logger.WriteLine($"Checking Commutation..");
                 if (!controller.AxesList.All(axis => axis.IsCommutated))
                     throw new Exception("One of the axis is not commutated");
@@ -63,11 +63,11 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Waiting for Homing...");
                 while (controller.AxesList.Any(axis => axis.IsHomeInProgress))
                 {
-                    Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
+                    Logger.WriteLine($"X: {X.HomingStat}, Y: {Y.HomingStat}");
                     Thread.Sleep(200);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($"X: {X.StatusParams.HomingStat}, Y: {Y.StatusParams.HomingStat}");
+                Logger.WriteLine($"X: {X.HomingStat}, Y: {Y.HomingStat}");
                 if (controller.AxesList.Any(axis => axis.IsHomeError))
                     throw new Exception("One of the axis has home error");
                 if (!controller.AxesList.Any(axis => axis.IsHomeSuccesful))
@@ -93,7 +93,7 @@ namespace Agito.Core.Tester
                 X.Stop();
                 Y.Stop();
                 Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
-                controller.WaitNewAllStat();
+                
                 while (X.IsInMotion || Y.IsInMotion)
                 {
                     Thread.Sleep(100);
@@ -102,7 +102,7 @@ namespace Agito.Core.Tester
                 Logger.WriteLine($"Starting X Abs Move to 10mm and Y 20mm");
                 X.MoveAbsolute(position: 10, speed: 10);
                 Y.MoveAbsolute(position: 20, speed: 10);
-                controller.WaitNewAllStat();
+                
                 while (X.IsInMotion || Y.IsInMotion)
                 {
                     Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
@@ -174,7 +174,7 @@ namespace Agito.Core.Tester
         {
             MessagingConfiguration configuration = new MessagingConfiguration()
             {
-                AACommControllerType = ControllerType.CI_Master,
+                AACommControllerType = ControllerType.AGM800,
                 IpAddress = "172.1.1.101"
             };
             messenger = new Messenger(configuration);
