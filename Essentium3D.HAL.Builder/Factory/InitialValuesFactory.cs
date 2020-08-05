@@ -80,7 +80,7 @@ namespace Essentium3D.HAL.Builder.Factory
             result.Corner.LimitType = (AxisAccelerationLimitType)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_AXISACCELERATIONLIMITTYPE)));
             result.Corner.MinimalAngle = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_MINIMALANGLEFORCORNER)));
             result.Corner.RadiusMethod = (RadiusMethod)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_RADIUSMETHOD)));
-            result.Corner.RadiusOnError = (RadiusOnError)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_RADIUSORERROR)));
+            result.Corner.RadiusOnError = (RadiusOrError)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_RADIUSORERROR)));
             result.Corner.Type = (CornerType)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_TYPE)));
 
 

@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.Agito.Domain.Configuration
+﻿using System.Dynamic;
+
+namespace Essentium3D.Agito.Domain.Configuration
 {
     public class AxisConfiguration
     {

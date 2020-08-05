@@ -53,6 +53,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public char PortIdChar => this.PortId.ToString()[0];
 
+
         /// <summary>
         /// Tag Name used to identify this Axis on the Machine. Example CNCName = 'X'
         /// </summary>
@@ -62,6 +63,12 @@ namespace Essentium3D.Agito.Core
         /// This parameters stores the initial configuration waiting to be dowloaded by SetParameters()
         /// </summary>
         public AxisConfiguration InitialConfiguration { get; set;}
+
+        /// <summary>
+        /// Maximum change in velocity that could be apply to the axis as a step function.
+        /// Used for CNC corners
+        /// </summary>
+        public double MaxJumpVelocity { get; set; }
 
         /// <summary>
         /// Returns true if there is no fault in the axis
@@ -97,6 +104,8 @@ namespace Essentium3D.Agito.Core
         /// Returns true if in Motion
         /// </summary>
         public bool IsInMotion => MotionStatus != MotionStatType.NotInMotion;
+
+        
 
         #region Agito Keywords Keywords 
 
@@ -357,11 +366,11 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Jerk defines the time it takes to build the desired acceleration (or deceleration) in all profiler-based motions.
         /// </summary>
-        public JerkTime Jerk
+        public JerkType Jerk
         {
             get
             {
-                return (JerkTime)Messenger.GetParameter<int>("Jerk", this.PortIdChar);
+                return (JerkType)Messenger.GetParameter<int>("Jerk", this.PortIdChar);
             }
             set
             {

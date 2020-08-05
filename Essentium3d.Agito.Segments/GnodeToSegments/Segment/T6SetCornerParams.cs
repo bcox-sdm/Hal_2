@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Enum;
+using Essentium3D.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,7 +28,7 @@ namespace Essentium3D.Agito.Segments.GnodeToSegments.Segment
         }
         public CNCSegment GetSegment()
         {
-            return CNCSegmentTypes.Get_T6_SetCornerParameter(_Type, _RadiusMethod, _RadiusOrError, _AxisAccel, _MinimalAngleForCorner, _AxisAccelLimitType);
+            return CNCSegmentTypes.Get_T6_SetCornerParameter(_Type, (RadiusMethod)_RadiusMethod, (RadiusOrError)_RadiusOrError, _AxisAccel, _MinimalAngleForCorner, (AxisAccelerationLimitType)_AxisAccelLimitType);
         }
     }
 }

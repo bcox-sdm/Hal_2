@@ -19,8 +19,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMach
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Segments", "Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj", "{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Segments", "Segments", "{F60089EE-91CF-4549-8A3E-2132DA3475F0}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.ConfigurationReader", "Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj", "{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Product", "Essentium3D.Agito.Product\Essentium3D.Agito.Product.csproj", "{F325A51E-E208-4B4A-986F-58764655CC2A}"
@@ -41,11 +39,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core.Cons
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Argus", "Essentium3D.PrinterHandler.Argus\Essentium3D.Agito.Argus.csproj", "{356FDD94-4CFC-411E-8001-9582E3D593EF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Algorithms.BedLeveling", "Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj", "{54F5841B-5C83-432D-9962-FA9EE87163AC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Algorithms.BedLeveling", "Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj", "{54F5841B-5C83-432D-9962-FA9EE87163AC}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Algorithms", "Algorithms", "{9019DFEB-EDC7-44E5-B7ED-74ED58667E1D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Algorithms.BedLeveling.Tests", "Essentium3D.Algorithms.BedLeveling.Tests\Essentium3D.Algorithms.BedLeveling.Tests.csproj", "{A3482783-2847-4CB0-8D71-A381588FBA1E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Algorithms.BedLeveling.Tests", "Essentium3D.Algorithms.BedLeveling.Tests\Essentium3D.Algorithms.BedLeveling.Tests.csproj", "{A3482783-2847-4CB0-8D71-A381588FBA1E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -129,8 +127,6 @@ Global
 		{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4} = {790C4737-47D3-4F61-A0AB-F70682701B08}
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3} = {F82CEE71-8792-47AB-A904-E0012AB2BB9B}
 		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5} = {790C4737-47D3-4F61-A0AB-F70682701B08}
-		{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD} = {F60089EE-91CF-4549-8A3E-2132DA3475F0}
-		{F60089EE-91CF-4549-8A3E-2132DA3475F0} = {BBB0CB5F-EA4C-4570-8E2C-828E7F4E71B3}
 		{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593} = {BBB0CB5F-EA4C-4570-8E2C-828E7F4E71B3}
 		{CC83F462-1482-49F2-86EC-D6359144BB61} = {F82CEE71-8792-47AB-A904-E0012AB2BB9B}
 		{46EAEE6B-3F1F-4599-A473-BE49814FB030} = {BBB0CB5F-EA4C-4570-8E2C-828E7F4E71B3}

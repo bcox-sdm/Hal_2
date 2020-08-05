@@ -27,6 +27,7 @@ namespace Essentium3D.Agito.Core.ConsoleTester
             Console.WriteLine("3: Demo 3- Single Head EH Purge Routine ");
             Console.WriteLine("4: Demo 4- Bed Level ");
             Console.WriteLine("5: Demo 5- Slow Data Logger ");
+            Console.WriteLine("6: Demo 6- CNC Segments");
             Console.Write("Enter Demo Number: ");
             val = Console.ReadLine();
             bool ok = Int32.TryParse(val, out int a);
@@ -48,6 +49,9 @@ namespace Essentium3D.Agito.Core.ConsoleTester
                         break;
                     case 5:
                         Demo5_SlowDataLogger.Run();
+                        break;
+                    case 6:
+                        Demo6_CNC_Segments.Run();
                         break;
                 }
             }

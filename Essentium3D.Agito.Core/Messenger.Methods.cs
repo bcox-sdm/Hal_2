@@ -244,6 +244,42 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Helper method to catch errors when sending segments
+        /// </summary>
+        /// <param name="bulkMessage"></param>
+        /// <returns></returns>
+        public  bool SendSegments(string bulkMessage)
+        {
+            if (!IsConnected)
+            {
+                string msg = $"Send Bulk Message starting with: {bulkMessage.Split(',')[0]}";
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
+                return default;
+            }
+            try
+            {
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage(bulkMessage,MessageType.BulkMessageCNC, AAComm.Shared.TimeoutMs.Default);
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError | result.MsgReceived.Contains("ERR"))  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                {
+                    string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(result, CommAPI.MessagesContainer);
+                    Logger.WriteLine($"ERROR: {error}");
+                    return false;
+                }
+                    
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.SEND_SEGMENTS_ERROR, ex);
+                // OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Helper function used to request register data
         /// </summary>
         /// <typeparam name="T"></typeparam>

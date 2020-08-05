@@ -27,7 +27,7 @@ namespace Essentium3D.Agito.Core
         {
             Id = id;
             _messenger = messenger;
-            _involvedAxes = involvedAxis;
+            InvolvedAxes = involvedAxis;
         }
     }
 }

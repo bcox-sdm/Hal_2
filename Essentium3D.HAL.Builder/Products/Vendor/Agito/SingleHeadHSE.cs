@@ -483,6 +483,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         public void SyncAxes_Disable()
+
         {
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
         }

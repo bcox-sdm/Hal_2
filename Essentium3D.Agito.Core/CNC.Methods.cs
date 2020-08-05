@@ -12,13 +12,24 @@ namespace Essentium3D.Agito.Core
     public partial class CNC
     {
         /// <summary>
+        /// Returns the Port Ids of the involved axes
+        /// </summary>
+        /// <returns></returns>
+        public List<PortId> GetPortIds()
+        {
+            List<PortId> portIds = new List<PortId>();
+            InvolvedAxes.ForEach(a => portIds.Add(a.PortId));
+            return portIds;
+        }
+
+        /// <summary>
         /// If CNCA motion is active, and if the CNC is in step mode, then setting DoStep will instruct the controller to continue to the next step.
         /// </summary>
         public void DoStep()
         {
             if (StepMode == ON_OFF.ON & CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
             {
-                _messenger.SetParameter<int>($"CNC{ this.Id}DoStep", 1, _involvedAxes[0].PortIdChar);
+                _messenger.SetParameter<int>($"CNC{ this.Id}DoStep", 1, InvolvedAxes[0].PortIdChar);
             }
 
         }
@@ -28,7 +39,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Pause()
         {
-            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 1, _involvedAxes[0].PortIdChar))
+            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 1, InvolvedAxes[0].PortIdChar))
                 IsPaused = true;
         }
 
@@ -37,7 +48,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Resume()
         {
-            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 0, _involvedAxes[0].PortIdChar))
+            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 0, InvolvedAxes[0].PortIdChar))
                 IsPaused = false;
         }
 
@@ -46,7 +57,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Clear()
         {
-            _messenger.SendCommand($"CNC{ this.Id}Clear", _involvedAxes[0].PortIdChar);
+            _messenger.SendCommand($"CNC{ this.Id}Clear", InvolvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -56,7 +67,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void StopCNC()
         {
-            _messenger.SendCommand($"StopCNC{ this.Id}", _involvedAxes[0].PortIdChar);
+            _messenger.SendCommand($"StopCNC{ this.Id}", InvolvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -64,7 +75,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Abort()
         {
-            _messenger.SendCommand($"Abort", _involvedAxes[0].PortIdChar);
+            _messenger.SendCommand($"Abort", InvolvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -73,7 +84,7 @@ namespace Essentium3D.Agito.Core
         public void Stop()
         {
 
-            _messenger.SendCommand($"Stop", _involvedAxes[0].PortIdChar);
+            _messenger.SendCommand($"Stop", InvolvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -81,10 +92,10 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Start()
         {
-            _involvedAxes.ForEach(a => a.Disable());
-            _involvedAxes.ForEach(a => a.MotionMode = MotionModeType.CNC);
-            _involvedAxes.ForEach(a => a.Enable());
-            _involvedAxes[0].BeginMotion();
+            InvolvedAxes.ForEach(a => a.Disable());
+            InvolvedAxes.ForEach(a => a.MotionMode = MotionModeType.CNC);
+            InvolvedAxes.ForEach(a => a.Enable());
+            InvolvedAxes[0].BeginMotion();
         }
 
         /// <summary>
@@ -95,9 +106,9 @@ namespace Essentium3D.Agito.Core
         {
             //TODO: Needs to change to send current involved axis initial Positions
             List<PortId> involvedAxes = new List<PortId>();
-            int[] initialPositions = new int[_involvedAxes.Count];
+            int[] initialPositions = new int[InvolvedAxes.Count];
             int i = 0;
-            foreach(Axis axis in _involvedAxes)
+            foreach(Axis axis in InvolvedAxes)
             {
                 involvedAxes.Add(axis.PortId);
                 initialPositions[i] = axis.ConvertToCounts(axis.Position);
@@ -114,12 +125,19 @@ namespace Essentium3D.Agito.Core
         public void PushSegment(CNCSegment segment)
         {
             StringBuilder strSegments = new StringBuilder();
+            strSegments.Append("BMC:");
+            /*
             strSegments.Append($"ACNC{this.Id}PushType,{segment.EncryptedType};");
             foreach (int parameter in segment.Parameters)
             {
                 strSegments.Append($"ACNC{this.Id}PushParam,{parameter};");
             }
-            _messenger.SendMessage(new AACommMessage(strSegments.ToString()));
+            */
+            strSegments.Append($"{segment.EncryptedType}");
+            segment.Parameters.ForEach(p => strSegments.Append($",{p}"));
+            strSegments.Append(";");
+            if (!_messenger.SendSegments(strSegments.ToString()))
+                throw new AgitoException(AgitoWrapperErrorCodes.PUSH_SEGMENT_ERROR, $"Error Sending Segment: {strSegments}");
         }
 
         /// <summary>
@@ -129,15 +147,23 @@ namespace Essentium3D.Agito.Core
         public void PushMultipleSegments(List<CNCSegment> segments)
         {
             StringBuilder strSegments = new StringBuilder();
+            strSegments.Append("BMC:");
             foreach (CNCSegment segment in segments)
             {
+                /*
                 strSegments.Append($"ACNC{this.Id}PushType,{segment.EncryptedType};");
                 foreach (int parameter in segment.Parameters)
                 {
                     strSegments.Append($"ACNC{this.Id}PushParam,{parameter};");
                 }
+                */
+                strSegments.Append($"{segment.EncryptedType}");
+                segment.Parameters.ForEach(p => strSegments.Append($",{p}"));
+                strSegments.Append(";");
+                
             }
-            _messenger.SendMessage(new AACommMessage(strSegments.ToString()));
+            if (!_messenger.SendSegments(strSegments.ToString()))
+                throw new AgitoException(AgitoWrapperErrorCodes.PUSH_SEGMENT_ERROR, $"Error Sending Segments: {strSegments}");
         }
 
         /// <summary>
@@ -148,7 +174,7 @@ namespace Essentium3D.Agito.Core
         /// <param name="encoderRatio"></param>
         public void SetEncoderRatio(Axis axis, int encoderRatio)
         {
-            if (!_involvedAxes.Contains(axis))
+            if (!InvolvedAxes.Contains(axis))
                 throw new AgitoException(AgitoWrapperErrorCodes.INVOLVED_AXIS_ERROR, $"Involved list do not contains AxisId {axis.PortIdChar}");
             _messenger.SetParameter<int>($"CNC{this.Id}EncRatio", encoderRatio, axis.PortIdChar);
         }

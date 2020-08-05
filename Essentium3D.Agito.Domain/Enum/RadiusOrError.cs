@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.Agito.Domain.Enum
 {
-    public enum RadiusOnError
+    public enum RadiusOrError
     {
         Radius=0,
         MaximalError=1

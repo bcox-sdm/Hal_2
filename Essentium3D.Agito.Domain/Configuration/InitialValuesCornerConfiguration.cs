@@ -6,7 +6,7 @@ namespace Essentium3D.Agito.Domain.Configuration
     {
         public CornerType Type { get; set; }
         public RadiusMethod RadiusMethod { get; set; }
-        public RadiusOnError RadiusOnError { get; set; }
+        public RadiusOrError RadiusOnError { get; set; }
 
         public int AxisAcceleration { get; set; }
         public int MinimalAngle { get; set; }

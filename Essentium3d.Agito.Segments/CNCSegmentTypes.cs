@@ -101,20 +101,19 @@ namespace Essentium3D.Agito.Segments
 
         /// <summary>
         /// This segment is used to define (set) the general parameters that are common to all relevant segments type.
-        /// 
         /// </summary>
         /// <param name="speedPercentInternal"> In %. Used to change the speed. This is an additional factor to feedrate override </param>
         /// <param name="vectorAccel"> In counts </param>
         /// <param name="vectorDecel"> In counts </param>
         /// <param name="vectorJerk"> In counts </param>
         /// <returns></returns>
-        public static CNCSegment Get_T5_SetVectorParameter(int speedPercentInternal, int vectorAccel, int vectorDecel, int vectorJerk)
+        public static CNCSegment Get_T5_SetVectorParameter(int speedPercentInternal, int vectorAccel, int vectorDecel, JerkType vectorJerk)
         {
             CNCSegment setVectorSegment = new CNCSegment(SegmentType.T5_SetVectorParams);
             setVectorSegment.Parameters.Add(speedPercentInternal);
             setVectorSegment.Parameters.Add(vectorAccel);
             setVectorSegment.Parameters.Add(vectorDecel);
-            setVectorSegment.Parameters.Add(vectorJerk);
+            setVectorSegment.Parameters.Add((int)vectorJerk);
             return setVectorSegment;
         }
 
@@ -130,7 +129,7 @@ namespace Essentium3D.Agito.Segments
         /// <param name="minimalAngleForCorner"></param>
         /// <param name="axisAccelLimitType"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T6_SetCornerParameter(CornerType type, int radiusMethod, int radiusOrError, int axisAccel, int minimalAngleForCorner, int axisAccelLimitType)
+        public static CNCSegment Get_T6_SetCornerParameter(CornerType type, RadiusMethod radiusMethod, RadiusOrError radiusOrError, int axisAccel, int minimalAngleForCorner, AxisAccelerationLimitType axisAccelLimitType)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T6_SetCornerParams);
             segment.Parameters.Add((int)type);
@@ -141,14 +140,14 @@ namespace Essentium3D.Agito.Segments
                     segment.Parameters.Add(0);
                     segment.Parameters.Add(0);
                     segment.Parameters.Add(minimalAngleForCorner);
-                    segment.Parameters.Add(axisAccelLimitType);
+                    segment.Parameters.Add((int)axisAccelLimitType);
                     break;
                 case CornerType.ARC:
-                    segment.Parameters.Add(radiusMethod);
-                    segment.Parameters.Add(radiusOrError);
+                    segment.Parameters.Add((int)radiusMethod);
+                    segment.Parameters.Add((int)radiusOrError);
                     segment.Parameters.Add(axisAccel);
                     segment.Parameters.Add(minimalAngleForCorner);
-                    segment.Parameters.Add(axisAccelLimitType);
+                    segment.Parameters.Add((int)axisAccelLimitType);
                     break;
             }
             return segment;
@@ -379,7 +378,7 @@ namespace Essentium3D.Agito.Segments
             CNCSegment segment = new CNCSegment(SegmentType.T15_SetMaximalVelocityJumpParams, involvedAxes);
             //Velocity Jump Mode
             segment.Parameters.Add((int)jumpMode);
-            foreach (var t in maxVel)
+            foreach (int t in maxVel)
             {
                 segment.Parameters.Add(t);
             }

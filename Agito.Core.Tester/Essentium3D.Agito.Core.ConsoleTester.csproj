@@ -80,6 +80,7 @@
     <Compile Include="Demo2_XYZ_Motion.cs" />
     <Compile Include="Demo1_XY_Motion.cs" />
     <Compile Include="Demo4_BedLevel.cs" />
+    <Compile Include="Demo6_CNC_Segments.cs" />
     <Compile Include="Demo5_SlowDataLogger.cs" />
     <Compile Include="MainDemo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -102,6 +103,10 @@
     <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj">
+      <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
+      <Name>Essentium3D.Agito.Segments</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj">
       <Project>{54f5841b-5c83-432d-9962-fa9ee87163ac}</Project>

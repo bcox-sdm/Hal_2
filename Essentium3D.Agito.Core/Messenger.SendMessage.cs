@@ -79,7 +79,7 @@ namespace Essentium3D.Agito.Core
                 throw new AgitoException(AgitoWrapperErrorCodes.IS_BOOT_MODE, $"Controller is BOOT mode, Please Contact Service");
                 //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.IS_BOOT_MODE, $"Controller is BOOT mode, Please Contact Service"));
             }
-            if (response.IsError)
+            if (response.IsError | response.MsgReceived.Contains("ERR"))
             {
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
                 if (error.Contains("Not Connected!"))
