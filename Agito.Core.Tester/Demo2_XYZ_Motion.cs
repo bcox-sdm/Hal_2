@@ -269,6 +269,7 @@ namespace Agito.Core.Tester
             messenger.MessageMode = SyncMode.SYNC;
             //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
             //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+            messenger.MessageErrorEvent += Messenger1_MessageErrorEvent;
         }
 
         private static void ConfigureMessenger2(out Messenger messenger)
@@ -282,6 +283,21 @@ namespace Agito.Core.Tester
             messenger.MessageMode = SyncMode.SYNC;
             //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
             //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+            messenger.MessageErrorEvent += Messenger2_MessageErrorEvent;
+            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+        }
+
+        private static void Messenger1_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent_1: {error}");
+
+        }
+
+
+        private static void Messenger2_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent_2: {error}");
+
         }
 
         /*

@@ -181,8 +181,15 @@ namespace Agito.Core.Tester
             messenger.MessageMode = SyncMode.SYNC;
             //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
             //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+            messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
         }
 
+
+        private static void Messenger_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent: {error}");
+
+        }
 
         /*
         // Event Handlers

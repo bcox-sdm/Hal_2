@@ -188,6 +188,14 @@ namespace Agito.Core.Tester
             messenger.CommAPI.OnCommsError += CommAPI_OnCommsError;
             //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
             //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+            messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
+            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+        }
+
+        private static void Messenger_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent: {error}");
+
         }
 
         private static void CommAPI_OnCommsError(string obj)

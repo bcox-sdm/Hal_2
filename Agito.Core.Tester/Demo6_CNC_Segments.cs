@@ -130,7 +130,9 @@ namespace Agito.Core.Tester
                 //*****************************************************************************************
                 // Start CNC
                 //*************************************************************************************
-                controller.CNCA.Start(initialPositions);
+                int i = 0;
+                controller.CNCA.InvolvedAxes.ForEach(a => a.SetPosition(initialPositions[i++], true));
+                controller.CNCA.Start();
 
                 //*****************************************************************************************
                 // Monitor CNC Status

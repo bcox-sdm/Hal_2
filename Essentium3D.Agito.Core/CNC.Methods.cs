@@ -91,12 +91,10 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Start CNC Motion, FIFO needs to be prefilled
         /// </summary>
-        public void Start(int[] initialPositions)
+        public void Start()
         {
             InvolvedAxes.ForEach(a => a.MotionMode = MotionModeType.CNC);
             InvolvedAxes.ForEach(a => a.Enable());
-            int i = 0;
-            InvolvedAxes.ForEach(a => a.SetPosition(initialPositions[i++], true));
             InvolvedAxes[0].BeginMotion();
         }
 

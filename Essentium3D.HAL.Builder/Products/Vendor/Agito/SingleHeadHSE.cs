@@ -176,8 +176,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Messenger0 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}");
             Messenger2 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_2}");
 
-            Messenger0.MessageErrorEvent += _OnAgitoError;
-            Messenger2.MessageErrorEvent += _OnAgitoError;
+            //Messenger0.MessageErrorEvent += _OnAgitoError;
+            //Messenger2.MessageErrorEvent += _OnAgitoError;
 
         }
         /// <summary>
