@@ -29,7 +29,7 @@ namespace Agito.Core.Tester
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
             Controller controller = new Controller(messenger, axesList);
-            //controller.AxesErrorEvent += Controller_AxesErrorEvent;
+
 
 
 
@@ -51,7 +51,7 @@ namespace Agito.Core.Tester
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
                 controller.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
-                
+
 
                 Logger.WriteLine($"Checking Commutation..");
                 if (!controller.AxesList.All(axis => axis.IsCommutated))
@@ -91,7 +91,7 @@ namespace Agito.Core.Tester
                 //*****************************************************************************************
                 // Configure CNC 
                 //*****************************************************************************************
-                ConfigureCNC(controller, new List<Axis> {X0,Y0}); //cnc axis is usually a subset of controller 0 axes
+                ConfigureCNC(controller, new List<Axis> { X0, Y0 }); //cnc axis is usually a subset of controller 0 axes
 
                 //*****************************************************************************************
                 // Create List of Segments to preload CNC buffer and preload with initial configuration
@@ -120,8 +120,9 @@ namespace Agito.Core.Tester
                 // Clear and Preload CNC
                 //*****************************************************************************************
                 controller.CNCA.Clear();
+                controller.CNCA.InvolvedAxes.ForEach(a => a.Enable());
                 Logger.WriteLine($"Initial Buffer size: {controller.CNCA.FreeSpace}");
-                controller.CNCA.PushInitialPosition();
+                int[] initialPositions = controller.CNCA.PushInitialPosition();
                 controller.CNCA.PushMultipleSegments(segmentsList);
                 Logger.WriteLine($"Final Buffer size after loading: {controller.CNCA.FreeSpace}");
 
@@ -129,7 +130,7 @@ namespace Agito.Core.Tester
                 //*****************************************************************************************
                 // Start CNC
                 //*************************************************************************************
-                controller.CNCA.Start();
+                controller.CNCA.Start(initialPositions);
 
                 //*****************************************************************************************
                 // Monitor CNC Status
@@ -185,13 +186,13 @@ namespace Agito.Core.Tester
                 new int[]{ x0.ConvertToCounts(0), y0.ConvertToCounts(0)}
             };
             List<PortId> x0y0PortIds = controller.CNCA.GetPortIds();
-            int feedrate = x0.ConvertToCounts(100);
+            int feedrate = x0.ConvertToCounts(500);
             int endVelocity = 0;
             foreach (int[] pos in positions)
             {
-                segmentsList.Add(CNCSegmentTypes.Get_T1_LinearMotion(x0y0PortIds, pos, feedrate , endVelocity));
+                segmentsList.Add(CNCSegmentTypes.Get_T1_LinearMotion(x0y0PortIds, pos, feedrate, endVelocity));
             }
-            
+
         }
 
         /// <summary>
@@ -214,7 +215,7 @@ namespace Agito.Core.Tester
             int[] maxJumpVels = new int[] { x0.ConvertToCounts(y0.MaxJumpVelocity), y0.ConvertToCounts(y0.MaxJumpVelocity) };
             //segmentsList.Add(CNCSegmentTypes.Get_T15_SetMaximalVelocityJumpParameters(involvedAxes: controller.CNCA.GetPortIds(), maxVel: maxJumpVels, jumpMode: VelocityJumpMode.ApplyJumpMode));
 
-            int[] maxAxesAccel =  new int[] { x0.ConvertToCounts(y0.MaxAcceleration), y0.ConvertToCounts(y0.MaxAcceleration) };
+            int[] maxAxesAccel = new int[] { x0.ConvertToCounts(y0.MaxAcceleration), y0.ConvertToCounts(y0.MaxAcceleration) };
             segmentsList.Add(CNCSegmentTypes.Get_T16_SetAxesMaximalAcceleration(involvedAxes: controller.CNCA.GetPortIds(), maxAccel: maxAxesAccel));
         }
 
@@ -272,8 +273,14 @@ namespace Agito.Core.Tester
             };
             messenger = new Messenger(configuration);
             messenger.MessageMode = SyncMode.SYNC;
-            //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
+            messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
             //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+        }
+
+        private static void Messenger_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent: {error}");
+
         }
     }
 }

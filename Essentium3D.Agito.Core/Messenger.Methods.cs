@@ -197,7 +197,7 @@ namespace Essentium3D.Agito.Core
                 //Prepare and Send Message
                 AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
                 AACommEventArgs result = SendMessage(message);
-                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                if (result.IsError)  
                     return false;
                 return true;
             }

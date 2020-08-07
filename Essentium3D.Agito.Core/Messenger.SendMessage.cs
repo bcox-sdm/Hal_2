@@ -85,7 +85,7 @@ namespace Essentium3D.Agito.Core
                 if (error.Contains("Not Connected!"))
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
                     throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
-                //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.MESSAGE_ERROR, error));
+                OnMessageErrorEvent(error);
             }
         }
 

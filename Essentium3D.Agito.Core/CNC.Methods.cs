@@ -6,6 +6,7 @@ using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.Agito.Core
 {
@@ -90,11 +91,12 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Start CNC Motion, FIFO needs to be prefilled
         /// </summary>
-        public void Start()
+        public void Start(int[] initialPositions)
         {
-            InvolvedAxes.ForEach(a => a.Disable());
             InvolvedAxes.ForEach(a => a.MotionMode = MotionModeType.CNC);
             InvolvedAxes.ForEach(a => a.Enable());
+            int i = 0;
+            InvolvedAxes.ForEach(a => a.SetPosition(initialPositions[i++], true));
             InvolvedAxes[0].BeginMotion();
         }
 
@@ -102,7 +104,7 @@ namespace Essentium3D.Agito.Core
         /// Should be used always as the initial segment on the CNC motions
         /// </summary>
         /// <param name="initialPositions"></param>
-        public void PushInitialPosition()
+        public int[] PushInitialPosition()
         {
             //TODO: Needs to change to send current involved axis initial Positions
             List<PortId> involvedAxes = new List<PortId>();
@@ -112,10 +114,13 @@ namespace Essentium3D.Agito.Core
             {
                 involvedAxes.Add(axis.PortId);
                 initialPositions[i] = axis.ConvertToCounts(axis.Position);
+                i++;
             }
             CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
             this.Clear();
+            Logger.WriteLine($"Initial Positions: {initialPositions[0]}, {initialPositions[1]}");
             PushSegment(segment);
+            return initialPositions;
         }
 
         /// <summary>

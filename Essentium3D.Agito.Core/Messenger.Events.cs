@@ -14,15 +14,17 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// This Event is used to report that a message to Agito responded with IsError or IsBoot
         /// </summary>
-        public event EventHandler<AgitoWrapperEventArgs> MessageErrorEvent;
+        public event EventHandler<string> MessageErrorEvent;
 
         /// <summary>
         /// This is the trigger to invoke thge Agito Message Error Event
         /// </summary>
+        /// <param name="error"></param>
+        /// <param name="response"></param>
         /// <param name="e"></param>
-        protected virtual void OnMessageErrorEvent(AgitoWrapperEventArgs e)
+        protected virtual void OnMessageErrorEvent(string error)
         {
-            MessageErrorEvent?.Invoke(this, e);
+            MessageErrorEvent?.Invoke(this, error);
         }
 
         /// <summary>

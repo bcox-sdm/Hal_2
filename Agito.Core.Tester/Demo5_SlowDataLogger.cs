@@ -113,7 +113,7 @@ namespace Agito.Core.Tester
 
                 Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
                 Logger.WriteLine($"Finished");
-                //Process.Start("notepad.exe", controller.DataLogger.LogFileName);
+                Process.Start("notepad.exe", controller.DataLogger.LogFileName);
 
             }
             catch (AgitoException ex)
@@ -185,8 +185,15 @@ namespace Agito.Core.Tester
             };
             messenger = new Messenger(configuration);
             messenger.MessageMode = SyncMode.SYNC;
+            messenger.CommAPI.OnCommsError += CommAPI_OnCommsError;
             //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
             //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
+        }
+
+        private static void CommAPI_OnCommsError(string obj)
+        {
+            Logger.WriteLine("CommAPI Error");
+            Logger.WriteLine(obj);
         }
     }
 }
