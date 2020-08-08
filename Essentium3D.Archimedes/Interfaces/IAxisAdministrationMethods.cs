@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Archimedes.Interfaces
 {

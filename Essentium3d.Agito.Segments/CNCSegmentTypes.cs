@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Enum;
+using Essentium3D.Agito.Domain.Corner;
 
 namespace Essentium3D.Agito.Segments
 {

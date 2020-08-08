@@ -4,11 +4,11 @@
         <name>Essentium3D.Agito.StateMachine</name>
     </assembly>
     <members>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.Agito.Domain.Interfaces.IRoutines)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.HAL.Builder.Interfaces.IProduct)">
             <summary>
             Constructor 
             </summary>
-            <param name="routines"></param>
+            <param name="product"></param>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.AgitoController.Triggers.MainTrigger)">
             <summary>

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.Agito.Domain.Configuration;
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Messenger
     {

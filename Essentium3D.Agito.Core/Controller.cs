@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     /// <summary>
     /// Class <c>Controller</c> models an Agito Controller of the Centralized series. The class is a wrapper for all the agito CAN commands that NON-port related. 

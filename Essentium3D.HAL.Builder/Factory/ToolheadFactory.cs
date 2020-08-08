@@ -4,12 +4,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
@@ -40,38 +42,9 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public ToolHead Create(List<Axis> axes, Extruder extruder, Heater heater) 
+        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id) 
         {
-            return new ToolHead(axes, extruder, heater);
-        }
-
-        public ToolHead Create(string name, List<Axis> axes, Extruder extruder, Heater heater)
-        {
-            return new ToolHead(name, axes, extruder, heater);
-        }
-
-        //public Toolhead Create(string name, string suffix, List<Axis> axes, CNCAxis extruder, CNCAxis heater)
-        //{
-        //    return new Toolhead(name, suffix, axes, extruder, heater);
-        //}
-
-        public ToolHead Create(string configurationPropertiesFile, ToolheadConfiguration configuration, List<Axis> inputAxes , Extruder extruder, Heater heater)
-        {
-            string axisName = string.Empty;
-            List<Axis> axes = new List<Axis>();
-            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-            configuration.Name = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "Name"));
-            configuration.CNCSuffix = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "CNCSuffix"));
-            
-            
-
-            XmlNodeList nodeList = ConfigurationFileReader.Instance.GetValuesListFromXPath(configurationDocument, defaultXmlFileNamespace.Replace("{0}", "Axes"));
-            foreach (XmlNode node in nodeList)
-            {
-                axes.Add(inputAxes.Where(i => i.CNCName == node.InnerText.Trim()).FirstOrDefault());
-
-            }
-            return new ToolHead(axes, extruder, heater);
+            return new ToolHead(axes, extruder, heater, id);
         }
     }
 }

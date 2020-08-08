@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Register
     {

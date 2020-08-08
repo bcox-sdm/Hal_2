@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using System;
@@ -130,8 +130,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             Axis yAxis = product.GetToolHeadAxis("Y", node.Machine.ActiveTool);
             Axis zAxis = product.GetToolHeadAxis("Z", node.Machine.ActiveTool);
             Axis eAxis = product.GetToolHeadAxis("E", node.Machine.ActiveTool);
-            Register registerExtRation = product.GetRegister("Ext_c_ratio", node.Machine.ActiveTool);
-            Register registerExtTrgt = product.GetRegister("ExtTrgt", node.Machine.ActiveTool);
+            Register registerExtRation = product.ToolHeads[node.Machine.ActiveTool].Extruder.CncRatio;
+            Register registerExtTrgt = product.ToolHeads[node.Machine.ActiveTool].Extruder.CncTarget;
 
             if (node.Arguments.ContainsKey('X'))
             {

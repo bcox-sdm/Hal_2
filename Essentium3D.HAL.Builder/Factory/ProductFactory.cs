@@ -1,6 +1,8 @@
-﻿using Essentium3D.Agito.Core.Enum;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using System;
+
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ProductFactory
@@ -10,6 +12,12 @@ namespace Essentium3D.HAL.Builder.Factory
         static ProductFactory()
         {
         }
+
+        public SingleHeadHSE Create(object cI_Master)
+        {
+            throw new NotImplementedException();
+        }
+
         private ProductFactory()
         {
         }
@@ -24,15 +32,13 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public IProduct Create(ControllerType controllerType) {
-            switch (controllerType)
+        public IProduct Create(int headCount) {
+            switch (headCount)
             {
-                case ControllerType.CI_Master:
+                case 1:
                     return new SingleHeadHSE();
-                case ControllerType.AGM800:
+                case 2:
                     return new DualHeadHSE();
-                case ControllerType.AG300:
-                    return null;
                 default:
                     return null;
             }

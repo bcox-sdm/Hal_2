@@ -8,12 +8,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain.Corner;
 using System.Net.Configuration;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Messenger
     {

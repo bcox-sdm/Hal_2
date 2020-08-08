@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using System;
@@ -36,9 +36,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         private List<CNCSegment> Parse_M104(Gnode.Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-  
-            Register registerExtruderTemp = product.GetRegister("TempRefCNC_H1", node.Machine.ActiveTool);
-          
+
+            Register registerExtruderTemp = product.ToolHeads[node.Machine.ActiveTool].Heater.TemperatureReference;
+              
             T9WriteToArray setRatio = new T9WriteToArray(registerExtruderTemp.ArrayType, registerExtruderTemp.Index, (int)node.Machine.ExtruderTemp* 1000);
             result.Add(setRatio.GetSegment());
 
@@ -49,7 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            Register registerExtruderTemp = product.GetRegister("TempRefCNC_H1", node.Machine.ActiveTool);
+            Register registerExtruderTemp = product.ToolHeads[node.Machine.ActiveTool].Heater.TemperatureReference;
 
             T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(registerExtruderTemp.ArrayType, registerExtruderTemp.Index, new int[] { 0, (int)node.Machine.ExtruderTemp * 1000, 0, 1 }, 203, TriggerType.EqualTo, 0);
             result.Add(wait.GetSegment());

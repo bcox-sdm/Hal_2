@@ -2,18 +2,19 @@
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.AgitoController.StatesConfiguration { 
     class MotionRoutinesStateConfiguration
     {
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _routine = routines;
+            _product = routines;
             _machine = machine;
-            _machine.Configure(MainState.MOTION_ROUTINE)
+            _machine.Configure(MainState.MOTION_product)
                 .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.Halt, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.

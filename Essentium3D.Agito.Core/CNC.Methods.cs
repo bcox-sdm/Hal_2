@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using Essentium3D.Agito.Domain.Utilities;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class CNC
     {

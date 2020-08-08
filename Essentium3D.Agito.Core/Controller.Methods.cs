@@ -8,11 +8,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.ErrorHandler.Register;
 using System.Threading;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Controller
     {

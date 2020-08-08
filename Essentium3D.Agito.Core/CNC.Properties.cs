@@ -4,7 +4,7 @@ using Essentium3D.Agito.Domain;
 using System;
 using System.Collections.Generic;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     /// <summary>
     /// Contains all FIFO parameters and Methods as defined by Agito Documentation

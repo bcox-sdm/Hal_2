@@ -5,11 +5,12 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
@@ -53,7 +54,9 @@ namespace Essentium3D.HAL.Builder.Factory
                 MaxJerk = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "MaxJerk")))
             };
 
-            return new Heater(configuration, axisMessenger, cncMessenger);
+            Enum.TryParse(configuration.CNCName, out HSE_HeaterID id);
+
+            return new Heater(configuration, axisMessenger, cncMessenger, id);
         }
     }
 }

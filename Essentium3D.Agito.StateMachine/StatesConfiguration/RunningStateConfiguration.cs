@@ -5,17 +5,18 @@ using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _routine = routines;
+            _product = routines;
             _machine = machine;
             _machine.Configure(MainState.RUNNING)
                 .SubstateOf(MainState.READY)
@@ -32,7 +33,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             try
             {
-                _routine.StartCNC();
+                _product.StartCNC();
                 StartCheckTask();
             }
             catch (Exception e)
@@ -46,7 +47,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         public static void StartCheckTask()
         {
-            while (_routine.IsPrinting)
+            while (_product.IsPrinting)
             {
             }
             _machine.Fire(MainTrigger.PrintDone);

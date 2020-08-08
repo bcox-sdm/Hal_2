@@ -3,6 +3,7 @@ using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
 using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Interfaces;
 
 
 namespace Essentium3D.AgitoController.StatesConfiguration
@@ -10,12 +11,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
     public class RecoveryStateConfiguration : IStateConfiguration
     {
 
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _routine = routines;
+            _product = routines;
             _machine = machine;
             _machine.Configure(MainState.RECOVER)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
@@ -34,7 +35,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry()
         {
-            _routine.KillAll();
+            _product.DisableAll();
         }
 
         private static void OnDeactivate()

@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Heater : Axis
+    public class Heater : Axis, IHeaterHSE
     {
         public List<Register> Registers { get; set; }
         public Messenger CncMessenger { get; set; }
@@ -20,6 +22,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register MaxLimit { get; set; }
 
         public Register MinLimit { get; set; }
+
+        public HSE_HeaterID HeaterID { get; }
 
         public void SetRegisters()
         {
@@ -35,12 +39,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             }
         }
 
-        public Heater(AxisConfiguration configuration, Messenger axisMessenger) : base(configuration, axisMessenger)
+        public Heater(AxisConfiguration configuration, Messenger axisMessenger, HSE_HeaterID heaterID) : base(configuration, axisMessenger)
         {
             Registers = new List<Register>();
+            HeaterID = heaterID;
         }
 
-        public Heater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger) : this(configuration, axisMessenger)
+        public Heater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger, HSE_HeaterID heaterID) : this(configuration, axisMessenger, heaterID)
         {
             this.CncMessenger = cncMessenger;
         }

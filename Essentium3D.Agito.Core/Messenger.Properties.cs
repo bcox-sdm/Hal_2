@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 using AAComm;
 using AAComm.Services;
 using AAComm.Shared;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Messenger
     {

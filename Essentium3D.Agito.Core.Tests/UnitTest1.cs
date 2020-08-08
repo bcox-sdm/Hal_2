@@ -1,7 +1,7 @@
 ﻿using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Essentium3D.Agito.Core.Tests
+namespace Essentium3D.Agito.Domain.Tests
 {
     [TestClass]
     public class UnitTest1

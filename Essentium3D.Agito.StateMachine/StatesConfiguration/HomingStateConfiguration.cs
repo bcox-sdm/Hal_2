@@ -6,17 +6,18 @@ using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class HomingStateConfiguration : IStateConfiguration
     {
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _routine = routines;
+            _product = routines;
             _machine = machine;
             _machine.Configure(MainState.HOMING)
                 .SubstateOf(MainState.READY)
@@ -32,18 +33,18 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             try
             {
-                _routine.HomeAll();
+                _product.HomeAll();
                 //Wait for the messages to be received
                 Thread.Sleep(500);
                 //Start monitoring the routine
                 StartCheckTask();
-                _routine.ResetAllAxes();
+                _product.ResetAllAxes();
                 _machine.Fire(MainTrigger.Halt);
             }
             catch (Exception ex)
             {
                 Logger.WriteLine("Error OnActivate of Homing Routing");
-                _routine.Halt();
+                _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
            
@@ -52,20 +53,20 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         public static void StartCheckTask()
         {
             TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
-            while (_routine.IsHoming)
+            while (_product.IsHoming)
             {
             }
 
             /*
 
-            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => _routine.IsHoming,
+            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => _product.IsHoming,
                 homingTimeOut))
             {
-                _routine.ResetAllAxes();
+                _product.ResetAllAxes();
                 _machine.Fire(MainTrigger.Halt);
                 return;
             }
-            _routine.Halt();
+            _product.Halt();
             Logger.WriteLine($"Homing routine Timeout after: {homingTimeOut} seconds");
             _machine.Fire(MainTrigger.NonCriticalError);
             */
@@ -73,7 +74,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnExit()
         {
-            _routine.Halt();
+            _product.Halt();
         }
     }
 }

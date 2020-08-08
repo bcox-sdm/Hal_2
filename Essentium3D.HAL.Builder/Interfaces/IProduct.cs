@@ -1,12 +1,7 @@
-﻿using Essentium3D.Agito.Segments;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain.Configuration;
+﻿using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Gnode;
-using System.Numerics;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
@@ -15,41 +10,43 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double XYDistance { get; set; }
         double ZDistance { get; set; }
         double EDistance { get; set; }
-
+        string FileDirectory { get; set; }
+        string FileName { get; set; }
         double XYSpeed { get; set; }
         double ZSpeed { get; set; }
         double ESpeed { get; set; }
 
-        Vector3 HomePositions { get; set; }
+        List<IToolHeadHSE> ToolHeads { get; }
+        bool IsMoving { get; }
+        bool IsHoming { get; }
 
-        Axis GetToolHeadAxis(string CNCName, int ToolHeadId);
-        ToolHead GetToolHeadById(int toolHeadId);
-
-        List<Axis> MainAxes { get; set; }
-        List<Axis> SynchronizedAxes { get; set; }
-        List<Heater> Heaters { get; set; }
-        List<Extruder> Extruders { get; set; }
-        List<ToolHead> ToolHeads { get; set; }
-
-        //TODO: These methods are too specific of Agito
-        Register GetRegister(string name, int ToolHeadId);
-        List<Controller> Controllers { get; set; }
-        List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes);
-        List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node);
-        void SetCNCStepMode(ON_OFF stepMode);
-        List<CNCSegment> InitialConfigurationSegments();
-        InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
-
+        bool IsJogging(HSE_AxisID axisId);
+        bool IsPrinting { get; }
+        void Connect();
+        dynamic CurrentValues();
+        void Disconnect();
+        void Halt();
+        void HomeAll();
+        void Jog(HSE_AxisID id, JogType jogType, Directions direction);
+        void DisableAll();
+        void Park();
+        bool PermitABL();
+        bool PermitPark();
+        bool PermitRunning();
+        void PrepareMachine();
+        void ResetAllAxes();
+        void SetHozzleTemp(double temp);
         void StartCNC();
+        void StopAxis(HSE_AxisID axisId);
+        void SetCNCStepMode(ON_OFF stepMode);
         void StartABL();
         void SyncAxes_Enable();
         void SyncAxes_Disable();
         void ResetAxes();
         void SyncAxes_Home();
         void SyncAxes_Reset();
-        void Connect();
-        void Disconnect();
-        void ClearCNC();
-        bool IsPrinting();
+        void SetStandbyTemp(double temp, HSE_HeaterID hSE_HeaterID);
+        IToolHeadHSE GetToolHeadById(int id);
+        Axis GetToolHeadAxis(string axis, int toolId);
     }
 }

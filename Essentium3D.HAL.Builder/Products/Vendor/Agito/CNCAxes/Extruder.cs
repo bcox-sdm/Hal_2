@@ -3,13 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Extruder : Axis
+    public class Extruder : Axis , IAxisHSE
     {
+
         public List<Register> Registers { get; set; }
         public Register CncTarget {get; set; }
         public Register CncSpeed { get; set; }
@@ -17,6 +20,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register CncMotionMode { get; set; }
         public Register CncRatio { get; set; }
         public Register CncKValue { get; set; }
+
+        public HSE_AxisID ID { get;}
+
         public void SetRegisters()
         {
             Registers.Add(CncTarget);
@@ -32,9 +38,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             }
         }
 
-        public Extruder(AxisConfiguration configuration, Messenger messenger) : base(configuration, messenger)
+        public Extruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID axisId) : base(configuration, messenger)
         {
             Registers = new List<Register>();
+            ID = axisId;
         }
     }
 }

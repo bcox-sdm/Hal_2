@@ -11,6 +11,8 @@ using System;
 using System.Collections.Generic;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -19,9 +21,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Fields
         protected StateMachine<MainState, MainTrigger> Machine;
         protected MainState PreviousState;
-        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> JogDistTrigger;
-        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> JogVelTrigger;
-        private readonly IRoutines _routines;
+        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
+        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
+        private readonly IProduct _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         #endregion
@@ -29,10 +31,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         /// Constructor 
         /// </summary>
-        /// <param name="routines"></param>
-        public PrintProcess(IRoutines routines)
+        /// <param name="product"></param>
+        public PrintProcess(IProduct product)
         {
-            _routines = routines;
+            _product = product;
             InitializeStateMachine();
         }
 
@@ -49,25 +51,25 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             CurrentState = MainState.OFF;
             Machine = new StateMachine<MainState, MainTrigger>(() => CurrentState, s => CurrentState = s);
-            JogDistTrigger = Machine.SetTriggerParameters<Tuple<string, Directions>>(MainTrigger.JogDist);
-            JogVelTrigger = Machine.SetTriggerParameters<Tuple<string, Directions>>(MainTrigger.JogVel);
+            JogDistTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogDist);
+            JogVelTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogVel);
 
-            OffStateConfiguration.Configure(_routines, Machine);
-            ConnectStateConfiguration.Configure(_routines, Machine);
-            ReadyStateConfiguration.Configure(_routines, Machine);
-            HomingStateConfiguration.Configure(_routines, Machine);
-            JogVelStateConfiguration.Configure(_routines, Machine, JogVelTrigger);
-            JogDistStateConfiguration.Configure(_routines, Machine, JogDistTrigger);
-            ParkingStateConfiguration.Configure(_routines, Machine);
-            RunningStateConfiguration.Configure(_routines, Machine);
-            RecoveryStateConfiguration.Configure(_routines, Machine);
+            OffStateConfiguration.Configure(_product, Machine);
+            ConnectStateConfiguration.Configure(_product, Machine);
+            ReadyStateConfiguration.Configure(_product, Machine);
+            HomingStateConfiguration.Configure(_product, Machine);
+            JogVelStateConfiguration.Configure(_product, Machine, JogVelTrigger);
+            JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
+            ParkingStateConfiguration.Configure(_product, Machine);
+            RunningStateConfiguration.Configure(_product, Machine);
+            RecoveryStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
 #endif
 
 #if EVENT_HANDLER
-            _routines.WarningEvent += _OnWarning;
+            //_product.WarningEvent += _OnWarning;
 #endif
         }
 
@@ -114,36 +116,42 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #region Get Values
 
-        public dynamic GetCurrentValues() => _routines.CurrentValues();
+        public dynamic GetCurrentValues() => _product.CurrentValues();
 
 #endregion Get Values
 
 #region Set Values
 
         public void SelectFile(string fileName, string fileDirectory)  {
-            _routines.FileName = fileName;
-            _routines.FileDirectory = fileDirectory;
+            _product.FileName = fileName;
+            _product.FileDirectory = fileDirectory;
         }
         public void SetBedLevel(double z, double y, double x, bool autoBedLevel) => throw new NotImplementedException("Missing Bed Level");
-        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _routine.SetDefaultValues(defaultVaules);
-        public void SetHozzleRefTemp(double temp) => _routines.SetHozzleRefTemp(temp);
-        //public void Jog(char axisId, JogType jogType, Directions directions) => _routines.Jog(axisId, jogType, directions);
-        public void SetXYVelocity(double velocity) => _routines.SetXYVelocity(velocity);
-        public void SetZVelocity(double velocity) => _routines.SetZVelocity(velocity);
-        public void SetEVelocity(double velocity) => _routines.SetEVelocity(velocity);
+        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
+        public void SetHozzleRefTemp(double temp) => _product.SetStandbyTemp(temp, HSE_HeaterID.H0);
+        //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
+        public void SetXYVelocity(double velocity) => _product.XYSpeed = velocity;
+        public void SetZVelocity(double velocity) => _product.ZSpeed = velocity;
+        public void SetEVelocity(double velocity) => _product.ESpeed = velocity;
 
-        public void SetXYDistance(double distance) => _routines.SetXYDistance(distance);
-        public void SetZDistance(double distance) => _routines.SetZDistance(distance);
-        public void SetEDistance(double distance) => _routines.SetEDistance(distance);
-        public void SetHozzleStatus(bool value) => _routines.Hozzle(value);
+        public void SetXYDistance(double distance) => _product.XYDistance =distance;
+        public void SetZDistance(double distance) => _product.ZDistance = distance;
+        public void SetEDistance(double distance) => _product.EDistance = distance;
+        public void SetHozzleStatus(bool value)
+        {
+            if (value)
+                _product.ToolHeads[0].Heater.Enable();
+            else
+                _product.ToolHeads[0].Heater.Disable();
+        }
         public void SetHozzleTargetTemp(double temp)
         {
             if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RECOVER))
-                _routines.SetHozzleTargetTemp(temp);
+                _product.SetHozzleTemp(temp);
         }
-        public void Stop(string axisId)
+        public void Stop(HSE_AxisID axisId)
         {
-            _routines.Stop(axisId);
+            _product.StopAxis(axisId);
         }
 #endregion Set Values
 

@@ -6,15 +6,15 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Agito.Core.Tester.Registers;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using System.Numerics;
 using Essentium3D.Algorithms.BedLeveling;
-using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.Domain.Keywords;
 
 namespace Agito.Core.Tester
 {

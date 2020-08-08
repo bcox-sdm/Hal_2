@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.Agito.Domain.Enum
+﻿namespace Essentium3D.Agito.Domain.Corner
 {
     public enum RadiusOrError
     {

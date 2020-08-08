@@ -1,5 +1,5 @@
-﻿using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Core.Enum;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;

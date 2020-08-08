@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     /// <summary>
     /// Class <c>Register</c> is used to facilitate the access to Agito Controller registers by name.

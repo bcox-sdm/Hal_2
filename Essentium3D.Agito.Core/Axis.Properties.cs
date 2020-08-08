@@ -1,14 +1,14 @@
 ﻿using AAComm.Shared;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using System;
 using AAComm.Services;
-using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Security.Policy;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Axis
     {

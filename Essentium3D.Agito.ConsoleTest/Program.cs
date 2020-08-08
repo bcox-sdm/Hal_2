@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
-using Essentium3D.Agito.Product;
 using Essentium3D.Agito.StateMachine;
 using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.AgitoController.States;
 using Essentium3D.Archimedes;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.Agito.ConsoleTest
 {
@@ -15,8 +16,7 @@ namespace Essentium3D.Agito.ConsoleTest
         {
             var axis = "X";
 
-            ArchimedesWrapper archimedes = new ProductBuilder().BuildSingleHeadHSE();
-            PrintProcess process = new PrintProcess(new Routines(archimedes));
+            PrintProcess process = new PrintProcess(new SingleHeadHSE());
             //Console.WriteLine(process.UmlGraph);
             PressKey();
             try
@@ -28,7 +28,7 @@ namespace Essentium3D.Agito.ConsoleTest
                 PressKey();
                 process.SetXYVelocity(100);
                 process.SetXYDistance(100);
-                process.Jog("X", Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
+                process.Jog(HSE_AxisID.X0, Domain.JogType.DISTANCE, Domain.Directions.POSITIVE);
                 PressKey();
                 //  process.Jog("X", Domain.JogType.DISTANCE,Domain.Directions.POSITIVE);
                 //   presskey();

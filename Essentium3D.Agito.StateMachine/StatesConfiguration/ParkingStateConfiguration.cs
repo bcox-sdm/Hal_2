@@ -3,17 +3,18 @@ using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class ParkingStateConfiguration : IStateConfiguration
     {
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _routine = routines;
+            _product = routines;
             _machine = machine;
             _machine.Configure(MainState.PARKING)
                 .SubstateOf(MainState.READY)
@@ -29,7 +30,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             try
             {
-                _routine.Park();
+                _product.Park();
             }
             catch (System.Exception)
             {
@@ -47,7 +48,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         public static async Task StartCheckTask()
         {
             await Task.Run(() => {
-                while (_routine.IsParking)
+                while (_product.IsMoving)
                 {
 
                 }
@@ -57,7 +58,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnExit()
         {
-            _routine.Halt();
+            _product.Halt();
         }
 
     }

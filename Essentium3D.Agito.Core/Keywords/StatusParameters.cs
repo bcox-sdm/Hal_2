@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Core.Keywords
+namespace Essentium3D.Agito.Domain.Keywords
 {
     /// <summary>
     /// Structure that contains all axis status parameters

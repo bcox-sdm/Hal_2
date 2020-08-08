@@ -4,7 +4,7 @@ using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.Timers;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Controller
     {

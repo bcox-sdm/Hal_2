@@ -6,20 +6,22 @@ using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
     class JogVelStateConfiguration
     {
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
-        private static string _axisId;
+        private static HSE_AxisID _axisId;
 
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<string, Directions>> jogVelTrigger)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine,
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> jogVelTrigger)
         {
-            _routine = routines;
+            _product = routines;
             _machine = machine;
             _machine.Configure(MainState.JOGGING_VEL)
                 .SubstateOf(MainState.READY)
@@ -43,20 +45,20 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 do
                 {
                     Thread.Sleep(1000);
-                } while (_routine.IsJogging(_axisId));
+                } while (_product.IsJogging(_axisId));
                
             
         }
 
-        private static void OnEntry(Tuple<string, Directions> jogCommand)
+        private static void OnEntry(Tuple<HSE_AxisID, Directions> jogCommand)
         {
             _axisId = jogCommand.Item1;
-            _routine.Jog(jogCommand.Item1, JogType.VELOCITY, jogCommand.Item2);
+            _product.Jog(jogCommand.Item1, JogType.VELOCITY, jogCommand.Item2);
         }
 
         private static void OnExit()
         {
-            _routine.Halt();
+            _product.Halt();
 
         }
 

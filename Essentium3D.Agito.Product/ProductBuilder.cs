@@ -2,7 +2,7 @@
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.Agito;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.Product
 {

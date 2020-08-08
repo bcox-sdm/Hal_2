@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler.Register;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Register
     {

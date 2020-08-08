@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Archimedes.Routines.Abstract;
 using System.Collections.Generic;
 
