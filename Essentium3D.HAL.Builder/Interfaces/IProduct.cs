@@ -17,11 +17,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double ESpeed { get; set; }
 
         List<IToolHeadHSE> ToolHeads { get; }
+
+        void CheckSystem();
+
         bool IsMoving { get; }
         bool IsHoming { get; }
 
         bool IsJogging(HSE_AxisID axisId);
         bool IsPrinting { get; }
+        bool IsHomeSuccessful { get; }
+
         void Connect();
         dynamic CurrentValues();
         void Disconnect();
@@ -35,7 +40,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool PermitRunning();
         void PrepareMachine();
         void ResetAllAxes();
+        void SetHomePositions();
         void SetHozzleTemp(double temp);
+        void EnableAll();
         void StartCNC();
         void StopAxis(HSE_AxisID axisId);
         void SetCNCStepMode(ON_OFF stepMode);
@@ -45,6 +52,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void ResetAxes();
         void SyncAxes_Home();
         void SyncAxes_Reset();
+        void SyncAxes_SetOffsets(double z2Offset, double z3Offset);
         void SetStandbyTemp(double temp, HSE_HeaterID hSE_HeaterID);
         IToolHeadHSE GetToolHeadById(int id);
         Axis GetToolHeadAxis(string axis, int toolId);

@@ -303,7 +303,7 @@ namespace Essentium3D.Agito.Domain
         /// <summary> 
         /// Used to report axes errors
         /// </summary> 
-        private ConFlt ConFlt => (ConFlt)Messenger.GetParameter<int>("ConFlt", this.PortIdChar);
+        public ConFlt ConFlt => (ConFlt)Messenger.GetParameter<int>("ConFlt", this.PortIdChar);
 
         /// <summary>
         /// Provides Status information about the connection status of the Amplifier to the controller

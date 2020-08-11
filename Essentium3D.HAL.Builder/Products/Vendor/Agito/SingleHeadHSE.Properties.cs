@@ -29,13 +29,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             get
             {
-                if (MainAxes.Any(x => x.StatusParams.HomingStat != HomingStatType.HomeSuccesful) ||
-                    SynchronizedAxes.Any(x => x.StatusParams.HomingStat != HomingStatType.HomeSuccesful))
-                    return false;
-                return true;
+                bool isHoming = false;
+                MainAxes.ForEach(a => isHoming |= a.IsHomeInProgress);
+                SynchronizedAxes.ForEach(a => isHoming |= a.IsHomeInProgress);
+                return isHoming;
             }
         }
 
+
+        public bool IsHomeSuccessful
+        {
+            get
+            {
+                bool isHomeSuccesful = true;
+                MainAxes.ForEach(a => isHomeSuccesful &= a.IsHomeSuccesful);
+                SynchronizedAxes.ForEach(a => isHomeSuccesful &= a.IsHomeSuccesful);
+                return isHomeSuccesful;
+            }
+        }
 
         public List<IToolHeadHSE> ToolHeads { get; set; }
 

@@ -86,7 +86,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void Disconnect()
         {
-            Controllers.ForEach(ctrl => ctrl.Disconnect());
+            foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
+            {
+                controller.Disconnect();
+            }
+        }
+
+        /// <summary>
+        /// Routine that checks commutation and Errors
+        /// </summary>
+        public void CheckSystem()
+        {
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                if (!axis.IsCommutated)
+                    throw new Exception($"{axis.CNCName} is not commutated");
+                axis.Reset();
+                if (!axis.NoFault)
+                    throw new Exception($"{axis.CNCName} has a fault: {axis.ConFlt}");
+            }
         }
 
         /// <summary>
@@ -123,14 +143,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SyncAxes_Home()
         {
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_HOME_Z}", ON_OFF.ON);
         }
 
+        /// <summary>
+        /// Commands a reset to the Synchronized axes, after reset axis will be in sync mode.
+        /// </summary>
         public void SyncAxes_Reset()
         {
-            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_RESET_Z}", ON_OFF.OFF);
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_RESET_Z}", ON_OFF.ON);
+        }
+
+        /// <summary>
+        /// Commands the offsets to the Synchronized Z Axis
+        /// </summary>
+        /// <param name="z2Offset"> In User Units (mm) </param>
+        /// <param name="z3Offset"> In User Units (mm) </param>
+        public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
+        {
+            //TODO: Replace for configuration files
+            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
+            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
         }
         #endregion
 
@@ -268,6 +306,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes.ForEach(a => a.Home());
         }
 
+        /// <summary>
+        /// Set Current Positions with preloaded home values
+        /// !!Pending to Load Home Positions from config file
+        /// </summary>
+        public void SetHomePositions()
+        {
+            //Set Home Positions
+            ToolHeads[0].X.SetPosition(ToolHeads[0].X.InitialConfiguration.HomePosition);
+            ToolHeads[0].Y.SetPosition(ToolHeads[0].Y.InitialConfiguration.HomePosition);
+            ToolHeads[0].Z.SetPosition(ToolHeads[0].Z.InitialConfiguration.HomePosition);
+            //Set Limits, 
+            ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
+            ToolHeads[0].Y.SetPositionLimits(ToolHeads[0].Y.InitialConfiguration.MinPositionLimit, ToolHeads[0].Y.InitialConfiguration.MaxPositionLimit);
+            ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.InitialConfiguration.MinPositionLimit, ToolHeads[0].Z.InitialConfiguration.MaxPositionLimit);
+            //  TODO: Change to configuration file
+            SyncAxes_SetOffsets(0, 0);
+        }
+
+
+        public void EnableAll()
+        {
+
+            MainAxes.ForEach(a => a.Enable());
+            SyncAxes_Reset();
+        }
+
         public bool IsJogging(HSE_AxisID axisId)
         {
 
@@ -358,6 +422,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void PrepareMachine()
         {
+            MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Enable());
             SyncAxes_Reset();
         }
