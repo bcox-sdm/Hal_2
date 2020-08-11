@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers
+namespace Agito.Core.Tester.Registers
 {
     public static class Controller0_Registers
     {
