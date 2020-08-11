@@ -76,10 +76,10 @@ namespace Agito.Core.Tester
 
                 X.Disable();
                 Y.Disable();
-                X.SetPosition(X.InitialConfiguration.HomePosition);
-                Y.SetPosition(Y.InitialConfiguration.HomePosition);
                 X.SetPositionLimits(X.InitialConfiguration.MinPositionLimit, X.InitialConfiguration.MaxPositionLimit);
                 Y.SetPositionLimits(Y.InitialConfiguration.MinPositionLimit, Y.InitialConfiguration.MaxPositionLimit);
+                X.SetPosition(X.InitialConfiguration.HomePosition);
+                Y.SetPosition(Y.InitialConfiguration.HomePosition);
 
                 Logger.WriteLine($"Starting Jogging on X:10mm/s and Y:5mm/s");
                 X.JogVelocity(Directions.POSITIVE, speed: 5);

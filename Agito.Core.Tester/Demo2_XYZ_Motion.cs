@@ -151,6 +151,9 @@ namespace Agito.Core.Tester
                 }
 
                 Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
+                X.Disable();
+                Y.Disable();
+                Z.Disable();
                 Logger.WriteLine($"Finished");
 
 

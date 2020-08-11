@@ -312,14 +312,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void SetHomePositions()
         {
-            //Set Home Positions
-            ToolHeads[0].X.SetPosition(ToolHeads[0].X.InitialConfiguration.HomePosition);
-            ToolHeads[0].Y.SetPosition(ToolHeads[0].Y.InitialConfiguration.HomePosition);
-            ToolHeads[0].Z.SetPosition(ToolHeads[0].Z.InitialConfiguration.HomePosition);
             //Set Limits, 
             ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
             ToolHeads[0].Y.SetPositionLimits(ToolHeads[0].Y.InitialConfiguration.MinPositionLimit, ToolHeads[0].Y.InitialConfiguration.MaxPositionLimit);
             ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.InitialConfiguration.MinPositionLimit, ToolHeads[0].Z.InitialConfiguration.MaxPositionLimit);
+            //Set Home Positions
+            ToolHeads[0].X.SetPosition(ToolHeads[0].X.InitialConfiguration.HomePosition);
+            ToolHeads[0].Y.SetPosition(ToolHeads[0].Y.InitialConfiguration.HomePosition);
+            ToolHeads[0].Z.SetPosition(ToolHeads[0].Z.InitialConfiguration.HomePosition);
             //  TODO: Change to configuration file
             SyncAxes_SetOffsets(0, 0);
         }

@@ -106,7 +106,10 @@ namespace Agito.Core.Tester
                     throw new Exception("Unknown X Y Home Error");
                 Logger.WriteLine($"Succesful Home");
 
-                double[] home = new double[] { 0, 0, 607.182 };
+                double[] homePositions = new double[] { 0, 0, 607.182 };
+                Z.InitialConfiguration.HomePosition = homePositions[2];
+                Z2.InitialConfiguration.HomePosition = homePositions[2];
+                Z3.InitialConfiguration.HomePosition = homePositions[2];
 
                 X0.Disable();
                 Y0.Disable();
@@ -114,16 +117,17 @@ namespace Agito.Core.Tester
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
                 Z2.Disable();
                 Z3.Disable();
-                X0.SetPositionLimits(0, 700.0);
-                Y0.SetPositionLimits(0, 550.0);
-                Z.SetPositionLimits(-10, 600);
-                Z2.SetPositionLimits(-2000, 2000.0);
-                Z3.SetPositionLimits(-2000, 2000.0);
-                X0.SetPosition(home[0]);
-                Y0.SetPosition(home[1]);
-                Z.SetPosition(home[2]);
-                Z2.SetPosition(home[2]);
-                Z3.SetPosition(home[2]);
+                X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, X0.InitialConfiguration.MaxPositionLimit);
+                Y0.SetPositionLimits(Y0.InitialConfiguration.MinPositionLimit, Y0.InitialConfiguration.MaxPositionLimit);
+                X0.SetPosition(X0.InitialConfiguration.HomePosition);
+                Y0.SetPosition(Y0.InitialConfiguration.HomePosition);
+
+                Z.SetPositionLimits(Z.InitialConfiguration.MinPositionLimit, Z.InitialConfiguration.MaxPositionLimit);
+                Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+                Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+                Z.SetPosition(Z.InitialConfiguration.HomePosition);
+                Z2.SetPosition(Z2.InitialConfiguration.HomePosition);
+                Z3.SetPosition(Z3.InitialConfiguration.HomePosition);
                 controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(1.317));
                 controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(0.286));
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
@@ -235,7 +239,7 @@ namespace Agito.Core.Tester
                     Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
                     Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
 
-                    Logger.WriteLine($"Z Home Should be: {home[2] + z_offsets[0]}");
+                    Logger.WriteLine($"Z Home Should be: {homePositions[2] + z_offsets[0]}");
 
                 }
 

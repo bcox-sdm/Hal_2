@@ -23,8 +23,8 @@ namespace Agito.Core.Tester
         public static void Run()
         {
             Logger.WriteLine("DEMO 6 - CNC Segments");
-            ConfigureMessenger(out Messenger messenger);
-            ConfigureAxes(out Axis X0, out Axis Y0, messenger);
+            Configurations.ConfigureMessenger0(out Messenger messenger);
+            Configurations.ConfigureAxesXY(out Axis X0, out Axis Y0, messenger);
             List<Axis> axesList = new List<Axis> { X0, Y0 };
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
@@ -82,10 +82,10 @@ namespace Agito.Core.Tester
 
                 X0.Disable();
                 Y0.Disable();
-                X0.SetPosition(0);
-                Y0.SetPosition(0);
-                X0.SetPositionLimits(-5, 700.0);
-                Y0.SetPositionLimits(-5, 500.0);
+                X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, X0.InitialConfiguration.MaxPositionLimit);
+                Y0.SetPositionLimits(Y0.InitialConfiguration.MinPositionLimit, Y0.InitialConfiguration.MaxPositionLimit);
+                X0.SetPosition(X0.InitialConfiguration.HomePosition);
+                Y0.SetPosition(Y0.InitialConfiguration.HomePosition);
 
 
                 //*****************************************************************************************

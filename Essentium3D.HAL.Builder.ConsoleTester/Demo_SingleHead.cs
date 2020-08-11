@@ -37,6 +37,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 Logger.WriteLine("Home Done");
                 product.SetHomePositions(); //Home and SetOffsets
                 product.EnableAll();
+                product.DisableAll();
 
             }
             catch (Exception ex)

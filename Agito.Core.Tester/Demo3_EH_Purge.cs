@@ -111,10 +111,6 @@ namespace Agito.Core.Tester
 
 
                 Logger.WriteLine($"Disabling Temperature");
-                H.Disable();
-
-
-
                 Logger.WriteLine($"Finished");
             }
             catch (AgitoException ex)
@@ -127,16 +123,16 @@ namespace Agito.Core.Tester
             }
             finally
             {
-                E.Disable();
-                H.Disable();
 
                 if (controller0.IsConnected)
                 {
+                    E.Disable();
                     Logger.WriteLine($"Disconnecting Controller 0..");
                     controller0.Disconnect();
                 }
                 if (controller2.IsConnected)
                 {
+                    H.Disable();
                     Logger.WriteLine($"Disconnecting Controller 2..");
                     controller2.Disconnect();
                 }
