@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Axis>
   <Port>A</Port>
-  <CNCName>X</CNCName>
+  <CNCName>X0</CNCName>
   <UserUnits>
     <!-- type: mm-->
     <Numerator>1</Numerator>
@@ -12,6 +12,7 @@
     <Min>0</Min>
     <Max>500</Max>
   </PositionLimits>
+  <HomePosition>0</HomePosition>
   <MaxVelocity>1000</MaxVelocity>
   <!--mm/s-->
   <MaxAcceleration>10000</MaxAcceleration>

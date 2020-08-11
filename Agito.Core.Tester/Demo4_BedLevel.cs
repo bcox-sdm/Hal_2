@@ -23,10 +23,10 @@ namespace Agito.Core.Tester
         public static void Run()
         {
             Logger.WriteLine("DEMO 4 - Bed Level Routine ");
-            ConfigureMessenger0(out Messenger messenger0);
-            ConfigureAxesController0(out Axis X0, out Axis Y0, out Axis Z, messenger0);
-            ConfigureMessenger2(out Messenger messenger2);
-            ConfigureAxesController2(out Axis Z2, out Axis Z3, messenger2);
+            Configurations.ConfigureMessenger0(out Messenger messenger0);
+            Configurations.ConfigureAxesXYZ(out Axis X0, out Axis Y0, out Axis Z, messenger0);
+            Configurations.ConfigureMessenger2(out Messenger messenger2);
+            Configurations.ConfigureSyncAxes(out Axis Z2, out Axis Z3, messenger2);
 
             List<Axis> mainAxes = new List<Axis> { X0, Y0, Z };
             List<Axis> syncAxes = new List<Axis> { Z2, Z3 };

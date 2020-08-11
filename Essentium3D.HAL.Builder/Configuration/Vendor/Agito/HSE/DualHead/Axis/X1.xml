@@ -12,6 +12,7 @@
     <Min>200</Min>
     <Max>700</Max>
   </PositionLimits>
+  <HomePosition>0</HomePosition>
   <MaxVelocity>1000</MaxVelocity>
   <!--mm/s-->
   <MaxAcceleration>10000</MaxAcceleration>

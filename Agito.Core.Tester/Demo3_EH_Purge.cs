@@ -22,10 +22,10 @@ namespace Agito.Core.Tester
         public static void Run()
         {
             Logger.WriteLine("DEMO 3 - EH Purge Routine ");
-            ConfigureMessenger0(out Messenger messenger0);
-            ConfigureMessenger2(out Messenger messenger2);
-            ConfigureAxesController0(out Axis E, messenger0);
-            ConfigureAxesController2(out Axis H, messenger2);
+            Configurations.ConfigureMessenger0(out Messenger messenger0);
+            Configurations.ConfigureMessenger2(out Messenger messenger2);
+            Configurations.ConfigureExtruder0(out Axis E, messenger0);
+            Configurations.ConfigureHozzle0(out Axis H, messenger2);
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
             Controller controller0 = new Controller(messenger0, new List<Axis> { E });
@@ -144,122 +144,6 @@ namespace Agito.Core.Tester
 
             }
         }
-
-
-        private static void ConfigureAxesController0(out Axis e, Messenger messenger)
-        {
-            e = new Axis(new AxisConfiguration
-            {
-                Port = "D",
-                CNCName = "E",
-                MaxAcceleration = 20000,
-                MaxDeceleration = 20000,
-                EmergencyDeceleration = 20000,
-                MaxJerk = 55000,
-                UserUnitsNumerator = 85678,
-                UserUnitsDenominator = 10000000
-            }
-           , messenger);
-        }
-
-
-        private static void ConfigureAxesController2(out Axis h, Messenger messenger2)
-        {
-            h = new Axis(new AxisConfiguration
-            {
-                Port = "C",
-                CNCName = "H1",
-                MaxAcceleration = 1000,
-                MaxDeceleration = 1000,
-                EmergencyDeceleration = 1000,
-                MaxJerk = 1000,
-                UserUnitsNumerator = 5,
-                UserUnitsDenominator = 10000
-            }
-            , messenger2);
-        }
-
-        private static void ConfigureMessenger0(out Messenger messenger)
-        {
-            MessagingConfiguration configuration = new MessagingConfiguration()
-            {
-                AACommControllerType = ControllerType.AGM800,
-                IpAddress = "172.1.1.101"
-            };
-            messenger = new Messenger(configuration);
-            messenger.MessageMode = SyncMode.SYNC;
-            //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-            messenger.MessageErrorEvent += Messenger1_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-        }
-
-        private static void Messenger_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"MessageErrorEvent: {error}");
-
-        }
-
-        private static void ConfigureMessenger2(out Messenger messenger)
-        {
-            MessagingConfiguration configuration = new MessagingConfiguration()
-            {
-                AACommControllerType = ControllerType.CI_Master,
-                IpAddress = "172.1.1.103"
-            };
-            messenger = new Messenger(configuration);
-            messenger.MessageMode = SyncMode.SYNC;
-            //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-            messenger.MessageErrorEvent += Messenger2_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-        }
-
-        private static void Messenger1_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"MessageErrorEvent_1: {error}");
-
-        }
-
-
-        private static void Messenger2_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"MessageErrorEvent_2: {error}");
-
-        }
-        /*
-        // Event Handlers
-        private static void Controller_AxesErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Axes Error in Module: {e.Module} with Code: {e.Code}");
-            switch (e.Code)
-            {
-                case AgitoWrapperErrorCodes.AXES_ERRORS:
-                    break;
-            }
-        }
-
-        private static void Messenger_MessageErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
-            switch (e.Code)
-            {
-                case AgitoWrapperErrorCodes.MESSAGE_ERROR:
-                    source.Cancel();
-                    break;
-            }
-        }
-
-        private static void Axis_ParameterLimitsEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Parameters Limits Error in Module: {e.Module} with Code: {e.Code}");
-        }
-
-        private static void Messenger_ConnectionErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
-        }
-        */
 
 
     }

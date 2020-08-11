@@ -20,8 +20,8 @@ namespace Agito.Core.Tester
         public static void Run()
         {
             Logger.WriteLine("DEMO 5 - Slow Data Logger");
-            ConfigureMessenger(out Messenger messenger);
-            ConfigureAxes(out Axis X, out Axis Y, messenger);
+            Configurations.ConfigureMessenger0(out Messenger messenger);
+            Configurations.ConfigureAxesXY(out Axis X, out Axis Y, messenger);
             List<Axis> axesList = new List<Axis> { X, Y };
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
@@ -48,7 +48,7 @@ namespace Agito.Core.Tester
                 //load initial configuration
                 Logger.WriteLine($"Downloading Parameters to Axes...");
                 controller.AxesList.ForEach(axis => axis.DownloadParameters(axis.InitialConfiguration));
-                
+
 
                 Logger.WriteLine($"Checking Commutation..");
                 if (!controller.AxesList.All(axis => axis.IsCommutated))
@@ -146,62 +146,6 @@ namespace Agito.Core.Tester
             controller.DataLogger.LogMode = LoggerMode.FULL_PAUSE;
             controller.DataLogger.UploadRefreshPeriod = 100;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
-        }
-
-        private static void ConfigureAxes(out Axis x, out Axis y, Messenger messenger)
-        {
-            x = new Axis(new AxisConfiguration
-            {
-                Port = "A",
-                CNCName = "X",
-                MaxAcceleration = 22000,
-                MaxDeceleration = 22000,
-                EmergencyDeceleration = 20000,
-                MaxJerk = 55000,
-                UserUnitsNumerator = 1,
-                UserUnitsDenominator = 1000
-            }
-           , messenger);
-            y = new Axis(new AxisConfiguration
-            {
-                Port = "B",
-                CNCName = "Y",
-                MaxAcceleration = 22000,
-                MaxDeceleration = 22000,
-                EmergencyDeceleration = 20000,
-                MaxJerk = 55000,
-                UserUnitsNumerator = 1,
-                UserUnitsDenominator = 1000
-            }
-            , messenger);
-        }
-
-        private static void ConfigureMessenger(out Messenger messenger)
-        {
-            MessagingConfiguration configuration = new MessagingConfiguration()
-            {
-                AACommControllerType = ControllerType.AGM800,
-                IpAddress = "172.1.1.101"
-            };
-            messenger = new Messenger(configuration);
-            messenger.MessageMode = SyncMode.SYNC;
-            messenger.CommAPI.OnCommsError += CommAPI_OnCommsError;
-            //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-            messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-        }
-
-        private static void Messenger_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"MessageErrorEvent: {error}");
-
-        }
-
-        private static void CommAPI_OnCommsError(string obj)
-        {
-            Logger.WriteLine("CommAPI Error");
-            Logger.WriteLine(obj);
         }
     }
 }
