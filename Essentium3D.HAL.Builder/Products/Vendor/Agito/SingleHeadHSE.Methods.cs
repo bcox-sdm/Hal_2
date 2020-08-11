@@ -32,9 +32,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         /// <summary>
+        /// Sets the Feedrate Override for the CNC motion
+        /// </summary>
+        /// <param name="feedrateOverride"> In Percentage </param>
+        public void SetFeedRateOverride(int feedrateOverride)
+        {
+            Controller0.CNCA.Percents = feedrateOverride;
+        }
+
+        /// <summary>
         /// Start CNC motion, requires that the Controller buffer is preloaded with segments.
         /// </summary>
-        public void StartCNC()
+        public void StartSyncCNC()
         {
             try
             {
@@ -47,13 +56,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 _start = false;
                 _endFile = false;
                 Controller0.CNCA.Clear();
-                SetCNCStepMode(ON_OFF.OFF);
-
 
                 string FileToProcess = string.Empty;
                 FileToProcess = FileDirectory.ToString() + FileName.ToString();
-
-
 
                 Task readFileTask = ReadFile(_buffer, FileToProcess);
                 Task sendSegments = QueueSegments(_buffer);
@@ -121,14 +126,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             SyncAxes_Reset();
         }
-
-        public bool IsPrinting()
-        {
-            if (Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION)
-                return true;
-            return false;
-        }
-
 
         #region Synchronize Axes Methods
 
@@ -422,6 +419,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void PrepareMachine()
         {
+            MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Enable());
             SyncAxes_Reset();
@@ -459,5 +457,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             return ToolHeads[toolId].GetAxisByKey(axis[0]);
         }
+
+        
     }
 }

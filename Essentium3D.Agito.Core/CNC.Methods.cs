@@ -147,26 +147,32 @@ namespace Essentium3D.Agito.Domain
         /// Loads multiple <paramref name="segments"/> to the CNC Id FIFO of this controller
         /// </summary>
         /// <param name="segments"></param>
-        public void PushMultipleSegments(List<CNCSegment> segments)
+        /// <param name="disableBulk"> if true, each segment will be sent individually </param>
+        public void PushMultipleSegments(List<CNCSegment> segments, bool disableBulk = false)
         {
             StringBuilder strSegments = new StringBuilder();
             strSegments.Append("BMC:");
             foreach (CNCSegment segment in segments)
             {
-                /*
-                strSegments.Append($"ACNC{this.Id}PushType,{segment.EncryptedType};");
-                foreach (int parameter in segment.Parameters)
+                if (disableBulk)
                 {
-                    strSegments.Append($"ACNC{this.Id}PushParam,{parameter};");
+                    PushSegment(segment);
                 }
-                */
-                strSegments.Append($"{segment.EncryptedType}");
-                segment.Parameters.ForEach(p => strSegments.Append($",{p}"));
-                strSegments.Append(";");
+                else
+                {
+
+                    strSegments.Append($"{segment.EncryptedType}");
+                    segment.Parameters.ForEach(p => strSegments.Append($",{p}"));
+                    strSegments.Append(";");
+                }
                 
             }
-            if (!_messenger.SendSegments(strSegments.ToString()))
-                throw new AgitoException(AgitoWrapperErrorCodes.PUSH_SEGMENT_ERROR, $"Error Sending Segments: {strSegments}");
+            if (!disableBulk)
+            {
+                if (!_messenger.SendSegments(strSegments.ToString()))
+                  throw new AgitoException(AgitoWrapperErrorCodes.PUSH_SEGMENT_ERROR, $"Error Sending Segments: {strSegments}");
+            }
+
         }
 
         /// <summary>

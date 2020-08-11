@@ -26,6 +26,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsJogging(HSE_AxisID axisId);
         bool IsPrinting { get; }
         bool IsHomeSuccessful { get; }
+        
+        int CNCFreeSpace { get; }
+        bool IsConnected { get; }
 
         void Connect();
         dynamic CurrentValues();
@@ -46,6 +49,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StartCNC();
         void StopAxis(HSE_AxisID axisId);
         void SetCNCStepMode(ON_OFF stepMode);
+        void SetFeedRateOverride(int v);
         void StartABL();
         void SyncAxes_Enable();
         void SyncAxes_Disable();

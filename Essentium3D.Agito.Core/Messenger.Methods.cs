@@ -264,8 +264,8 @@ namespace Essentium3D.Agito.Domain
                 AACommEventArgs result = SendMessage(message);
                 if (result.IsError | result.MsgReceived.Contains("ERR"))  //OnMessageErrorEvent is triggered on Send Message no need to handle here
                 {
-                    string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(result, CommAPI.MessagesContainer);
-                    Logger.WriteLine($"ERROR: {error}");
+                    //string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(result, CommAPI.MessagesContainer);
+                    //Logger.WriteLine($"ERROR: {error}");
                     return false;
                 }
                     

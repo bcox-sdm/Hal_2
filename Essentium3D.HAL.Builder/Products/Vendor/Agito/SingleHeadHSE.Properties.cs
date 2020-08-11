@@ -24,7 +24,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool IsMoving => throw new NotImplementedException();
 
-        bool IProduct.IsPrinting => throw new NotImplementedException();
+
+        public bool IsConnected
+        {
+            get
+            {
+                bool connected = true;
+                Controllers.ForEach(c => connected &= c.IsConnected);
+                return connected;
+            }
+        }
+
+        public int CNCFreeSpace => Controller0.CNCA.FreeSpace;
+
+        public bool IsPrinting => Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
+
         public bool IsHoming
         {
             get

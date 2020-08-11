@@ -1,8 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Corner;
-using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Segments;

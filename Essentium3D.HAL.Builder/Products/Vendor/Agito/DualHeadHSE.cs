@@ -75,6 +75,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             H1.Temperature = new Register(Controller1_Registers.TEMPERATURE_H1);
             H1.TemperatureReference = new Register(Controller1_Registers.TEMPERATURE_REFERENCE_H1);
             H1.SetRegisters();
+
+            //Add to Involved Axes using CNCA
+            Controller0.CNCA.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
         }
 
         /// <summary>

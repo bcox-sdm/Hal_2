@@ -11,6 +11,7 @@ using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -41,6 +42,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateCncAxes();
             CreateToolHead();
             CreateInitialCncConfiguration();
+
         }
 
 
@@ -52,8 +54,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Messenger0 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}");
             Messenger2 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_2}");
 
+
+            Messenger0.MessageErrorEvent += Messenger0_MessageErrorEvent;
+
+            Messenger2.MessageErrorEvent += Messenger2_MessageErrorEvent;
+
             //Messenger0.MessageErrorEvent += _OnAgitoError;
             //Messenger2.MessageErrorEvent += _OnAgitoError;
+
+        }
+        
+        public static void Messenger0_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent_0: {error}");
+
+        }
+        
+        public static void Messenger2_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent_2: {error}");
 
         }
 
@@ -128,6 +147,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             H0.Temperature = new Register(Controller0_Registers.TEMPERATURE_H0);
             H0.TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H0);
             H0.SetRegisters();
+
+            //Initialize CNC Axes
+            Controller0.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
 
             //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", Controller0Registers, E0, cncExtruderNamespace);
             //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", Controller0Registers, H0, cncHeaterNamespace);

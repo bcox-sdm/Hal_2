@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Essentium3D.HAL.Builder.ConsoleTester")]
+[assembly: AssemblyTitle("sentium3D.HAL.Builder.ConsoleTester")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("Essentium3D.HAL.Builder.ConsoleTester")]
+[assembly: AssemblyProduct("sentium3D.HAL.Builder.ConsoleTester")]
 [assembly: AssemblyCopyright("Copyright ©  2020")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
