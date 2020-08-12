@@ -74,7 +74,7 @@ namespace Essentium3D.Agito.Segments
         public static string ConvertToUserProgram(List<CNCSegment> segments)
         {
             StringBuilder sb = new StringBuilder();
-            segments.ForEach(s => sb.AppendLine(s.ToUserProgram()));
+            segments.ForEach(s => sb.AppendLine(s.ToUserProgram() + "\n\n"));
             return sb.ToString();
         }
     }

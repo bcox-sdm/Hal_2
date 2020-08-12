@@ -26,6 +26,7 @@ namespace Essentium3D.Agito.Domain
             {
                 if(startAllStat)
                     this.StartAllStatTimer();
+                ResetLatchedErrors();
                 return true;
             }
             return false;

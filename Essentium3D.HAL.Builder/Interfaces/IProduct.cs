@@ -28,6 +28,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsHomeSuccessful { get; }
         
         int CNCFreeSpace { get; }
+
+        void StartRefreshData(int refreshRate);
+        void StopRefreshData();
+
         bool IsConnected { get; }
 
         void Connect();
@@ -43,6 +47,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool PermitRunning();
         void PrepareMachine();
         void ResetAllAxes();
+        string ReportHomeError();
+        string ReportAxisError();
         void SetHomePositions();
         void SetHozzleTemp(double temp);
         void EnableAll();

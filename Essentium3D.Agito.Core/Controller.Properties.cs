@@ -62,7 +62,7 @@ namespace Essentium3D.Agito.Domain
         /// <summary>
         /// Error Status of User Programs in Controller
         /// </summary>
-        public int[] ProgError { get; private set; } = new int[8];
+        public List<int> ProgError { get; private set; } = new List<int>();
 
 
         /// <summary>

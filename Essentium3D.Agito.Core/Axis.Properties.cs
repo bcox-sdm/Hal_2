@@ -186,7 +186,7 @@ namespace Essentium3D.Agito.Domain
         /// <summary> 
         /// Used to report status of homing
         /// </summary> 
-        public object HomingStat => (HomingStatType)Messenger.GetParameter<int>("HomingStat", this.PortIdChar);
+        public HomingStatType HomingStat => (HomingStatType)Messenger.GetParameter<int>("HomingStat", this.PortIdChar);
 
         /// <summary>
         /// RelTrgt is the relative target for point to point and for repetitive motions.RelTrgt defines the desired distance of motion from the  current position. 
@@ -241,7 +241,7 @@ namespace Essentium3D.Agito.Domain
         /// <summary>
         /// Determined the type of motion that will be performed after the next Begin command. MotionMode cannot be changed until the current motion ends.
         /// </summary>
-        internal MotionModeType MotionMode
+        public MotionModeType MotionMode
         {
             get
             {

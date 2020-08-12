@@ -9,8 +9,8 @@
     <!-- counts-->
   </UserUnits>
   <PositionLimits>
-    <Min>-20</Min>
-    <Max>605</Max>
+    <Min>-20000</Min>
+    <Max>20000</Max>
   </PositionLimits>
   <HomePosition>600</HomePosition>
   <MaxVelocity>50</MaxVelocity>

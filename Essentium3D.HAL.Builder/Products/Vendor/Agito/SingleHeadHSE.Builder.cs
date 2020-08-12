@@ -67,12 +67,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public static void Messenger0_MessageErrorEvent(object sender, string error)
         {
             Logger.WriteLine($"MessageErrorEvent_0: {error}");
+            Logger.WriteLine("-----------------------------");
 
         }
         
         public static void Messenger2_MessageErrorEvent(object sender, string error)
         {
             Logger.WriteLine($"MessageErrorEvent_2: {error}");
+            Logger.WriteLine("-----------------------------");
 
         }
 
@@ -124,8 +126,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public virtual void CreateControllers()
         {
             Controller0 = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", new ControllerConfiguration(), Controller0Axes, Controller0Registers, Messenger0);
+            Controller0.AllStatRefreshPeriod = 500;
+            Controller0.AllStatErrorEvent -= Controller0_AllStatErrorEvent;
+            Controller0.AllStatErrorEvent += Controller0_AllStatErrorEvent;
             Controller2 = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_2}", new ControllerConfiguration(), Controller2Axes, Controller2Registers, Messenger2);
+            Controller2.AllStatRefreshPeriod = 500;
+            Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
+            Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
             Controllers = new List<Controller> { Controller0, Controller2 };
+
+
+        }
+
+        private void Controller2_AllStatErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"AllStatErrorEvent_0: {error}");
+            Logger.WriteLine("-----------------------------");
+        }
+
+        private void Controller0_AllStatErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"AllStatErrorEvent_2: {error}");
+            Logger.WriteLine("-----------------------------");
         }
 
         /// <summary>

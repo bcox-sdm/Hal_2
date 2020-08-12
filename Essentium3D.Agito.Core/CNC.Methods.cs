@@ -128,7 +128,6 @@ namespace Essentium3D.Agito.Domain
         public void PushSegment(CNCSegment segment)
         {
             StringBuilder strSegments = new StringBuilder();
-            strSegments.Append("BMC:");
             /*
             strSegments.Append($"ACNC{this.Id}PushType,{segment.EncryptedType};");
             foreach (int parameter in segment.Parameters)
@@ -151,7 +150,6 @@ namespace Essentium3D.Agito.Domain
         public void PushMultipleSegments(List<CNCSegment> segments, bool disableBulk = false)
         {
             StringBuilder strSegments = new StringBuilder();
-            strSegments.Append("BMC:");
             foreach (CNCSegment segment in segments)
             {
                 if (disableBulk)

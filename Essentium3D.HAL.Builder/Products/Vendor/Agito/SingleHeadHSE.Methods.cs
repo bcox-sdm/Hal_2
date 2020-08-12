@@ -93,6 +93,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
             {
+                controller.StopAllStatTimer();
+
                 controller.Disconnect();
             }
         }
@@ -138,6 +140,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         {
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
+            Logger.WriteLine($"Disabling Sync Axes...");
+            while (SynchronizedAxes.Any(a => a.IsInMotion | a.MotionMode != MotionModeType.PTP))
+            {
+                Thread.Sleep(500);
+            }
         }
 
         /// <summary>
@@ -154,6 +161,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void SyncAxes_Reset()
         {
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_RESET_Z}", ON_OFF.ON);
+            Logger.WriteLine($"Reseting Sync Axes...");
+            while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller2.GetRegister<bool>($"{Controller2_Registers.AXES_RESET_Z}"))
+            {
+                Thread.Sleep(500);
+            }
         }
 
         /// <summary>
@@ -165,7 +177,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             //TODO: Replace for configuration files
             Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
-            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
+            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset)); 
+            Logger.WriteLine($"Applying Sync Axes Offsets...");
+            while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
+            {
+                Thread.Sleep(500);
+            }
         }
         #endregion
 
@@ -317,7 +334,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads[0].X.SetPosition(ToolHeads[0].X.InitialConfiguration.HomePosition);
             ToolHeads[0].Y.SetPosition(ToolHeads[0].Y.InitialConfiguration.HomePosition);
             ToolHeads[0].Z.SetPosition(ToolHeads[0].Z.InitialConfiguration.HomePosition);
+
+            SyncAxes_Disable();
+            SynchronizedAxes.ForEach(a => a.SetPositionLimits(a.InitialConfiguration.MinPositionLimit, a.InitialConfiguration.MaxPositionLimit));
+            SynchronizedAxes.ForEach(a => a.SetPosition(a.InitialConfiguration.HomePosition));
             //  TODO: Change to configuration file
+            SyncAxes_Reset();
             SyncAxes_SetOffsets(0, 0);
         }
 
@@ -423,6 +445,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Enable());
             SyncAxes_Reset();
+            Heaters.ForEach(h => h.Reset());
+            Heaters.ForEach(h => h.Disable());
         }
 
         public void ResetAllAxes()
@@ -458,6 +482,50 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return ToolHeads[toolId].GetAxisByKey(axis[0]);
         }
 
-        
+
+        public string ReportHomeError()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Summary:");
+            foreach (var axis in from Axis axis in MainAxes.Concat(SynchronizedAxes).ToList()
+                                 where axis.HomingStat != HomingStatType.HomeSuccesful
+                                 select axis)
+            {
+                sb.AppendLine($"{axis.CNCName} home status: {axis.HomingStat}");
+            }
+            return sb.ToString();
+        }
+
+
+        public string ReportAxisError()
+        {
+            StringBuilder sb = new StringBuilder();
+            int initialLength = sb.Length;
+            sb.AppendLine("Summary of Axes Errors:");
+            foreach (var axis in from Axis axis in  MainAxes.Concat(SynchronizedAxes).ToList()
+                                 where axis.ConFlt != ConFlt.NO_FAULT
+                                 select axis)
+            {
+                sb.AppendLine($"{axis.CNCName} error: {axis.ConFlt}");
+            }
+            if (sb.Length == initialLength)
+                sb.AppendLine("No Errors!");
+            return sb.ToString();
+        }
+
+        public void StartRefreshData(int refreshRate)
+        {
+            Controller0.AllStatRefreshPeriod = refreshRate;
+            Controller2.AllStatRefreshPeriod = refreshRate;
+            Controller0.StartAllStatTimer();
+            Controller2.StartAllStatTimer();
+        }
+
+        public void StopRefreshData()
+        {
+
+            Controller0.StopAllStatTimer();
+            Controller2.StopAllStatTimer();
+        }
     }
 }

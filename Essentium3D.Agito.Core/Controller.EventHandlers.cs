@@ -15,6 +15,20 @@ namespace Essentium3D.Agito.Domain
                 this.RequestAllStat();
         }
 
+        /// <summary>
+        /// This Event is used to report that one of the safety checks on AllStat has an error
+        /// </summary>
+        public event EventHandler<string> AllStatErrorEvent;
+
+        /// <summary>
+        /// This is the trigger to invoke thge Agito AllStat Error Event
+        /// </summary>
+        /// <param name="error"></param>
+        protected virtual void OnAllStatErrorEvent(string error)
+        {
+            AllStatErrorEvent?.Invoke(this, error);
+        }
+
         #region AsyncSendMessage CallBack handlers
         /// <summary>
         /// Callback Handler for AllStat 

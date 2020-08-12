@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Threading;
 using Essentium3D.Agito.Domain.Utilities;
 using System.Security.Cryptography.X509Certificates;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.ConsoleTester
 {
@@ -25,53 +26,70 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.Connect();
                 if (!product.IsConnected)
                     throw new Exception("Communication Failed");
+                product.StartRefreshData(500);
                 product.PrepareMachine();
                 product.CheckSystem();
                 product.HomeAll();
+                Logger.WriteLine("Homing...");
                 while (product.IsHoming)
-                {
-                    Logger.WriteLine("Homing...");
-                    Thread.Sleep(200);
-                    Logger.ClearLastLine();
-                }
+                   Thread.Sleep(200);
                 if (!product.IsHomeSuccessful)
-                    throw new Exception("Homing Sequence was not successful");
+                    throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
                 Logger.WriteLine("Home Done");
                 product.SetHomePositions(); //Home and SetOffsets
                 product.EnableAll();
-                product.DisableAll();
+
+                product.ZSpeed = 5;
+                product.ZDistance = 50;
+                product.ToolHeads[0].Z.Jerk = JerkType.us15616;
+                product.Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.NEGATIVE);
+
+                while(product.IsJogging(HSE_AxisID.Z1))
+                {
+                    Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
+                    Thread.Sleep(500);
+                    Logger.ClearLastLine();
+                }
+                Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
+                product.ToolHeads[0].Z.SetPosition(40);
 
                 //Configure and Prepare CNC
                 product.SetCNCStepMode(ON_OFF.OFF);
                 product.SetFeedRateOverride(100);
                 //
                 product.FileDirectory = "Gcodes\\";
-                product.FileName = "Test02-SingleHead_Square_OnlyXY.gcode";
+                product.FileName = "Test03-SingleHead_Square_OnlyXYZ.gcode";
                 product.StartCNC();
                 while (product.IsPrinting)
                 {
                     Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
-                                    $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}");
+                                    $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
+                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
                     Logger.WriteLine($"Buffer Size: {product.CNCFreeSpace}");
-                    Thread.Sleep(100);
-
+                    Thread.Sleep(500);
                     Logger.ClearLastLine();
                     Logger.ClearLastLine();
 
                 }
 
                 Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
-                                 $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}");
+                                 $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
+                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
                 Logger.WriteLine($"Buffer Size: {product.CNCFreeSpace}");
+
+
+                Logger.WriteLine(product.ReportAxisError());
 
                 Logger.WriteLine($"Finished");
 
             }
             catch (Exception ex)
             {
+
+                product.StopRefreshData();
                 Console.WriteLine(ex.ToString());
             }
-
+            product.StopRefreshData();
             product.Disconnect();
             Console.ReadKey();
 

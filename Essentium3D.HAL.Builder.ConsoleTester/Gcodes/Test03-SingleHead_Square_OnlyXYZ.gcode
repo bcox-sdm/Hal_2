@@ -11,7 +11,7 @@ G1 X30 Y20 F6000	; Move lateral to enter the bed
 T0
 
 G1 Z0.350 F300
-G1 X334.400 Y200.400 F36000
+G1 X334.400 Y200.400 F12000
 G1 X433.600 Y200.400  F4800
 G1 X433.600 Y299.600 
 G1 X334.400 Y299.600 
@@ -108,4 +108,4 @@ G1 X334.400 Y200.400
 G91 ; Relative coordinates
 G1 Z5  F600  ; From last Z position move the bed down
 G90; going back to absolute coordinates
-G1 X1 Y1 F30000; Move to purge bucke
+G1 X1 Y1 F12000; Move to purge bucke

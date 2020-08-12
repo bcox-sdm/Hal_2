@@ -139,13 +139,17 @@ namespace Essentium3D.Agito.Segments
 
         public string ToUserProgram()
         {
-            StringBuilder strSegments = new StringBuilder();
-            strSegments.AppendLine($"ACNCAPushType,{this.EncryptedType}");
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine($"Type{this.Type}: {this.Description}");
+            sb.Append($"Involved Axes: ");
+            this.InvolvedAxes.ForEach(a => sb.Append($"{a},"));
+            sb.Append($"\n");
+            sb.AppendLine($"ACNCAPushType,{this.EncryptedType}");
             foreach (int parameter in this.Parameters)
             {
-                strSegments.AppendLine($"ACNCAPushParam,{parameter}");
+                sb.AppendLine($"ACNCAPushParam,{parameter}");
             }
-            return strSegments.ToString();
+            return sb.ToString();
         }
 
     }

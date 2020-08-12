@@ -7,12 +7,29 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Domain
 {
     public partial class Controller
     {
+
+        /// <summary>
+        /// True if there is an user program error, useful to avoid multiple exceptions
+        /// </summary>
+        public bool UserProgramError { get; private set; }
+
+        /// <summary>
+        /// Reset all error flags to false:
+        /// UserProgramError
+        /// AxesError
+        /// </summary>
+        public void ResetLatchedErrors()
+        {
+            UserProgramError = false;
+            AxesError = false;
+        }
 
         /// <summary>
         /// Request AllStat to Agito controller 
@@ -30,7 +47,7 @@ namespace Essentium3D.Agito.Domain
                     response.MsgReceived);
 
                 DefragmentAllStat();
-
+                /*
                 if (!CheckAxesConnected() & !AxesError & this.IsConnected)
                 {
                     AxesError = true;
@@ -39,15 +56,16 @@ namespace Essentium3D.Agito.Domain
                     OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
                     throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
                 }
+                */
+                
                 if (CheckAxesErrors() & !AxesError & this.IsConnected)
                 {
                     AxesError = true;
                     StringBuilder sb = new StringBuilder();
                     AxesList.FindAll(a => a.StatusParams.ConFlt != ConFlt.NO_FAULT).ForEach(a => sb.Append($"{a.CNCName}.{a.StatusParams.ConFlt}, "));
-                    throw new AgitoException(AgitoWrapperErrorCodes.AXES_ERRORS, $"{ sb }");
-                    //OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_ERRORS, $"{sb}"));
+                    OnAllStatErrorEvent($"{AgitoWrapperErrorCodes.AXES_ERRORS}\n {sb}");
                 }
-
+                
                 IsAllStatValid = true;
 
                 // TODO: check Axis Limits
@@ -123,21 +141,26 @@ namespace Essentium3D.Agito.Domain
             this.FIFOmanager.Status[3] = controllerData.FifoStatus_4;
             this.FIFOmanager.Status[4] = controllerData.FifoStatus_5;
 
-            this.ProgError[0] = controllerData.ProgErr_1;
-            this.ProgError[1] = controllerData.ProgErr_2;
-            this.ProgError[2] = controllerData.ProgErr_3;
-            this.ProgError[3] = controllerData.ProgErr_4;
-            this.ProgError[4] = controllerData.ProgErr_5;
-            this.ProgError[5] = controllerData.ProgErr_6;
-            this.ProgError[6] = controllerData.ProgErr_7;
-            this.ProgError[7] = controllerData.ProgErr_8;
-
-            int i = 1;
-            foreach (var errorStatus in this.ProgError)
+            this.ProgError = new List<int>
             {
-                if (errorStatus != 0)
-                    throw new AgitoException(AgitoWrapperErrorCodes.USER_PROGRAM_ERROR, $"Error in User Program {i}: {errorStatus}");
-                i++;
+                controllerData.ProgErr_1,
+                controllerData.ProgErr_2,
+                controllerData.ProgErr_3,
+                controllerData.ProgErr_4,
+                controllerData.ProgErr_5,
+                controllerData.ProgErr_6,
+                controllerData.ProgErr_7,
+                controllerData.ProgErr_8
+            };
+
+            if(this.ProgError.Any(pe => pe != 0) & this.UserProgramError == false)
+            {
+                this.UserProgramError = true;
+                StringBuilder sb = new StringBuilder();
+                var pair = ProgError.Select((Value, Index) => (Value, Index))
+                 .Single(p => p.Value != 0);
+                sb.AppendLine($"Error in User Program {pair.Index}: {ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(pair.Value)}");
+                OnAllStatErrorEvent(sb.ToString());
             }
 
             this.ProgStatus[0] = controllerData.ProgStat_1;

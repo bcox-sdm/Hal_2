@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -228,12 +229,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             string FileToProcess = string.Empty;
             FileToProcess = FileDirectory.ToString() + FileName.ToString();
-            var segmentList = InitialConfigurationSegments();
-            segmentList.AddRange(ConvertFileSync(FileToProcess));
+            var segmentList = ConvertFileSync(FileToProcess);
             Controller0.CNCA.Clear();
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {segmentList.Count}");
             int[] initialPositions = Controller0.CNCA.PushInitialPosition();
+            string fullFileName = FileToProcess + ".txt";
+            File.Delete(fullFileName);
+            using (StreamWriter w = File.AppendText(fullFileName))
+            {
+                w.WriteLine(CNCSegmentTypes.Get_T7_SetInitialPositions(Controller0.CNCA.GetPortIds(),
+                                                                       initialPositions).ToUserProgram());
+                w.WriteLine(UserProgram.ConvertToUserProgram(segmentList));
+            }
+            Process.Start("notepad.exe", fullFileName);
             PreloadBuffer(segmentList);
             Logger.WriteLine($"Final Buffer size after loading: {Controller0.CNCA.FreeSpace}, number of Segments = {segmentList.Count}");
             int i = 0;
