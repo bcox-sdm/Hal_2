@@ -36,48 +36,54 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         public void RequestAllStat()
         {
-            AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}"));
-            if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
+            if (this.IsConnected)
             {
-                // TODO AIdentity[25] gives the 127 hardcode 
-                AllStat = new AllStatInterpreter(127)
-                .ParseAllStatData(GetAxesMask(),
-                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                    (int)GroupMask.All,
-                    response.MsgReceived);
+                AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}"));
 
-                DefragmentAllStat();
-                /*
-                if (!CheckAxesConnected() & !AxesError & this.IsConnected)
+                if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
-                    AxesError = true;
-                    StringBuilder sb = new StringBuilder();
-                    AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
-                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
-                    throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
-                }
-                */
-                
-                if (CheckAxesErrors() & !AxesError & this.IsConnected)
-                {
-                    AxesError = true;
-                    StringBuilder sb = new StringBuilder();
-                    AxesList.FindAll(a => a.StatusParams.ConFlt != ConFlt.NO_FAULT).ForEach(a => sb.Append($"{a.CNCName}.{a.StatusParams.ConFlt}, "));
-                    OnAllStatErrorEvent($"{AgitoWrapperErrorCodes.AXES_ERRORS}\n {sb}");
-                }
-                
-                IsAllStatValid = true;
+                    // TODO AIdentity[25] gives the 127 hardcode 
+                    AllStat = new AllStatInterpreter(127)
+                    .ParseAllStatData(GetAxesMask(),
+                        Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                        (int)GroupMask.All,
+                        response.MsgReceived);
 
-                // TODO: check Axis Limits
-                // TODO: Sensors and periferals
+                    DefragmentAllStat();
+                    /*
+                    if (!CheckAxesConnected() & !AxesError & this.IsConnected)
+                    {
+                        AxesError = true;
+                        StringBuilder sb = new StringBuilder();
+                        AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
+                        OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
+                        throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
+                    }
+                    */
+
+                    if (CheckAxesErrors() & !AxesError & this.IsConnected)
+                    {
+                        AxesError = true;
+                        StringBuilder sb = new StringBuilder();
+                        AxesList.FindAll(a => a.StatusParams.ConFlt != ConFlt.NO_FAULT).ForEach(a => sb.Append($"{a.CNCName}.{a.StatusParams.ConFlt}, "));
+                        OnAllStatErrorEvent($"{AgitoWrapperErrorCodes.AXES_ERRORS}\n {sb}");
+                    }
+
+                    IsAllStatValid = true;
+
+                    // TODO: check Axis Limits
+                    // TODO: Sensors and periferals
+                }
+                else
+                {
+                    IsAllStatValid = false;
+                }
             }
             else
             {
                 IsAllStatValid = false;
             }
         }
-
-
 
         /// <summary>
         /// Extract AllStat data

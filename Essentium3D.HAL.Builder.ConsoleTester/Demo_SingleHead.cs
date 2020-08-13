@@ -82,14 +82,14 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
 
                 Logger.WriteLine($"Finished");
 
+                product.StopRefreshData();
+                
+
             }
             catch (Exception ex)
             {
-
-                product.StopRefreshData();
                 Console.WriteLine(ex.ToString());
             }
-            product.StopRefreshData();
             product.Disconnect();
             Console.ReadKey();
 
