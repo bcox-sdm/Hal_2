@@ -38,10 +38,10 @@ namespace Essentium3D.Agito.Domain
         public bool CheckAxesConnected() =>  AxesList.All(axis => axis.ConnectionStatus == CiStatus_1.CONNECTED);
 
         /// <summary>
-        /// Return true if one of the axis is in error state
+        /// Return true if one of the axis is in error state. Called during AllStat
         /// </summary>
         /// <returns></returns>
-        private bool CheckAxesErrors() => AxesList.Any(axis => axis.StatusParams.ConFlt != ConFlt.NO_FAULT);
+        private bool CheckAxesErrors() => AxesList.Any(axis => (axis.ConFltMaskList.Contains(axis.StatusParams.ConFlt) ? ConFlt.NO_FAULT : axis.StatusParams.ConFlt) != ConFlt.NO_FAULT);
 
         /// <summary>
         /// Reset will perform a software reset of the controller.

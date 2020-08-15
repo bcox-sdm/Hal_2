@@ -15,6 +15,8 @@ namespace Essentium3D.Agito.Domain
 {
     public partial class Messenger
     {
+
+        private bool _allStatConnectError = false;
         /// <summary>
         /// Delegate to switch between Async and sync calls
         /// </summary>
@@ -25,6 +27,11 @@ namespace Essentium3D.Agito.Domain
         /// Delegate function that could be Async or sync depending of the property SyncMode
         /// </summary>
         public SendMessageDelegate SendMessage;
+
+        internal void ResetLatchedErrors()
+        {
+            _allStatConnectError = false;
+        }
 
         /// <summary>
         /// Asynchronous message to Agito Controller
@@ -83,8 +90,19 @@ namespace Essentium3D.Agito.Domain
             {
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
                 if (error.Contains("Not Connected!"))
+                {
+                    if (response.MsgSent.Contains("AllStat"))
+                    {
+                        if(_allStatConnectError)
+                            return;
+                        _allStatConnectError = true;
+                        
+                    }
+                       
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
                     throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
+                }
+                    
                 OnMessageErrorEvent(error);
             }
         }

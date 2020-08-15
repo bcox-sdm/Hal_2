@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public partial class SingleHeadHSE
+    public partial class SingleHeadHSE : IProduct
     {
 
         public double XYDistance { get; set; }
@@ -139,5 +140,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// List of registers used on the User Programs of Controller #2
         /// </summary>
         internal List<Register> Controller2Registers { get; set; }
+
+        public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
     }
 }

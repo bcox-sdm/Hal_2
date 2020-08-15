@@ -77,7 +77,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 }
                 axisZ.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = (int)(node.Z * zAxis.UserUnits.Denominator / zAxis.UserUnits.Numerator) });
                 var newSegmentZ = new T1LinearMove(axisZ, feedRate, 0);
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(100, zAxis.ConvertToCounts(100), zAxis.ConvertToCounts(100),JerkType.us3904));
                 result.Add(newSegmentZ.GetSegment());
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(100, xAxis.ConvertToCounts(10000), xAxis.ConvertToCounts(10000), JerkType.us3904));
             }
 
             if (node.Arguments.ContainsKey('E'))

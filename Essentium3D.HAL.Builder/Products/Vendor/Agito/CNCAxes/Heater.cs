@@ -43,6 +43,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         {
             Registers = new List<Register>();
             HeaterID = heaterID;
+            this.ConFltMaskList = new List<ConFlt> { ConFlt.POS_ERROR_LIMIT, ConFlt.VEL_ERROR_LIMIT };
         }
 
         public Heater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger, HSE_HeaterID heaterID) : this(configuration, axisMessenger, heaterID)

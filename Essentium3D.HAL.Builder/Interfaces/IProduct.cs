@@ -33,6 +33,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StopRefreshData();
 
         bool IsConnected { get; }
+        bool IsSynchronized { get; }
 
         void Connect();
         dynamic CurrentValues();
@@ -61,6 +62,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void SyncAxes_Disable();
         void ResetAxes();
         void SyncAxes_Home();
+        bool CheckAxesErrors();
         void SyncAxes_Reset();
         void SyncAxes_SetOffsets(double z2Offset, double z3Offset);
         void SetStandbyTemp(double temp, HSE_HeaterID hSE_HeaterID);

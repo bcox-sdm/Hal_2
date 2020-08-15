@@ -26,13 +26,13 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.Connect();
                 if (!product.IsConnected)
                     throw new Exception("Communication Failed");
-                product.StartRefreshData(500);
+                product.StartRefreshData(1000);
                 product.PrepareMachine();
                 product.CheckSystem();
                 product.HomeAll();
                 Logger.WriteLine("Homing...");
                 while (product.IsHoming)
-                   Thread.Sleep(200);
+                   Thread.Sleep(500);
                 if (!product.IsHomeSuccessful)
                     throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
                 Logger.WriteLine("Home Done");
@@ -41,11 +41,16 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
 
                 product.ZSpeed = 5;
                 product.ZDistance = 50;
-                product.ToolHeads[0].Z.Jerk = JerkType.us15616;
+                product.ToolHeads[0].Z.Jerk = JerkType.us31232;
                 product.Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.NEGATIVE);
 
                 while(product.IsJogging(HSE_AxisID.Z1))
                 {
+                    if (!product.IsSynchronized)
+                        throw new Exception("Lost Z Axes Synchronization");
+                    if(product.CheckAxesErrors())
+                        throw new Exception(product.ReportAxisError());
+
                     Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();

@@ -7,6 +7,7 @@ using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Security.Policy;
+using System.Collections.Generic;
 
 namespace Essentium3D.Agito.Domain
 {
@@ -74,6 +75,11 @@ namespace Essentium3D.Agito.Domain
         /// Returns true if there is no fault in the axis
         /// </summary>
         public bool NoFault => ConFlt == ConFlt.NO_FAULT;
+
+        /// <summary>
+        /// Used to masks errors
+        /// </summary>
+        public List<ConFlt> ConFltMaskList { get; set; } = new List<ConFlt>();
 
         /// <summary>
         /// Returns true if axis is already commutated

@@ -513,6 +513,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Starts Timer that refresh machine data
+        /// </summary>
+        /// <param name="refreshRate"> In milliseconds </param>
         public void StartRefreshData(int refreshRate)
         {
             Controller0.AllStatRefreshPeriod = refreshRate;
@@ -521,11 +525,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller2.StartAllStatTimer();
         }
 
+        /// <summary>
+        /// Stop Timer that refresh machine data
+        /// </summary>
         public void StopRefreshData()
         {
 
             Controller0.StopAllStatTimer();
             Controller2.StopAllStatTimer();
         }
+
+        /// <summary>
+        /// Returns true if there is an Axes in Error State
+        /// </summary>
+        /// <returns></returns>
+        public bool CheckAxesErrors() => Controller0.AxesError | Controller2.AxesError;
     }
 }

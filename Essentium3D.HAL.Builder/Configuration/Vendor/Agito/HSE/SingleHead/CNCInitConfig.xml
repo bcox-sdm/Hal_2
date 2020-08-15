@@ -7,7 +7,7 @@
   <MaxDecel>10000</MaxDecel>
   <SpeedPercent>100</SpeedPercent>
   <!-- UserUnits/sec^2-->
-  <Jerk>3</Jerk>
+  <Jerk>6</Jerk>
   <ComputerBufferSize>10000</ComputerBufferSize>
   <!-- UserUnits/sec^3-->
   <Corner>

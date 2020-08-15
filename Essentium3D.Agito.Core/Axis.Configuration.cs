@@ -31,6 +31,7 @@ namespace Essentium3D.Agito.Domain
             MaxAcceleration = configuration.MaxAcceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
+            Jerk = JerkType.us1952;
 
         }
     }

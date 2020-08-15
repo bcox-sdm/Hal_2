@@ -29,7 +29,9 @@ namespace Essentium3D.Agito.Domain
         {
             UserProgramError = false;
             AxesError = false;
+            Messenger.ResetLatchedErrors();
         }
+
 
         /// <summary>
         /// Request AllStat to Agito controller 

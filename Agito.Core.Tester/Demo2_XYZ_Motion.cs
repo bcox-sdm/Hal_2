@@ -44,7 +44,6 @@ namespace Agito.Core.Tester
 
                 controller0.ResetAxes();
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
-                controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, true);
                 
                 if (!controller0.CheckAxesConnected())
                     throw new Exception("One of the axis is not connected");
@@ -107,17 +106,17 @@ namespace Agito.Core.Tester
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z, false);
                 Z2.Disable();
                 Z3.Disable();
-                X.SetPosition(X.InitialConfiguration.HomePosition);
-                Y.SetPosition(Y.InitialConfiguration.HomePosition);
                 X.SetPositionLimits(X.InitialConfiguration.MinPositionLimit, X.InitialConfiguration.MaxPositionLimit);
                 Y.SetPositionLimits(Y.InitialConfiguration.MinPositionLimit, Y.InitialConfiguration.MaxPositionLimit);
+                X.SetPosition(X.InitialConfiguration.HomePosition);
+                Y.SetPosition(Y.InitialConfiguration.HomePosition);
 
-                Z.SetPosition(Z.InitialConfiguration.HomePosition);
-                Z2.SetPosition(Z2.InitialConfiguration.HomePosition);
-                Z3.SetPosition(Z3.InitialConfiguration.HomePosition);
                 Z.SetPositionLimits(Z.InitialConfiguration.MinPositionLimit, Z.InitialConfiguration.MaxPositionLimit);
                 Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
                 Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+                Z.SetPosition(Z.InitialConfiguration.HomePosition);
+                Z2.SetPosition(Z2.InitialConfiguration.HomePosition);
+                Z3.SetPosition(Z3.InitialConfiguration.HomePosition);
                 controller2.SetRegister<bool>(Controller2_Registers.AXES_RESET_Z, true);
 
                 Logger.WriteLine($"Starting Jogging on X:10mm/s, Y:5mm/s, Z:5mm/s");
