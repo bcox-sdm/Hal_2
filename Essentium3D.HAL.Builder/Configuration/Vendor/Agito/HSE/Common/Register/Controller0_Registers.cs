@@ -13,8 +13,8 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string TEMPERATURE_REFERENCE_LAST_H0= "AGenData[205]";	//From file: controller0.cnc_to_com.pup2
         public const string TEMPERATURE_REFERENCE_H0= "AGenData[201]";	//From file: controller0.cnc_to_com.pup2
         public const string TEMPERATURE_MAX_LIMIT_H0= "AGenData[207]";	//From file: controller0.cnc_to_com.pup2
-        public const string PREVIOUS_CNCVELOCITY_E0= "DUserParam[7]";	//From file: controller0.cnc_extruder.pup2
-        public const string PREVIOUSCNCVELOCITY_E1= "GUserParam[7]";	//From file: controller0.cnc_extruder.pup2
+        public const string PREVIOUS_CNC_VELOCITY_E0= "DUserParam[7]";	//From file: controller0.cnc_extruder.pup2
+        public const string PREVIOUS_CNC_VELOCITY_E1= "GUserParam[7]";	//From file: controller0.cnc_extruder.pup2
         public const string TEMPERATURE_MIN_LIMIT_H0= "AGenData[208]";	//From file: controller0.cnc_to_com.pup2
         public const string EXTRUDER_MOTION_MODE_E1= "GUserParam[4]";	//From file: controller0.cnc_extruder.pup2
         public const string EXTRUDER_MOTION_MODE_E0= "DUserParam[4]";	//From file: controller0.cnc_extruder.pup2

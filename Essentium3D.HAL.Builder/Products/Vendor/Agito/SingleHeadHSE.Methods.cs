@@ -540,5 +540,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         /// <returns></returns>
         public bool CheckAxesErrors() => Controller0.AxesError | Controller2.AxesError;
+
+        public string ReportPrintProgress()
+        {
+            return $"{Controller0.CNCA.InMotionId}/{Controller0.CNCA.LastUsedId}";
+        }
+
+        public string ReportExtruderRegisters()
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append($"UserMode: {Extruders[0].UserMode} | ");
+            sb.Append($"IsInMotion: {Extruders[0].IsInMotion} | ");
+            sb.Append($"MotionMode: {(MotionModeType)Extruders[0].MotionMode} | ");
+            sb.Append($"Sync_Enabled: {Controller0.GetRegister<int>(Controller0_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0)} | ");
+            sb.Append($"Ratio: {Controller0.GetRegister<int>(Controller0_Registers.EXTRUDER_RATIO_E0)} | ");
+            sb.Append($"kValue: {Controller0.GetRegister<int>(Controller0_Registers.EXTRUDER_KVALUE_E0)} | ");
+            sb.Append($"prevCNCVel: {Controller0.GetRegister<int>(Controller0_Registers.PREVIOUS_CNC_VELOCITY_E0)}");
+            return sb.ToString();
+        }
+
     }
 }

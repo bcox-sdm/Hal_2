@@ -1,0 +1,21 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Agito.Domain
+{
+    public static class AuxiliaryConstants
+    {
+        public const int E_RATIO_MULTIPLIER = 100000;
+        public const int K_VALUE_MULTIPLIER = 100000;
+        public const int G28_FEEDRATE_XY_TEMPORARY_MM_S = 100;
+        public const int G28_FEEDRATE_Z_TEMPORARY_MM_S = 10;
+        public const int G28_FEEDRATE_E_TEMPORARY_MM_S = 10;
+        public const int C_TO_milliC_MULTIPLIER = 1000;
+        public const int ABOVE_TEMP_FLAG = 1;
+        public const int BELOW_TEMP_FLAG = -1;
+        public const int RESET_TEMP_FLAG = 0;
+    }
+}

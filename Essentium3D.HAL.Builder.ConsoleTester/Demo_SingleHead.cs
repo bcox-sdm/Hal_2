@@ -26,7 +26,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.Connect();
                 if (!product.IsConnected)
                     throw new Exception("Communication Failed");
-                product.StartRefreshData(1000);
+                product.StartRefreshData(500);
                 product.PrepareMachine();
                 product.CheckSystem();
                 product.HomeAll();
@@ -63,24 +63,25 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.SetFeedRateOverride(100);
                 //
                 product.FileDirectory = "Gcodes\\";
-                product.FileName = "Test03-SingleHead_Square_OnlyXYZ.gcode";
+                product.FileName = "Test04-SingleHead_Square_OnlyXYZE.gcode";
                 product.StartCNC();
                 while (product.IsPrinting)
                 {
+                    //Logger.WriteLine($"{product.ReportExtruderRegisters()}");
                     Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
                                     $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
                                     $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
-                    Logger.WriteLine($"Buffer Size: {product.CNCFreeSpace}");
+                    Logger.WriteLine($"Print Progress: {product.ReportPrintProgress()}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();
                     Logger.ClearLastLine();
+
 
                 }
 
                 Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
                                  $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
-                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
-                Logger.WriteLine($"Buffer Size: {product.CNCFreeSpace}");
+                                 $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
 
 
                 Logger.WriteLine(product.ReportAxisError());

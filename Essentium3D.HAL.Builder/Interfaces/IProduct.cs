@@ -68,5 +68,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void SetStandbyTemp(double temp, HSE_HeaterID hSE_HeaterID);
         IToolHeadHSE GetToolHeadById(int id);
         Axis GetToolHeadAxis(string axis, int toolId);
+        string ReportPrintProgress();
+        string ReportExtruderRegisters();
     }
 }

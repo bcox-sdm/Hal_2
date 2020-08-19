@@ -76,6 +76,7 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         public bool NoFault => ConFlt == ConFlt.NO_FAULT;
 
+
         /// <summary>
         /// Used to masks errors
         /// </summary>
@@ -111,10 +112,15 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         public bool IsInMotion => MotionStatus != MotionStatType.NotInMotion;
 
-        
+
 
         #region Agito Keywords Keywords 
 
+
+        /// <summary>
+        /// Returns the Special Mode for this axis
+        /// </summary>
+        public object UserMode => Messenger.GetParameter<int>("UserMode", this.PortIdChar);
 
         /// <summary>
         /// Contains all position parameters collected by AllStat

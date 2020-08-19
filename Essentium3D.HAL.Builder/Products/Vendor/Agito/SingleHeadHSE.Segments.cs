@@ -238,9 +238,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             File.Delete(fullFileName);
             using (StreamWriter w = File.AppendText(fullFileName))
             {
+                w.WriteLine("ID: 1");
                 w.WriteLine(CNCSegmentTypes.Get_T7_SetInitialPositions(Controller0.CNCA.GetPortIds(),
                                                                        initialPositions).ToUserProgram());
-                w.WriteLine(UserProgram.ConvertToUserProgram(segmentList));
+                w.WriteLine(UserProgram.ConvertToUserProgram(segmentList),2);
             }
             Process.Start("notepad.exe", fullFileName);
             PreloadBuffer(segmentList);
@@ -324,12 +325,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         if (gnode.Code != -1)
                         {
                             List<CNCSegment> list = ParseGnodeToSegment(gnode);
-
                             if (list == null)
                             {
                             }
                             else
                             {
+                                list.ForEach(s => s.GcodeSource = $"line {lineNo}: {gnode}");
                                 window.AddRange(list);
                             }
                         }

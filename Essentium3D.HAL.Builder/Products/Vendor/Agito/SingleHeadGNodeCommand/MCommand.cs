@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
@@ -36,10 +37,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         private List<CNCSegment> Parse_M104(Gnode.Gnode node, IProduct product)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
+            var toolHead = product.ToolHeads[node.Machine.ActiveTool];
+            var heaterAxis = toolHead.Heater; 
             Register registerTempRef = toolHead.Heater.TemperatureReference;
           
-            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)node.Machine.ExtruderTemp* 1000);
+            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)(node.Machine.ExtruderTemp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), cncAxisId: heaterAxis.PortId);
             result.Add(setRatio.GetSegment());
 
             return result;
@@ -49,6 +51,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         {
             List<CNCSegment> result = new List<CNCSegment>();
             var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
+            var heaterAxis = toolHead.Heater;
             Register registerTempRef = toolHead.Heater.TemperatureReference;
             Register registerTemp = toolHead.Heater.Temperature;
             Register registerAboveTemp = toolHead.Heater.AboveTemperature;
@@ -56,10 +59,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
                 registerTempRef.ArrayType,
                 registerTempRef.Index-1,   
-                new int[] {0 , (int)node.Machine.ExtruderTemp*1000,0, 1 },
+                new int[] {0 , (int)node.Machine.ExtruderTemp*AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG}, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
                 registerAboveTemp.Index,
                 TriggerType.EqualTo,
-                0);
+                AuxiliaryConstants.ABOVE_TEMP_FLAG,
+                cncAxisId: heaterAxis.PortId);
             result.Add(wait.GetSegment());
 
             return result;

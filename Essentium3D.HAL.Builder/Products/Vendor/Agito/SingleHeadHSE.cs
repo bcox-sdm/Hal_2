@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Factory;

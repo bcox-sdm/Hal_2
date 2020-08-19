@@ -464,5 +464,52 @@ namespace Essentium3D.Agito.Segments
             segment.Parameters.Add(triggervalue);
             return segment;
         }
+
+
+        public static string GetTypeParametersDescription(SegmentType type)
+        {
+            switch (type)
+            {
+                case SegmentType.T1_LinearMotion:
+                    return $"TargetPos1, ..., TargetPosN, Speed, End Speed";
+                case SegmentType.T2_ArcMotion:
+                    return $"TargetPos1, TargetPos2, Center1, Center2, Dir, Speed, End Speed, Additional Cycles, Dummy1, Dummy2 ";
+                case SegmentType.T3_HelixMotion:
+                    return $"Not currently supported";
+                case SegmentType.T4_Delay:
+                    return $"DelayTime";
+                case SegmentType.T5_SetVectorParams:
+                    return $"SpeedPercentsInternal, VectorAcceleration, VectorDeceleration, VectorJerk";
+                case SegmentType.T6_SetCornerParams:
+                    return $"CornerType, CornerRadiusMethod, CornerRadiusOrError, CornerAxisAcceleration, MinimalAngleForCorner, AxisAccelerationLimitType";
+                case SegmentType.T7_SetInitialPositions:
+                    return $"StartPos1, StartPos2, StartPos3, StartPos4";
+                case SegmentType.T8_WriteDOutPort:
+                    return $"AxisIdentification, DOutPortValue";
+                case SegmentType.T9_WriteToArray:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, Value";
+                case SegmentType.T10_RelativeAbsolute:
+                    return $"Not currently supported";
+                case SegmentType.T11_SetCoordinateOffsets:
+                    return $"Not currently supported";
+                case SegmentType.T12_WaitUsingUserArray:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, TriggerType, Trigger Value";
+                case SegmentType.T13_SetPositions:
+                    return $"SetPos1, SetPos2, SetPos3, SetPos4";
+                case SegmentType.T14_AutomaticCornerMotion:
+                    return $"10 dummy parameters all 0";
+                case SegmentType.T15_SetMaximalVelocityJumpParams:
+                    return $"VelocityJumpMode, MaxDV1, MaxDV2, MaxDV3, MaxDV4";
+                case SegmentType.T16_SetAxesMaximalAccelerations:
+                    return $"MaxAcc1, MaxAcc2, MaxAcc3, MaxAcc4";
+                case SegmentType.T17_MultipleWriteToUserArray:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, Value1, Value2, Value3 and Value4";
+                case SegmentType.T18_MultipleWriteToUserArrayAndWait:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue,\n"+
+                           " , Value1, Value2, Value3, Value4, TriggerIndexValue, TriggerType, Trigger Value";
+                default:
+                    return $"";
+            }
+        }
     }
 }

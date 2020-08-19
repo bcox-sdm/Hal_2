@@ -29,5 +29,11 @@ namespace Essentium3D.Agito.Domain
         /// Returns the Encoder counts to User Unit Ratio. Denominator/Numerator
         /// </summary>
         public double CountsPerUnitRatio => (double)Denominator / (double)Numerator;
+
+
+        /// <summary>
+        /// Returns the Encoder counts to User Unit Ratio. Denominator/Numerator
+        /// </summary>
+        public double UnitsPerCountRatio => (double)Numerator / (double)Denominator;
     }
 }

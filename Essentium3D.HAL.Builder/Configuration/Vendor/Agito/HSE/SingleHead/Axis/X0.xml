@@ -9,7 +9,7 @@
     <Denominator>1000</Denominator>
   </UserUnits>
   <PositionLimits>
-    <Min>0</Min>
+    <Min>-5</Min>
     <Max>500</Max>
   </PositionLimits>
   <HomePosition>0</HomePosition>

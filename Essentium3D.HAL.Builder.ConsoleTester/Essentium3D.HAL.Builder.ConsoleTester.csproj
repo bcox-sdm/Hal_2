@@ -81,13 +81,19 @@
     <EmbeddedResource Include="Gcodes\Test01-SolidCube_RoomTemp.nc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Gcodes\Test04-SingleHead_Square.gcode">
+    <EmbeddedResource Include="Gcodes\Test05-SingleHead_Square.gcode">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gcodes\Test04-SingleHead_Square_OnlyXYZE.gcode">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gcodes\Test02-SingleHead_Square_OnlyXY.gcode">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Gcodes\Test03-SingleHead_Square_OnlyXYZ.gcode">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Gcodes\Test02-SingleHead_Square_OnlyXY.gcode">
+    <EmbeddedResource Include="Gcodes\Test04-SingleHead_Square_OnlyXYZE_Short.gcode">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <None Include="packages.config" />
