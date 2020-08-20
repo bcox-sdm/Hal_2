@@ -15,16 +15,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     {
 
         public double XYDistance { get; set; }
+
         public double ZDistance { get; set; }
+
         public double EDistance { get; set; }
+
         public string FileDirectory { get; set; }
+
         public string FileName { get; set; }
+
         public double XYSpeed { get; set; }
+
         public double ZSpeed { get; set; }
+
         public double ESpeed { get; set; }
 
-        public bool IsMoving => throw new NotImplementedException();
-
+        public bool IsMoving
+        {
+            get
+            {
+                bool flag = false;
+                MainAxes.ForEach(a => flag |= a.IsInMotion);
+                return flag;
+            }
+        }
 
         public bool IsConnected
         {
@@ -99,6 +113,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// Controller #0 contains the main axes of T0 and the lead Z axis
         /// </summary>
         internal List<Axis> Controller0Axes { get; set; }
+
         /// <summary>
         /// Controller #2 contains the auxiliary Z axes and the Heater
         /// </summary>
@@ -118,6 +133,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// Agito Controller #0
         /// </summary>
         internal Controller Controller0 { get; set; }
+
         /// <summary>
         /// Agito Controller #2
         /// </summary>
@@ -127,6 +143,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// Messenger component for Agito controller #0
         /// </summary>
         internal Messenger Messenger0 { get; set; }
+
         /// <summary>
         /// Messenger component for Agito controller #2
         /// </summary>
@@ -136,11 +153,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// List of registers used on the User Programs of Controller #0
         /// </summary>
         internal List<Register> Controller0Registers { get; set; }
+
         /// <summary>
         /// List of registers used on the User Programs of Controller #2
         /// </summary>
         internal List<Register> Controller2Registers { get; set; }
 
         public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
+
+        public int ActiveToolHead { get; set; } = 0;
+
     }
 }

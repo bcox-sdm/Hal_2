@@ -298,7 +298,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
                 Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
 
-                //Logger.WriteLine($"Z Home Should be: {HomePositions.Z + z_offsets[0]}");
+                Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
 
             }
         }
@@ -357,6 +357,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             
             return GetAxisByAxisId(axisId).IsInMotion;
 
+        }
+
+        public void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
+        {
+            ToolHeads[ActiveToolHead].Z.MoveAbsolute(z, ZSpeed);
+            while(safeZFirst & ToolHeads[ActiveToolHead].Z.IsInMotion)
+            {
+                Thread.Sleep(500);
+            }
+            ToolHeads[ActiveToolHead].X.MoveAbsolute(x, XYSpeed);
+            ToolHeads[ActiveToolHead].Y.MoveAbsolute(y, XYSpeed);
         }
 
         public void Jog(HSE_AxisID id, JogType jogType, Directions direction)

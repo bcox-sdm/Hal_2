@@ -15,6 +15,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double XYSpeed { get; set; }
         double ZSpeed { get; set; }
         double ESpeed { get; set; }
+        int ActiveToolHead { get; set; }
 
         List<IToolHeadHSE> ToolHeads { get; }
 
@@ -53,6 +54,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void SetHomePositions();
         void SetHozzleTemp(double temp);
         void EnableAll();
+        void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
         void StartCNC();
         void StopAxis(HSE_AxisID axisId);
         void SetCNCStepMode(ON_OFF stepMode);

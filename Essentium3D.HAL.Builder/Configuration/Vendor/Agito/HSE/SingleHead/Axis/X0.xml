@@ -10,7 +10,7 @@
   </UserUnits>
   <PositionLimits>
     <Min>-5</Min>
-    <Max>500</Max>
+    <Max>750</Max>
   </PositionLimits>
   <HomePosition>0</HomePosition>
   <MaxVelocity>1000</MaxVelocity>

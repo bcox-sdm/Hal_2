@@ -38,25 +38,27 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 Logger.WriteLine("Home Done");
                 product.SetHomePositions(); //Home and SetOffsets
                 product.EnableAll();
+                product.StartABL();
 
                 product.ZSpeed = 5;
-                product.ZDistance = 50;
-                product.ToolHeads[0].Z.Jerk = JerkType.us31232;
-                product.Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.NEGATIVE);
-
-                while(product.IsJogging(HSE_AxisID.Z1))
+                product.XYSpeed = 100;
+                product.MoveToPoint(0, 0, 50);
+                
+                while(product.IsMoving)
                 {
                     if (!product.IsSynchronized)
                         throw new Exception("Lost Z Axes Synchronization");
                     if(product.CheckAxesErrors())
                         throw new Exception(product.ReportAxisError());
 
-                    Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
+                    Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
+                                    $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
+                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();
                 }
                 Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
-                product.ToolHeads[0].Z.SetPosition(40);
+                //product.ToolHeads[0].Z.SetPosition(40);
 
                 //Configure and Prepare CNC
                 product.SetCNCStepMode(ON_OFF.OFF);
@@ -82,7 +84,6 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
                                  $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
                                  $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
-
 
                 Logger.WriteLine(product.ReportAxisError());
 
