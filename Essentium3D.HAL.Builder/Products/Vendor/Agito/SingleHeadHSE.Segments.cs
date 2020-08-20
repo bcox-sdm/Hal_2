@@ -1,6 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Gnode;
@@ -21,78 +23,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class SingleHeadHSE
     {
 
+
         private bool _start = false;
-        private bool _endFile = false;
 
         #region Agito Segment Conversion Methods  
-        /// <summary>
-        /// Convert a sequence of <paramref name="nodes"/> to a list of Agito CNC segments
-        /// </summary>
-        /// <param name="nodes"> Gnode list</param>
-        /// <returns></returns>
-        public List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes)
-        {
-            List<CNCSegment> result = new List<CNCSegment>();
-            foreach (Gnode.Gnode node in nodes)
-            {
-                IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
-                List<CNCSegment> segment = converter != null ? converter.Parse() : null;
-                if (segment != null)
-                {
-                    result.AddRange(segment);
-                }
-            }
-            return result;
-        }
-
-        /// <summary>
-        /// Creates the Agito CNC Segment list of initial parameters loaded from Configuration file.
-        /// </summary>
-        /// <returns></returns>
-        public List<CNCSegment> InitialConfigurationSegments()
-        {
-            List<CNCSegment> configuration = new List<CNCSegment>();
-            T5SetVectorParams velConfiguration = new T5SetVectorParams((int)InitialCncConfiguration.SpeedPercent,
-                                                                        ToolHeads[0].X.ConvertToCounts(InitialCncConfiguration.MaxAcceleration),
-                                                                        ToolHeads[0].X.ConvertToCounts((int)InitialCncConfiguration.MaxDeceleration), 
-                                                                        (int)InitialCncConfiguration.Jerk);
-            configuration.Add(velConfiguration.GetSegment());
-
-            T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
-            configuration.Add(cornerConfiguration.GetSegment());
 
 
-            List<AxisMove> auxMoves = new List<AxisMove>();
-            foreach (InitialConfigurationAxisValue value in InitialCncConfiguration.ToolHeads[0].JumpVelocities)
-            {
-                auxMoves.Add(new AxisMove() { Port = (ToolHeads[0] as ToolHead).GetAxisByKey(value.Axis[0]).PortId, TargetPosition = (int)value.Value });
-            }
 
-            //T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
-            //configuration.Add(maximalVelocityConfiguration.GetSegment());
-
-            auxMoves.Clear();
-            foreach (InitialConfigurationAxisValue value in InitialCncConfiguration.ToolHeads[(int)HSE_ToolHeadID.T0].MaxAxisAcceleration)
-            {
-                auxMoves.Add(new AxisMove() { Port = (ToolHeads[0] as ToolHead).GetAxisByKey(value.Axis[0]).PortId, MaxAcceleration = (int)value.Value });
-            }
-
-            T16SetAxesMaximalAccelerations maximalAccelerationsConfiguration = new T16SetAxesMaximalAccelerations(auxMoves);
-            configuration.Add(maximalAccelerationsConfiguration.GetSegment());
-
-            return configuration;
-        }
-
-        /// <summary>
-        /// Convert a sequence of <paramref name="nodes"/> to a list of Agito CNC segments
-        /// </summary>
-        /// <param name="node"> Gnode, Essentium structure that represents a line of gcode </param>
-        /// <returns></returns>
-        public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
-        {
-            IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this);
-            return converter != null ? converter.Parse() : null;
-        }
 
         #endregion
 
@@ -157,79 +94,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 catch (Exception ex)
                 { }
             }
-            if (_endFile && !_start)
+            if (!_start)
             {
                 StartCNC();
                 _start = true;
             }
         }
 
-        private async Task ReadFile(ITargetBlock<IEnumerable<CNCSegment>> target, string file)
-        {
-            List<CNCSegment> window = new List<CNCSegment>();
-
-            window.AddRange(InitialConfigurationSegments());
-            int lineNo = 0;
-            GnodeFactory gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
-            gnodeFactory.InitializeMachineState();
-            //TO Read Only SegmentsFiles
-            // List<CNCSegment> list = UserProgram.ConvertToSegments(file);
-            // await target.SendAsync(list);
-
-            using (StreamReader reader = File.OpenText(file))
-            {
-
-                while (!reader.EndOfStream)
-                {
-                    string line = await reader.ReadLineAsync();
-                    lineNo++;
-                    // Logger.WriteLine("Read line {0}", lineNo);
-                    try
-                    {
-                        if ((line.Length == 0 || line[0] == ';'))
-                            continue;
-                        Gnode.Gnode gnode = gnodeFactory.CreateGnode(line);
-                        if (gnode.Code != -1)
-                        {
-                            List<CNCSegment> list = ParseGnodeToSegment(gnode);
-
-                            if (list == null)
-                            {
-                            }
-                            else
-                            {
-                                window.AddRange(list);
-                                //int bufferAvalible = InitialCncConfiguration.ComputerBufferSize > Controllers[0].CNC.FreeSpace ? InitialCncConfiguration.ComputerBufferSize : InitialCncConfiguration.ComputerBufferSize; 
-                                if (window.Count > InitialCncConfiguration.ComputerBufferSize)
-                                {
-                                    //Logger.WriteLine("SendPackage");
-                                    await target.SendAsync(window);
-                                    window.Clear();
-                                }
-                            }
-                        }
-
-                    }
-                    catch (Exception ex)
-                    {
-                        throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
-                    }
-                }
-            }
-            _endFile = true;
-            if (window.Any())
-            {
-                await target.SendAsync(window);
-            }
-            target.Complete();
-
-        }
 
         public void StartCNC()
         {
+            // File Conversion
+            AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>());
             string FileToProcess = string.Empty;
             FileToProcess = FileDirectory.ToString() + FileName.ToString();
-            var segmentList = ConvertFileSync(FileToProcess);
+            var segmentList = converter.CreateInitialConfigurations(InitialCncConfiguration);
+            segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
+
+            // Buffer Preparation
             Controller0.CNCA.Clear();
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {segmentList.Count}");
@@ -295,55 +177,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
            
         }
 
-        private List<CNCSegment> ConvertFileSync(string file)
-        {
-
-            List<CNCSegment> window = new List<CNCSegment>();
-
-            window.AddRange(InitialConfigurationSegments());
-            int lineNo = 0;
-            GnodeFactory gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
-            gnodeFactory.InitializeMachineState();
-            //TO Read Only SegmentsFiles
-            // List<CNCSegment> list = UserProgram.ConvertToSegments(file);
-            // await target.SendAsync(list);
-
-            using (FileStream fs = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            using (BufferedStream bs = new BufferedStream(fs))
-            using (StreamReader sr = new StreamReader(bs))
-            {
-                string line;
-                while ((line = sr.ReadLine()) != null)
-                {
-                    lineNo++;
-                    // Logger.WriteLine("Read line {0}", lineNo);
-                    try
-                    {
-                        if ((line.Length == 0 || line[0] == ';'))
-                            continue;
-                        Gnode.Gnode gnode = gnodeFactory.CreateGnode(line);
-                        if (gnode.Code != -1)
-                        {
-                            List<CNCSegment> list = ParseGnodeToSegment(gnode);
-                            if (list == null)
-                            {
-                            }
-                            else
-                            {
-                                list.ForEach(s => s.GcodeSource = $"line {lineNo}: {gnode}");
-                                window.AddRange(list);
-                            }
-                        }
-
-                    }
-                    catch (Exception ex)
-                    {
-                        throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
-                    }
-                }
-            }
-            return window;
-        }
 
     }
 }

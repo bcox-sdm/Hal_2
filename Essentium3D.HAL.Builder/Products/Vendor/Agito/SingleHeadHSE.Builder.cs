@@ -183,7 +183,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateToolHead()
         {
-            ToolHeads = new List<IToolHeadHSE>(){
+            ToolHeads = new List<ToolHead>(){
                 ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, HSE_ToolHeadID.T0)
             };
         }

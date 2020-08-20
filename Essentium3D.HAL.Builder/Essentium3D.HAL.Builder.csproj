@@ -94,15 +94,15 @@
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
     <Compile Include="Configuration\XMLFileNames.cs" />
     <Compile Include="Configuration\XMLFileNamespaces.cs" />
+    <Compile Include="Factory\InitialValuesFactory.cs" />
+    <Compile Include="Factory\Interfaces\IFactory.cs" />
     <Compile Include="Factory\MainAxisFactory.cs" />
     <Compile Include="Factory\ExtruderFactory.cs" />
     <Compile Include="Factory\HeaterFactory.cs" />
-    <Compile Include="Factory\InitialValuesFactory.cs" />
     <Compile Include="Factory\ProductType.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
     <Compile Include="Factory\ToolheadFactory.cs" />
     <Compile Include="Interfaces\IHeaterHSE.cs" />
-    <Compile Include="Interfaces\IGnodeConverter.cs" />
     <Compile Include="Interfaces\IAxisHSE.cs" />
     <Compile Include="Interfaces\IProduct.cs" />
     <Compile Include="Interfaces\IToolHeadHSE.cs" />
@@ -112,22 +112,12 @@
     <Compile Include="Products\Vendor\Agito\CNCAxes\Extruder.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Heater.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\MainAxis.cs" />
-    <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\GCommand.cs" />
-    <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\MCommand.cs" />
-    <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\SCommand .cs" />
-    <Compile Include="Products\Vendor\Agito\DualHeadGNodeCommand\TCommand.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadHSE.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
-    <Compile Include="Factory\Interfaces\IFactory.cs" />
     <Compile Include="Factory\MessagingFactory.cs" />
     <Compile Include="Factory\ProductFactory.cs" />
     <Compile Include="Interfaces\IBuilder.cs" />
-    <Compile Include="Factory\GNodeCommandConverterFactory.cs" />
-    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\GCommand.cs" />
-    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\MCommand.cs" />
-    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\SCommand .cs" />
-    <Compile Include="Products\Vendor\Agito\SingleHeadGNodeCommand\TCommand.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.Builder.cs">
       <DependentUpon>SingleHeadHSE.cs</DependentUpon>
     </Compile>
@@ -156,6 +146,10 @@
     <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
       <Project>{f29bc2a5-5274-4fcc-93c8-c42b007243c7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.GnodeToCNCSegments\Essentium3D.Agito.GnodeToCNCSegments.csproj">
+      <Project>{97a31e2e-e27d-44b8-8850-6690669ca89d}</Project>
+      <Name>Essentium3D.Agito.GnodeToCNCSegments</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj">
       <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
@@ -276,15 +270,9 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z3.xml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCInitConfig.xml" />
-  </ItemGroup>
-  <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCInitConfig.xml" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Products\Vendor\Agito\Enum\" />
-    <Folder Include="Wrapper\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\E0.xml" />
   </ItemGroup>

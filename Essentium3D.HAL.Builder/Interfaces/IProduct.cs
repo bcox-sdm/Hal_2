@@ -17,7 +17,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double ESpeed { get; set; }
         int ActiveToolHead { get; set; }
 
-        List<IToolHeadHSE> ToolHeads { get; }
+        List<ToolHead> ToolHeads { get; }
 
         void CheckSystem();
 

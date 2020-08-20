@@ -132,13 +132,6 @@
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Register.Constructors.cs">
-      <DependentUpon>Register.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Register.Methods.cs">
-      <DependentUpon>Register.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Register.cs" />
     <Compile Include="SlowDataLogger.cs" />
     <Compile Include="SlowDataLogger.Events.cs">
       <DependentUpon>SlowDataLogger.cs</DependentUpon>

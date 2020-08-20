@@ -4,24 +4,25 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Extruder : Axis , IAxisHSE
+    public class Extruder : Axis, IAxisHSE, IExtruderConvertable
     {
 
         public List<Register> Registers { get; set; }
-        public Register CncTarget {get; set; }
+        public Register CncTarget { get; set; }
         public Register CncSpeed { get; set; }
         public Register CncSynchronizationEnabled { get; set; }
         public Register CncMotionMode { get; set; }
         public Register CncRatio { get; set; }
         public Register CncKValue { get; set; }
 
-        public HSE_AxisID ID { get;}
+        public HSE_AxisID ID { get; }
 
         public void SetRegisters()
         {

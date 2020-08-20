@@ -33,7 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Archimedes\Essentium3D.Archimedes.csproj" />
-    <ProjectReference Include="..\Essentium3D.HAL.Builder.Tests\Essentium3D.HAL.Builder.Tests.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder.Tests\Essentium3D.Agito.GnodeToCNCSegments.Tests.csproj" />
   </ItemGroup>
 
 </Project>

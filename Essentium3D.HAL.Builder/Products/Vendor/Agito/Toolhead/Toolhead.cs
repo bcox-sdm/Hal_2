@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Linq.Expressions;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
@@ -13,7 +13,7 @@ using System.Net.Http.Headers;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class ToolHead : IToolHeadHSE
+    public class ToolHead : IToolHeadHSE , IToolHeadConvertable
     {
         public HSE_ToolHeadID ID { get;}
         public Heater Heater { get; }
@@ -50,5 +50,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     return null;
             }
         }
+
+        public IAxisConvertable getX() => X as IAxisConvertable;
+
+        public IAxisConvertable getY() => Y as IAxisConvertable;
+
+        public IAxisConvertable getZ() => Z as IAxisConvertable;
+
+        public IExtruderConvertable getExtruder() => Extruder as IExtruderConvertable;
+
+        public IHeaterConvertable getHeater() => Heater as IHeaterConvertable;
     }
 }

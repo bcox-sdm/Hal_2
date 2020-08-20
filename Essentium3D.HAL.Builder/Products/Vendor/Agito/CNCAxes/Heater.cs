@@ -4,18 +4,19 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Heater : Axis, IHeaterHSE
+    public class Heater : Axis, IHeaterHSE, IHeaterConvertable
     {
         public List<Register> Registers { get; set; }
         public Messenger CncMessenger { get; set; }
 
-        public Register TemperatureReference { get; set; } 
+        public Register TemperatureReference { get; set; }
         public Register Temperature { get; set; }
         public Register AboveTemperature { get; set; }
 

@@ -1,8 +1,4 @@
 ﻿using Essentium3D.Agito.Segments;
-using Essentium3D.HAL.Builder.Factory;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
@@ -14,6 +10,7 @@ namespace Essentium3D.HAL.Builder.Tests
     [TestClass]
     public class GCodeCommandConverterSingleHead
     {
+        /*
         [TestMethod]
         public void FactoryGTest()
         {
@@ -149,5 +146,6 @@ namespace Essentium3D.HAL.Builder.Tests
             }
 
         }
+        */
     }
 }

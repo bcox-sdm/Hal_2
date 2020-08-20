@@ -1,5 +1,6 @@
-﻿using Essentium3D.Agito.Segments;
-using Essentium3D.HAL.Builder.Interfaces;
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
+using Essentium3D.Agito.Segments;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,11 +12,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
     public class SCommand : IGnodeConverter
     {
         private Gnode.Gnode _Node;
-        private IProduct _Product;
-        public SCommand(Gnode.Gnode node, IProduct product)
+        private List<IToolHeadConvertable> _ToolHeads;
+        public SCommand(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             _Node = node;
-            _Product = product;
+            _ToolHeads = toolHeads;
         }
 
         public List<CNCSegment> Parse()

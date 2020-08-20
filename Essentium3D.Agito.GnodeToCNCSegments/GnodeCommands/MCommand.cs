@@ -1,25 +1,24 @@
 ﻿using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
+using Essentium3D.Agito.Domain.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
     public class MCommand : IGnodeConverter
     {
         private Gnode.Gnode _Node;
-        private IProduct _Product;
-        public MCommand(Gnode.Gnode node, IProduct product)
+        private List<IToolHeadConvertable> ToolHeads;
+        public MCommand(Gnode.Gnode node, List<IToolHeadConvertable> product)
         {
             _Node = node;
-            _Product = product;
+            ToolHeads = product;
         }
 
         public List<CNCSegment> Parse()
@@ -27,19 +26,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             switch (_Node.Code)
             {
                 case 104:
-                    return Parse_M104(_Node, _Product);
+                    return Parse_M104(_Node, ToolHeads);
                 case 109:
-                    return Parse_M109(_Node, _Product);
+                    return Parse_M109(_Node, ToolHeads);
             }
             return null;
         }
 
-        private List<CNCSegment> Parse_M104(Gnode.Gnode node, IProduct product)
+        private List<CNCSegment> Parse_M104(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = product.ToolHeads[node.Machine.ActiveTool];
-            var heaterAxis = toolHead.Heater; 
-            Register registerTempRef = toolHead.Heater.TemperatureReference;
+            var toolHead = toolHeads[node.Machine.ActiveTool];
+            var heaterAxis = toolHead.getHeater(); 
+            Register registerTempRef = heaterAxis.TemperatureReference;
           
             T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)(node.Machine.ExtruderTemp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), cncAxisId: heaterAxis.PortId);
             result.Add(setRatio.GetSegment());
@@ -47,14 +46,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             return result;
         }
 
-        private List<CNCSegment> Parse_M109(Gnode.Gnode node, IProduct product)
+        private List<CNCSegment> Parse_M109(Gnode.Gnode node, List<IToolHeadConvertable> toolheads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
-            var heaterAxis = toolHead.Heater;
-            Register registerTempRef = toolHead.Heater.TemperatureReference;
-            Register registerTemp = toolHead.Heater.Temperature;
-            Register registerAboveTemp = toolHead.Heater.AboveTemperature;
+            var toolHead = toolheads[node.Machine.ActiveTool];
+            var heaterAxis = toolHead.getHeater();
+            Register registerTempRef = heaterAxis.TemperatureReference;
+            Register registerTemp = heaterAxis.Temperature;
+            Register registerAboveTemp = heaterAxis.AboveTemperature;
 
             T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
                 registerTempRef.ArrayType,

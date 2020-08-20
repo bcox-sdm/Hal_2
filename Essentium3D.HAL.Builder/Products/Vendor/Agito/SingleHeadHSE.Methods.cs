@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
@@ -43,7 +44,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Start CNC motion, requires that the Controller buffer is preloaded with segments.
         /// </summary>
-        public void StartSyncCNC()
+        public void StartSyncCNC(AgitoConverter converter)
         {
             try
             {
@@ -54,13 +55,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
 
                 _start = false;
-                _endFile = false;
                 Controller0.CNCA.Clear();
 
                 string FileToProcess = string.Empty;
                 FileToProcess = FileDirectory.ToString() + FileName.ToString();
 
-                Task readFileTask = ReadFile(_buffer, FileToProcess);
+                Task readFileTask = converter.ConvertFileAsync(_buffer, FileToProcess);
                 Task sendSegments = QueueSegments(_buffer);
 
                 if (readFileTask.IsFaulted)

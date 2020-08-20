@@ -1,26 +1,20 @@
 ﻿using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using System.Runtime.Remoting.Channels;
+using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
     public class GCommand : IGnodeConverter
     {
         private Gnode.Gnode _Node;
-        private IProduct _Product;
-        public GCommand(Gnode.Gnode node, IProduct product)
+        private List<IToolHeadConvertable> ToolHeads;
+        public GCommand(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             _Node = node;
-            _Product = product;
+            ToolHeads = toolHeads;
         }
 
         public List<CNCSegment> Parse()
@@ -30,15 +24,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 case 0:
                 case 1:
                 case 28:
-                    return Parse_G0_1(_Node, _Product);
+                    return Parse_G0_1(_Node, ToolHeads);
                 case 92:
-                    return Parse_G92(_Node, _Product);
+                    return Parse_G92(_Node, ToolHeads);
 
             }
             return null;
         }
 
-        private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, IProduct product)
+        private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
@@ -46,16 +40,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
 
-            var toolHead = product.ToolHeads[node.Machine.ActiveTool];
+            var toolHead = toolHeads[node.Machine.ActiveTool];
 
-            Axis xAxis = toolHead.X;
-            Axis yAxis = toolHead.Y;
-            Axis zAxis = toolHead.Z;
-            Axis eAxis = toolHead.Extruder;
-            Register registerExtRatio = toolHead.Extruder.CncRatio;
-            Register registerExtTarget = toolHead.Extruder.CncTarget;
-            Register registerMotionMode = toolHead.Extruder.CncMotionMode;
-            Register registerExtSpeed = toolHead.Extruder.CncSpeed;
+            IAxisConvertable xAxis = toolHead.getX();
+            IAxisConvertable yAxis = toolHead.getY();
+            IAxisConvertable zAxis = toolHead.getZ();
+            IExtruderConvertable eAxis = toolHead.getExtruder();
+            Register registerExtRatio = eAxis.CncRatio;
+            Register registerExtTarget = eAxis.CncTarget;
+            Register registerMotionMode = eAxis.CncMotionMode;
+            Register registerExtSpeed = eAxis.CncSpeed;
 
             //TODO: Change to Enum
             if (node.Arguments.ContainsKey('X'))
@@ -149,21 +143,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         }
 
 
-        private List<CNCSegment> Parse_G92(Gnode.Gnode node, IProduct product)
+        private List<CNCSegment> Parse_G92(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
-            var toolHead = product.GetToolHeadById(node.Machine.ActiveTool);
+            var toolHead = toolHeads[node.Machine.ActiveTool];
 
-            Axis xAxis = toolHead.X;
-            Axis yAxis = toolHead.Y;
-            Axis zAxis = toolHead.Z;
-            Axis eAxis = toolHead.Extruder;
-            Register registerExtRatio = toolHead.Extruder.CncRatio;
-            Register registerExtTarget = toolHead.Extruder.CncTarget;
-            Register registerMotionMode = toolHead.Extruder.CncMotionMode;
-            Register registerExtSpeed = toolHead.Extruder.CncSpeed;
+            IAxisConvertable xAxis = toolHead.getX();
+            IAxisConvertable yAxis = toolHead.getY();
+            IAxisConvertable zAxis = toolHead.getZ();
+            IExtruderConvertable eAxis = toolHead.getExtruder();
+            Register registerExtRatio = eAxis.CncRatio;
+            Register registerExtTarget = eAxis.CncTarget;
+            Register registerMotionMode = eAxis.CncMotionMode;
+            Register registerExtSpeed = eAxis.CncSpeed;
 
             if (node.Arguments.ContainsKey('X'))
             {
