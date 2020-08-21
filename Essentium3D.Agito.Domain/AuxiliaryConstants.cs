@@ -14,6 +14,7 @@ namespace Essentium3D.Agito.Domain
         public const int G28_FEEDRATE_Z_TEMPORARY_MM_S = 10;
         public const int G28_FEEDRATE_E_TEMPORARY_MM_S = 10;
         public const int C_TO_milliC_MULTIPLIER = 1000;
+        public const double milliC_TO_C_MULTIPLIER = 0.001;
         public const int ABOVE_TEMP_FLAG = 1;
         public const int BELOW_TEMP_FLAG = -1;
         public const int RESET_TEMP_FLAG = 0;

@@ -38,11 +38,15 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 Logger.WriteLine("Home Done");
                 product.SetHomePositions(); //Home and SetOffsets
                 product.EnableAll();
-                product.StartABL();
+
+
+
+
+                //product.StartABL();
 
                 product.ZSpeed = 5;
                 product.XYSpeed = 100;
-                product.MoveToPoint(0, 0, 50);
+                product.MoveToPoint(0, 0, 450);
                 
                 while(product.IsMoving)
                 {
@@ -58,12 +62,13 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                     Logger.ClearLastLine();
                 }
                 Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
-                //product.ToolHeads[0].Z.SetPosition(40);
+
+                product.ToolHeads[0].Z.SetPosition(40);
 
                 //Configure and Prepare CNC
                 product.SetCNCStepMode(ON_OFF.OFF);
                 product.SetFeedRateOverride(100);
-                //
+                product.SetHeaterTemp(310, HSE_HeaterID.H0);
                 product.FileDirectory = "Gcodes\\";
                 product.FileName = "Test04-SingleHead_Square_OnlyXYZE.gcode";
                 product.StartCNC();
@@ -72,7 +77,8 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                     //Logger.WriteLine($"{product.ReportExtruderRegisters()}");
                     Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
                                     $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
-                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
+                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}" +
+                                    $"  H Temp:{product.GetHeaterTemp(HSE_HeaterID.H0)}");
                     Logger.WriteLine($"Print Progress: {product.ReportPrintProgress()}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();
@@ -81,6 +87,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
 
                 }
 
+                product.DisableHozzle(HSE_HeaterID.H0);
                 Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
                                  $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
                                  $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
@@ -97,7 +104,10 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
             {
                 Console.WriteLine(ex.ToString());
             }
-            product.Disconnect();
+            if(product.IsConnected)
+            {
+                product.Disconnect();
+            }
             Console.ReadKey();
 
 

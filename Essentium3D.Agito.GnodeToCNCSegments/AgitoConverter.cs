@@ -54,9 +54,9 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             {
                 axis = toolHead.getX();
                 auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxJumpVelocity) });
-                axis = toolHead.getX();
+                axis = toolHead.getY();
                 auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxJumpVelocity) });
-                axis = toolHead.getX();
+                axis = toolHead.getZ();
                 auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxJumpVelocity) });
             }
 
@@ -70,9 +70,9 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             {
                 axis = toolHead.getX();
                 auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxAcceleration) });
-                axis = toolHead.getX();
+                axis = toolHead.getY();
                 auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxAcceleration) });
-                axis = toolHead.getX();
+                axis = toolHead.getZ();
                 auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxAcceleration) });
             }
             T16SetAxesMaximalAccelerations maximalAccelerationsConfiguration = new T16SetAxesMaximalAccelerations(auxMoves);

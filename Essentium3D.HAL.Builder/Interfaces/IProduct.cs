@@ -52,7 +52,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         string ReportHomeError();
         string ReportAxisError();
         void SetHomePositions();
-        void SetHozzleTemp(double temp);
+        void SetHeaterTemp(double temp, HSE_HeaterID heaterID);
         void EnableAll();
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
         void StartCNC();
@@ -72,5 +72,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         Axis GetToolHeadAxis(string axis, int toolId);
         string ReportPrintProgress();
         string ReportExtruderRegisters();
+        void DisableHozzle(HSE_HeaterID hozzle1);
+        double GetHeaterTemp(HSE_HeaterID h0);
     }
 }

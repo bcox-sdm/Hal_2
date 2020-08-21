@@ -7,7 +7,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 namespace Essentium3D.HAL.Builder.Factory

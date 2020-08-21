@@ -144,10 +144,23 @@ namespace Essentium3D.Agito.StateMachine.Process
             else
                 _product.ToolHeads[0].Heater.Disable();
         }
-        public void SetHozzleTargetTemp(double temp)
+        public void SetHozzleTargetTemp(double temp, HSE_HeaterID heaterID = HSE_HeaterID.H0)
         {
             if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RECOVER))
-                _product.SetHozzleTemp(temp);
+            {
+                switch (heaterID)
+                {
+                    case HSE_HeaterID.H0:
+                        _product.SetHeaterTemp(temp, HSE_HeaterID.H0);
+                        break;
+                    case HSE_HeaterID.H1:
+                        _product.SetHeaterTemp(temp, HSE_HeaterID.H1);
+                        break;
+                    default:
+                        break;
+                }
+            }
+                
         }
         public void Stop(HSE_AxisID axisId)
         {

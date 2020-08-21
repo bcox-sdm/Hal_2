@@ -16,6 +16,7 @@ using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using MathNet.Numerics;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -465,9 +466,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             throw new NotImplementedException();
         }
 
-        public void SetHozzleTemp(double temp)
+        public void SetHeaterTemp(double temp, HSE_HeaterID heaterId)
         {
-            throw new NotImplementedException();
+            switch (heaterId)
+            {
+                case HSE_HeaterID.H0:
+                    Controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H0, (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+                    break;
+                case HSE_HeaterID.H1:
+                    Controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H1, (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        public double GetHeaterTemp(HSE_HeaterID heaterId)
+        {
+            switch (heaterId)
+            {
+                case HSE_HeaterID.H0:
+                    return Controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H0) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+                case HSE_HeaterID.H1:
+                    return Controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H1) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+                default:
+                    return 0.0;
+            }
         }
 
 
@@ -569,6 +593,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             sb.Append($"kValue: {Controller0.GetRegister<int>(Controller0_Registers.EXTRUDER_KVALUE_E0)} | ");
             sb.Append($"prevCNCVel: {Controller0.GetRegister<int>(Controller0_Registers.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
+        }
+
+        public void DisableHozzle(HSE_HeaterID heaterId)
+        {
+            Heater heater = Heaters.FirstOrDefault(h => h.HeaterID == heaterId);
+            if(heater != null)
+            {
+                heater.Disable();
+            }
         }
 
     }

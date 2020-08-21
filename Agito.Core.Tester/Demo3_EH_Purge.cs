@@ -69,17 +69,17 @@ namespace Agito.Core.Tester
 
                 Logger.WriteLine($"Setting Temperature to {tempRef}");
                 
-                controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H0, tempRef*1000);
+                controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H0, tempRef * AuxiliaryConstants.C_TO_milliC_MULTIPLIER);
                 int tempH0 = controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H0);
                 H.Enable();
                 while (tempH0/1000 < tempRef-1)
                 {
-                    Logger.WriteLine($"H0 = {tempH0 / 1000.0:00.00}C");
+                    Logger.WriteLine($"H0 = {(double)tempH0 * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}C");
                     Thread.Sleep(200);
                     tempH0 = controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H0);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($"H0 = {tempH0 / 1000.0:00.00}C");
+                Logger.WriteLine($"H0 = {(double)tempH0 * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}C");
 
                 Logger.WriteLine($"Starting Jogging on E:10mm/s,");
                 E.Disable();
