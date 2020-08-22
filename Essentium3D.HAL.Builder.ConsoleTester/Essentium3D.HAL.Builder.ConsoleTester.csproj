@@ -93,6 +93,9 @@
     <EmbeddedResource Include="Gcodes\Test04-SingleHead_Square_OnlyXYZE_Short.gcode">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Gcodes\Test06 -SingleHead_Square_RealPrint.gcode">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>

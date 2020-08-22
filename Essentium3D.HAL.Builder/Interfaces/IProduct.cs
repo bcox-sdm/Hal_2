@@ -72,7 +72,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         Axis GetToolHeadAxis(string axis, int toolId);
         string ReportPrintProgress();
         string ReportExtruderRegisters();
-        void DisableHozzle(HSE_HeaterID hozzle1);
+        void DisableHeater(HSE_HeaterID hozzle1);
         double GetHeaterTemp(HSE_HeaterID h0);
+        void EnableHeater(HSE_HeaterID h0);
     }
 }

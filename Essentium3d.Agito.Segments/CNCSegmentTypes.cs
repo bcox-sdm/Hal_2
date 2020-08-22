@@ -205,7 +205,17 @@ namespace Essentium3D.Agito.Segments
         {
             CNCSegment segment = new CNCSegment(SegmentType.T9_WriteToArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add((int)index);
             segment.Parameters.Add((int)value);
             return segment;
@@ -243,7 +253,17 @@ namespace Essentium3D.Agito.Segments
         {
             CNCSegment segment = new CNCSegment(SegmentType.T12_WaitUsingUserArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add(index);
             segment.Parameters.Add((int)triggerType);
             segment.Parameters.Add(triggerValue);
@@ -427,7 +447,17 @@ namespace Essentium3D.Agito.Segments
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T17_MultipleWriteToUserArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add((int)index);
             foreach (var t in value)
             {
@@ -453,7 +483,17 @@ namespace Essentium3D.Agito.Segments
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T18_MultipleWriteToUserArrayAndWait);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add((int)index);
             foreach (var t in value)
             {

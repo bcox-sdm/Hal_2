@@ -40,9 +40,9 @@ namespace Essentium3D.Agito.Domain
         /// <param name="controllerPort"> A,B,C,D; Use any for GenData</param>
         /// <param name="arrayType"> UserParam or GenData </param>
         /// <param name="index"> For GenData 1-999, For UserParam 1-50 </param>
-        public Register(string controllerPort, ArrayType arrayType, int index)
+        public Register(PortId controllerPort, ArrayType arrayType, int index)
         {
-            ControllerPort = controllerPort;
+            PortId = controllerPort;
             ArrayType = arrayType;
             Index = index;
         }
@@ -55,10 +55,10 @@ namespace Essentium3D.Agito.Domain
         /// <param name="controllerPort"> A,B,C,D; Use any for GenData</param>
         /// <param name="arrayType"> UserParam or GenData </param>
         /// <param name="index"> For GenData 1-999, For UserParam 1-50 </param>
-        public Register(string name, string controllerPort, ArrayType arrayType, int index)
+        public Register(string name, PortId controllerPort, ArrayType arrayType, int index)
         {
             Name = name;
-            ControllerPort = controllerPort;
+            PortId = controllerPort;
             ArrayType = arrayType;
             Index = index;
         }
@@ -76,7 +76,7 @@ namespace Essentium3D.Agito.Domain
         /// <summary>
         /// If <code>Register.ArrayType ==  ArrayType.UserParam</code> this value indicates the port/axis that stores this register.
         /// </summary>
-        public string ControllerPort { get; set; }
+        public PortId PortId { get; set; }
 
         /// <summary>
         /// Indicates if the register is stored in the controller memory (<code> ArrayType.GenData </code>) or one in the port/axis memory (<code> ArrayType.UserParam </code>). 
@@ -95,7 +95,7 @@ namespace Essentium3D.Agito.Domain
         /// <returns></returns>
         public override string ToString()
         {
-            return $"{ControllerPort}{System.Enum.GetName(typeof(ArrayType), ArrayType)}[{Index}]";
+            return $"{PortId}{System.Enum.GetName(typeof(ArrayType), ArrayType)}[{Index}]";
         }
 
         /// <summary>
@@ -104,7 +104,9 @@ namespace Essentium3D.Agito.Domain
         /// <param name="code"> Example CUserParam[100], AGenData[300]</param>
         private void GetRegisterParametersFromCode(string code)
         {
-            ControllerPort = code[0].ToString();
+            _ = Enum.TryParse<PortId>(code[0].ToString(),
+                              result: out PortId id);
+            PortId = id;
             var arrayTypeTag = code.Substring(1, code.IndexOf("[") - 1);
             switch (arrayTypeTag)
             {

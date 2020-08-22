@@ -195,6 +195,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             X0.Enable();
             Y0.Enable();
             Z1.Enable();
+            E0.Disable();
+            Controller2.SetRegister(Controller2_Registers.TEMPERATURE_REFERENCE_H0, 220000);
 
             //TODO: Replace to read from file
             Vector3 point1 = new Vector3(90, 30, 25);
@@ -204,7 +206,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             List<Vector3> points = new List<Vector3> { point1, point2, point3 };
 
             double[] error = new double[] { 1000, 1000, 1000 };
-            double error_limit = 0.05;
+            double error_limit = 0.1;
             while (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit)
             {
                 List<Vector3> results = new List<Vector3>();
@@ -595,12 +597,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return sb.ToString();
         }
 
-        public void DisableHozzle(HSE_HeaterID heaterId)
+        public void DisableHeater(HSE_HeaterID heaterId)
         {
             Heater heater = Heaters.FirstOrDefault(h => h.HeaterID == heaterId);
             if(heater != null)
             {
                 heater.Disable();
+            }
+        }
+
+        public void EnableHeater(HSE_HeaterID heaterId)
+        {
+            Heater heater = Heaters.FirstOrDefault(h => h.HeaterID == heaterId);
+            if (heater != null)
+            {
+                heater.Enable();
             }
         }
 

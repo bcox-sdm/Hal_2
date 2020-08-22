@@ -9,7 +9,9 @@ G1 Z25 F900	; Movement in Z
 G1 Z20 F300	; Slow movement Z
 
 G1 E-5.00  F300	; Retract
-M104  S110 T0	;Printing temperature
+M109  S280 T0	;Printing temperature
+M104  S310 T0	;Printing temperature
+G1 E70 F300
 G1 X30 Y20 F6000	; Move lateral to enter the bed
 
 T0

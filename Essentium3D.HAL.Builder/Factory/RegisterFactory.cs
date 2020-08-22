@@ -48,11 +48,12 @@ namespace Essentium3D.HAL.Builder.Factory
             return new Register(name, code);
         }
 
-        public Register Create(string controllerPort, ArrayType arrayType, int index)
+        public Register Create(PortId controllerPort, ArrayType arrayType, int index)
         {
             return new Register(controllerPort, arrayType, index);
         }
-        public Register Create(string name, string controllerPort, ArrayType arrayType, int index)
+
+        public Register Create(string name, PortId controllerPort, ArrayType arrayType, int index)
         {
             return new Register(name, controllerPort, arrayType, index);
         }

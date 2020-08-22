@@ -40,7 +40,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             var heaterAxis = toolHead.getHeater(); 
             Register registerTempRef = heaterAxis.TemperatureReference;
           
-            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)(node.Machine.ExtruderTemp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), cncAxisId: heaterAxis.PortId);
+            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)(node.Machine.ExtruderTemp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
             result.Add(setRatio.GetSegment());
 
             return result;
@@ -62,7 +62,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 registerAboveTemp.Index,
                 TriggerType.EqualTo,
                 AuxiliaryConstants.ABOVE_TEMP_FLAG,
-                cncAxisId: heaterAxis.PortId);
+                registerTempRef.PortId);
             result.Add(wait.GetSegment());
 
             return result;

@@ -100,12 +100,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                                 registerMotionMode.Index,
                                 TriggerType.EqualTo,
                                 (int)ExtruderMotionModeType.STANDBY,
-                                cncAxisId: eAxis.PortId);
+                                cncAxisId: registerExtTarget.PortId);
                     result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                        registerExtRatio.ArrayType,
                        registerExtRatio.Index,
                        0,
-                       eAxis.PortId));
+                       registerExtRatio.PortId));
                     result.Add(wait.GetSegment());
                     
                 }
@@ -116,7 +116,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                         registerExtRatio.ArrayType,
                         registerExtRatio.Index,
                         (int)(node.ERatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio),
-                        cncAxisId: eAxis.PortId);
+                        cncAxisId: registerExtRatio.PortId);
                     result.Add(setRatio.GetSegment());
                 }
             }
@@ -180,7 +180,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     registerMotionMode.Index,
                     TriggerType.EqualTo,
                     (int)ExtruderMotionModeType.STANDBY,
-                    cncAxisId: eAxis.PortId);
+                    cncAxisId: registerExtTarget.PortId);
                 result.Add(wait.GetSegment());
             }
             if (axis.Count > 0)
