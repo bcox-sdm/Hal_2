@@ -4,52 +4,61 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq.Expressions;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
+using System.Net.Http.Headers;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class ToolHead
+    public class ToolHead : IToolHeadHSE , IToolHeadConvertable
     {
-        public int Id { get; set; }
-        public string Name { get; set; }
-        public List<Axis> Axes { get; }
+        public HSE_ToolHeadID ID { get;}
         public Heater Heater { get; }
         public Extruder Extruder { get; }
-        public Axis X { get; }
-        public Axis Y { get; }
-        public Axis Z { get; }
+        public MainAxis X { get; }
+        public MainAxis Y { get; }
+        public MainAxis Z { get; }
 
-    
-        public string RegisterSuffix { get; set; }
-
-        public ToolHead(List<Axis> mainAxes, Extruder extruder, Heater heater )
+        public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id )
         {
-            X = mainAxes.First(axis => axis.CNCName == "X");
-            Y = mainAxes.First(axis => axis.CNCName == "Y");
-            Z = mainAxes.First(axis => axis.CNCName == "Z");
+            X = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
+            Y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
+            Z = mainAxes.First(axis => axis.ID == HSE_AxisID.Z1);
             Extruder = extruder;
             Heater = heater;
-            Axes = new List<Axis>(){X,Y,Z,Extruder,Heater};
+            ID = id;
         }
 
-        
-
-        public ToolHead(string name, List<Axis> mainAxes, Extruder extruder, Heater heater) : this(mainAxes, extruder, heater)
+        public Axis GetAxisByKey(char cncLetter)
         {
-            Name = name;
-           
+            switch (cncLetter)
+            {
+                case 'X':
+                    return X as Axis;
+                case 'Y':
+                    return Y as Axis;
+                case 'Z':
+                    return Z as Axis;
+                case 'E':
+                    return Extruder as Axis;
+                case 'H':
+                    return Heater as Axis;
+                default:
+                    return null;
+            }
         }
 
-        public ToolHead(string name, string registerSuffix, List<Axis> mainAxes, Extruder extruder, Heater heater) : this(name, mainAxes, extruder, heater)
-        {
-            RegisterSuffix = registerSuffix;
-        }
+        public IAxisConvertable getX() => X as IAxisConvertable;
 
-        public Axis GetAxisByCNCName(string cncName)
-        {
-            return Axes.FirstOrDefault(a => a.CNCName == cncName);
-        }
+        public IAxisConvertable getY() => Y as IAxisConvertable;
+
+        public IAxisConvertable getZ() => Z as IAxisConvertable;
+
+        public IExtruderConvertable getExtruder() => Extruder as IExtruderConvertable;
+
+        public IHeaterConvertable getHeater() => Heater as IHeaterConvertable;
     }
 }

@@ -9,10 +9,11 @@
     <!-- counts-->
   </UserUnits>
   <PositionLimits>
-     <!-- Extruder is endless rotation-->
-    <Min>0</Min>
-    <Max>0</Max>
+    <!-- Extruder is endless rotation-->
+    <Min>-18399210</Min>
+    <Max>18399210</Max>
   </PositionLimits>
+  <HomePosition>0</HomePosition>
   <MaxVelocity>1000</MaxVelocity>
   <!--mm/s-->
   <MaxAcceleration>10000</MaxAcceleration>

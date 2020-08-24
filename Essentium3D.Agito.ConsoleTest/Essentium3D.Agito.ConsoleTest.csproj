@@ -57,10 +57,6 @@
       <Project>{CEA88A3B-7E73-41D0-B1A1-D2716A5B7E37}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.Product\Essentium3D.Agito.Product.csproj">
-      <Project>{f325a51e-e208-4b4a-986f-58764655cc2a}</Project>
-      <Name>Essentium3D.Agito.Product</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Agito.StateMachine\Essentium3D.Agito.StateMachine.csproj">
       <Project>{17067d16-0650-41a0-abd1-5063fa335fd0}</Project>
       <Name>Essentium3D.Agito.StateMachine</Name>
@@ -68,6 +64,10 @@
     <ProjectReference Include="..\Essentium3D.Archimedes\Essentium3D.Archimedes.csproj">
       <Project>{7C27D93D-690C-4437-A493-3F7B589E63A7}</Project>
       <Name>Essentium3D.Archimedes</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
+      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
+      <Name>Essentium3D.HAL.Builder</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

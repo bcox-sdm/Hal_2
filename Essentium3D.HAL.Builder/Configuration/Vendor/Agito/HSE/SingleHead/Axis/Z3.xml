@@ -9,15 +9,16 @@
     <!-- counts-->
   </UserUnits>
   <PositionLimits>
-    <Min>-20</Min>
-    <Max>605</Max>
+    <Min>-20000</Min>
+    <Max>20000</Max>
   </PositionLimits>
+  <HomePosition>600</HomePosition>
   <MaxVelocity>50</MaxVelocity>
   <!--mm/s-->
-  <MaxAcceleration>250</MaxAcceleration>
+  <MaxAcceleration>500</MaxAcceleration>
   <!-- mm/s^2 -->
-  <MaxDeceleration>250</MaxDeceleration>
+  <MaxDeceleration>500</MaxDeceleration>
   <EmergencyDeceleration>500</EmergencyDeceleration>
   <!-- mm/s^2 -->
-  <MaxJerk>1000</MaxJerk>
+  <MaxJerk>5</MaxJerk>
 </Axis>

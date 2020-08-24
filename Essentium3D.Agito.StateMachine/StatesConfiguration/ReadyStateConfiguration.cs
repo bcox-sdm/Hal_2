@@ -4,12 +4,13 @@ using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using System;
 using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.AgitoController.StatesConfiguration { 
     public class ReadyStateConfiguration : IStateConfiguration
     {
 
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
         // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
@@ -18,16 +19,16 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
 
 
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
 
-            _routine = routines;
+            _product = routines;
             _machine = machine;
             _machine.Configure(MainState.READY)
                 //.SubstateOf(MainState.READY)
                 .Permit(MainTrigger.Home, MainState.HOMING)
-                .PermitIf(MainTrigger.Park, MainState.PARKING, () => _routine.PermitPark())
-                .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _routine.PermitRunning())
+                .PermitIf(MainTrigger.Park, MainState.PARKING, () => _product.PermitPark())
+                .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _product.PermitRunning())
                 //.PermitIf(MainTrigger.BedLevel,MainState.BED_LEVELING)
                 //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
                 .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
@@ -55,7 +56,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
         {
             try
             {
-                _routine.PrepareMachine();
+                _product.PrepareMachine();
             }
             catch (Exception ex)
             {

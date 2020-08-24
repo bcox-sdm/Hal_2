@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.AgitoController.Triggers;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System;
 
 namespace Essentium3D.Agito.StateMachine.Process
@@ -20,19 +21,19 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Halt()
         {
             // Fire(MainTrigger.Halt);
-            _routines.Halt();
+            _product.Halt();
         }
         public void Home() => Fire(MainTrigger.Home);
         public void Start() => Fire(MainTrigger.Run);
         public void TurnOff() => Fire(MainTrigger.TurnOff);
-        public void Jog(string axisId, JogType jogType, Directions direction) {
+        public void Jog(HSE_AxisID axisId, JogType jogType, Directions direction) {
             switch (jogType)
             {
                 case JogType.DISTANCE:
-                    Machine.Fire(JogDistTrigger, new Tuple<string, Directions>(axisId, direction));
+                    Machine.Fire(JogDistTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
                     break;
                 case JogType.VELOCITY:
-                    Machine.Fire(JogVelTrigger, new Tuple<string, Directions>(axisId, direction));
+                    Machine.Fire(JogVelTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
                     break;
                 default:
                     break;

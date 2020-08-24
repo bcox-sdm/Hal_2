@@ -1,14 +1,15 @@
 ﻿using AAComm.Shared;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using System;
 using AAComm.Services;
-using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Security.Policy;
+using System.Collections.Generic;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Axis
     {
@@ -53,6 +54,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public char PortIdChar => this.PortId.ToString()[0];
 
+
         /// <summary>
         /// Tag Name used to identify this Axis on the Machine. Example CNCName = 'X'
         /// </summary>
@@ -64,9 +66,21 @@ namespace Essentium3D.Agito.Core
         public AxisConfiguration InitialConfiguration { get; set;}
 
         /// <summary>
+        /// Maximum change in velocity that could be apply to the axis as a step function.
+        /// Used for CNC corners
+        /// </summary>
+        public double MaxJumpVelocity { get; set; }
+
+        /// <summary>
         /// Returns true if there is no fault in the axis
         /// </summary>
         public bool NoFault => ConFlt == ConFlt.NO_FAULT;
+
+
+        /// <summary>
+        /// Used to masks errors
+        /// </summary>
+        public List<ConFlt> ConFltMaskList { get; set; } = new List<ConFlt>();
 
         /// <summary>
         /// Returns true if axis is already commutated
@@ -98,8 +112,15 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public bool IsInMotion => MotionStatus != MotionStatType.NotInMotion;
 
+
+
         #region Agito Keywords Keywords 
 
+
+        /// <summary>
+        /// Returns the Special Mode for this axis
+        /// </summary>
+        public object UserMode => Messenger.GetParameter<int>("UserMode", this.PortIdChar);
 
         /// <summary>
         /// Contains all position parameters collected by AllStat
@@ -177,7 +198,7 @@ namespace Essentium3D.Agito.Core
         /// <summary> 
         /// Used to report status of homing
         /// </summary> 
-        public object HomingStat => (HomingStatType)Messenger.GetParameter<int>("HomingStat", this.PortIdChar);
+        public HomingStatType HomingStat => (HomingStatType)Messenger.GetParameter<int>("HomingStat", this.PortIdChar);
 
         /// <summary>
         /// RelTrgt is the relative target for point to point and for repetitive motions.RelTrgt defines the desired distance of motion from the  current position. 
@@ -232,7 +253,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Determined the type of motion that will be performed after the next Begin command. MotionMode cannot be changed until the current motion ends.
         /// </summary>
-        internal MotionModeType MotionMode
+        public MotionModeType MotionMode
         {
             get
             {
@@ -294,7 +315,7 @@ namespace Essentium3D.Agito.Core
         /// <summary> 
         /// Used to report axes errors
         /// </summary> 
-        private ConFlt ConFlt => (ConFlt)Messenger.GetParameter<int>("ConFlt", this.PortIdChar);
+        public ConFlt ConFlt => (ConFlt)Messenger.GetParameter<int>("ConFlt", this.PortIdChar);
 
         /// <summary>
         /// Provides Status information about the connection status of the Amplifier to the controller
@@ -357,11 +378,11 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Jerk defines the time it takes to build the desired acceleration (or deceleration) in all profiler-based motions.
         /// </summary>
-        public JerkTime Jerk
+        public JerkType Jerk
         {
             get
             {
-                return (JerkTime)Messenger.GetParameter<int>("Jerk", this.PortIdChar);
+                return (JerkType)Messenger.GetParameter<int>("Jerk", this.PortIdChar);
             }
             set
             {

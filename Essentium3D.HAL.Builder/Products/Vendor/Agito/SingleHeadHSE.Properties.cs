@@ -1,0 +1,167 @@
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+{
+    public partial class SingleHeadHSE : IProduct
+    {
+
+        public double XYDistance { get; set; }
+
+        public double ZDistance { get; set; }
+
+        public double EDistance { get; set; }
+
+        public string FileDirectory { get; set; }
+
+        public string FileName { get; set; }
+
+        public double XYSpeed { get; set; }
+
+        public double ZSpeed { get; set; }
+
+        public double ESpeed { get; set; }
+
+        public bool IsMoving
+        {
+            get
+            {
+                bool flag = false;
+                MainAxes.ForEach(a => flag |= a.IsInMotion);
+                return flag;
+            }
+        }
+
+        public bool IsConnected
+        {
+            get
+            {
+                bool connected = true;
+                Controllers.ForEach(c => connected &= c.IsConnected);
+                return connected;
+            }
+        }
+
+        public int CNCFreeSpace => Controller0.CNCA.FreeSpace;
+
+        public bool IsPrinting => Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
+
+        public bool IsHoming
+        {
+            get
+            {
+                bool isHoming = false;
+                MainAxes.ForEach(a => isHoming |= a.IsHomeInProgress);
+                SynchronizedAxes.ForEach(a => isHoming |= a.IsHomeInProgress);
+                return isHoming;
+            }
+        }
+
+
+        public bool IsHomeSuccessful
+        {
+            get
+            {
+                bool isHomeSuccesful = true;
+                MainAxes.ForEach(a => isHomeSuccesful &= a.IsHomeSuccesful);
+                SynchronizedAxes.ForEach(a => isHomeSuccesful &= a.IsHomeSuccesful);
+                return isHomeSuccesful;
+            }
+        }
+
+        public List<ToolHead> ToolHeads { get; set; }
+
+        /// <summary>
+        /// Main Axes
+        /// </summary>
+        public List<MainAxis> MainAxes { get; set; }
+
+        /// <summary>
+        /// Heaters
+        /// </summary>
+        public List<Heater> Heaters { get; set; }
+
+        /// <summary>
+        /// Extruders
+        /// </summary>
+        public List<Extruder> Extruders { get; set; }
+
+        /// <summary>
+        /// Main T0 Gantry Axes
+        /// </summary>
+        public MainAxis X0, Y0, Z1;
+        /// <summary>
+        /// Bed Axes
+        /// </summary>
+        public Axis Z2, Z3;
+
+        /// <summary>
+        /// T0 Extruder and Heater
+        /// </summary>
+        public Extruder E0;
+        public Heater H0;
+
+        /// <summary>
+        /// Controller #0 contains the main axes of T0 and the lead Z axis
+        /// </summary>
+        internal List<Axis> Controller0Axes { get; set; }
+
+        /// <summary>
+        /// Controller #2 contains the auxiliary Z axes and the Heater
+        /// </summary>
+        internal List<Axis> Controller2Axes { get; set; }
+
+        /// <summary>
+        /// Synchronized Z axes: Z2, Z3
+        /// </summary>
+        public List<Axis> SynchronizedAxes { get; set; }
+
+        /// <summary>
+        /// Agito controllers used for single head product
+        /// </summary>
+        internal List<Controller> Controllers { get; set; }
+
+        /// <summary>
+        /// Agito Controller #0
+        /// </summary>
+        internal Controller Controller0 { get; set; }
+
+        /// <summary>
+        /// Agito Controller #2
+        /// </summary>
+        internal Controller Controller2 { get; set; }
+
+        /// <summary>
+        /// Messenger component for Agito controller #0
+        /// </summary>
+        internal Messenger Messenger0 { get; set; }
+
+        /// <summary>
+        /// Messenger component for Agito controller #2
+        /// </summary>
+        internal Messenger Messenger2 { get; set; }
+
+        /// <summary>
+        /// List of registers used on the User Programs of Controller #0
+        /// </summary>
+        internal List<Register> Controller0Registers { get; set; }
+
+        /// <summary>
+        /// List of registers used on the User Programs of Controller #2
+        /// </summary>
+        internal List<Register> Controller2Registers { get; set; }
+
+        public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
+
+        public int ActiveToolHead { get; set; } = 0;
+
+    }
+}

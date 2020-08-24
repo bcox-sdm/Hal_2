@@ -1,6 +1,6 @@
 ﻿using AAComm;
 using AAComm.Services;
-using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;
@@ -13,7 +13,7 @@ using System.Security.AccessControl;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class SlowDataLogger
     {

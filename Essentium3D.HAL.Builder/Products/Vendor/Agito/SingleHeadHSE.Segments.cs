@@ -1,0 +1,182 @@
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.GnodeToCNCSegments;
+using Essentium3D.Agito.Segments;
+using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
+using Essentium3D.Gnode;
+using Essentium3D.HAL.Builder.Factory;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+{
+    public partial class SingleHeadHSE
+    {
+
+
+        private bool _start = false;
+
+        #region Agito Segment Conversion Methods  
+
+
+
+
+        #endregion
+
+
+        private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
+        {
+            int freeMemory = Controller0.CNCA.FreeSpace;
+            //#if DEBUG
+            //            freeMemory = 4;
+            //#endif
+
+            while (await source.OutputAvailableAsync())
+            {
+                freeMemory = Controller0.CNCA.FreeSpace;
+                var data = await source.ReceiveAsync();
+                List<CNCSegment> auxProcess = data.ToList();
+                try
+                {
+                    while (auxProcess.Any())
+                    {
+
+                        if (freeMemory > 256)
+                        {
+                            freeMemory = 128;
+                        }
+                        else
+                        {
+                            if (!_start)
+                            {
+                                StartCNC();
+                                _start = true;
+                            }
+                            freeMemory = 0;
+                        }
+
+                        int speceNeeded = 0;
+                        var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < (freeMemory - 64)).ToList();
+                        //var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + 1) < freeMemory).ToList();
+
+                        if (segmentsNew.Count == 0)
+                        {
+                            await Task.Delay(10000);
+                        }
+
+
+                        auxProcess.RemoveRange(0, segmentsNew.Count);
+                        if (segmentsNew.Any())
+                        {
+                            //Logger.WriteLine("send package");
+                            Controller0.CNCA.PushMultipleSegments(segmentsNew);
+
+
+                            //#if DEBUG
+                            //                            freeMemory = 4;
+                            //#endif
+                        }
+
+                        await Task.Delay(100);
+                        freeMemory = Controller0.CNCA.FreeSpace;
+                    }
+                }
+                catch (Exception ex)
+                { }
+            }
+            if (!_start)
+            {
+                StartCNC();
+                _start = true;
+            }
+        }
+
+
+        public void StartCNC()
+        {
+            // File Conversion
+            AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>());
+            string FileToProcess = string.Empty;
+            FileToProcess = FileDirectory.ToString() + FileName.ToString();
+            var segmentList = converter.CreateInitialConfigurations(InitialCncConfiguration);
+            segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
+
+            // Buffer Preparation
+            Controller0.CNCA.Clear();
+            Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {segmentList.Count}");
+            int[] initialPositions = Controller0.CNCA.PushInitialPosition();
+            string fullFileName = FileToProcess + ".txt";
+            File.Delete(fullFileName);
+            using (StreamWriter w = File.AppendText(fullFileName))
+            {
+                w.WriteLine("ID: 1");
+                w.WriteLine(CNCSegmentTypes.Get_T7_SetInitialPositions(Controller0.CNCA.GetPortIds(),
+                                                                       initialPositions).ToUserProgram());
+                w.WriteLine(UserProgram.ConvertToUserProgram(segmentList),2);
+            }
+            Process.Start("notepad.exe", fullFileName);
+            PreloadBuffer(segmentList);
+            Logger.WriteLine($"Final Buffer size after loading: {Controller0.CNCA.FreeSpace}, number of Segments = {segmentList.Count}");
+            int i = 0;
+            Controller0.CNCA.InvolvedAxes.ForEach(a => a.SetPosition(initialPositions[i++], true));
+            Controller0.CNCA.Start();
+
+            while (segmentList.Any())
+            {
+                var subSegments = new List<CNCSegment>();
+                int freeMemory = Controller0.CNCA.FreeSpace - 100;
+                int usedMemory = 0;
+                int nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                if (usedMemory > (freeMemory - nextMemory))
+                    break;
+                while (usedMemory < (freeMemory - nextMemory) && (subSegments.Count() <= 59) && segmentList.Any())
+                {
+                    subSegments.Add(segmentList.First());
+                    usedMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                    segmentList.RemoveAt(0); // Remove first element
+                    if (segmentList.Any())
+                        nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                }
+                Controller0.CNCA.PushMultipleSegments(subSegments,true);
+            }
+
+        }
+
+        private void PreloadBuffer(List<CNCSegment> segmentList)
+        {
+            List<CNCSegment> subSegments = new List<CNCSegment>();
+            int freeMemory = Controller0.CNCA.FreeSpace;
+            while(freeMemory > 100 & segmentList.Any())
+            {
+                int usedMemory = 0;
+                int nextMemory = 0;
+                while (usedMemory < (freeMemory - nextMemory) && (subSegments.Count() <= 59) && segmentList.Any())
+                {
+                    subSegments.Add(segmentList.First());
+                    usedMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                    segmentList.RemoveAt(0); // Remove first element
+                    if (segmentList.Any())
+                        nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                }
+                //master.Timer_AllStat.Stop();
+                Controller0.CNCA.PushMultipleSegments(subSegments, true);
+                subSegments.Clear();
+                freeMemory = Controller0.CNCA.FreeSpace;
+            }
+           
+        }
+
+
+    }
+}

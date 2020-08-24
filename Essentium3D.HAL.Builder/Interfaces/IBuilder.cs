@@ -8,10 +8,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IBuilder
     {
+        void CreateCommunicationPorts();
         void Build();
         void CreateAxes();
-        void CreateAxisLists();
+        void CreateAxesList();
         void CreateControllers();
-        void CreateControllersList();
+        void CreateRegisters();
+        void CreateInitialCncConfiguration();
+        void CreateCncAxes();
+        void CreateToolHead();
     }
 }

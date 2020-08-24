@@ -8,11 +8,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.ErrorHandler.Register;
 using System.Threading;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Controller
     {
@@ -26,6 +26,7 @@ namespace Essentium3D.Agito.Core
             {
                 if(startAllStat)
                     this.StartAllStatTimer();
+                ResetLatchedErrors();
                 return true;
             }
             return false;
@@ -37,10 +38,10 @@ namespace Essentium3D.Agito.Core
         public bool CheckAxesConnected() =>  AxesList.All(axis => axis.ConnectionStatus == CiStatus_1.CONNECTED);
 
         /// <summary>
-        /// Return true if one of the axis is in error state
+        /// Return true if one of the axis is in error state. Called during AllStat
         /// </summary>
         /// <returns></returns>
-        private bool CheckAxesErrors() => AxesList.Any(axis => axis.StatusParams.ConFlt != ConFlt.NO_FAULT);
+        private bool CheckAxesErrors() => AxesList.Any(axis => (axis.ConFltMaskList.Contains(axis.StatusParams.ConFlt) ? ConFlt.NO_FAULT : axis.StatusParams.ConFlt) != ConFlt.NO_FAULT);
 
         /// <summary>
         /// Reset will perform a software reset of the controller.

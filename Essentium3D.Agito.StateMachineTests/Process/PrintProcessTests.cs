@@ -1,33 +1,35 @@
 ﻿using System;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL;
 using Essentium3D.AgitoController.States;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using static Microsoft.VisualStudio.TestTools.UnitTesting.Assert;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.Agito.StateMachine.Process.Tests
 {
     [TestClass()]
     public class PrintProcessTests
     {
-        internal Mock<IRoutines> GetMock()
+        internal Mock<IProduct> GetMock()
         {
-            var mock = new Mock<IRoutines>();
-            mock.Setup(routine => routine.Connect());
-            mock.Setup(routine => routine.PermitPark()).Returns(false);
-            mock.Setup(routine => routine.PermitABL()).Returns(false);
-            mock.Setup(routine => routine.PermitRunning()).Returns(false);
-            mock.Setup(routine => routine.IsHoming).Returns(false);
-            mock.Setup(routine => routine.IsPrinting).Returns(false);
-            mock.Setup(routine => routine.IsParking).Returns(false);
+            var mock = new Mock<IProduct>();
+            mock.Setup(product => product.Connect());
+            mock.Setup(product => product.PermitPark()).Returns(false);
+            mock.Setup(product => product.PermitABL()).Returns(false);
+            mock.Setup(product => product.PermitRunning()).Returns(false);
+            mock.Setup(product => product.IsHoming).Returns(false);
+            mock.Setup(product => product.IsPrinting).Returns(false);
+            mock.Setup(product => product.IsMoving).Returns(false);
             return mock;
         }
 
         [TestMethod()]
         public void GraphTest()
         {
-            Mock<IRoutines> _mock = GetMock();
+            Mock<IProduct> _mock = GetMock();
             PrintProcess _process = new PrintProcess(_mock.Object);
             string graph = _process.UmlGraph;
             Console.Write(graph);
@@ -61,8 +63,8 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
         [TestMethod()]
         public void ConnectTest()
         {
-            Mock<IRoutines> _mock = new Mock<IRoutines>();
-            _mock.Setup(routine => routine.Connect());
+            Mock<IProduct> _mock = new Mock<IProduct>();
+            _mock.Setup(product => product.Connect());
 
             PrintProcess _process = new PrintProcess(_mock.Object);
             _process.Connect();
@@ -131,7 +133,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
         }
 
         [TestMethod()]
-        public void RoutineHaltTest()
+        public void productHaltTest()
         {
             var mock = GetMock();
             PrintProcess process = new PrintProcess(mock.Object);
@@ -140,7 +142,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.Jog("X", JogType.VELOCITY, Directions.POSITIVE);
+            process.Jog(HSE_AxisID.X0, JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.Halt();
             AreEqual(MainState.READY, process.CurrentState);
@@ -157,7 +159,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.Jog("X", JogType.VELOCITY, Directions.POSITIVE);
+            process.Jog(HSE_AxisID.X0, JogType.VELOCITY, Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.NonCriticalError();
             AreEqual(MainState.READY, process.CurrentState);
@@ -174,7 +176,7 @@ namespace Essentium3D.Agito.StateMachine.Process.Tests
             {
             }
             AreEqual(MainState.READY, process.CurrentState);
-            process.Jog("X",JogType.VELOCITY,Directions.POSITIVE);
+            process.Jog(HSE_AxisID.X0, JogType.VELOCITY,Directions.POSITIVE);
             AreEqual(MainState.JOGGING_VEL, process.CurrentState);
             process.CriticalError();
             AreEqual(MainState.RECOVER, process.CurrentState);

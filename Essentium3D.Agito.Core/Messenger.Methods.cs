@@ -8,12 +8,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Agito.Core.Keywords;
+using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain.Corner;
 using System.Net.Configuration;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Messenger
     {
@@ -197,7 +197,7 @@ namespace Essentium3D.Agito.Core
                 //Prepare and Send Message
                 AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
                 AACommEventArgs result = SendMessage(message);
-                if (result.IsError)  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                if (result.IsError)  
                     return false;
                 return true;
             }
@@ -238,6 +238,42 @@ namespace Essentium3D.Agito.Core
             catch (Exception ex)
             {
                 throw new AgitoException(AgitoWrapperErrorCodes.GET_REGISTER, ex);
+                // OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Helper method to catch errors when sending segments
+        /// </summary>
+        /// <param name="bulkMessage"></param>
+        /// <returns></returns>
+        public  bool SendSegments(string bulkMessage)
+        {
+            if (!IsConnected)
+            {
+                string msg = $"Send Bulk Message starting with: {bulkMessage.Split(',')[0]}";
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
+                return default;
+            }
+            try
+            {
+                //Prepare and Send Message
+                AACommMessage message = new AACommMessage(bulkMessage,MessageType.BulkMessageCNC, AAComm.Shared.TimeoutMs.Default);
+                AACommEventArgs result = SendMessage(message);
+                if (result.IsError | result.MsgReceived.Contains("ERR"))  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                {
+                    //string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(result, CommAPI.MessagesContainer);
+                    //Logger.WriteLine($"ERROR: {error}");
+                    return false;
+                }
+                    
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.SEND_SEGMENTS_ERROR, ex);
                 // OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
                 return false;
             }

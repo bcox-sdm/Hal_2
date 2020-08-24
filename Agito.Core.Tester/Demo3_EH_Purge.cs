@@ -1,5 +1,5 @@
-﻿using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Core.Enum;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
@@ -22,10 +22,10 @@ namespace Agito.Core.Tester
         public static void Run()
         {
             Logger.WriteLine("DEMO 3 - EH Purge Routine ");
-            ConfigureMessenger0(out Messenger messenger0);
-            ConfigureMessenger2(out Messenger messenger2);
-            ConfigureAxesController0(out Axis E, messenger0);
-            ConfigureAxesController2(out Axis H, messenger2);
+            Configurations.ConfigureMessenger0(out Messenger messenger0);
+            Configurations.ConfigureMessenger2(out Messenger messenger2);
+            Configurations.ConfigureExtruder0(out Axis E, messenger0);
+            Configurations.ConfigureHozzle0(out Axis H, messenger2);
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
             Controller controller0 = new Controller(messenger0, new List<Axis> { E });
@@ -69,17 +69,17 @@ namespace Agito.Core.Tester
 
                 Logger.WriteLine($"Setting Temperature to {tempRef}");
                 
-                controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H0, tempRef*1000);
+                controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H0, tempRef * AuxiliaryConstants.C_TO_milliC_MULTIPLIER);
                 int tempH0 = controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H0);
                 H.Enable();
                 while (tempH0/1000 < tempRef-1)
                 {
-                    Logger.WriteLine($"H0 = {tempH0 / 1000.0:00.00}C");
+                    Logger.WriteLine($"H0 = {(double)tempH0 * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}C");
                     Thread.Sleep(200);
                     tempH0 = controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H0);
                     Logger.ClearLastLine();
                 }
-                Logger.WriteLine($"H0 = {tempH0 / 1000.0:00.00}C");
+                Logger.WriteLine($"H0 = {(double)tempH0 * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}C");
 
                 Logger.WriteLine($"Starting Jogging on E:10mm/s,");
                 E.Disable();
@@ -111,10 +111,6 @@ namespace Agito.Core.Tester
 
 
                 Logger.WriteLine($"Disabling Temperature");
-                H.Disable();
-
-
-
                 Logger.WriteLine($"Finished");
             }
             catch (AgitoException ex)
@@ -127,16 +123,16 @@ namespace Agito.Core.Tester
             }
             finally
             {
-                E.Disable();
-                H.Disable();
 
                 if (controller0.IsConnected)
                 {
+                    E.Disable();
                     Logger.WriteLine($"Disconnecting Controller 0..");
                     controller0.Disconnect();
                 }
                 if (controller2.IsConnected)
                 {
+                    H.Disable();
                     Logger.WriteLine($"Disconnecting Controller 2..");
                     controller2.Disconnect();
                 }
@@ -144,100 +140,6 @@ namespace Agito.Core.Tester
 
             }
         }
-
-
-        private static void ConfigureAxesController0(out Axis e, Messenger messenger)
-        {
-            e = new Axis(new AxisConfiguration
-            {
-                Port = "D",
-                CNCName = "E",
-                MaxAcceleration = 20000,
-                MaxDeceleration = 20000,
-                EmergencyDeceleration = 20000,
-                MaxJerk = 55000,
-                UserUnitsNumerator = 85678,
-                UserUnitsDenominator = 10000000
-            }
-           , messenger);
-        }
-
-
-        private static void ConfigureAxesController2(out Axis h, Messenger messenger2)
-        {
-            h = new Axis(new AxisConfiguration
-            {
-                Port = "C",
-                CNCName = "H1",
-                MaxAcceleration = 1000,
-                MaxDeceleration = 1000,
-                EmergencyDeceleration = 1000,
-                MaxJerk = 1000,
-                UserUnitsNumerator = 5,
-                UserUnitsDenominator = 10000
-            }
-            , messenger2);
-        }
-
-        private static void ConfigureMessenger0(out Messenger messenger)
-        {
-            MessagingConfiguration configuration = new MessagingConfiguration()
-            {
-                AACommControllerType = ControllerType.AGM800,
-                IpAddress = "172.1.1.101"
-            };
-            messenger = new Messenger(configuration);
-            messenger.MessageMode = SyncMode.SYNC;
-            //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-        }
-
-        private static void ConfigureMessenger2(out Messenger messenger)
-        {
-            MessagingConfiguration configuration = new MessagingConfiguration()
-            {
-                AACommControllerType = ControllerType.CI_Master,
-                IpAddress = "172.1.1.103"
-            };
-            messenger = new Messenger(configuration);
-            messenger.MessageMode = SyncMode.SYNC;
-            //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-        }
-
-        /*
-        // Event Handlers
-        private static void Controller_AxesErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Axes Error in Module: {e.Module} with Code: {e.Code}");
-            switch (e.Code)
-            {
-                case AgitoWrapperErrorCodes.AXES_ERRORS:
-                    break;
-            }
-        }
-
-        private static void Messenger_MessageErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
-            switch (e.Code)
-            {
-                case AgitoWrapperErrorCodes.MESSAGE_ERROR:
-                    source.Cancel();
-                    break;
-            }
-        }
-
-        private static void Axis_ParameterLimitsEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Parameters Limits Error in Module: {e.Module} with Code: {e.Code}");
-        }
-
-        private static void Messenger_ConnectionErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
-        }
-        */
 
 
     }

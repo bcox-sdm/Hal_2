@@ -9,10 +9,10 @@
   </CNCHeaterSuffix>
   <Axes>
     <Axis>
-      X
+      X0
     </Axis>
     <Axis>
-      Y
+      Y0
     </Axis>
     <Axis>
       Z1

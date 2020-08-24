@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Enum;
+using Essentium3D.Agito.Domain.Corner;
 
 namespace Essentium3D.Agito.Segments
 {
@@ -101,20 +101,19 @@ namespace Essentium3D.Agito.Segments
 
         /// <summary>
         /// This segment is used to define (set) the general parameters that are common to all relevant segments type.
-        /// 
         /// </summary>
         /// <param name="speedPercentInternal"> In %. Used to change the speed. This is an additional factor to feedrate override </param>
         /// <param name="vectorAccel"> In counts </param>
         /// <param name="vectorDecel"> In counts </param>
         /// <param name="vectorJerk"> In counts </param>
         /// <returns></returns>
-        public static CNCSegment Get_T5_SetVectorParameter(int speedPercentInternal, int vectorAccel, int vectorDecel, int vectorJerk)
+        public static CNCSegment Get_T5_SetVectorParameter(int speedPercentInternal, int vectorAccel, int vectorDecel, JerkType vectorJerk)
         {
             CNCSegment setVectorSegment = new CNCSegment(SegmentType.T5_SetVectorParams);
             setVectorSegment.Parameters.Add(speedPercentInternal);
             setVectorSegment.Parameters.Add(vectorAccel);
             setVectorSegment.Parameters.Add(vectorDecel);
-            setVectorSegment.Parameters.Add(vectorJerk);
+            setVectorSegment.Parameters.Add((int)vectorJerk);
             return setVectorSegment;
         }
 
@@ -130,7 +129,7 @@ namespace Essentium3D.Agito.Segments
         /// <param name="minimalAngleForCorner"></param>
         /// <param name="axisAccelLimitType"></param>
         /// <returns></returns>
-        public static CNCSegment Get_T6_SetCornerParameter(CornerType type, int radiusMethod, int radiusOrError, int axisAccel, int minimalAngleForCorner, int axisAccelLimitType)
+        public static CNCSegment Get_T6_SetCornerParameter(CornerType type, RadiusMethod radiusMethod, RadiusOrError radiusOrError, int axisAccel, int minimalAngleForCorner, AxisAccelerationLimitType axisAccelLimitType)
         {
             CNCSegment segment = new CNCSegment(SegmentType.T6_SetCornerParams);
             segment.Parameters.Add((int)type);
@@ -141,14 +140,14 @@ namespace Essentium3D.Agito.Segments
                     segment.Parameters.Add(0);
                     segment.Parameters.Add(0);
                     segment.Parameters.Add(minimalAngleForCorner);
-                    segment.Parameters.Add(axisAccelLimitType);
+                    segment.Parameters.Add((int)axisAccelLimitType);
                     break;
                 case CornerType.ARC:
-                    segment.Parameters.Add(radiusMethod);
-                    segment.Parameters.Add(radiusOrError);
+                    segment.Parameters.Add((int)radiusMethod);
+                    segment.Parameters.Add((int)radiusOrError);
                     segment.Parameters.Add(axisAccel);
                     segment.Parameters.Add(minimalAngleForCorner);
-                    segment.Parameters.Add(axisAccelLimitType);
+                    segment.Parameters.Add((int)axisAccelLimitType);
                     break;
             }
             return segment;
@@ -206,7 +205,17 @@ namespace Essentium3D.Agito.Segments
         {
             CNCSegment segment = new CNCSegment(SegmentType.T9_WriteToArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add((int)index);
             segment.Parameters.Add((int)value);
             return segment;
@@ -244,7 +253,17 @@ namespace Essentium3D.Agito.Segments
         {
             CNCSegment segment = new CNCSegment(SegmentType.T12_WaitUsingUserArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add(index);
             segment.Parameters.Add((int)triggerType);
             segment.Parameters.Add(triggerValue);
@@ -379,7 +398,7 @@ namespace Essentium3D.Agito.Segments
             CNCSegment segment = new CNCSegment(SegmentType.T15_SetMaximalVelocityJumpParams, involvedAxes);
             //Velocity Jump Mode
             segment.Parameters.Add((int)jumpMode);
-            foreach (var t in maxVel)
+            foreach (int t in maxVel)
             {
                 segment.Parameters.Add(t);
             }
@@ -428,7 +447,17 @@ namespace Essentium3D.Agito.Segments
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T17_MultipleWriteToUserArray);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add((int)index);
             foreach (var t in value)
             {
@@ -454,7 +483,17 @@ namespace Essentium3D.Agito.Segments
                 throw new ArgumentException($"The size of value array should be exactly 4 instead of: {value.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T18_MultipleWriteToUserArrayAndWait);
             segment.Parameters.Add((int)arrayType);
-            segment.Parameters.Add((int)cncAxisId);
+            switch (arrayType)
+            {
+                case ArrayType.GenData:
+                    segment.Parameters.Add(0);
+                    break;
+                case ArrayType.UserParam:
+                    segment.Parameters.Add((int)cncAxisId);
+                    break;
+                default:
+                    break;
+            }
             segment.Parameters.Add((int)index);
             foreach (var t in value)
             {
@@ -464,6 +503,53 @@ namespace Essentium3D.Agito.Segments
             segment.Parameters.Add((int)triggerType);
             segment.Parameters.Add(triggervalue);
             return segment;
+        }
+
+
+        public static string GetTypeParametersDescription(SegmentType type)
+        {
+            switch (type)
+            {
+                case SegmentType.T1_LinearMotion:
+                    return $"TargetPos1, ..., TargetPosN, Speed, End Speed";
+                case SegmentType.T2_ArcMotion:
+                    return $"TargetPos1, TargetPos2, Center1, Center2, Dir, Speed, End Speed, Additional Cycles, Dummy1, Dummy2 ";
+                case SegmentType.T3_HelixMotion:
+                    return $"Not currently supported";
+                case SegmentType.T4_Delay:
+                    return $"DelayTime";
+                case SegmentType.T5_SetVectorParams:
+                    return $"SpeedPercentsInternal, VectorAcceleration, VectorDeceleration, VectorJerk";
+                case SegmentType.T6_SetCornerParams:
+                    return $"CornerType, CornerRadiusMethod, CornerRadiusOrError, CornerAxisAcceleration, MinimalAngleForCorner, AxisAccelerationLimitType";
+                case SegmentType.T7_SetInitialPositions:
+                    return $"StartPos1, StartPos2, StartPos3, StartPos4";
+                case SegmentType.T8_WriteDOutPort:
+                    return $"AxisIdentification, DOutPortValue";
+                case SegmentType.T9_WriteToArray:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, Value";
+                case SegmentType.T10_RelativeAbsolute:
+                    return $"Not currently supported";
+                case SegmentType.T11_SetCoordinateOffsets:
+                    return $"Not currently supported";
+                case SegmentType.T12_WaitUsingUserArray:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, TriggerType, Trigger Value";
+                case SegmentType.T13_SetPositions:
+                    return $"SetPos1, SetPos2, SetPos3, SetPos4";
+                case SegmentType.T14_AutomaticCornerMotion:
+                    return $"10 dummy parameters all 0";
+                case SegmentType.T15_SetMaximalVelocityJumpParams:
+                    return $"VelocityJumpMode, MaxDV1, MaxDV2, MaxDV3, MaxDV4";
+                case SegmentType.T16_SetAxesMaximalAccelerations:
+                    return $"MaxAcc1, MaxAcc2, MaxAcc3, MaxAcc4";
+                case SegmentType.T17_MultipleWriteToUserArray:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, Value1, Value2, Value3 and Value4";
+                case SegmentType.T18_MultipleWriteToUserArrayAndWait:
+                    return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue,\n"+
+                           " , Value1, Value2, Value3, Value4, TriggerIndexValue, TriggerType, Trigger Value";
+                default:
+                    return $"";
+            }
         }
     }
 }

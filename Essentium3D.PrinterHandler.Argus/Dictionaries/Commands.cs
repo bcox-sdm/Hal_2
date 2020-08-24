@@ -1,6 +1,7 @@
-﻿using Essentium3D.Agito.Product;
-using Essentium3D.Agito.StateMachine;
+﻿using Essentium3D.Agito.StateMachine;
 using Essentium3D.Agito.StateMachine.Process;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +13,7 @@ namespace Essentium3D.Agito.Argus.Dictionaries
     public static class Commands
     {
 
-        public static PrintProcess process = new PrintProcess(new Routines(new ProductBuilder().BuildSingleHeadHSE()));
+        public static PrintProcess process = new PrintProcess(new SingleHeadHSE());
 
         public static List<Command> CommandList = new List<Command>() {
             new Command(){ CommandString="Connect",Description="Connect with AMC printer", Order=1 ,Process= (P)=> { process.Connect();  }  },
@@ -54,7 +55,21 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                            Console.WriteLine("Parameters Invalid please review the help");
                                                            return;
                                                         }
-                                                        string axe= P[0].ToUpper();
+                                                        HSE_AxisID axe;
+                                                        switch(P[0].ToUpper())
+                                                        {
+                                                            case "X":
+                                                                axe = HSE_AxisID.X0; 
+                                                                break;
+                                                            case "Y":
+                                                                axe = HSE_AxisID.Y0;
+                                                                break;
+                                                            default:
+                                                                axe = HSE_AxisID.X0;
+                                                                break;
+
+
+                                                        }
                                                         int distance= int.Parse(P[1]);
                                                         process.SetXYDistance(distance);
 
@@ -79,8 +94,8 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                         process.SetZDistance(distance);
 
                                                         Task.Run(() => {
-                                                            if (distance>0){ process.Jog(axe, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.POSITIVE); }
-                                                            else{process.Jog(axe, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.NEGATIVE); }
+                                                            if (distance>0){ process.Jog(HSE_AxisID.Z1, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.POSITIVE); }
+                                                            else{process.Jog(HSE_AxisID.Z1, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.NEGATIVE); }
                                                         });
                                                     }},
 
@@ -100,8 +115,8 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                         process.SetEDistance(distance);
 
                                                         Task.Run(() => {
-                                                            if (distance>0){ process.Jog(axe, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.POSITIVE); }
-                                                            else{process.Jog(axe, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.NEGATIVE); }
+                                                            if (distance>0){ process.Jog(HSE_AxisID.E0, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.POSITIVE); }
+                                                            else{process.Jog(HSE_AxisID.E0, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.NEGATIVE); }
                                                         });
                                                     }},
 

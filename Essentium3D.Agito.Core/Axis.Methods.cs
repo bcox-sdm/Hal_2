@@ -7,11 +7,12 @@ using System;
 using System.Linq;
 using System.Text;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Axis
     {
-       
+        
+
 
         #region Helpers
 
@@ -41,6 +42,9 @@ namespace Essentium3D.Agito.Core
             Messenger.SendCommand("Abort", PortIdChar);
         }
 
+        /// <summary>
+        /// Starts predefined Commutation Method
+        /// </summary>
         public void StartCommutation()
         {
             Messenger.SetParameter<int>("ComtMode[5]", 1282, this.PortIdChar);

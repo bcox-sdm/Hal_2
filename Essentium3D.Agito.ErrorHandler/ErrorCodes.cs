@@ -38,5 +38,7 @@ namespace Essentium3D.Agito.ErrorHandler
         GROUP_ENTRY_NOT_VALID = 1020,
         UNKNOWN = 1021,
         LOGGER_ABOUT_PARSE_ERROR = 1022,
+        SEND_SEGMENTS_ERROR = 1023,
+        PUSH_SEGMENT_ERROR = 1024,
     }
 }

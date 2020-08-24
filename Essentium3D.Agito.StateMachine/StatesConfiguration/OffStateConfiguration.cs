@@ -1,20 +1,21 @@
 ﻿using System;
-using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
+using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class OffStateConfiguration : IStateConfiguration
     {
-        private static IRoutines _routine;
+        private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IRoutines routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-            _routine = routines;
+            _product = routines;
             _machine = machine;
             _machine = machine;
             _machine.Configure(MainState.OFF)
@@ -28,11 +29,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry()
         {
-            //if(_routine.Connect())
+            //if(_product.Connect())
             Logger.WriteLine($"Turning TurnOff....");
-            _routine.TurningOff();
+            _product.DisableAll();
             Logger.WriteLine($"Disconnecting....");
-            _routine.Disconnect();
+            _product.Disconnect();
         }
 
         private static void OnActivate()

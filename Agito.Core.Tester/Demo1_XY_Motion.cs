@@ -1,5 +1,5 @@
-﻿using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Core.Enum;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
@@ -18,8 +18,8 @@ namespace Agito.Core.Tester
         public static void Run()
         {
             Logger.WriteLine("DEMO 1 - XY Home-Jog-Move Relative");
-            ConfigureMessenger(out Messenger messenger);
-            ConfigureAxes(out Axis X, out Axis Y, messenger);
+            Configurations.ConfigureMessenger0(out Messenger messenger);
+            Configurations.ConfigureAxesXY(out Axis X, out Axis Y, messenger);
             List<Axis> axesList = new List<Axis> { X, Y };
             //axesList.ForEach(axis => axis.ParameterLimitsEvent += Axis_ParameterLimitsEvent);
             //Controller Configuration
@@ -76,10 +76,10 @@ namespace Agito.Core.Tester
 
                 X.Disable();
                 Y.Disable();
-                X.SetPosition(0);
-                Y.SetPosition(0);
-                X.SetPositionLimits(0, 100.0);
-                Y.SetPositionLimits(0, 100.0);
+                X.SetPositionLimits(X.InitialConfiguration.MinPositionLimit, X.InitialConfiguration.MaxPositionLimit);
+                Y.SetPositionLimits(Y.InitialConfiguration.MinPositionLimit, Y.InitialConfiguration.MaxPositionLimit);
+                X.SetPosition(X.InitialConfiguration.HomePosition);
+                Y.SetPosition(Y.InitialConfiguration.HomePosition);
 
                 Logger.WriteLine($"Starting Jogging on X:10mm/s and Y:5mm/s");
                 X.JogVelocity(Directions.POSITIVE, speed: 5);
@@ -141,82 +141,6 @@ namespace Agito.Core.Tester
             Console.ReadLine();
         }
 
-
-        private static void ConfigureAxes(out Axis x, out Axis y, Messenger messenger)
-        {
-            x = new Axis(new AxisConfiguration
-            {
-                Port = "A",
-                CNCName = "X",
-                MaxAcceleration = 20000,
-                MaxDeceleration = 20000,
-                EmergencyDeceleration = 20000,
-                MaxJerk = 55000,
-                UserUnitsNumerator = 1,
-                UserUnitsDenominator = 1000
-            }
-           , messenger);
-            y = new Axis(new AxisConfiguration
-            {
-                Port = "B",
-                CNCName = "Y",
-                MaxAcceleration = 20000,
-                MaxDeceleration = 20000,
-                EmergencyDeceleration = 20000,
-                MaxJerk = 55000,
-                UserUnitsNumerator = 1,
-                UserUnitsDenominator = 1000
-            }
-            , messenger);
-        }
-
-        private static void ConfigureMessenger(out Messenger messenger)
-        {
-            MessagingConfiguration configuration = new MessagingConfiguration()
-            {
-                AACommControllerType = ControllerType.AGM800,
-                IpAddress = "172.1.1.101"
-            };
-            messenger = new Messenger(configuration);
-            messenger.MessageMode = SyncMode.SYNC;
-            //messenger.MessageErrorEvent += Messenger_MessageErrorEvent;
-            //messenger.ConnectionErrorEvent += Messenger_ConnectionErrorEvent;
-        }
-
-
-        /*
-        // Event Handlers
-        private static void Controller_AxesErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Axes Error in Module: {e.Module} with Code: {e.Code}");
-            switch (e.Code)
-            {
-                case AgitoWrapperErrorCodes.AXES_ERRORS:
-                    break;
-            }
-        }
-
-        private static void Messenger_MessageErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
-            switch (e.Code)
-            {
-                case AgitoWrapperErrorCodes.MESSAGE_ERROR:
-                    source.Cancel();
-                    break;
-            }
-        }
-
-        private static void Axis_ParameterLimitsEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Parameters Limits Error in Module: {e.Module} with Code: {e.Code}");
-        }
-
-        private static void Messenger_ConnectionErrorEvent(object sender, AgitoWrapperEventArgs e)
-        {
-            Logger.WriteLine($"Connection Error in Module: {e.Module} with Code: {e.Code}");
-        }
-        */
 
 
     }

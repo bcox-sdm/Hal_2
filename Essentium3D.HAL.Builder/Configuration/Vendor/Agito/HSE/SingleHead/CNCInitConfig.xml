@@ -2,12 +2,12 @@
 <InitialValues>
   <UserUnits>mm</UserUnits>
   <!-- Define the units to be used in this configuration file, the user of this file is responsible to convert to counts before sending to controller-->
-  <MaxAccel>10000000</MaxAccel>
+  <MaxAccel>10000</MaxAccel>
   <!-- UserUnits/sec^2-->
-  <MaxDecel>10000000</MaxDecel>
+  <MaxDecel>10000</MaxDecel>
   <SpeedPercent>100</SpeedPercent>
   <!-- UserUnits/sec^2-->
-  <Jerk>55000000</Jerk>
+  <Jerk>6</Jerk>
   <ComputerBufferSize>10000</ComputerBufferSize>
   <!-- UserUnits/sec^3-->
   <Corner>
@@ -45,24 +45,24 @@
     <JumpVelocites>
       <!--Repeat in all toolheads XY axes-->
       <Axis>X</Axis>
-      <Value>15000</Value>
+      <Value>15</Value>
     </JumpVelocites>
     <JumpVelocites>
       <!--Repeat in all toolheads XY axes-->
       <Axis>Y</Axis>
-      <Value>15000</Value>
+      <Value>15</Value>
     </JumpVelocites>
     <MaxAxisAcceleration>
       <Axis>X</Axis>
-      <Value>10000000</Value>
+      <Value>10000</Value>
     </MaxAxisAcceleration>
     <MaxAxisAcceleration>
       <Axis>Y</Axis>
-      <Value>10000000</Value>
+      <Value>10000</Value>
     </MaxAxisAcceleration>
     <MaxAxisAcceleration>
       <Axis>Z1</Axis>
-      <Value>250000</Value>
+      <Value>250</Value>
     </MaxAxisAcceleration>
   </ToolHead>
 </InitialValues>

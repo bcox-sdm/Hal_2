@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Essentium3D.Agito.Domain;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,7 +22,7 @@ namespace Essentium3D.Agito.Segments.GnodeToSegments.Segment
         }
         public CNCSegment GetSegment()
         {
-            return CNCSegmentTypes.Get_T5_SetVectorParameter(_SpeedPercentInternal, _VectorAccel, _VectorDecel, _VectorJerk);
+            return CNCSegmentTypes.Get_T5_SetVectorParameter(_SpeedPercentInternal, _VectorAccel, _VectorDecel, (JerkType)_VectorJerk);
         }
     }
 }

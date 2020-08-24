@@ -7,7 +7,7 @@ using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Core.Keywords
+namespace Essentium3D.Agito.Domain.Keywords
 {
     /// <summary>
     /// Helper Class used to validate the keywords and limits before sending to controller.

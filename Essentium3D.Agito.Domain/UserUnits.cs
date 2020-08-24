@@ -7,7 +7,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Domain;
 using Essentium3D.Domain.Enums;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     /// <summary>
     /// Class <c>UserUnits</c> define the ratio between the axis motion and the encoder pulses
@@ -29,5 +29,11 @@ namespace Essentium3D.Agito.Core
         /// Returns the Encoder counts to User Unit Ratio. Denominator/Numerator
         /// </summary>
         public double CountsPerUnitRatio => (double)Denominator / (double)Numerator;
+
+
+        /// <summary>
+        /// Returns the Encoder counts to User Unit Ratio. Denominator/Numerator
+        /// </summary>
+        public double UnitsPerCountRatio => (double)Numerator / (double)Denominator;
     }
 }

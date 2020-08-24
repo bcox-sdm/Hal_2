@@ -4,7 +4,7 @@ using Essentium3D.ConfigurationReader;
 using System.Xml;
 using System;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Axis
     {
@@ -31,6 +31,7 @@ namespace Essentium3D.Agito.Core
             MaxAcceleration = configuration.MaxAcceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
+            Jerk = JerkType.us1952;
 
         }
     }

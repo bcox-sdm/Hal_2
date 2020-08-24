@@ -1,13 +1,13 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Core.Enum;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Corner;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.Threading;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Controller
     {
@@ -62,7 +62,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Error Status of User Programs in Controller
         /// </summary>
-        public int[] ProgError { get; private set; } = new int[8];
+        public List<int> ProgError { get; private set; } = new List<int>();
 
 
         /// <summary>

@@ -1,6 +1,9 @@
 ﻿namespace Essentium3D.Agito.Domain
 {
-    public enum JerkTime
+    /// <summary>
+    /// Jerk is time constrained in Agito Controllers
+    /// </summary>
+    public enum JerkType
     {
         No_Jerk = 0,
         us122 = 1,

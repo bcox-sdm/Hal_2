@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
 
 namespace Essentium3D.Archimedes

@@ -71,9 +71,12 @@ namespace Essentium3D.Agito.Segments
             return Segments;
         }
 
-        public static string ConvertToUserProgram(List<CNCSegment> segments)
+        public static string ConvertToUserProgram(List<CNCSegment> segments, int startingId = 1)
         {
-            throw new NotImplementedException();
+            int i = startingId;
+            StringBuilder sb = new StringBuilder();
+            segments.ForEach(s => sb.AppendLine($"ID:{startingId++}\n" + s.ToUserProgram() + "\n\n"));
+            return sb.ToString();
         }
     }
 }

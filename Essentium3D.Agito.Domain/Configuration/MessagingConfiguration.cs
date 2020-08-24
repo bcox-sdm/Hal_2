@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.Core.Enum;
+﻿using Essentium3D.Agito.Domain.Corner;
 
 namespace Essentium3D.Agito.Domain.Configuration
 {

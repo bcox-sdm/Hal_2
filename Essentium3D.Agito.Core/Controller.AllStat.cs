@@ -7,59 +7,85 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.Agito.Domain
 {
     public partial class Controller
     {
+
+        /// <summary>
+        /// True if there is an user program error, useful to avoid multiple exceptions
+        /// </summary>
+        public bool UserProgramError { get; private set; }
+
+        /// <summary>
+        /// Reset all error flags to false:
+        /// UserProgramError
+        /// AxesError
+        /// </summary>
+        public void ResetLatchedErrors()
+        {
+            UserProgramError = false;
+            AxesError = false;
+            Messenger.ResetLatchedErrors();
+        }
+
 
         /// <summary>
         /// Request AllStat to Agito controller 
         /// </summary>
         public void RequestAllStat()
         {
-            AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}"));
-            if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
+            if (this.IsConnected)
             {
-                // TODO AIdentity[25] gives the 127 hardcode 
-                AllStat = new AllStatInterpreter(127)
-                .ParseAllStatData(GetAxesMask(),
-                    Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                    (int)GroupMask.All,
-                    response.MsgReceived);
+                AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}"));
 
-                DefragmentAllStat();
-
-                if (!CheckAxesConnected() & !AxesError & this.IsConnected)
+                if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
-                    AxesError = true;
-                    StringBuilder sb = new StringBuilder();
-                    AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
-                    OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
-                    throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
+                    // TODO AIdentity[25] gives the 127 hardcode 
+                    AllStat = new AllStatInterpreter(127)
+                    .ParseAllStatData(GetAxesMask(),
+                        Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                        (int)GroupMask.All,
+                        response.MsgReceived);
+
+                    DefragmentAllStat();
+                    /*
+                    if (!CheckAxesConnected() & !AxesError & this.IsConnected)
+                    {
+                        AxesError = true;
+                        StringBuilder sb = new StringBuilder();
+                        AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
+                        OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
+                        throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
+                    }
+                    */
+
+                    if (CheckAxesErrors() & !AxesError & this.IsConnected)
+                    {
+                        AxesError = true;
+                        StringBuilder sb = new StringBuilder();
+                        AxesList.FindAll(a => a.StatusParams.ConFlt != ConFlt.NO_FAULT).ForEach(a => sb.Append($"{a.CNCName}.{a.StatusParams.ConFlt}, "));
+                        OnAllStatErrorEvent($"{AgitoWrapperErrorCodes.AXES_ERRORS}\n {sb}");
+                    }
+
+                    IsAllStatValid = true;
+
+                    // TODO: check Axis Limits
+                    // TODO: Sensors and periferals
                 }
-                if (CheckAxesErrors() & !AxesError & this.IsConnected)
+                else
                 {
-                    AxesError = true;
-                    StringBuilder sb = new StringBuilder();
-                    AxesList.FindAll(a => a.StatusParams.ConFlt != ConFlt.NO_FAULT).ForEach(a => sb.Append($"{a.CNCName}.{a.StatusParams.ConFlt}, "));
-                    throw new AgitoException(AgitoWrapperErrorCodes.AXES_ERRORS, $"{ sb }");
-                    //OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_ERRORS, $"{sb}"));
+                    IsAllStatValid = false;
                 }
-
-                IsAllStatValid = true;
-
-                // TODO: check Axis Limits
-                // TODO: Sensors and periferals
             }
             else
             {
                 IsAllStatValid = false;
             }
         }
-
-
 
         /// <summary>
         /// Extract AllStat data
@@ -123,21 +149,26 @@ namespace Essentium3D.Agito.Core
             this.FIFOmanager.Status[3] = controllerData.FifoStatus_4;
             this.FIFOmanager.Status[4] = controllerData.FifoStatus_5;
 
-            this.ProgError[0] = controllerData.ProgErr_1;
-            this.ProgError[1] = controllerData.ProgErr_2;
-            this.ProgError[2] = controllerData.ProgErr_3;
-            this.ProgError[3] = controllerData.ProgErr_4;
-            this.ProgError[4] = controllerData.ProgErr_5;
-            this.ProgError[5] = controllerData.ProgErr_6;
-            this.ProgError[6] = controllerData.ProgErr_7;
-            this.ProgError[7] = controllerData.ProgErr_8;
-
-            int i = 1;
-            foreach (var errorStatus in this.ProgError)
+            this.ProgError = new List<int>
             {
-                if (errorStatus != 0)
-                    throw new AgitoException(AgitoWrapperErrorCodes.USER_PROGRAM_ERROR, $"Error in User Program {i}: {errorStatus}");
-                i++;
+                controllerData.ProgErr_1,
+                controllerData.ProgErr_2,
+                controllerData.ProgErr_3,
+                controllerData.ProgErr_4,
+                controllerData.ProgErr_5,
+                controllerData.ProgErr_6,
+                controllerData.ProgErr_7,
+                controllerData.ProgErr_8
+            };
+
+            if(this.ProgError.Any(pe => pe != 0) & this.UserProgramError == false)
+            {
+                this.UserProgramError = true;
+                StringBuilder sb = new StringBuilder();
+                var pair = ProgError.Select((Value, Index) => (Value, Index))
+                 .Single(p => p.Value != 0);
+                sb.AppendLine($"Error in User Program {pair.Index}: {ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(pair.Value)}");
+                OnAllStatErrorEvent(sb.ToString());
             }
 
             this.ProgStatus[0] = controllerData.ProgStat_1;
@@ -259,23 +290,24 @@ namespace Essentium3D.Agito.Core
         {
             if (cnc != null)
             {
+
                 //Status 
-                cnc.status[0] = allStatData.A.CNCAStatus_1;
-                cnc.status[1] = allStatData.A.CNCAStatus_2;
-                cnc.status[2] = allStatData.A.CNCAStatus_3;
-                cnc.status[3] = allStatData.A.CNCAStatus_4;
-                cnc.status[4] = allStatData.A.CNCAStatus_5;
-                cnc.status[5] = allStatData.A.CNCAStatus_6;
-                cnc.status[6] = allStatData.A.CNCAStatus_7;
-                cnc.status[7] = allStatData.A.CNCAStatus_8;
-                cnc.status[8] = allStatData.A.CNCAStatus_9;
-                cnc.status[9] = allStatData.A.CNCAStatus_10;
-                cnc.status[10] = allStatData.A.CNCAStatus_11;
-                cnc.status[11] = allStatData.A.CNCAStatus_12;
+                //cnc.status[0] = allStatData.A.CNCAStatus_1;
+                //cnc.status[1] = allStatData.A.CNCAStatus_2;
+                //cnc.status[2] = allStatData.A.CNCAStatus_3;
+                //cnc.status[3] = allStatData.A.CNCAStatus_4;
+                //cnc.status[4] = allStatData.A.CNCAStatus_5;
+                //cnc.status[5] = allStatData.A.CNCAStatus_6;
+                //cnc.status[6] = allStatData.A.CNCAStatus_7;
+                //cnc.status[7] = allStatData.A.CNCAStatus_8;
+                //cnc.status[8] = allStatData.A.CNCAStatus_9;
+                //cnc.status[9] = allStatData.A.CNCAStatus_10;
+                //cnc.status[10] = allStatData.A.CNCAStatus_11;
+                //cnc.status[11] = allStatData.A.CNCAStatus_12;
 
                 //Vector data
-                cnc.DPosRef = allStatData.A.CNCAdPosRef;
-                cnc.PosRef = allStatData.A.CNCAPosRef;
+                //cnc.DPosRef = allStatData.A.CNCAdPosRef;
+                //cnc.PosRef = allStatData.A.CNCAPosRef;
             }
         }
     }

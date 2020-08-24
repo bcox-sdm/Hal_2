@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.Agito.Domain.Configuration
+﻿using System.Dynamic;
+
+namespace Essentium3D.Agito.Domain.Configuration
 {
     public class AxisConfiguration
     {
@@ -13,5 +15,8 @@
         public int MaxJerk { get; set; }
         public int UserUnitsNumerator { get; set; }
         public int UserUnitsDenominator { get; set; }
+        public double HomePosition { get; set; }
+        public double MinPositionLimit { get; set; }
+        public double MaxPositionLimit { get; set; }
     }
 }

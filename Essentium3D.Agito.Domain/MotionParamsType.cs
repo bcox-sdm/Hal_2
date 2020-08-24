@@ -3,6 +3,6 @@
     public struct MotionParamsType
     {
         public int accel, decel, emrgDecel, speed;
-        public JerkTime jerk;
+        public JerkType jerk;
     }
 }

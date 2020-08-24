@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Axis>
   <Port>D</Port>
-  <CNCName>E</CNCName>
+  <CNCName>E0</CNCName>
   <UserUnits>
     <Numerator>85.678</Numerator>
     <!-- mm-->
@@ -10,9 +10,10 @@
   </UserUnits>
   <PositionLimits>
      <!-- Extruder is endless rotation-->
-    <Min>0</Min>
-    <Max>0</Max>
+    <Min>-18399210</Min>
+    <Max>18399210</Max>
   </PositionLimits>
+  <HomePosition>0</HomePosition>
   <MaxVelocity>1000</MaxVelocity>
   <!--mm/s-->
   <MaxAcceleration>10000</MaxAcceleration>
@@ -20,5 +21,5 @@
   <MaxDeceleration>10000</MaxDeceleration>
   <EmergencyDeceleration>10000</EmergencyDeceleration>
   <!-- mm/s^2 -->
-  <MaxJerk>250000</MaxJerk>
+  <MaxJerk>5</MaxJerk>
 </Axis>
