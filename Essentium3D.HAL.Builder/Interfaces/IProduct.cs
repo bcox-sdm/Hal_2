@@ -15,6 +15,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double XYSpeed { get; set; }
         double ZSpeed { get; set; }
         double ESpeed { get; set; }
+        double SafeZDistance { get; set; }
         int ActiveToolHead { get; set; }
 
         List<ToolHead> ToolHeads { get; }
@@ -48,7 +49,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool PermitPark();
         bool PermitRunning();
         void PrepareMachine();
-        void ResetAllAxes();
         string ReportHomeError();
         string ReportAxisError();
         void SetHomePositions();
@@ -71,7 +71,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         IToolHeadHSE GetToolHeadById(int id);
         Axis GetToolHeadAxis(string axis, int toolId);
         string ReportPrintProgress();
-        string ReportExtruderRegisters();
+        string ReportExtruderRegisters(int extruderId = 0);
         void DisableHeater(HSE_HeaterID hozzle1);
         double GetHeaterTemp(HSE_HeaterID h0);
         void EnableHeater(HSE_HeaterID h0);

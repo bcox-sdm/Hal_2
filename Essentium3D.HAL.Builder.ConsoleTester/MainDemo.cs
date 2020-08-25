@@ -26,7 +26,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                         Demo_SingleHead.Run();
                         break;
                     case 2:
-                        Console.WriteLine("Sorry not implemented yet :(");
+                        Demo_DualHead.Run();
                         break;
                 }
             }

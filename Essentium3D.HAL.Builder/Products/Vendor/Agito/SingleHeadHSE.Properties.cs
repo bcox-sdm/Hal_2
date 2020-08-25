@@ -24,11 +24,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public string FileName { get; set; }
 
-        public double XYSpeed { get; set; }
+        public double XYSpeed { get; set; } = 100;
 
-        public double ZSpeed { get; set; }
+        public double ZSpeed { get; set; } = 10;
 
-        public double ESpeed { get; set; }
+        public double ESpeed { get; set; } = 5;
 
         public bool IsMoving
         {
@@ -162,6 +162,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
 
         public int ActiveToolHead { get; set; } = 0;
-
+        public double SafeZDistance { get; set; } = 10; 
     }
 }

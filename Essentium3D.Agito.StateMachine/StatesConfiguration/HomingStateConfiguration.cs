@@ -38,7 +38,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 Thread.Sleep(500);
                 //Start monitoring the routine
                 StartCheckTask();
-                _product.ResetAllAxes();
+                _product.ResetAxes();
                 _machine.Fire(MainTrigger.Halt);
             }
             catch (Exception ex)

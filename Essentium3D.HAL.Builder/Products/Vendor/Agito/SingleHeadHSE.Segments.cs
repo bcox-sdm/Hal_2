@@ -26,14 +26,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private bool _start = false;
 
-        #region Agito Segment Conversion Methods  
-
-
-
-
-        #endregion
-
-
         private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
         {
             int freeMemory = Controller0.CNCA.FreeSpace;

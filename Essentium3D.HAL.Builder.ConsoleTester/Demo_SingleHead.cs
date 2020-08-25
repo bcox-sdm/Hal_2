@@ -1,16 +1,9 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.Agito;
-using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Threading;
 using Essentium3D.Agito.Domain.Utilities;
-using System.Security.Cryptography.X509Certificates;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.ConsoleTester
@@ -39,10 +32,8 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.SetHomePositions(); //Home and SetOffsets
                 product.EnableAll();
 
-
-
-
-                product.StartABL();
+                //product.StartABL();
+                product.ToolHeads[0].Z.SetPosition(40);
 
                 product.ZSpeed = 5;
                 product.XYSpeed = 100;
@@ -63,7 +54,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 }
                 Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
 
-                //product.ToolHeads[0].Z.SetPosition(40);
+                
 
                 //Configure and Prepare CNC
                 product.SetCNCStepMode(ON_OFF.OFF);
