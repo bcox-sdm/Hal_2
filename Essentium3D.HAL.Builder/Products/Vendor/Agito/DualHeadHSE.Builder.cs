@@ -29,8 +29,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             X1 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X1}", Messenger0); //X xml configuration file
             Y1 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y1}", Messenger0); //Y xml configuration file
-            E1 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_1}", Messenger0); //E xml configuration file
-            H1 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_1}", Messenger0, Messenger2); ; //H xml configuration file
+            E1 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_1}", Messenger0); //E xml configuration file
+            H1 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_1}", Messenger0, Messenger2);  //H xml configuration file
 
         }
 

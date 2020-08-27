@@ -33,11 +33,10 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.EnableAll();
 
 
+                //product.StartABL();
+                product.ToolHeads[0].Z.SetPosition(100);
 
-
-                product.StartABL();
-
-                product.ZSpeed = 5;
+                product.ZSpeed = 10;
                 product.XYSpeed = 100;
                 product.MoveToPoint(0, 0, 50);
 
@@ -56,7 +55,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 }
                 Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
 
-                //product.ToolHeads[0].Z.SetPosition(40);
+                //
 
                 //Configure and Prepare CNC
                 product.SetCNCStepMode(ON_OFF.OFF);

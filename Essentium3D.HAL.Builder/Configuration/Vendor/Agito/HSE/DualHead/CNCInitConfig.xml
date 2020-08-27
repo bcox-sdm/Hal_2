@@ -5,10 +5,10 @@
   <MaxAccel>10000</MaxAccel>
   <!-- UserUnits/sec^2-->
   <MaxDecel>10000</MaxDecel>
-  <SpeedPercent>10000</SpeedPercent>
+  <SpeedPercent>100</SpeedPercent>
   <!-- UserUnits/sec^2-->
-  <Jerk>55000</Jerk>
-  <ComputerBufferSize>1000</ComputerBufferSize>
+  <Jerk>6</Jerk>
+  <ComputerBufferSize>10000</ComputerBufferSize>
   <!-- UserUnits/sec^3-->
   <Corner>
     <!-- Corners are added only if the user pushed an Automatic Corner Motion segment between the two relevant linear motion segments.
@@ -40,29 +40,4 @@
     <!-- 0 for avoid applying corner speed reduction for axis acceleration limitation.
                                                                   1 for limiting Automatic Corner Motion segment speed according to the user provided acceleration limitation per axis.-->
   </Corner>
-  <ToolHead>
-    <Id>0</Id>
-    <JumpVelocites>
-      <!--Repeat in all toolheads XY axes-->
-      <Axis>X</Axis>
-      <Value>15</Value>
-    </JumpVelocites>
-    <JumpVelocites>
-      <!--Repeat in all toolheads XY axes-->
-      <Axis>Y</Axis>
-      <Value>15</Value>
-    </JumpVelocites>
-    <MaxAxisAcceleration>
-      <Axis>X</Axis>
-      <Value>10000</Value>
-    </MaxAxisAcceleration>
-    <MaxAxisAcceleration>
-      <Axis>Y</Axis>
-      <Value>10000</Value>
-    </MaxAxisAcceleration>
-    <MaxAxisAcceleration>
-      <Axis>Z1</Axis>
-      <Value>10000</Value>
-    </MaxAxisAcceleration>
-  </ToolHead>
 </InitialValues>
