@@ -17,26 +17,20 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double ESpeed { get; set; }
         double SafeZDistance { get; set; }
         int ActiveToolHead { get; set; }
-
         List<ToolHead> ToolHeads { get; }
-
-        void CheckSystem();
-
         bool IsMoving { get; }
         bool IsHoming { get; }
-
-        bool IsJogging(HSE_AxisID axisId);
         bool IsPrinting { get; }
         bool IsHomeSuccessful { get; }
-        
         int CNCFreeSpace { get; }
-
-        void StartRefreshData(int refreshRate);
-        void StopRefreshData();
-
         bool IsConnected { get; }
         bool IsSynchronized { get; }
+        double Feedrate { get; }
 
+        void CheckSystem();
+        bool IsJogging(HSE_AxisID axisId);
+        void StartRefreshData(int refreshRate);
+        void StopRefreshData();
         void Connect();
         dynamic CurrentValues();
         void Disconnect();

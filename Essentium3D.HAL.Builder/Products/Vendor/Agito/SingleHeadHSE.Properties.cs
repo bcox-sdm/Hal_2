@@ -162,6 +162,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
 
         public int ActiveToolHead { get; set; } = 0;
-        public double SafeZDistance { get; set; } = 10; 
+        public double SafeZDistance { get; set; } = 10;
+
+        public double Feedrate => Controller0.CNCA.DPosRef;
     }
 }

@@ -42,18 +42,6 @@
     <Reference Include="Enums.NET, Version=3.0.0.0, Culture=neutral, PublicKeyToken=7ea1c1650d506225, processorArchitecture=MSIL">
       <HintPath>..\packages\Enums.NET.3.0.3\lib\net45\Enums.NET.dll</HintPath>
     </Reference>
-    <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.Gnode, Version=0.4.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />

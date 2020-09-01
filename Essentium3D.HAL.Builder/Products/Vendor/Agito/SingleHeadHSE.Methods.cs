@@ -111,7 +111,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 if (!axis.IsCommutated)
                     throw new Exception($"{axis.CNCName} is not commutated");
-                axis.Reset();
+            }
+
+            ResetAxes();
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
                 if (!axis.NoFault)
                     throw new Exception($"{axis.CNCName} has a fault: {axis.ConFlt}");
             }
@@ -457,6 +463,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Enable());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
@@ -598,7 +605,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             sb.Append($"Sync_Enabled: {Controller0.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
             sb.Append($"Ratio: {Controller0.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller0.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
-            if(extruderId == 0)
+            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            if (extruderId == 0)
                 sb.Append($"prevCNCVel: {Controller0.GetRegister<int>(Controller0_Registers.PREVIOUS_CNC_VELOCITY_E0)}");
             else
                 sb.Append($"prevCNCVel: {Controller0.GetRegister<int>(Controller0_Registers.PREVIOUS_CNC_VELOCITY_E1)}");

@@ -5,7 +5,6 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
 using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
-using Essentium3D.Gnode;
 using Essentium3D.HAL.Builder.Factory;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;

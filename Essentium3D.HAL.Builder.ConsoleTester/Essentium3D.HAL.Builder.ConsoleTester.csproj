@@ -97,6 +97,12 @@
     <EmbeddedResource Include="Gcodes\Test06 -SingleHead_Square_RealPrint.gcode">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Gcodes\Test10-Square_NoHOffset_ToolChangeScript.gcode">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gcodes\Test07-Square_NoHOffset_ToolChangeScript_OnlyXYZ.gcode">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>

@@ -14,6 +14,7 @@ namespace Essentium3D.Agito.Domain.Interfaces
         IAxisConvertable getZ();
         IExtruderConvertable getExtruder();
         IHeaterConvertable getHeater();
+        int getId();
         double[] Offsets { get; set; }
     }
 }

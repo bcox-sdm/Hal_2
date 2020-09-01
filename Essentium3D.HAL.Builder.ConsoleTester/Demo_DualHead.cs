@@ -63,21 +63,28 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
 
                 product.EnableHeater(HSE_HeaterID.H0);
                 product.SetHeaterTemp(220, HSE_HeaterID.H0);
+                product.EnableHeater(HSE_HeaterID.H1);
+                product.SetHeaterTemp(220, HSE_HeaterID.H1);
                 product.FileDirectory = "Gcodes\\";
-                product.FileName = "Test06 -SingleHead_Square_RealPrint.gcode";
+                product.FileName = "Test10-Square_NoHOffset_ToolChangeScript.gcode";
+                product.ToolHeads[0].X.SetPositionLimits(-5, 750);
+                product.ToolHeads[1].X.SetPositionLimits(150, 905);
                 product.StartCNC();
                 while (product.IsPrinting)
                 {
-                    //Logger.WriteLine($"{product.ReportExtruderRegisters()}");
-                    Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
-                                    $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
-                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}" +
-                                    $"  H Temp:{product.GetHeaterTemp(HSE_HeaterID.H0)}");
-                    Logger.WriteLine($"Print Progress: {product.ReportPrintProgress()}");
+                    Logger.WriteLine($"{product.ReportExtruderRegisters(1)}");
+                    Logger.WriteLine($" X0 Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
+                                    $"  Y0 Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
+                                    $"  Z0 Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}" +
+                                    $"  H0 Temp:{product.GetHeaterTemp(HSE_HeaterID.H0)}");
+                    Logger.WriteLine($" X1 Pos:{product.ToolHeads[1].X.Position:00.00} Vel:{product.ToolHeads[1].X.Velocity:00.00}," +
+                                    $"  Y1 Pos:{product.ToolHeads[1].Y.Position:00.00} Vel:{product.ToolHeads[1].Y.Velocity:00.00}" +
+                                    $"  H1 Temp:{product.GetHeaterTemp(HSE_HeaterID.H1)}");
+                    Logger.WriteLine($"Print Progress: {product.ReportPrintProgress()}, CNCSpeed: {product.Feedrate}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();
                     Logger.ClearLastLine();
-
+                    Logger.ClearLastLine();
 
                 }
 

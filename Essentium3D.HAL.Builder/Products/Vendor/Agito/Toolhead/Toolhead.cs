@@ -61,5 +61,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public IExtruderConvertable getExtruder() => Extruder as IExtruderConvertable;
 
         public IHeaterConvertable getHeater() => Heater as IHeaterConvertable;
+
+        public int getId() => (int)ID;
     }
 }

@@ -47,19 +47,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             base.CreateCncAxes();
 
-            E1.CncTarget = new Register(Controller1_Registers.EXTRUDER_TARGET_E1);
-            E1.CncKValue = new Register(Controller1_Registers.EXTRUDER_KVALUE_E1);
-            E1.CncMotionMode = new Register(Controller1_Registers.EXTRUDER_MOTION_MODE_E1);
-            E1.CncRatio = new Register(Controller1_Registers.EXTRUDER_RATIO_E1);
-            E1.CncSpeed = new Register(Controller1_Registers.EXTRUDER_SPEED_E1);
-            E1.CncSynchronizationEnabled = new Register(Controller1_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E1);
+            E1.CncTarget = new Register(Controller0_Registers.EXTRUDER_TARGET_E1);
+            E1.CncKValue = new Register(Controller0_Registers.EXTRUDER_KVALUE_E1);
+            E1.CncMotionMode = new Register(Controller0_Registers.EXTRUDER_MOTION_MODE_E1);
+            E1.CncRatio = new Register(Controller0_Registers.EXTRUDER_RATIO_E1);
+            E1.CncSpeed = new Register(Controller0_Registers.EXTRUDER_SPEED_E1);
+            E1.CncSynchronizationEnabled = new Register(Controller0_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E1);
             E1.SetRegisters();
 
-            H1.AboveTemperature = new Register(Controller1_Registers.ABOVE_TEMPERATURE_H1);
-            H1.MaxLimit = new Register(Controller1_Registers.TEMPERATURE_MAX_LIMIT_H1);
-            H1.MinLimit = new Register(Controller1_Registers.TEMPERATURE_MIN_LIMIT_H1);
-            H1.Temperature = new Register(Controller1_Registers.TEMPERATURE_H1);
-            H1.TemperatureReference = new Register(Controller1_Registers.TEMPERATURE_REFERENCE_H1);
+            H1.AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H1);
+            H1.MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H1);
+            H1.MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H1);
+            H1.Temperature = new Register(Controller0_Registers.TEMPERATURE_H1);
+            H1.TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H1);
             H1.SetRegisters();
 
             //Add to Involved Axes using CNCA

@@ -115,20 +115,8 @@ namespace Essentium3D.Agito.Domain
                 i++;
             }
             this.Clear();
-            if (involvedAxes.Count > 4)
-            {
-                int[] subarray =  new int[4];
-                Array.Copy(initialPositions, subarray, 4);
-                PushSegment(CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes.GetRange(0, 4), subarray));
-                subarray = new int[involvedAxes.Count - 4];
-                Array.Copy(initialPositions, 4, subarray, 0, involvedAxes.Count - 4);
-                PushSegment(CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes.GetRange(4, involvedAxes.Count - 4), subarray));
-            }
-            else
-            {
-                CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
-                PushSegment(segment);
-            }
+            CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
+            PushSegment(segment);
             StringBuilder sb = new StringBuilder();
             foreach(int initPos in initialPositions)
             {

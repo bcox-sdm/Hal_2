@@ -68,10 +68,10 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 while (product.IsPrinting)
                 {
                     //Logger.WriteLine($"{product.ReportExtruderRegisters()}");
-                    Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
-                                    $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
-                                    $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}" +
-                                    $"  H Temp:{product.GetHeaterTemp(HSE_HeaterID.H0)}");
+                    Logger.WriteLine($" X0 Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
+                                    $"  Y0 Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
+                                    $"  Z0 Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}" +
+                                    $"  H0 Temp:{product.GetHeaterTemp(HSE_HeaterID.H0)}");
                     Logger.WriteLine($"Print Progress: {product.ReportPrintProgress()}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();
