@@ -183,7 +183,6 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
 
         }
 
-
         /// <summary>
         /// Convert File to List of CNC Segments using Gnode, user needs to push configuration segments first
         /// </summary>

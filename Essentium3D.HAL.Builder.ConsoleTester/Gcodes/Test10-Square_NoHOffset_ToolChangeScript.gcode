@@ -1,12 +1,12 @@
 G90
 M83
-M104 T0 S315
-M104 T1 S0
 
 T1
-G1 X790 Y10 F6000;
+M104 S220
+G1 X790 Y10 F24000;
 T0 
-G1 X0 Y0 F6000;
+M104 S315
+G1 X0 Y0 F24000;
 T0
 G92 E0 ;Zero extruder
 M104 S0 T1 ; T1 cool down while unused
@@ -15,8 +15,6 @@ G1 E20.0 F300 ;Default purge
 G1 X10 Y15 F6000 ;Wipe mov 1 
 G1 X10 Y5 F6000 ;Wipe mov 2 
 G1 E-1.0 F1200 ;Retract
-M109 S315 T0; Wait until hozzle is at  print temp                         
-;G4 S2 ;Stabilize Hotend's pressure with dwell for 2 seconds
 G1 X5 Y15 F6000 ;Wipe mov 3 
 G1 X5 Y5  F6000 ;Wipe mov 4 
 G1 X10 Y10 F6000 ;Move lateral to enter the bed
@@ -25,7 +23,7 @@ T0
 ; feature inner perimeter
 ; tool H0.350 W0.800
 G1 Z0.350 F600
-G1 X328.969 Y191.802 F12000
+G1 X328.969 Y191.802 F24000
 G1 X426.574 Y191.802 E4.2840 F4500
 G1 X426.574 Y289.407 E4.2840
 G1 X328.969 Y289.407 E4.2840
@@ -213,6 +211,10 @@ G1 X426.574 Y191.802 E4.2840 F6000
 G1 X426.574 Y289.407 E4.2840
 G1 X328.969 Y289.407 E4.2840
 G1 X328.969 Y191.802 E4.2840
+
+M104 S320 T1
+
+T0
 ; feature outer perimeter
 G1 X328.169 Y191.002 F12000
 G1 X427.374 Y191.002 E4.3542 F6000
@@ -224,31 +226,33 @@ G1 E-9.0000 F2400
 ; layer 15, Z = 5.250
 
 
-T0 
-G1 X0 Y0 F6000;
+T0
+M104  S0
 T1
-G1 X790 Y10 F6000;
+M104  S330
 
-M104 T0 S0
-M104 T1 S315
+T0
+G1 X0 Y0  F24000;
+T1
+G1 X790 Y10  F24000;
+
 ; switch to new tool (T0) and prepare to print
 ; switch to new tool (T0) and prepare to print
 T1
 G92 E0 ;Zero extruder
-M109 S310 T1 ;Printing temperature
+M109 S320 T1 ;Printing temperature
 G1 E20.0 F300 ;Default purge
 G1 X795 Y15 F6000 ;Wipe mov 1 
 G1 X790 Y5  F6000 ;Wipe mov 2 
-G1 E-1.0 F1200 ;Retract
-M109 S315 T1 ; Wait until hozzle is at  print temp                         
-;G4 S2 ;Stabilize Hotend's pressure with dwell for 2 seconds
+G1 E-1.0 F1200 ;Retract                        
+
 G1 X790 Y15  F6000 ;Wipe mov 3 
 G1 X790 Y15  F6000 ;Wipe mov 4 
 G1 X790 Y15  F6000 ;Move lateral to enter the bed
 T1
 ; feature inner perimeter
 G1 Z5.250 F600
-G1 X328.969 Y191.802 F12000
+G1 X328.969 Y191.802 F24000
 G1 X426.574 Y191.802 E4.2840 F6000
 G1 X426.574 Y289.407 E4.2840
 G1 X328.969 Y289.407 E4.2840
@@ -459,6 +463,6 @@ G1 X328.169 Y191.002 E4.3542
 M104 S0 T0 ; left extruder off
 M104 S0 T1 ; right extruder off
 T0
-G28 X0 Y0 ; move XY to min endstops
+G1 X0 Y0 F24000 ; move XY to min endstops
 T1
-G28 X790 Y10 ; move XY to min endstops
+G1 X790 Y10 F24000; move XY to min endstops
