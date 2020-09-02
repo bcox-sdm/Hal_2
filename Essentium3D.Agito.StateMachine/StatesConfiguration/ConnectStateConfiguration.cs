@@ -32,7 +32,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
                 _product.Connect();
                 //Missing Check
-                _product.ResetAllAxes();
+                _product.ResetAxes();
 
                 //if (_product.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
                 //{

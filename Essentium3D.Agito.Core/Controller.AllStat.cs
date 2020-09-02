@@ -40,10 +40,12 @@ namespace Essentium3D.Agito.Domain
         {
             if (this.IsConnected)
             {
-                AACommEventArgs response = Messenger.SendMessage(new AACommMessage(OnAllstatIsCalled, $"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}"));
+                
+                
 
                 if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
+                    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
                     // TODO AIdentity[25] gives the 127 hardcode 
                     AllStat = new AllStatInterpreter(127)
                     .ParseAllStatData(GetAxesMask(),
@@ -74,7 +76,6 @@ namespace Essentium3D.Agito.Domain
                     IsAllStatValid = true;
 
                     // TODO: check Axis Limits
-                    // TODO: Sensors and periferals
                 }
                 else
                 {

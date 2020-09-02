@@ -4,8 +4,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Domain;
-using Essentium3D.Domain.Enums;
 
 namespace Essentium3D.Agito.Domain
 {

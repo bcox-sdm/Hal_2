@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Axis>
   <Port>D</Port>
-  <CNCName>H</CNCName>
-  <!-- Dummy information no Encoder Connected-->
+  <CNCName>H1</CNCName>
+  <!-- Configured as a Z Axis-->
   <UserUnits>
     <Numerator>5</Numerator>
     <!-- mm-->
@@ -21,5 +21,5 @@
   <MaxDeceleration>250</MaxDeceleration>
   <EmergencyDeceleration>500</EmergencyDeceleration>
   <!-- mm/s^2 -->
-  <MaxJerk>1000</MaxJerk>
+  <MaxJerk>5</MaxJerk>
 </Axis>

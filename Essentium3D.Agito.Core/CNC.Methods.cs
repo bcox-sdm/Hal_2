@@ -114,10 +114,15 @@ namespace Essentium3D.Agito.Domain
                 initialPositions[i] = axis.ConvertToCounts(axis.Position);
                 i++;
             }
-            CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
             this.Clear();
-            Logger.WriteLine($"Initial Positions: {initialPositions[0]}, {initialPositions[1]}");
+            CNCSegment segment = CNCSegmentTypes.Get_T7_SetInitialPositions(involvedAxes, initialPositions);
             PushSegment(segment);
+            StringBuilder sb = new StringBuilder();
+            foreach(int initPos in initialPositions)
+            {
+                sb.Append($"{initPos},");
+            }
+            Logger.WriteLine($"Initial Positions: {sb}");
             return initialPositions;
         }
 

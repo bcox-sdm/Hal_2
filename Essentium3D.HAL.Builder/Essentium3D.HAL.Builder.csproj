@@ -31,18 +31,6 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.Gnode, Version=0.4.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
-    </Reference>
     <Reference Include="MathNet.Numerics, Version=4.9.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\MathNet.Numerics.4.9.0\lib\net461\MathNet.Numerics.dll</HintPath>
     </Reference>
@@ -109,12 +97,24 @@
     <Compile Include="Products\Vendor\Agito\CNCAxes\Extruder.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Heater.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\MainAxis.cs" />
+    <Compile Include="Products\Vendor\Agito\DualHeadHSE.Builder.cs">
+      <DependentUpon>DualHeadHSE.cs</DependentUpon>
+    </Compile>
     <Compile Include="Products\Vendor\Agito\DualHeadHSE.cs" />
     <Compile Include="Factory\AxisFactory.cs" />
     <Compile Include="Factory\ControllerFactory.cs" />
     <Compile Include="Factory\MessagingFactory.cs" />
     <Compile Include="Factory\ProductFactory.cs" />
     <Compile Include="Interfaces\IBuilder.cs" />
+    <Compile Include="Products\Vendor\Agito\DualHeadHSE.Methods.cs">
+      <DependentUpon>DualHeadHSE.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Products\Vendor\Agito\DualHeadHSE.Properties.cs">
+      <DependentUpon>DualHeadHSE.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Products\Vendor\Agito\DualHeadHSE.Segments.cs">
+      <DependentUpon>DualHeadHSE.cs</DependentUpon>
+    </Compile>
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.Builder.cs">
       <DependentUpon>SingleHeadHSE.cs</DependentUpon>
     </Compile>
@@ -197,12 +197,7 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Z1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Z2.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Z3.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\E0.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\H0.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Controller\Controller0.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Controller\Controller1.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Controller\Template\Default.xml">
@@ -211,15 +206,10 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Messaging\Controller0.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Messaging\Controller1.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Messaging\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller2.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\E1.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\CNCAxis\H1.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Controller\Controller2.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -275,12 +265,6 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCInitConfig.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\E0.xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\CNCAxis\H0.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Controller2.xml">

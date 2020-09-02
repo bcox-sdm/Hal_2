@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Corner;
-using Essentium3D.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;

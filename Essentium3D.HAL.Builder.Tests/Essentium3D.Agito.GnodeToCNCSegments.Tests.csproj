@@ -43,19 +43,19 @@
       <HintPath>..\packages\Castle.Core.4.4.0\lib\net45\Castle.Core.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
+      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
+      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
+      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.Gnode, Version=0.4.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.0.4.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
+      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
     </Reference>
-    <Reference Include="MathNet.Numerics, Version=4.9.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\MathNet.Numerics.4.9.0\lib\net461\MathNet.Numerics.dll</HintPath>
+    <Reference Include="MathNet.Numerics, Version=4.11.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\MathNet.Numerics.4.11.0\lib\net461\MathNet.Numerics.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.VisualStudio.TestPlatform.TestFramework, Version=14.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\MSTest.TestFramework.2.1.1\lib\net45\Microsoft.VisualStudio.TestPlatform.TestFramework.dll</HintPath>
@@ -65,6 +65,9 @@
     </Reference>
     <Reference Include="Moq, Version=4.13.0.0, Culture=neutral, PublicKeyToken=69f491c39445e920, processorArchitecture=MSIL">
       <HintPath>..\packages\Moq.4.13.1\lib\net45\Moq.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Configuration" />

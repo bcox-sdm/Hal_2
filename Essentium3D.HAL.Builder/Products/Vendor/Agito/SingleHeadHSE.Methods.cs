@@ -111,7 +111,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 if (!axis.IsCommutated)
                     throw new Exception($"{axis.CNCName} is not commutated");
-                axis.Reset();
+            }
+
+            ResetAxes();
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
                 if (!axis.NoFault)
                     throw new Exception($"{axis.CNCName} has a fault: {axis.ConFlt}");
             }
@@ -122,11 +128,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void ResetAxes()
         {
-            foreach (Axis axis in MainAxes)
-            {
-                axis.Reset();
-            }
-
+            MainAxes.ForEach(a => a.Reset());
+            Extruders.ForEach(a => a.Reset());
+            Heaters.ForEach(a => a.Reset());
             SyncAxes_Reset();
         }
 
@@ -190,7 +194,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
-        public void StartABL()
+        public virtual void StartABL()
         {
             X0.Enable();
             Y0.Enable();
@@ -330,13 +334,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void SetHomePositions()
         {
             //Set Limits, 
-            ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
-            ToolHeads[0].Y.SetPositionLimits(ToolHeads[0].Y.InitialConfiguration.MinPositionLimit, ToolHeads[0].Y.InitialConfiguration.MaxPositionLimit);
-            ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.InitialConfiguration.MinPositionLimit, ToolHeads[0].Z.InitialConfiguration.MaxPositionLimit);
+            foreach(ToolHead th in ToolHeads)
+            {
+                th.X.SetPositionLimits(th.X.InitialConfiguration.MinPositionLimit, th.X.InitialConfiguration.MaxPositionLimit);
+                th.Y.SetPositionLimits(th.Y.InitialConfiguration.MinPositionLimit, th.Y.InitialConfiguration.MaxPositionLimit);
+                th.X.SetPosition(th.X.InitialConfiguration.HomePosition);
+                th.Y.SetPosition(th.Y.InitialConfiguration.HomePosition);
+                th.Z.SetPosition(th.Z.InitialConfiguration.HomePosition);
+            }
+
             //Set Home Positions
-            ToolHeads[0].X.SetPosition(ToolHeads[0].X.InitialConfiguration.HomePosition);
-            ToolHeads[0].Y.SetPosition(ToolHeads[0].Y.InitialConfiguration.HomePosition);
-            ToolHeads[0].Z.SetPosition(ToolHeads[0].Z.InitialConfiguration.HomePosition);
 
             SyncAxes_Disable();
             SynchronizedAxes.ForEach(a => a.SetPositionLimits(a.InitialConfiguration.MinPositionLimit, a.InitialConfiguration.MaxPositionLimit));
@@ -349,17 +356,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void EnableAll()
         {
-
             MainAxes.ForEach(a => a.Enable());
+            Extruders.ForEach(e => e.Enable());
+            Heaters.ForEach(h => h.Enable());
             SyncAxes_Reset();
         }
 
         public bool IsJogging(HSE_AxisID axisId)
         {
-
-            
             return GetAxisByAxisId(axisId).IsInMotion;
-
         }
 
         public void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
@@ -458,14 +463,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Enable());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
-        }
-
-        public void ResetAllAxes()
-        {
-            throw new NotImplementedException();
         }
 
         public void SetHeaterTemp(double temp, HSE_HeaterID heaterId)
@@ -499,7 +500,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void StopAxis(HSE_AxisID axisId)
         {
-            MainAxes.FirstOrDefault(a => a.ID == axisId).Stop();
+            foreach (var axis in from MainAxis axis in MainAxes
+                                 where axis.ID == axisId
+                                 select axis)
+            {
+                axis.Stop();
+            }
+            foreach (var axis in from Extruder axis in Extruders
+                                 where axis.ID == axisId
+                                 select axis)
+            {
+                axis.Stop();
+            }
         }
 
         public void SetStandbyTemp(double temp, HSE_HeaterID hSE_HeaterID)
@@ -583,17 +595,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return $"{Controller0.CNCA.InMotionId}/{Controller0.CNCA.LastUsedId}";
         }
 
-        public string ReportExtruderRegisters()
+        public string ReportExtruderRegisters(int extruderId = 0)
         {
             StringBuilder sb = new StringBuilder();
 
-            sb.Append($"UserMode: {Extruders[0].UserMode} | ");
-            sb.Append($"IsInMotion: {Extruders[0].IsInMotion} | ");
-            sb.Append($"MotionMode: {(MotionModeType)Extruders[0].MotionMode} | ");
-            sb.Append($"Sync_Enabled: {Controller0.GetRegister<int>(Controller0_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0)} | ");
-            sb.Append($"Ratio: {Controller0.GetRegister<int>(Controller0_Registers.EXTRUDER_RATIO_E0)} | ");
-            sb.Append($"kValue: {Controller0.GetRegister<int>(Controller0_Registers.EXTRUDER_KVALUE_E0)} | ");
-            sb.Append($"prevCNCVel: {Controller0.GetRegister<int>(Controller0_Registers.PREVIOUS_CNC_VELOCITY_E0)}");
+            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
+            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
+            sb.Append($"MotionMode: {(MotionModeType)Extruders[extruderId].MotionMode} | ");
+            sb.Append($"Sync_Enabled: {Controller0.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
+            sb.Append($"Ratio: {Controller0.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
+            sb.Append($"kValue: {Controller0.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
+            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            if (extruderId == 0)
+                sb.Append($"prevCNCVel: {Controller0.GetRegister<int>(Controller0_Registers.PREVIOUS_CNC_VELOCITY_E0)}");
+            else
+                sb.Append($"prevCNCVel: {Controller0.GetRegister<int>(Controller0_Registers.PREVIOUS_CNC_VELOCITY_E1)}");
             return sb.ToString();
         }
 

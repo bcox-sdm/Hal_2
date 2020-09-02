@@ -29,6 +29,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     return Parse_M104(_Node, ToolHeads);
                 case 109:
                     return Parse_M109(_Node, ToolHeads);
+                case 900:
+                    return Parse_M900(_Node, ToolHeads);
             }
             return null;
         }
@@ -46,10 +48,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             return result;
         }
 
-        private List<CNCSegment> Parse_M109(Gnode.Gnode node, List<IToolHeadConvertable> toolheads)
+        private List<CNCSegment> Parse_M109(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = toolheads[node.Machine.ActiveTool];
+            var toolHead = toolHeads[node.Machine.ActiveTool];
             var heaterAxis = toolHead.getHeater();
             Register registerTempRef = heaterAxis.TemperatureReference;
             Register registerTemp = heaterAxis.Temperature;
@@ -64,6 +66,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 AuxiliaryConstants.ABOVE_TEMP_FLAG,
                 registerTempRef.PortId);
             result.Add(wait.GetSegment());
+
+            return result;
+        }
+
+        private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+            var toolHead = toolHeads[node.Machine.ActiveTool];
+            var extruder = toolHead.getExtruder();
+            Register kValue = extruder.CncKValue;
+
+            T9WriteToArray setRatio = new T9WriteToArray(kValue.ArrayType, kValue.Index, (int)(node.Machine.KValue * AuxiliaryConstants.K_VALUE_MULTIPLIER), kValue.PortId);
+            result.Add(setRatio.GetSegment());
 
             return result;
         }

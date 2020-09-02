@@ -21,6 +21,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
         public List<CNCSegment> Parse()
         {
+            //TODO: Check which is the active tool
+            //TODO: If different load tool change routine
+            //TOOD: Change ToolHead on MachineState
             return null;
         }
     }

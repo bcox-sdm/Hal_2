@@ -40,8 +40,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<AxisMove> axis = new List<AxisMove>();
             List<AxisMove> axisZ = new List<AxisMove>();
 
-            var toolHead = toolHeads[node.Machine.ActiveTool];
+            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
 
+            double[] offsets = toolHead.Offsets;
             IAxisConvertable xAxis = toolHead.getX();
             IAxisConvertable yAxis = toolHead.getY();
             IAxisConvertable zAxis = toolHead.getZ();
@@ -54,11 +55,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             //TODO: Change to Enum
             if (node.Arguments.ContainsKey('X'))
             {
-                axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X) });
+                axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + offsets[0]) });
             }
             if (node.Arguments.ContainsKey('Y'))
             {
-                axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
+                axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
             }
 
 
@@ -69,7 +70,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 {
                     feedRate = AuxiliaryConstants.G28_FEEDRATE_Z_TEMPORARY_MM_S;
                 }
-                axisZ.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z) });
+                axisZ.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z + offsets[2]) });
                 var newSegmentZ = new T1LinearMove(axisZ, feedRate, 0);
                 //TODO: Need to replace HardCoded for dynamic segments
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(100, zAxis.ConvertToCounts(100), zAxis.ConvertToCounts(100), JerkType.us3904));
