@@ -64,7 +64,9 @@ namespace Essentium3D.AgitoHMI
             if(connected)
             {
                 if (product.IsConnected)
+                {
                     product.Disconnect();
+                }
 
                 connected = false;
                 btnConnect.Text = "Connect";
@@ -97,9 +99,14 @@ namespace Essentium3D.AgitoHMI
         {
             product.HomeAll();
             while (product.IsHoming)
+            {
                 Thread.Sleep(500);
+            }
             if (!product.IsHomeSuccessful)
+            {
                 throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
+            }
+
             product.SetHomePositions(); //Home and SetOffsets
             product.EnableAll();
             product.ToolHeads[0].X.SetPositionLimits(-5, 750);
