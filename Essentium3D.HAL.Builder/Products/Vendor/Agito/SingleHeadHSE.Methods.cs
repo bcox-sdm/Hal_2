@@ -84,7 +84,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void Connect()
         {
-            Controllers.ForEach(ctrl => ctrl.Connect());
+            Controllers.ForEach(ctrl => ctrl.Connect(forceAboutData: true));
         }
 
         /// <summary>
