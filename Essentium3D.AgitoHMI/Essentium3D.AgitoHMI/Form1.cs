@@ -96,13 +96,16 @@ namespace Essentium3D.AgitoHMI
                 throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
             product.SetHomePositions(); //Home and SetOffsets
             product.EnableAll();
+            product.ToolHeads[0].X.SetPositionLimits(-5, 750);
+            product.ToolHeads[1].X.SetPositionLimits(150, 905);
         }
 
         private void btnJog_Click(object sender, EventArgs e)
         {
-            product.ZSpeed = 25;
-            product.XYSpeed = 100;
-            product.MoveToPoint(0, 0, 50);
+            //product.ZSpeed = 25;
+            //product.XYSpeed = 100;
+            product.ToolHeads[0].Z.MoveRelative(Directions.NEGATIVE, 100, 20);
+            //product.MoveToPoint(0, 0, 50);
         }
 
         private void btnZero_Click(object sender, EventArgs e)
@@ -136,8 +139,6 @@ namespace Essentium3D.AgitoHMI
             product.SetHeaterTemp((double)Hozzle1Val.Value, HSE_HeaterID.H0);
             product.EnableHeater(HSE_HeaterID.H1);
             product.SetHeaterTemp((double)Hozzle2Val.Value, HSE_HeaterID.H1);
-            product.ToolHeads[0].X.SetPositionLimits(-5, 750);
-            product.ToolHeads[1].X.SetPositionLimits(150, 905);
             product.StartCNC();
 
             while (product.IsPrinting)

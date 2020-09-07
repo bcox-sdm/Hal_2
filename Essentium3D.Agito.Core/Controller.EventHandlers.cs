@@ -11,8 +11,11 @@ namespace Essentium3D.Agito.Domain
         // Specify what you want to happen when the Elapsed event is raised.
         private void OnAllStatTimedEvent(object source, ElapsedEventArgs e)
         {
+            AllStatTimer.Enabled = false;
             if(this.IsConnected)
                 this.RequestAllStat();
+            if(this.IsConnected)
+                AllStatTimer.Enabled = true;
         }
 
         /// <summary>
