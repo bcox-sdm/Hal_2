@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.StateMachine;
 using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.AgitoController.States;
-using Essentium3D.Archimedes;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 

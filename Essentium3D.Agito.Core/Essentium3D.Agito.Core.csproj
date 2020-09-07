@@ -35,9 +35,8 @@
     <DocumentationFile>bin\Release\Essentium3D.Agito.Core.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="AAComm, Version=3.0.0.18, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>.\AAComm.dll</HintPath>
+    <Reference Include="AAComm, Version=3.0.3.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Agito.AAComm.3.0.3.103\lib\net46\AAComm.dll</HintPath>
     </Reference>
     <Reference Include="Enums.NET, Version=3.0.0.0, Culture=neutral, PublicKeyToken=7ea1c1650d506225, processorArchitecture=MSIL">
       <HintPath>..\packages\Enums.NET.3.0.3\lib\net45\Enums.NET.dll</HintPath>
@@ -45,6 +44,7 @@
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Management" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -150,6 +150,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <None Include="AAComm_Documentation.chm" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup />
@@ -160,5 +161,7 @@
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
     </PropertyGroup>
     <Error Condition="!Exists('..\packages\Vsxmd.1.4.5\build\Vsxmd.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Vsxmd.1.4.5\build\Vsxmd.targets'))" />
+    <Error Condition="!Exists('..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets'))" />
   </Target>
+  <Import Project="..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets" Condition="Exists('..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets')" />
 </Project>

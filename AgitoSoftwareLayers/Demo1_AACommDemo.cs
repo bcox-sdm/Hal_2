@@ -19,15 +19,15 @@ namespace AgitoSoftwareLayers
 			{
                 ConnectionData connectionData = new ConnectionData
                 {
-                    ControllerType = ControllerIdentityContainer.CiMa02Id,
+                    ControllerType = ProductTypes.AGM800_ID,
                     CommChannelType = ChannelType.Ethernet,
                     ET_IP_1 = Convert.ToInt32(172),
                     ET_IP_2 = Convert.ToInt32(1),
                     ET_IP_3 = Convert.ToInt32(1),
-                    ET_IP_4 = Convert.ToInt32(101),
+                    ET_IP_4 = Convert.ToInt32(101)
                 };
 
-                commAPI.StartAACommServer();
+                CommAPI.StartAACommServer();
                 ConnectResult connectResult = commAPI.Connect(connectionData);
 
                 if (connectResult != ConnectResult.Success)
