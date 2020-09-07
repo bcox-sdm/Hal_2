@@ -73,10 +73,16 @@ namespace Essentium3D.AgitoHMI
             {
                 product.Connect();
                 if (!product.IsConnected)
-                    throw new Exception("Communication Failed");
-                product.StartRefreshData(500);
-                product.PrepareMachine();
-                product.CheckSystem();
+                {
+                    //throw new Exception("Communication Failed");
+                    return;
+                }
+                else
+                {
+                    product.StartRefreshData(500);
+                    product.PrepareMachine();
+                    product.CheckSystem();
+                }
 
                 connected = true;
                 btnConnect.Text = "Disconnect";
