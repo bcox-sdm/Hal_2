@@ -36,6 +36,8 @@
             this.YVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblZ = new System.Windows.Forms.ToolStripStatusLabel();
             this.ZVal = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblFile = new System.Windows.Forms.ToolStripStatusLabel();
+            this.fileVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnHome = new System.Windows.Forms.Button();
             this.btnJog = new System.Windows.Forms.Button();
             this.btnZero = new System.Windows.Forms.Button();
@@ -43,8 +45,6 @@
             this.btnPrint = new System.Windows.Forms.Button();
             this.cbHozzle1 = new System.Windows.Forms.CheckBox();
             this.cbHozzle2 = new System.Windows.Forms.CheckBox();
-            this.lblFile = new System.Windows.Forms.ToolStripStatusLabel();
-            this.fileVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.Hozzle1Val = new System.Windows.Forms.NumericUpDown();
             this.Hozzle2Val = new System.Windows.Forms.NumericUpDown();
             this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
@@ -125,6 +125,18 @@
             this.ZVal.Text = "0";
             this.ZVal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
+            // lblFile
+            // 
+            this.lblFile.Name = "lblFile";
+            this.lblFile.Size = new System.Drawing.Size(25, 17);
+            this.lblFile.Text = "File";
+            // 
+            // fileVal
+            // 
+            this.fileVal.Name = "fileVal";
+            this.fileVal.Size = new System.Drawing.Size(173, 17);
+            this.fileVal.Spring = true;
+            // 
             // btnHome
             // 
             this.btnHome.Enabled = false;
@@ -177,6 +189,7 @@
             this.btnPrint.TabIndex = 6;
             this.btnPrint.Text = "Print";
             this.btnPrint.UseVisualStyleBackColor = true;
+            this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
             // 
             // cbHozzle1
             // 
@@ -199,18 +212,6 @@
             this.cbHozzle2.Text = "Enable Hozzle 2";
             this.cbHozzle2.UseVisualStyleBackColor = true;
             this.cbHozzle2.CheckedChanged += new System.EventHandler(this.cbHozzle2_CheckedChanged);
-            // 
-            // lblFile
-            // 
-            this.lblFile.Name = "lblFile";
-            this.lblFile.Size = new System.Drawing.Size(25, 17);
-            this.lblFile.Text = "File";
-            // 
-            // fileVal
-            // 
-            this.fileVal.Name = "fileVal";
-            this.fileVal.Size = new System.Drawing.Size(376, 17);
-            this.fileVal.Spring = true;
             // 
             // Hozzle1Val
             // 
