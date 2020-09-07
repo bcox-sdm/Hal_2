@@ -98,7 +98,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // File Conversion
             AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>());
             string FileToProcess = string.Empty;
-            FileToProcess = FileDirectory.ToString() + FileName.ToString();
+            FileToProcess =Path.Combine(FileDirectory, FileName);
             var segmentList = converter.CreateInitialConfigurations(InitialCncConfiguration);
             segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
 

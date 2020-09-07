@@ -117,12 +117,14 @@ namespace Essentium3D.AgitoHMI
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
+
+                product.FileDirectory = Path.GetDirectoryName(filePath);
+                product.FileName = file;
             }
             lblFile.Text = file;
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
 
-            product.FileDirectory = filePath;
-            product.FileName = file;
+            
         }
 
         private void btnPrint_Click(object sender, EventArgs e)
