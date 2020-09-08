@@ -3,7 +3,7 @@ ID: 1
 ;Involved Axes: A,B,C,E,F,
 ;StartPos1, StartPos2, StartPos3, StartPos4
 ACNCAPushType,117515359
-ACNCAPushParam,0
+ACNCAPushParam,5000
 ACNCAPushParam,5000
 ACNCAPushParam,0
 ACNCAPushParam,900000

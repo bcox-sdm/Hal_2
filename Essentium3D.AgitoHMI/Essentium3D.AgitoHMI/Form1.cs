@@ -6,17 +6,20 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {
     public partial class Form1 : Form
     {
+
         string filePath = string.Empty;
         bool connected = false;
         bool heaterEnabled = false;
         int[] heaterTemps = { 220, 220 };
         string[] toolheads = new string[] { "Toolhead 1", "Toolhead 2" };
+
 
         public Form1()
         {
@@ -114,19 +117,25 @@ namespace Essentium3D.AgitoHMI
             EnableUIButtons(connected);
         }
 
-        private void btnHome_Click(object sender, EventArgs e)
+        private async void btnHome_Click(object sender, EventArgs e)
         {
             EnableUIButtons(false);
 
             product.HomeAll();
-            while (product.IsHoming)
+            await Task.Run(() =>
             {
-                Thread.Sleep(500);
-            }
-            if (!product.IsHomeSuccessful)
-            {
-                throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
-            }
+
+                while (product.IsHoming)
+                {
+                    Thread.Sleep(500);
+                }
+                if (!product.IsHomeSuccessful)
+                {
+                    //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
+                    Logger.WriteLine("Homing Sequence was not successful!");
+                    return;
+                }
+            });
 
             product.SetHomePositions(); //Home and SetOffsets
 
@@ -224,13 +233,13 @@ namespace Essentium3D.AgitoHMI
             while (p.IsConnected)
             {
                 Thread.Sleep(500);
-                X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
-                Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
-                Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
+                X0Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
+                Y0Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
+                Z0Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
 
-                X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
-                Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
-                Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
+                X1Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
+                Y1Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
+                Z1Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
             }
         }
     }
