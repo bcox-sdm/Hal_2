@@ -46,7 +46,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         string ReportHomeError();
         string ReportAxisError();
         void SetHomePositions();
-        void SetHeaterTemp(double temp, HSE_HeaterID heaterID);
+        void SetHeaterTemp(double temp);
         void EnableAll();
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
         void StartCNC();
@@ -61,13 +61,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool CheckAxesErrors();
         void SyncAxes_Reset();
         void SyncAxes_SetOffsets(double z2Offset, double z3Offset);
-        void SetStandbyTemp(double temp, HSE_HeaterID hSE_HeaterID);
+        void SetStandbyTemp(double temp);
         IToolHeadHSE GetToolHeadById(int id);
         Axis GetToolHeadAxis(string axis, int toolId);
         string ReportPrintProgress();
         string ReportExtruderRegisters(int extruderId = 0);
-        void DisableHeater(HSE_HeaterID hozzle1);
-        double GetHeaterTemp(HSE_HeaterID h0);
-        void EnableHeater(HSE_HeaterID h0);
+        void DisableHeater();
+        double GetHeaterTemp(int toolHead);
+        void EnableHeater();
+
+        void MoveRelative(MoveRelativeCommand distances);
+
     }
 }

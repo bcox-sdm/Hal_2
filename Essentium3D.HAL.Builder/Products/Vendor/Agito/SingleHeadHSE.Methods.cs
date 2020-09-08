@@ -378,6 +378,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads[ActiveToolHead].Y.MoveAbsolute(y, XYSpeed);
         }
 
+        public void MoveRelative(MoveRelativeCommand distances)
+        {
+            ToolHeads[ActiveToolHead].X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed );
+            ToolHeads[ActiveToolHead].Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
+            ToolHeads[ActiveToolHead].Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? this.ZSpeed : distances.ZSpeed);
+        }
+
         public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
         {
 
@@ -469,32 +476,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Heaters.ForEach(h => h.Disable());
         }
 
-        public void SetHeaterTemp(double temp, HSE_HeaterID heaterId)
+        public void SetHeaterTemp(double temp)
         {
-            switch (heaterId)
-            {
-                case HSE_HeaterID.H0:
-                    Controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H0, (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
-                    break;
-                case HSE_HeaterID.H1:
-                    Controller2.SetRegister<int>(Controller2_Registers.TEMPERATURE_REFERENCE_H1, (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
-                    break;
-                default:
-                    break;
-            }
+            Heater heater = ToolHeads[ActiveToolHead].Heater;
+            Controller2.SetRegister<int>(heater.TemperatureReference.ToString(), (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
         }
 
-        public double GetHeaterTemp(HSE_HeaterID heaterId)
+        public double GetHeaterTemp(int toolHead)
         {
-            switch (heaterId)
-            {
-                case HSE_HeaterID.H0:
-                    return Controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H0) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
-                case HSE_HeaterID.H1:
-                    return Controller2.GetRegister<int>(Controller2_Registers.TEMPERATURE_H1) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
-                default:
-                    return 0.0;
-            }
+            Heater heater = ToolHeads[toolHead].Heater;
+            return Controller2.GetRegister<int>(heater.Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
         }
 
 
@@ -514,7 +505,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
-        public void SetStandbyTemp(double temp, HSE_HeaterID hSE_HeaterID)
+        public void SetStandbyTemp(double temp)
         {
             throw new NotImplementedException();
         }
@@ -613,22 +604,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return sb.ToString();
         }
 
-        public void DisableHeater(HSE_HeaterID heaterId)
+        public void DisableHeater()
         {
-            Heater heater = Heaters.FirstOrDefault(h => h.HeaterID == heaterId);
-            if(heater != null)
-            {
-                heater.Disable();
-            }
+            ToolHeads[ActiveToolHead].Heater.Disable();
         }
 
-        public void EnableHeater(HSE_HeaterID heaterId)
+        public void EnableHeater()
         {
-            Heater heater = Heaters.FirstOrDefault(h => h.HeaterID == heaterId);
-            if (heater != null)
-            {
-                heater.Enable();
-            }
+            ToolHeads[ActiveToolHead].Heater.Enable();
         }
 
     }

@@ -91,6 +91,8 @@
     <Compile Include="Interfaces\IAxisHSE.cs" />
     <Compile Include="Interfaces\IProduct.cs" />
     <Compile Include="Interfaces\IToolHeadHSE.cs" />
+    <Compile Include="Products\HSE_Components\MoveToPointCommand.cs" />
+    <Compile Include="Products\HSE_Components\MoveRelativeCommand.cs" />
     <Compile Include="Products\HSE_Components\HSE_ToolHeadID.cs" />
     <Compile Include="Products\HSE_Components\HSE_HeaterID.cs" />
     <Compile Include="Products\HSE_Components\HSE_AxisID.cs" />
