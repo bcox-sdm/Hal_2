@@ -35,6 +35,8 @@ namespace Essentium3D.Agito.Domain
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
                 Name = IpAddress
             };
+            if (!IsServerRunning)
+                StartServer("");
             ConnectResult connectResult = CommAPI.Connect(connectionData);
 
             switch (connectResult)
@@ -370,7 +372,7 @@ namespace Essentium3D.Agito.Domain
             if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning,
                 TimeSpan.FromSeconds(10)))
             {
-                StartServer(path: Environment.CurrentDirectory);
+                StartServer(path: "");
                 if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => IsServerRunning,
                     TimeSpan.FromSeconds(10)))
                 {
