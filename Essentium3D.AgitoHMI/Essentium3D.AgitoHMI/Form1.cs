@@ -15,6 +15,7 @@ namespace Essentium3D.AgitoHMI
         string filePath = string.Empty;
         bool connected = false;
         bool heaterEnabled = false;
+        int[] heaterTemps = { 220, 220 };
         string[] toolheads = new string[] { "Toolhead 1", "Toolhead 2" };
 
         public Form1()
@@ -22,7 +23,7 @@ namespace Essentium3D.AgitoHMI
             InitializeComponent();
             Console.SetOut(new ConsoleRedirect(debugText));
 
-            EnableUIButtons();
+            EnableUIButtons(false);
 
             product = new DualHeadHSE();
 
@@ -33,6 +34,7 @@ namespace Essentium3D.AgitoHMI
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
         {
             product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
+            HozzleSetTemp.Value = heaterTemps[ToolheadDropdown.SelectedIndex];
             btnSetHeaterTemp.Enabled = false;
             btnEnableHeater.Text = "Enable";
         }
@@ -61,6 +63,7 @@ namespace Essentium3D.AgitoHMI
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
             product.SetHeaterTemp((double)HozzleSetTemp.Value);
+            heaterTemps[ToolheadDropdown.SelectedIndex] = (int) HozzleSetTemp.Value;
         }
 
         private void ToolheadXLimit_Scroll(object sender, EventArgs e)
@@ -92,6 +95,7 @@ namespace Essentium3D.AgitoHMI
                 if (!product.IsConnected)
                 {
                     //throw new Exception("Communication Failed");
+                    Logger.WriteLine("Communication Failed - Connect Aborted");
                     return;
                 }
                 else
@@ -106,11 +110,13 @@ namespace Essentium3D.AgitoHMI
             }
 
             //enable/disable buttons
-            EnableUIButtons();
+            EnableUIButtons(connected);
         }
 
         private void btnHome_Click(object sender, EventArgs e)
         {
+            EnableUIButtons(false);
+
             product.HomeAll();
             while (product.IsHoming)
             {
@@ -128,13 +134,13 @@ namespace Essentium3D.AgitoHMI
             product.ToolHeads[1].X.SetPositionLimits(150, 905);
 
             product.EnableAll();
+
+            EnableUIButtons(true);
         }
         
         // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
-            //product.ZSpeed = 25;
-            //product.XYSpeed = 100;
             product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
         }
 
@@ -164,6 +170,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnPrint_Click(object sender, EventArgs e)
         {
+            EnableUIButtons(false);
             product.SetCNCStepMode(ON_OFF.OFF);
             product.SetFeedRateOverride(100);
 
@@ -176,31 +183,29 @@ namespace Essentium3D.AgitoHMI
 
             product.StartCNC();
 
-            while (product.IsPrinting)
-            {
-                Thread.Sleep(500);
-            }
-
+            EnableUIButtons(true);
+            /*
             currentActiveToolhead = product.ActiveToolHead;
             product.ActiveToolHead = 0;
             product.DisableHeater();
             product.ActiveToolHead = 1;
             product.DisableHeater();
             product.ActiveToolHead = currentActiveToolhead;
+            */
         }
 
-        private void EnableUIButtons()
+        private void EnableUIButtons(bool enableDisable)
         {
             //check the status and enable/disable buttons
-            btnHome.Enabled = connected;
-            btnZero.Enabled = connected;
+            btnHome.Enabled = enableDisable;
+            btnZero.Enabled = enableDisable;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
-            HozzleSetTemp.Enabled = connected;
-            btnEnableHeater.Enabled = connected;
-            btnSetHeaterTemp.Enabled = connected;
-            ToolheadDropdown.Enabled = connected;
-            btnJogRelative.Enabled = connected;
-            btnJogToPoint.Enabled = connected;
+            HozzleSetTemp.Enabled = enableDisable;
+            btnEnableHeater.Enabled = enableDisable;
+            btnSetHeaterTemp.Enabled = enableDisable;
+            ToolheadDropdown.Enabled = enableDisable;
+            btnJogRelative.Enabled = enableDisable;
+            btnJogToPoint.Enabled = enableDisable;
         }
 
         private readonly IProduct product;

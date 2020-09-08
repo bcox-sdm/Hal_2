@@ -3,11 +3,11 @@ ID: 1
 ;Involved Axes: A,B,C,E,F,
 ;StartPos1, StartPos2, StartPos3, StartPos4
 ACNCAPushType,117515359
-ACNCAPushParam,5000
+ACNCAPushParam,0
 ACNCAPushParam,5000
 ACNCAPushParam,0
-ACNCAPushParam,899751
-ACNCAPushParam,286
+ACNCAPushParam,900000
+ACNCAPushParam,0
 
 ID:1
 ;TypeT5_SetVectorParams: Set vector parameters
