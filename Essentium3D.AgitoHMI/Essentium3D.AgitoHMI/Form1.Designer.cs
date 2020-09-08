@@ -39,18 +39,34 @@
             this.lblFile = new System.Windows.Forms.ToolStripStatusLabel();
             this.fileVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnHome = new System.Windows.Forms.Button();
-            this.btnJog = new System.Windows.Forms.Button();
+            this.btnJogRelative = new System.Windows.Forms.Button();
             this.btnZero = new System.Windows.Forms.Button();
             this.btnSelectFile = new System.Windows.Forms.Button();
             this.btnPrint = new System.Windows.Forms.Button();
-            this.cbHozzle1 = new System.Windows.Forms.CheckBox();
-            this.cbHozzle2 = new System.Windows.Forms.CheckBox();
-            this.Hozzle1Val = new System.Windows.Forms.NumericUpDown();
-            this.Hozzle2Val = new System.Windows.Forms.NumericUpDown();
+            this.HozzleSetTemp = new System.Windows.Forms.NumericUpDown();
             this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
+            this.ToolheadDropdown = new System.Windows.Forms.ComboBox();
+            this.label1 = new System.Windows.Forms.Label();
+            this.btnEnableHeater = new System.Windows.Forms.Button();
+            this.btnSetHeaterTemp = new System.Windows.Forms.Button();
+            this.label2 = new System.Windows.Forms.Label();
+            this.btnJogToPoint = new System.Windows.Forms.Button();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
+            this.jogRelativeX = new System.Windows.Forms.TextBox();
+            this.jogRelativeY = new System.Windows.Forms.TextBox();
+            this.jogRelativeZ = new System.Windows.Forms.TextBox();
+            this.label5 = new System.Windows.Forms.Label();
+            this.label6 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label9 = new System.Windows.Forms.Label();
+            this.label10 = new System.Windows.Forms.Label();
+            this.jogPointZ = new System.Windows.Forms.TextBox();
+            this.jogPointY = new System.Windows.Forms.TextBox();
+            this.jogPointX = new System.Windows.Forms.TextBox();
             this.statusStrip.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.Hozzle1Val)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Hozzle2Val)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -74,9 +90,9 @@
             this.ZVal,
             this.lblFile,
             this.fileVal});
-            this.statusStrip.Location = new System.Drawing.Point(0, 151);
+            this.statusStrip.Location = new System.Drawing.Point(0, 339);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(669, 22);
+            this.statusStrip.Size = new System.Drawing.Size(784, 22);
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
             // 
@@ -134,7 +150,7 @@
             // fileVal
             // 
             this.fileVal.Name = "fileVal";
-            this.fileVal.Size = new System.Drawing.Size(173, 17);
+            this.fileVal.Size = new System.Drawing.Size(288, 17);
             this.fileVal.Spring = true;
             // 
             // btnHome
@@ -148,16 +164,16 @@
             this.btnHome.UseVisualStyleBackColor = true;
             this.btnHome.Click += new System.EventHandler(this.btnHome_Click);
             // 
-            // btnJog
+            // btnJogRelative
             // 
-            this.btnJog.Enabled = false;
-            this.btnJog.Location = new System.Drawing.Point(280, 12);
-            this.btnJog.Name = "btnJog";
-            this.btnJog.Size = new System.Drawing.Size(128, 45);
-            this.btnJog.TabIndex = 3;
-            this.btnJog.Text = "Jog";
-            this.btnJog.UseVisualStyleBackColor = true;
-            this.btnJog.Click += new System.EventHandler(this.btnJog_Click);
+            this.btnJogRelative.Enabled = false;
+            this.btnJogRelative.Location = new System.Drawing.Point(672, 74);
+            this.btnJogRelative.Name = "btnJogRelative";
+            this.btnJogRelative.Size = new System.Drawing.Size(75, 23);
+            this.btnJogRelative.TabIndex = 3;
+            this.btnJogRelative.Text = "Jog Relative";
+            this.btnJogRelative.UseVisualStyleBackColor = true;
+            this.btnJogRelative.Click += new System.EventHandler(this.btnJog_Click);
             // 
             // btnZero
             // 
@@ -183,67 +199,27 @@
             // btnPrint
             // 
             this.btnPrint.Enabled = false;
-            this.btnPrint.Location = new System.Drawing.Point(280, 63);
+            this.btnPrint.Location = new System.Drawing.Point(12, 114);
             this.btnPrint.Name = "btnPrint";
-            this.btnPrint.Size = new System.Drawing.Size(128, 45);
+            this.btnPrint.Size = new System.Drawing.Size(262, 45);
             this.btnPrint.TabIndex = 6;
             this.btnPrint.Text = "Print";
             this.btnPrint.UseVisualStyleBackColor = true;
             this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
             // 
-            // cbHozzle1
+            // HozzleSetTemp
             // 
-            this.cbHozzle1.AutoSize = true;
-            this.cbHozzle1.Location = new System.Drawing.Point(530, 28);
-            this.cbHozzle1.Name = "cbHozzle1";
-            this.cbHozzle1.Size = new System.Drawing.Size(103, 17);
-            this.cbHozzle1.TabIndex = 9;
-            this.cbHozzle1.Text = "Enable Hozzle 1";
-            this.cbHozzle1.UseVisualStyleBackColor = true;
-            this.cbHozzle1.CheckedChanged += new System.EventHandler(this.cbHozzle1_CheckedChanged);
-            // 
-            // cbHozzle2
-            // 
-            this.cbHozzle2.AutoSize = true;
-            this.cbHozzle2.Location = new System.Drawing.Point(530, 78);
-            this.cbHozzle2.Name = "cbHozzle2";
-            this.cbHozzle2.Size = new System.Drawing.Size(103, 17);
-            this.cbHozzle2.TabIndex = 10;
-            this.cbHozzle2.Text = "Enable Hozzle 2";
-            this.cbHozzle2.UseVisualStyleBackColor = true;
-            this.cbHozzle2.CheckedChanged += new System.EventHandler(this.cbHozzle2_CheckedChanged);
-            // 
-            // Hozzle1Val
-            // 
-            this.Hozzle1Val.Enabled = false;
-            this.Hozzle1Val.Location = new System.Drawing.Point(424, 26);
-            this.Hozzle1Val.Maximum = new decimal(new int[] {
+            this.HozzleSetTemp.Enabled = false;
+            this.HozzleSetTemp.Location = new System.Drawing.Point(479, 36);
+            this.HozzleSetTemp.Maximum = new decimal(new int[] {
             400,
             0,
             0,
             0});
-            this.Hozzle1Val.Name = "Hozzle1Val";
-            this.Hozzle1Val.Size = new System.Drawing.Size(100, 20);
-            this.Hozzle1Val.TabIndex = 11;
-            this.Hozzle1Val.Value = new decimal(new int[] {
-            220,
-            0,
-            0,
-            0});
-            // 
-            // Hozzle2Val
-            // 
-            this.Hozzle2Val.Enabled = false;
-            this.Hozzle2Val.Location = new System.Drawing.Point(424, 75);
-            this.Hozzle2Val.Maximum = new decimal(new int[] {
-            400,
-            0,
-            0,
-            0});
-            this.Hozzle2Val.Name = "Hozzle2Val";
-            this.Hozzle2Val.Size = new System.Drawing.Size(100, 20);
-            this.Hozzle2Val.TabIndex = 12;
-            this.Hozzle2Val.Value = new decimal(new int[] {
+            this.HozzleSetTemp.Name = "HozzleSetTemp";
+            this.HozzleSetTemp.Size = new System.Drawing.Size(100, 20);
+            this.HozzleSetTemp.TabIndex = 11;
+            this.HozzleSetTemp.Value = new decimal(new int[] {
             220,
             0,
             0,
@@ -253,19 +229,207 @@
             // 
             this.openFileDialog1.FileName = "openFileDialog1";
             // 
+            // ToolheadDropdown
+            // 
+            this.ToolheadDropdown.FormattingEnabled = true;
+            this.ToolheadDropdown.Location = new System.Drawing.Point(303, 36);
+            this.ToolheadDropdown.Name = "ToolheadDropdown";
+            this.ToolheadDropdown.Size = new System.Drawing.Size(125, 21);
+            this.ToolheadDropdown.TabIndex = 12;
+            this.ToolheadDropdown.SelectedIndexChanged += new System.EventHandler(this.ToolheadDropdown_SelectedIndexChanged);
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(300, 12);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(88, 13);
+            this.label1.TabIndex = 13;
+            this.label1.Text = "Select Toolhead:";
+            // 
+            // btnEnableHeater
+            // 
+            this.btnEnableHeater.Location = new System.Drawing.Point(591, 34);
+            this.btnEnableHeater.Name = "btnEnableHeater";
+            this.btnEnableHeater.Size = new System.Drawing.Size(75, 23);
+            this.btnEnableHeater.TabIndex = 14;
+            this.btnEnableHeater.Text = "Enable";
+            this.btnEnableHeater.UseVisualStyleBackColor = true;
+            this.btnEnableHeater.Click += new System.EventHandler(this.EnableHeater_Click);
+            // 
+            // btnSetHeaterTemp
+            // 
+            this.btnSetHeaterTemp.Location = new System.Drawing.Point(672, 34);
+            this.btnSetHeaterTemp.Name = "btnSetHeaterTemp";
+            this.btnSetHeaterTemp.Size = new System.Drawing.Size(75, 23);
+            this.btnSetHeaterTemp.TabIndex = 15;
+            this.btnSetHeaterTemp.Text = "Set";
+            this.btnSetHeaterTemp.UseVisualStyleBackColor = true;
+            this.btnSetHeaterTemp.Click += new System.EventHandler(this.SetHeaterTemp_Click);
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(476, 12);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(135, 13);
+            this.label2.TabIndex = 16;
+            this.label2.Text = "Enable / Set Hozzle Temp:";
+            // 
+            // btnJogToPoint
+            // 
+            this.btnJogToPoint.Location = new System.Drawing.Point(672, 125);
+            this.btnJogToPoint.Name = "btnJogToPoint";
+            this.btnJogToPoint.Size = new System.Drawing.Size(75, 23);
+            this.btnJogToPoint.TabIndex = 17;
+            this.btnJogToPoint.Text = "Jog to Point";
+            this.btnJogToPoint.UseVisualStyleBackColor = true;
+            this.btnJogToPoint.Click += new System.EventHandler(this.btnJogToPoint_Click);
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(300, 79);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(119, 13);
+            this.label3.TabIndex = 18;
+            this.label3.Text = "Relative Jog Distances:";
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(300, 130);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(125, 13);
+            this.label4.TabIndex = 19;
+            this.label4.Text = "Jog to Point Coordinates:";
+            // 
+            // jogRelativeX
+            // 
+            this.jogRelativeX.Location = new System.Drawing.Point(445, 76);
+            this.jogRelativeX.Name = "jogRelativeX";
+            this.jogRelativeX.Size = new System.Drawing.Size(54, 20);
+            this.jogRelativeX.TabIndex = 20;
+            // 
+            // jogRelativeY
+            // 
+            this.jogRelativeY.Location = new System.Drawing.Point(525, 76);
+            this.jogRelativeY.Name = "jogRelativeY";
+            this.jogRelativeY.Size = new System.Drawing.Size(54, 20);
+            this.jogRelativeY.TabIndex = 21;
+            // 
+            // jogRelativeZ
+            // 
+            this.jogRelativeZ.Location = new System.Drawing.Point(605, 76);
+            this.jogRelativeZ.Name = "jogRelativeZ";
+            this.jogRelativeZ.Size = new System.Drawing.Size(54, 20);
+            this.jogRelativeZ.TabIndex = 22;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(425, 79);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(14, 13);
+            this.label5.TabIndex = 23;
+            this.label5.Text = "X";
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(505, 79);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(14, 13);
+            this.label6.TabIndex = 24;
+            this.label6.Text = "Y";
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(585, 79);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(14, 13);
+            this.label7.TabIndex = 25;
+            this.label7.Text = "Z";
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(585, 130);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(14, 13);
+            this.label8.TabIndex = 31;
+            this.label8.Text = "Z";
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(505, 130);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(14, 13);
+            this.label9.TabIndex = 30;
+            this.label9.Text = "Y";
+            // 
+            // label10
+            // 
+            this.label10.AutoSize = true;
+            this.label10.Location = new System.Drawing.Point(425, 130);
+            this.label10.Name = "label10";
+            this.label10.Size = new System.Drawing.Size(14, 13);
+            this.label10.TabIndex = 29;
+            this.label10.Text = "X";
+            // 
+            // jogPointZ
+            // 
+            this.jogPointZ.Location = new System.Drawing.Point(605, 127);
+            this.jogPointZ.Name = "jogPointZ";
+            this.jogPointZ.Size = new System.Drawing.Size(54, 20);
+            this.jogPointZ.TabIndex = 28;
+            // 
+            // jogPointY
+            // 
+            this.jogPointY.Location = new System.Drawing.Point(525, 127);
+            this.jogPointY.Name = "jogPointY";
+            this.jogPointY.Size = new System.Drawing.Size(54, 20);
+            this.jogPointY.TabIndex = 27;
+            // 
+            // jogPointX
+            // 
+            this.jogPointX.Location = new System.Drawing.Point(445, 127);
+            this.jogPointX.Name = "jogPointX";
+            this.jogPointX.Size = new System.Drawing.Size(54, 20);
+            this.jogPointX.TabIndex = 26;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(669, 173);
-            this.Controls.Add(this.Hozzle2Val);
-            this.Controls.Add(this.Hozzle1Val);
-            this.Controls.Add(this.cbHozzle2);
-            this.Controls.Add(this.cbHozzle1);
+            this.ClientSize = new System.Drawing.Size(784, 361);
+            this.Controls.Add(this.label8);
+            this.Controls.Add(this.label9);
+            this.Controls.Add(this.label10);
+            this.Controls.Add(this.jogPointZ);
+            this.Controls.Add(this.jogPointY);
+            this.Controls.Add(this.jogPointX);
+            this.Controls.Add(this.label7);
+            this.Controls.Add(this.label6);
+            this.Controls.Add(this.label5);
+            this.Controls.Add(this.jogRelativeZ);
+            this.Controls.Add(this.jogRelativeY);
+            this.Controls.Add(this.jogRelativeX);
+            this.Controls.Add(this.label4);
+            this.Controls.Add(this.label3);
+            this.Controls.Add(this.btnJogToPoint);
+            this.Controls.Add(this.label2);
+            this.Controls.Add(this.btnSetHeaterTemp);
+            this.Controls.Add(this.btnEnableHeater);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.ToolheadDropdown);
+            this.Controls.Add(this.HozzleSetTemp);
             this.Controls.Add(this.btnPrint);
             this.Controls.Add(this.btnSelectFile);
             this.Controls.Add(this.btnZero);
-            this.Controls.Add(this.btnJog);
+            this.Controls.Add(this.btnJogRelative);
             this.Controls.Add(this.btnHome);
             this.Controls.Add(this.statusStrip);
             this.Controls.Add(this.btnConnect);
@@ -275,8 +439,7 @@
             this.Text = "Agito HMI";
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.Hozzle1Val)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Hozzle2Val)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -294,16 +457,33 @@
         private System.Windows.Forms.ToolStripStatusLabel ZVal;
         private System.Windows.Forms.ToolStripStatusLabel lblFile;
         private System.Windows.Forms.Button btnHome;
-        private System.Windows.Forms.Button btnJog;
+        private System.Windows.Forms.Button btnJogRelative;
         private System.Windows.Forms.Button btnZero;
         private System.Windows.Forms.Button btnSelectFile;
         private System.Windows.Forms.Button btnPrint;
-        private System.Windows.Forms.CheckBox cbHozzle1;
-        private System.Windows.Forms.CheckBox cbHozzle2;
         private System.Windows.Forms.ToolStripStatusLabel fileVal;
-        private System.Windows.Forms.NumericUpDown Hozzle1Val;
-        private System.Windows.Forms.NumericUpDown Hozzle2Val;
+        private System.Windows.Forms.NumericUpDown HozzleSetTemp;
         private System.Windows.Forms.OpenFileDialog openFileDialog1;
+        private System.Windows.Forms.ComboBox ToolheadDropdown;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Button btnEnableHeater;
+        private System.Windows.Forms.Button btnSetHeaterTemp;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Button btnJogToPoint;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.TextBox jogRelativeX;
+        private System.Windows.Forms.TextBox jogRelativeY;
+        private System.Windows.Forms.TextBox jogRelativeZ;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Label label10;
+        private System.Windows.Forms.TextBox jogPointZ;
+        private System.Windows.Forms.TextBox jogPointY;
+        private System.Windows.Forms.TextBox jogPointX;
     }
 }
 
