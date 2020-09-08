@@ -12,10 +12,10 @@ namespace Essentium3D.AgitoHMI
 {
     public partial class Form1 : Form
     {
-        string filePath = string.Empty;
-        bool connected = false;
-        bool heaterEnabled = false;
-        string[] toolheads = new string[] { "Toolhead 1", "Toolhead 2" };
+        private string filePath = string.Empty;
+        private bool connected = false;
+        private bool heaterEnabled = false;
+        private string[] toolheads = new string[] { "Toolhead 1", "Toolhead 2" };
 
         public Form1()
         {
@@ -39,7 +39,6 @@ namespace Essentium3D.AgitoHMI
 
         private void EnableHeater_Click(object sender, EventArgs e)
         {
-            
             if (heaterEnabled)
             {
                 product.DisableHeater();
@@ -102,6 +101,8 @@ namespace Essentium3D.AgitoHMI
                 }
 
                 connected = true;
+                StartMonitoring();
+
                 btnConnect.Text = "Disconnect";
             }
 
@@ -129,7 +130,7 @@ namespace Essentium3D.AgitoHMI
 
             product.EnableAll();
         }
-        
+
         // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
@@ -205,6 +206,27 @@ namespace Essentium3D.AgitoHMI
 
         private readonly IProduct product;
 
-        
+        private void StartMonitoring()
+        {
+            Thread monThread = new Thread(MonProc);
+            monThread.IsBackground = true;
+            monThread.Start(product);
+        }
+
+        private void MonProc(object prodduct)
+        {
+            IProduct p = product as IProduct;
+            while (p.IsConnected)
+            {
+                Thread.Sleep(500);
+                X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
+                Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
+                Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
+
+                X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
+                Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
+                Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
+            }
+        }
     }
 }
