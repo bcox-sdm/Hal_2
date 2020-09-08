@@ -1,17 +1,11 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.IO;
-using System.Linq;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
@@ -26,6 +20,7 @@ namespace Essentium3D.AgitoHMI
         public Form1()
         {
             InitializeComponent();
+            Console.SetOut(new ConsoleRedirect(debugText));
 
             EnableUIButtons();
 
@@ -78,8 +73,9 @@ namespace Essentium3D.AgitoHMI
 
         private void btnConnect_Click(object sender, EventArgs e)
         {
+            Logger.WriteLine("Connecting ...");
             //connect code here
-            if(connected)
+            if (connected)
             {
                 if (product.IsConnected)
                 {
@@ -112,7 +108,6 @@ namespace Essentium3D.AgitoHMI
             //enable/disable buttons
             EnableUIButtons();
         }
-
 
         private void btnHome_Click(object sender, EventArgs e)
         {
@@ -156,7 +151,7 @@ namespace Essentium3D.AgitoHMI
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
             string file = string.Empty;
-            if(openFileDialog1.ShowDialog()== DialogResult.OK)
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
@@ -164,10 +159,7 @@ namespace Essentium3D.AgitoHMI
                 product.FileDirectory = Path.GetDirectoryName(filePath);
                 product.FileName = file;
             }
-            lblFile.Text = file;
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
-
-            
         }
 
         private void btnPrint_Click(object sender, EventArgs e)
@@ -199,7 +191,7 @@ namespace Essentium3D.AgitoHMI
 
         private void EnableUIButtons()
         {
-            //check the status and enable/disable buttons 
+            //check the status and enable/disable buttons
             btnHome.Enabled = connected;
             btnZero.Enabled = connected;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);

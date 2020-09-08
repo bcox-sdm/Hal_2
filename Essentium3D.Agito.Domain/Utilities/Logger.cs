@@ -1,9 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Domain.Utilities
 {
@@ -28,12 +23,7 @@ namespace Essentium3D.Agito.Domain.Utilities
             Console.SetCursorPosition(0, Console.CursorTop - 1);
             Console.SetCursorPosition(0, Console.CursorTop);
             Console.Write(new string(' ', Console.WindowWidth));
-            Console.SetCursorPosition(0, currentLineCursor -1);
-
-
+            Console.SetCursorPosition(0, currentLineCursor - 1);
         }
-
-
-
     }
 }
