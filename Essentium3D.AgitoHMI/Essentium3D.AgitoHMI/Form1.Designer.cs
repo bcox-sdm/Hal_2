@@ -30,6 +30,7 @@
         {
             this.btnConnect = new System.Windows.Forms.Button();
             this.statusStrip = new System.Windows.Forms.StatusStrip();
+            this.T1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblX0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.X0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblY0 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -69,6 +70,7 @@
             this.LimitValue = new System.Windows.Forms.Label();
             this.debugText = new System.Windows.Forms.TextBox();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
+            this.T0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblX1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.X1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblY1 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -76,11 +78,10 @@
             this.lblZ1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.Z1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripStatusLabel8 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.T0 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.T1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
+            this.statusStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -104,12 +105,20 @@
             this.lblZ0,
             this.Z0Val,
             this.fileVal});
-            this.statusStrip.Location = new System.Drawing.Point(0, 295);
+            this.statusStrip.Location = new System.Drawing.Point(0, 397);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(655, 22);
+            this.statusStrip.Size = new System.Drawing.Size(758, 22);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
+            // 
+            // T1
+            // 
+            this.T1.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.T1.ForeColor = System.Drawing.Color.Blue;
+            this.T1.Name = "T1";
+            this.T1.Size = new System.Drawing.Size(23, 17);
+            this.T1.Text = "T1";
             // 
             // lblX0
             // 
@@ -159,7 +168,7 @@
             // fileVal
             // 
             this.fileVal.Name = "fileVal";
-            this.fileVal.Size = new System.Drawing.Size(130, 17);
+            this.fileVal.Size = new System.Drawing.Size(264, 17);
             this.fileVal.Spring = true;
             // 
             // btnHome
@@ -448,11 +457,11 @@
             // 
             // debugText
             // 
-            this.debugText.Location = new System.Drawing.Point(12, 114);
+            this.debugText.Location = new System.Drawing.Point(13, 175);
             this.debugText.Multiline = true;
             this.debugText.Name = "debugText";
             this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.debugText.Size = new System.Drawing.Size(621, 141);
+            this.debugText.Size = new System.Drawing.Size(734, 186);
             this.debugText.TabIndex = 13;
             // 
             // statusStrip1
@@ -466,12 +475,20 @@
             this.lblZ1,
             this.Z1Val,
             this.toolStripStatusLabel8});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 273);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 375);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(655, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(758, 22);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
+            // 
+            // T0
+            // 
+            this.T0.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.T0.ForeColor = System.Drawing.Color.Blue;
+            this.T0.Name = "T0";
+            this.T0.Size = new System.Drawing.Size(23, 17);
+            this.T0.Text = "T0";
             // 
             // lblX1
             // 
@@ -521,30 +538,14 @@
             // toolStripStatusLabel8
             // 
             this.toolStripStatusLabel8.Name = "toolStripStatusLabel8";
-            this.toolStripStatusLabel8.Size = new System.Drawing.Size(161, 17);
+            this.toolStripStatusLabel8.Size = new System.Drawing.Size(264, 17);
             this.toolStripStatusLabel8.Spring = true;
-            // 
-            // T0
-            // 
-            this.T0.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.T0.ForeColor = System.Drawing.Color.Blue;
-            this.T0.Name = "T0";
-            this.T0.Size = new System.Drawing.Size(23, 17);
-            this.T0.Text = "T0";
-            // 
-            // T1
-            // 
-            this.T1.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.T1.ForeColor = System.Drawing.Color.Blue;
-            this.T1.Name = "T1";
-            this.T1.Size = new System.Drawing.Size(23, 17);
-            this.T1.Text = "T1";
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(784, 361);
+            this.ClientSize = new System.Drawing.Size(758, 419);
             this.Controls.Add(this.LimitValue);
             this.Controls.Add(this.label11);
             this.Controls.Add(this.ToolheadXLimit);
@@ -569,13 +570,8 @@
             this.Controls.Add(this.label1);
             this.Controls.Add(this.ToolheadDropdown);
             this.Controls.Add(this.HozzleSetTemp);
-            this.ClientSize = new System.Drawing.Size(655, 317);
             this.Controls.Add(this.statusStrip1);
             this.Controls.Add(this.debugText);
-            this.Controls.Add(this.Hozzle2Val);
-            this.Controls.Add(this.Hozzle1Val);
-            this.Controls.Add(this.cbHozzle2);
-            this.Controls.Add(this.cbHozzle1);
             this.Controls.Add(this.btnPrint);
             this.Controls.Add(this.btnSelectFile);
             this.Controls.Add(this.btnZero);
@@ -591,6 +587,8 @@
             this.statusStrip.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).EndInit();
+            this.statusStrip1.ResumeLayout(false);
+            this.statusStrip1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
