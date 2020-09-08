@@ -65,8 +65,12 @@
             this.jogPointZ = new System.Windows.Forms.TextBox();
             this.jogPointY = new System.Windows.Forms.TextBox();
             this.jogPointX = new System.Windows.Forms.TextBox();
+            this.ToolheadXLimit = new System.Windows.Forms.TrackBar();
+            this.label11 = new System.Windows.Forms.Label();
+            this.LimitValue = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -167,7 +171,7 @@
             // btnJogRelative
             // 
             this.btnJogRelative.Enabled = false;
-            this.btnJogRelative.Location = new System.Drawing.Point(672, 74);
+            this.btnJogRelative.Location = new System.Drawing.Point(672, 57);
             this.btnJogRelative.Name = "btnJogRelative";
             this.btnJogRelative.Size = new System.Drawing.Size(75, 23);
             this.btnJogRelative.TabIndex = 3;
@@ -210,7 +214,7 @@
             // HozzleSetTemp
             // 
             this.HozzleSetTemp.Enabled = false;
-            this.HozzleSetTemp.Location = new System.Drawing.Point(479, 36);
+            this.HozzleSetTemp.Location = new System.Drawing.Point(479, 29);
             this.HozzleSetTemp.Maximum = new decimal(new int[] {
             400,
             0,
@@ -232,7 +236,7 @@
             // ToolheadDropdown
             // 
             this.ToolheadDropdown.FormattingEnabled = true;
-            this.ToolheadDropdown.Location = new System.Drawing.Point(303, 36);
+            this.ToolheadDropdown.Location = new System.Drawing.Point(303, 28);
             this.ToolheadDropdown.Name = "ToolheadDropdown";
             this.ToolheadDropdown.Size = new System.Drawing.Size(125, 21);
             this.ToolheadDropdown.TabIndex = 12;
@@ -249,7 +253,7 @@
             // 
             // btnEnableHeater
             // 
-            this.btnEnableHeater.Location = new System.Drawing.Point(591, 34);
+            this.btnEnableHeater.Location = new System.Drawing.Point(591, 28);
             this.btnEnableHeater.Name = "btnEnableHeater";
             this.btnEnableHeater.Size = new System.Drawing.Size(75, 23);
             this.btnEnableHeater.TabIndex = 14;
@@ -259,7 +263,7 @@
             // 
             // btnSetHeaterTemp
             // 
-            this.btnSetHeaterTemp.Location = new System.Drawing.Point(672, 34);
+            this.btnSetHeaterTemp.Location = new System.Drawing.Point(672, 28);
             this.btnSetHeaterTemp.Name = "btnSetHeaterTemp";
             this.btnSetHeaterTemp.Size = new System.Drawing.Size(75, 23);
             this.btnSetHeaterTemp.TabIndex = 15;
@@ -278,7 +282,7 @@
             // 
             // btnJogToPoint
             // 
-            this.btnJogToPoint.Location = new System.Drawing.Point(672, 125);
+            this.btnJogToPoint.Location = new System.Drawing.Point(672, 86);
             this.btnJogToPoint.Name = "btnJogToPoint";
             this.btnJogToPoint.Size = new System.Drawing.Size(75, 23);
             this.btnJogToPoint.TabIndex = 17;
@@ -289,7 +293,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(300, 79);
+            this.label3.Location = new System.Drawing.Point(300, 62);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(119, 13);
             this.label3.TabIndex = 18;
@@ -298,7 +302,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(300, 130);
+            this.label4.Location = new System.Drawing.Point(300, 91);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(125, 13);
             this.label4.TabIndex = 19;
@@ -306,29 +310,32 @@
             // 
             // jogRelativeX
             // 
-            this.jogRelativeX.Location = new System.Drawing.Point(445, 76);
+            this.jogRelativeX.Location = new System.Drawing.Point(445, 59);
             this.jogRelativeX.Name = "jogRelativeX";
             this.jogRelativeX.Size = new System.Drawing.Size(54, 20);
             this.jogRelativeX.TabIndex = 20;
+            this.jogRelativeX.Text = "0";
             // 
             // jogRelativeY
             // 
-            this.jogRelativeY.Location = new System.Drawing.Point(525, 76);
+            this.jogRelativeY.Location = new System.Drawing.Point(525, 59);
             this.jogRelativeY.Name = "jogRelativeY";
             this.jogRelativeY.Size = new System.Drawing.Size(54, 20);
             this.jogRelativeY.TabIndex = 21;
+            this.jogRelativeY.Text = "0";
             // 
             // jogRelativeZ
             // 
-            this.jogRelativeZ.Location = new System.Drawing.Point(605, 76);
+            this.jogRelativeZ.Location = new System.Drawing.Point(605, 59);
             this.jogRelativeZ.Name = "jogRelativeZ";
             this.jogRelativeZ.Size = new System.Drawing.Size(54, 20);
             this.jogRelativeZ.TabIndex = 22;
+            this.jogRelativeZ.Text = "0";
             // 
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(425, 79);
+            this.label5.Location = new System.Drawing.Point(425, 62);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(14, 13);
             this.label5.TabIndex = 23;
@@ -337,7 +344,7 @@
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(505, 79);
+            this.label6.Location = new System.Drawing.Point(505, 62);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(14, 13);
             this.label6.TabIndex = 24;
@@ -346,7 +353,7 @@
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(585, 79);
+            this.label7.Location = new System.Drawing.Point(585, 62);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(14, 13);
             this.label7.TabIndex = 25;
@@ -355,7 +362,7 @@
             // label8
             // 
             this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(585, 130);
+            this.label8.Location = new System.Drawing.Point(585, 91);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(14, 13);
             this.label8.TabIndex = 31;
@@ -364,7 +371,7 @@
             // label9
             // 
             this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(505, 130);
+            this.label9.Location = new System.Drawing.Point(505, 91);
             this.label9.Name = "label9";
             this.label9.Size = new System.Drawing.Size(14, 13);
             this.label9.TabIndex = 30;
@@ -373,7 +380,7 @@
             // label10
             // 
             this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(425, 130);
+            this.label10.Location = new System.Drawing.Point(425, 91);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(14, 13);
             this.label10.TabIndex = 29;
@@ -381,30 +388,67 @@
             // 
             // jogPointZ
             // 
-            this.jogPointZ.Location = new System.Drawing.Point(605, 127);
+            this.jogPointZ.Location = new System.Drawing.Point(605, 88);
             this.jogPointZ.Name = "jogPointZ";
             this.jogPointZ.Size = new System.Drawing.Size(54, 20);
             this.jogPointZ.TabIndex = 28;
+            this.jogPointZ.Text = "0";
             // 
             // jogPointY
             // 
-            this.jogPointY.Location = new System.Drawing.Point(525, 127);
+            this.jogPointY.Location = new System.Drawing.Point(525, 88);
             this.jogPointY.Name = "jogPointY";
             this.jogPointY.Size = new System.Drawing.Size(54, 20);
             this.jogPointY.TabIndex = 27;
+            this.jogPointY.Text = "0";
             // 
             // jogPointX
             // 
-            this.jogPointX.Location = new System.Drawing.Point(445, 127);
+            this.jogPointX.Location = new System.Drawing.Point(445, 88);
             this.jogPointX.Name = "jogPointX";
             this.jogPointX.Size = new System.Drawing.Size(54, 20);
             this.jogPointX.TabIndex = 26;
+            this.jogPointX.Text = "0";
+            // 
+            // ToolheadXLimit
+            // 
+            this.ToolheadXLimit.LargeChange = 75;
+            this.ToolheadXLimit.Location = new System.Drawing.Point(303, 124);
+            this.ToolheadXLimit.Maximum = 830;
+            this.ToolheadXLimit.Minimum = 70;
+            this.ToolheadXLimit.Name = "ToolheadXLimit";
+            this.ToolheadXLimit.Size = new System.Drawing.Size(363, 45);
+            this.ToolheadXLimit.TabIndex = 32;
+            this.ToolheadXLimit.TickFrequency = 10;
+            this.ToolheadXLimit.Value = 75;
+            this.ToolheadXLimit.Scroll += new System.EventHandler(this.ToolheadXLimit_Scroll);
+            // 
+            // label11
+            // 
+            this.label11.AutoSize = true;
+            this.label11.Location = new System.Drawing.Point(672, 130);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(31, 13);
+            this.label11.TabIndex = 33;
+            this.label11.Text = "Limit:";
+            // 
+            // LimitValue
+            // 
+            this.LimitValue.AutoSize = true;
+            this.LimitValue.Location = new System.Drawing.Point(709, 130);
+            this.LimitValue.Name = "LimitValue";
+            this.LimitValue.Size = new System.Drawing.Size(13, 13);
+            this.LimitValue.TabIndex = 34;
+            this.LimitValue.Text = "0";
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(784, 361);
+            this.Controls.Add(this.LimitValue);
+            this.Controls.Add(this.label11);
+            this.Controls.Add(this.ToolheadXLimit);
             this.Controls.Add(this.label8);
             this.Controls.Add(this.label9);
             this.Controls.Add(this.label10);
@@ -440,6 +484,7 @@
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -484,6 +529,9 @@
         private System.Windows.Forms.TextBox jogPointZ;
         private System.Windows.Forms.TextBox jogPointY;
         private System.Windows.Forms.TextBox jogPointX;
+        private System.Windows.Forms.TrackBar ToolheadXLimit;
+        private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.Label LimitValue;
     }
 }
 

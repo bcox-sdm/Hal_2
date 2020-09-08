@@ -479,13 +479,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void SetHeaterTemp(double temp)
         {
             Heater heater = ToolHeads[ActiveToolHead].Heater;
-            Controller2.SetRegister<int>(heater.TemperatureReference.ToString(), (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+            Controller0.SetRegister<int>(heater.TemperatureReference.ToString(), (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
         }
 
         public double GetHeaterTemp(int toolHead)
         {
             Heater heater = ToolHeads[toolHead].Heater;
-            return Controller2.GetRegister<int>(heater.Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+            return Controller0.GetRegister<int>(heater.Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
         }
 
 

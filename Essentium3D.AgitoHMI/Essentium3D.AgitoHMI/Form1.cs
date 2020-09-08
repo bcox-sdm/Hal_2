@@ -21,7 +21,6 @@ namespace Essentium3D.AgitoHMI
         string filePath = string.Empty;
         bool connected = false;
         bool heaterEnabled = false;
-        HSE_HeaterID selectedToolhead;
         string[] toolheads = new string[] { "Toolhead 1", "Toolhead 2" };
 
         public Form1()
@@ -32,16 +31,15 @@ namespace Essentium3D.AgitoHMI
 
             product = new DualHeadHSE();
 
-            selectedToolhead = GetSelectedToolhead();
-
             ToolheadDropdown.DataSource = toolheads;
             ToolheadDropdown.DropDownStyle = ComboBoxStyle.DropDownList;
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
         {
-            selectedToolhead = GetSelectedToolhead();
+            product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
             btnSetHeaterTemp.Enabled = false;
+            btnEnableHeater.Text = "Enable";
         }
 
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -49,7 +47,7 @@ namespace Essentium3D.AgitoHMI
             
             if (heaterEnabled)
             {
-                //product.DisableHeater(selectedHeater);
+                product.DisableHeater();
 
                 btnSetHeaterTemp.Enabled = false;
                 heaterEnabled = false;
@@ -57,7 +55,7 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                //product.EnableHeater(selectedHeater);
+                product.EnableHeater();
 
                 btnSetHeaterTemp.Enabled = true;
                 heaterEnabled = true;
@@ -67,7 +65,15 @@ namespace Essentium3D.AgitoHMI
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            product.SetHeaterTemp((double)HozzleSetTemp.Value, selectedToolhead);
+            product.SetHeaterTemp((double)HozzleSetTemp.Value);
+        }
+
+        private void ToolheadXLimit_Scroll(object sender, EventArgs e)
+        {
+            LimitValue.Text = ToolheadXLimit.Value.ToString();
+
+            product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
+            product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
         }
 
         private void btnConnect_Click(object sender, EventArgs e)
@@ -110,8 +116,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnHome_Click(object sender, EventArgs e)
         {
-            product.ToolHeads[0].X.SetPositionLimits(-5, 750);
-            product.ToolHeads[1].X.SetPositionLimits(150, 905);
             product.HomeAll();
             while (product.IsHoming)
             {
@@ -123,6 +127,11 @@ namespace Essentium3D.AgitoHMI
             }
 
             product.SetHomePositions(); //Home and SetOffsets
+
+            LimitValue.Text = "0";
+            product.ToolHeads[0].X.SetPositionLimits(-5, 750);
+            product.ToolHeads[1].X.SetPositionLimits(150, 905);
+
             product.EnableAll();
         }
         
@@ -131,15 +140,12 @@ namespace Essentium3D.AgitoHMI
         {
             //product.ZSpeed = 25;
             //product.XYSpeed = 100;
-            
-            product.ToolHeads[ToolheadDropdown.SelectedIndex].X.MoveRelative(Directions.NEGATIVE, Convert.ToDouble(jogRelativeX), 20);
-            product.ToolHeads[ToolheadDropdown.SelectedIndex].Y.MoveRelative(Directions.NEGATIVE, Convert.ToDouble(jogRelativeY), 20);
-            product.ToolHeads[ToolheadDropdown.SelectedIndex].Z.MoveRelative(Directions.NEGATIVE, Convert.ToDouble(jogRelativeZ), 20);
+            product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
         }
 
         private void btnJogToPoint_Click(object sender, EventArgs e)
         {
-            product.MoveToPoint(Convert.ToDouble(jogPointX), Convert.ToDouble(jogPointY), Convert.ToDouble(jogPointZ));
+            product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
         }
 
         private void btnZero_Click(object sender, EventArgs e)
@@ -169,10 +175,13 @@ namespace Essentium3D.AgitoHMI
             product.SetCNCStepMode(ON_OFF.OFF);
             product.SetFeedRateOverride(100);
 
-            product.EnableHeater(HSE_HeaterID.H0);
-            //product.SetHeaterTemp((double)Hozzle1Val.Value, HSE_HeaterID.H0);
-            product.EnableHeater(HSE_HeaterID.H1);
-            //product.SetHeaterTemp((double)Hozzle2Val.Value, HSE_HeaterID.H1);
+            int currentActiveToolhead = product.ActiveToolHead;
+            product.ActiveToolHead = 0;
+            product.EnableHeater();
+            product.ActiveToolHead = 1;
+            product.EnableHeater();
+            product.ActiveToolHead = currentActiveToolhead;
+
             product.StartCNC();
 
             while (product.IsPrinting)
@@ -180,8 +189,12 @@ namespace Essentium3D.AgitoHMI
                 Thread.Sleep(500);
             }
 
-            product.DisableHeater(HSE_HeaterID.H0);
-            product.DisableHeater(HSE_HeaterID.H1);
+            currentActiveToolhead = product.ActiveToolHead;
+            product.ActiveToolHead = 0;
+            product.DisableHeater();
+            product.ActiveToolHead = 1;
+            product.DisableHeater();
+            product.ActiveToolHead = currentActiveToolhead;
         }
 
         private void EnableUIButtons()
@@ -190,29 +203,12 @@ namespace Essentium3D.AgitoHMI
             btnHome.Enabled = connected;
             btnZero.Enabled = connected;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
+            HozzleSetTemp.Enabled = connected;
             btnEnableHeater.Enabled = connected;
             btnSetHeaterTemp.Enabled = connected;
             ToolheadDropdown.Enabled = connected;
             btnJogRelative.Enabled = connected;
             btnJogToPoint.Enabled = connected;
-        }
-
-        private HSE_HeaterID GetSelectedToolhead()
-        {
-            int SelectedHeaterID = ToolheadDropdown.SelectedIndex;
-            HSE_HeaterID returnValue = HSE_HeaterID.H0;
-
-            switch (SelectedHeaterID)
-            {
-                case 0:
-                    returnValue = HSE_HeaterID.H0;
-                    break;
-                case 1:
-                    returnValue = HSE_HeaterID.H1;
-                    break;
-            }
-
-            return returnValue;
         }
 
         private readonly IProduct product;
