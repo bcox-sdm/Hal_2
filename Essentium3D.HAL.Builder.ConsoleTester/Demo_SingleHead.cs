@@ -60,8 +60,9 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.SetCNCStepMode(ON_OFF.OFF);
                 product.SetFeedRateOverride(100);
 
-                product.EnableHeater(HSE_HeaterID.H0);
-                product.SetHeaterTemp(220, HSE_HeaterID.H0);
+                product.ActiveToolHead = 0;
+                product.EnableHeater();
+                product.SetHeaterTemp(220);
                 product.FileDirectory = "Gcodes\\";
                 product.FileName = "Test06 -SingleHead_Square_RealPrint.gcode";
                 product.StartCNC();
@@ -71,7 +72,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                     Logger.WriteLine($" X0 Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
                                     $"  Y0 Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
                                     $"  Z0 Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}" +
-                                    $"  H0 Temp:{product.GetHeaterTemp(HSE_HeaterID.H0)}");
+                                    $"  H0 Temp:{product.GetHeaterTemp(0)}");
                     Logger.WriteLine($"Print Progress: {product.ReportPrintProgress()}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();
@@ -80,7 +81,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
 
                 }
 
-                product.DisableHeater(HSE_HeaterID.H0);
+                product.DisableHeater();
                 Logger.WriteLine($"X Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
                                  $"  Y Pos:{product.ToolHeads[0].Y.Position:00.00} Vel:{product.ToolHeads[0].Y.Velocity:00.00}" +
                                  $"  Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");

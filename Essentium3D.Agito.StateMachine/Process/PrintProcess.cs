@@ -128,7 +128,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
         public void SetBedLevel(double z, double y, double x, bool autoBedLevel) => throw new NotImplementedException("Missing Bed Level");
         //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
-        public void SetHozzleRefTemp(double temp) => _product.SetStandbyTemp(temp, HSE_HeaterID.H0);
+        public void SetHozzleRefTemp(double temp) => _product.SetStandbyTemp(temp);
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
         public void SetXYVelocity(double velocity) => _product.XYSpeed = velocity;
         public void SetZVelocity(double velocity) => _product.ZSpeed = velocity;
@@ -151,10 +151,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                 switch (heaterID)
                 {
                     case HSE_HeaterID.H0:
-                        _product.SetHeaterTemp(temp, HSE_HeaterID.H0);
+                        _product.ActiveToolHead = 0;
+                        _product.SetHeaterTemp(temp);
                         break;
                     case HSE_HeaterID.H1:
-                        _product.SetHeaterTemp(temp, HSE_HeaterID.H1);
+                        _product.ActiveToolHead = 1;
+                        _product.SetHeaterTemp(temp);
                         break;
                     default:
                         break;
