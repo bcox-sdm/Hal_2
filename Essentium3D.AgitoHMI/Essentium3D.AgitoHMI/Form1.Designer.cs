@@ -30,13 +30,12 @@
         {
             this.btnConnect = new System.Windows.Forms.Button();
             this.statusStrip = new System.Windows.Forms.StatusStrip();
-            this.lblX = new System.Windows.Forms.ToolStripStatusLabel();
-            this.XVal = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblY = new System.Windows.Forms.ToolStripStatusLabel();
-            this.YVal = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblZ = new System.Windows.Forms.ToolStripStatusLabel();
-            this.ZVal = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblFile = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblX0 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.X0Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblY0 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.Y0Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblZ0 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.Z0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.fileVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnHome = new System.Windows.Forms.Button();
             this.btnJog = new System.Windows.Forms.Button();
@@ -48,9 +47,21 @@
             this.Hozzle1Val = new System.Windows.Forms.NumericUpDown();
             this.Hozzle2Val = new System.Windows.Forms.NumericUpDown();
             this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
+            this.debugText = new System.Windows.Forms.TextBox();
+            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
+            this.lblX1 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.X1Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblY1 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.Y1Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblZ1 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.Z1Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripStatusLabel8 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.T0 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.T1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Hozzle1Val)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Hozzle2Val)).BeginInit();
+            this.statusStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -66,75 +77,70 @@
             // statusStrip
             // 
             this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.lblX,
-            this.XVal,
-            this.lblY,
-            this.YVal,
-            this.lblZ,
-            this.ZVal,
-            this.lblFile,
+            this.T1,
+            this.lblX0,
+            this.X0Val,
+            this.lblY0,
+            this.Y0Val,
+            this.lblZ0,
+            this.Z0Val,
             this.fileVal});
-            this.statusStrip.Location = new System.Drawing.Point(0, 151);
+            this.statusStrip.Location = new System.Drawing.Point(0, 295);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(669, 22);
+            this.statusStrip.Size = new System.Drawing.Size(655, 22);
+            this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
             // 
-            // lblX
+            // lblX0
             // 
-            this.lblX.AutoSize = false;
-            this.lblX.Name = "lblX";
-            this.lblX.Size = new System.Drawing.Size(32, 17);
-            this.lblX.Text = "X:";
+            this.lblX0.AutoSize = false;
+            this.lblX0.Name = "lblX0";
+            this.lblX0.Size = new System.Drawing.Size(32, 17);
+            this.lblX0.Text = "X:";
             // 
-            // XVal
+            // X0Val
             // 
-            this.XVal.AutoSize = false;
-            this.XVal.Name = "XVal";
-            this.XVal.Size = new System.Drawing.Size(120, 17);
-            this.XVal.Text = "0";
-            this.XVal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.X0Val.AutoSize = false;
+            this.X0Val.Name = "X0Val";
+            this.X0Val.Size = new System.Drawing.Size(120, 17);
+            this.X0Val.Text = "0";
+            this.X0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblY
+            // lblY0
             // 
-            this.lblY.AutoSize = false;
-            this.lblY.Name = "lblY";
-            this.lblY.Size = new System.Drawing.Size(32, 17);
-            this.lblY.Text = "Y:";
+            this.lblY0.AutoSize = false;
+            this.lblY0.Name = "lblY0";
+            this.lblY0.Size = new System.Drawing.Size(32, 17);
+            this.lblY0.Text = "Y:";
             // 
-            // YVal
+            // Y0Val
             // 
-            this.YVal.AutoSize = false;
-            this.YVal.Name = "YVal";
-            this.YVal.Size = new System.Drawing.Size(120, 17);
-            this.YVal.Text = "0";
-            this.YVal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.Y0Val.AutoSize = false;
+            this.Y0Val.Name = "Y0Val";
+            this.Y0Val.Size = new System.Drawing.Size(120, 17);
+            this.Y0Val.Text = "0";
+            this.Y0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblZ
+            // lblZ0
             // 
-            this.lblZ.AutoSize = false;
-            this.lblZ.Name = "lblZ";
-            this.lblZ.Size = new System.Drawing.Size(32, 17);
-            this.lblZ.Text = "Z:";
+            this.lblZ0.AutoSize = false;
+            this.lblZ0.Name = "lblZ0";
+            this.lblZ0.Size = new System.Drawing.Size(32, 17);
+            this.lblZ0.Text = "Z:";
             // 
-            // ZVal
+            // Z0Val
             // 
-            this.ZVal.AutoSize = false;
-            this.ZVal.Name = "ZVal";
-            this.ZVal.Size = new System.Drawing.Size(120, 17);
-            this.ZVal.Text = "0";
-            this.ZVal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblFile
-            // 
-            this.lblFile.Name = "lblFile";
-            this.lblFile.Size = new System.Drawing.Size(25, 17);
-            this.lblFile.Text = "File";
+            this.Z0Val.AutoSize = false;
+            this.Z0Val.Name = "Z0Val";
+            this.Z0Val.Size = new System.Drawing.Size(120, 17);
+            this.Z0Val.Text = "0";
+            this.Z0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // fileVal
             // 
             this.fileVal.Name = "fileVal";
-            this.fileVal.Size = new System.Drawing.Size(173, 17);
+            this.fileVal.Size = new System.Drawing.Size(130, 17);
             this.fileVal.Spring = true;
             // 
             // btnHome
@@ -253,11 +259,107 @@
             // 
             this.openFileDialog1.FileName = "openFileDialog1";
             // 
+            // debugText
+            // 
+            this.debugText.Location = new System.Drawing.Point(12, 114);
+            this.debugText.Multiline = true;
+            this.debugText.Name = "debugText";
+            this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.debugText.Size = new System.Drawing.Size(621, 141);
+            this.debugText.TabIndex = 13;
+            // 
+            // statusStrip1
+            // 
+            this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.T0,
+            this.lblX1,
+            this.X1Val,
+            this.lblY1,
+            this.Y1Val,
+            this.lblZ1,
+            this.Z1Val,
+            this.toolStripStatusLabel8});
+            this.statusStrip1.Location = new System.Drawing.Point(0, 273);
+            this.statusStrip1.Name = "statusStrip1";
+            this.statusStrip1.Size = new System.Drawing.Size(655, 22);
+            this.statusStrip1.SizingGrip = false;
+            this.statusStrip1.TabIndex = 14;
+            this.statusStrip1.Text = "statusStrip1";
+            // 
+            // lblX1
+            // 
+            this.lblX1.AutoSize = false;
+            this.lblX1.Name = "lblX1";
+            this.lblX1.Size = new System.Drawing.Size(32, 17);
+            this.lblX1.Text = "X:";
+            // 
+            // X1Val
+            // 
+            this.X1Val.AutoSize = false;
+            this.X1Val.Name = "X1Val";
+            this.X1Val.Size = new System.Drawing.Size(120, 17);
+            this.X1Val.Text = "0";
+            this.X1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblY1
+            // 
+            this.lblY1.AutoSize = false;
+            this.lblY1.Name = "lblY1";
+            this.lblY1.Size = new System.Drawing.Size(32, 17);
+            this.lblY1.Text = "Y:";
+            // 
+            // Y1Val
+            // 
+            this.Y1Val.AutoSize = false;
+            this.Y1Val.Name = "Y1Val";
+            this.Y1Val.Size = new System.Drawing.Size(120, 17);
+            this.Y1Val.Text = "0";
+            this.Y1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblZ1
+            // 
+            this.lblZ1.AutoSize = false;
+            this.lblZ1.Name = "lblZ1";
+            this.lblZ1.Size = new System.Drawing.Size(32, 17);
+            this.lblZ1.Text = "Z:";
+            // 
+            // Z1Val
+            // 
+            this.Z1Val.AutoSize = false;
+            this.Z1Val.Name = "Z1Val";
+            this.Z1Val.Size = new System.Drawing.Size(120, 17);
+            this.Z1Val.Text = "0";
+            this.Z1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // toolStripStatusLabel8
+            // 
+            this.toolStripStatusLabel8.Name = "toolStripStatusLabel8";
+            this.toolStripStatusLabel8.Size = new System.Drawing.Size(161, 17);
+            this.toolStripStatusLabel8.Spring = true;
+            // 
+            // T0
+            // 
+            this.T0.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.T0.ForeColor = System.Drawing.Color.Blue;
+            this.T0.Name = "T0";
+            this.T0.Size = new System.Drawing.Size(23, 17);
+            this.T0.Text = "T0";
+            // 
+            // T1
+            // 
+            this.T1.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.T1.ForeColor = System.Drawing.Color.Blue;
+            this.T1.Name = "T1";
+            this.T1.Size = new System.Drawing.Size(23, 17);
+            this.T1.Text = "T1";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(669, 173);
+            this.ClientSize = new System.Drawing.Size(655, 317);
+            this.Controls.Add(this.statusStrip1);
+            this.Controls.Add(this.debugText);
             this.Controls.Add(this.Hozzle2Val);
             this.Controls.Add(this.Hozzle1Val);
             this.Controls.Add(this.cbHozzle2);
@@ -277,6 +379,8 @@
             this.statusStrip.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Hozzle1Val)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Hozzle2Val)).EndInit();
+            this.statusStrip1.ResumeLayout(false);
+            this.statusStrip1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -286,13 +390,12 @@
 
         private System.Windows.Forms.Button btnConnect;
         private System.Windows.Forms.StatusStrip statusStrip;
-        private System.Windows.Forms.ToolStripStatusLabel lblX;
-        private System.Windows.Forms.ToolStripStatusLabel XVal;
-        private System.Windows.Forms.ToolStripStatusLabel lblY;
-        private System.Windows.Forms.ToolStripStatusLabel YVal;
-        private System.Windows.Forms.ToolStripStatusLabel lblZ;
-        private System.Windows.Forms.ToolStripStatusLabel ZVal;
-        private System.Windows.Forms.ToolStripStatusLabel lblFile;
+        private System.Windows.Forms.ToolStripStatusLabel lblX0;
+        private System.Windows.Forms.ToolStripStatusLabel X0Val;
+        private System.Windows.Forms.ToolStripStatusLabel lblY0;
+        private System.Windows.Forms.ToolStripStatusLabel Y0Val;
+        private System.Windows.Forms.ToolStripStatusLabel lblZ0;
+        private System.Windows.Forms.ToolStripStatusLabel Z0Val;
         private System.Windows.Forms.Button btnHome;
         private System.Windows.Forms.Button btnJog;
         private System.Windows.Forms.Button btnZero;
@@ -304,6 +407,17 @@
         private System.Windows.Forms.NumericUpDown Hozzle1Val;
         private System.Windows.Forms.NumericUpDown Hozzle2Val;
         private System.Windows.Forms.OpenFileDialog openFileDialog1;
+        private System.Windows.Forms.TextBox debugText;
+        private System.Windows.Forms.StatusStrip statusStrip1;
+        private System.Windows.Forms.ToolStripStatusLabel lblX1;
+        private System.Windows.Forms.ToolStripStatusLabel X1Val;
+        private System.Windows.Forms.ToolStripStatusLabel lblY1;
+        private System.Windows.Forms.ToolStripStatusLabel Y1Val;
+        private System.Windows.Forms.ToolStripStatusLabel lblZ1;
+        private System.Windows.Forms.ToolStripStatusLabel Z1Val;
+        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel8;
+        private System.Windows.Forms.ToolStripStatusLabel T1;
+        private System.Windows.Forms.ToolStripStatusLabel T0;
     }
 }
 
