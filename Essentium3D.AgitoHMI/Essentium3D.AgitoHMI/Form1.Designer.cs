@@ -120,10 +120,11 @@
             // 
             // T1
             // 
-            this.T1.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.T1.AutoSize = false;
+            this.T1.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.T1.ForeColor = System.Drawing.Color.Blue;
             this.T1.Name = "T1";
-            this.T1.Size = new System.Drawing.Size(23, 17);
+            this.T1.Size = new System.Drawing.Size(22, 17);
             this.T1.Text = "T1";
             // 
             // lblX1
@@ -497,10 +498,11 @@
             // 
             // T0
             // 
-            this.T0.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.T0.AutoSize = false;
+            this.T0.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.T0.ForeColor = System.Drawing.Color.Blue;
             this.T0.Name = "T0";
-            this.T0.Size = new System.Drawing.Size(23, 17);
+            this.T0.Size = new System.Drawing.Size(22, 17);
             this.T0.Text = "T0";
             // 
             // lblX0

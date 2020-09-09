@@ -19,7 +19,7 @@ namespace Essentium3D.AgitoHMI
         bool connected = false;
         bool[] heaterEnabled = { false, false };
         int[] heaterTemps = { 220, 220 };
-        string[] toolheads = new string[] { "Toolhead 1", "Toolhead 2" };
+        string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
 
 
         public Form1()
@@ -264,7 +264,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAbort_Click(object sender, EventArgs e)
         {
-            product.AbortAll();
+            product.AbortAll(); 
 
             EnableUIButtons(true);
         }
