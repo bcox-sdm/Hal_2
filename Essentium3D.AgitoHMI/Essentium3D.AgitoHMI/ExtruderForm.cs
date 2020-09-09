@@ -25,7 +25,7 @@ namespace Essentium3D.AgitoHMI
         }
         private void btnUp_MouseDown(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE,(double) extruderUpDown.Value);
+            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double) extruderUpDown.Value);
         }
 
         private void btnUp_MouseUp(object sender, MouseEventArgs e)
@@ -35,7 +35,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnDown_MouseDown(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
+            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double) extruderUpDown.Value);
 
         }
 
@@ -43,6 +43,16 @@ namespace Essentium3D.AgitoHMI
         {
             product.ToolHeads[product.ActiveToolHead].Extruder.Stop();
 
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
+        }
+
+        private void ExtruderForm_Load(object sender, EventArgs e)
+        {
+            ToolheadDropdown.SelectedIndex = 0;
         }
     }
 }

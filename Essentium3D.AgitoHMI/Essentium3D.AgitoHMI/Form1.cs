@@ -73,8 +73,8 @@ namespace Essentium3D.AgitoHMI
         {
             LimitValue.Text = ToolheadXLimit.Value.ToString();
 
-            product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
-            product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
+            //product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
+            //product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
         }
 
         private void btnConnect_Click(object sender, EventArgs e)
@@ -221,6 +221,7 @@ namespace Essentium3D.AgitoHMI
             ToolheadDropdown.Enabled = enableDisable;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
+            btnExtruder.Enabled = enableDisable;
         }
 
         private readonly IProduct product;

@@ -167,8 +167,11 @@ namespace Essentium3D.Agito.Domain
             else if (direction == Directions.POSITIVE)
                 RelTrgt = Math.Abs(distance);
             Speed = Math.Abs(speed); 
-            Enable();
-            BeginMotion();
+            if(RelTrgt != 0)
+            {
+                Enable();
+                BeginMotion();
+            }
         }
 
         /// <summary>
