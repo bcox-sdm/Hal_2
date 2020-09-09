@@ -244,5 +244,11 @@ namespace Essentium3D.AgitoHMI
                 T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
             }
         }
+
+        private void btnExtruder_Click(object sender, EventArgs e)
+        {
+            var exForm = new ExtruderForm(product);
+            exForm.ShowDialog();
+        }
     }
 }
