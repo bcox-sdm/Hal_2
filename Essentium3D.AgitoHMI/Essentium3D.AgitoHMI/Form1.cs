@@ -16,7 +16,7 @@ namespace Essentium3D.AgitoHMI
 
         string filePath = string.Empty;
         bool connected = false;
-        bool heaterEnabled = false;
+        bool[] heaterEnabled = { false, false };
         int[] heaterTemps = { 220, 220 };
         string[] toolheads = new string[] { "Toolhead 1", "Toolhead 2" };
 
@@ -38,18 +38,18 @@ namespace Essentium3D.AgitoHMI
         {
             product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
             HozzleSetTemp.Value = heaterTemps[ToolheadDropdown.SelectedIndex];
-            btnSetHeaterTemp.Enabled = false;
-            btnEnableHeater.Text = "Enable";
+            btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
+            btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
         }
 
         private void EnableHeater_Click(object sender, EventArgs e)
         {
-            if (heaterEnabled)
+            if (heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
                 product.DisableHeater();
 
                 btnSetHeaterTemp.Enabled = false;
-                heaterEnabled = false;
+                heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
                 btnEnableHeater.Text = "Enable";
             }
             else
@@ -57,7 +57,7 @@ namespace Essentium3D.AgitoHMI
                 product.EnableHeater();
 
                 btnSetHeaterTemp.Enabled = true;
-                heaterEnabled = true;
+                heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
                 btnEnableHeater.Text = "Disable";
             }
         }
