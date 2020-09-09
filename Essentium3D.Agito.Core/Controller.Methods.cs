@@ -20,9 +20,9 @@ namespace Essentium3D.Agito.Domain
         /// Returns true if connection is succesful.
         /// Initialize the connection with the controller using messenger connection data, if necessary it will restart AACommServer and retry to connect.
         /// </summary>
-        public bool Connect(bool startAllStat = false, bool forceAboutData = false)
+        public bool Connect(bool startAllStat = false)
         {
-            if(Messenger.Connect(forceAboutData))
+            if(Messenger.Connect())
             {
                 if(startAllStat)
                     this.StartAllStatTimer();
