@@ -254,5 +254,11 @@ namespace Essentium3D.AgitoHMI
                 Thread.Sleep(500);
             }
         }
+
+        private void btnExtruder_Click(object sender, EventArgs e)
+        {
+            var exForm = new ExtruderForm(product);
+            exForm.ShowDialog();
+        }
     }
 }
