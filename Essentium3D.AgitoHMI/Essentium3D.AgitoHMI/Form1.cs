@@ -236,12 +236,12 @@ namespace Essentium3D.AgitoHMI
                 X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
                 Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
                 Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
-                T1Val.Tag = $"{product.GetHeaterTemp(1):00:00}";
+                T1Val.Text = $"{product.GetHeaterTemp(1):00.00}";
                 
                 X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
                 Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
                 Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
-                T0Val.Tag = $"{product.GetHeaterTemp(0):00:00}";
+                T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
             }
         }
     }
