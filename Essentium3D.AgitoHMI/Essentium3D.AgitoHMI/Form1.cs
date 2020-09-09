@@ -268,5 +268,10 @@ namespace Essentium3D.AgitoHMI
 
             EnableUIButtons(true);
         }
+
+        private void AutoBedLevel_Click(object sender, EventArgs e)
+        {
+            product.StartABL();
+        }
     }
 }

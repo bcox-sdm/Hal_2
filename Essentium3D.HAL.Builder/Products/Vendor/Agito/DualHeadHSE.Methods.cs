@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class DualHeadHSE : SingleHeadHSE
     {
 
-        public override void StartABL()
+        public async override void StartABL()
         {
 
             Logger.WriteLine($"Starting DualHead Homing");
@@ -23,23 +23,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Logger.WriteLine($"Moving Z down:{this.SafeZDistance}");
             Z1.MoveRelative(Directions.POSITIVE, distance: this.SafeZDistance, speed: this.ZSpeed);
 
-            while (Z1.IsInMotion)
+            await Task.Run(() =>
             {
-                Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
-                Thread.Sleep(500);
-                Logger.ClearLastLine();
-            }
-
+                while (Z1.IsInMotion)
+                {
+                    Thread.Sleep(500);
+                }
+            });
 
             X1.Home();
             Y1.Home();
             Logger.WriteLine($"Moving T1 to home");
-            while (X0.IsHomeInProgress || Y0.IsHomeInProgress)
+
+            await Task.Run(() =>
             {
-                Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
-                Thread.Sleep(500);
-                Logger.ClearLastLine();
-            }
+                while (X1.IsHomeInProgress || Y1.IsHomeInProgress)
+                {
+                    Thread.Sleep(500);
+                }
+            });
+
+            ToolHeads[0].X.SetPositionLimits(-5, 675);
+            ToolHeads[1].X.SetPositionLimits(825, 905);
 
             base.StartABL();
 

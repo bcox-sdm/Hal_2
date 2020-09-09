@@ -217,7 +217,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
-        public virtual void StartABL()
+        public async virtual void StartABL()
         {
             X0.Enable();
             Y0.Enable();
@@ -234,14 +234,57 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             double[] error = new double[] { 1000, 1000, 1000 };
             double error_limit = 0.1;
-            while (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit)
-            {
-                List<Vector3> results = new List<Vector3>();
 
-                foreach (Vector3 point in points)
+            await Task.Run(() =>
+            {
+                while (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit)
                 {
-                    Logger.WriteLine($"Moving to Z:{point.Z}");
-                    Z1.MoveAbsolute(position: point.Z, speed: 10);
+                    List<Vector3> results = new List<Vector3>();
+
+                    foreach (Vector3 point in points)
+                    {
+                        Logger.WriteLine($"Moving to Z:{point.Z}");
+                        Z1.MoveAbsolute(position: point.Z, speed: 10);
+                        while (Z1.IsInMotion)
+                        {
+                            Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
+                            Thread.Sleep(500);
+                            Logger.ClearLastLine();
+                        }
+
+                        Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                        X0.MoveAbsolute(position: point.X, speed: 100);
+                        Y0.MoveAbsolute(position: point.Y, speed: 100);
+                        while (X0.IsInMotion || Y0.IsInMotion)
+                        {
+                            Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
+                            Thread.Sleep(500);
+                            Logger.ClearLastLine();
+                        }
+
+                        Logger.WriteLine($"Starting Touch Routine");
+                        Z1.Enable();
+                        bool lastStartTouch = Controller0.GetRegister<bool>(Controller0_Registers.LAST_START_TOUCH_ROUTINE);
+                        Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(5));
+                        Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
+                        Thread.Sleep(100); //Wait for subroutine to process
+
+                        bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
+                        while (activeTouchRoutine)
+                        {
+                            bool sensor = X0.GetDigitalInput(8);
+                            Logger.WriteLine($"Sensor Value: {sensor}");
+                            Thread.Sleep(500);
+                            activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
+                            Logger.ClearLastLine();
+                        }
+
+                        double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
+                        results.Add(new Vector3(point.X, point.Y, (float)sample));
+                    }
+
+                    Z1.MoveAbsolute(25, 5);
+
                     while (Z1.IsInMotion)
                     {
                         Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
@@ -249,88 +292,49 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Logger.ClearLastLine();
                     }
 
-                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
-                    X0.MoveAbsolute(position: point.X, speed: 100);
-                    Y0.MoveAbsolute(position: point.Y, speed: 100);
-                    while (X0.IsInMotion || Y0.IsInMotion)
+                    Logger.WriteLine("RESULTS = ");
+                    int i = 0;
+                    foreach (Vector3 result in results)
                     {
-                        Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
-                        Thread.Sleep(500);
-                        Logger.ClearLastLine();
+                        Logger.WriteLine($"{result.Z}");
+                        error[i++] = Math.Abs(result.Z);
                     }
 
-                    Logger.WriteLine($"Starting Touch Routine");
-                    Z1.Enable();
-                    bool lastStartTouch = Controller0.GetRegister<bool>(Controller0_Registers.LAST_START_TOUCH_ROUTINE);
-                    Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(5));
-                    Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
-                    Thread.Sleep(100); //Wait for subroutine to process
-
-                    bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
-                    while (activeTouchRoutine)
+                    BedLeveler bedLeveler = new BedLeveler();
+                    double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
+                    Logger.WriteLine("Offsets = ");
+                    foreach (double offset in z_offsets)
                     {
-                        bool sensor = X0.GetDigitalInput(8);
-                        Logger.WriteLine($"Sensor Value: {sensor}");
-                        Thread.Sleep(500);
-                        activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
-                        Logger.ClearLastLine();
+                        Logger.WriteLine($"{offset}");
                     }
 
-                    double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
-                    results.Add(new Vector3(point.X, point.Y, (float)sample));
+                    Logger.WriteLine($"VALUES BEFORE COMPENSATION");
+                    Logger.WriteLine($"Z1 Position: {Z1.Position }");
+                    double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
+                    double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
+                    Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
+                    Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
+
+                    Z1.SetPosition(Z1.Position + z_offsets[0]);
+                    double newZ2offset = currentZ2offset + z_offsets[1];
+                    double newZ3offset = currentZ3offset + z_offsets[2];
+                    Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(newZ2offset));
+                    Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(newZ3offset));
+
+                    Thread.Sleep(1000);
+
+                    Logger.WriteLine($"VALUES AFTER COMPENSATION");
+                    currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
+                    currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
+
+                    Logger.WriteLine($"Z1 Position: {Z1.Position }");
+                    Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
+                    Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
+
+                    Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
+
                 }
-
-                Z1.MoveAbsolute(25, 5);
-
-                while (Z1.IsInMotion)
-                {
-                    Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
-                    Thread.Sleep(500);
-                    Logger.ClearLastLine();
-                }
-
-                Logger.WriteLine("RESULTS = ");
-                int i = 0;
-                foreach (Vector3 result in results)
-                {
-                    Logger.WriteLine($"{result.Z}");
-                    error[i++] = Math.Abs(result.Z);
-                }
-
-                BedLeveler bedLeveler = new BedLeveler();
-                double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
-                Logger.WriteLine("Offsets = ");
-                foreach (double offset in z_offsets)
-                {
-                    Logger.WriteLine($"{offset}");
-                }
-
-                Logger.WriteLine($"VALUES BEFORE COMPENSATION");
-                Logger.WriteLine($"Z1 Position: {Z1.Position }");
-                double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
-                double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
-                Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
-                Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
-
-                Z1.SetPosition(Z1.Position + z_offsets[0]);
-                double newZ2offset = currentZ2offset + z_offsets[1];
-                double newZ3offset = currentZ3offset + z_offsets[2];
-                Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(newZ2offset));
-                Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(newZ3offset));
-
-                Thread.Sleep(1000);
-
-                Logger.WriteLine($"VALUES AFTER COMPENSATION");
-                currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
-                currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
-
-                Logger.WriteLine($"Z1 Position: {Z1.Position }");
-                Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
-                Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
-
-                Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
-
-            }
+            });
         }
 
         public dynamic CurrentValues()

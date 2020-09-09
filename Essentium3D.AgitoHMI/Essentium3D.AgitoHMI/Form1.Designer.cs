@@ -82,6 +82,7 @@
             this.T0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnExtruder = new System.Windows.Forms.Button();
             this.btnAbort = new System.Windows.Forms.Button();
+            this.button1 = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -468,11 +469,11 @@
             // 
             // debugText
             // 
-            this.debugText.Location = new System.Drawing.Point(13, 175);
+            this.debugText.Location = new System.Drawing.Point(13, 216);
             this.debugText.Multiline = true;
             this.debugText.Name = "debugText";
             this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.debugText.Size = new System.Drawing.Size(734, 186);
+            this.debugText.Size = new System.Drawing.Size(734, 145);
             this.debugText.TabIndex = 13;
             // 
             // statusStrip1
@@ -580,11 +581,22 @@
             this.btnAbort.UseVisualStyleBackColor = false;
             this.btnAbort.Click += new System.EventHandler(this.btnAbort_Click);
             // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(13, 165);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(127, 45);
+            this.button1.TabIndex = 37;
+            this.button1.Text = "AutoBedLevel";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.AutoBedLevel_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(758, 419);
+            this.Controls.Add(this.button1);
             this.Controls.Add(this.btnAbort);
             this.Controls.Add(this.btnExtruder);
             this.Controls.Add(this.LimitValue);
@@ -691,6 +703,7 @@
         private System.Windows.Forms.ToolStripStatusLabel T1Val;
         private System.Windows.Forms.Button btnExtruder;
         private System.Windows.Forms.Button btnAbort;
+        private System.Windows.Forms.Button button1;
     }
 }
 
