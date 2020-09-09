@@ -84,6 +84,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes.ForEach(a => a.Abort());
             Extruders.ForEach(e => e.Abort());
             Heaters.ForEach(h => h.Abort());
+            if (!IsSynchronized)
+                SynchronizedAxes.ForEach(a => a.Abort());
         }
 
         public void StopAll()
