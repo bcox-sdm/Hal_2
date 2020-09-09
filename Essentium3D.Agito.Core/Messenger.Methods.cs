@@ -22,7 +22,7 @@ namespace Essentium3D.Agito.Domain
         /// Starts connection to Agito controller based on IP address and controller type. Returns true if succesful
         /// </summary>
         /// <returns></returns>
-        public bool Connect(bool forceAboutData = false)
+        public bool Connect()
         {
             List<string> _segments = IpAddress.Split('.').ToList();
             ConnectionData connectionData = new ConnectionData
@@ -35,7 +35,9 @@ namespace Essentium3D.Agito.Domain
                 ET_IP_4 = Convert.ToInt32(_segments.ElementAt(3)),
                 Name = IpAddress
             };
-            ConnectResult connectResult = CommAPI.Connect(connectionData, forceAboutData);
+            if (!IsServerRunning)
+                StartServer("");
+            ConnectResult connectResult = CommAPI.Connect(connectionData);
 
             switch (connectResult)
             {
@@ -370,7 +372,7 @@ namespace Essentium3D.Agito.Domain
             if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !IsServerRunning,
                 TimeSpan.FromSeconds(10)))
             {
-                StartServer(path: Environment.CurrentDirectory);
+                StartServer(path: "");
                 if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => IsServerRunning,
                     TimeSpan.FromSeconds(10)))
                 {
