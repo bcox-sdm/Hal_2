@@ -37,6 +37,8 @@
             this.Y1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblZ1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.Z1Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblT1 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.T1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnHome = new System.Windows.Forms.Button();
             this.btnJogRelative = new System.Windows.Forms.Button();
             this.btnZero = new System.Windows.Forms.Button();
@@ -78,8 +80,7 @@
             this.Z0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblT0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.T0Val = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblT1 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.T1Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.btnExtruder = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -167,6 +168,18 @@
             this.Z1Val.Size = new System.Drawing.Size(120, 17);
             this.Z1Val.Text = "0";
             this.Z1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblT1
+            // 
+            this.lblT1.Name = "lblT1";
+            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Text = "T:";
+            // 
+            // T1Val
+            // 
+            this.T1Val.AutoSize = false;
+            this.T1Val.Name = "T1Val";
+            this.T1Val.Size = new System.Drawing.Size(120, 17);
             // 
             // btnHome
             // 
@@ -428,7 +441,7 @@
             this.ToolheadXLimit.Maximum = 830;
             this.ToolheadXLimit.Minimum = 70;
             this.ToolheadXLimit.Name = "ToolheadXLimit";
-            this.ToolheadXLimit.Size = new System.Drawing.Size(363, 45);
+            this.ToolheadXLimit.Size = new System.Drawing.Size(276, 45);
             this.ToolheadXLimit.TabIndex = 32;
             this.ToolheadXLimit.TickFrequency = 10;
             this.ToolheadXLimit.Value = 75;
@@ -437,7 +450,7 @@
             // label11
             // 
             this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(672, 130);
+            this.label11.Location = new System.Drawing.Point(588, 130);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(31, 13);
             this.label11.TabIndex = 33;
@@ -446,7 +459,7 @@
             // LimitValue
             // 
             this.LimitValue.AutoSize = true;
-            this.LimitValue.Location = new System.Drawing.Point(709, 130);
+            this.LimitValue.Location = new System.Drawing.Point(625, 130);
             this.LimitValue.Name = "LimitValue";
             this.LimitValue.Size = new System.Drawing.Size(13, 13);
             this.LimitValue.TabIndex = 34;
@@ -545,23 +558,22 @@
             this.T0Val.Name = "T0Val";
             this.T0Val.Size = new System.Drawing.Size(120, 17);
             // 
-            // lblT1
+            // btnExtruder
             // 
-            this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
-            this.lblT1.Text = "T:";
-            // 
-            // T1Val
-            // 
-            this.T1Val.AutoSize = false;
-            this.T1Val.Name = "T1Val";
-            this.T1Val.Size = new System.Drawing.Size(120, 17);
+            this.btnExtruder.Location = new System.Drawing.Point(672, 124);
+            this.btnExtruder.Name = "btnExtruder";
+            this.btnExtruder.Size = new System.Drawing.Size(75, 23);
+            this.btnExtruder.TabIndex = 35;
+            this.btnExtruder.Text = "Extruder";
+            this.btnExtruder.UseVisualStyleBackColor = true;
+            this.btnExtruder.Click += new System.EventHandler(this.btnExtruder_Click);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(758, 419);
+            this.Controls.Add(this.btnExtruder);
             this.Controls.Add(this.LimitValue);
             this.Controls.Add(this.label11);
             this.Controls.Add(this.ToolheadXLimit);
@@ -664,6 +676,7 @@
         private System.Windows.Forms.ToolStripStatusLabel T0Val;
         private System.Windows.Forms.ToolStripStatusLabel lblT1;
         private System.Windows.Forms.ToolStripStatusLabel T1Val;
+        private System.Windows.Forms.Button btnExtruder;
     }
 }
 
