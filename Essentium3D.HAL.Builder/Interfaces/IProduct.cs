@@ -71,6 +71,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void EnableHeater();
 
         void MoveRelative(MoveRelativeCommand distances);
-
+        void AbortAll();
+        void StopAll();
     }
 }

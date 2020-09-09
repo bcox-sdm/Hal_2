@@ -79,6 +79,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         }
 
+        public void AbortAll()
+        {
+            MainAxes.ForEach(a => a.Abort());
+            Extruders.ForEach(e => e.Abort());
+            Heaters.ForEach(h => h.Abort());
+        }
+
+        public void StopAll()
+        {
+            MainAxes.ForEach(a => a.Stop());
+            Extruders.ForEach(e => e.Stop());
+        }
+
+
         /// <summary>
         /// Connect to control system
         /// </summary>
