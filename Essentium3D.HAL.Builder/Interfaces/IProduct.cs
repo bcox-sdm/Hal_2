@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
@@ -53,7 +54,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StopAxis(HSE_AxisID axisId);
         void SetCNCStepMode(ON_OFF stepMode);
         void SetFeedRateOverride(int v);
-        void StartABL();
+        void StartABL(ManualResetEvent mre);
         void SyncAxes_Enable();
         void SyncAxes_Disable();
         void ResetAxes();

@@ -217,7 +217,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
-        public async virtual void StartABL()
+        public async virtual void StartABL(ManualResetEvent mre)
         {
             X0.Enable();
             Y0.Enable();
@@ -239,6 +239,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 while (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit)
                 {
+                    if (mre.WaitOne(1) == false)
+                        break;
+
                     List<Vector3> results = new List<Vector3>();
 
                     foreach (Vector3 point in points)
@@ -247,6 +250,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Z1.MoveAbsolute(position: point.Z, speed: 10);
                         while (Z1.IsInMotion)
                         {
+                            if (mre.WaitOne(1) == false)
+                                break;
                             Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
                             Thread.Sleep(500);
                             Logger.ClearLastLine();
@@ -257,6 +262,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Y0.MoveAbsolute(position: point.Y, speed: 100);
                         while (X0.IsInMotion || Y0.IsInMotion)
                         {
+                            if (mre.WaitOne(1) == false)
+                                break;
                             Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
                             Thread.Sleep(500);
                             Logger.ClearLastLine();
@@ -272,6 +279,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
                         while (activeTouchRoutine)
                         {
+                            if (mre.WaitOne(1) == false)
+                                break;
                             bool sensor = X0.GetDigitalInput(8);
                             Logger.WriteLine($"Sensor Value: {sensor}");
                             Thread.Sleep(500);
@@ -287,6 +296,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     while (Z1.IsInMotion)
                     {
+                        if (mre.WaitOne(1) == false)
+                            break;
                         Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
                         Thread.Sleep(500);
                         Logger.ClearLastLine();
@@ -296,6 +307,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     int i = 0;
                     foreach (Vector3 result in results)
                     {
+                        if (mre.WaitOne(1) == false)
+                            break;
                         Logger.WriteLine($"{result.Z}");
                         error[i++] = Math.Abs(result.Z);
                     }
@@ -305,6 +318,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     Logger.WriteLine("Offsets = ");
                     foreach (double offset in z_offsets)
                     {
+                        if (mre.WaitOne(1) == false)
+                            break;
                         Logger.WriteLine($"{offset}");
                     }
 
