@@ -84,8 +84,8 @@
             this.ToolheadDropdown.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.ToolheadDropdown.FormattingEnabled = true;
             this.ToolheadDropdown.Items.AddRange(new object[] {
-            "Toolhead1",
-            "Toolhead2"});
+            "Toolhead0",
+            "Toolhead1"});
             this.ToolheadDropdown.Location = new System.Drawing.Point(34, 21);
             this.ToolheadDropdown.Name = "ToolheadDropdown";
             this.ToolheadDropdown.Size = new System.Drawing.Size(121, 21);
