@@ -261,5 +261,12 @@ namespace Essentium3D.AgitoHMI
             var exForm = new ExtruderForm(product);
             exForm.ShowDialog();
         }
+
+        private void btnAbort_Click(object sender, EventArgs e)
+        {
+            product.AbortAll();
+
+            EnableUIButtons(true);
+        }
     }
 }
