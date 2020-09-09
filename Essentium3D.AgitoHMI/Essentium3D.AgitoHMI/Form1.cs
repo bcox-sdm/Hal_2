@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
@@ -78,10 +79,11 @@ namespace Essentium3D.AgitoHMI
 
         private void btnConnect_Click(object sender, EventArgs e)
         {
-            Logger.WriteLine("Connecting ...");
+            
             //connect code here
             if (connected)
             {
+                Logger.WriteLine("Disconnecting ...");
                 if (product.IsConnected)
                 {
                     product.Disconnect();
@@ -90,9 +92,11 @@ namespace Essentium3D.AgitoHMI
 
                 connected = false;
                 btnConnect.Text = "Connect";
+                Logger.WriteLine("Disconnected");
             }
             else
             {
+                Logger.WriteLine("Connecting ...");
                 product.Connect();
                 if (!product.IsConnected)
                 {
@@ -111,6 +115,7 @@ namespace Essentium3D.AgitoHMI
                 StartMonitoring();
 
                 btnConnect.Text = "Disconnect";
+                Logger.WriteLine("Connected");
             }
 
             //enable/disable buttons
@@ -232,16 +237,21 @@ namespace Essentium3D.AgitoHMI
             IProduct p = product as IProduct;
             while (p.IsConnected)
             {
+                try
+                {
+                    X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
+                    Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
+                    Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
+                    T1Val.Text = $"{product.GetHeaterTemp(1):00.00}";
+
+                    X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
+                    Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
+                    Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
+                    T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
+                }
+                catch (AgitoException) { }
+
                 Thread.Sleep(500);
-                X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
-                Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
-                Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
-                T1Val.Text = $"{product.GetHeaterTemp(1):00.00}";
-                
-                X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
-                Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
-                Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
-                T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
             }
         }
     }

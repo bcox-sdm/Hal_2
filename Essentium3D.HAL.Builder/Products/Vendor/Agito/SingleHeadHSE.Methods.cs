@@ -166,6 +166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void SyncAxes_Reset()
         {
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_RESET_Z}", ON_OFF.ON);
+            //TODO: Remove while loop
             Logger.WriteLine($"Reseting Sync Axes...");
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller2.GetRegister<bool>($"{Controller2_Registers.AXES_RESET_Z}"))
             {

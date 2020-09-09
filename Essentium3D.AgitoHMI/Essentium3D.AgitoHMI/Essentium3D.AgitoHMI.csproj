@@ -89,6 +89,10 @@
       <Project>{592CF0AB-4204-403A-B78D-DC939BC0EE2C}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
+      <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
+      <Name>Essentium3D.Agito.ErrorHandler</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
       <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
       <Name>Essentium3D.HAL.Builder</Name>
