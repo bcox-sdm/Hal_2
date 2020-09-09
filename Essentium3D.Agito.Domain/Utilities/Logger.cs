@@ -17,13 +17,16 @@ namespace Essentium3D.Agito.Domain.Utilities
             Console.WriteLine(msg);
         }
 
+        
         public static void ClearLastLine()
         {
+            /*
             int currentLineCursor = Console.CursorTop;
             Console.SetCursorPosition(0, Console.CursorTop - 1);
             Console.SetCursorPosition(0, Console.CursorTop);
             Console.Write(new string(' ', Console.WindowWidth));
             Console.SetCursorPosition(0, currentLineCursor - 1);
+            */
         }
     }
 }

@@ -74,5 +74,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void MoveRelative(MoveRelativeCommand distances);
         void AbortAll();
         void StopAll();
+
+        void StartTouchRoutine(ManualResetEvent mre);
     }
 }

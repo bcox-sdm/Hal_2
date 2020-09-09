@@ -233,7 +233,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             List<Vector3> points = new List<Vector3> { point1, point2, point3 };
 
             double[] error = new double[] { 1000, 1000, 1000 };
-            double error_limit = 0.1;
+            double error_limit = 0.5;
 
             await Task.Run(() =>
             {
@@ -252,9 +252,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         {
                             if (mre.WaitOne(1) == false)
                                 break;
-                            Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
                             Thread.Sleep(500);
-                            Logger.ClearLastLine();
+                            
                         }
 
                         Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
@@ -264,9 +263,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         {
                             if (mre.WaitOne(1) == false)
                                 break;
-                            Logger.WriteLine($"X Pos:{X0.Position:00.00} Vel:{X0.Velocity:00.00}, Y Pos:{Y0.Position:00.00} Vel:{Y0.Velocity:00.00}");
                             Thread.Sleep(500);
-                            Logger.ClearLastLine();
                         }
 
                         Logger.WriteLine($"Starting Touch Routine");
@@ -277,6 +274,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Thread.Sleep(100); //Wait for subroutine to process
 
                         bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
+                        Logger.WriteLine("########### Active Touch Routine: " + activeTouchRoutine.ToString());
                         while (activeTouchRoutine)
                         {
                             if (mre.WaitOne(1) == false)
@@ -285,7 +283,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             Logger.WriteLine($"Sensor Value: {sensor}");
                             Thread.Sleep(500);
                             activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
-                            Logger.ClearLastLine();
                         }
 
                         double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
@@ -298,9 +295,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     {
                         if (mre.WaitOne(1) == false)
                             break;
-                        Logger.WriteLine($"Z Pos:{Z1.Position:00.00} Vel:{Z1.Velocity:00.00}");
                         Thread.Sleep(500);
-                        Logger.ClearLastLine();
                     }
 
                     Logger.WriteLine("RESULTS = ");
@@ -654,6 +649,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void EnableHeater()
         {
             ToolHeads[ActiveToolHead].Heater.Enable();
+        }
+
+        public void StartTouchRoutine(ManualResetEvent mre)
+        {
+
+            Logger.WriteLine($"Starting Touch Routine");
+            Z1.Enable();
+            bool lastStartTouch = Controller0.GetRegister<bool>(Controller0_Registers.LAST_START_TOUCH_ROUTINE);
+            Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(5));
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
+            Thread.Sleep(100); //Wait for subroutine to process
+
+
+            bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
+
+            while (activeTouchRoutine)
+            {
+                if (mre.WaitOne(1) == false)
+                    break;
+                bool sensor = X0.GetDigitalInput(8);
+                Logger.WriteLine($"Sensor Value: {sensor}");
+                Thread.Sleep(500);
+                activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
+            }
+
+            double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
+            Logger.WriteLine($"Sample: {sample}");
         }
 
     }

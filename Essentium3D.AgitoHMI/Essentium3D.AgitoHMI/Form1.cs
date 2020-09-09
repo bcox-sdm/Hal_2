@@ -20,7 +20,7 @@ namespace Essentium3D.AgitoHMI
         bool[] heaterEnabled = { false, false };
         int[] heaterTemps = { 220, 220 };
         string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
-        ManualResetEvent mre = new ManualResetEvent(false);
+        ManualResetEvent mre = new ManualResetEvent(true);
 
 
         public Form1()
@@ -252,7 +252,7 @@ namespace Essentium3D.AgitoHMI
                     T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
                 }
                 catch (AgitoException) { }
-
+                catch (Exception /*ex*/) { }
                 Thread.Sleep(500);
             }
         }
@@ -273,7 +273,8 @@ namespace Essentium3D.AgitoHMI
 
         private void AutoBedLevel_Click(object sender, EventArgs e)
         {
-            product.StartABL(mre);
+            //product.StartABL(mre);
+            product.StartTouchRoutine(mre);
         }
     }
 }
