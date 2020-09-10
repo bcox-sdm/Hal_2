@@ -526,8 +526,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public double GetHeaterTemp(int toolHead)
         {
-            Heater heater = ToolHeads[toolHead].Heater;
-            return Controller0.GetRegister<int>(heater.Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+            if (ToolHeads.Count > toolHead)
+            {
+                Heater heater = ToolHeads[toolHead].Heater;
+                return Controller0.GetRegister<int>(heater.Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+            }
+            return 0.0;
         }
 
         public void StopAxis(HSE_AxisID axisId)
