@@ -80,7 +80,6 @@
             this.Z0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblT0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.T0Val = new System.Windows.Forms.ToolStripStatusLabel();
-            this.btnExtruder = new System.Windows.Forms.Button();
             this.btnAbort = new System.Windows.Forms.Button();
             this.btnAutoBedLevel = new System.Windows.Forms.Button();
             this.lblRetract = new System.Windows.Forms.Label();
@@ -570,22 +569,12 @@
             this.T0Val.Name = "T0Val";
             this.T0Val.Size = new System.Drawing.Size(120, 17);
             // 
-            // btnExtruder
-            // 
-            this.btnExtruder.Location = new System.Drawing.Point(179, 176);
-            this.btnExtruder.Name = "btnExtruder";
-            this.btnExtruder.Size = new System.Drawing.Size(75, 23);
-            this.btnExtruder.TabIndex = 35;
-            this.btnExtruder.Text = "Extruder";
-            this.btnExtruder.UseVisualStyleBackColor = true;
-            this.btnExtruder.Click += new System.EventHandler(this.btnExtruder_Click);
-            // 
             // btnAbort
             // 
             this.btnAbort.BackColor = System.Drawing.Color.Red;
-            this.btnAbort.Location = new System.Drawing.Point(13, 114);
+            this.btnAbort.Location = new System.Drawing.Point(12, 165);
             this.btnAbort.Name = "btnAbort";
-            this.btnAbort.Size = new System.Drawing.Size(127, 45);
+            this.btnAbort.Size = new System.Drawing.Size(262, 45);
             this.btnAbort.TabIndex = 36;
             this.btnAbort.Text = "ABORT";
             this.btnAbort.UseVisualStyleBackColor = false;
@@ -593,9 +582,9 @@
             // 
             // btnAutoBedLevel
             // 
-            this.btnAutoBedLevel.Location = new System.Drawing.Point(13, 165);
+            this.btnAutoBedLevel.Location = new System.Drawing.Point(12, 114);
             this.btnAutoBedLevel.Name = "btnAutoBedLevel";
-            this.btnAutoBedLevel.Size = new System.Drawing.Size(127, 45);
+            this.btnAutoBedLevel.Size = new System.Drawing.Size(128, 45);
             this.btnAutoBedLevel.TabIndex = 37;
             this.btnAutoBedLevel.Text = "AutoBedLevel";
             this.btnAutoBedLevel.UseVisualStyleBackColor = true;
@@ -664,7 +653,7 @@
             0,
             0});
             this.extruderUpDown.Name = "extruderUpDown";
-            this.extruderUpDown.Size = new System.Drawing.Size(84, 20);
+            this.extruderUpDown.Size = new System.Drawing.Size(100, 20);
             this.extruderUpDown.TabIndex = 43;
             this.extruderUpDown.Value = new decimal(new int[] {
             1,
@@ -685,7 +674,6 @@
             this.Controls.Add(this.lblRetract);
             this.Controls.Add(this.btnAutoBedLevel);
             this.Controls.Add(this.btnAbort);
-            this.Controls.Add(this.btnExtruder);
             this.Controls.Add(this.LimitValue);
             this.Controls.Add(this.lblLimitX);
             this.Controls.Add(this.ToolheadXLimit);
@@ -789,7 +777,6 @@
         private System.Windows.Forms.ToolStripStatusLabel T0Val;
         private System.Windows.Forms.ToolStripStatusLabel lblT1;
         private System.Windows.Forms.ToolStripStatusLabel T1Val;
-        private System.Windows.Forms.Button btnExtruder;
         private System.Windows.Forms.Button btnAbort;
         private System.Windows.Forms.Button btnAutoBedLevel;
         private System.Windows.Forms.Label lblRetract;

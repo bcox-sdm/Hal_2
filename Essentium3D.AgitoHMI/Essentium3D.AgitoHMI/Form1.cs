@@ -221,8 +221,9 @@ namespace Essentium3D.AgitoHMI
             ToolheadDropdown.Enabled = enableDisable;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
-            btnExtruder.Enabled = enableDisable;
             btnAutoBedLevel.Enabled = enableDisable;
+            btnExtrude.Enabled = enableDisable;
+            btnRetract.Enabled = enableDisable;
         }
 
         private readonly IProduct product;
@@ -273,8 +274,9 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
-            //product.StartABL(mre);
-            product.StartTouchRoutine(mre);
+            product.ToolHeads[0].Extruder.Disable();
+            product.StartABL(mre);
+            //product.StartTouchRoutine(mre);
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
