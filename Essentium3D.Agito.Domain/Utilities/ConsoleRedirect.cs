@@ -19,13 +19,15 @@ namespace Essentium3D.Agito.Domain.Utilities
                 TextBox.Invoke(new MethodInvoker(() => { Write(value); }));
             else
             {
-                TextBox.Text += value;
+                (TextBox as TextBox).AppendText(value.ToString());
+                (TextBox as TextBox).SelectionStart = TextBox.Text.Length;
+                (TextBox as TextBox).ScrollToCaret();
             }
         }
 
         public override void Write(string value)
         {
-            TextBox.Text += value;
+            (TextBox as TextBox).AppendText(value);
         }
 
         public override Encoding Encoding
