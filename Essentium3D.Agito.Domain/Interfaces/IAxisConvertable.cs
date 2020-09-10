@@ -9,7 +9,7 @@ namespace Essentium3D.Agito.Domain.Interfaces
         AxisConfiguration InitialConfiguration { get; set; }
         double MaxAcceleration { get; set; }
         double MaxJerk { get; set; }
-        double MaxJumpVelocity { get; set; }
+        double JumpVelocity { get; set; }
         PortId PortId { get; }
         char PortIdChar { get; }
         UserUnits UserUnits { get; }

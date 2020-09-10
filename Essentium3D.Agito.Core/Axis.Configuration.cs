@@ -18,6 +18,7 @@ namespace Essentium3D.Agito.Domain
             UserUnits.Denominator = configuration.UserUnitsDenominator;
             CNCName = configuration.CNCName;
             PortId = (PortId)((int)(configuration.Port[0] - 'A'));
+            JumpVelocity = configuration.JumpVelocity;
         }
 
         /// <summary>

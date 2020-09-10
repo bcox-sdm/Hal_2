@@ -22,4 +22,5 @@
   <EmergencyDeceleration>10000</EmergencyDeceleration>
   <!-- mm/s^2 -->
   <MaxJerk>5</MaxJerk>
+  <JumpVelocity>40</JumpVelocity>
 </Axis>
