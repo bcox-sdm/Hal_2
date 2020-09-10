@@ -88,6 +88,7 @@
             this.lblExtrude = new System.Windows.Forms.Label();
             this.lblExtrusionSpeed = new System.Windows.Forms.Label();
             this.extruderUpDown = new System.Windows.Forms.NumericUpDown();
+            this.btnResetLimit = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -460,7 +461,7 @@
             // lblLimitX
             // 
             this.lblLimitX.AutoSize = true;
-            this.lblLimitX.Location = new System.Drawing.Point(686, 237);
+            this.lblLimitX.Location = new System.Drawing.Point(678, 226);
             this.lblLimitX.Name = "lblLimitX";
             this.lblLimitX.Size = new System.Drawing.Size(31, 13);
             this.lblLimitX.TabIndex = 33;
@@ -469,11 +470,11 @@
             // LimitValue
             // 
             this.LimitValue.AutoSize = true;
-            this.LimitValue.Location = new System.Drawing.Point(723, 237);
+            this.LimitValue.Location = new System.Drawing.Point(707, 226);
             this.LimitValue.Name = "LimitValue";
-            this.LimitValue.Size = new System.Drawing.Size(13, 13);
+            this.LimitValue.Size = new System.Drawing.Size(41, 13);
             this.LimitValue.TabIndex = 34;
-            this.LimitValue.Text = "0";
+            this.LimitValue.Text = "Default";
             // 
             // debugText
             // 
@@ -661,11 +662,22 @@
             0,
             0});
             // 
+            // btnResetLimit
+            // 
+            this.btnResetLimit.Location = new System.Drawing.Point(679, 242);
+            this.btnResetLimit.Name = "btnResetLimit";
+            this.btnResetLimit.Size = new System.Drawing.Size(67, 23);
+            this.btnResetLimit.TabIndex = 44;
+            this.btnResetLimit.Text = "Reset Limit";
+            this.btnResetLimit.UseVisualStyleBackColor = true;
+            this.btnResetLimit.Click += new System.EventHandler(this.button1_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(758, 477);
+            this.Controls.Add(this.btnResetLimit);
             this.Controls.Add(this.extruderUpDown);
             this.Controls.Add(this.lblExtrusionSpeed);
             this.Controls.Add(this.lblExtrude);
@@ -785,6 +797,7 @@
         private System.Windows.Forms.Label lblExtrude;
         private System.Windows.Forms.Label lblExtrusionSpeed;
         private System.Windows.Forms.NumericUpDown extruderUpDown;
+        private System.Windows.Forms.Button btnResetLimit;
     }
 }
 

@@ -73,8 +73,16 @@ namespace Essentium3D.AgitoHMI
         {
             LimitValue.Text = ToolheadXLimit.Value.ToString();
 
-            //product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
-            //product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
+            product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
+            product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            LimitValue.Text = "Default";
+
+            product.ToolHeads[0].X.SetPositionLimits(-5, 750);
+            product.ToolHeads[1].X.SetPositionLimits(150, 905);
         }
 
         private void btnConnect_Click(object sender, EventArgs e)
@@ -144,7 +152,7 @@ namespace Essentium3D.AgitoHMI
 
             product.SetHomePositions(); //Home and SetOffsets
 
-            LimitValue.Text = "0";
+            LimitValue.Text = "Default";
             product.ToolHeads[0].X.SetPositionLimits(-5, 750);
             product.ToolHeads[1].X.SetPositionLimits(150, 905);
 
@@ -215,7 +223,7 @@ namespace Essentium3D.AgitoHMI
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
-            HozzleSetTemp.Enabled = enableDisable;
+            //HozzleSetTemp.Enabled = enableDisable;
             btnEnableHeater.Enabled = enableDisable;
             btnSetHeaterTemp.Enabled = enableDisable;
             ToolheadDropdown.Enabled = enableDisable;
@@ -224,6 +232,8 @@ namespace Essentium3D.AgitoHMI
             btnAutoBedLevel.Enabled = enableDisable;
             btnExtrude.Enabled = enableDisable;
             btnRetract.Enabled = enableDisable;
+            ToolheadXLimit.Enabled = enableDisable;
+            btnResetLimit.Enabled = enableDisable;
         }
 
         private readonly IProduct product;
@@ -256,12 +266,6 @@ namespace Essentium3D.AgitoHMI
                 catch (Exception /*ex*/) { }
                 Thread.Sleep(500);
             }
-        }
-
-        private void btnExtruder_Click(object sender, EventArgs e)
-        {
-            var exForm = new ExtruderForm(product);
-            exForm.ShowDialog();
         }
 
         private void btnAbort_Click(object sender, EventArgs e)
