@@ -52,7 +52,8 @@ namespace Essentium3D.HAL.Builder.Factory
                 UserUnitsDenominator = Convert.ToInt32(Convert.ToDecimal(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "UserUnits/Denominator")))),
                 HomePosition = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "HomePosition"))),
                 MaxPositionLimit = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "PositionLimits/Max"))),
-                MinPositionLimit = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "PositionLimits/Min")))
+                MinPositionLimit = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "PositionLimits/Min"))),
+                JumpVelocity = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "JumpVelocity"))),
             };
             Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
 

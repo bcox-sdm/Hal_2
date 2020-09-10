@@ -86,7 +86,8 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 1000,
                 HomePosition = 0,
                 MinPositionLimit = 0,
-                MaxPositionLimit = 400
+                MaxPositionLimit = 400,
+                JumpVelocity = 15
             }
            , messenger);
             y = new Axis(new AxisConfiguration
@@ -101,7 +102,8 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 1000,
                 HomePosition = 0,
                 MinPositionLimit = 0,
-                MaxPositionLimit = 500
+                MaxPositionLimit = 500,
+                JumpVelocity = 15
             }
             , messenger);
         }
@@ -121,7 +123,8 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 10000,
                 HomePosition = 600,
                 MinPositionLimit = 0,
-                MaxPositionLimit = 600
+                MaxPositionLimit = 600,
+                JumpVelocity = 0
             }
             , messenger);
         }
@@ -140,7 +143,8 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 10000,
                 HomePosition = 600,
                 MinPositionLimit = -2000,
-                MaxPositionLimit = 2000
+                MaxPositionLimit = 2000,
+                JumpVelocity = 0
             }
             , messenger2);
 
@@ -156,7 +160,8 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 10000,
                 HomePosition = 600,
                 MinPositionLimit = -2000,
-                MaxPositionLimit = 2000
+                MaxPositionLimit = 2000,
+                JumpVelocity = 0
             }
             , messenger2);
         }
@@ -176,7 +181,8 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 10000000,
                 HomePosition = 0,
                 MinPositionLimit = Math.Ceiling(Int32.MinValue* 85.678/ 10000),
-                MaxPositionLimit = Math.Floor(Int32.MaxValue* 85.678/ 10000)
+                MaxPositionLimit = Math.Floor(Int32.MaxValue* 85.678/ 10000),
+                JumpVelocity = 40
             }
            , messenger);
         }
@@ -196,7 +202,8 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 10000,
                 HomePosition = 0,
                 MinPositionLimit = 0,
-                MaxPositionLimit = 600
+                MaxPositionLimit = 600,
+                JumpVelocity = 0
             }
             , messenger2);
         }

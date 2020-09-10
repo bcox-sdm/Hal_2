@@ -10,7 +10,7 @@
   </UserUnits>
   <PositionLimits>
     <Min>-5</Min>
-    <Max>600</Max>
+    <Max>750</Max>
   </PositionLimits>
   <HomePosition>0</HomePosition>
   <MaxVelocity>1000</MaxVelocity>
@@ -21,4 +21,5 @@
   <EmergencyDeceleration>10000</EmergencyDeceleration>
   <!-- mm/s^2 -->
   <MaxJerk>5</MaxJerk>
+  <JumpVelocity>0</JumpVelocity>
 </Axis>

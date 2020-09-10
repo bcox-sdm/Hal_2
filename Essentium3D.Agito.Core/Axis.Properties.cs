@@ -69,7 +69,7 @@ namespace Essentium3D.Agito.Domain
         /// Maximum change in velocity that could be apply to the axis as a step function.
         /// Used for CNC corners
         /// </summary>
-        public double MaxJumpVelocity { get; set; }
+        public double JumpVelocity { get; set; }
 
         /// <summary>
         /// Returns true if there is no fault in the axis

@@ -212,7 +212,7 @@ namespace Agito.Core.Tester
                                                                        radiusOrError: RadiusOrError.MaximalError, axisAccel: 0,
                                                                        minimalAngleForCorner: 5, axisAccelLimitType: AxisAccelerationLimitType.Avoid));
 
-            int[] maxJumpVels = new int[] { x0.ConvertToCounts(y0.MaxJumpVelocity), y0.ConvertToCounts(y0.MaxJumpVelocity) };
+            int[] maxJumpVels = new int[] { x0.ConvertToCounts(x0.InitialConfiguration.JumpVelocity), y0.ConvertToCounts(y0.InitialConfiguration.JumpVelocity) };
             //segmentsList.Add(CNCSegmentTypes.Get_T15_SetMaximalVelocityJumpParameters(involvedAxes: controller.CNCA.GetPortIds(), maxVel: maxJumpVels, jumpMode: VelocityJumpMode.ApplyJumpMode));
 
             int[] maxAxesAccel = new int[] { x0.ConvertToCounts(y0.MaxAcceleration), y0.ConvertToCounts(y0.MaxAcceleration) };
@@ -248,7 +248,7 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 1000
             }
            , messenger);
-            x.MaxJumpVelocity = 15;
+            x.JumpVelocity = 15;
             y = new Axis(new AxisConfiguration
             {
                 Port = "B",
@@ -261,7 +261,7 @@ namespace Agito.Core.Tester
                 UserUnitsDenominator = 1000
             }
             , messenger);
-            y.MaxJumpVelocity = 15;
+            y.JumpVelocity = 15;
         }
 
         private static void ConfigureMessenger(out Messenger messenger)

@@ -38,37 +38,39 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
 
             List<CNCSegment> configuration = new List<CNCSegment>();
             IAxisConvertable axis = ToolHeads[0].getX();
-            T5SetVectorParams velConfiguration = new T5SetVectorParams((int)InitialCncConfiguration.SpeedPercent,
+            T5SetVectorParams vectorConfiguration = new T5SetVectorParams((int)InitialCncConfiguration.SpeedPercent,
                                                                         axis.ConvertToCounts(InitialCncConfiguration.MaxAcceleration),
                                                                         axis.ConvertToCounts((int)InitialCncConfiguration.MaxDeceleration),
                                                                         (int)InitialCncConfiguration.Jerk);
-            configuration.Add(velConfiguration.GetSegment());
-
+            configuration.Add(vectorConfiguration.GetSegment());
+            /*
             T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
             configuration.Add(cornerConfiguration.GetSegment());
 
-
+            */
             List<AxisMove> auxMoves = new List<AxisMove>();
-
+            
             foreach (IToolHeadConvertable toolHead in ToolHeads)
             {
                 axis = toolHead.getX();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxJumpVelocity) });
+                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
                 axis = toolHead.getY();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxJumpVelocity) });
+                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
                 if(toolHead.getId() == 0)
                 {
                     axis = toolHead.getZ();
-                    auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxJumpVelocity) });
+                    auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
                 }
             }
 
             
+
             T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
             configuration.Add(maximalVelocityConfiguration.GetSegment());
             
             auxMoves.Clear();
 
+            /*
             foreach (IToolHeadConvertable toolHead in ToolHeads)
             {
                 axis = toolHead.getX();
@@ -83,7 +85,7 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             }
             T16SetAxesMaximalAccelerations maximalAccelerationsConfiguration = new T16SetAxesMaximalAccelerations(auxMoves);
             configuration.Add(maximalAccelerationsConfiguration.GetSegment());
-
+            */
             return configuration;
         }
 
