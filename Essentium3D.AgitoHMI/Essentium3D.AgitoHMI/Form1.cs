@@ -33,7 +33,6 @@ namespace Essentium3D.AgitoHMI
             product = new DualHeadHSE();
 
             ToolheadDropdown.DataSource = toolheads;
-            ToolheadDropdown.DropDownStyle = ComboBoxStyle.DropDownList;
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -223,6 +222,7 @@ namespace Essentium3D.AgitoHMI
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
             btnExtruder.Enabled = enableDisable;
+            btnAutoBedLevel.Enabled = enableDisable;
         }
 
         private readonly IProduct product;
@@ -271,10 +271,30 @@ namespace Essentium3D.AgitoHMI
             EnableUIButtons(true);
         }
 
-        private void AutoBedLevel_Click(object sender, EventArgs e)
+        private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
             //product.StartABL(mre);
             product.StartTouchRoutine(mre);
+        }
+
+        private void btnRetract_MouseDown(object sender, MouseEventArgs e)
+        {
+            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
+        }
+
+        private void btnRetract_MouseUp(object sender, MouseEventArgs e)
+        {
+            product.ToolHeads[product.ActiveToolHead].Extruder.Stop();
+        }
+
+        private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
+        {
+            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+        }
+
+        private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
+        {
+            product.ToolHeads[product.ActiveToolHead].Extruder.Stop();
         }
     }
 }
