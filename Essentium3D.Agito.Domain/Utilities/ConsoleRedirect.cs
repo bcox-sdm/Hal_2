@@ -6,9 +6,9 @@ namespace Essentium3D.Agito.Domain.Utilities
 {
     public class ConsoleRedirect : TextWriter
     {
-        private Control TextBox;
+        private TextBox TextBox;
 
-        public ConsoleRedirect(Control textbox)
+        public ConsoleRedirect(TextBox textbox)
         {
             TextBox = textbox;
         }
@@ -18,7 +18,12 @@ namespace Essentium3D.Agito.Domain.Utilities
             if (TextBox.InvokeRequired)
                 TextBox.Invoke(new MethodInvoker(() => { Write(value); }));
             else
+            {
                 TextBox.Text += value;
+                TextBox.SelectionStart = TextBox.Text.Length;
+                TextBox.ScrollToCaret();
+            }
+
         }
 
         public override void Write(string value)
