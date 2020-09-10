@@ -14,13 +14,11 @@ namespace Essentium3D.AgitoHMI
 {
     public partial class Form1 : Form
     {
-
-        string filePath = string.Empty;
-        bool connected = false;
-        bool[] heaterEnabled = { false, false };
-        int[] heaterTemps = { 220, 220 };
-        string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
-
+        private string filePath = string.Empty;
+        private bool connected = false;
+        private bool[] heaterEnabled = { false, false };
+        private int[] heaterTemps = { 220, 220 };
+        private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
 
         public Form1()
         {
@@ -65,7 +63,7 @@ namespace Essentium3D.AgitoHMI
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
             product.SetHeaterTemp((double)HozzleSetTemp.Value);
-            heaterTemps[ToolheadDropdown.SelectedIndex] = (int) HozzleSetTemp.Value;
+            heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
         private void ToolheadXLimit_Scroll(object sender, EventArgs e)
@@ -86,7 +84,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnConnect_Click(object sender, EventArgs e)
         {
-            
             //connect code here
             if (connected)
             {
@@ -136,7 +133,6 @@ namespace Essentium3D.AgitoHMI
             product.HomeAll();
             await Task.Run(() =>
             {
-
                 while (product.IsHoming)
                 {
                     Thread.Sleep(500);
@@ -251,15 +247,18 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
-                    Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
-                    Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
-                    T1Val.Text = $"{product.GetHeaterTemp(1):00.00}";
+                    if (product?.ToolHeads?.Count >= 2)
+                    {
+                        X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
+                        Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
+                        Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
+                        T1Val.Text = $"{product.GetHeaterTemp(1):00.00}";
 
-                    X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
-                    Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
-                    Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
-                    T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
+                        X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
+                        Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
+                        Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
+                        T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
+                    }
                 }
                 catch (AgitoException) { }
                 catch (Exception /*ex*/) { }
@@ -269,7 +268,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAbort_Click(object sender, EventArgs e)
         {
-            product.AbortAll(); 
+            product.AbortAll();
 
             EnableUIButtons(true);
         }
