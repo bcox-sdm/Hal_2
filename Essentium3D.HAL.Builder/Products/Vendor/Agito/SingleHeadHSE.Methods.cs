@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http.Headers;
-using System.Numerics;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Threading.Tasks.Dataflow;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
@@ -16,13 +7,20 @@ using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using MathNet.Numerics;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Threading.Tasks.Dataflow;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE : IProduct
     {
-
+        private ManualResetEvent mre = new ManualResetEvent(true);
 
         /// <summary>
         /// Enable/Disable CNC step mode
@@ -76,11 +74,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 throw ex;
             }
-
         }
 
         public void AbortAll()
         {
+            AbortABL();
             MainAxes.ForEach(a => a.Abort());
             Extruders.ForEach(e => e.Abort());
             Heaters.ForEach(h => h.Disable());
@@ -93,7 +91,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes.ForEach(a => a.Stop());
             Extruders.ForEach(e => e.Stop());
         }
-
 
         /// <summary>
         /// Connect to control system
@@ -169,7 +166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SyncAxes_Home()
         {
@@ -205,20 +202,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             //TODO: Replace for configuration files
             Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
-            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset)); 
+            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
             Logger.WriteLine($"Applying Sync Axes Offsets...");
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
             {
                 Thread.Sleep(500);
             }
         }
-        #endregion
+
+        #endregion Synchronize Axes Methods
 
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
-        public async virtual void StartABL(ManualResetEvent mre)
+        public async virtual void StartABL()
         {
+            mre.Set();
             X0.Enable();
             Y0.Enable();
             Z1.Enable();
@@ -253,7 +252,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             if (mre.WaitOne(1) == false)
                                 break;
                             Thread.Sleep(500);
-                            
                         }
 
                         Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
@@ -342,9 +340,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
 
                     Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
-
                 }
             });
+        }
+
+        public void AbortABL()
+        {
+            mre.Reset();
         }
 
         public dynamic CurrentValues()
@@ -370,8 +372,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void SetHomePositions()
         {
-            //Set Limits, 
-            foreach(ToolHead th in ToolHeads)
+            //Set Limits,
+            foreach (ToolHead th in ToolHeads)
             {
                 th.X.SetPositionLimits(th.X.InitialConfiguration.MinPositionLimit, th.X.InitialConfiguration.MaxPositionLimit);
                 th.Y.SetPositionLimits(th.Y.InitialConfiguration.MinPositionLimit, th.Y.InitialConfiguration.MaxPositionLimit);
@@ -390,7 +392,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SyncAxes_SetOffsets(0, 0);
         }
 
-
         public void EnableAll()
         {
             MainAxes.ForEach(a => a.Enable());
@@ -407,7 +408,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
         {
             ToolHeads[ActiveToolHead].Z.MoveAbsolute(z, ZSpeed);
-            while(safeZFirst & ToolHeads[ActiveToolHead].Z.IsInMotion)
+            while (safeZFirst & ToolHeads[ActiveToolHead].Z.IsInMotion)
             {
                 Thread.Sleep(500);
             }
@@ -417,14 +418,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void MoveRelative(MoveRelativeCommand distances)
         {
-            ToolHeads[ActiveToolHead].X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed );
+            ToolHeads[ActiveToolHead].X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
             ToolHeads[ActiveToolHead].Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
             ToolHeads[ActiveToolHead].Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? this.ZSpeed : distances.ZSpeed);
         }
 
         public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
         {
-
             Axis axis = this.GetAxisByAxisId(id);
             double distance, speed;
             switch (id)
@@ -436,15 +436,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     distance = XYDistance;
                     speed = XYSpeed;
                     break;
+
                 case HSE_AxisID.E0:
                 case HSE_AxisID.E1:
                     distance = EDistance;
                     speed = ESpeed;
                     break;
+
                 case HSE_AxisID.Z1:
                     distance = ZDistance;
                     speed = ZSpeed;
                     break;
+
                 default:
                     distance = 0;
                     speed = 0;
@@ -456,9 +459,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 case JogType.DISTANCE:
                     axis.MoveRelative(direction, distance, speed);
                     break;
+
                 case JogType.VELOCITY:
                     axis.JogVelocity(direction, speed);
                     break;
+
                 default:
                     break;
             }
@@ -525,7 +530,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return Controller0.GetRegister<int>(heater.Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
         }
 
-
         public void StopAxis(HSE_AxisID axisId)
         {
             foreach (var axis in from MainAxis axis in MainAxes
@@ -547,18 +551,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             throw new NotImplementedException();
         }
 
-
         public IToolHeadHSE GetToolHeadById(int id)
         {
             return ToolHeads[id];
         }
 
-
         public Axis GetToolHeadAxis(string axis, int toolId)
         {
             return ToolHeads[toolId].GetAxisByKey(axis[0]);
         }
-
 
         public string ReportHomeError()
         {
@@ -573,13 +574,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return sb.ToString();
         }
 
-
         public string ReportAxisError()
         {
             StringBuilder sb = new StringBuilder();
             int initialLength = sb.Length;
             sb.AppendLine("Summary of Axes Errors:");
-            foreach (var axis in from Axis axis in  MainAxes.Concat(SynchronizedAxes).ToList()
+            foreach (var axis in from Axis axis in MainAxes.Concat(SynchronizedAxes).ToList()
                                  where axis.ConFlt != ConFlt.NO_FAULT
                                  select axis)
             {
@@ -607,7 +607,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void StopRefreshData()
         {
-
             Controller0.StopAllStatTimer();
             Controller2.StopAllStatTimer();
         }
@@ -653,14 +652,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void StartTouchRoutine(ManualResetEvent mre)
         {
-
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
             bool lastStartTouch = Controller0.GetRegister<bool>(Controller0_Registers.LAST_START_TOUCH_ROUTINE);
             Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(5));
             Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
             Thread.Sleep(100); //Wait for subroutine to process
-
 
             bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
 
@@ -677,6 +674,5 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
             Logger.WriteLine($"Sample: {sample}");
         }
-
     }
 }

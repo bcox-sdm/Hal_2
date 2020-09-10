@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class DualHeadHSE : SingleHeadHSE
     {
 
-        public async override void StartABL(ManualResetEvent mre)
+        public async override void StartABL()
         {
 
             Logger.WriteLine($"Starting DualHead Homing");
@@ -46,7 +46,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads[0].X.SetPositionLimits(-5, 675);
             ToolHeads[1].X.SetPositionLimits(825, 905);
 
-            base.StartABL(mre);
+            base.StartABL();
 
             //TODO: Calibration process
         }

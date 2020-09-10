@@ -20,7 +20,6 @@ namespace Essentium3D.AgitoHMI
         bool[] heaterEnabled = { false, false };
         int[] heaterTemps = { 220, 220 };
         string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
-        ManualResetEvent mre = new ManualResetEvent(true);
 
 
         public Form1()
@@ -270,7 +269,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAbort_Click(object sender, EventArgs e)
         {
-            mre.Reset();
             product.AbortAll(); 
 
             EnableUIButtons(true);
@@ -279,7 +277,7 @@ namespace Essentium3D.AgitoHMI
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
             product.ToolHeads[0].Extruder.Disable();
-            product.StartABL(mre);
+            product.StartABL();
             //product.StartTouchRoutine(mre);
         }
 

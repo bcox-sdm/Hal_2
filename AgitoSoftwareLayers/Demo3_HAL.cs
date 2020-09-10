@@ -34,7 +34,7 @@ namespace AgitoSoftwareLayers
                     throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
                 Logger.WriteLine("Home Done");
                 product.SetHomePositions(); //Home and SetOffsets
-                //product.StartABL();
+                product.StartABL();
 
             }
             catch (Exception ex)

@@ -54,7 +54,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StopAxis(HSE_AxisID axisId);
         void SetCNCStepMode(ON_OFF stepMode);
         void SetFeedRateOverride(int v);
-        void StartABL(ManualResetEvent mre);
+        void StartABL();
+        void AbortABL();
         void SyncAxes_Enable();
         void SyncAxes_Disable();
         void ResetAxes();
