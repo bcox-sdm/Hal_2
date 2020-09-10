@@ -223,7 +223,7 @@ namespace Essentium3D.AgitoHMI
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
-            //HozzleSetTemp.Enabled = enableDisable;
+            HozzleSetTemp.Enabled = enableDisable;
             btnEnableHeater.Enabled = enableDisable;
             btnSetHeaterTemp.Enabled = enableDisable;
             ToolheadDropdown.Enabled = enableDisable;
