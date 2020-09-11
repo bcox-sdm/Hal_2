@@ -7,6 +7,7 @@ using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +22,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class SingleHeadHSE : IProduct
     {
         private ManualResetEvent mre = new ManualResetEvent(true);
-
         /// <summary>
         /// Enable/Disable CNC step mode
         /// </summary>
@@ -270,7 +270,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(5));
                         Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
                         Thread.Sleep(100); //Wait for subroutine to process
-
+                        
                         bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
                         Logger.WriteLine("########### Active Touch Routine: " + activeTouchRoutine.ToString());
                         while (activeTouchRoutine)
@@ -283,7 +283,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
                         }
 
-                        double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
+                        double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE)) + ToolHeads[0].TriggerDistance;
                         results.Add(new Vector3(point.X, point.Y, (float)sample));
                     }
 
@@ -343,6 +343,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 }
             });
         }
+
 
         public void AbortABL()
         {

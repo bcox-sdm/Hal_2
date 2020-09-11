@@ -3,9 +3,9 @@ ID: 1
 ;Involved Axes: A,B,C,E,F,
 ;StartPos1, StartPos2, StartPos3, StartPos4
 ACNCAPushType,117515359
-ACNCAPushParam,1
-ACNCAPushParam,0
-ACNCAPushParam,0
+ACNCAPushParam,200000
+ACNCAPushParam,200000
+ACNCAPushParam,100000
 ACNCAPushParam,900000
 ACNCAPushParam,0
 
@@ -49,7 +49,7 @@ ACNCAPushParam,220000
 
 
 ID:4
-;Gcode: line 6: G1 X790.000 Y10.000 F24000;
+;Gcode: line 6: G1 X900.000 Y0.000 F24000;
 ;TypeT9_WriteToArray: Write to GenData[] or UserParam[]
 ;Involved Axes: 
 ;ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, Value
@@ -62,13 +62,13 @@ ACNCAPushParam,0
 
 
 ID:5
-;Gcode: line 6: G1 X790.000 Y10.000 F24000;
+;Gcode: line 6: G1 X900.000 Y0.000 F24000;
 ;TypeT1_LinearMotion: Linear motion
 ;Involved Axes: E,F,
 ;TargetPos1, ..., TargetPosN, Speed, End Speed
 ACNCAPushType,21364735
-ACNCAPushParam,790000
-ACNCAPushParam,10000
+ACNCAPushParam,900000
+ACNCAPushParam,0
 ACNCAPushParam,400000
 ACNCAPushParam,0
 

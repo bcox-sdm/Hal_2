@@ -670,7 +670,7 @@
             this.btnResetLimit.TabIndex = 44;
             this.btnResetLimit.Text = "Reset Limit";
             this.btnResetLimit.UseVisualStyleBackColor = true;
-            this.btnResetLimit.Click += new System.EventHandler(this.button1_Click);
+            this.btnResetLimit.Click += new System.EventHandler(this.btnResetLimit_Click);
             // 
             // Form1
             // 
@@ -723,6 +723,7 @@
             this.MaximizeBox = false;
             this.Name = "Form1";
             this.Text = "Agito HMI";
+            this.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseDoubleClick);
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).EndInit();

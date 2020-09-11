@@ -22,6 +22,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public MainAxis Y { get; }
         public MainAxis Z { get; }
         public double[] Offsets { get; set; } = new double[3] { 0, 0, 0 };
+        public double TriggerDistance { get; set; }
 
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id )
         {

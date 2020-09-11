@@ -18,5 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         {
             ID = axisId;
         }
+
+        
     }
 }

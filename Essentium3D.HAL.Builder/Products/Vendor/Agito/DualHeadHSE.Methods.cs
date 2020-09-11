@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.HAL.Builder.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,8 +13,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class DualHeadHSE : SingleHeadHSE
     {
 
+        double triggerDist0, triggerDist1;
         public async override void StartABL()
         {
+
+            LoadTriggerDist();
+            ToolHeads[0].TriggerDistance = triggerDist0;
+            ToolHeads[1].TriggerDistance = triggerDist1;
 
             Logger.WriteLine($"Starting DualHead Homing");
             X1.Enable();
@@ -49,6 +55,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             base.StartABL();
 
             //TODO: Calibration process
+        }
+
+
+        private void LoadTriggerDist()
+        {
+            triggerDist0 = Settings.Default.TriggerDist0;
+            triggerDist1 = Settings.Default.TriggerDist1;
         }
 
     }
