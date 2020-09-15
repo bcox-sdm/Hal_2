@@ -55,6 +55,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.GnodeToSegments
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.AgitoHMI", "Essentium3D.AgitoHMI\Essentium3D.AgitoHMI\Essentium3D.AgitoHMI.csproj", "{DEF1C843-6507-462B-8B6A-C69D4CCC3638}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.AgitoPrinterMethods", "Essentium3D.AgitoPrinterMethods\Essentium3D.AgitoPrinterMethods.csproj", "{DDC1FBDA-8DEE-4219-9E0D-C6564FAABA13}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -145,6 +147,10 @@ Global
 		{DEF1C843-6507-462B-8B6A-C69D4CCC3638}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DEF1C843-6507-462B-8B6A-C69D4CCC3638}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DEF1C843-6507-462B-8B6A-C69D4CCC3638}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DDC1FBDA-8DEE-4219-9E0D-C6564FAABA13}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DDC1FBDA-8DEE-4219-9E0D-C6564FAABA13}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DDC1FBDA-8DEE-4219-9E0D-C6564FAABA13}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DDC1FBDA-8DEE-4219-9E0D-C6564FAABA13}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
