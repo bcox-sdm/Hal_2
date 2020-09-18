@@ -134,9 +134,12 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void AutoBedLevel()
         {
-            _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-            _product.ToolHeads[0].Extruder.Disable();
-            _product.StartABL();
+            if (CurrentState == MainState.READY)
+            {
+                _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                _product.ToolHeads[0].Extruder.Disable();
+                _product.StartABL();
+            }
         }
 
         public void BedPlanarization()
@@ -311,7 +314,10 @@ namespace Essentium3D.Agito.StateMachine.Process
             throw new NotImplementedException();
         }
 
-        public void SetBedLevel(double z, double y, double x, bool autoBedLevel) => throw new NotImplementedException("Missing Bed Level");
+        public void SetBedLevel(double z, double y, double x, bool autoBedLevel)
+        {
+            throw new NotImplementedException();
+        }
 
         //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
 

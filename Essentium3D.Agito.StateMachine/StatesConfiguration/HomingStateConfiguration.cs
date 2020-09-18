@@ -38,7 +38,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 StartCheckTask();
 
                 _product.SetHomePositions();
-
                 
                 _product.ResetAxes();
                 _machine.Fire(MainTrigger.Halt);
@@ -54,7 +53,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         public static void StartCheckTask()
         {
-            TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
+            //TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
             while (_product.IsHoming)
             {
                 Thread.Sleep(500);
