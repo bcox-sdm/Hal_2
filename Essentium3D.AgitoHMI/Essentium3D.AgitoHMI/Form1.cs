@@ -2,6 +2,7 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.AgitoHMI.Properties;
+using Essentium3D.AgitoPrinterMethods;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
@@ -15,6 +16,8 @@ namespace Essentium3D.AgitoHMI
 {
     public partial class Form1 : Form
     {
+        private readonly IProduct _product;
+        private readonly PrinterMethods _printerMethods;
         private string filePath = string.Empty;
         private bool connected = false;
         private bool[] heaterEnabled = { false, false };
@@ -29,14 +32,15 @@ namespace Essentium3D.AgitoHMI
 
             EnableUIButtons(false);
 
-            product = new DualHeadHSE();
+            _product = new DualHeadHSE();
+            _printerMethods = new PrinterMethods(_product);
 
             ToolheadDropdown.DataSource = toolheads;
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
         {
-            product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
+            _product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
             HozzleSetTemp.Value = heaterTemps[ToolheadDropdown.SelectedIndex];
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
             btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
@@ -46,7 +50,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
-                product.DisableHeater();
+                _printerMethods.Hozzle(false);
 
                 btnSetHeaterTemp.Enabled = false;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
@@ -54,7 +58,7 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                product.EnableHeater();
+                _printerMethods.Hozzle(true);
 
                 btnSetHeaterTemp.Enabled = true;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = true;
@@ -64,7 +68,7 @@ namespace Essentium3D.AgitoHMI
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            product.SetHeaterTemp((double)HozzleSetTemp.Value);
+            _printerMethods.SetHozzleTargetTemp((double)HozzleSetTemp.Value);
             heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
@@ -72,16 +76,16 @@ namespace Essentium3D.AgitoHMI
         {
             LimitValue.Text = ToolheadXLimit.Value.ToString();
 
-            product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
-            product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
+            _product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
+            _product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
         }
 
         private void btnResetLimit_Click(object sender, EventArgs e)
         {
             LimitValue.Text = "Default";
 
-            product.ToolHeads[0].X.SetPositionLimits(-5, 750);
-            product.ToolHeads[1].X.SetPositionLimits(150, 905);
+            _product.ToolHeads[0].X.SetPositionLimits(-5, 750);
+            _product.ToolHeads[1].X.SetPositionLimits(150, 905);
         }
 
         private void btnConnect_Click(object sender, EventArgs e)
@@ -90,10 +94,10 @@ namespace Essentium3D.AgitoHMI
             if (connected)
             {
                 Logger.WriteLine("Disconnecting ...");
-                if (product.IsConnected)
+                if (_product.IsConnected)
                 {
-                    product.Disconnect();
-                    product.StopRefreshData();
+                    _product.Disconnect();
+                    _product.StopRefreshData();
                 }
 
                 connected = false;
@@ -103,17 +107,7 @@ namespace Essentium3D.AgitoHMI
             else
             {
                 Logger.WriteLine("Connecting ...");
-                product.Connect();
-                if (!product.IsConnected)
-                {
-                    //throw new Exception("Communication Failed");
-                    Logger.WriteLine("Communication Failed - Connect Aborted");
-                    return;
-                }
-
-                product.StartRefreshData(500);
-                product.PrepareMachine();
-                product.CheckSystem();
+                _printerMethods.Connect();
 
                 DisableAllHozzles();
 
@@ -132,14 +126,16 @@ namespace Essentium3D.AgitoHMI
         {
             EnableUIButtons(false);
 
-            product.HomeAll();
+            _printerMethods.Home();
+
+            // This can be deleted when we start using the state machine
             await Task.Run(() =>
             {
-                while (product.IsHoming)
+                while (_product.IsHoming)
                 {
                     Thread.Sleep(500);
                 }
-                if (!product.IsHomeSuccessful)
+                if (!_product.IsHomeSuccessful)
                 {
                     //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
                     Logger.WriteLine("Homing Sequence was not successful!");
@@ -147,13 +143,13 @@ namespace Essentium3D.AgitoHMI
                 }
             });
 
-            product.SetHomePositions(); //Home and SetOffsets
+            _product.SetHomePositions(); //Home and SetOffsets
 
             LimitValue.Text = "Default";
-            product.ToolHeads[0].X.SetPositionLimits(-5, 750);
-            product.ToolHeads[1].X.SetPositionLimits(150, 905);
+            _product.ToolHeads[0].X.SetPositionLimits(-5, 750);
+            _product.ToolHeads[1].X.SetPositionLimits(150, 905);
 
-            product.EnableAll();
+            _product.EnableAll();
             DisableAllHozzles();
 
             EnableUIButtons(true);
@@ -162,17 +158,17 @@ namespace Essentium3D.AgitoHMI
         // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
-            product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+            _product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
         }
 
         private void btnJogToPoint_Click(object sender, EventArgs e)
         {
-            product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
+            _product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
         }
 
         private void btnZero_Click(object sender, EventArgs e)
         {
-            product.ToolHeads[0].Z.SetPosition(0);
+            _product.ToolHeads[0].Z.SetPosition(0);
         }
 
         private void btnSelectFile_Click(object sender, EventArgs e)
@@ -183,8 +179,7 @@ namespace Essentium3D.AgitoHMI
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
 
-                product.FileDirectory = Path.GetDirectoryName(filePath);
-                product.FileName = file;
+                _printerMethods.SelectFile(file, filePath);
             }
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
@@ -192,17 +187,17 @@ namespace Essentium3D.AgitoHMI
         private void btnPrint_Click(object sender, EventArgs e)
         {
             EnableUIButtons(false);
-            product.SetCNCStepMode(ON_OFF.OFF);
-            product.SetFeedRateOverride(100);
+            _product.SetCNCStepMode(ON_OFF.OFF);
+            _product.SetFeedRateOverride(100);
 
-            int currentActiveToolhead = product.ActiveToolHead;
-            product.ActiveToolHead = 0;
-            product.EnableHeater();
-            product.ActiveToolHead = 1;
-            product.EnableHeater();
-            product.ActiveToolHead = currentActiveToolhead;
+            int currentActiveToolhead = _product.ActiveToolHead;
+            _product.ActiveToolHead = 0;
+            _product.EnableHeater();
+            _product.ActiveToolHead = 1;
+            _product.EnableHeater();
+            _product.ActiveToolHead = currentActiveToolhead;
 
-            product.StartCNC();
+            _product.StartCNC();
 
             
 
@@ -212,12 +207,12 @@ namespace Essentium3D.AgitoHMI
 
         private void DisableAllHozzles()
         {
-            int currentActiveToolhead = product.ActiveToolHead;
-            product.ActiveToolHead = 0;
-            product.DisableHeater();
-            product.ActiveToolHead = 1;
-            product.DisableHeater();
-            product.ActiveToolHead = currentActiveToolhead;
+            int currentActiveToolhead = _product.ActiveToolHead;
+            _printerMethods.SetActiveToolhead(0);
+            _printerMethods.Hozzle(false);
+            _printerMethods.SetActiveToolhead(1);
+            _printerMethods.Hozzle(false);
+            _printerMethods.SetActiveToolhead(currentActiveToolhead);
 
             heaterEnabled[0] = false;
             heaterEnabled[1] = false;
@@ -244,33 +239,32 @@ namespace Essentium3D.AgitoHMI
             btnResetLimit.Enabled = enableDisable;
         }
 
-        private readonly IProduct product;
-
+        
         private void StartMonitoring()
         {
             Thread monThread = new Thread(MonProc);
             monThread.IsBackground = true;
-            monThread.Start(product);
+            monThread.Start(_product);
         }
 
         private void MonProc(object prodduct)
         {
-            IProduct p = product as IProduct;
+            IProduct p = _product as IProduct;
             while (p.IsConnected)
             {
                 try
                 {
-                    if (product?.ToolHeads?.Count >= 2)
+                    if (_product?.ToolHeads?.Count >= 2)
                     {
                         //X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
                         //Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
                         //Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
-                        T1Val.Text = $"{product.GetHeaterTemp(1):00.00}";
+                        T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}";
 
                         //X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
                         //Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
                         //Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
-                        T0Val.Text = $"{product.GetHeaterTemp(0):00.00}";
+                        T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}";
                     }
                 }
                 catch (AgitoException) { }
@@ -281,37 +275,35 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAbort_Click(object sender, EventArgs e)
         {
-            product.AbortAll();
+            _printerMethods.Abort();
             DisableAllHozzles();
             EnableUIButtons(true);
         }
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
-            product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-            product.ToolHeads[0].Extruder.Disable();
-            product.StartABL();
+            _printerMethods.AutoBedLevel();
             //product.StartTouchRoutine(mre);
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
         }
 
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.Stop();
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
         }
 
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.Stop();
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
         }
 
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)
