@@ -45,5 +45,19 @@
     <Compile Include="Interface\IPrinterMethods.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
+      <Project>{6323F103-2B31-4515-BEE2-A13A28BF70B3}</Project>
+      <Name>Essentium3D.Agito.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.StateMachine\Essentium3D.Agito.StateMachine.csproj">
+      <Project>{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4}</Project>
+      <Name>Essentium3D.Agito.StateMachine</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
+      <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
+      <Name>Essentium3D.HAL.Builder</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
