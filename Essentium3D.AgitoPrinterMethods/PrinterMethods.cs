@@ -16,9 +16,9 @@ namespace Essentium3D.AgitoPrinterMethods
         private IProduct _product;
         //private PrintProcess _process;
 
-        public PrinterMethods()
+        public PrinterMethods(IProduct product)
         {
-            _product = new DualHeadHSE();
+            _product = product;
             //_process = new PrintProcess(_product);
         }
 
