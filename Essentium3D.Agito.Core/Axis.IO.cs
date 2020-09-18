@@ -51,7 +51,7 @@ namespace Essentium3D.Agito.Domain
         }
 
         /// <summary>
-        /// Sets Specific bit of the Digital Output Port
+        /// Sets Specific output of the Digital Output Port
         /// </summary>
         /// <param name="outputNumber"> 1 - 4 </param>
         /// <param name="outputState"> output state</param>
@@ -59,11 +59,23 @@ namespace Essentium3D.Agito.Domain
         public void SetDigitalOutput(int outputNumber, bool outputState)
         {
             // Clear bit first
-            int newDOutPort = DOutPort & ~(1 << outputNumber-1);
-            newDOutPort |= outputState ? 1 << (outputNumber - 1) : newDOutPort;
+            if(outputState)
+            {
+                Messenger.SendCommand($"DOutPortSBit[{outputNumber}]", this.PortIdChar);
+            }
+            else
+            {
+                Messenger.SendCommand($"DOutPortCBit[{outputNumber}]", this.PortIdChar);
+            }
+        }
 
-            if(Messenger.SetParameter("DOutPort", newDOutPort, this.PortIdChar))
-                DOutPort = newDOutPort;
+        /// <summary>
+        /// Toggles specific output of the Digital Output Port
+        /// </summary>
+        /// <param name="outputNumber"></param>
+        public void ToggleDigitalOutput(int outputNumber)
+        {
+            Messenger.SendCommand($"DOutPortTBit[{outputNumber}]", this.PortIdChar);
         }
 
         // AOutPort not implemented in AMP01 or AMP02
