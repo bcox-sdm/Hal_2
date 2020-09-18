@@ -12,6 +12,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
@@ -42,9 +43,9 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id) 
+        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id, DigitalOutput partFan, DigitalOutput heatBreakFan) 
         {
-            return new ToolHead(axes, extruder, heater, id);
+            return new ToolHead(axes, extruder, heater, id, partFan, heatBreakFan);
         }
     }
 }
