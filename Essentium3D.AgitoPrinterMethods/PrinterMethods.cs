@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Schema;
 
 namespace Essentium3D.AgitoPrinterMethods
 {
@@ -27,6 +28,11 @@ namespace Essentium3D.AgitoPrinterMethods
             _product.ActiveToolHead = toolheadIndex;
         }
 
+        public void SetXPositionLimits(int toolheadIndex, int xMin, int xMax)
+        {
+            _product.ToolHeads[toolheadIndex].X.SetPositionLimits(xMin, xMax);
+        }
+
         public void Abort()
         {
             //_process.Abort();
@@ -39,7 +45,10 @@ namespace Essentium3D.AgitoPrinterMethods
             //_process.??
 
             _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+            //SetXPositionLimits(0, -15, 605);
+
             _product.ToolHeads[0].Extruder.Disable();
+
             _product.StartABL();
         }
 

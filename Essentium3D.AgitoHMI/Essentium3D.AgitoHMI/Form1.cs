@@ -40,7 +40,8 @@ namespace Essentium3D.AgitoHMI
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
+            _printerMethods.SetActiveToolhead(ToolheadDropdown.SelectedIndex);
+
             HozzleSetTemp.Value = heaterTemps[ToolheadDropdown.SelectedIndex];
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
             btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
@@ -76,16 +77,21 @@ namespace Essentium3D.AgitoHMI
         {
             LimitValue.Text = ToolheadXLimit.Value.ToString();
 
-            _product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
-            _product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
+            _printerMethods.SetXPositionLimits(0, -5, ToolheadXLimit.Value - 75);
+            _printerMethods.SetXPositionLimits(1, ToolheadXLimit.Value + 75, 905);
         }
 
         private void btnResetLimit_Click(object sender, EventArgs e)
         {
+            ResetLimitsHelper();
+        }
+
+        private void ResetLimitsHelper()
+        {
             LimitValue.Text = "Default";
 
-            _product.ToolHeads[0].X.SetPositionLimits(-5, 750);
-            _product.ToolHeads[1].X.SetPositionLimits(150, 905);
+            _printerMethods.SetXPositionLimits(0, -5, 750);
+            _printerMethods.SetXPositionLimits(1, 150, 905);
         }
 
         private void btnConnect_Click(object sender, EventArgs e)
@@ -145,9 +151,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.SetHomePositions(); //Home and SetOffsets
 
-            LimitValue.Text = "Default";
-            _product.ToolHeads[0].X.SetPositionLimits(-5, 750);
-            _product.ToolHeads[1].X.SetPositionLimits(150, 905);
+            ResetLimitsHelper();
 
             _product.EnableAll();
             DisableAllHozzles();
@@ -283,7 +287,6 @@ namespace Essentium3D.AgitoHMI
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
             _printerMethods.AutoBedLevel();
-            //product.StartTouchRoutine(mre);
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
