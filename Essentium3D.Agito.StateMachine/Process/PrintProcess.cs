@@ -177,13 +177,16 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Hozzle(bool Enable)
         {
-            if (Enable)
+            if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RUNNING || CurrentState == MainState.RECOVER))
             {
-                _product.EnableHeater();
-            }
-            else
-            {
-                _product.DisableHeater();
+                if (Enable)
+                {
+                    _product.EnableHeater();
+                }
+                else
+                {
+                    _product.DisableHeater();
+                }
             }
         }
 
@@ -277,8 +280,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         public void SelectFile(string fileName, string fileDirectory)  {
-            _product.FileName = fileName;
-            _product.FileDirectory = fileDirectory;
+            if (CurrentState == MainState.READY) 
+            {
+                _product.FileName = fileName;
+                _product.FileDirectory = fileDirectory;
+            }
         }
 
         public void SetBedOutput(bool Output)
@@ -311,23 +317,11 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void SetHozzleRefTemp(double temp) => _product.SetStandbyTemp(temp);
 
-        public void SetHozzleTargetTemp(double temp, HSE_HeaterID heaterID = HSE_HeaterID.H0)
+        public void SetHozzleTargetTemp(double temp)
         {
             if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RECOVER))
             {
-                switch (heaterID)
-                {
-                    case HSE_HeaterID.H0:
-                        _product.ActiveToolHead = 0;
-                        _product.SetHeaterTemp(temp);
-                        break;
-                    case HSE_HeaterID.H1:
-                        _product.ActiveToolHead = 1;
-                        _product.SetHeaterTemp(temp);
-                        break;
-                    default:
-                        break;
-                }
+                _product.SetHeaterTemp(temp);
             }
                 
         }
