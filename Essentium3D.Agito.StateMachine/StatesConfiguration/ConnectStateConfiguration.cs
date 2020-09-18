@@ -31,8 +31,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             try
             {
                 _product.Connect();
-                //Missing Check
-                _product.ResetAxes();
+
+                if (!_product.IsConnected)
+                {
+                    //throw new Exception("Communication Failed");
+                    Logger.WriteLine("Communication Failed - Connect Aborted");
+                    return;
+                }
+
+                _product.StartRefreshData(500);
+                _product.PrepareMachine();
+                _product.CheckSystem();
 
                 //if (_product.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
                 //{

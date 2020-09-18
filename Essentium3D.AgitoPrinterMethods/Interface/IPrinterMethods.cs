@@ -65,6 +65,7 @@ namespace Essentium3D.AgitoPrinterMethods.Interface
         void SetUtilityPositionY(double Position);
         void SetUtilityPositionZ(double Position);
         //void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations);
+        void Start();
         void Stop();
         void Utility(double ParkX, double ParkY);
         void ZHomeCalibration();

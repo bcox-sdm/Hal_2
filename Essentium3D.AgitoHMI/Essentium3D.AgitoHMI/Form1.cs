@@ -134,23 +134,6 @@ namespace Essentium3D.AgitoHMI
 
             _printerMethods.Home();
 
-            // This can be deleted when we start using the state machine
-            await Task.Run(() =>
-            {
-                while (_product.IsHoming)
-                {
-                    Thread.Sleep(500);
-                }
-                if (!_product.IsHomeSuccessful)
-                {
-                    //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
-                    Logger.WriteLine("Homing Sequence was not successful!");
-                    return;
-                }
-            });
-
-            _product.SetHomePositions(); //Home and SetOffsets
-
             ResetLimitsHelper();
 
             _product.EnableAll();
@@ -195,13 +178,13 @@ namespace Essentium3D.AgitoHMI
             _product.SetFeedRateOverride(100);
 
             int currentActiveToolhead = _product.ActiveToolHead;
-            _product.ActiveToolHead = 0;
-            _product.EnableHeater();
-            _product.ActiveToolHead = 1;
-            _product.EnableHeater();
-            _product.ActiveToolHead = currentActiveToolhead;
+            _printerMethods.SetActiveToolhead(0);
+            _printerMethods.Hozzle(true);
+            _printerMethods.SetActiveToolhead(1);
+            _printerMethods.Hozzle(true);
+            _printerMethods.SetActiveToolhead(currentActiveToolhead);
 
-            _product.StartCNC();
+            _printerMethods.Start();
 
             
 

@@ -34,10 +34,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             try
             {
                 _product.HomeAll();
-                //Wait for the messages to be received
-                Thread.Sleep(500);
-                //Start monitoring the routine
+
                 StartCheckTask();
+
+                _product.SetHomePositions();
+
+                
                 _product.ResetAxes();
                 _machine.Fire(MainTrigger.Halt);
             }
@@ -55,6 +57,15 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
             while (_product.IsHoming)
             {
+                Thread.Sleep(500);
+            }
+
+            if (!_product.IsHomeSuccessful)
+            {
+                //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
+                Logger.WriteLine("Homing Sequence was not successful!");
+                _machine.Fire(MainTrigger.NonCriticalError);
+                return;
             }
 
             /*

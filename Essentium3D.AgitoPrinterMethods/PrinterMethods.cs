@@ -14,48 +14,36 @@ namespace Essentium3D.AgitoPrinterMethods
 {
     public class PrinterMethods : IPrinterMethods
     {
-        private IProduct _product;
-        //private PrintProcess _process;
+        private PrintProcess _process;
 
         public PrinterMethods(IProduct product)
         {
-            _product = product;
-            //_process = new PrintProcess(_product);
+            _process = new PrintProcess(product);
         }
 
         public void SetActiveToolhead(int toolheadIndex)
         {
-            _product.ActiveToolHead = toolheadIndex;
+            _process.SetActiveToolhead(toolheadIndex);
         }
 
         public void SetXPositionLimits(int toolheadIndex, int xMin, int xMax)
         {
-            _product.ToolHeads[toolheadIndex].X.SetPositionLimits(xMin, xMax);
+            _process.SetXPositionLimits(toolheadIndex, xMin, xMax);
         }
 
         public void Abort()
         {
-            //_process.Abort();
-
-            _product.AbortAll();
+            _process.Abort();
         }
 
         public void AutoBedLevel()
         {
-            //_process.??
-
-            _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-            //SetXPositionLimits(0, -15, 605);
-
-            _product.ToolHeads[0].Extruder.Disable();
-
-            _product.StartABL();
+            _process.AutoBedLevel();
         }
 
         public void BedPlanarization()
         {
-            //_product.BedPlanarization() //Code still needs to be encapsualed into it's own method
-            throw new NotImplementedException();
+            _process.BedPlanarization();
         }
 
         public void CalculateAutoBedLevelPoints()
@@ -72,8 +60,7 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void Cancel()
         {
-            //_process.Cancel();
-            throw new NotImplementedException();
+            _process.Cancel();
         }
 
         public void CloseDoor(bool Polarity)
@@ -84,19 +71,7 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void Connect()
         {
-            //_process.Connect();
-
-            _product.Connect();
-            if (!_product.IsConnected)
-            {
-                //throw new Exception("Communication Failed");
-                //Logger.WriteLine("Communication Failed - Connect Aborted");
-                return;
-            }
-
-            _product.StartRefreshData(500);
-            _product.PrepareMachine();
-            _product.CheckSystem();
+            _process.Connect();
         }
 
         public void EndUtilityMode()
@@ -111,43 +86,17 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void Halt()
         {
-            //_process.Halt(); This literally just calls _product.Halt();
-
-            _product.Halt();
+            _process.Halt();
         }
 
         public void Home()
         {
-            //_process.Home();
-
-            _product.HomeAll();
-            /* Unsure of correct way to integrate this part
-            await Task.Run(() =>
-            {
-                while (product.IsHoming)
-                {
-                    Thread.Sleep(500);
-                }
-                if (!product.IsHomeSuccessful)
-                {
-                    //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
-                    Logger.WriteLine("Homing Sequence was not successful!");
-                    return;
-                }
-            });
-            */
+            _process.Home();
         }
 
         public void Hozzle(bool Enable)
         {
-            if (Enable)
-            {
-                _product.EnableHeater();
-            }
-            else
-            {
-                _product.DisableHeater();
-            }
+            _process.Hozzle(Enable);
         }
 
         public void InitialExecution()
@@ -163,18 +112,7 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void LayerCorrection(bool positive)
         {
-            //Jorge says we need another parameter to replace the hardcoded correctionAmount
-            //Is this supposed to be active toolhead dependent
-            double correctionAmount = 0.05;
-            double currentZPosition = _product.ToolHeads[0].Z.Position;
-            if (positive)
-            {
-                _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition + correctionAmount);
-            }
-            else
-            {
-                _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition - correctionAmount);
-            }
+            _process.LayerCorrection(positive);
         }
 
         public void OpenDoor(bool Polarity)
@@ -185,20 +123,17 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void Park()
         {
-            //_product.Park(); //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.Park();
         }
 
         public void Pause()
         {
-            //_product.PauseCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.Pause();
         }
 
         public void RecoverBedLevel()
         {
-            //_product.RecoverBedLevel(); //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.RecoverBedLevel();
         }
 
         public void Reset80v()
@@ -209,34 +144,32 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void ResetAxesErrors()
         {
-            _product.ResetAxes();
+            _process.ResetAxesErrors();
         }
 
         public void ResetComponents()
         {
-            throw new NotImplementedException();
+            _process.ResetComponents();
         }
 
         public void ResetController()
         {
-            throw new NotImplementedException();
+            _process.ResetController();
         }
 
         public void ResetWarning()
         {
-            throw new NotImplementedException();
+            _process.ResetWarning();
         }
 
         public void Resume()
         {
-            //_product.ResumeCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.Resume();
         }
 
         public void SelectFile(string FileName, string FileDirectory, bool Optimize = false)
         {
-            _product.FileDirectory = Path.GetDirectoryName(FileDirectory);
-            _product.FileName = FileName;
+            _process.SelectFile(FileName, Path.GetDirectoryName(FileDirectory));
         }
 
         public void SetBedOutput(bool Output)
@@ -253,24 +186,22 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void SetExtrucionCompensation(double Compensation)
         {
-            //_product.SetExtrusionCompensation(Compensation); //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetExtrucionCompensation(Compensation);
         }
 
         public void SetExtrucionMultiplier(double Multiplier)
         {
-            //_product.SetExtrusionMultiplier(Multiplier); //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetExtrucionMultiplier(Multiplier);
         }
 
         public void SetHozzleRefTemp(double Temp)
         {
-            throw new NotImplementedException();
+            _process.SetHozzleRefTemp(Temp);
         }
 
         public void SetHozzleTargetTemp(double Temp)
         {
-            _product.SetHeaterTemp(Temp);
+            _process.SetHozzleTargetTemp(Temp);
         }
 
         public void SetIR1Output(bool Output)
@@ -293,68 +224,67 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void SetJogDistance(double Distance)
         {
-            _product.XYDistance = Distance;
+            _process.SetXYDistance(Distance);
+        }
+
+        public void SetJogZDistance(double Distance)
+        {
+            _process.SetZDistance(Distance);
         }
 
         public void SetJogEDistance(double Distance)
         {
-            _product.EDistance = Distance;
-        }
-
-        public void SetJogEVelocity(double Velocity)
-        {
-            _product.ESpeed = Velocity;
+            _process.SetEDistance(Distance);
         }
 
         public void SetJogVelocity(double Velocity)
         {
-            _product.XYSpeed = Velocity;
+            _process.SetXYVelocity(Velocity);
         }
 
         public void SetJogZVelocity(double Velocity)
         {
-            _product.ZSpeed = Velocity;
+            _process.SetZVelocity(Velocity);
+        }
+
+        public void SetJogEVelocity(double Velocity)
+        {
+            _process.SetEVelocity(Velocity);
         }
 
         public void SetOverride(double percentage)
         {
-            _product.SetFeedRateOverride((int)percentage); //need to do some testing to figure out how to handle this cast properly
+            _process.SetOverride(percentage);
         }
 
         public void SetParkPositionE(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetParkPositionE(Position);
         }
 
         public void SetParkPositionX(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetParkPositionX(Position);
         }
 
         public void SetParkPositionY(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetParkPositionY(Position);
         }
 
         public void SetParkPositionZ(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetParkPositionZ(Position);
         }
 
         public void SetPartFan(bool enable)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].PartFanEnable(enable); //Being worked on
-            throw new NotImplementedException();
+            _process.SetPartFan(enable);
         }
 
         public void SetPartFanDuty(double percentage)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].SetPartFanDuty(percentage); //Being worked on
-            throw new NotImplementedException();
+            _process.SetPartFanDuty(percentage);
         }
 
         public void SetSpeedMode()
@@ -385,30 +315,32 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void SetTriggerDistance(double Distance)
         {
-            _product.ToolHeads[_product.ActiveToolHead].TriggerDistance = Distance;
+            _process.SetTriggerDistance(Distance);
         }
 
         public void SetUtilityPositionX(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetUtilityPositionX(Position);
         }
 
         public void SetUtilityPositionY(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetUtilityPositionY(Position);
         }
 
         public void SetUtilityPositionZ(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.SetUtilityPositionZ(Position);
+        }
+
+        public void Start()
+        {
+            _process.Start();
         }
 
         public void Stop()
         {
-            _product.StopAll();
+            _process.Stop();
         }
 
         public void Utility(double ParkX, double ParkY)
@@ -419,8 +351,7 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void ZHomeCalibration()
         {
-            //_product.StartHomeCalibration(); //Still needs to be implemented
-            throw new NotImplementedException();
+            _process.ZHomeCalibration();
         }
     }
 }
