@@ -92,8 +92,6 @@
     <Compile Include="Controller.Properties.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
-    <Compile Include="DigitalInput.cs" />
-    <Compile Include="DigitalOutput.cs" />
     <Compile Include="Interfaces\IMessenger.cs" />
     <Compile Include="Keywords\CurrentParameters.cs" />
     <Compile Include="Keywords\ForceParameters.cs" />

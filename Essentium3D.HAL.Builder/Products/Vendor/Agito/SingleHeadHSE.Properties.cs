@@ -4,6 +4,7 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -166,5 +167,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double SafeZDistance { get; set; } = 10;
 
         public double Feedrate => Controller0.CNCA.DPosRef;
+
+        private SlowPWM partFan_T0;
     }
 }

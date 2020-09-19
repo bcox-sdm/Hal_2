@@ -87,9 +87,12 @@
     <Compile Include="Factory\ProductType.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
     <Compile Include="Factory\ToolheadFactory.cs" />
+    <Compile Include="Interfaces\IDigitalInput.cs" />
+    <Compile Include="Interfaces\IDigitalOutput.cs" />
     <Compile Include="Interfaces\IHeaterHSE.cs" />
     <Compile Include="Interfaces\IAxisHSE.cs" />
     <Compile Include="Interfaces\IProduct.cs" />
+    <Compile Include="Interfaces\IPulseWidthModulation.cs" />
     <Compile Include="Interfaces\IToolHeadHSE.cs" />
     <Compile Include="Products\HSE_Components\MoveToPointCommand.cs" />
     <Compile Include="Products\HSE_Components\MoveRelativeCommand.cs" />
@@ -99,6 +102,8 @@
     <Compile Include="Products\Vendor\Agito\CNCAxes\Extruder.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Heater.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\MainAxis.cs" />
+    <Compile Include="Products\Vendor\Agito\IOs\DigitalInput.cs" />
+    <Compile Include="Products\Vendor\Agito\IOs\DigitalOutput.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadHSE.Builder.cs">
       <DependentUpon>DualHeadHSE.cs</DependentUpon>
     </Compile>
@@ -129,6 +134,7 @@
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.Segments.cs">
       <DependentUpon>SingleHeadHSE.cs</DependentUpon>
     </Compile>
+    <Compile Include="Products\Vendor\Agito\IOs\SlowPWM.cs" />
     <Compile Include="Products\Vendor\Agito\Toolhead\ToolHead.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />
@@ -216,7 +222,6 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Messaging\Template\Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller2.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Controller\Controller2.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -235,12 +240,6 @@
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Messaging\Controller2.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller1.xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller0.xml" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E0.xml" />

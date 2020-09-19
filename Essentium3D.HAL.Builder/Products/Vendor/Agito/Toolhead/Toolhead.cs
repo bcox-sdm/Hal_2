@@ -11,6 +11,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System.Net.Http.Headers;
 using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -24,10 +25,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public MainAxis Z { get; }
         public double[] Offsets { get; set; } = new double[3] { 0, 0, 0 };
         public double TriggerDistance { get; set; }
-        public DigitalOutput PartFan { get; }
-        public DigitalOutput HeatBreakFan { get; }
+        public SlowPWM PartFan { get; }
 
-        public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, DigitalOutput partFan, DigitalOutput heatBreakFan)
+        public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan)
         {
             X = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             Y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
@@ -36,7 +36,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Heater = heater;
             ID = id;
             PartFan = partFan;
-            HeatBreakFan = heatBreakFan;
         }
 
         public Axis GetAxisByKey(char cncLetter)
@@ -69,5 +68,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public IHeaterConvertable getHeater() => Heater as IHeaterConvertable;
 
         public int getId() => (int)ID;
+
+        public IPWM_Convertable getPartFan() => PartFan as IPWM_Convertable;
     }
 }

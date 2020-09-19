@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    interface IDigitalOutput
+    public interface IDigitalInput
     {
+        bool Get();
     }
 }

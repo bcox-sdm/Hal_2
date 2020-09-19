@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
     /// <summary>
     /// Classed used to encapsulate the functionality of a digital output
     /// </summary>
-    public class SlowPWM : IPulseWidthModulation
+    public class SlowPWM : IPulseWidthModulation , IPWM_Convertable
     {
         private Messenger _messenger;
         private Register _regEnable;
@@ -31,14 +32,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
 
         public bool Enable 
         { 
-            get => throw new NotImplementedException();
-            set => throw new NotImplementedException(); 
-        }
-        public int DutyCycle 
-        { 
-            get => throw new NotImplementedException(); 
-            set => throw new NotImplementedException(); 
+            get => _messenger.GetRegister<bool>(_regEnable.ToString());
+            set => _messenger.SetRegister<bool>(_regEnable.ToString(),value);
         }
 
+        public int DutyCycle 
+        {
+            get => _messenger.GetRegister<int>(_regDuty.ToString());
+            set => _messenger.SetRegister<int>(_regDuty.ToString(), value);
+        }
+
+        public Register getRegDutyCycle() => _regDuty;
+
+        public Register getRegEnable() => _regEnable;
     }
 }

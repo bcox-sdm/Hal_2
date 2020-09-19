@@ -47,7 +47,6 @@ namespace Essentium3D.Agito.Domain
             {
                 Messenger.SetParameter<int>("DOutPort", value, this.PortIdChar);
             }
-
         }
 
         /// <summary>
