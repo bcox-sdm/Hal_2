@@ -68,6 +68,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             while (_product.IsJogging(_axisId))
             {
+                Thread.Sleep(500);
             }
             _machine.Fire(MainTrigger.Halt);
 

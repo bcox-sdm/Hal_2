@@ -56,6 +56,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
         {
             try
             {
+                // We've been doing this during the connect stage, ask Jorge
                 _product.PrepareMachine();
             }
             catch (Exception ex)

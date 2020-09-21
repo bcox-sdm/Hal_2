@@ -11,8 +11,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CriticalError() => Fire(MainTrigger.CriticalError);
         public void Abort()
         {
-            _product.AbortAll();
-
             if (this.CurrentState == AgitoController.States.MainState.RECOVER)
                 Fire(MainTrigger.TurnOff);
             else
@@ -42,5 +40,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
             
         }
+        public void Park() => Fire(MainTrigger.Park);
     }
 }

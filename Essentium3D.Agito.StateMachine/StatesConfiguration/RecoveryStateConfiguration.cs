@@ -35,6 +35,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry()
         {
+            _product.AbortAll();
             _product.DisableAll();
         }
 

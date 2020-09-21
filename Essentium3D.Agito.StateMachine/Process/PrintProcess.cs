@@ -199,13 +199,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             throw new NotImplementedException();
         }
 
-        /*
-        public void Jog(int Jog, bool ContinueMovement)
-        {
-            throw new NotImplementedException();
-        }
-        */
-
         public void LayerCorrection(bool positive)
         {
             //Jorge says we need another parameter to replace the hardcoded correctionAmount
@@ -229,12 +222,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             throw new NotImplementedException();
         }
         */
-
-        public void Park()
-        {
-            //_product.Park(); //Still needs to be implemented
-            throw new NotImplementedException();
-        }
 
         public void Pause()
         {
@@ -329,7 +316,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 _product.SetHeaterTemp(temp);
             }
-                
+
         }
 
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);

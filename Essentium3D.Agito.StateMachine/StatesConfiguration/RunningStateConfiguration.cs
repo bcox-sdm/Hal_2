@@ -6,6 +6,7 @@ using Stateless;
 using System;
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Interfaces;
+using System.Threading;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -31,6 +32,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnActivate()
         {
+            // Have here or more to OnEntry()?
             try
             {
                 _product.StartCNC();
@@ -49,6 +51,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             while (_product.IsPrinting)
             {
+                Thread.Sleep(500);
             }
             _machine.Fire(MainTrigger.PrintDone);
 

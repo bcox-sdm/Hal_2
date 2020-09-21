@@ -107,6 +107,13 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void Jog(int Jog, bool ContinueMovement)
         {
+            // There is a JogDirection enum in Thales for the Jog parameter which specifies a number of different types of jogging,
+            // ContinueMovement seems to have something to do with the AMC shared memory
+
+            // Should use JogDirection enum to determine the parameters for the _process.Jog(...) trigger
+
+            // Jog(HSE_AxisID axisId, JogType jogType, Directions direction)
+
             throw new NotImplementedException();
         }
 
