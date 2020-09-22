@@ -39,19 +39,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         {
             List<CNCSegment> result = new List<CNCSegment>();
             int msTime = 0;
-            if(node.Arguments['S'] != null) //Check Seconds Command
+            if(node.Arguments.ContainsKey('S') && node.Arguments['S'] != null) //Check Seconds Command
             {
                 msTime = (int)node.Arguments['S']*AuxiliaryConstants.SEC_TO_MS;
                 
             }
             else
             {
-                if((node.Arguments['P'] != null)) // Check miliseconds command
+                if(node.Arguments.ContainsKey('P') && (node.Arguments['P'] != null)) // Check miliseconds command
                 {
                     msTime = (int)node.Arguments['P'];
                 }
             }
-            result.Add(CNCSegmentTypes.Get_T4_DelaySegment(msTime));
+            if(msTime > 0)
+                result.Add(CNCSegmentTypes.Get_T4_DelaySegment(msTime));
             return result;
         }
 

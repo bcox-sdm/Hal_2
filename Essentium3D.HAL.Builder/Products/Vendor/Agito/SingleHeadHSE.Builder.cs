@@ -41,9 +41,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateRegisters();
             CreateControllers();
             CreateCncAxes();
+            CreatePeripherals();
             CreateToolHead();
             CreateInitialCncConfiguration();
-            CreatePeripherals();
 
         }
 
