@@ -4,6 +4,7 @@ using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
+using System;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
@@ -25,11 +26,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 case 1:
                 case 28:
                     return Parse_G0_1(_Node, ToolHeads);
+                case 4:
+                    return Parse_G4(_Node);
                 case 92:
                     return Parse_G92(_Node, ToolHeads);
 
             }
             return null;
+        }
+
+        private List<CNCSegment> Parse_G4(Gnode.Gnode node)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+            int msTime = 0;
+            if(node.Arguments['S'] != null) //Check Seconds Command
+            {
+                msTime = (int)node.Arguments['S']*AuxiliaryConstants.SEC_TO_MS;
+                
+            }
+            else
+            {
+                if((node.Arguments['P'] != null)) // Check miliseconds command
+                {
+                    msTime = (int)node.Arguments['P'];
+                }
+            }
+            result.Add(CNCSegmentTypes.Get_T4_DelaySegment(msTime));
+            return result;
         }
 
         private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)

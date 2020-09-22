@@ -18,5 +18,6 @@ namespace Essentium3D.Agito.Domain
         public const int ABOVE_TEMP_FLAG = 1;
         public const int BELOW_TEMP_FLAG = -1;
         public const int RESET_TEMP_FLAG = 0;
+        public const int SEC_TO_MS = 1000;
     }
 }
