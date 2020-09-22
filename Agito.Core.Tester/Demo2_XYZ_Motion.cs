@@ -125,14 +125,14 @@ namespace Agito.Core.Tester
                 Z.JogVelocity(Directions.NEGATIVE, speed: 5);
                 for (int i = 0; i < 5; ++i)
                 {
-                    Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00} , Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
+                    Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}, Z2 Pos:{Z2.Position:00.00}");
                     Thread.Sleep(1000);
                     Logger.ClearLastLine();
                 }
                 X.Stop();
                 Y.Stop();
                 Z.Stop();
-                Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
+                Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}, Z2 Pos:{Z2.Position:00.00}");
                 while (X.IsInMotion || Y.IsInMotion || Z.IsInMotion)
                 {
                     Thread.Sleep(100);
@@ -144,23 +144,18 @@ namespace Agito.Core.Tester
                 Z.MoveAbsolute(position: Z.InitialConfiguration.HomePosition, speed: 5);
                 while (X.IsInMotion || Y.IsInMotion || Z.IsInMotion)
                 {
-                    Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
+                    Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}, Z2 Pos:{Z2.Position:00.00}");
                     Thread.Sleep(500);
                     Logger.ClearLastLine();
                 }
 
-                Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}");
+                Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}, Z Pos:{Z.Position:00.00} Vel:{Z.Velocity:00.00}, Z2 Pos:{Z2.Position:00.00}");
                 X.Disable();
                 Y.Disable();
                 Z.Disable();
-                Logger.WriteLine($"Finished");
+                Logger.WriteLine($"Finished Press Enter to Disconnect");
 
-
-
-                while (!Console.KeyAvailable)
-                {
-                    Thread.Sleep(500);
-                }
+                Console.ReadKey();
             }
             catch (AgitoException ex)
             {
@@ -185,7 +180,7 @@ namespace Agito.Core.Tester
                     Logger.WriteLine($"Disconnecting Controller 2..");
                     controller2.Disconnect();
                 }
-                Logger.WriteLine($"Finish Program");
+                Logger.WriteLine($"Finish Program Press Enter to End");
 
             }
             Console.ReadLine();
