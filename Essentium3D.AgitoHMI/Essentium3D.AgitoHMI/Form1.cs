@@ -296,6 +296,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
+            product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);
             product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
         }
 
@@ -306,6 +307,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
+            product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);
             product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
         }
 
