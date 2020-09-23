@@ -72,7 +72,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                //Logger.WriteLine(ex.ToString());
                 _machine.Fire(MainTrigger.TurnOff);
             }
         }

@@ -326,7 +326,5 @@ namespace Essentium3D.AgitoHMI
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)
         {
         }
-
-
     }
 }

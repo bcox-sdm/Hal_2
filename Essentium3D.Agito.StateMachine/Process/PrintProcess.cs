@@ -14,6 +14,8 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.Agito.StateMachine.Interfaces;
+using Essentium3D.Agito.StateMachine.Enums;
+using System.Runtime.Remoting.Channels;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    public partial class PrintProcess : IPrinterMethods
@@ -122,16 +124,25 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #region Set Values
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetActiveToolhead(int toolheadIndex)
         {
             _product.ActiveToolHead = toolheadIndex;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetXPositionLimits(int toolheadIndex, int xMin, int xMax)
         {
             _product.ToolHeads[toolheadIndex].X.SetPositionLimits(xMin, xMax);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void AutoBedLevel()
         {
             if (CurrentState == MainState.READY)
@@ -142,40 +153,62 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void BedPlanarization()
         {
             //_product.BedPlanarization() //Code still needs to be encapsualed into it's own method
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void CalculateAutoBedLevelPoints()
         {
             //Need to ask iTexico about this
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void CalculateBedPlanarizationPoints()
         {
             //Need to ask iTexico about this
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void CloseDoor(bool Polarity)
         {
             //Part of the IOBoard functionality
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void EndUtilityMode()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void GoToOpenDoor()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// Enable or disable the heater of the current active toolhead
+        /// </summary>
+        /// <param name="Enable"></param>
         public void Hozzle(bool Enable)
         {
             if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RUNNING || CurrentState == MainState.RECOVER))
@@ -191,12 +224,18 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void InitialExecution()
         {
             //Need to ask iTexico
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void LayerCorrection(bool positive)
         {
             //Jorge says we need another parameter to replace the hardcoded correctionAmount
@@ -214,18 +253,26 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         //Part of the IOBoard functionality
+        /// <summary>
+        /// 
+        /// </summary>
         public void OpenDoor(bool Polarity)
         {
             throw new NotImplementedException();
         }
-        
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void Pause()
         {
             //_product.PauseCNC(); //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void RecoverBedLevel()
         {
             //_product.RecoverBedLevel(); //Still needs to be implemented
@@ -233,37 +280,58 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         //Unsure if necessary for this architecture
+        /// <summary>
+        /// 
+        /// </summary>
         public void Reset80v()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void ResetAxesErrors()
         {
             _product.ResetAxes();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void ResetComponents()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void ResetController()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void ResetWarning()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void Resume()
         {
             //_product.ResumeCNC(); //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SelectFile(string fileName, string fileDirectory)  {
             if (CurrentState == MainState.READY) 
             {
@@ -272,30 +340,45 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetBedOutput(bool Output)
         {
             //Part of the IOBoard functionality
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetBedTemperature(double Temperature)
         {
             //Part of the IOBoard functionality
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetExtrucionCompensation(double Compensation)
         {
             //_product.SetExtrusionCompensation(Compensation); //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetExtrucionMultiplier(double Multiplier)
         {
             //_product.SetExtrusionMultiplier(Multiplier); //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetBedLevel(double z, double y, double x, bool autoBedLevel)
         {
             throw new NotImplementedException();
@@ -303,8 +386,14 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetHozzleRefTemp(double temp) => _product.SetStandbyTemp(temp);
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetHozzleTargetTemp(double temp)
         {
             if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RECOVER))
@@ -314,117 +403,293 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         }
 
-        public void Jog(int Jog, bool ContinueMovement)
+        /// <summary>
+        /// 
+        /// </summary>
+        public void Jog(int jog, bool ContinueMovement)
         {
+            /*
+            //If Continuous Movement = true, then use JogVelocityState trigger
+            switch (jog)
+            {
+                case 1<<0:
+                    // Jog Velocity X positive start
+                    break;
+                case 1<<1:
+                    // Jog Velocity X negative start
+                    break;
+                case 1<<2:
+                    // Jog Velocity Y Positive start
+                    break;
+                case 1<<3:
+                    // Jog Velocity Y Negative start
+                    break;
+                case 1 << 4:
+                    // Jog Velocity Z Positive start
+                    break;
+                case 1 << 5:
+                    // Jog Velocity Z Reverse start
+                    break;
+                case 1 << 12:
+                    // Jog Velocity E Positive start
+                    break;
+                case 1 << 13:
+                    // Jog Velocity E Start start
+                    break;
+                case 1 << 6:
+                    // JogDistState
+                    break;
+            }
+            */
+
             // There is a JogDirection enum in Thales for the Jog parameter which specifies a number of different types of jogging,
             // ContinueMovement seems to have something to do with the AMC shared memory
 
             // Should use JogDirection enum to determine the parameters for the _process.Jog(...) trigger
 
             // Jog(HSE_AxisID axisId, JogType jogType, Directions direction)
+            HSE_AxisID axisId;
+
+            switch ((JogDirection)jog)
+            {
+                case JogDirection.XPlus:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                    break;
+                case JogDirection.XLess:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                    break;
+                case JogDirection.YPlus:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                    break;
+                case JogDirection.YLess:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                    break;
+                case JogDirection.StayXPlus:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                    if (ContinueMovement)
+                    Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
+                    break;
+                case JogDirection.StayXLess:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                    Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
+                    break;
+                case JogDirection.StayYPlus:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                    Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
+                    break;
+                case JogDirection.StayYLess:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                    Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
+                    break;
+                case JogDirection.BedUp:
+                    Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.POSITIVE);
+                    break;
+                case JogDirection.BedDown:
+                    Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.NEGATIVE);
+                    break;
+                case JogDirection.StayBedUp:
+                    Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.POSITIVE);
+                    break;
+                case JogDirection.StayBedDown:
+                    Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.NEGATIVE);
+                    break;
+                case JogDirection.RetractE:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                    break;
+                case JogDirection.Extrude:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                    break;
+                case JogDirection.StayRetractE:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                    Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
+                    break;
+                case JogDirection.StayExtrude:
+                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                    Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
+                    break;
+            }
 
             throw new NotImplementedException();
         }
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetXYVelocity(double velocity) => _product.XYSpeed = velocity;
+
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetZVelocity(double velocity) => _product.ZSpeed = velocity;
+
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetEVelocity(double velocity) => _product.ESpeed = velocity;
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetXYDistance(double distance) => _product.XYDistance =distance;
+
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetZDistance(double distance) => _product.ZDistance = distance;
+
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetEDistance(double distance) => _product.EDistance = distance;
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetOverride(double percentage)
         {
             _product.SetFeedRateOverride((int)percentage); //need to do some testing to figure out how to handle this cast properly
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetParkPositionE(double Position)
         {
             //_product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position; //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetParkPositionX(double Position)
         {
             //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetParkPositionY(double Position)
         {
             //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetParkPositionZ(double Position)
         {
             //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetPartFan(bool enable)
         {
             //_product.ToolHeads[_product.ActiveToolHead].PartFanEnable(enable); //Being worked on
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetPartFanDuty(double percentage)
         {
             //_product.ToolHeads[_product.ActiveToolHead].SetPartFanDuty(percentage); //Being worked on
             throw new NotImplementedException();
         }
-        
+
         //Unsure if needed for this achitecture
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetSpeedMode()
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetStandByTempetureBed(double Temp)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetStandByTempetureH1(double Temp)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetStandByTempetureIR1(double Temp)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetStandByTempetureIR2(double Temp)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetTriggerDistance(double Distance)
         {
             _product.ToolHeads[_product.ActiveToolHead].TriggerDistance = Distance;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetUtilityPositionX(double Position)
         {
             //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetUtilityPositionY(double Position)
         {
             //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetUtilityPositionZ(double Position)
         {
             //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetHozzleStatus(bool value)
         {
             if (value)
@@ -433,68 +698,107 @@ namespace Essentium3D.Agito.StateMachine.Process
                 _product.ToolHeads[0].Heater.Disable();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void Stop(HSE_AxisID axisId)
         {
             _product.StopAxis(axisId);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void Stop()
         {
             _product.StopAll();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void Utility(double ParkX, double ParkY)
         {
             //Need to ask iTexico about this
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void ZHomeCalibration()
         {
             //_product.StartHomeCalibration(); //Still needs to be implemented
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SelectFile(string FileName, string FileDirectory, bool Optimize = false)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetIR1Output(bool Output)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetIR1Temperature(double Temperature)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetIR2Temperature(double Temperature)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetJogDistance(double Distance)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetJogEDistance(double Distance)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetJogEVelocity(double Velocity)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetJogVelocity(double Velocity)
         {
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void SetJogZVelocity(double Velocity)
         {
             throw new NotImplementedException();

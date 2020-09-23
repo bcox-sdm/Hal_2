@@ -22,7 +22,7 @@ namespace Essentium3D.Agito.StateMachine.Interfaces
         //void Lights(bool Enable);
         //void Vacuum(bool Enable);
         void InitialExecution();
-        void Jog(int Jog, bool ContinueMovement);
+        void Jog(int jog, bool ContinueMovement);
         void LayerCorrection(bool positive);
         void OpenDoor(bool Polarity);
         void Park();
