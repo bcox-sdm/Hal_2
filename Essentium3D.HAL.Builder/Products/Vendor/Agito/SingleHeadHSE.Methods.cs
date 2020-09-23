@@ -123,7 +123,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                                  select axis)
             {
                 if (!axis.IsCommutated)
+                {
+                    axis.StartCommutation();
+                    Thread.Sleep(1000);
+                }
+                if (!axis.IsCommutated)
                     throw new Exception($"{axis.CNCName} is not commutated");
+
             }
 
             ResetAxes();
