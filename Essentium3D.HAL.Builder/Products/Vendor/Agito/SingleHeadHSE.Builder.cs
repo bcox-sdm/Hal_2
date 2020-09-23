@@ -12,6 +12,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -40,6 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateRegisters();
             CreateControllers();
             CreateCncAxes();
+            CreatePeripherals();
             CreateToolHead();
             CreateInitialCncConfiguration();
 
@@ -184,8 +186,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public virtual void CreateToolHead()
         {
             ToolHeads = new List<ToolHead>(){
-                ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, HSE_ToolHeadID.T0)
+                ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, HSE_ToolHeadID.T0, partFan_T0)
             };
+        }
+
+        public virtual void CreatePeripherals()
+        {
+            partFan_T0 = new SlowPWM(Messenger0,
+                new Register(Controller0_Registers.PART_FAN_T0_ENABLE),
+                new Register(Controller0_Registers.PART_FAN_T0_DUTY));
         }
 
         /// <summary>
@@ -195,8 +204,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             InitialCncConfiguration = InitialValuesFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
         }
-
-
 
 
     }

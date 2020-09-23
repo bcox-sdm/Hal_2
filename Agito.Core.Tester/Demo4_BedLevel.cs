@@ -243,20 +243,13 @@ namespace Agito.Core.Tester
 
                 }
 
-
-
                 X0.Disable();
                 Y0.Disable();
                 Z.Disable();
 
+                Logger.WriteLine($"Finished Press Enter to Disconnect");
 
-
-                Logger.WriteLine($"Finished");
-
-                while (!Console.KeyAvailable)
-                {
-                    Thread.Sleep(500);
-                }
+                Console.ReadKey();
             }
             catch (AgitoException ex)
             {
@@ -276,7 +269,7 @@ namespace Agito.Core.Tester
                     Logger.WriteLine($"Disconnecting Controller 0..");
                     controller0.Disconnect();
                 }
-                Logger.WriteLine($"Finish Program");
+                Logger.WriteLine($"Finish Program Press Enter to End");
 
             }
             Console.ReadLine();

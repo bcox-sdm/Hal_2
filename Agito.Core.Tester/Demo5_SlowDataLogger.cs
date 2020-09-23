@@ -132,7 +132,7 @@ namespace Agito.Core.Tester
                     Logger.WriteLine($"Disconnecting..");
                     controller.Disconnect();
                 }
-                Logger.WriteLine($"Finish Program");
+                Logger.WriteLine($"Finish Program Press Enter to End");
 
                 Console.ReadLine();
 

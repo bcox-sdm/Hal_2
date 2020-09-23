@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -66,13 +67,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
         }
 
+        public override void CreatePeripherals()
+        {
+            base.CreatePeripherals();
+            partFan_T1 = new SlowPWM(Messenger0,
+                new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
+                new Register(Controller0_Registers.PART_FAN_T1_DUTY));
+        }
+
         /// <summary>
         /// Create Toolhead using Axis and CNCAxes
         /// </summary>
         public override void CreateToolHead()
         {
             base.CreateToolHead();
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, HSE_ToolHeadID.T1));
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, HSE_ToolHeadID.T1, partFan_T1));
         }
 
     }

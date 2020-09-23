@@ -89,6 +89,45 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             return configuration;
         }
 
+        public IEnumerable<CNCSegment> GetInitialESync()
+        {
+
+            List<CNCSegment> segments = new List<CNCSegment>();
+            foreach(IToolHeadConvertable toolhead in ToolHeads)
+            {
+
+                IExtruderConvertable eAxis = toolhead.getExtruder();
+                Register registerExtRatio = eAxis.CncRatio;
+                Register registerExtTarget = eAxis.CncTarget;
+                Register registerMotionMode = eAxis.CncMotionMode;
+                Register registerExtSpeed = eAxis.CncSpeed;
+                Register registerKValue = eAxis.CncKValue;
+
+                //Set Eratio to 0
+                segments.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
+                   registerExtRatio.ArrayType,
+                   registerExtRatio.Index,
+                   0,
+                   registerExtRatio.PortId));
+                //Set Kfactor to 0
+                segments.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
+                   registerKValue.ArrayType,
+                   registerKValue.Index,
+                   0,
+                   registerKValue.PortId));
+                //Enable Synchronized
+                int targetPosition = 0;
+                segments.Add(CNCSegmentTypes.Get_T18_MultipleWriteToArrayAndWait(
+                    registerExtTarget.ArrayType, registerExtTarget.Index,
+                    new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, // 0 is for extruderSpeed, 1 is for extruderSynchronizationEnabled
+                    registerMotionMode.Index,
+                    TriggerType.EqualTo,
+                    (int)ExtruderMotionModeType.STANDBY,
+                    cncAxisId: registerExtTarget.PortId));
+            }
+            return segments;
+        }
+
         /// <summary>
         /// Convert a sequence of <paramref name="nodes"/> to a list of Agito CNC segments
         /// </summary>
