@@ -40,6 +40,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.SetHomePositions();
                 
                 _product.ResetAxes();
+
                 _machine.Fire(MainTrigger.Halt);
             }
             catch (Exception ex)

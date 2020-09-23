@@ -57,7 +57,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         }
 
-
         private static void OnActivate()
         {
             
@@ -70,6 +69,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
                 Thread.Sleep(500);
             }
+
             _machine.Fire(MainTrigger.Halt);
 
             /*

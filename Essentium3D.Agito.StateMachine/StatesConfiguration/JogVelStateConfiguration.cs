@@ -41,19 +41,13 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         //TODO Check with ITEXICO
         public static void StartCheckTask()
         {
-            /*
+            
             while (_product.IsJogging(_axisId))
             {
                 Thread.Sleep(500);
             }
-            _machine.Fire(MainTrigger.Halt);
-            */
 
-            do
-                {
-                    Thread.Sleep(1000);
-                } while (_product.IsJogging(_axisId));
-               
+            _machine.Fire(MainTrigger.Halt);
             
         }
 

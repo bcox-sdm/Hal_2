@@ -65,6 +65,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 //    _machine.Fire(MainTrigger.Abort);
                 //}
 
+                Logger.WriteLine("Connected");
                 _machine.Fire(MainTrigger.GoToReady);
 
             }
@@ -75,10 +76,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
         }
 
-            private static void OnActivate()
+        private static void OnActivate()
         {
             Debug.WriteLine("Connecting OnActivate");
-            
+
         }
 
 

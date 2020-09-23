@@ -13,10 +13,11 @@ using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.Agito.StateMachine.Interfaces;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
-    public partial class PrintProcess
+    public partial class PrintProcess : IPrinterMethods
     {
         #region Fields
         protected StateMachine<MainState, MainTrigger> Machine;
@@ -171,12 +172,10 @@ namespace Essentium3D.Agito.StateMachine.Process
             throw new NotImplementedException();
         }
 
-        /*
         public void GoToOpenDoor()
         {
             throw new NotImplementedException();
         }
-        */
 
         public void Hozzle(bool Enable)
         {
@@ -215,13 +214,12 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
         }
 
-        /*
         //Part of the IOBoard functionality
         public void OpenDoor(bool Polarity)
         {
             throw new NotImplementedException();
         }
-        */
+        
 
         public void Pause()
         {
@@ -235,13 +233,11 @@ namespace Essentium3D.Agito.StateMachine.Process
             throw new NotImplementedException();
         }
 
-        /*
         //Unsure if necessary for this architecture
         public void Reset80v()
         {
             throw new NotImplementedException();
         }
-        */
 
         public void ResetAxesErrors()
         {
@@ -319,6 +315,17 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         }
 
+        public void Jog(int Jog, bool ContinueMovement)
+        {
+            // There is a JogDirection enum in Thales for the Jog parameter which specifies a number of different types of jogging,
+            // ContinueMovement seems to have something to do with the AMC shared memory
+
+            // Should use JogDirection enum to determine the parameters for the _process.Jog(...) trigger
+
+            // Jog(HSE_AxisID axisId, JogType jogType, Directions direction)
+
+            throw new NotImplementedException();
+        }
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
 
         public void SetXYVelocity(double velocity) => _product.XYSpeed = velocity;
@@ -369,14 +376,12 @@ namespace Essentium3D.Agito.StateMachine.Process
             //_product.ToolHeads[_product.ActiveToolHead].SetPartFanDuty(percentage); //Being worked on
             throw new NotImplementedException();
         }
-
-        /*
+        
         //Unsure if needed for this achitecture
         public void SetSpeedMode()
         {
             throw new NotImplementedException();
         }
-        */
 
         public void SetStandByTempetureBed(double Temp)
         {
@@ -448,6 +453,51 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void ZHomeCalibration()
         {
             //_product.StartHomeCalibration(); //Still needs to be implemented
+            throw new NotImplementedException();
+        }
+
+        public void SelectFile(string FileName, string FileDirectory, bool Optimize = false)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetIR1Output(bool Output)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetIR1Temperature(double Temperature)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetIR2Temperature(double Temperature)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetJogDistance(double Distance)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetJogEDistance(double Distance)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetJogEVelocity(double Velocity)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetJogVelocity(double Velocity)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SetJogZVelocity(double Velocity)
+        {
             throw new NotImplementedException();
         }
 
