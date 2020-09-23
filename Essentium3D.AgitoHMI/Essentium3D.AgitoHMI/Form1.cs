@@ -189,7 +189,7 @@ namespace Essentium3D.AgitoHMI
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private void btnPrint_Click(object sender, EventArgs e)
+        private async void btnPrint_Click(object sender, EventArgs e)
         {
             EnableUIButtons(false);
             product.SetCNCStepMode(ON_OFF.OFF);
@@ -203,8 +203,15 @@ namespace Essentium3D.AgitoHMI
             product.ActiveToolHead = currentActiveToolhead;
 
             product.StartCNC();
+            await Task.Run(() =>
+            {
+                while(product.IsPrinting)
+                {
+                    Logger.WriteLine($"{product.ReportPrintProgress()}");
+                    Thread.Sleep(1000);
+                }
+            });
 
-            
 
             //DisableAllHozzles();
             EnableUIButtons(true);
@@ -296,6 +303,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
+            product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);
             product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
         }
 
@@ -306,6 +314,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
+            product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);
             product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
         }
 
