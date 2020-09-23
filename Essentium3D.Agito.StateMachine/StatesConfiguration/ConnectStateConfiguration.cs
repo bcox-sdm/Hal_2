@@ -23,7 +23,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .OnEntry(OnEntry)
                 .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate);
+                .OnDeactivate(OnDeactivate)
+                .OnExit(OnExit);
         }
 
         private static void OnEntry()
@@ -34,9 +35,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
                 if (!_product.IsConnected)
                 {
-                    //throw new Exception("Communication Failed");
                     Logger.WriteLine("Communication Failed - Connect Aborted");
-                    return;
+                    throw new Exception("Communication Failed");
+                    //return;
                 }
 
                 _product.StartRefreshData(500);
@@ -87,6 +88,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
         }
 
+        private static void OnExit()
+        {
+
+        }
 
     }
 }

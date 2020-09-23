@@ -16,8 +16,7 @@ using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.Agito.StateMachine.Interfaces;
 
 namespace Essentium3D.Agito.StateMachine.Process
-{
-    public partial class PrintProcess : IPrinterMethods
+{    public partial class PrintProcess : IPrinterMethods
     {
         #region Fields
         protected StateMachine<MainState, MainTrigger> Machine;
