@@ -10,6 +10,7 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
     {
         public const string EXTRUDER_SYNCHRONIZATION_ENABLED_E0 = "DUserParam[3]";	//From file: controller0.cnc_extruder.pup2
         public const string EXTRUDER_SYNCHRONIZATION_ENABLED_E1 = "GUserParam[3]";	//From file: controller0.cnc_extruder.pup2
+        
         public const string TEMPERATURE_REFERENCE_H0            = "AGenData[201]";	//From file: controller0.cnc_to_com.pup2
         public const string ABOVE_TEMPERATURE_H0                = "AGenData[203]";	//From file: controller0.cnc_to_com.pup2
         public const string TEMPERATURE_REFERENCE_LAST_H0       = "AGenData[205]";	//From file: controller0.cnc_to_com.pup2
@@ -23,6 +24,11 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string TEMPERATURE_H1                      = "AGenData[216]";	//From file: controller0.cnc_to_com.pup2
         public const string TEMPERATURE_MAX_LIMIT_H1            = "AGenData[217]";	//From file: controller0.cnc_to_com.pup2
         public const string TEMPERATURE_MIN_LIMIT_H1            = "AGenData[218]";  //From file: controller0.cnc_to_com.pup2
+
+        public const string PART_FAN_T0_ENABLE                  = "DUserParam[20]";	//From file: controller0.fancontrol.pup2
+        public const string PART_FAN_T0_DUTY                    = "DUserParam[21]";	//From file: controller0.fancontrol.pup2
+        public const string PART_FAN_T1_ENABLE                  = "GUserParam[20]";	//From file: controller0.fancontrol.pup2
+        public const string PART_FAN_T1_DUTY                    = "GUserParam[21]";	//From file: controller0.fancontrol.pup2
 
         public const string PREVIOUS_CNC_VELOCITY_E0            = "DUserParam[7]";	//From file: controller0.cnc_extruder.pup2
         public const string PREVIOUS_CNC_VELOCITY_E1			= "GUserParam[7]";	//From file: controller0.cnc_extruder.pup2

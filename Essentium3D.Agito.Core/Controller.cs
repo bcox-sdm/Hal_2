@@ -2,7 +2,6 @@
 using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;
 

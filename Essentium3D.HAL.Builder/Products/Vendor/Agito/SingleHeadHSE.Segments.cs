@@ -100,6 +100,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             string FileToProcess = string.Empty;
             FileToProcess =Path.Combine(FileDirectory, FileName);
             var segmentList = converter.CreateInitialConfigurations(InitialCncConfiguration);
+            segmentList.AddRange(converter.GetInitialESync());
             segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
 
             // Buffer Preparation
@@ -111,10 +112,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             File.Delete(fullFileName);
             using (StreamWriter w = File.AppendText(fullFileName))
             {
-                w.WriteLine("ID: 1");
                 w.WriteLine(CNCSegmentTypes.Get_T7_SetInitialPositions(Controller0.CNCA.GetPortIds(),
                                                                        initialPositions).ToUserProgram());
-                w.WriteLine(UserProgram.ConvertToUserProgram(segmentList),2);
+                w.WriteLine(UserProgram.ConvertToUserProgram(segmentList),0);
             }
             Process.Start("notepad.exe", fullFileName);
             PreloadBuffer(segmentList);

@@ -111,13 +111,10 @@ namespace Agito.Core.Tester
                 }
 
                 Logger.WriteLine($"X Pos:{X.Position:00.00} Vel:{X.Velocity:00.00}, Y Pos:{Y.Position:00.00} Vel:{Y.Velocity:00.00}");
-                Logger.WriteLine($"Finished");
 
+                Logger.WriteLine($"Finished Press Enter to Disconnect");
 
-                while (!Console.KeyAvailable)
-                {
-                    Thread.Sleep(500);
-                }
+                Console.ReadLine();
             }
             catch (AgitoException ex)
             {
@@ -135,7 +132,7 @@ namespace Agito.Core.Tester
                     Logger.WriteLine($"Disconnecting..");
                     controller.Disconnect();
                 }
-                Logger.WriteLine($"Finish Program");
+                Logger.WriteLine($"Finish Program Press Enter to End");
 
             }
             Console.ReadLine();

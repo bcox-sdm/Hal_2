@@ -27,6 +27,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             {
                 case 104:
                     return Parse_M104(_Node, ToolHeads);
+                case 106:
+                    return Parse_M106(_Node, ToolHeads);
+                case 107:
+                    return Parse_M107(_Node, ToolHeads);
                 case 109:
                     return Parse_M109(_Node, ToolHeads);
                 case 900:
@@ -35,12 +39,42 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             return null;
         }
 
+        private List<CNCSegment> Parse_M107(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+            var toolHead = toolHeads[node.Machine.ActiveTool];
+            var partFan = toolHead.getPartFan();
+            Register regEnable = partFan.getRegEnable();
+
+            T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.OFF, regEnable.PortId);
+            result.Add(enableFan.GetSegment());
+            return result;
+        }
+
+        private List<CNCSegment> Parse_M106(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+            var toolHead = toolHeads[node.Machine.ActiveTool];
+            var partFan = toolHead.getPartFan();
+            Register regEnable = partFan.getRegEnable();
+            Register refDutyCycle = partFan.getRegDutyCycle();
+
+            T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.ON, regEnable.PortId);
+            result.Add(enableFan.GetSegment());
+
+            int normDuty = (int)(node.Machine.FanSpeed*100/255);
+            T9WriteToArray setDuty = new T9WriteToArray(refDutyCycle.ArrayType, refDutyCycle.Index, normDuty, refDutyCycle.PortId);
+            result.Add(setDuty.GetSegment());
+            return result;
+        }
+
         private List<CNCSegment> Parse_M104(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             var toolHead = toolHeads[node.Machine.ActiveTool];
             var heaterAxis = toolHead.getHeater(); 
             Register registerTempRef = heaterAxis.TemperatureReference;
+
           
             T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)(node.Machine.ExtruderTemp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
             result.Add(setRatio.GetSegment());
