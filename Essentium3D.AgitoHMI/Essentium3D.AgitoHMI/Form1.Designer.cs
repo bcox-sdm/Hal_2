@@ -89,6 +89,7 @@
             this.lblExtrusionSpeed = new System.Windows.Forms.Label();
             this.extruderUpDown = new System.Windows.Forms.NumericUpDown();
             this.btnResetLimit = new System.Windows.Forms.Button();
+            this.BtnReset = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -120,7 +121,7 @@
             this.T1Val});
             this.statusStrip.Location = new System.Drawing.Point(0, 455);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(758, 22);
+            this.statusStrip.Size = new System.Drawing.Size(975, 22);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
@@ -182,7 +183,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Size = new System.Drawing.Size(17, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -499,7 +500,7 @@
             this.T0Val});
             this.statusStrip1.Location = new System.Drawing.Point(0, 433);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(758, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(975, 22);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -561,7 +562,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 17);
+            this.lblT0.Size = new System.Drawing.Size(17, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -672,11 +673,22 @@
             this.btnResetLimit.UseVisualStyleBackColor = true;
             this.btnResetLimit.Click += new System.EventHandler(this.btnResetLimit_Click);
             // 
+            // BtnReset
+            // 
+            this.BtnReset.Location = new System.Drawing.Point(764, 397);
+            this.BtnReset.Name = "BtnReset";
+            this.BtnReset.Size = new System.Drawing.Size(95, 23);
+            this.BtnReset.TabIndex = 45;
+            this.BtnReset.Text = "Reset Errors";
+            this.BtnReset.UseVisualStyleBackColor = true;
+            this.BtnReset.Click += new System.EventHandler(this.BtnReset_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(758, 477);
+            this.ClientSize = new System.Drawing.Size(975, 477);
+            this.Controls.Add(this.BtnReset);
             this.Controls.Add(this.btnResetLimit);
             this.Controls.Add(this.extruderUpDown);
             this.Controls.Add(this.lblExtrusionSpeed);
@@ -799,6 +811,7 @@
         private System.Windows.Forms.Label lblExtrusionSpeed;
         private System.Windows.Forms.NumericUpDown extruderUpDown;
         private System.Windows.Forms.Button btnResetLimit;
+        private System.Windows.Forms.Button BtnReset;
     }
 }
 
