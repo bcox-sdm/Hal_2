@@ -685,5 +685,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
             Logger.WriteLine($"Sample: {sample}");
         }
+
+        public void ResetLatchedErrors()
+        {
+            foreach(Controller cntrl in Controllers)
+            {
+                cntrl.ResetLatchedErrors();
+            }
+        }
+
+        public object GetHeaterSetPoint(int toolHead)
+        {
+            if (ToolHeads.Count > toolHead)
+            {
+                Heater heater = ToolHeads[toolHead].Heater;
+                return Controller0.GetRegister<int>(heater.TemperatureReference.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+            }
+            return 0.0;
+        }
     }
 }

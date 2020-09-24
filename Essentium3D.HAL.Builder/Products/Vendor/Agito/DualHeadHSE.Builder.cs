@@ -33,6 +33,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             E1 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_1}", Messenger0); //E xml configuration file
             H1 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_1}", Messenger2, Messenger0);  //H xml configuration file
 
+            
+
         }
 
         public override void CreateAxesList()
@@ -43,6 +45,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Heaters.Add(H1);
             Extruders.Add(E1);
         }
+
 
         public override void CreateCncAxes()
         {
@@ -73,6 +76,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             partFan_T1 = new SlowPWM(Messenger0,
                 new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
                 new Register(Controller0_Registers.PART_FAN_T1_DUTY));
+        }
+
+        public override void CreateControllers()
+        {
+            base.CreateControllers();
+            Controller0.AxesList.AddRange(new List<Axis> { X1, Y1, E1 });
+            Controller2.AxesList.AddRange(new List<Axis> { H1 });
         }
 
         /// <summary>
