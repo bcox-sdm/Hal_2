@@ -16,7 +16,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         double triggerDist0, triggerDist1;
         public async override void StartABL()
         {
-
             LoadTriggerDist();
             ToolHeads[0].TriggerDistance = triggerDist0;
             ToolHeads[1].TriggerDistance = triggerDist1;

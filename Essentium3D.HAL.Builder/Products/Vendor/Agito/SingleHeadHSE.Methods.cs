@@ -80,7 +80,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             AbortABL();
             MainAxes.ForEach(a => a.Abort());
+            MainAxes.ForEach(a => a.Disable());
             Extruders.ForEach(e => e.Abort());
+            Extruders.ForEach(e => e.Disable());
             Heaters.ForEach(h => h.Disable());
             if (!IsSynchronized)
                 SynchronizedAxes.ForEach(a => a.Abort());
@@ -218,6 +220,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion Synchronize Axes Methods
 
+
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
@@ -242,7 +245,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             await Task.Run(() =>
             {
-                while (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit)
+                while (mre.WaitOne(1) && (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
                 {
                     if (mre.WaitOne(1) == false)
                         break;
@@ -251,6 +254,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     foreach (Vector3 point in points)
                     {
+                        if (mre.WaitOne(1) == false)
+                            break;
                         Logger.WriteLine($"Moving to Z:{point.Z}");
                         Z1.MoveAbsolute(position: point.Z, speed: 10);
                         while (Z1.IsInMotion)
@@ -259,6 +264,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                                 break;
                             Thread.Sleep(500);
                         }
+                        if (mre.WaitOne(1) == false)
+                            break;
 
                         Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
                         X0.MoveAbsolute(position: point.X, speed: 100);
@@ -269,6 +276,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                                 break;
                             Thread.Sleep(500);
                         }
+                        if (mre.WaitOne(1) == false)
+                            break;
 
                         Logger.WriteLine($"Starting Touch Routine");
                         Z1.Enable();
@@ -288,6 +297,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             Thread.Sleep(500);
                             activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
                         }
+                        if (mre.WaitOne(1) == false)
+                            break;
 
                         double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE)) + ToolHeads[0].TriggerDistance;
                         results.Add(new Vector3(point.X, point.Y, (float)sample));
@@ -301,7 +312,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             break;
                         Thread.Sleep(500);
                     }
-
+                    if (mre.WaitOne(1) == false)
+                        break;
                     Logger.WriteLine("RESULTS = ");
                     int i = 0;
                     foreach (Vector3 result in results)
@@ -311,6 +323,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Logger.WriteLine($"{result.Z}");
                         error[i++] = Math.Abs(result.Z);
                     }
+                    if (mre.WaitOne(1) == false)
+                        break;
 
                     BedLeveler bedLeveler = new BedLeveler();
                     double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
@@ -321,7 +335,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             break;
                         Logger.WriteLine($"{offset}");
                     }
-
+                    if (mre.WaitOne(1) == false)
+                        break;
                     Logger.WriteLine($"VALUES BEFORE COMPENSATION");
                     Logger.WriteLine($"Z1 Position: {Z1.Position }");
                     double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
