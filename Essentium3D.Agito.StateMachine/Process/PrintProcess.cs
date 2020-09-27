@@ -1,26 +1,26 @@
 ﻿#define EVENT_HANDLER
 
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.StateMachine.Enums;
+using Essentium3D.Agito.StateMachine.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.StatesConfiguration;
 using Essentium3D.AgitoController.Triggers;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
-using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
-using Essentium3D.Agito.StateMachine.Interfaces;
-using Essentium3D.Agito.StateMachine.Enums;
-using System.Runtime.Remoting.Channels;
 
 namespace Essentium3D.Agito.StateMachine.Process
-{    public partial class PrintProcess : IPrinterMethods
+{
+    public partial class PrintProcess : IPrinterMethods
     {
         #region Fields
+
         protected StateMachine<MainState, MainTrigger> Machine;
         protected MainState PreviousState;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
@@ -28,10 +28,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         private readonly IProduct _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
-        #endregion
+        #endregion Fields
 
         /// <summary>
-        /// Constructor 
+        /// Constructor
         /// </summary>
         /// <param name="product"></param>
         public PrintProcess(IProduct product)
@@ -76,11 +76,12 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
 #if DEBUG
+
         private static void _OnTransitioned(StateMachine<MainState, MainTrigger>.Transition obj)
         {
             Logger.WriteLine($"State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
         }
-        
+
         private static void _OnUnhandledTrigger(MainState state, MainTrigger trigger)
         {
             Logger.WriteLine($"Invalid Trigger:{Enum.GetName(typeof(MainTrigger), trigger)} | Source:{Enum.GetName(typeof(MainState), state)}");
@@ -89,43 +90,41 @@ namespace Essentium3D.Agito.StateMachine.Process
 #endif
 
 #if EVENT_HANDLER
-        private  void _OnWarning(object sender, AgitoWrapperEventArgs e)
+
+        private void _OnWarning(object sender, AgitoWrapperEventArgs e)
         {
             Logger.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
             Machine.Fire(MainTrigger.NonCriticalError);
         }
+
 #endif
 
-
-        
-
-#region Properties
+        #region Properties
 
         public MainState CurrentState { get; set; }
         public IEnumerable<MainTrigger> PermittedTriggers => Machine.PermittedTriggers;
         public bool EnableDebug { get; set; }
 
-#endregion Properties
+        #endregion Properties
 
-#region State Machine Methods
+        #region State Machine Methods
 
         public bool IsInState(MainState state) => Machine.IsInState(state);
+
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
-#endregion
+        #endregion State Machine Methods
 
-
-
-#region Get Values
+        #region Get Values
 
         public dynamic GetCurrentValues() => _product.CurrentValues();
 
-#endregion Get Values
+        #endregion Get Values
 
-#region Set Values
+        #region Set Values
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetActiveToolhead(int toolheadIndex)
         {
@@ -133,7 +132,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetXPositionLimits(int toolheadIndex, int xMin, int xMax)
         {
@@ -141,7 +140,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void AutoBedLevel()
         {
@@ -154,7 +153,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void BedPlanarization()
         {
@@ -163,7 +162,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void CalculateAutoBedLevelPoints()
         {
@@ -172,7 +171,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void CalculateBedPlanarizationPoints()
         {
@@ -181,7 +180,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void CloseDoor(bool Polarity)
         {
@@ -190,7 +189,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void EndUtilityMode()
         {
@@ -198,7 +197,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void GoToOpenDoor()
         {
@@ -225,7 +224,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void InitialExecution()
         {
@@ -234,7 +233,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void LayerCorrection(bool positive)
         {
@@ -254,7 +253,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         //Part of the IOBoard functionality
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void OpenDoor(bool Polarity)
         {
@@ -262,7 +261,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void Pause()
         {
@@ -271,7 +270,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void RecoverBedLevel()
         {
@@ -281,7 +280,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         //Unsure if necessary for this architecture
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void Reset80v()
         {
@@ -289,7 +288,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void ResetAxesErrors()
         {
@@ -297,7 +296,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void ResetComponents()
         {
@@ -305,7 +304,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void ResetController()
         {
@@ -313,7 +312,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void ResetWarning()
         {
@@ -321,7 +320,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void Resume()
         {
@@ -330,10 +329,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
-        public void SelectFile(string fileName, string fileDirectory)  {
-            if (CurrentState == MainState.READY) 
+        public void SelectFile(string fileName, string fileDirectory)
+        {
+            if (CurrentState == MainState.READY)
             {
                 _product.FileName = fileName;
                 _product.FileDirectory = fileDirectory;
@@ -341,7 +341,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetBedOutput(bool Output)
         {
@@ -350,7 +350,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetBedTemperature(double Temperature)
         {
@@ -359,7 +359,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetExtrucionCompensation(double Compensation)
         {
@@ -368,7 +368,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetExtrucionMultiplier(double Multiplier)
         {
@@ -377,7 +377,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetBedLevel(double z, double y, double x, bool autoBedLevel)
         {
@@ -387,12 +387,12 @@ namespace Essentium3D.Agito.StateMachine.Process
         //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetHozzleRefTemp(double temp) => _product.SetStandbyTemp(temp);
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetHozzleTargetTemp(double temp)
         {
@@ -400,11 +400,10 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 _product.SetHeaterTemp(temp);
             }
-
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void Jog(int jog, bool ContinueMovement)
         {
@@ -413,166 +412,173 @@ namespace Essentium3D.Agito.StateMachine.Process
              * method would be unnecessary as we could directly invoke the Jog Trigger
             */
 
-            HSE_AxisID axisId;
+            HSE_AxisID axisIdX = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+            HSE_AxisID axisIdY = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+            HSE_AxisID axisIdE = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+            HSE_AxisID axisIdZ = HSE_AxisID.Z1;
+
+            HSE_AxisID axisId = axisIdX;
+
+            bool IsStay = false;
+            JogType jogType = JogType.DISTANCE;
+            Directions direction = Directions.POSITIVE;
 
             switch ((JogDirection)jog)
             {
                 case JogDirection.XPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                    axisId = axisIdX;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
                     break;
+
                 case JogDirection.XLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                    axisId = axisIdX;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
                     break;
+
                 case JogDirection.YPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                    axisId = axisIdY;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
                     break;
+
                 case JogDirection.YLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                    axisId = axisIdY;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
                     break;
-                case JogDirection.StayXPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.StayXLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    if (ContinueMovement) 
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.StayYPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
 
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.StayYLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
-
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
                 case JogDirection.BedUp:
-                    Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.POSITIVE);
+                    axisId = axisIdZ;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
                     break;
+
                 case JogDirection.BedDown:
-                    Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.NEGATIVE);
+                    axisId = axisIdZ;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
                     break;
-                case JogDirection.StayBedUp:
-                    if (ContinueMovement)
-                    {
-                        Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.POSITIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(HSE_AxisID.Z1);
-                    }
-                    break;
-                case JogDirection.StayBedDown:
-                    if (ContinueMovement)
-                    {
-                        Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.NEGATIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(HSE_AxisID.Z1);
-                    }
-                    break;
+
                 case JogDirection.RetractE:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                    axisId = axisIdE;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
                     break;
+
                 case JogDirection.Extrude:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                    axisId = axisIdE;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
                     break;
+
+                case JogDirection.StayXPlus:
+                    axisId = axisIdX;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
+                    break;
+
+                case JogDirection.StayXLess:
+                    axisId = axisIdX;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
+                    break;
+
+                case JogDirection.StayYPlus:
+                    axisId = axisIdY;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
+                    break;
+
+                case JogDirection.StayYLess:
+                    axisId = axisIdY;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
+                    break;
+
+                case JogDirection.StayBedUp:
+                    axisId = axisIdZ;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
+                    break;
+
+                case JogDirection.StayBedDown:
+                    axisId = axisIdZ;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
+                    break;
+
                 case JogDirection.StayRetractE:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
+                    axisId = axisIdE;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
                     break;
+
                 case JogDirection.StayExtrude:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
+                    axisId = axisIdE;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
                     break;
+            }
+
+            if (IsStay)
+            {
+                if (ContinueMovement)
+                    Jog(axisId, jogType, direction);
+                else
+                    _product.StopAxis(axisId);
+            }
+            else
+            {
+                Jog(axisId, jogType, direction);
             }
 
             throw new NotImplementedException();
         }
+
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetXYVelocity(double velocity) => _product.XYSpeed = velocity;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetZVelocity(double velocity) => _product.ZSpeed = velocity;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetEVelocity(double velocity) => _product.ESpeed = velocity;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
-        public void SetXYDistance(double distance) => _product.XYDistance =distance;
+        public void SetXYDistance(double distance) => _product.XYDistance = distance;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetZDistance(double distance) => _product.ZDistance = distance;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetEDistance(double distance) => _product.EDistance = distance;
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetOverride(double percentage)
         {
@@ -580,7 +586,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetParkPositionE(double Position)
         {
@@ -589,7 +595,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetParkPositionX(double Position)
         {
@@ -598,7 +604,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetParkPositionY(double Position)
         {
@@ -607,7 +613,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetParkPositionZ(double Position)
         {
@@ -616,7 +622,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetPartFan(bool enable)
         {
@@ -625,7 +631,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetPartFanDuty(double percentage)
         {
@@ -635,7 +641,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         //Unsure if needed for this achitecture
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetSpeedMode()
         {
@@ -643,7 +649,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetStandByTempetureBed(double Temp)
         {
@@ -651,7 +657,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetStandByTempetureH1(double Temp)
         {
@@ -659,7 +665,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetStandByTempetureIR1(double Temp)
         {
@@ -667,7 +673,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetStandByTempetureIR2(double Temp)
         {
@@ -675,7 +681,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetTriggerDistance(double Distance)
         {
@@ -683,7 +689,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetUtilityPositionX(double Position)
         {
@@ -692,7 +698,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetUtilityPositionY(double Position)
         {
@@ -701,7 +707,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetUtilityPositionZ(double Position)
         {
@@ -710,7 +716,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetHozzleStatus(bool value)
         {
@@ -721,7 +727,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void Stop(HSE_AxisID axisId)
         {
@@ -729,7 +735,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void Stop()
         {
@@ -737,7 +743,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void Utility(double ParkX, double ParkY)
         {
@@ -746,7 +752,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void ZHomeCalibration()
         {
@@ -755,7 +761,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SelectFile(string FileName, string FileDirectory, bool Optimize = false)
         {
@@ -763,7 +769,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetIR1Output(bool Output)
         {
@@ -771,7 +777,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetIR1Temperature(double Temperature)
         {
@@ -779,7 +785,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetIR2Temperature(double Temperature)
         {
@@ -787,7 +793,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetJogDistance(double Distance)
         {
@@ -795,7 +801,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetJogEDistance(double Distance)
         {
@@ -803,7 +809,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetJogEVelocity(double Velocity)
         {
@@ -811,7 +817,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetJogVelocity(double Velocity)
         {
@@ -819,7 +825,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public void SetJogZVelocity(double Velocity)
         {
@@ -827,6 +833,5 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         #endregion Set Values
-
     }
 }
