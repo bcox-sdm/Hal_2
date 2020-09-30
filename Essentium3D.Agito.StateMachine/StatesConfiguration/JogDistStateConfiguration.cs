@@ -47,7 +47,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
                 _product.Jog(_axisId, JogType.DISTANCE, _direction);
                 //Wait for the messages to be received
-                Thread.Sleep(500);
+                Thread.Sleep(50);
                 //Start monitoring the routine
                 StartCheckTask();
             }
@@ -79,7 +79,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             while (_product.IsJogging(_axisId))
             {
-                Thread.Sleep(100);
+                Thread.Sleep(5);
             }
 
             _machine.Fire(MainTrigger.Halt);

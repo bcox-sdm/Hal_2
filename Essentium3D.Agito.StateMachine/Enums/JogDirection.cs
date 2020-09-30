@@ -9,7 +9,7 @@ namespace Essentium3D.Agito.StateMachine.Enums
     /// <summary>
     /// 
     /// </summary>
-    public enum JogDirection
+    public enum JogDirection : int
     {
         XPlus,
         XLess,

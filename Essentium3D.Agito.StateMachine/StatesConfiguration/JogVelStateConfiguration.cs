@@ -47,9 +47,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
                 _product.Jog(_axisId, JogType.VELOCITY, _direction);
                 //Wait for the messages to be received
-                Thread.Sleep(500);
-                //Start monitoring the routine
-                //StartCheckTask();
+                Thread.Sleep(50);
             }
             catch (Exception ex)
             {
@@ -65,7 +63,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
             try
             {
-                //StartCheckTask();
             }
             catch (Exception ex)
             {
@@ -73,19 +70,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
-        }
-
-        //TODO Check with ITEXICO
-        public static void StartCheckTask()
-        {
-            
-            while (_product.IsJogging(_axisId))
-            {
-                Thread.Sleep(100);
-            }
-
-            _machine.Fire(MainTrigger.Halt);
-            
         }
 
         private static void OnDeactivate()

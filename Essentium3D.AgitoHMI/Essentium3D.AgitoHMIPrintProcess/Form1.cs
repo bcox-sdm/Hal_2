@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.StateMachine.Enums;
 using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.AgitoHMIPrintProcess.Properties;
 using Essentium3D.HAL.Builder.Interfaces;
@@ -143,7 +144,31 @@ namespace Essentium3D.AgitoHMIPrintProcess
         // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
-            _product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+            //_product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+
+            //_process.SetJogDistance = (jogRelativeX * jogRelativeX) + (jogRelativeX * jogRelativeX)
+            double xDist = double.Parse(jogRelativeX.Text);
+            double yDist = double.Parse(jogRelativeY.Text);
+            double zDist = double.Parse(jogRelativeZ.Text);
+
+            _process.SetJogZDistance(Math.Abs(zDist));
+
+            if (Math.Abs(xDist) > 0.0)
+            {
+                _process.SetJogDistance(xDist);
+                _process.Jog((int)((xDist >= 0) ? JogDirection.XPlus : JogDirection.XLess), false);
+            }
+
+            if (Math.Abs(yDist) > 0.0)
+            {
+                _process.SetJogDistance(yDist);
+                _process.Jog((int)((yDist >= 0) ? JogDirection.YPlus : JogDirection.YLess), false);
+            }
+
+            if (Math.Abs(zDist) > 0.0)
+            {
+                _process.Jog((int)((zDist >= 0) ? JogDirection.BedUp : JogDirection.BedDown), false);
+            }
         }
 
         private void btnJogToPoint_Click(object sender, EventArgs e)
