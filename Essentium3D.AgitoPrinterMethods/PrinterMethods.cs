@@ -231,32 +231,32 @@ namespace Essentium3D.AgitoPrinterMethods
 
         public void SetJogDistance(double Distance)
         {
-            _process.SetXYDistance(Distance);
+            _process.SetJogDistance(Distance);
         }
 
         public void SetJogZDistance(double Distance)
         {
-            _process.SetZDistance(Distance);
+            _process.SetJogZDistance(Distance);
         }
 
         public void SetJogEDistance(double Distance)
         {
-            _process.SetEDistance(Distance);
+            _process.SetJogEDistance(Distance);
         }
 
         public void SetJogVelocity(double Velocity)
         {
-            _process.SetXYVelocity(Velocity);
+            _process.SetJogVelocity(Velocity);
         }
 
         public void SetJogZVelocity(double Velocity)
         {
-            _process.SetZVelocity(Velocity);
+            _process.SetJogZVelocity(Velocity);
         }
 
         public void SetJogEVelocity(double Velocity)
         {
-            _process.SetEVelocity(Velocity);
+            _process.SetJogEVelocity(Velocity);
         }
 
         public void SetOverride(double percentage)

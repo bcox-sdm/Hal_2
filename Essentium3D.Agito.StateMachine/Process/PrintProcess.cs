@@ -332,7 +332,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         /// 
         /// </summary>
-        public void SelectFile(string fileName, string fileDirectory)  {
+        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false)  {
             if (CurrentState == MainState.READY) 
             {
                 _product.FileName = fileName;
@@ -536,40 +536,38 @@ namespace Essentium3D.Agito.StateMachine.Process
                     }
                     break;
             }
-
-            throw new NotImplementedException();
         }
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
 
         /// <summary>
         /// 
         /// </summary>
-        public void SetXYVelocity(double velocity) => _product.XYSpeed = velocity;
+        public void SetJogVelocity(double velocity) => _product.XYSpeed = velocity;
 
         /// <summary>
         /// 
         /// </summary>
-        public void SetZVelocity(double velocity) => _product.ZSpeed = velocity;
+        public void SetJogZVelocity(double velocity) => _product.ZSpeed = velocity;
 
         /// <summary>
         /// 
         /// </summary>
-        public void SetEVelocity(double velocity) => _product.ESpeed = velocity;
+        public void SetJogEVelocity(double velocity) => _product.ESpeed = velocity;
 
         /// <summary>
         /// 
         /// </summary>
-        public void SetXYDistance(double distance) => _product.XYDistance =distance;
+        public void SetJogDistance(double distance) => _product.XYDistance =distance;
 
         /// <summary>
         /// 
         /// </summary>
-        public void SetZDistance(double distance) => _product.ZDistance = distance;
+        public void SetJogZDistance(double distance) => _product.ZDistance = distance;
 
         /// <summary>
         /// 
         /// </summary>
-        public void SetEDistance(double distance) => _product.EDistance = distance;
+        public void SetJogEDistance(double distance) => _product.EDistance = distance;
 
         /// <summary>
         /// 
@@ -757,14 +755,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         /// 
         /// </summary>
-        public void SelectFile(string FileName, string FileDirectory, bool Optimize = false)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
         public void SetIR1Output(bool Output)
         {
             throw new NotImplementedException();
@@ -782,46 +772,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// 
         /// </summary>
         public void SetIR2Temperature(double Temperature)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public void SetJogDistance(double Distance)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public void SetJogEDistance(double Distance)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public void SetJogEVelocity(double Velocity)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public void SetJogVelocity(double Velocity)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public void SetJogZVelocity(double Velocity)
         {
             throw new NotImplementedException();
         }

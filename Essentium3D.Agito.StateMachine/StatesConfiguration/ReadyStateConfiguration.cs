@@ -5,6 +5,8 @@ using Stateless;
 using System;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Interfaces;
+using System.Threading;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.AgitoController.StatesConfiguration { 
     public class ReadyStateConfiguration : IStateConfiguration
@@ -15,9 +17,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
 
         // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
         // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
-
-
-
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
@@ -38,7 +37,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
                 .InternalTransition(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate);
+                .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
+                .OnExit(OnExit);
         }
 
         private static void OnNonCriticalError()
@@ -47,24 +48,36 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             //Notify user
         }
 
-        private static void OnActivate()
-        {
-        }
-
-
         private static void OnEntry()
         {
+            Logger.WriteLine("In Ready OnEntry");
+            
             try
             {
                 // We've been doing this during the connect stage, ask Jorge
                 _product.PrepareMachine();
+                _product.CheckSystem();
             }
             catch (Exception ex)
             {
-                _machine.Fire(MainTrigger.Abort);
+                _machine.Fire(MainTrigger.CriticalError);
             }
-
+            
         }
 
+        private static void OnActivate()
+        {
+            Logger.WriteLine("In Ready OnActivate");
+        }
+
+        private static void OnDeactivate()
+        {
+            Logger.WriteLine("In Ready OnDeactivate");
+        }
+
+        private static void OnExit()
+        {
+            Logger.WriteLine("In Ready OnExit");
+        }
     }
 }

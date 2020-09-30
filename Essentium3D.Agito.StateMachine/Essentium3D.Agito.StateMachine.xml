@@ -4,6 +4,11 @@
         <name>Essentium3D.Agito.StateMachine</name>
     </assembly>
     <members>
+        <member name="T:Essentium3D.Agito.StateMachine.Enums.JogDirection">
+            <summary>
+            
+            </summary>
+        </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.HAL.Builder.Interfaces.IProduct)">
             <summary>
             Constructor 
@@ -19,6 +24,307 @@
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.InitializeStateMachine">
             <summary>
             Initialize State Machine by configuring each state with its related triggers
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetActiveToolhead(System.Int32)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetXPositionLimits(System.Int32,System.Int32,System.Int32)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.AutoBedLevel">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.BedPlanarization">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.CalculateAutoBedLevelPoints">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.CalculateBedPlanarizationPoints">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.CloseDoor(System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.EndUtilityMode">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.GoToOpenDoor">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Hozzle(System.Boolean)">
+            <summary>
+            Enable or disable the heater of the current active toolhead
+            </summary>
+            <param name="Enable"></param>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.InitialExecution">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.LayerCorrection(System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.OpenDoor(System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Pause">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.RecoverBedLevel">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Reset80v">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.ResetAxesErrors">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.ResetComponents">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.ResetController">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.ResetWarning">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Resume">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SelectFile(System.String,System.String,System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetBedOutput(System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetBedTemperature(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetExtrucionCompensation(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetExtrucionMultiplier(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetBedLevel(System.Double,System.Double,System.Double,System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetHozzleRefTemp(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetHozzleTargetTemp(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Jog(System.Int32,System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetJogVelocity(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetJogZVelocity(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetJogEVelocity(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetJogDistance(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetJogZDistance(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetJogEDistance(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetOverride(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionX(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionY(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionZ(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetPartFan(System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetPartFanDuty(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetSpeedMode">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureBed(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureH1(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureIR1(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureIR2(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetTriggerDistance(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionX(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionY(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionZ(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetHozzleStatus(System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Stop(Essentium3D.HAL.Builder.Products.HSE_Components.HSE_AxisID)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Stop">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Utility(System.Double,System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.ZHomeCalibration">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetIR1Output(System.Boolean)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetIR1Temperature(System.Double)">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetIR2Temperature(System.Double)">
+            <summary>
+            
             </summary>
         </member>
     </members>

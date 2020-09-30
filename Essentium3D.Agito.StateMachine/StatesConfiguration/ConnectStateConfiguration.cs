@@ -6,6 +6,7 @@ using Stateless;
 using System;
 using System.Diagnostics;
 using Essentium3D.HAL.Builder.Interfaces;
+using System.Threading;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -29,6 +30,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry()
         {
+            Logger.WriteLine("In Connect OnEntry");
+
             try
             {
                 _product.Connect();
@@ -41,8 +44,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 }
 
                 _product.StartRefreshData(500);
-                _product.PrepareMachine();
-                _product.CheckSystem();
 
                 //if (_product.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
                 //{
@@ -75,22 +76,23 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 //Logger.WriteLine(ex.ToString());
                 _machine.Fire(MainTrigger.TurnOff);
             }
+            
         }
 
         private static void OnActivate()
         {
-            Debug.WriteLine("Connecting OnActivate");
-
+            Logger.WriteLine("In Connect OnActivate");
         }
 
 
         private static void OnDeactivate()
         {
+            Logger.WriteLine("In Connect OnDeactivate");
         }
 
         private static void OnExit()
         {
-
+            Logger.WriteLine("In Connect OnExit");
         }
 
     }

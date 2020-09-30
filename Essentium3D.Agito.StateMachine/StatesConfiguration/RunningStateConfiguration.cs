@@ -30,9 +30,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .OnExit(OnExit);
         }
 
-        private static void OnActivate()
+        private static void OnEntry()
         {
-            // Have here or more to OnEntry()?
+            Logger.WriteLine("In Running OnEntry");
+
             try
             {
                 _product.StartCNC();
@@ -40,44 +41,49 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
             catch (Exception e)
             {
-                Logger.WriteLine($"NonCriticalError: {e}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
-           
 
         }
 
-        public static void StartCheckTask()
+        private static void OnActivate()
+        {
+            Logger.WriteLine("In Running OnActivate");
+
+            try
+            {
+                StartCheckTask();
+            }
+            catch (Exception e)
+            {
+                Logger.WriteLine($"NonCriticalError: {e}");
+                _machine.Fire(MainTrigger.NonCriticalError);
+            }
+
+
+        }
+
+        private static void StartCheckTask()
         {
             while (_product.IsPrinting)
             {
                 Thread.Sleep(500);
             }
+
             _machine.Fire(MainTrigger.PrintDone);
 
         }
 
-
-        private static void OnEntry()
-        {
-            try
-            {
-                
-            }
-            catch (Exception e)
-            {
-                _machine.Fire(MainTrigger.NonCriticalError);
-            }
-           
-        }
-
         private static void OnDeactivate()
         {
+            Logger.WriteLine("In Running OnDeactivate");
         }
 
         private static void OnExit()
         {
+            Logger.WriteLine("In Running OnExit");
 
+            // Deactivate heaters? deactivate the whole thing?
         }
 
     }

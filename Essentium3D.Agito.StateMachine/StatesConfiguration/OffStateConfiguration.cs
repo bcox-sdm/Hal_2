@@ -29,6 +29,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnEntry()
         {
+            Logger.WriteLine("In Off OnEntry");
+
             //if(_product.Connect())
             //_product.AbortAll();
             Logger.WriteLine($"Turning TurnOff....");
@@ -39,14 +41,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnActivate()
         {
-        }
-
-        private static void OnExit()
-        {
+            Logger.WriteLine("In Off OnActivate");
         }
 
         private static void OnDeactivate()
         {
+            Logger.WriteLine("In Off OnDeactivate");
+        }
+
+        private static void OnExit()
+        {
+            Logger.WriteLine("In Off OnExit");
         }
     }
 }

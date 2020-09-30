@@ -272,22 +272,26 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
+            //_product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
+            _process.Jog(14, true);
         }
 
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
+            //_product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
+            _process.Jog(14, false);
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+            //_product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+            _process.Jog(15, true);
         }
 
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
+            //_product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
+            _process.Jog(15, false);
         }
 
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)

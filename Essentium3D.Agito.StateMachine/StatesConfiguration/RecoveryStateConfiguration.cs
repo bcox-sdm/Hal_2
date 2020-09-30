@@ -4,7 +4,7 @@ using Stateless;
 using System;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -28,23 +28,27 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         }
 
 
-
-        private static void OnActivate()
-        {
-        }
-
         private static void OnEntry()
         {
+            Logger.WriteLine("In Recovery OnEntry");
+
             _product.AbortAll();
             _product.DisableAll();
         }
 
+        private static void OnActivate()
+        {
+            Logger.WriteLine("In Recovery OnActivate");
+        }
+
         private static void OnDeactivate()
         {
+            Logger.WriteLine("In Recovery OnDeactivate");
         }
 
         private static void OnExit()
         {
+            Logger.WriteLine("In Recovery OnExit");
         }
     }
 }

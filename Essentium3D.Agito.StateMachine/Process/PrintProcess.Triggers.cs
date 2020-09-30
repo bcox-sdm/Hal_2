@@ -20,8 +20,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Connect() => Fire(MainTrigger.Connect);
         public void Halt()
         {
-            // Fire(MainTrigger.Halt);
             _product.Halt();
+            // Fire(MainTrigger.Halt);
         }
         public void Home() => Fire(MainTrigger.Home);
         public void Start() => Fire(MainTrigger.Run);

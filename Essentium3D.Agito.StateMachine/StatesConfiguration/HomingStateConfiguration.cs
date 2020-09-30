@@ -26,11 +26,15 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.Halt, MainState.READY)
                 .OnEntry(OnEntry)
+                .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
         private static void OnEntry()
         {
+            Logger.WriteLine("In Homing OnEntry");
+
             try
             {
                 _product.HomeAll();
@@ -38,10 +42,25 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 StartCheckTask();
 
                 _product.SetHomePositions();
-                
                 _product.ResetAxes();
 
-                _machine.Fire(MainTrigger.Halt);
+                _machine.Fire(MainTrigger.GoToReady);
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine("Error OnEntry of Homing Routing");
+                _product.Halt();
+                _machine.Fire(MainTrigger.CriticalError);
+            }
+        }
+
+        private static void OnActivate()
+        {
+            Logger.WriteLine("In Homing OnActivate");
+
+            try
+            {
+                StartCheckTask();
             }
             catch (Exception ex)
             {
@@ -49,15 +68,14 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
-           
         }
 
-        public static void StartCheckTask()
+        private static void StartCheckTask()
         {
             //TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
             while (_product.IsHoming)
             {
-                Thread.Sleep(500);
+                Thread.Sleep(100);
             }
 
             if (!_product.IsHomeSuccessful)
@@ -83,8 +101,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             */
         }
 
+        private static void OnDeactivate()
+        {
+            Logger.WriteLine("In Homing OnDeactivate");
+
+            _product.Halt();
+        }
+
         private static void OnExit()
         {
+            Logger.WriteLine("In Homing OnExit");
+            
             _product.Halt();
         }
     }

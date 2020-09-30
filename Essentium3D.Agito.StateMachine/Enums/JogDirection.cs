@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.StateMachine.Enums
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public enum JogDirection
     {
         XPlus,
