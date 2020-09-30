@@ -49,7 +49,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 //Wait for the messages to be received
                 Thread.Sleep(500);
                 //Start monitoring the routine
-                StartCheckTask();
+                //StartCheckTask();
             }
             catch (Exception ex)
             {
@@ -65,7 +65,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
             try
             {
-                StartCheckTask();
+                //StartCheckTask();
             }
             catch (Exception ex)
             {
