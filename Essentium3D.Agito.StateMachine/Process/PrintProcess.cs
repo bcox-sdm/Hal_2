@@ -80,7 +80,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             Logger.WriteLine($"State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
         }
-        
+
         private static void _OnUnhandledTrigger(MainState state, MainTrigger trigger)
         {
             Logger.WriteLine($"Invalid Trigger:{Enum.GetName(typeof(MainTrigger), trigger)} | Source:{Enum.GetName(typeof(MainState), state)}");
@@ -89,7 +89,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 #endif
 
 #if EVENT_HANDLER
-        private  void _OnWarning(object sender, AgitoWrapperEventArgs e)
+        private void _OnWarning(object sender, AgitoWrapperEventArgs e)
         {
             Logger.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
             Machine.Fire(MainTrigger.NonCriticalError);
@@ -97,32 +97,32 @@ namespace Essentium3D.Agito.StateMachine.Process
 #endif
 
 
-        
 
-#region Properties
+
+        #region Properties
 
         public MainState CurrentState { get; set; }
         public IEnumerable<MainTrigger> PermittedTriggers => Machine.PermittedTriggers;
         public bool EnableDebug { get; set; }
 
-#endregion Properties
+        #endregion Properties
 
-#region State Machine Methods
+        #region State Machine Methods
 
         public bool IsInState(MainState state) => Machine.IsInState(state);
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
-#endregion
+        #endregion
 
 
 
-#region Get Values
+        #region Get Values
 
         public dynamic GetCurrentValues() => _product.CurrentValues();
 
-#endregion Get Values
+        #endregion Get Values
 
-#region Set Values
+        #region Set Values
 
         /// <summary>
         /// 
@@ -332,8 +332,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         /// 
         /// </summary>
-        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false)  {
-            if (CurrentState == MainState.READY) 
+        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false) {
+            if (CurrentState == MainState.READY)
             {
                 _product.FileName = fileName;
                 _product.FileDirectory = fileDirectory;
@@ -412,129 +412,131 @@ namespace Essentium3D.Agito.StateMachine.Process
              * If we could get the parameters we need for Agito from Thales then this
              * method would be unnecessary as we could directly invoke the Jog Trigger
             */
-
-            HSE_AxisID axisId;
-
-            switch ((JogDirection)jog)
+            if (CurrentState == MainState.READY)
             {
-                case JogDirection.XPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
-                    break;
-                case JogDirection.XLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
-                    break;
-                case JogDirection.YPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
-                    break;
-                case JogDirection.YLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
-                    break;
-                case JogDirection.StayXPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.StayXLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                    if (ContinueMovement) 
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.StayYPlus:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
+                HSE_AxisID axisId;
 
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.StayYLess:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
+                switch ((JogDirection)jog)
+                {
+                    case JogDirection.XPlus:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                        Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                        break;
+                    case JogDirection.XLess:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                        Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                        break;
+                    case JogDirection.YPlus:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                        Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                        break;
+                    case JogDirection.YLess:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                        Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                        break;
+                    case JogDirection.StayXPlus:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                        if (ContinueMovement)
+                        {
+                            Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
+                        }
+                        else
+                        {
+                            _product.StopAxis(axisId);
+                        }
+                        break;
+                    case JogDirection.StayXLess:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+                        if (ContinueMovement)
+                        {
+                            Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
+                        }
+                        else
+                        {
+                            _product.StopAxis(axisId);
+                        }
+                        break;
+                    case JogDirection.StayYPlus:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                        if (ContinueMovement)
+                        {
+                            Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
 
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.BedUp:
-                    Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.POSITIVE);
-                    break;
-                case JogDirection.BedDown:
-                    Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.NEGATIVE);
-                    break;
-                case JogDirection.StayBedUp:
-                    if (ContinueMovement)
-                    {
-                        Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.POSITIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(HSE_AxisID.Z1);
-                    }
-                    break;
-                case JogDirection.StayBedDown:
-                    if (ContinueMovement)
-                    {
-                        Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.NEGATIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(HSE_AxisID.Z1);
-                    }
-                    break;
-                case JogDirection.RetractE:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
-                    break;
-                case JogDirection.Extrude:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
-                    break;
-                case JogDirection.StayRetractE:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
-                case JogDirection.StayExtrude:
-                    axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                    if (ContinueMovement)
-                    {
-                        Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
-                    }
-                    else
-                    {
-                        _product.StopAxis(axisId);
-                    }
-                    break;
+                        }
+                        else
+                        {
+                            _product.StopAxis(axisId);
+                        }
+                        break;
+                    case JogDirection.StayYLess:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+                        if (ContinueMovement)
+                        {
+                            Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
+
+                        }
+                        else
+                        {
+                            _product.StopAxis(axisId);
+                        }
+                        break;
+                    case JogDirection.BedUp:
+                        Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.POSITIVE);
+                        break;
+                    case JogDirection.BedDown:
+                        Jog(HSE_AxisID.Z1, JogType.DISTANCE, Directions.NEGATIVE);
+                        break;
+                    case JogDirection.StayBedUp:
+                        if (ContinueMovement)
+                        {
+                            Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.POSITIVE);
+                        }
+                        else
+                        {
+                            _product.StopAxis(HSE_AxisID.Z1);
+                        }
+                        break;
+                    case JogDirection.StayBedDown:
+                        if (ContinueMovement)
+                        {
+                            Jog(HSE_AxisID.Z1, JogType.VELOCITY, Directions.NEGATIVE);
+                        }
+                        else
+                        {
+                            _product.StopAxis(HSE_AxisID.Z1);
+                        }
+                        break;
+                    case JogDirection.RetractE:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                        Jog(axisId, JogType.DISTANCE, Directions.NEGATIVE);
+                        break;
+                    case JogDirection.Extrude:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                        Jog(axisId, JogType.DISTANCE, Directions.POSITIVE);
+                        break;
+                    case JogDirection.StayRetractE:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                        if (ContinueMovement)
+                        {
+                            Jog(axisId, JogType.VELOCITY, Directions.NEGATIVE);
+                        }
+                        else
+                        {
+                            _product.StopAxis(axisId);
+                        }
+                        break;
+                    case JogDirection.StayExtrude:
+                        axisId = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+                        if (ContinueMovement)
+                        {
+                            Jog(axisId, JogType.VELOCITY, Directions.POSITIVE);
+                        }
+                        else
+                        {
+                            _product.StopAxis(axisId);
+                        }
+                        break;
+                }
             }
         }
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
@@ -557,7 +559,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         /// 
         /// </summary>
-        public void SetJogDistance(double distance) => _product.XYDistance =distance;
+        public void SetJogDistance(double distance) => _product.XYDistance = distance;
 
         /// <summary>
         /// 
@@ -723,7 +725,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Stop(HSE_AxisID axisId)
         {
-            _product.StopAxis(axisId);
+            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
+            {
+                _product.StopAxis(axisId);
+            }
         }
 
         /// <summary>
@@ -731,7 +736,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Stop()
         {
-            _product.StopAll();
+            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
+            {
+                _product.StopAll();
+            }
         }
 
         /// <summary>
