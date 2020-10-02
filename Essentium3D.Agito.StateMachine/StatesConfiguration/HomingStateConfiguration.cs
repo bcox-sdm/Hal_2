@@ -44,7 +44,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.SetHomePositions();
                 _product.ResetAxes();
 
-                _machine.Fire(MainTrigger.GoToReady);
             }
             catch (Exception ex)
             {
@@ -52,6 +51,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
+
+            _machine.Fire(MainTrigger.GoToReady);
         }
 
         private static void OnActivate()
@@ -72,6 +73,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void StartCheckTask()
         {
+
             //TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
             while (_product.IsHoming)
             {
@@ -85,6 +87,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.NonCriticalError);
                 return;
             }
+
 
             /*
 

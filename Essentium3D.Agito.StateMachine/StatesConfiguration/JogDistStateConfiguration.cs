@@ -54,6 +54,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             catch (Exception ex)
             {
                 Logger.WriteLine("Error JogDist State OnEntry");
+                Logger.WriteLine($"{ex}");
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }

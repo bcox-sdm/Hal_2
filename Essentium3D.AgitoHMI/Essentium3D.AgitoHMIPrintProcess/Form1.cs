@@ -7,7 +7,7 @@ using Essentium3D.AgitoHMIPrintProcess.Properties;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Newtonsoft.Json;
+//using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Threading;
@@ -103,8 +103,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
                 Logger.WriteLine("Disconnecting ...");
                 if (_product.IsConnected)
                 {
-                    _product.Disconnect();
-                    _product.StopRefreshData();
+                    _process.TurnOff();
                 }
 
                 connected = false;
@@ -136,7 +135,6 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
             ResetLimitsHelper();
 
-            _product.EnableAll();
             DisableAllHozzles();
 
             EnableUIButtons(true);
@@ -196,7 +194,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private void btnPrint_Click(object sender, EventArgs e)
+        private async void btnPrint_Click(object sender, EventArgs e)
         {
             EnableUIButtons(false);
             _product.SetCNCStepMode(ON_OFF.OFF);
@@ -209,9 +207,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _process.Hozzle(true);
             _process.SetActiveToolhead(currentActiveToolhead);
 
-            _process.Start();
-
-
+            await Task.Run(() => _process.Start());
 
             //DisableAllHozzles();
             EnableUIButtons(true);
@@ -299,25 +295,23 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
+            _process.SetJogEVelocity((double)extruderUpDown.Value);
             _process.Jog(14, true);
         }
 
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
             _process.Jog(14, false);
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+            _process.SetJogEVelocity((double)extruderUpDown.Value);
             _process.Jog(15, true);
         }
 
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].Extruder.Stop();
             _process.Jog(15, false);
         }
 
@@ -327,8 +321,8 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void ImageDumpButton_Click(object sender, EventArgs e)
         {
-            var img = _process.GetStatus();
-            File.WriteAllText(@"printerimage.json", JsonConvert.SerializeObject(img, Formatting.Indented));
+            //var img = _process.GetStatus();
+            //File.WriteAllText(@"printerimage.json", JsonConvert.SerializeObject(img, Formatting.Indented));
         }
     }
 }

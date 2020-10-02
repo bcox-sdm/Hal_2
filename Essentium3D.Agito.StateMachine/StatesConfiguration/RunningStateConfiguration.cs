@@ -44,6 +44,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
 
+            _machine.Fire(MainTrigger.PrintDone);
+
         }
 
         private static void OnActivate()
@@ -65,12 +67,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void StartCheckTask()
         {
+
             while (_product.IsPrinting)
             {
-                Thread.Sleep(500);
+                Thread.Sleep(100);
             }
-
-            _machine.Fire(MainTrigger.PrintDone);
 
         }
 

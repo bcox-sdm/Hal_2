@@ -507,6 +507,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool PermitRunning()
         {
+            return true;
             throw new NotImplementedException();
         }
 
