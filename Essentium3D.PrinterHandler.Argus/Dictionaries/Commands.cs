@@ -71,7 +71,7 @@ namespace Essentium3D.Agito.Argus.Dictionaries
 
                                                         }
                                                         int distance= int.Parse(P[1]);
-                                                        process.SetXYDistance(distance);
+                                                        process.SetJogDistance(distance);
 
                                                         Task.Run(() => {
                                                             if (distance>0){ process.Jog(axe, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.POSITIVE); }
@@ -91,7 +91,7 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                         }
                                                         string axe= P[0].ToUpper();
                                                         int distance= int.Parse(P[1]);
-                                                        process.SetZDistance(distance);
+                                                        process.SetJogZDistance(distance);
 
                                                         Task.Run(() => {
                                                             if (distance>0){ process.Jog(HSE_AxisID.Z1, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.POSITIVE); }
@@ -112,7 +112,7 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                         }
                                                         string axe= P[0].ToUpper();
                                                         int distance= int.Parse(P[1]);
-                                                        process.SetEDistance(distance);
+                                                        process.SetJogEDistance(distance);
 
                                                         Task.Run(() => {
                                                             if (distance>0){ process.Jog(HSE_AxisID.E0, Agito.Domain.JogType.DISTANCE,Agito.Domain.Directions.POSITIVE); }
@@ -183,8 +183,7 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                            return;
                                                         }
                                                          double value  = double.Parse(P[0]);
-                                                        process.SetXYVelocity(value);
-                                                        process.SetXYVelocity(value);
+                                                        process.SetJogVelocity(value);
                                                     }},
             new Command(){ CommandString="SetJogZVelocity",Description="Set Jog Velocity for Z", Order=5 ,Process= (P)=> {
                                                         if ( P==null)
@@ -198,7 +197,7 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                            return;
                                                         }
                                                          double value  = double.Parse(P[0]);
-                                                        process.SetZVelocity(value);
+                                                        process.SetJogZVelocity(value);
                                                         //new PrinterDispatcher(new AppSetting(),new OrchestratorClient(new AppSetting())).SetJogZVelocity(value);
                                                     }},
              new Command(){ CommandString="SetJogEVelocity",Description="Set Jog Velocity for E", Order=5 ,Process= (P)=> {
@@ -213,7 +212,7 @@ namespace Essentium3D.Agito.Argus.Dictionaries
                                                            return;
                                                         }
                                                          double value  = double.Parse(P[0]);
-                                                        process.SetEVelocity(value);
+                                                        process.SetJogEVelocity(value);
                                                         //new PrinterDispatcher(new AppSetting(),new OrchestratorClient(new AppSetting())).SetJogEVelocity(value);
                                                     }},
              new Command(){ CommandString="SetHozzleTemp",Description="Set Hozzle temperature for E", Order=5 ,Process= (P)=> {

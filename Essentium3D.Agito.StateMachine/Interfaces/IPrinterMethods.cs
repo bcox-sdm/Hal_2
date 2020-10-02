@@ -1,6 +1,10 @@
 ﻿//using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 //using System.Collections.Generic;
 
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
+using System.Collections.Generic;
+
 namespace Essentium3D.Agito.StateMachine.Interfaces
 
 {
@@ -19,10 +23,12 @@ namespace Essentium3D.Agito.StateMachine.Interfaces
         void Halt();
         void Home();
         void Hozzle(bool Enable);
-        //void Lights(bool Enable);
-        //void Vacuum(bool Enable);
+
+        void Lights(bool Enable);
+
+        void Vacuum(bool Enable);
         void InitialExecution();
-        void Jog(int jog, bool ContinueMovement);
+        void Jog(int Jog, bool ContinueMovement);
         void LayerCorrection(bool positive);
         void OpenDoor(bool Polarity);
         void Park();
@@ -65,15 +71,17 @@ namespace Essentium3D.Agito.StateMachine.Interfaces
         void SetUtilityPositionX(double Position);
         void SetUtilityPositionY(double Position);
         void SetUtilityPositionZ(double Position);
-        //void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations);
-        void Start();
+        void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations);
         void Stop();
         void Utility(double ParkX, double ParkY);
         void ZHomeCalibration();
-        //void FilamentBufferState(bool value);
-        //void EnableTopo(bool value);
-        //void SetFirstLayerOffset(double value);
-        //void SetDecayHeight(double value);
-        //void SetHozzleCTE(double value);
+        void FilamentBufferState(bool value);
+
+        void EnableTopo(bool value);
+        void SetFirstLayerOffset(double value);
+        void SetDecayHeight(double value);
+        void SetHozzleCTE(double value);
+
+        IPrinterImage GetStatus();
     }
 }
