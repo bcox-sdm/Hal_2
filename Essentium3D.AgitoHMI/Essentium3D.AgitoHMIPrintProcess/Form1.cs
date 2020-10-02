@@ -7,6 +7,7 @@ using Essentium3D.AgitoHMIPrintProcess.Properties;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Threading;
@@ -188,8 +189,9 @@ namespace Essentium3D.AgitoHMIPrintProcess
             {
                 filePath = openFileDialog1.FileName;
                 file = Path.GetFileName(filePath);
+                string fileDir = Path.GetDirectoryName(filePath);
 
-                _process.SelectFile(file, filePath);
+                _process.SelectFile(file, fileDir);
             }
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
@@ -266,14 +268,14 @@ namespace Essentium3D.AgitoHMIPrintProcess
                 {
                     if (_product?.ToolHeads?.Count >= 2)
                     {
-                        //X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
-                        //Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
-                        //Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
+                        X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
+                        Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
+                        Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
                         T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}";
 
-                        //X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
-                        //Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
-                        //Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
+                        X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
+                        Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
+                        Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
                         T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}";
                     }
                 }
@@ -323,6 +325,10 @@ namespace Essentium3D.AgitoHMIPrintProcess
         {
         }
 
-
+        private void ImageDumpButton_Click(object sender, EventArgs e)
+        {
+            var img = _process.GetStatus();
+            File.WriteAllText(@"printerimage.json", JsonConvert.SerializeObject(img, Formatting.Indented));
+        }
     }
 }
