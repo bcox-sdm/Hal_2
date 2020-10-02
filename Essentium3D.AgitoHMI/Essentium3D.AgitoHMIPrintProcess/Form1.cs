@@ -103,8 +103,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
                 Logger.WriteLine("Disconnecting ...");
                 if (_product.IsConnected)
                 {
-                    _product.Disconnect();
-                    _product.StopRefreshData();
+                    _process.TurnOff();
                 }
 
                 connected = false;
