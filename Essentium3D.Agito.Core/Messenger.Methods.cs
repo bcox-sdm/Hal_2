@@ -72,8 +72,22 @@ namespace Essentium3D.Agito.Domain
                         Logger.WriteLine("Failed to Restart Server");
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
                     return false;
-                case ConnectResult.FailControllerInBootMode:
+
+                case ConnectResult.FailAboutData:
                 case ConnectResult.CorruptAboutFile:
+                    Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
+                    Logger.WriteLine("Forcing About Data...");
+                    connectResult = CommAPI.Connect(connectionData, true);
+                    if (connectResult == ConnectResult.Success)
+                    {
+                        controllerType = (ControllerType)AACommControllerType;
+                        Logger.WriteLine($"Successful Connection to {IpAddress}: {System.Enum.GetName(typeof(ControllerType), controllerType)} ");
+                        break;
+                    }
+                    else
+                        Logger.WriteLine($"Connection to {IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
+                    return false;
+                case ConnectResult.FailControllerInBootMode:
                 case ConnectResult.InvalidConnectionData:
                 case ConnectResult.RequiredConnectionUnavailable:
                 case ConnectResult.FailIOOperation:
@@ -81,7 +95,6 @@ namespace Essentium3D.Agito.Domain
                 case ConnectResult.FailRS232ClearBuffer:
                 case ConnectResult.FailRS232CableType:
                 case ConnectResult.FailCANDelay:
-                case ConnectResult.FailAboutData:
                 case ConnectResult.CANLibMissing:
                     Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
