@@ -166,7 +166,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
             if (Math.Abs(zDist) > 0.0)
             {
-                _process.Jog((int)((zDist >= 0) ? JogDirection.BedUp : JogDirection.BedDown), false);
+                _process.Jog((int)((zDist >= 0) ? JogDirection.BedDown : JogDirection.BedUp), false);
             }
         }
 
@@ -267,17 +267,18 @@ namespace Essentium3D.AgitoHMIPrintProcess
                         X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
                         Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
                         Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
-                        T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}";
+                        T1Val.Text = $"{_product.GetHeaterTemp(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
 
                         X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
                         Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
                         Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
-                        T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}";
+                        T0Val.Text = $"{_product.GetHeaterTemp(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
                     }
                 }
                 catch (AgitoException) { }
                 catch (Exception /*ex*/) { }
                 Thread.Sleep(500);
+
             }
         }
 
