@@ -8,7 +8,6 @@ using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Properties;
 using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
