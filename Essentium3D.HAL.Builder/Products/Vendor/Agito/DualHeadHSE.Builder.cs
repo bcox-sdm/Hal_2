@@ -90,8 +90,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public override void CreateToolHead()
         {
+            //TODO: Change to XML configuration the bit and axis
+            DigitalInput touchSensor = new DigitalInput(X1, 8);
+            DigitalInput hozzleSafetyStatus = new DigitalInput(H1, 5);
+            DigitalOutput hozzleSafetyRelay = new DigitalOutput(H1, 1);
+            SlowPWM partFan = new SlowPWM(Messenger0,
+                                new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
+                                new Register(Controller0_Registers.PART_FAN_T1_DUTY));
+
+
             base.CreateToolHead();
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, HSE_ToolHeadID.T1, partFan_T1));
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, HSE_ToolHeadID.T1, partFan, touchSensor, hozzleSafetyStatus, hozzleSafetyRelay));
         }
 
     }

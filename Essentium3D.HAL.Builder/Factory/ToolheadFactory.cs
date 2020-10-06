@@ -44,9 +44,9 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan) 
+        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay) 
         {
-            return new ToolHead(axes, extruder, heater, id, partFan);
+            return new ToolHead(axes, extruder, heater, id, partFan, touchSensor, hSafetyStatus, hSafetyRelay);
         }
     }
 }

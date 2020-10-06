@@ -185,16 +185,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateToolHead()
         {
+            DigitalInput touchSensor = new DigitalInput(X0, 8);
+            DigitalInput hozzleSafetyStatus = new DigitalInput(H0, 5);
+            DigitalOutput hozzleSafetyRelay = new DigitalOutput(H0, 1);
+            SlowPWM partFan = new SlowPWM(Messenger0,
+                                new Register(Controller0_Registers.PART_FAN_T0_ENABLE),
+                                new Register(Controller0_Registers.PART_FAN_T0_DUTY));
+
             ToolHeads = new List<ToolHead>(){
-                ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, HSE_ToolHeadID.T0, partFan_T0)
-            };
+                ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, HSE_ToolHeadID.T0, partFan, touchSensor, hozzleSafetyStatus, hozzleSafetyRelay )
+             };
+
         }
 
         public virtual void CreatePeripherals()
         {
-            partFan_T0 = new SlowPWM(Messenger0,
-                new Register(Controller0_Registers.PART_FAN_T0_ENABLE),
-                new Register(Controller0_Registers.PART_FAN_T0_DUTY));
+            CalibrationProbe = new DigitalInput(X0, 6);
+            //TODO: Find a way to add IDigitalInputs and Outputs ToolHead related
+
         }
 
         /// <summary>
