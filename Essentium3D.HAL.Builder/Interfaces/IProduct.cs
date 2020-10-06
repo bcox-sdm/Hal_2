@@ -82,5 +82,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StartTouchRoutine(ManualResetEvent mre);
         void ResetLatchedErrors();
         object GetHeaterSetPoint(int v);
+        void ResetControllerPrograms();
+
+
     }
 }

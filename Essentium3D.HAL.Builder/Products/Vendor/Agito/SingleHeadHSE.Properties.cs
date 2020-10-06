@@ -168,5 +168,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public double Feedrate => Controller0.CNCA.DPosRef;
         public IDigitalInput CalibrationSensor { get; internal set; }
+
     }
 }

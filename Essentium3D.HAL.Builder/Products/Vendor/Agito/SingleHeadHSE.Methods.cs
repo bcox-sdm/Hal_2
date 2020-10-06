@@ -719,5 +719,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             return 0.0;
         }
+
+
+        public void ResetControllerPrograms()
+        {
+            foreach(Controller cntr in Controllers)
+            {
+                cntr.UPManager.HaltAll();
+                cntr.UPManager.ResetAll();
+                cntr.UPManager.RunMainTask();
+            }
+        }
     }
 }
