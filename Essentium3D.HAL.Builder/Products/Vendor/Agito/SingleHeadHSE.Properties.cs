@@ -1,5 +1,4 @@
-﻿using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
@@ -167,7 +166,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double SafeZDistance { get; set; } = 10;
 
         public double Feedrate => Controller0.CNCA.DPosRef;
-
-        private SlowPWM partFan_T0;
+        public IDigitalInput CalibrationSensor { get; internal set; }
     }
 }

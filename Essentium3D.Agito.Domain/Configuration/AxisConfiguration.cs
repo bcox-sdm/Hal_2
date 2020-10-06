@@ -19,5 +19,6 @@ namespace Essentium3D.Agito.Domain.Configuration
         public double MinPositionLimit { get; set; }
         public double MaxPositionLimit { get; set; }
         public double JumpVelocity { get; set; }
+        public int HomeSensorInput { get; set; }
     }
 }

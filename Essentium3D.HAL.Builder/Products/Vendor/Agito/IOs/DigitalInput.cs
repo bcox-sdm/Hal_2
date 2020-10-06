@@ -1,16 +1,17 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Core
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
 {
     /// <summary>
     /// Classed used to encapsulate the functionality of a digital output
     /// </summary>
-    public class DigitalInput
+    public class DigitalInput : IDigitalInput
     {
         private Axis _axis;
         private int _inputNum;
@@ -30,9 +31,10 @@ namespace Essentium3D.Agito.Core
         /// Set digital output to <paramref name="state"/>
         /// </summary>
         /// <param name="state"></param>
-        public bool Get(bool state)
+        public bool Get()
         {
             return _axis.GetDigitalInput(_inputNum);
         }
+
     }
 }

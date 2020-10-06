@@ -28,6 +28,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsSynchronized { get; }
         double Feedrate { get; }
 
+        IDigitalInput CalibrationSensor { get;}
+
         void CheckSystem();
         bool IsJogging(HSE_AxisID axisId);
         void StartRefreshData(int refreshRate);

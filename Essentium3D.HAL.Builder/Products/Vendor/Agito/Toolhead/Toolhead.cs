@@ -10,7 +10,6 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System.Net.Http.Headers;
-using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
@@ -26,8 +25,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double[] Offsets { get; set; } = new double[3] { 0, 0, 0 };
         public double TriggerDistance { get; set; }
         public SlowPWM PartFan { get; }
+        public IDigitalInput TouchSensor { get; }
+        public IDigitalInput HozzleSafetyStatus { get; }
+        public IDigitalOutput HozzleSafetyRelay { get; set ; }
 
-        public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan)
+        public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)
         {
             X = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             Y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
@@ -36,6 +38,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Heater = heater;
             ID = id;
             PartFan = partFan;
+            TouchSensor = touchSensor;
+            HozzleSafetyRelay = hSafetyRelay;
+            HozzleSafetyStatus = hSafetyStatus;
         }
 
         public Axis GetAxisByKey(char cncLetter)
