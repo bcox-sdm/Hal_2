@@ -200,7 +200,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public virtual void CreatePeripherals()
         {
-            CalibrationProbe = new DigitalInput(X0, 6);
+            CalibrationSensor = new DigitalInput(X0, 6);
             //TODO: Find a way to add IDigitalInputs and Outputs ToolHead related
 
         }
