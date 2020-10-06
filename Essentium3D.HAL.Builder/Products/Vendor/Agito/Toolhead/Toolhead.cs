@@ -10,7 +10,6 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System.Net.Http.Headers;
-using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
