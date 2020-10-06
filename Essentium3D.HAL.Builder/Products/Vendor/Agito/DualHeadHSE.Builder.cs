@@ -33,8 +33,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             E1 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_1}", Messenger0); //E xml configuration file
             H1 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_1}", Messenger2, Messenger0);  //H xml configuration file
 
-            
-
         }
 
         public override void CreateAxesList()
