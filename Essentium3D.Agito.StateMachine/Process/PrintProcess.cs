@@ -325,7 +325,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetComponents()
         {
-            throw new NotImplementedException();
+            if (CurrentState == MainState.RECOVER)
+            {
+                Fire(MainTrigger.GoToReady);
+            }
         }
 
         /// <summary>
@@ -341,7 +344,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetWarning()
         {
-            throw new NotImplementedException();
+            _product.ResetLatchedErrors();
         }
 
         /// <summary>

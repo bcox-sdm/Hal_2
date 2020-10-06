@@ -44,8 +44,18 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
 
         private static void OnNonCriticalError()
         {
-            //Resolve Error
-            //Notify user
+            Logger.WriteLine("In Ready OnEntryFromNonCriticalError");
+            
+            try
+            {
+                // We've been doing this during the connect stage, ask Jorge
+                _product.RecoverMachine();
+                _product.CheckSystem();
+            }
+            catch (Exception ex)
+            {
+                _machine.Fire(MainTrigger.CriticalError);
+            }
         }
 
         private static void OnEntry()

@@ -668,15 +668,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             throw new NotImplementedException();
         }
 
-        public void PrepareMachine()
+        public void RecoverMachine()
         {
-            MainAxes.ForEach(a => a.Disable());
-            MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Enable());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
+        }
+
+        public void PrepareMachine()
+        {
+            MainAxes.ForEach(a => a.Disable());
+            MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            RecoverMachine();
         }
 
         public void SetHeaterTemp(double temp)

@@ -48,6 +48,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static void OnExit()
         {
+            _product.ResetAxes();
+            _product.RecoverMachine();
+            _product.ResetLatchedErrors();
             Logger.WriteLine("In Recovery OnExit");
         }
     }

@@ -267,13 +267,14 @@ namespace Essentium3D.AgitoHMIPrintProcess
                         X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
                         Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
                         Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
-                        T1Val.Text = $"{_product.GetHeaterTemp(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
+                        T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
 
                         X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
                         Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
                         Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
-                        T0Val.Text = $"{_product.GetHeaterTemp(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
+                        T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
                     }
+                    lbState.Text = $"STATE: {_process.CurrentState}";
                 }
                 catch (AgitoException) { }
                 catch (Exception /*ex*/) { }
@@ -287,6 +288,11 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _process.Abort();
             DisableAllHozzles();
             EnableUIButtons(true);
+        }
+
+        private void btnRecover_Click(object sender, EventArgs e)
+        {
+            _process.ResetComponents();
         }
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
@@ -324,6 +330,11 @@ namespace Essentium3D.AgitoHMIPrintProcess
         {
             //var img = _process.GetStatus();
             //File.WriteAllText(@"printerimage.json", JsonConvert.SerializeObject(img, Formatting.Indented));
+        }
+
+        private void btnResetErrMsg_Click(object sender, EventArgs e)
+        {
+            _product.ResetLatchedErrors();
         }
     }
 }

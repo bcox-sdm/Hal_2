@@ -81,5 +81,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         object GetHeaterSetPoint(int v);
 
         object GetStatus();
+        void RecoverMachine();
     }
 }
