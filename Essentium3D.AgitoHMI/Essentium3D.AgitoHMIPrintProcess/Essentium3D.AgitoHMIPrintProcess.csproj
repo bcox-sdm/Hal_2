@@ -33,9 +33,6 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.28.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\..\packages\Essentium3D.Framework.ModelLibrary.0.1.31\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
-    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Microsoft.Bcl.AsyncInterfaces.1.1.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
