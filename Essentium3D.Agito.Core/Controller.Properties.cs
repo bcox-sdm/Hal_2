@@ -1,5 +1,7 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Features;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Corner;
 using System;
@@ -34,13 +36,24 @@ namespace Essentium3D.Agito.Domain
 
         #endregion
 
+        #region Features
+
+        /// <summary>
+        /// Manages the slow logger of agito controller
+        /// </summary>
+        public SlowDataLogger DataLogger { get; set; }
+
+        /// <summary>
+        /// Manages the User Programs of agito controller
+        /// </summary>
+        public UPManager UPManager { get; set; }   
+        #endregion
+
         #region AllStat Parameters
         /// <summary>
         /// Contains all the values of the controller at the moment of acquisition, the refresh rate is configured with
         /// </summary>
         public AllStatData AllStat { get; internal set; }
-
-        public SlowDataLogger DataLogger { get; set; }
 
         /// <summary>
         /// Interrupt thread until all stat is refreshed

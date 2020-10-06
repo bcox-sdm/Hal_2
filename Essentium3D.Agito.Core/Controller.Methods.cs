@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.ErrorHandler.Register;
 using System.Threading;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.Agito.Domain
 {

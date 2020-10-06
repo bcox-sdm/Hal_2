@@ -92,6 +92,7 @@
     <Compile Include="Controller.Properties.cs">
       <DependentUpon>Controller.cs</DependentUpon>
     </Compile>
+    <Compile Include="Features\UPManager.cs" />
     <Compile Include="Interfaces\IMessenger.cs" />
     <Compile Include="Keywords\CurrentParameters.cs" />
     <Compile Include="Keywords\ForceParameters.cs" />
@@ -120,14 +121,14 @@
       <DependentUpon>Messenger.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="SlowDataLogger.cs" />
-    <Compile Include="SlowDataLogger.Events.cs">
+    <Compile Include="Features\SlowDataLogger.cs" />
+    <Compile Include="Features\SlowDataLogger.Events.cs">
       <DependentUpon>SlowDataLogger.cs</DependentUpon>
     </Compile>
-    <Compile Include="SlowDataLogger.Methods.cs">
+    <Compile Include="Features\SlowDataLogger.Methods.cs">
       <DependentUpon>SlowDataLogger.cs</DependentUpon>
     </Compile>
-    <Compile Include="SlowDataLogger.Properties.cs">
+    <Compile Include="Features\SlowDataLogger.Properties.cs">
       <DependentUpon>SlowDataLogger.cs</DependentUpon>
     </Compile>
   </ItemGroup>

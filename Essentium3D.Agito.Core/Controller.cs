@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using Essentium3D.Agito.ErrorHandler;
 using System;
+using Essentium3D.Agito.Core.Features;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.Agito.Domain
 {
@@ -37,6 +39,7 @@ namespace Essentium3D.Agito.Domain
             AllStatTimer = new System.Timers.Timer();
             AllStatTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnAllStatTimedEvent);
             DataLogger = new SlowDataLogger(this.Messenger);
+            UPManager = new UPManager(this.Messenger);
 
         }
 

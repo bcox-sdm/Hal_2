@@ -11,6 +11,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System.Net.Http.Headers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {

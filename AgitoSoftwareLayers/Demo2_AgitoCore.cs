@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Core;
 
 namespace AgitoSoftwareLayers
 {

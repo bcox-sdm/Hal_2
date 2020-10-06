@@ -3,7 +3,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {

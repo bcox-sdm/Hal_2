@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System.Threading;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
