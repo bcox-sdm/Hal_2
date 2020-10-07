@@ -207,7 +207,17 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _process.Hozzle(true);
             _process.SetActiveToolhead(currentActiveToolhead);
 
-            await Task.Run(() => _process.Start());
+            //await Task.Run(() => _process.Start());
+
+            _process.Start();
+
+            await Task.Run(() =>
+            {
+                while (_process.CurrentState == AgitoController.States.MainState.RUNNING)
+                {
+                    Thread.Sleep(100);
+                }
+            });
 
             //DisableAllHozzles();
             EnableUIButtons(true);
@@ -283,9 +293,9 @@ namespace Essentium3D.AgitoHMIPrintProcess
             }
         }
 
-        private void btnAbort_Click(object sender, EventArgs e)
+        private async void btnAbort_Click(object sender, EventArgs e)
         {
-            _process.Abort();
+            await Task.Run(() => _process.Abort());
             DisableAllHozzles();
             EnableUIButtons(true);
         }

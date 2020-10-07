@@ -25,8 +25,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.PrintDone, MainState.READY)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -34,42 +32,29 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In Running OnEntry");
 
-            try
+            Task.Run(() =>
             {
-                _product.StartCNC();
-                StartCheckTask();
-                _product.CheckSystem();
-                if(_product.CheckAxesErrors())
-                    _machine.Fire(MainTrigger.NonCriticalError);
-                else
+                try
                 {
-                    _machine.Fire(MainTrigger.PrintDone);
+                    _product.StartCNC();
+                    StartCheckTask();
+                    _product.CheckSystem();
+                    if (!_product.IsAborted)
+                    {
+                        if (_product.CheckAxesErrors())
+                            _machine.Fire(MainTrigger.NonCriticalError);
+                        else
+                        {
+                            _machine.Fire(MainTrigger.PrintDone);
+                        }
+                    }
                 }
-            }
-            catch (Exception e)
-            {
-                Logger.WriteLine($"NonCriticalError: {e}");
-                _machine.Fire(MainTrigger.NonCriticalError);
-            }
-
-        }
-
-        private static void OnActivate()
-        {
-            /*
-            Logger.WriteLine("In Running OnActivate");
-
-            try
-            {
-                StartCheckTask();
-            }
-            catch (Exception e)
-            {
-                Logger.WriteLine($"NonCriticalError: {e}");
-                _machine.Fire(MainTrigger.NonCriticalError);
-            }
-            */
-
+                catch (Exception e)
+                {
+                    Logger.WriteLine($"NonCriticalError: {e}");
+                    _machine.Fire(MainTrigger.NonCriticalError);
+                }
+            });
         }
 
         private static void StartCheckTask()
@@ -81,11 +66,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 Logger.WriteLine($"{_product.ReportPrintProgress()}");
             }
 
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In Running OnDeactivate");
         }
 
         private static void OnExit()
