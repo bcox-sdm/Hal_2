@@ -578,11 +578,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             throw new NotImplementedException();
         }
 
-        public IToolHeadHSE GetToolHeadById(int id)
-        {
-            return ToolHeads[id];
-        }
-
         public Axis GetToolHeadAxis(string axis, int toolId)
         {
             return ToolHeads[toolId].GetAxisByKey(axis[0]);
@@ -677,7 +672,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads[ActiveToolHead].Heater.Enable();
         }
 
-        public void StartTouchRoutine(ManualResetEvent mre)
+        public double StartTouchRoutine(ManualResetEvent mre)
         {
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
@@ -700,6 +695,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
             Logger.WriteLine($"Sample: {sample}");
+            return sample;
         }
 
         public void ResetLatchedErrors()
@@ -710,7 +706,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
-        public object GetHeaterSetPoint(int toolHead)
+        public double GetHeaterSetPoint(int toolHead)
         {
             if (ToolHeads.Count > toolHead)
             {
