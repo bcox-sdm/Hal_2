@@ -318,7 +318,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="v"></param>
         /// <returns></returns>
-        object GetHeaterSetPoint(int toolHead);
+        double GetHeaterSetPoint(int toolHead);
         /// <summary>
         /// Reset the programs running inside the controllers
         /// </summary>
