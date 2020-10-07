@@ -418,7 +418,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
-                FanDuty = this.partFan_T0.DutyCycle,
+                FanDuty = ToolHeads[ActiveToolHead].PartFan.DutyCycle,
                 FirstLayerOffset = 0,
                 Hozzle = ToolHeads[ActiveToolHead].Heater.StatusParams.MotorOn == ON_OFF.ON,
                 HozzleCTE = 0,
@@ -444,7 +444,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Model = 0,
                 OffSet = 0,
                 Override = 0,
-                PartFan = partFan_T0.Enable,
+                PartFan = ToolHeads[ActiveToolHead].PartFan.Enable,
                 Pause = false,
                 PositionE = ToolHeads[ActiveToolHead].Extruder.Position,
                 PositionLimits = new List<LimitValues>( new LimitValues[] { // TODO: Read some sort of config
