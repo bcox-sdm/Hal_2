@@ -132,6 +132,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 int freeMemory = Controller0.CNCA.FreeSpace - 100;
                 int usedMemory = 0;
                 int nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                if (usedMemory > (freeMemory - nextMemory))
+                    continue;
                 while (usedMemory < (freeMemory - nextMemory) && (subSegments.Count() <= 59) && segmentList.Any())
                 {
                     subSegments.Add(segmentList.First());
