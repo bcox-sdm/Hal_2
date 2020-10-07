@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
     {
         public static void Run()
         {
-            IProduct product = new SingleHeadHSE();
+            IProduct product = new DualHeadHSE();
 
             try
             {
