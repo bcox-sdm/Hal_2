@@ -418,7 +418,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Error = new ErrorInformation(), // no errors
                 FanDuty = this.partFan_T0.DutyCycle,
                 FirstLayerOffset = 0,
-                Hozzle = Math.Abs(ToolHeads[ActiveToolHead].Heater.CurrentParams.Iq) > 0.1, // TODO: FIX
+                Hozzle = ToolHeads[ActiveToolHead].Heater.StatusParams.MotorOn == ON_OFF.ON,
                 HozzleCTE = 0,
                 HozzleTargetTemperature = (double)GetHeaterSetPoint(ActiveToolHead),
                 HozzleTemperature = (double)GetHeaterTemp(ActiveToolHead),
