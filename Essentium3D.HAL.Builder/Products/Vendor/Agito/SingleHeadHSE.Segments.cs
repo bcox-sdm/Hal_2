@@ -125,34 +125,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.Start();
            
         }
-        /*
-        /// <summary>
-        /// Monitors the buffer space and keep it full as long as there are segments in the list
-        /// </summary>
-        /// <param name="segmentList"></param>
-        private void KeepBufferFull(List<CNCSegment> segmentList)
-        {
-
-            if (segmentList.Any())
-            {
-                Thread.Sleep(1000);
-                var subSegments = new List<CNCSegment>();
-                int freeMemory = Controller0.CNCA.FreeSpace - 100;
-                int usedMemory = 0;
-                int nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
-                
-                while (usedMemory < (freeMemory - nextMemory) && ((usedMemory + nextMemory) < 60) && segmentList.Any())
-                {
-                    subSegments.Add(segmentList.First());
-                    usedMemory += 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
-                    segmentList.RemoveAt(0); // Remove first element
-                    if (segmentList.Any())
-                        nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
-                }
-                Controller0.CNCA.PushMultipleSegments(subSegments, true);
-            }
-        }
-        */
 
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
@@ -161,7 +133,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             List<CNCSegment> subSegments = new List<CNCSegment>();
             int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-
             int nextMemory = _segmentList.First().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
             while (freeMemory > nextMemory && _segmentList.Any())
             {
@@ -181,7 +152,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     Controller0.CNCA.PushMultipleSegments(subSegments);
                     subSegments.Clear();
                 }
-
                 if (_segmentList.Any())
                     nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
                 freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
