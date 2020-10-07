@@ -69,6 +69,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Demo_CNCLongFile.cs" />
     <Compile Include="Demo_DualHead.cs" />
     <Compile Include="Demo_SingleHead.cs" />
     <Compile Include="MainDemo.cs" />
@@ -101,6 +102,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Gcodes\Test07-Square_NoHOffset_ToolChangeScript_OnlyXYZ.gcode">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gcodes\Test11-Square_LargeFile.gcode">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <None Include="packages.config" />

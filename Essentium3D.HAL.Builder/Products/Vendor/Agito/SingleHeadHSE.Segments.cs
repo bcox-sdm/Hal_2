@@ -14,6 +14,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 
@@ -126,16 +127,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (segmentList.Any())
             {
+                Thread.Sleep(100);
                 var subSegments = new List<CNCSegment>();
                 int freeMemory = Controller0.CNCA.FreeSpace - 100;
                 int usedMemory = 0;
                 int nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
-                if (usedMemory > (freeMemory - nextMemory))
-                    break;
                 while (usedMemory < (freeMemory - nextMemory) && (subSegments.Count() <= 59) && segmentList.Any())
                 {
                     subSegments.Add(segmentList.First());
-                    usedMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                    usedMemory += 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
                     segmentList.RemoveAt(0); // Remove first element
                     if (segmentList.Any())
                         nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
@@ -152,11 +152,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             while(freeMemory > 100 & segmentList.Any())
             {
                 int usedMemory = 0;
-                int nextMemory = 0;
+                int nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
                 while (usedMemory < (freeMemory - nextMemory) && (subSegments.Count() <= 59) && segmentList.Any())
                 {
                     subSegments.Add(segmentList.First());
-                    usedMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
+                    usedMemory += 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
                     segmentList.RemoveAt(0); // Remove first element
                     if (segmentList.Any())
                         nextMemory = 1 + 1 + segmentList.First().Parameters.Count + 1; //Segment_ID + Type + Parameters + Segment_ID
