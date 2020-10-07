@@ -39,7 +39,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
         private readonly IProduct _product;
-        public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         #endregion Fields
 
@@ -853,6 +852,12 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetHozzleCTE(double value)
         {
             throw new NotImplementedException();
+        }
+
+        public void SetActiveToolHead(int head)
+        {
+            if (head < _product.ToolHeads.Count)
+            _product.ActiveToolHead = head;
         }
 
         #endregion Set Values
