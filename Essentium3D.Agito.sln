@@ -10,6 +10,9 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.ErrorHandler", "Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj", "{F29BC2A5-5274-4FCC-93C8-C42B007243C7}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.StateMachine", "Essentium3D.Agito.StateMachine\Essentium3D.Agito.StateMachine.csproj", "{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4}"
+	ProjectSection(ProjectDependencies) = postProject
+		{46EAEE6B-3F1F-4599-A473-BE49814FB030} = {46EAEE6B-3F1F-4599-A473-BE49814FB030}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core", "Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj", "{6323F103-2B31-4515-BEE2-A13A28BF70B3}"
 EndProject
