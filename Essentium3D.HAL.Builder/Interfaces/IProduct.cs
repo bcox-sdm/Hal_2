@@ -3,83 +3,327 @@ using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System.Threading;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProduct
     {
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of X and Y
+        /// </summary>
         double XYDistance { get; set; }
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of Z
+        /// </summary>
         double ZDistance { get; set; }
+
+        /// <summary>
+        /// Stores the default distance to move on a relative motion of E
+        /// </summary>
         double EDistance { get; set; }
+        /// <summary>
+        /// Stores the File Directory that will be used to construct the File Path together with FileName
+        /// </summary>
         string FileDirectory { get; set; }
+        /// <summary>
+        /// Stores the File name that will be used to construct to File Path together with FileDirectory
+        /// </summary>
         string FileName { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on X and Y
+        /// </summary>
         double XYSpeed { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on Z
+        /// </summary>
         double ZSpeed { get; set; }
+        /// <summary>
+        /// Stores the default speed to move on E
+        /// </summary>
         double ESpeed { get; set; }
+        /// <summary>
+        /// Stores the default distance that is used in Z to move before motions of X and Y
+        /// </summary>
         double SafeZDistance { get; set; }
+        /// <summary>
+        /// Stores the current ID of the Active Tool Head
+        /// </summary>
         int ActiveToolHead { get; set; }
+        /// <summary>
+        /// List that contains all the toolheads of the product
+        /// </summary>
         List<ToolHead> ToolHeads { get; }
+        /// <summary>
+        /// Returns true if any of the axis is in motion
+        /// </summary>
         bool IsMoving { get; }
+        /// <summary>
+        /// Returns true if any of the axis is homing
+        /// </summary>
         bool IsHoming { get; }
+        /// <summary>
+        /// Returns true if the controller is in CNC mode
+        /// </summary>
         bool IsPrinting { get; }
+        /// <summary>
+        /// Returns true if the homing procedure was succesful
+        /// </summary>
         bool IsHomeSuccessful { get; }
+        /// <summary>
+        /// Returns the Free space on the CNC buffer
+        /// </summary>
         int CNCFreeSpace { get; }
+        /// <summary>
+        /// Returns true if all controllers are connected
+        /// </summary>
         bool IsConnected { get; }
+        /// <summary>
+        /// Returns true if the Z axes are synchronized
+        /// </summary>
         bool IsSynchronized { get; }
+        /// <summary>
+        /// Return the feedrate of the machine
+        /// </summary>
         double Feedrate { get; }
 
+        /// <summary>
+        /// Sensor used to calibrate X,Y,Z Toolhead offset
+        /// </summary>
         IDigitalInput CalibrationSensor { get;}
 
+        /// <summary>
+        /// Performs a system validation and throws an exception in the case of an error
+        /// </summary>
         void CheckSystem();
+        /// <summary>
+        /// Returns true if the specified axis is moving
+        /// </summary>
+        /// <param name="axisId"></param>
+        /// <returns></returns>
         bool IsJogging(HSE_AxisID axisId);
+        /// <summary>
+        /// Start the refresh rate of pulling parameters from the controllers
+        /// </summary>
+        /// <param name="refreshRate"></param>
         void StartRefreshData(int refreshRate);
+        /// <summary>
+        /// Stops the refresh of pulling parameters from the controller
+        /// </summary>
         void StopRefreshData();
+        /// <summary>
+        /// Connects program with product
+        /// </summary>
         void Connect();
+        /// <summary>
+        /// DEPECRATED FUNCTION
+        /// </summary>
+        /// <returns></returns>
         dynamic CurrentValues();
+        /// <summary>
+        /// Disconnect program from product
+        /// </summary>
         void Disconnect();
+        /// <summary>
+        /// Halt all motion from the product
+        /// </summary>
         void Halt();
+        /// <summary>
+        /// Home all main access from the product
+        /// </summary>
         void HomeAll();
+        //TODO: REPLACE Jog method
+        /// <summary>
+        /// Jog Specific axis using the specified JogType
+        /// NEED TO BE REPLACED SOON
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="jogType"></param>
+        /// <param name="direction"></param>
         void Jog(HSE_AxisID id, JogType jogType, Directions direction);
+        /// <summary>
+        /// Disable all axes from product
+        /// </summary>
         void DisableAll();
+        /// <summary>
+        /// Execute Park routine using the specified park position
+        /// </summary>
         void Park();
+
+        //TODO: REMOVE Permits
         bool PermitABL();
         bool PermitPark();
         bool PermitRunning();
+
+        /// <summary>
+        /// Routine to initialize the machine
+        /// </summary>
         void PrepareMachine();
+        /// <summary>
+        /// Returns a string with the cause of the home error
+        /// </summary>
+        /// <returns></returns>
         string ReportHomeError();
+        /// <summary>
+        /// Returns a string with the cause of the axis error
+        /// </summary>
+        /// <returns></returns>
         string ReportAxisError();
+        /// <summary>
+        /// Load the default home positions
+        /// </summary>
         void SetHomePositions();
+        /// <summary>
+        /// Set the temperature setpoint for the active heater
+        /// </summary>
+        /// <param name="temp"></param>
         void SetHeaterTemp(double temp);
+        /// <summary>
+        /// Enable all axis from the product
+        /// </summary>
         void EnableAll();
+        /// <summary>
+        /// Routine to move to a point
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <param name="z"></param>
+        /// <param name="safeZFirst"></param>
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
+        /// <summary>
+        /// Stats the printing form CNC
+        /// </summary>
         void StartCNC();
+        /// <summary>
+        /// Stop the specified Axis
+        /// </summary>
+        /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
+        /// <summary>
+        /// Set if CNC will be in step mode or continous mode
+        /// </summary>
+        /// <param name="stepMode"></param>
         void SetCNCStepMode(ON_OFF stepMode);
-        void SetFeedRateOverride(int v);
+        /// <summary>
+        /// Modifies the commanded feedrate by the percentage value
+        /// </summary>
+        /// <param name="percentage"></param>
+        void SetFeedRateOverride(int percentage);
+        /// <summary>
+        /// Starts Auto Bed Level Routine
+        /// </summary>
         void StartABL();
+        /// <summary>
+        /// Aborts the Auto Bed Level Routine
+        /// </summary>
         void AbortABL();
+        /// <summary>
+        /// Enable Synchronized Axes
+        /// </summary>
         void SyncAxes_Enable();
+        /// <summary>
+        /// Disable Synchronized Axes
+        /// </summary>
         void SyncAxes_Disable();
+        /// <summary>
+        /// Reset Product Axes
+        /// </summary>
         void ResetAxes();
+        /// <summary>
+        /// Home Synchronizaed Axes
+        /// </summary>
         void SyncAxes_Home();
+        /// <summary>
+        /// Returns true if one axis is in error state
+        /// </summary>
+        /// <returns></returns>
         bool CheckAxesErrors();
+        /// <summary>
+        /// Reset Synchronized Axes
+        /// </summary>
         void SyncAxes_Reset();
+        /// <summary>
+        /// Set Offsets for Synchronized Axes
+        /// </summary>
+        /// <param name="z2Offset"></param>
+        /// <param name="z3Offset"></param>
         void SyncAxes_SetOffsets(double z2Offset, double z3Offset);
+        /// <summary>
+        /// Set the standby temperature for the current active Heater
+        /// </summary>
+        /// <param name="temp"></param>
         void SetStandbyTemp(double temp);
-        IToolHeadHSE GetToolHeadById(int id);
+
+        /// <summary>
+        /// Returns the specified Axis
+        /// </summary>
+        /// <param name="axis"></param>
+        /// <param name="toolId"></param>
+        /// <returns></returns>
         Axis GetToolHeadAxis(string axis, int toolId);
+
+        //TODO: Move Print Progress to printer image
+        /// <summary>
+        /// Returns String with the report of the print progress (In Agito Segments)
+        /// </summary>
+        /// <returns></returns>
         string ReportPrintProgress();
+
+        //TODO: Remove when troubleshoot is completed
+        /// <summary>
+        /// Returns string reporting the extruder registers needed to troubleshoot Essentium Function on Agito Controllers
+        /// </summary>
+        /// <param name="extruderId"></param>
+        /// <returns></returns>
         string ReportExtruderRegisters(int extruderId = 0);
+        /// <summary>
+        /// Disable current active heater
+        /// </summary>
         void DisableHeater();
+        /// <summary>
+        /// Returns the heater temp of the specified toolhead
+        /// </summary>
+        /// <param name="toolHead"></param>
+        /// <returns></returns>
         double GetHeaterTemp(int toolHead);
+        /// <summary>
+        /// Enable the current active heater
+        /// </summary>
         void EnableHeater();
-
+        /// <summary>
+        /// Routine to move to relative using a <paramref name="distances"/> command
+        /// </summary>
+        /// <param name="distances"></param>
         void MoveRelative(MoveRelativeCommand distances);
+        /// <summary>
+        /// Abort All axis routine, first stop later disable
+        /// </summary>
         void AbortAll();
+        /// <summary>
+        /// Stop all axis without disabling
+        /// </summary>
         void StopAll();
+        /// <summary>
+        /// Initialize Touch Routine
+        /// </summary>
+        /// <param name="mre"></param>
+        double StartTouchRoutine(ManualResetEvent mre);
 
-        void StartTouchRoutine(ManualResetEvent mre);
+        /// <summary>
+        /// Reset the latched axes error flag
+        /// </summary>
         void ResetLatchedErrors();
-        object GetHeaterSetPoint(int v);
+        /// <summary>
+        /// Returns heater setpoint of the specified toolhead
+        /// </summary>
+        /// <param name="v"></param>
+        /// <returns></returns>
+        double GetHeaterSetPoint(int toolHead);
+        /// <summary>
+        /// Reset the programs running inside the controllers
+        /// </summary>
+        void ResetControllerPrograms();
+
+
     }
 }

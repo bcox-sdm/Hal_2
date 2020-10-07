@@ -4,7 +4,7 @@ using Essentium3D.ConfigurationReader;
 using System.Xml;
 using System;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
