@@ -39,6 +39,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
         private readonly IProduct _product;
+        public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         #endregion Fields
 
