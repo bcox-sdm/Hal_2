@@ -23,3 +23,4 @@ namespace Essentium3D.Agito.Domain
         public const int CNC_BUFFER_THRESHOLD = 100;
         public const int SEGMENT_OVERHEAD_SIZE = 3;
     }
+}

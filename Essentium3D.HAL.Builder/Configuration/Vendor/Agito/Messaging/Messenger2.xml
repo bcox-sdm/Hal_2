@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Messaging>
-  <AACommControllerType>6</AACommControllerType>
+  <AACommControllerType>10</AACommControllerType>
   <IpAddress>172.1.1.103</IpAddress>
 </Messaging>
