@@ -79,6 +79,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void AbortAll()
         {
+            IsAborted = true;
             AbortABL();
             MainAxes.ForEach(a => a.Abort());
             MainAxes.ForEach(a => a.Disable());
@@ -675,6 +676,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SyncAxes_Reset();
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
+            IsAborted = false;
         }
 
         public void PrepareMachine()

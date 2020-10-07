@@ -26,6 +26,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         int CNCFreeSpace { get; }
         bool IsConnected { get; }
         bool IsSynchronized { get; }
+        bool IsAborted { get; }
         double Feedrate { get; }
 
         void CheckSystem();
