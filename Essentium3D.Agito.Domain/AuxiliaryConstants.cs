@@ -19,5 +19,7 @@ namespace Essentium3D.Agito.Domain
         public const int BELOW_TEMP_FLAG = -1;
         public const int RESET_TEMP_FLAG = 0;
         public const int SEC_TO_MS = 1000;
+        public const int BULK_MESSAGE_LIMIT = 60;
+        public const int CNC_BUFFER_THRESHOLD = 100;
+        public const int SEGMENT_OVERHEAD_SIZE = 3;
     }
-}

@@ -34,7 +34,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.FileDirectory = "Gcodes\\";
                 product.FileName = "Test11-Square_LargeFile.gcode";
                 product.StartCNC();
-                while (product.IsPrinting)
+                while (product.IsPrinting || product.FillBuffer())
                 {
                     //Logger.WriteLine($"{product.ReportExtruderRegisters()}");
                     Logger.WriteLine($" X0 Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +
