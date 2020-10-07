@@ -496,10 +496,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 SpeedMode = false, // ?
                 Status = 0,
                 SubStatus = 0, // also needs to be set in process, may not be applicable
-                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = E0.CurrentParams.MotorCurr / 1000 },
-                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = Heaters[0].CurrentParams.MotorCurr / 1000 },
-                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = (double)GetHeaterSetPoint(0) },
-                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = GetHeaterTemp(0) },
+                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.CurrentParams.MotorCurr / 1000 },
+                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = Heaters[ActiveToolHead].CurrentParams.MotorCurr / 1000 },
+                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = (double)GetHeaterSetPoint(ActiveToolHead) },
+                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = GetHeaterTemp(ActiveToolHead) },
                 TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = Z1.Position },
                 TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.Velocity },
                 TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.Velocity },
