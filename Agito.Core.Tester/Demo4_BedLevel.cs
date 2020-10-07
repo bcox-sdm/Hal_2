@@ -15,6 +15,7 @@ using Essentium3D.Agito.ErrorHandler;
 using System.Numerics;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.Agito.Domain.Keywords;
+using Essentium3D.Agito.Core;
 
 namespace Agito.Core.Tester
 {

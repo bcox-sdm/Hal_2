@@ -7,7 +7,7 @@ using System;
 using System.Linq;
 using System.Text;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {

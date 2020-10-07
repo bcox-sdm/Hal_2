@@ -6,8 +6,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Core;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core.Features
 {
     public partial class SlowDataLogger
     {

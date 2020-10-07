@@ -6,6 +6,7 @@ using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -32,8 +33,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y1 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y1}", Messenger0); //Y xml configuration file
             E1 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_1}", Messenger0); //E xml configuration file
             H1 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_1}", Messenger2, Messenger0);  //H xml configuration file
-
-            
 
         }
 
@@ -90,8 +89,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public override void CreateToolHead()
         {
+            //TODO: Change to XML configuration the bit and axis
+            DigitalInput touchSensor = new DigitalInput(X1, 8);
+            DigitalInput hozzleSafetyStatus = new DigitalInput(H1, 5);
+            DigitalOutput hozzleSafetyRelay = new DigitalOutput(H1, 1);
+            SlowPWM partFan = new SlowPWM(Messenger0,
+                                new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
+                                new Register(Controller0_Registers.PART_FAN_T1_DUTY));
+
+
             base.CreateToolHead();
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, HSE_ToolHeadID.T1, partFan_T1));
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, HSE_ToolHeadID.T1, partFan, touchSensor, hozzleSafetyStatus, hozzleSafetyRelay));
         }
 
     }

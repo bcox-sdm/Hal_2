@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
@@ -723,11 +724,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             throw new NotImplementedException();
         }
 
-        public IToolHeadHSE GetToolHeadById(int id)
-        {
-            return ToolHeads[id];
-        }
-
         public Axis GetToolHeadAxis(string axis, int toolId)
         {
             return ToolHeads[toolId].GetAxisByKey(axis[0]);
@@ -822,7 +818,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads[ActiveToolHead].Heater.Enable();
         }
 
-        public void StartTouchRoutine(ManualResetEvent mre)
+        public double StartTouchRoutine(ManualResetEvent mre)
         {
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
@@ -845,6 +841,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             double sample = Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
             Logger.WriteLine($"Sample: {sample}");
+            return sample;
         }
 
         public void ResetLatchedErrors()
@@ -855,7 +852,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
-        public object GetHeaterSetPoint(int toolHead)
+        public double GetHeaterSetPoint(int toolHead)
         {
             if (ToolHeads.Count > toolHead)
             {
@@ -863,6 +860,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 return Controller0.GetRegister<int>(heater.TemperatureReference.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
             }
             return 0.0;
+        }
+
+
+        public void ResetControllerPrograms()
+        {
+            foreach(Controller cntr in Controllers)
+            {
+                cntr.UPManager.HaltAll();
+                cntr.UPManager.ResetAll();
+                cntr.UPManager.RunMainTask();
+            }
         }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Corner;
-using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
@@ -12,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Core;
 
 namespace Agito.Core.Tester
 {

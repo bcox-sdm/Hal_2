@@ -8,6 +8,7 @@ using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {

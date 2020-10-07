@@ -22,4 +22,5 @@
   <!-- mm/s^2 -->
   <MaxJerk>5</MaxJerk>
   <JumpVelocity>0</JumpVelocity>
+  <HomeSensorInput>4</HomeSensorInput>
 </Axis>

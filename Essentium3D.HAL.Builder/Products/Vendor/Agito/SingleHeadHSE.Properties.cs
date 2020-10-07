@@ -169,7 +169,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double SafeZDistance { get; set; } = 10;
 
         public double Feedrate => Controller0.CNCA.DPosRef;
+        public IDigitalInput CalibrationSensor { get; internal set; }
 
-        private SlowPWM partFan_T0;
     }
 }

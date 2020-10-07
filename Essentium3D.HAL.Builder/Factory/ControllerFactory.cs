@@ -9,6 +9,7 @@ using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Xml;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Factory
 {

@@ -9,6 +9,8 @@ using Essentium3D.HAL.Builder.Factory.Interfaces;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.Agito.Core;
+
 namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class AxisFactory : IFactory<Axis>

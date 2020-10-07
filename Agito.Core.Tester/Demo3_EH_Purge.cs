@@ -12,6 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Agito.Core.Tester.Registers;
 using System.Timers;
+using Essentium3D.Agito.Core;
 
 namespace Agito.Core.Tester
 {
