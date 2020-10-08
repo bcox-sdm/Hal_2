@@ -28,6 +28,9 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                     case 2:
                         Demo_DualHead.Run();
                         break;
+                    case 106:
+                        Demo_CNCLongFile.Run();
+                        break;
                 }
             }
 

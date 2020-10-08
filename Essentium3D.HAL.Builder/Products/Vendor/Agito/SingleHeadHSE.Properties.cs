@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Segments;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
@@ -168,6 +169,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public double Feedrate => Controller0.CNCA.DPosRef;
         public IDigitalInput CalibrationSensor { get; internal set; }
+
+        private List<CNCSegment> _segmentList = new List<CNCSegment>();
 
     }
 }

@@ -30,6 +30,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stores the File name that will be used to construct to File Path together with FileDirectory
         /// </summary>
         string FileName { get; set; }
+
+
         /// <summary>
         /// Stores the default speed to move on X and Y
         /// </summary>
@@ -324,6 +326,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void ResetControllerPrograms();
 
-
+        /// <summary>
+        /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
+        /// </summary>
+        bool FillBuffer();
     }
 }
