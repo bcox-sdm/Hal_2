@@ -80,6 +80,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
+        public bool IsAborted { get; set; }
+
         public List<ToolHead> ToolHeads { get; set; }
 
         /// <summary>

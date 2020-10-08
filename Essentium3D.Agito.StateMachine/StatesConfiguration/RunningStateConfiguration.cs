@@ -6,6 +6,7 @@ using Stateless;
 using System;
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Interfaces;
+using System.Threading;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -24,57 +25,54 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.PrintDone, MainState.READY)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
-        private static void OnActivate()
-        {
-            try
-            {
-                _product.StartCNC();
-                StartCheckTask();
-            }
-            catch (Exception e)
-            {
-                Logger.WriteLine($"NonCriticalError: {e}");
-                _machine.Fire(MainTrigger.NonCriticalError);
-            }
-           
-
-        }
-
-        public static void StartCheckTask()
-        {
-            while (_product.IsPrinting)
-            {
-            }
-            _machine.Fire(MainTrigger.PrintDone);
-
-        }
-
-
         private static void OnEntry()
         {
-            try
+            Logger.WriteLine("In Running OnEntry");
+
+            Task.Run(() =>
             {
-                
-            }
-            catch (Exception e)
-            {
-                _machine.Fire(MainTrigger.NonCriticalError);
-            }
-           
+                try
+                {
+                    _product.StartCNC();
+                    StartCheckTask();
+                    _product.CheckSystem();
+                    if (!_product.IsAborted)
+                    {
+                        if (_product.CheckAxesErrors())
+                            _machine.Fire(MainTrigger.NonCriticalError);
+                        else
+                        {
+                            _machine.Fire(MainTrigger.PrintDone);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.WriteLine($"NonCriticalError: {e}");
+                    _machine.Fire(MainTrigger.NonCriticalError);
+                }
+            });
         }
 
-        private static void OnDeactivate()
+        private static void StartCheckTask()
         {
+
+            while (_product.IsPrinting)
+            {
+                Thread.Sleep(500);
+                Logger.WriteLine($"{_product.ReportPrintProgress()}");
+            }
+
         }
 
         private static void OnExit()
         {
+            Logger.WriteLine("In Running OnExit");
 
+            // Deactivate heaters? deactivate the whole thing?
         }
 
     }

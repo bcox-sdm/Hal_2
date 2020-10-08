@@ -23,8 +23,8 @@ namespace AgitoSoftwareLayers
                 Console.ReadKey();
                 process.Home();
                 Console.ReadKey();
-                process.SetXYVelocity(100);
-                process.SetXYDistance(100);
+                process.SetJogVelocity(100);
+                process.SetJogDistance(100);
                 process.Jog(HSE_AxisID.X0, JogType.DISTANCE, Directions.POSITIVE);
                 Console.ReadKey();
             }

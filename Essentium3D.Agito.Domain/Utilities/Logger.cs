@@ -7,14 +7,18 @@ namespace Essentium3D.Agito.Domain.Utilities
     /// </summary>
     public static class Logger
     {
+        static string locker = "lock";
         /// <summary>
         /// Write the messege line with a Time Stamp
         /// </summary>
         /// <param name="msg"> Message </param>
         public static void WriteLine(string msg)
         {
-            msg = DateTime.Now + " " + msg;
-            Console.WriteLine(msg);
+            lock (locker)
+            {
+                msg = DateTime.Now + " " + msg;
+                Console.WriteLine(msg);
+            }
         }
 
         

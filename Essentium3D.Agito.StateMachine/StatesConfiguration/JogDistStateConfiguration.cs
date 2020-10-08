@@ -32,43 +32,57 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogDistTrigger, OnEntry)
                 .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
-
         private static void OnEntry(Tuple<HSE_AxisID, Directions> jogCommand)
         {
+            Logger.WriteLine("In JogDist OnEntry");
+
             _axisId = jogCommand.Item1;
             _direction = jogCommand.Item2;
+
             try
             {
                 _product.Jog(_axisId, JogType.DISTANCE, _direction);
                 //Wait for the messages to be received
-                Thread.Sleep(500);
+                Thread.Sleep(50);
                 //Start monitoring the routine
                 StartCheckTask();
             }
             catch (Exception ex)
             {
-                Logger.WriteLine("Error OnActivate of Homing Routing");
+                Logger.WriteLine("Error JogDist State OnEntry");
+                Logger.WriteLine($"{ex}");
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
         }
 
-
         private static void OnActivate()
         {
-            
-
+            Logger.WriteLine("In JogDist OnActivate");
+            try
+            {
+                StartCheckTask();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine("Error JogDist State OnActivate");
+                _product.Halt();
+                _machine.Fire(MainTrigger.CriticalError);
+            }
         }
 
-        public static void StartCheckTask()
+        private static void StartCheckTask()
         {
             while (_product.IsJogging(_axisId))
             {
+                Thread.Sleep(5);
             }
+
             _machine.Fire(MainTrigger.Halt);
 
             /*
@@ -86,8 +100,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             */
         }
 
+        private static void OnDeactivate()
+        {
+            Logger.WriteLine("In JogDist OnDeactivate");
+
+            _product.Halt();
+        }
+
         private static void OnExit()
         {
+            Logger.WriteLine("In JogDist OnExit");
+
             _product.Halt();
         }
 

@@ -206,7 +206,7 @@ namespace Essentium3D.AgitoHMI
             product.StartCNC();
             await Task.Run(() =>
             {
-                while(product.IsPrinting)
+                while (product.IsPrinting)
                 {
                     Logger.WriteLine($"{product.ReportPrintProgress()}");
                     Thread.Sleep(1000);

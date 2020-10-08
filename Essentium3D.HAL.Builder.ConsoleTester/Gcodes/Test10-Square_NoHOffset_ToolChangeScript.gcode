@@ -19,7 +19,7 @@ G1 X5 Y15 F6000 ;Wipe mov 3
 G1 X5 Y5  F6000 ;Wipe mov 4 
 G1 X10 Y10 F6000 ;Move lateral to enter the bed
 ; switch to new tool (T0) and prepare to print
-T0
+
 ; feature inner perimeter
 ; tool H0.350 W0.800
 G1 Z0.350 F600

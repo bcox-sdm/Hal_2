@@ -26,20 +26,42 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.Halt, MainState.READY)
                 .OnEntry(OnEntry)
+                .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
         private static void OnEntry()
         {
+            Logger.WriteLine("In Homing OnEntry");
+
             try
             {
                 _product.HomeAll();
-                //Wait for the messages to be received
-                Thread.Sleep(500);
-                //Start monitoring the routine
+
                 StartCheckTask();
+
+                _product.SetHomePositions();
                 _product.ResetAxes();
-                _machine.Fire(MainTrigger.Halt);
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine("Error OnEntry of Homing Routing");
+                _product.Halt();
+                _machine.Fire(MainTrigger.CriticalError);
+            }
+
+            _machine.Fire(MainTrigger.GoToReady);
+        }
+
+        private static void OnActivate()
+        {
+            Logger.WriteLine("In Homing OnActivate");
+
+            try
+            {
+                StartCheckTask();
             }
             catch (Exception ex)
             {
@@ -47,15 +69,25 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
-           
         }
 
-        public static void StartCheckTask()
+        private static void StartCheckTask()
         {
-            TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
+
+            //TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
             while (_product.IsHoming)
             {
+                Thread.Sleep(100);
             }
+
+            if (!_product.IsHomeSuccessful)
+            {
+                //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
+                Logger.WriteLine("Homing Sequence was not successful!");
+                _machine.Fire(MainTrigger.NonCriticalError);
+                return;
+            }
+
 
             /*
 
@@ -72,8 +104,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             */
         }
 
+        private static void OnDeactivate()
+        {
+            Logger.WriteLine("In Homing OnDeactivate");
+
+            _product.Halt();
+        }
+
         private static void OnExit()
         {
+            Logger.WriteLine("In Homing OnExit");
+            
             _product.Halt();
         }
     }

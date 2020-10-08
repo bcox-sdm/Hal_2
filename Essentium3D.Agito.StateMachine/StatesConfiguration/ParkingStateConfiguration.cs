@@ -4,6 +4,8 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
+using System.Threading;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -22,15 +24,20 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntry(OnEntry)
-                .OnActivateAsync(OnActivate)
+                .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
         private static void OnEntry()
         {
+            Logger.WriteLine("In Parking OnEntry");
+
             try
             {
                 _product.Park();
+                StartCheckTask();
+                
             }
             catch (System.Exception)
             {
@@ -38,26 +45,42 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.Abort);
             }
         }
-        private static async Task OnActivate()
+        private static void OnActivate()
         {
+            Logger.WriteLine("In Parking OnActivate");
 
-            await StartCheckTask(); //Wait for routine to be completed
+            try
+            {
+                StartCheckTask();
 
+            }
+            catch (System.Exception)
+            {
+
+                _machine.Fire(MainTrigger.Abort);
+            }
         }
 
-        public static async Task StartCheckTask()
+        private static void StartCheckTask()
         {
-            await Task.Run(() => {
-                while (_product.IsMoving)
-                {
+            while (_product.IsMoving)
+            {
+                Thread.Sleep(100);
+            }
+            _machine.Fire(MainTrigger.Halt);
+        }
 
-                }
-                _machine.Fire(MainTrigger.Halt);
-            });
+        private static void OnDeactivate()
+        {
+            Logger.WriteLine("In Parking OnDeactivate");
+
+            _product.Halt();
         }
 
         private static void OnExit()
         {
+            Logger.WriteLine("In Parking OnExit");
+
             _product.Halt();
         }
 

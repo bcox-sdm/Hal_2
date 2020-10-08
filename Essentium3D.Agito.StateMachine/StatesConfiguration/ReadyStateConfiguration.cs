@@ -5,6 +5,8 @@ using Stateless;
 using System;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Interfaces;
+using System.Threading;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.AgitoController.StatesConfiguration { 
     public class ReadyStateConfiguration : IStateConfiguration
@@ -16,9 +18,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
         // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
         // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
 
-
-
-
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
 
@@ -28,7 +27,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
                 //.SubstateOf(MainState.READY)
                 .Permit(MainTrigger.Home, MainState.HOMING)
                 .PermitIf(MainTrigger.Park, MainState.PARKING, () => _product.PermitPark())
-                .PermitIf(MainTrigger.Run, MainState.RUNNING, () => _product.PermitRunning())
+                .PermitIf(MainTrigger.Run, MainState.RUNNING, () => true)
                 //.PermitIf(MainTrigger.BedLevel,MainState.BED_LEVELING)
                 //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
                 .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
@@ -38,32 +37,57 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
                 .InternalTransition(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate);
+                .OnActivate(OnActivate)
+                .OnDeactivate(OnDeactivate)
+                .OnExit(OnExit);
         }
 
         private static void OnNonCriticalError()
         {
-            //Resolve Error
-            //Notify user
+            Logger.WriteLine("In Ready OnEntryFromNonCriticalError");
+            
+            try
+            {
+                // We've been doing this during the connect stage, ask Jorge
+                _product.RecoverMachine();
+                _product.CheckSystem();
+            }
+            catch (Exception ex)
+            {
+                _machine.Fire(MainTrigger.CriticalError);
+            }
+        }
+
+        private static void OnEntry()
+        {
+            Logger.WriteLine("In Ready OnEntry");
+            
+            try
+            {
+                // We've been doing this during the connect stage, ask Jorge
+                _product.PrepareMachine();
+                _product.CheckSystem();
+            }
+            catch (Exception ex)
+            {
+                _machine.Fire(MainTrigger.CriticalError);
+            }
+            
         }
 
         private static void OnActivate()
         {
+            Logger.WriteLine("In Ready OnActivate");
         }
 
-
-        private static void OnEntry()
+        private static void OnDeactivate()
         {
-            try
-            {
-                _product.PrepareMachine();
-            }
-            catch (Exception ex)
-            {
-                _machine.Fire(MainTrigger.Abort);
-            }
-
+            Logger.WriteLine("In Ready OnDeactivate");
         }
 
+        private static void OnExit()
+        {
+            Logger.WriteLine("In Ready OnExit");
+        }
     }
 }

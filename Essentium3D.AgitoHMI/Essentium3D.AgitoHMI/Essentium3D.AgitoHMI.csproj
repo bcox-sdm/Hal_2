@@ -74,12 +74,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ExtruderForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="ExtruderForm.Designer.cs">
-      <DependentUpon>ExtruderForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -88,9 +82,6 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="ExtruderForm.resx">
-      <DependentUpon>ExtruderForm.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
@@ -130,6 +121,10 @@
     <ProjectReference Include="..\..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Essentium3D.AgitoPrinterMethods\Essentium3D.AgitoPrinterMethods.csproj">
+      <Project>{DDC1FBDA-8DEE-4219-9E0D-C6564FAABA13}</Project>
+      <Name>Essentium3D.AgitoPrinterMethods</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
       <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>

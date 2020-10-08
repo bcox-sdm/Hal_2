@@ -17,7 +17,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stores the default distance to move on a relative motion of Z
         /// </summary>
         double ZDistance { get; set; }
-
         /// <summary>
         /// Stores the default distance to move on a relative motion of E
         /// </summary>
@@ -30,8 +29,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stores the File name that will be used to construct to File Path together with FileDirectory
         /// </summary>
         string FileName { get; set; }
-
-
         /// <summary>
         /// Stores the default speed to move on X and Y
         /// </summary>
@@ -85,15 +82,17 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         bool IsSynchronized { get; }
         /// <summary>
+        /// Returns true if printer aborted and not recovered
+        /// </summary>
+        bool IsAborted { get; }
+        /// <summary>
         /// Return the feedrate of the machine
         /// </summary>
         double Feedrate { get; }
-
         /// <summary>
         /// Sensor used to calibrate X,Y,Z Toolhead offset
         /// </summary>
         IDigitalInput CalibrationSensor { get;}
-
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
@@ -325,7 +324,15 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Reset the programs running inside the controllers
         /// </summary>
         void ResetControllerPrograms();
-
+        /// <summary>
+        /// Get initial IPrinterImage to pass to IPrinterMethods
+        /// for completion
+        /// </summary>
+        object GetStatus();
+        /// <summary>
+        /// Recover agito printer
+        /// </summary>
+        void RecoverMachine();
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>

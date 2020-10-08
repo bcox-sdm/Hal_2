@@ -6,6 +6,7 @@ using Stateless;
 using System;
 using System.Diagnostics;
 using Essentium3D.HAL.Builder.Interfaces;
+using System.Threading;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -23,16 +24,26 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .OnEntry(OnEntry)
                 .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate);
+                .OnDeactivate(OnDeactivate)
+                .OnExit(OnExit);
         }
 
         private static void OnEntry()
         {
+            Logger.WriteLine("In Connect OnEntry");
+
             try
             {
                 _product.Connect();
-                //Missing Check
-                _product.ResetAxes();
+
+                if (!_product.IsConnected)
+                {
+                    Logger.WriteLine("Communication Failed - Connect Aborted");
+                    throw new Exception("Communication Failed");
+                    //return;
+                }
+
+                _product.StartRefreshData(500);
 
                 //if (_product.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
                 //{
@@ -56,27 +67,33 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 //    _machine.Fire(MainTrigger.Abort);
                 //}
 
+                Logger.WriteLine("Connected");
                 _machine.Fire(MainTrigger.GoToReady);
 
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(ex.ToString());
+                //Logger.WriteLine(ex.ToString());
                 _machine.Fire(MainTrigger.TurnOff);
             }
+            
         }
 
-            private static void OnActivate()
+        private static void OnActivate()
         {
-            Debug.WriteLine("Connecting OnActivate");
-            
+            Logger.WriteLine("In Connect OnActivate");
         }
 
 
         private static void OnDeactivate()
         {
+            Logger.WriteLine("In Connect OnDeactivate");
         }
 
+        private static void OnExit()
+        {
+            Logger.WriteLine("In Connect OnExit");
+        }
 
     }
 }

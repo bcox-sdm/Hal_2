@@ -4,11 +4,12 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
 using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Properties;
+using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -79,6 +80,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void AbortAll()
         {
+            IsAborted = true;
             AbortABL();
             MainAxes.ForEach(a => a.Abort());
             MainAxes.ForEach(a => a.Disable());
@@ -377,6 +379,141 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             throw new NotImplementedException();
         }
 
+
+        public dynamic GetStatus()
+        {
+            UInt32 ts = (UInt32)((DateTimeOffset)DateTime.Now).ToUnixTimeMilliseconds();
+            PrinterImage im = new PrinterImage()
+            {
+                lightOnOff = false,
+                AbIndex = 0,
+                AblTouchSensor = false,
+                ActiveAblDone = true, // TODO: need to pull out abl completion via z offsets or flag
+                ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
+                AutoBedLevelIterations = null,
+                AutoBedLevelPoints = null,
+                Axe1Warnings = 0,
+                Axe2Warnings = 0,
+                Axe3Warnings = 0,
+                Axe4Warnings = 0,
+                Axe5Warnings = 0,
+                Axe6Warnings = 0,
+                Axe7Warnings = 0,
+                AxeEStatus = 0,
+                AxeHStatus = 0,
+                AxeXStatus = 0,
+                AxeYStatus = 0,
+                AxeZ1Status = 0,
+                AxeZ2Status = 0,
+                AxeZ3Status = 0,
+                BedPlanarizationPoints = null,
+                BedPlanarizationResult = null,
+                BedRequest = false,
+                BedTarget = 0,
+                CoolDownTime = 6, // S model cooldown
+                DecayHeight = 0,
+                DemandPathVelocity = 0,
+                DoorPolarity = false,
+                ElapsedPrintingTime = 0,
+                Enable = false, // should likely get filled by state machine
+                EnableTopo = false,
+                Error = new ErrorInformation(), // no errors
+                FanDuty = ToolHeads[ActiveToolHead].PartFan.DutyCycle,
+                FirstLayerOffset = 0,
+                Hozzle = ToolHeads[ActiveToolHead].Heater.StatusParams.MotorOn == ON_OFF.ON,
+                HozzleCTE = 0,
+                HozzleTargetTemperature = (double)GetHeaterSetPoint(ActiveToolHead),
+                HozzleTemperature = (double)GetHeaterTemp(ActiveToolHead),
+                InPhaseX = true, // we aren't out of phase
+                IOBoardStatus = null,
+                Ir1Request = false,
+                Ir1Target = 0,
+                Ir2Request = false,
+                Ir2Target = 0,
+                IR2Valid = false,
+                JogDistanceE = 10, // TODO: load from config
+                JogDistanceXY = 10, // TODO: load from config
+                JogDistanceZ = 10, // TODO: load from config
+                JogMaxVelocityE = 100, // TODO: load from config
+                JogMaxVelocityXY = 100, // TODO: load from config
+                JogMaxVelocityZ = 100, // TODO: load from config
+                JogVelocityE = 10, // TODO: load from config
+                JogVelocityXY = 10, // TODO: load from config
+                JogVelocityZ = 10, // TODO: load from config
+                MidasVersion = "Agito",
+                Model = 0,
+                OffSet = 0,
+                Override = 0,
+                PartFan = ToolHeads[ActiveToolHead].PartFan.Enable,
+                Pause = false,
+                PositionE = ToolHeads[ActiveToolHead].Extruder.Position,
+                PositionLimits = new List<LimitValues>( new LimitValues[] { // TODO: Read some sort of config
+                    new LimitValues {
+                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
+                        MaxMeasuredValue = 735,
+                        MinMeasuredValue = -2,
+                        MaxTargetValue = 730,
+                        MinTargetValue = -1
+                    },
+                    new LimitValues {
+                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
+                        MaxMeasuredValue = 505,
+                        MinMeasuredValue = -2,
+                        MaxTargetValue = 500,
+                        MinTargetValue = -1
+                    },
+                    new LimitValues {
+                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
+                        MaxMeasuredValue = 605,
+                        MinMeasuredValue = -2,
+                        MaxTargetValue = 600,
+                        MinTargetValue = -1
+                    }
+                } ),
+                PositionX = ToolHeads[ActiveToolHead].X.Position,
+                PositionY = ToolHeads[ActiveToolHead].Y.Position,
+                PositionZ1 = Z1.Position,
+                PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
+                {
+                    ExtrucionCompensation = 1,
+                    LayerCorrectionAmount = 0,
+                    ParkPositionE = 0,
+                    ParkPositionX = 0,
+                    ParkPositionY = 0,
+                    ParkPositionZ = 25,
+                    StandByTempetureBed = 60,
+                    StandByTempetureH1 = 220,
+                    StandByTempetureIR1 = 20,
+                    StandByTempetureIR2 = 20,
+                    UtilityPositionX = 0,
+                    UtilityPositionY = 0,
+                    UtilityPositionZ = 50
+                },
+                PrintFile = "",
+                ProbeDistance = 0,
+                Progress = 0,
+                SafetyDoor = false, // ?
+                SpeedMode = false, // ?
+                Status = 0,
+                SubStatus = 0, // also needs to be set in process, may not be applicable
+                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.CurrentParams.MotorCurr / 1000 },
+                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = Heaters[ActiveToolHead].CurrentParams.MotorCurr / 1000 },
+                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = (double)GetHeaterSetPoint(ActiveToolHead) },
+                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = GetHeaterTemp(ActiveToolHead) },
+                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = Z1.Position },
+                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.Velocity },
+                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.Velocity },
+                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].X.Velocity },
+                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.Velocity },
+                VacuumError = false,
+                VacuumOnOff = false,
+                Warnings = false, // BAD
+                ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
+            };
+
+            return im;
+        }
+
         public void Halt()
         {
             MainAxes.ForEach(a => a.Stop());
@@ -494,6 +631,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private Axis GetAxisByAxisId(HSE_AxisID axisId)
         {
+            // Modifying to be 
+
             Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
                 axis = Extruders.FirstOrDefault(a => a.ID == axisId);
@@ -527,18 +666,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool PermitRunning()
         {
+            return true;
             throw new NotImplementedException();
+        }
+
+        public void RecoverMachine()
+        {
+            MainAxes.ForEach(a => a.Enable());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+            SyncAxes_Reset();
+            Heaters.ForEach(h => h.Reset());
+            Heaters.ForEach(h => h.Disable());
+            IsAborted = false;
         }
 
         public void PrepareMachine()
         {
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            MainAxes.ForEach(a => a.Enable());
-            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
-            SyncAxes_Reset();
-            Heaters.ForEach(h => h.Reset());
-            Heaters.ForEach(h => h.Disable());
+            RecoverMachine();
         }
 
         public void SetHeaterTemp(double temp)

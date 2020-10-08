@@ -3,6 +3,7 @@ using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.Triggers;
 using Stateless;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.AgitoController.StatesConfiguration { 
     class MotionRoutinesStateConfiguration
@@ -25,8 +26,20 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
                 .OnExit(OnExit);
         }
 
+        private static void OnEntry()
+        {
+            Logger.WriteLine("In MotionRoutines OnEntry");
+
+
+            // start timer 
+            // JogDistance (PTP).
+        }
+
         private static void OnActivate()
         {
+            Logger.WriteLine("In MotionRoutines OnActivate");
+
+
             // Monitor Status like PTP
             // monitor all axis are stop
 
@@ -35,18 +48,23 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
 
         }
 
-        private static void OnEntry()
+        private static void StartCheckTask()
         {
-            // start timer 
-            // JogDistance (PTP).
+
         }
 
         private static void OnDeactivate()
         {
+            Logger.WriteLine("In MotionRoutines OnDeactivate");
+
+
         }
 
         private static void OnExit()
-        { 
+        {
+            Logger.WriteLine("In MotionRoutines OnExit");
+
+
             // Stop Timer
 
         }
