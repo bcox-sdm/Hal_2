@@ -15,6 +15,12 @@
             </summary>
             <param name="product"></param>
         </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.HAL.Builder.Interfaces.IProduct,Essentium3D.Framework.ModelLibrary.Printer.Interface.IIOBoardHandler)">
+            <summary>
+            Constructor for IOBoard use
+            </summary>
+            <param name="product"></param>
+        </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.AgitoController.Triggers.MainTrigger)">
             <summary>
             Execute Trigger to change state machine
