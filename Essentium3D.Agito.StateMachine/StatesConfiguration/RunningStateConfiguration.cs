@@ -36,8 +36,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
                 try
                 {
-                    _product.StartCNC();
-                    StartCheckTask();
+                    Print();
                     _product.CheckSystem();
                     if (!_product.IsAborted)
                     {
@@ -57,13 +56,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             });
         }
 
-        private static void StartCheckTask()
+        private static void Print()
         {
-
+            _product.StartCNC();
             while (_product.IsPrinting)
             {
-                Thread.Sleep(500);
-                Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                _product.FillBuffer();
+                Thread.Sleep(100);
+                if (_product.IsAborted)
+                {
+                    break;
+                }
             }
 
         }

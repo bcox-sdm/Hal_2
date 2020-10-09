@@ -284,11 +284,19 @@ namespace Essentium3D.AgitoHMIPrintProcess
                         Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
                         T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
                     }
-                    lbState.Text = $"STATE: {_process.CurrentState}";
+                    lblState.Text = $"STATE: {_process.CurrentState}";
+                    if (_product.IsPrinting)
+                    {
+                        lblPrintStatus.Text = $"{_product.ReportPrintProgress()}";
+                    }
+                    else
+                    {
+                        lblPrintStatus.Text = "";
+                    }
                 }
                 catch (AgitoException) { }
-                catch (Exception /*ex*/) { }
-                Thread.Sleep(500);
+                catch (Exception ex) { }
+                Thread.Sleep(200);
 
             }
         }
