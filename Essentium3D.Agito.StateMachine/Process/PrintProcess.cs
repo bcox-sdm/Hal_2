@@ -140,7 +140,21 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
             im.BedPlanarizationResult = new FileWatcherList<Point3D>();
             im.PrintFile = _product.FileName;
-            im.Status = (CurrentState == MainState.RUNNING) ? ModelLibrary.Printer.PrinterHandler.StateEnum.ST_RUNNING : ModelLibrary.Printer.PrinterHandler.StateEnum.ST_READY;
+            switch(CurrentState)
+            {
+                case MainState.RUNNING:
+                    im.Status = StateEnum.ST_RUNNING;
+                    break;
+                case MainState.HOMING:
+                    im.Status = StateEnum.ST_HOMING;
+                    break;
+                case MainState.RECOVER:
+                    im.Status = StateEnum.ST_RECOVERY;
+                    break;
+                default:
+                    im.Status = StateEnum.ST_READY;
+                    break;
+            }
             return im;
         }
 
