@@ -131,31 +131,34 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public bool FillBuffer()
         {
-            List<CNCSegment> subSegments = new List<CNCSegment>();
-            int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-            int nextMemory = _segmentList.First().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
-            while (freeMemory > nextMemory && _segmentList.Any())
+            if (_segmentList.Any())
             {
-                int usedMemory = 0;
-                while (usedMemory < (freeMemory - nextMemory) &&
-                        ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
-                        _segmentList.Any())
+                List<CNCSegment> subSegments = new List<CNCSegment>();
+                int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                int nextMemory = _segmentList.First().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                while (freeMemory > nextMemory && _segmentList.Any())
                 {
-                    subSegments.Add(_segmentList.First());
-                    usedMemory += _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
-                    _segmentList.RemoveAt(0); // Remove first element
+                    int usedMemory = 0;
+                    while (usedMemory < (freeMemory - nextMemory) &&
+                            ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
+                            _segmentList.Any())
+                    {
+                        subSegments.Add(_segmentList.First());
+                        usedMemory += _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                        _segmentList.RemoveAt(0); // Remove first element
+                        if (_segmentList.Any())
+                            nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                    }
+                    if (subSegments.Count > 0)
+                    {
+                        Controller0.CNCA.PushMultipleSegments(subSegments);
+                        subSegments.Clear();
+                    }
                     if (_segmentList.Any())
                         nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                    freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                    Logger.WriteLine($"Remaining CNC Commands: {_segmentList.Count}");
                 }
-                if(subSegments.Count > 0)
-                {
-                    Controller0.CNCA.PushMultipleSegments(subSegments);
-                    subSegments.Clear();
-                }
-                if (_segmentList.Any())
-                    nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
-                freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                Logger.WriteLine($"Remaining CNC Commands: {_segmentList.Count}");
             }
             return _segmentList.Any();
         }
