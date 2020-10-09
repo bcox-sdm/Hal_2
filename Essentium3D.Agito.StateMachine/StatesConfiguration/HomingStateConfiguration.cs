@@ -7,6 +7,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.ModelLibrary.Printer;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -26,8 +27,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.Halt, MainState.READY)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -35,11 +34,27 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In Homing OnEntry");
 
+            // Start homing thread
+            Task.Run(() => Home());
+        }
+
+        private static void Home()
+        {
             try
             {
                 _product.HomeAll();
 
-                StartCheckTask();
+                while (_product.IsHoming)
+                {
+                    Thread.Sleep(100);
+                }
+
+                if (!_product.IsHomeSuccessful)
+                {
+                    Logger.WriteLine("Homing Sequence was not successful!");
+                    _machine.Fire(MainTrigger.NonCriticalError);
+                    return;
+                }
 
                 _product.SetHomePositions();
                 _product.ResetAxes();
@@ -53,62 +68,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
 
             _machine.Fire(MainTrigger.GoToReady);
-        }
-
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In Homing OnActivate");
-
-            try
-            {
-                StartCheckTask();
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine("Error OnActivate of Homing Routing");
-                _product.Halt();
-                _machine.Fire(MainTrigger.CriticalError);
-            }
-        }
-
-        private static void StartCheckTask()
-        {
-
-            //TimeSpan homingTimeOut = TimeSpan.FromSeconds(10);
-            while (_product.IsHoming)
-            {
-                Thread.Sleep(100);
-            }
-
-            if (!_product.IsHomeSuccessful)
-            {
-                //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
-                Logger.WriteLine("Homing Sequence was not successful!");
-                _machine.Fire(MainTrigger.NonCriticalError);
-                return;
-            }
-
-
-            /*
-
-            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => _product.IsHoming,
-                homingTimeOut))
-            {
-                _product.ResetAllAxes();
-                _machine.Fire(MainTrigger.Halt);
-                return;
-            }
-            _product.Halt();
-            Logger.WriteLine($"Homing routine Timeout after: {homingTimeOut} seconds");
-            _machine.Fire(MainTrigger.NonCriticalError);
-            */
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In Homing OnDeactivate");
-
-            _product.Halt();
         }
 
         private static void OnExit()

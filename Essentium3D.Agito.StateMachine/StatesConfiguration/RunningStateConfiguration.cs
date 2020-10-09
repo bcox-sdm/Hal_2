@@ -32,43 +32,44 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In Running OnEntry");
 
-            Task.Run(() =>
-            {
-                try
-                {
-                    Print();
-                    _product.CheckSystem();
-                    if (!_product.IsAborted)
-                    {
-                        if (_product.CheckAxesErrors())
-                            _machine.Fire(MainTrigger.NonCriticalError);
-                        else
-                        {
-                            _machine.Fire(MainTrigger.PrintDone);
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    Logger.WriteLine($"NonCriticalError: {e}");
-                    _machine.Fire(MainTrigger.NonCriticalError);
-                }
-            });
+            // Start print thread
+            Task.Run(() => Print());
         }
 
         private static void Print()
         {
-            _product.StartCNC();
-            while (_product.IsPrinting)
+            try
             {
-                _product.FillBuffer();
-                Thread.Sleep(100);
-                if (_product.IsAborted)
+                _product.StartCNC();
+                bool SegmentsRemain = true;
+                while (_product.IsPrinting)
                 {
-                    break;
+                    if (SegmentsRemain)
+                    {
+                        SegmentsRemain = _product.FillBuffer();
+                    }
+                    Thread.Sleep(100);
+                    if (_product.IsAborted)
+                    {
+                        break;
+                    }
+                }
+                _product.CheckSystem();
+                if (!_product.IsAborted)
+                {
+                    if (_product.CheckAxesErrors())
+                        _machine.Fire(MainTrigger.NonCriticalError);
+                    else
+                    {
+                        _machine.Fire(MainTrigger.PrintDone);
+                    }
                 }
             }
-
+            catch (Exception e)
+            {
+                Logger.WriteLine($"NonCriticalError: {e}");
+                _machine.Fire(MainTrigger.NonCriticalError);
+            }
         }
 
         private static void OnExit()
