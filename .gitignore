@@ -266,3 +266,5 @@ __pycache__/
 /EssentiumAPI/Sample_HSE
 /EssentiumAPI/PythonConverter
 /EssentiumAPI/GcodeAgitoConverterTester
+
+*.gcode.txt
