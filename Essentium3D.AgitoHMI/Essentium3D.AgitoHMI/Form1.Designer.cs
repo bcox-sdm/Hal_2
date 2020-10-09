@@ -102,6 +102,8 @@
             this.extruderUpDown = new System.Windows.Forms.NumericUpDown();
             this.btnResetLimit = new System.Windows.Forms.Button();
             this.BtnReset = new System.Windows.Forms.Button();
+            this.btnRecover = new System.Windows.Forms.Button();
+            this.btnStartTouch = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -784,11 +786,33 @@
             this.BtnReset.UseVisualStyleBackColor = true;
             this.BtnReset.Click += new System.EventHandler(this.BtnReset_Click);
             // 
+            // btnRecover
+            // 
+            this.btnRecover.Location = new System.Drawing.Point(764, 368);
+            this.btnRecover.Name = "btnRecover";
+            this.btnRecover.Size = new System.Drawing.Size(95, 23);
+            this.btnRecover.TabIndex = 46;
+            this.btnRecover.Text = "Recover HSE";
+            this.btnRecover.UseVisualStyleBackColor = true;
+            this.btnRecover.Click += new System.EventHandler(this.btnRecover_Click);
+            // 
+            // btnStartTouch
+            // 
+            this.btnStartTouch.Location = new System.Drawing.Point(764, 339);
+            this.btnStartTouch.Name = "btnStartTouch";
+            this.btnStartTouch.Size = new System.Drawing.Size(95, 23);
+            this.btnStartTouch.TabIndex = 47;
+            this.btnStartTouch.Text = "Start Touch";
+            this.btnStartTouch.UseVisualStyleBackColor = true;
+            this.btnStartTouch.Click += new System.EventHandler(this.btnStartTouch_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(975, 477);
+            this.Controls.Add(this.btnStartTouch);
+            this.Controls.Add(this.btnRecover);
             this.Controls.Add(this.BtnReset);
             this.Controls.Add(this.btnResetLimit);
             this.Controls.Add(this.extruderUpDown);
@@ -925,6 +949,8 @@
         private System.Windows.Forms.ToolStripStatusLabel Touch1Val;
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
         private System.Windows.Forms.ToolStripStatusLabel lbCalVal;
+        private System.Windows.Forms.Button btnRecover;
+        private System.Windows.Forms.Button btnStartTouch;
     }
 }
 

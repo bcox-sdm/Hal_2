@@ -341,5 +341,23 @@ namespace Essentium3D.AgitoHMI
             product.ResetLatchedErrors();
         }
 
+        private void btnRecover_Click(object sender, EventArgs e)
+        {
+            product.RecoverMachine();
+        }
+
+        private void btnStartTouch_Click(object sender, EventArgs e)
+        {
+            product.StartTouchRoutine();
+            Task t = Task.Run(() => {
+                while(product.IsTouchActive)
+                {
+                    Thread.Sleep(300);
+                    Logger.WriteLine($"Sensor: {product.ToolHeads[product.ActiveToolHead].TouchSensor.Get()}");
+                }
+                Logger.WriteLine($"Sample: {product.GetTouchSample()}");
+            });
+
+        }
     }
 }

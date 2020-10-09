@@ -13,6 +13,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class SingleHeadHSE : IProduct
     {
 
+        private ManualResetEvent _mreABL = new ManualResetEvent(true);
+
+
+        public void AbortABL()
+        {
+            _mreABL.Reset();
+        }
+
         public void StartTouchRoutine()
         {
             Logger.WriteLine($"Starting Touch Routine");
@@ -29,8 +37,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public async virtual void StartABL()
         {
+
+            IsABLActive = true;
             ActiveToolHead = 0;
-            mre.Set();
+            _mreABL.Set();
             X0.Enable();
             Y0.Enable();
             Z1.Enable();
@@ -50,64 +60,65 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             await Task.Run(() =>
             {
-                while (mre.WaitOne(1) && (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
+                while (_mreABL.WaitOne(1) && (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
                 {
-                    if (mre.WaitOne(1) == false)
+                    if (_mreABL.WaitOne(1) == false)
                         break;
 
                     List<Vector3> results = new List<Vector3>();
 
                     foreach (Vector3 point in points)
                     {
-                        if (mre.WaitOne(1) == false)
+                        if (_mreABL.WaitOne(1) == false)
                             break;
 
                         this.MoveToPoint(point.X, point.Y, point.Z, true);
+
+                        if (_mreABL.WaitOne(1) == false)
+                            break;
 
                         Logger.WriteLine($"Moving to Z:{point.Z}");
                         Z1.MoveAbsolute(position: point.Z, speed: 10);
                         while (Z1.IsInMotion)
                         {
-                            if (mre.WaitOne(1) == false)
+                            if (_mreABL.WaitOne(1) == false)
                                 break;
                             Thread.Sleep(500);
                         }
-                        if (mre.WaitOne(1) == false)
-                            break;
 
                         Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
                         X0.MoveAbsolute(position: point.X, speed: 100);
                         Y0.MoveAbsolute(position: point.Y, speed: 100);
                         while (X0.IsInMotion || Y0.IsInMotion)
                         {
-                            if (mre.WaitOne(1) == false)
+                            if (_mreABL.WaitOne(1) == false)
                                 break;
                             Thread.Sleep(500);
                         }
-                        if (mre.WaitOne(1) == false)
+                        if (_mreABL.WaitOne(1) == false)
                             break;
+
+
+                        if (_currentToolhead.TouchSensor.Get())
+                        {
+                            Logger.WriteLine("Sensor is already pressed please check the system");
+                            break;
+                        }
+
 
                         Logger.WriteLine($"Starting Touch Routine");
                         StartTouchRoutine();
 
-                        bool activeTouchRoutine = Controller0.GetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0);
-                        Logger.WriteLine("########### Active Touch Routine: " + activeTouchRoutine.ToString());
-                        if (ToolHeads[0].TouchSensor.Get())
-                        {
-                            Logger.WriteLine("Sensor is already pressed please check");
-                            break;
-                        }
 
-                        while (Controller0.GetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0))
+                        while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
                         {
-                            if (mre.WaitOne(1) == false)
+                            if (_mreABL.WaitOne(1) == false)
                                 break;
-                            Logger.WriteLine($"Sensor Value: {ToolHeads[0].TouchSensor.Get()}");
+                            Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
                             Thread.Sleep(500);
                         }
 
-
-                        if (mre.WaitOne(1) == false)
+                        if (_mreABL.WaitOne(1) == false)
                             break;
 
                         double sample = GetTouchSample();
@@ -118,68 +129,72 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     while (Z1.IsInMotion)
                     {
-                        if (mre.WaitOne(1) == false)
+                        if (_mreABL.WaitOne(1) == false)
                             break;
                         Thread.Sleep(500);
                     }
-                    if (mre.WaitOne(1) == false)
+                    if (_mreABL.WaitOne(1) == false)
                         break;
+
                     Logger.WriteLine("RESULTS = ");
                     int i = 0;
+
+                    //Get Error Criteria
                     foreach (Vector3 result in results)
                     {
-                        if (mre.WaitOne(1) == false)
+                        if (_mreABL.WaitOne(1) == false)
                             break;
                         Logger.WriteLine($"{result.Z}");
                         error[i++] = Math.Abs(result.Z);
                     }
-                    if (mre.WaitOne(1) == false)
+
+                    if (_mreABL.WaitOne(1) == false)
                         break;
 
                     BedLeveler bedLeveler = new BedLeveler();
                     double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
-                    Logger.WriteLine("Offsets = ");
-                    foreach (double offset in z_offsets)
-                    {
-                        if (mre.WaitOne(1) == false)
-                            break;
-                        Logger.WriteLine($"{offset}");
-                    }
-                    if (mre.WaitOne(1) == false)
-                        break;
+
+
                     Logger.WriteLine($"VALUES BEFORE COMPENSATION");
-                    Logger.WriteLine($"Z1 Position: {Z1.Position }");
-                    double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
-                    double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
-                    Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
-                    Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
+                    this.ReportZOffsets();
 
-                    Z1.SetPosition(Z1.Position + z_offsets[0]);
-                    double newZ2offset = currentZ2offset + z_offsets[1];
-                    double newZ3offset = currentZ3offset + z_offsets[2];
-                    Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(newZ2offset));
-                    Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(newZ3offset));
-
-                    Thread.Sleep(1000);
+                    ApplyZOffsets(z_offsets);
 
                     Logger.WriteLine($"VALUES AFTER COMPENSATION");
-                    currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
-                    currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
-
-                    Logger.WriteLine($"Z1 Position: {Z1.Position }");
-                    Logger.WriteLine($"Z2 Offset: {currentZ2offset}");
-                    Logger.WriteLine($"Z3 Offset: {currentZ3offset}");
+                    this.ReportZOffsets();
 
                     Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
+                    
                 }
             });
+            IsABLActive = false;
         }
 
-
-        public void AbortABL()
+        /// <summary>
+        /// Reports to the logger the values of Z1 positions and Sync Axes Offsets
+        /// </summary>
+        private void ReportZOffsets()
         {
-            mre.Reset();
+            Logger.WriteLine($"Z1 Position: {Z1.Position }");
+            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2))}");
+            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3))}");
         }
+
+        public void ApplyZOffsets(double[] z_offsets)
+        {
+            double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
+            double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
+
+
+            Z1.SetPosition(Z1.Position + z_offsets[0]);
+            double newZ2offset = currentZ2offset + z_offsets[1];
+            double newZ3offset = currentZ3offset + z_offsets[2];
+            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(newZ2offset));
+            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(newZ3offset));
+
+            Thread.Sleep(1000);
+        }
+
 
     }
 }

@@ -93,6 +93,17 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Sensor used to calibrate X,Y,Z Toolhead offset
         /// </summary>
         IDigitalInput CalibrationSensor { get;}
+
+        /// <summary>
+        /// Returns true if the machine is performing AutoBedLevel
+        /// </summary>
+        bool IsABLActive { get; }
+
+        /// <summary>
+        /// Returns true if the touch routine is active
+        /// </summary>
+        bool IsTouchActive { get; }
+
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
@@ -343,5 +354,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <returns></returns>
         double GetTouchSample();
+
+        /// <summary>
+        /// Apply the Z Offsets to the all the Z axes
+        /// </summary>
+        /// <param name="z_offsets"></param>
+        void ApplyZOffsets(double[] z_offsets);
+
     }
 }

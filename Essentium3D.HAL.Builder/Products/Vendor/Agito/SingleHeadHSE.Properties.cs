@@ -170,5 +170,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private ToolHead _currentToolhead => ToolHeads[ActiveToolHead];
 
+        public bool IsABLActive { get; internal set; }
+
+        public bool IsTouchActive => Messenger0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
     }
 }

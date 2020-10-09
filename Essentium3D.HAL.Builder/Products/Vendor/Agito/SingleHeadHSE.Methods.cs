@@ -21,7 +21,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE : IProduct
     {
-        private ManualResetEvent mre = new ManualResetEvent(true);
         /// <summary>
         /// Enable/Disable CNC step mode
         /// </summary>
@@ -419,6 +418,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 Thread.Sleep(500);
             }
+            if (ToolHeads[ActiveToolHead].Z.ConFlt != ConFlt.NO_FAULT)
+                return;
             ToolHeads[ActiveToolHead].X.MoveAbsolute(x, XYSpeed);
             ToolHeads[ActiveToolHead].Y.MoveAbsolute(y, XYSpeed);
         }
@@ -519,7 +520,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void RecoverMachine()
         {
-            MainAxes.ForEach(a => a.Enable());
+            MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
             Heaters.ForEach(h => h.Reset());
