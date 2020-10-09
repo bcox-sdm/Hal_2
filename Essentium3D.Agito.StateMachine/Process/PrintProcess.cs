@@ -4,7 +4,6 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.Enums;
-using Essentium3D.Agito.StateMachine.Interfaces;
 using Essentium3D.AgitoController.States;
 using Essentium3D.AgitoController.StatesConfiguration;
 using Essentium3D.AgitoController.Triggers;
@@ -14,23 +13,16 @@ using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
-using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
-using Essentium3D.Agito.StateMachine.Interfaces;
-using Essentium3D.Agito.StateMachine.Enums;
-using System.Runtime.Remoting.Channels;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary.Printer;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
+using Essentium3D.Framework.ModelLibrary.Printer.Interface;
+using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
-    public partial class PrintProcess : Framework.ModelLibrary.Printer.Client.IPrinterMethods
+    public partial class PrintProcess : IPrinterMethods
     {
         #region Fields
 
@@ -38,6 +30,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         protected MainState PreviousState;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
+        protected IIOBoardHandler _IOBoardHandler;
         private readonly IProduct _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
@@ -50,6 +43,17 @@ namespace Essentium3D.Agito.StateMachine.Process
         public PrintProcess(IProduct product)
         {
             _product = product;
+            InitializeStateMachine();
+        }
+
+        /// <summary>
+        /// Constructor for IOBoard use
+        /// </summary>
+        /// <param name="product"></param>
+        public PrintProcess(IProduct product, IIOBoardHandler ioboard)
+        {
+            _product = product;
+            _IOBoardHandler = ioboard;
             InitializeStateMachine();
         }
 
@@ -372,8 +376,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetBedOutput(bool Output)
         {
-            //Part of the IOBoard functionality
-            throw new NotImplementedException();
+            _IOBoardHandler.SetBedOutput(Output);
         }
 
         /// <summary>
@@ -381,8 +384,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetBedTemperature(double Temperature)
         {
-            //Part of the IOBoard functionality
-            throw new NotImplementedException();
+            _IOBoardHandler.SetBedTemperature(Temperature);
+            // TODO: Updated controller when mcodes implemented
         }
 
         /// <summary>
@@ -651,8 +654,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFan(bool enable)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].PartFanEnable(enable); //Being worked on
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].PartFan.Enable = enable;
         }
 
         /// <summary>
@@ -660,8 +662,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFanDuty(double percentage)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].SetPartFanDuty(percentage); //Being worked on
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].PartFan.DutyCycle = (int)Math.Round(percentage);
         }
 
         //Unsure if needed for this achitecture
@@ -796,6 +797,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetIR1Output(bool Output)
         {
+            //_IOBoardHandler.SetIR1Output(Output);
+            // IIOBoardHandler interface is coupled to AMC for some reason in this one method
+            // needs to be refactored more to work as expected
             throw new NotImplementedException();
         }
 
@@ -804,7 +808,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetIR1Temperature(double Temperature)
         {
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR1Temperature(Temperature);
         }
 
         /// <summary>
@@ -812,7 +816,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetIR2Temperature(double Temperature)
         {
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR1Temperature(Temperature);
         }
 
         public void Lights(bool Enable)
@@ -832,7 +836,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void FilamentBufferState(bool value)
         {
-            throw new NotImplementedException();
+            _IOBoardHandler.SetFilamentBufferState(value);
         }
 
         public void EnableTopo(bool value)
