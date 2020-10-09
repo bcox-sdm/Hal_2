@@ -96,7 +96,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _process.SetXPositionLimits(1, 150, 905);
         }
 
-        private void btnConnect_Click(object sender, EventArgs e)
+        private async void btnConnect_Click(object sender, EventArgs e)
         {
             if (connected)
             {
@@ -114,6 +114,11 @@ namespace Essentium3D.AgitoHMIPrintProcess
             {
                 Logger.WriteLine("Connecting ...");
                 _process.Connect();
+
+                while (!_product.IsConnected)
+                {
+                    await Task.Run(() => Thread.Sleep(50));
+                }
 
                 DisableAllHozzles();
 
@@ -270,6 +275,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             IProduct p = _product as IProduct;
             while (p.IsConnected)
             {
+                lblState.Text = $"STATE: {_process.CurrentState}";
                 try
                 {
                     if (_product?.ToolHeads?.Count >= 2)
@@ -284,7 +290,6 @@ namespace Essentium3D.AgitoHMIPrintProcess
                         Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
                         T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
                     }
-                    lblState.Text = $"STATE: {_process.CurrentState}";
                     if (_product.IsPrinting)
                     {
                         lblPrintStatus.Text = $"{_product.ReportPrintProgress()}";
