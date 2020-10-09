@@ -26,6 +26,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         IDigitalInput HozzleSafetyStatus { get; }
         IDigitalOutput HozzleSafetyRelay { get; set; }
 
+
+        
+
         
     }
 }

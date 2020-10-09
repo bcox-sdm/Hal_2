@@ -308,7 +308,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Initialize Touch Routine
         /// </summary>
         /// <param name="mre"></param>
-        double StartTouchRoutine(ManualResetEvent mre);
+        void StartTouchRoutine();
 
         /// <summary>
         /// Reset the latched axes error flag
@@ -337,5 +337,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>
         bool FillBuffer();
+
+        /// <summary>
+        /// Returns the last sample value from the active toolhead
+        /// </summary>
+        /// <returns></returns>
+        double GetTouchSample();
     }
 }

@@ -30,6 +30,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public IDigitalInput HozzleSafetyStatus { get; }
         public IDigitalOutput HozzleSafetyRelay { get; set ; }
 
+        public Register Reg_TouchSample { get; }
+        public Register Reg_StartTouchRoutine { get; }
+        public Register Reg_TouchDone { get; }
+
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)
         {
             X = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
@@ -76,5 +80,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public int getId() => (int)ID;
 
         public IPWM_Convertable getPartFan() => PartFan as IPWM_Convertable;
+
     }
 }

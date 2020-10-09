@@ -173,22 +173,20 @@ namespace Agito.Core.Tester
 
                         Logger.WriteLine($"Starting Touch Routine");
                         Z.Enable();
-                        bool lastStartTouch = controller0.GetRegister<bool>(Controller0_Registers.LAST_START_TOUCH_ROUTINE);
                         controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z.ConvertToCounts(5));
-                        controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE, !lastStartTouch);
+                        controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0, true);
                         Thread.Sleep(100); //Wait for subroutine to process
 
-                        bool activeTouchRoutine = controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
-                        while (activeTouchRoutine)
+                        
+                        while (controller0.GetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0))
                         {
                             bool sensor = X0.GetDigitalInput(8);
                             Logger.WriteLine($"Sensor Value: {sensor}");
                             Thread.Sleep(500);
-                            activeTouchRoutine = controller0.GetRegister<bool>(Controller0_Registers.TOUCH_ROUTINE_ACTIVE);
                             Logger.ClearLastLine();
                         }
 
-                        double sample = Z.ConvertToUserUnits(controller0.GetRegister<int>(Controller0_Registers.SAMPLE));
+                        double sample = Z.ConvertToUserUnits(controller0.GetRegister<int>(Controller0_Registers.SAMPLE_T0));
                         results.Add(new Vector3(point.X, point.Y, (float)sample));
                     }
 
