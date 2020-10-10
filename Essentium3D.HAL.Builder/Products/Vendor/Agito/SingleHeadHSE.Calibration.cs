@@ -15,6 +15,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private ManualResetEvent _mreABL = new ManualResetEvent(true);
 
+        public double MaxPhaseLimit { get; private set; } = 8;
+        public double MaxZOffsetLimit { get; private set; } = 25;
 
         public void AbortABL()
         {
@@ -69,10 +71,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     foreach (Vector3 point in points)
                     {
-                        if (_mreABL.WaitOne(1) == false)
-                            break;
-
-                        this.MoveToPoint(point.X, point.Y, point.Z, true);
 
                         if (_mreABL.WaitOne(1) == false)
                             break;
@@ -102,6 +100,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         if (_currentToolhead.TouchSensor.Get())
                         {
                             Logger.WriteLine("Sensor is already pressed please check the system");
+                            AbortABL();
                             break;
                         }
 
@@ -154,13 +153,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     BedLeveler bedLeveler = new BedLeveler();
                     double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
 
+                    if(z_offsets[0] > this.MaxZOffsetLimit || z_offsets[1] > this.MaxPhaseLimit || z_offsets[0] >  this.MaxPhaseLimit)
+                    {
+                        Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
+                        AbortABL();
+                        break;
+                    }
 
-                    Logger.WriteLine($"VALUES BEFORE COMPENSATION");
+                    Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
                     this.ReportZOffsets();
 
                     ApplyZOffsets(z_offsets);
 
-                    Logger.WriteLine($"VALUES AFTER COMPENSATION");
+                    Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                     this.ReportZOffsets();
 
                     Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
