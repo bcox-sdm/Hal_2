@@ -163,11 +163,21 @@ namespace Essentium3D.AgitoHMI
         // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
+            if (product.IsMoving)
+            {
+                Logger.WriteLine("Machine in motion please wait... Terry");
+                return;
+            }
             product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
         }
 
         private void btnJogToPoint_Click(object sender, EventArgs e)
         {
+            if (product.IsMoving)
+            {
+                Logger.WriteLine("Machine in motion please wait... Terry");
+                return;
+            }
             product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
         }
 
@@ -193,6 +203,16 @@ namespace Essentium3D.AgitoHMI
         private async void btnPrint_Click(object sender, EventArgs e)
         {
             EnableUIButtons(false);
+            try
+            {
+                product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text) };
+            }
+            catch(Exception ex)
+            {
+                Logger.WriteLine("Error on offsets of T1");
+                return;
+            }
+
             product.SetCNCStepMode(ON_OFF.OFF);
             product.SetFeedRateOverride(100);
 
@@ -339,6 +359,30 @@ namespace Essentium3D.AgitoHMI
         private void BtnReset_Click(object sender, EventArgs e)
         {
             product.ResetLatchedErrors();
+        }
+
+        private void btnRecover_Click(object sender, EventArgs e)
+        {
+            product.RecoverMachine();
+        }
+
+        private void btnStartTouch_Click(object sender, EventArgs e)
+        {
+            product.StartTouchRoutine();
+            Task t = Task.Run(() => {
+                while(product.IsTouchActive)
+                {
+                    Thread.Sleep(300);
+                    Logger.WriteLine($"Sensor: {product.ToolHeads[product.ActiveToolHead].TouchSensor.Get()}");
+                }
+                Logger.WriteLine($"Sample: {product.GetTouchSample()}");
+            });
+
+        }
+
+        private void btnResetUP_Click(object sender, EventArgs e)
+        {
+            product.ResetControllerPrograms();
         }
 
     }

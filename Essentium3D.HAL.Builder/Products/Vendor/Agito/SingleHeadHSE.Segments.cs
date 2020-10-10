@@ -1,20 +1,13 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
-using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
-using Essentium3D.HAL.Builder.Factory;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 

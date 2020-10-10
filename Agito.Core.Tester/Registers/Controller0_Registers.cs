@@ -8,40 +8,61 @@ namespace Agito.Core.Tester.Registers
 {
     public static class Controller0_Registers
     {
-        public const string EXTRUDER_SYNCHRONIZATION_ENABLED_E0= "DUserParam[3]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_SYNCHRONIZATION_ENABLED_E1= "GUserParam[3]";	//From file: controller0.cnc_extruder.pup2
-        public const string TEMPERATURE_REFERENCE_LAST_H0= "AGenData[205]";	//From file: controller0.cnc_to_com.pup2
-        public const string TEMPERATURE_REFERENCE_H0= "AGenData[201]";	//From file: controller0.cnc_to_com.pup2
-        public const string TEMPERATURE_MAX_LIMIT_H0= "AGenData[207]";	//From file: controller0.cnc_to_com.pup2
-        public const string PREVIOUS_CNCVELOCITY_E0= "DUserParam[7]";	//From file: controller0.cnc_extruder.pup2
-        public const string PREVIOUSCNCVELOCITY_E1= "GUserParam[7]";	//From file: controller0.cnc_extruder.pup2
-        public const string TEMPERATURE_MIN_LIMIT_H0= "AGenData[208]";	//From file: controller0.cnc_to_com.pup2
-        public const string EXTRUDER_MOTION_MODE_E1= "GUserParam[4]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_MOTION_MODE_E0= "DUserParam[4]";	//From file: controller0.cnc_extruder.pup2
-        public const string LAST_START_TOUCH_ROUTINE= "AGenData[501]";	//From file: controller0.routines.pup2
-        public const string ABOVE_TEMPERATURE_H0= "AGenData[203]";	//From file: controller0.cnc_to_com.pup2
-        public const string TOUCH_ROUTINE_ACTIVE= "AGenData[502]";	//From file: controller0.routines.pup2
-        public const string EXTRUDER_KVALUE_E0= "DUserParam[6]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_KVALUE_E1= "GUserParam[6]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_TARGET_E1= "GUserParam[1]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_TARGET_E0= "DUserParam[1]";	//From file: controller0.cnc_extruder.pup2
-        public const string START_TOUCH_ROUTINE= "AGenData[500]";	//From file: controller0.routines.pup2
-        public const string EXTRUDER_SPEED_E1= "GUserParam[2]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_RATIO_E1= "GUserParam[5]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_RATIO_E0= "DUserParam[5]";	//From file: controller0.cnc_extruder.pup2
-        public const string EXTRUDER_SPEED_E0= "DUserParam[2]";	//From file: controller0.cnc_extruder.pup2
-        public const string IS_SIMULATION_T0= "AGenData[800]";	//From file: controller0.main.pup2
-        public const string IS_SIMULATION_T1= "AGenData[801]";	//From file: controller0.main.pup2
-        public const string LAST_Z1_POSITION= "AGenData[400]";	//From file: controller0.cnc_to_com.pup2
-        public const string TEMPERATURE_H0= "AGenData[206]";	//From file: controller0.cnc_to_com.pup2
-        public const string G_TXBUFFER= "AGenData[300]";	//From file: controller0.main.pup2
-        public const string FAST_SPEED= "AGenData[504]";	//From file: controller0.routines.pup2
-        public const string LOW_SPEED= "AGenData[505]";	//From file: controller0.routines.pup2
-        public const string SAMPLE= "AGenData[503]";	//From file: controller0.routines.pup2
-        public const string K2_H1= "AGenData[805]";	//From file: controller0.main.pup2
-        public const string K1_H1= "AGenData[804]";	//From file: controller0.main.pup2
-        public const string K2_H0= "AGenData[803]";	//From file: controller0.main.pup2
-        public const string K1_H0= "AGenData[802]";	//From file: controller0.main.pup2
-        public const string LOCK= "AGenData[806]";	//From file: controller0.main.pup2
+        public const string EXTRUDER_SYNCHRONIZATION_ENABLED_E0 = "DUserParam[3]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_SYNCHRONIZATION_ENABLED_E1 = "GUserParam[3]";	//From file: controller0.cnc_extruder.pup2
+        
+        public const string TEMPERATURE_REFERENCE_H0            = "AGenData[201]";	//From file: controller0.cnc_to_com.pup2
+        public const string ABOVE_TEMPERATURE_H0                = "AGenData[203]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_REFERENCE_LAST_H0       = "AGenData[205]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_H0                      = "AGenData[206]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_MAX_LIMIT_H0            = "AGenData[207]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_MIN_LIMIT_H0            = "AGenData[208]";  //From file: controller0.cnc_to_com.pup2
+
+        public const string TEMPERATURE_REFERENCE_H1            = "AGenData[211]";	//From file: controller0.cnc_to_com.pup2
+        public const string ABOVE_TEMPERATURE_H1                = "AGenData[213]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_REFERENCE_LAST_H1       = "AGenData[215]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_H1                      = "AGenData[216]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_MAX_LIMIT_H1            = "AGenData[217]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_MIN_LIMIT_H1            = "AGenData[218]";  //From file: controller0.cnc_to_com.pup2
+
+        public const string PART_FAN_T0_ENABLE                  = "DUserParam[20]";	//From file: controller0.fancontrol.pup2
+        public const string PART_FAN_T0_DUTY                    = "DUserParam[21]";	//From file: controller0.fancontrol.pup2
+        public const string PART_FAN_T1_ENABLE                  = "GUserParam[20]";	//From file: controller0.fancontrol.pup2
+        public const string PART_FAN_T1_DUTY                    = "GUserParam[21]";	//From file: controller0.fancontrol.pup2
+
+        public const string PREVIOUS_CNC_VELOCITY_E0            = "DUserParam[7]";	//From file: controller0.cnc_extruder.pup2
+        public const string PREVIOUS_CNC_VELOCITY_E1			= "GUserParam[7]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_MOTION_MODE_E1				= "GUserParam[4]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_MOTION_MODE_E0			    = "DUserParam[4]";  //From file: controller0.cnc_extruder.pup2
+
+        public const string START_TOUCH_ROUTINE_T0              = "AGenData[500]";  //From file: controller0.routines.pup2
+        public const string TOUCH_DONE_T0		                = "AGenData[501]";	//From file: controller0.routines.pup2
+        public const string SAMPLE_T0                           = "AGenData[503]";   //From file: controller0.routines.pup2
+        public const string FAST_SPEED                          = "AGenData[504]";	//From file: controller0.routines.pup2
+        public const string LOW_SPEED                           = "AGenData[505]";  //From file: controller0.routines.pup2
+
+        public const string START_TOUCH_ROUTINE_T1              = "AGenData[510]";  //From file: controller0.routines.pup2
+        public const string TOUCH_DONE_T1                       = "AGenData[511]";	//From file: controller0.routines.pup2
+        public const string SAMPLE_T1                           = "AGenData[513]";   //From file: controller0.routines.pup2
+
+        public const string EXTRUDER_KVALUE_E0			        = "DUserParam[6]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_KVALUE_E1			        = "GUserParam[6]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_TARGET_E0			        = "DUserParam[1]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_TARGET_E1			        = "GUserParam[1]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_SPEED_E1			        = "GUserParam[2]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_RATIO_E1			        = "GUserParam[5]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_RATIO_E0			        = "DUserParam[5]";	//From file: controller0.cnc_extruder.pup2
+        public const string EXTRUDER_SPEED_E0			        = "DUserParam[2]";	//From file: controller0.cnc_extruder.pup2
+        public const string IS_SIMULATION_T0			        = "AGenData[800]";	//From file: controller0.main.pup2
+        public const string IS_SIMULATION_T1			        = "AGenData[801]";	//From file: controller0.main.pup2
+        public const string LAST_Z1_POSITION			        = "AGenData[400]";	//From file: controller0.cnc_to_com.pup2
+        public const string G_TXBUFFER			                = "AGenData[300]";	//From file: controller0.main.pup2
+        
+
+        public const string K2_H1			                    = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string K1_H1			                    = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string K2_H0			                    = "AGenData[803]";	//From file: controller0.main.pup2
+        public const string K1_H0			                    = "AGenData[802]";	//From file: controller0.main.pup2
+        public const string LOCK			                    = "AGenData[806]";	//From file: controller0.main.pup2
     }
 }
