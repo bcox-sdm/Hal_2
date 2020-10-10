@@ -163,11 +163,21 @@ namespace Essentium3D.AgitoHMI
         // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
+            if (product.IsMoving)
+            {
+                Logger.WriteLine("Machine in motion please wait... Terry");
+                return;
+            }
             product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
         }
 
         private void btnJogToPoint_Click(object sender, EventArgs e)
         {
+            if (product.IsMoving)
+            {
+                Logger.WriteLine("Machine in motion please wait... Terry");
+                return;
+            }
             product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
         }
 
