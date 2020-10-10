@@ -193,6 +193,16 @@ namespace Essentium3D.AgitoHMI
         private async void btnPrint_Click(object sender, EventArgs e)
         {
             EnableUIButtons(false);
+            try
+            {
+                product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text) };
+            }
+            catch(Exception ex)
+            {
+                Logger.WriteLine("Error on offsets of T1");
+                return;
+            }
+
             product.SetCNCStepMode(ON_OFF.OFF);
             product.SetFeedRateOverride(100);
 
@@ -359,5 +369,11 @@ namespace Essentium3D.AgitoHMI
             });
 
         }
+
+        private void btnResetUP_Click(object sender, EventArgs e)
+        {
+            product.ResetControllerPrograms();
+        }
+
     }
 }

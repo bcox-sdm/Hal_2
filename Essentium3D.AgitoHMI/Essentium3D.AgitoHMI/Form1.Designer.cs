@@ -104,6 +104,14 @@
             this.BtnReset = new System.Windows.Forms.Button();
             this.btnRecover = new System.Windows.Forms.Button();
             this.btnStartTouch = new System.Windows.Forms.Button();
+            this.btnResetUP = new System.Windows.Forms.Button();
+            this.tbXoffsetT1 = new System.Windows.Forms.TextBox();
+            this.tbYoffsetT1 = new System.Windows.Forms.TextBox();
+            this.tbZoffsetT1 = new System.Windows.Forms.TextBox();
+            this.lbT1Offset = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
+            this.label3 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -222,7 +230,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Size = new System.Drawing.Size(17, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -234,7 +242,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -641,7 +649,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 17);
+            this.lblT0.Size = new System.Drawing.Size(17, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -653,7 +661,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -806,11 +814,89 @@
             this.btnStartTouch.UseVisualStyleBackColor = true;
             this.btnStartTouch.Click += new System.EventHandler(this.btnStartTouch_Click);
             // 
+            // btnResetUP
+            // 
+            this.btnResetUP.Location = new System.Drawing.Point(764, 310);
+            this.btnResetUP.Name = "btnResetUP";
+            this.btnResetUP.Size = new System.Drawing.Size(95, 23);
+            this.btnResetUP.TabIndex = 48;
+            this.btnResetUP.Text = "Reset UP";
+            this.btnResetUP.UseVisualStyleBackColor = true;
+            this.btnResetUP.Click += new System.EventHandler(this.btnResetUP_Click);
+            // 
+            // tbXoffsetT1
+            // 
+            this.tbXoffsetT1.Location = new System.Drawing.Point(905, 58);
+            this.tbXoffsetT1.Name = "tbXoffsetT1";
+            this.tbXoffsetT1.Size = new System.Drawing.Size(54, 20);
+            this.tbXoffsetT1.TabIndex = 49;
+            this.tbXoffsetT1.Text = "0";
+            // 
+            // tbYoffsetT1
+            // 
+            this.tbYoffsetT1.Location = new System.Drawing.Point(905, 84);
+            this.tbYoffsetT1.Name = "tbYoffsetT1";
+            this.tbYoffsetT1.Size = new System.Drawing.Size(54, 20);
+            this.tbYoffsetT1.TabIndex = 50;
+            this.tbYoffsetT1.Text = "0";
+            // 
+            // tbZoffsetT1
+            // 
+            this.tbZoffsetT1.Location = new System.Drawing.Point(905, 110);
+            this.tbZoffsetT1.Name = "tbZoffsetT1";
+            this.tbZoffsetT1.Size = new System.Drawing.Size(54, 20);
+            this.tbZoffsetT1.TabIndex = 51;
+            this.tbZoffsetT1.Text = "0";
+            // 
+            // lbT1Offset
+            // 
+            this.lbT1Offset.AutoSize = true;
+            this.lbT1Offset.Location = new System.Drawing.Point(902, 34);
+            this.lbT1Offset.Name = "lbT1Offset";
+            this.lbT1Offset.Size = new System.Drawing.Size(56, 13);
+            this.lbT1Offset.TabIndex = 52;
+            this.lbT1Offset.Text = "T1 Offsets";
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(885, 113);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(14, 13);
+            this.label1.TabIndex = 55;
+            this.label1.Text = "Z";
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(885, 87);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(14, 13);
+            this.label2.TabIndex = 54;
+            this.label2.Text = "Y";
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(885, 61);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(14, 13);
+            this.label3.TabIndex = 53;
+            this.label3.Text = "X";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(975, 477);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.label2);
+            this.Controls.Add(this.label3);
+            this.Controls.Add(this.lbT1Offset);
+            this.Controls.Add(this.tbZoffsetT1);
+            this.Controls.Add(this.tbYoffsetT1);
+            this.Controls.Add(this.tbXoffsetT1);
+            this.Controls.Add(this.btnResetUP);
             this.Controls.Add(this.btnStartTouch);
             this.Controls.Add(this.btnRecover);
             this.Controls.Add(this.BtnReset);
@@ -951,6 +1037,14 @@
         private System.Windows.Forms.ToolStripStatusLabel lbCalVal;
         private System.Windows.Forms.Button btnRecover;
         private System.Windows.Forms.Button btnStartTouch;
+        private System.Windows.Forms.Button btnResetUP;
+        private System.Windows.Forms.TextBox tbXoffsetT1;
+        private System.Windows.Forms.TextBox tbYoffsetT1;
+        private System.Windows.Forms.TextBox tbZoffsetT1;
+        private System.Windows.Forms.Label lbT1Offset;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label3;
     }
 }
 
