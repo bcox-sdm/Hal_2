@@ -192,6 +192,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads = new List<ToolHead>(){
                 ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, HSE_ToolHeadID.T0, partFan, touchSensor, hozzleSafetyStatus, hozzleSafetyRelay )
              };
+            ToolHeads[0].Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T0);
+            ToolHeads[0].Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T0);
+            ToolHeads[0].Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T0);
 
         }
 
