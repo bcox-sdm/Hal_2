@@ -153,7 +153,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     BedLeveler bedLeveler = new BedLeveler();
                     double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
 
-                    if(z_offsets[0] > this.MaxZOffsetLimit || z_offsets[1] > this.MaxPhaseLimit || z_offsets[0] >  this.MaxPhaseLimit)
+                    if(Math.Abs(z_offsets[0]) > this.MaxZOffsetLimit || Math.Abs(z_offsets[1]) > this.MaxPhaseLimit || Math.Abs(z_offsets[2]) >  this.MaxPhaseLimit)
                     {
                         Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
                         AbortABL();
