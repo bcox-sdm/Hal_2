@@ -261,7 +261,10 @@ namespace Essentium3D.AgitoHMI
                     {
                         break;
                     }
-                    Logger.WriteLine($"{product.ReportPrintProgress()}");
+                    Logger.WriteLine($"{product.ReportPrintProgress()}" +
+                        $" | E0 Curr: {product.ToolHeads[0].Extruder.CurrentParams.MotorCurr}" +
+                        $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
+                    );
                     Thread.Sleep(1000);
                 }
             });
