@@ -99,7 +99,7 @@ namespace Essentium3D.AgitoHMI
 
                 connected = false;
                 btnConnect.Text = "Connect";
-                Logger.WriteLine("Disconnected");
+                //Logger.WriteLine("Disconnected");
             }
             else
             {
@@ -114,7 +114,14 @@ namespace Essentium3D.AgitoHMI
 
                 product.StartRefreshData(500);
                 product.PrepareMachine();
-                product.CheckSystem();
+                try
+                {
+                    product.CheckSystem();
+                }
+                catch(Exception ex)
+                {
+                    Logger.WriteLine(ex.ToString());
+                }
 
                 DisableAllHozzles();
 
@@ -122,7 +129,7 @@ namespace Essentium3D.AgitoHMI
                 StartMonitoring();
 
                 btnConnect.Text = "Disconnect";
-                Logger.WriteLine("Connected");
+                //Logger.WriteLine("Connected");
             }
 
             //enable/disable buttons
@@ -168,7 +175,17 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine("Machine in motion please wait... Terry");
                 return;
             }
-            product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+            try
+            {
+
+                product.ZSpeed = double.Parse(tbZJogSpeed.Text);
+                product.XYSpeed = double.Parse(tbXYJogSpeed.Text);
+                product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+            }
+            catch(Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
         }
 
         private void btnJogToPoint_Click(object sender, EventArgs e)
@@ -178,7 +195,17 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine("Machine in motion please wait... Terry");
                 return;
             }
-            product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
+            try
+            {
+                product.ZSpeed = double.Parse(tbZJogSpeed.Text);
+                product.XYSpeed = double.Parse(tbXYJogSpeed.Text);
+                product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+            
         }
 
         private void btnZero_Click(object sender, EventArgs e)

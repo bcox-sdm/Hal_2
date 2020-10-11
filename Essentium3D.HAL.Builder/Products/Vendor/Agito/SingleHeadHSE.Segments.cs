@@ -103,7 +103,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {_segmentList.Count}");
             int[] initialPositions = Controller0.CNCA.PushInitialPosition();
-            string fullFileName = FileToProcess + ".txt";
+            
+            string fullFileName = FileToProcess + "_DEBUG.txt";
             File.Delete(fullFileName);
             using (StreamWriter w = File.AppendText(fullFileName))
             {
@@ -111,8 +112,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                                                                        initialPositions).ToUserProgram());
                 w.WriteLine(UserProgram.ConvertToUserProgram(_segmentList),0);
             }
-            Process.Start("notepad.exe", fullFileName);
+            //Process.Start("notepad.exe", fullFileName);
             FillBuffer();
+            Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
             int i = 0;
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.SetPosition(initialPositions[i++], true));
             Controller0.CNCA.Start();
@@ -150,7 +152,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     if (_segmentList.Any())
                         nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
                     freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                    Logger.WriteLine($"Remaining CNC Commands: {_segmentList.Count}");
+                    //Logger.WriteLine($"Remaining CNC Commands: {_segmentList.Count}");
                 }
             }
             return _segmentList.Any();

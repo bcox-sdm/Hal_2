@@ -112,6 +112,10 @@
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
+            this.tbZJogSpeed = new System.Windows.Forms.TextBox();
+            this.label4 = new System.Windows.Forms.Label();
+            this.label5 = new System.Windows.Forms.Label();
+            this.tbXYJogSpeed = new System.Windows.Forms.TextBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -884,11 +888,49 @@
             this.label3.TabIndex = 53;
             this.label3.Text = "X";
             // 
+            // tbZJogSpeed
+            // 
+            this.tbZJogSpeed.Location = new System.Drawing.Point(904, 226);
+            this.tbZJogSpeed.Name = "tbZJogSpeed";
+            this.tbZJogSpeed.Size = new System.Drawing.Size(54, 20);
+            this.tbZJogSpeed.TabIndex = 56;
+            this.tbZJogSpeed.Text = "30";
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(823, 229);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(65, 13);
+            this.label4.TabIndex = 57;
+            this.label4.Text = "Z JogSpeed";
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(823, 254);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(72, 13);
+            this.label5.TabIndex = 59;
+            this.label5.Text = "XY JogSpeed";
+            // 
+            // tbXYJogSpeed
+            // 
+            this.tbXYJogSpeed.Location = new System.Drawing.Point(904, 251);
+            this.tbXYJogSpeed.Name = "tbXYJogSpeed";
+            this.tbXYJogSpeed.Size = new System.Drawing.Size(54, 20);
+            this.tbXYJogSpeed.TabIndex = 58;
+            this.tbXYJogSpeed.Text = "50";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(975, 477);
+            this.Controls.Add(this.label5);
+            this.Controls.Add(this.tbXYJogSpeed);
+            this.Controls.Add(this.label4);
+            this.Controls.Add(this.tbZJogSpeed);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label3);
@@ -1045,6 +1087,10 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.TextBox tbZJogSpeed;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.TextBox tbXYJogSpeed;
     }
 }
 
