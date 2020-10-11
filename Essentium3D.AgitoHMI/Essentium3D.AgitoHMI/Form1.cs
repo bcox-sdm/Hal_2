@@ -255,6 +255,11 @@ namespace Essentium3D.AgitoHMI
             {
                 while (product.IsPrinting)
                 {
+                    product.FillBuffer();
+                    if (product.IsAborted)
+                    {
+                        break;
+                    }
                     Logger.WriteLine($"{product.ReportPrintProgress()}");
                     Thread.Sleep(1000);
                 }
