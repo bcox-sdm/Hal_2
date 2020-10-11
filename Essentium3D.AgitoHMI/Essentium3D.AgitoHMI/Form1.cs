@@ -229,6 +229,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnPrint_Click(object sender, EventArgs e)
         {
+           
             EnableUIButtons(false);
             try
             {
@@ -417,5 +418,19 @@ namespace Essentium3D.AgitoHMI
             product.ResetControllerPrograms();
         }
 
+        private void btnUpFirstLayer_Click(object sender, EventArgs e)
+        {
+            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position + (double)numUDfirstLayer.Value);
+        }
+
+        private void btnDownFirstLayer_Click(object sender, EventArgs e)
+        {
+            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position + (double)numUDfirstLayer.Value);
+        }
+
+        private void label6_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
