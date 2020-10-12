@@ -27,6 +27,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -235,7 +236,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void EndUtilityMode()
         {
-            throw new NotImplementedException();
+            Fire(MainTrigger.GoToReady);
         }
 
         /// <summary>
@@ -317,7 +318,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void RecoverBedLevel()
         {
             //_product.RecoverBedLevel(); //Still needs to be implemented
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
         }
 
         //Unsure if necessary for this architecture
@@ -353,7 +354,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetController()
         {
-            throw new NotImplementedException();
         }
 
         /// <summary>
