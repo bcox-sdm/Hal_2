@@ -178,6 +178,7 @@ namespace Essentium3D.Agito.Core
         /// Commands an absolute Point to Point motion based on <paramref name="position"/>.
         /// </summary>
         /// <param name="position"> In User Units </param>
+        /// <param name="speed"></param>
         public void MoveAbsolute(double position, double speed)
         {
             //Logger.WriteLine($"Starting Move with velocity: {Speed} and distance: {Distance}");

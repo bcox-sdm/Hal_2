@@ -1,16 +1,10 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Segments;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -29,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public double XYSpeed { get; set; } = 100;
 
-        public double ZSpeed { get; set; } = 10;
+        public double ZSpeed { get; set; } = 30;
 
         public double ESpeed { get; set; } = 5;
 
@@ -174,5 +168,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private List<CNCSegment> _segmentList = new List<CNCSegment>();
 
+        private ToolHead _currentToolhead => ToolHeads[ActiveToolHead];
+
+        public bool IsABLActive { get; internal set; }
+
+        public bool IsTouchActive => Messenger0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
     }
 }

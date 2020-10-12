@@ -99,7 +99,7 @@ namespace Essentium3D.AgitoHMI
 
                 connected = false;
                 btnConnect.Text = "Connect";
-                Logger.WriteLine("Disconnected");
+                //Logger.WriteLine("Disconnected");
             }
             else
             {
@@ -114,7 +114,14 @@ namespace Essentium3D.AgitoHMI
 
                 product.StartRefreshData(500);
                 product.PrepareMachine();
-                product.CheckSystem();
+                try
+                {
+                    product.CheckSystem();
+                }
+                catch(Exception ex)
+                {
+                    Logger.WriteLine(ex.ToString());
+                }
 
                 DisableAllHozzles();
 
@@ -122,7 +129,7 @@ namespace Essentium3D.AgitoHMI
                 StartMonitoring();
 
                 btnConnect.Text = "Disconnect";
-                Logger.WriteLine("Connected");
+                //Logger.WriteLine("Connected");
             }
 
             //enable/disable buttons
@@ -163,12 +170,42 @@ namespace Essentium3D.AgitoHMI
         // Renammed the button it connects to to btnJogRelative but I can't seem to rename this to match it
         private void btnJog_Click(object sender, EventArgs e)
         {
-            product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+            if (product.IsMoving)
+            {
+                Logger.WriteLine("Machine in motion please wait... Terry");
+                return;
+            }
+            try
+            {
+
+                product.ZSpeed = double.Parse(tbZJogSpeed.Text);
+                product.XYSpeed = double.Parse(tbXYJogSpeed.Text);
+                product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+            }
+            catch(Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
         }
 
         private void btnJogToPoint_Click(object sender, EventArgs e)
         {
-            product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
+            if (product.IsMoving)
+            {
+                Logger.WriteLine("Machine in motion please wait... Terry");
+                return;
+            }
+            try
+            {
+                product.ZSpeed = double.Parse(tbZJogSpeed.Text);
+                product.XYSpeed = double.Parse(tbXYJogSpeed.Text);
+                product.MoveToPoint(Convert.ToDouble(jogPointX.Text), Convert.ToDouble(jogPointY.Text), Convert.ToDouble(jogPointZ.Text));
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+            
         }
 
         private void btnZero_Click(object sender, EventArgs e)
@@ -192,7 +229,18 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnPrint_Click(object sender, EventArgs e)
         {
+           
             EnableUIButtons(false);
+            try
+            {
+                product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text) };
+            }
+            catch(Exception ex)
+            {
+                Logger.WriteLine("Error on offsets of T1");
+                return;
+            }
+
             product.SetCNCStepMode(ON_OFF.OFF);
             product.SetFeedRateOverride(100);
 
@@ -208,7 +256,15 @@ namespace Essentium3D.AgitoHMI
             {
                 while (product.IsPrinting)
                 {
-                    Logger.WriteLine($"{product.ReportPrintProgress()}");
+                    product.FillBuffer();
+                    if (product.IsAborted)
+                    {
+                        break;
+                    }
+                    Logger.WriteLine($"{product.ReportPrintProgress()}" +
+                        $" | E0 Curr: {product.ToolHeads[0].Extruder.CurrentParams.MotorCurr}" +
+                        $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
+                    );
                     Thread.Sleep(1000);
                 }
             });
@@ -239,10 +295,10 @@ namespace Essentium3D.AgitoHMI
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
-            HozzleSetTemp.Enabled = enableDisable;
-            btnEnableHeater.Enabled = enableDisable;
+            //HozzleSetTemp.Enabled = enableDisable;
+            //btnEnableHeater.Enabled = enableDisable;
             //btnSetHeaterTemp.Enabled = enableDisable;
-            ToolheadDropdown.Enabled = enableDisable;
+            //ToolheadDropdown.Enabled = enableDisable;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
             btnAutoBedLevel.Enabled = enableDisable;
@@ -251,6 +307,7 @@ namespace Essentium3D.AgitoHMI
             ToolheadXLimit.Enabled = enableDisable;
             btnResetLimit.Enabled = enableDisable;
         }
+
 
         private readonly IProduct product;
 
@@ -341,5 +398,43 @@ namespace Essentium3D.AgitoHMI
             product.ResetLatchedErrors();
         }
 
+        private void btnRecover_Click(object sender, EventArgs e)
+        {
+            product.RecoverMachine();
+        }
+
+        private void btnStartTouch_Click(object sender, EventArgs e)
+        {
+            product.StartTouchRoutine();
+            Task t = Task.Run(() => {
+                while(product.IsTouchActive)
+                {
+                    Thread.Sleep(300);
+                    Logger.WriteLine($"Sensor: {product.ToolHeads[product.ActiveToolHead].TouchSensor.Get()}");
+                }
+                Logger.WriteLine($"Sample: {product.GetTouchSample()}");
+            });
+
+        }
+
+        private void btnResetUP_Click(object sender, EventArgs e)
+        {
+            product.ResetControllerPrograms();
+        }
+
+        private void btnUpFirstLayer_Click(object sender, EventArgs e)
+        {
+            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position + (double)numUDfirstLayer.Value);
+        }
+
+        private void btnDownFirstLayer_Click(object sender, EventArgs e)
+        {
+            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position - (double)numUDfirstLayer.Value);
+        }
+
+        private void label6_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

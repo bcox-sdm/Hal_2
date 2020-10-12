@@ -132,6 +132,9 @@
     <Compile Include="Products\Vendor\Agito\DualHeadHSE.Segments.cs">
       <DependentUpon>DualHeadHSE.cs</DependentUpon>
     </Compile>
+    <Compile Include="Products\Vendor\Agito\SingleHeadHSE.Calibration.cs">
+      <DependentUpon>SingleHeadHSE.cs</DependentUpon>
+    </Compile>
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.Builder.cs">
       <DependentUpon>SingleHeadHSE.cs</DependentUpon>
     </Compile>
