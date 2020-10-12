@@ -317,7 +317,6 @@
             // 
             // HozzleSetTemp
             // 
-            this.HozzleSetTemp.Enabled = false;
             this.HozzleSetTemp.Location = new System.Drawing.Point(479, 29);
             this.HozzleSetTemp.Maximum = new decimal(new int[] {
             400,

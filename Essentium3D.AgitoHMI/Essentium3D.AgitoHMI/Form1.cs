@@ -308,6 +308,7 @@ namespace Essentium3D.AgitoHMI
             btnResetLimit.Enabled = enableDisable;
         }
 
+
         private readonly IProduct product;
 
         private void StartMonitoring()
