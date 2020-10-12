@@ -23,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public double XYSpeed { get; set; } = 100;
 
-        public double ZSpeed { get; set; } = 10;
+        public double ZSpeed { get; set; } = 30;
 
         public double ESpeed { get; set; } = 5;
 
