@@ -951,7 +951,6 @@
             // numUDfirstLayer
             // 
             this.numUDfirstLayer.DecimalPlaces = 2;
-            this.numUDfirstLayer.Enabled = false;
             this.numUDfirstLayer.Increment = new decimal(new int[] {
             5,
             0,

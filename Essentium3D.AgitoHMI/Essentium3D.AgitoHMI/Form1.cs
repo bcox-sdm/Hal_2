@@ -295,10 +295,10 @@ namespace Essentium3D.AgitoHMI
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
-            HozzleSetTemp.Enabled = enableDisable;
-            btnEnableHeater.Enabled = enableDisable;
+            //HozzleSetTemp.Enabled = enableDisable;
+            //btnEnableHeater.Enabled = enableDisable;
             //btnSetHeaterTemp.Enabled = enableDisable;
-            ToolheadDropdown.Enabled = enableDisable;
+            //ToolheadDropdown.Enabled = enableDisable;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
             btnAutoBedLevel.Enabled = enableDisable;
@@ -428,7 +428,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
-            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position + (double)numUDfirstLayer.Value);
+            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position - (double)numUDfirstLayer.Value);
         }
 
         private void label6_Click(object sender, EventArgs e)
