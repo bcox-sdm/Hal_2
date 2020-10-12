@@ -139,8 +139,11 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AutoBedLevelIterations = new FileWatcherList<Iteration>();
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
             im.BedPlanarizationResult = new FileWatcherList<Point3D>();
+            im.AxeZ2Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
+            im.AxeZ3Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
-            switch(CurrentState)
+            im.Progress = _product.PrintProgress;
+            switch (CurrentState)
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;

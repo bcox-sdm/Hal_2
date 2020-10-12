@@ -168,10 +168,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private List<CNCSegment> _segmentList = new List<CNCSegment>();
 
+        private int SegmentTotal { get; set; } = 0;
+
         private ToolHead _currentToolhead => ToolHeads[ActiveToolHead];
 
         public bool IsABLActive { get; internal set; }
 
         public bool IsTouchActive => Messenger0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
+
+        public double PrintProgress
+        {
+            get
+            {
+                if (SegmentTotal == 0)
+                {
+                    return 0.0;
+                }
+                return (double)Controller0.CNCA.InMotionId / (double)SegmentTotal * 100.0;
+            }
+        }
     }
 }
