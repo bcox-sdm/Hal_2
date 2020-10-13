@@ -84,8 +84,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Extruders.ForEach(e => e.Abort());
             Extruders.ForEach(e => e.Disable());
             Heaters.ForEach(h => h.Disable());
-            if (!IsSynchronized)
-                SynchronizedAxes.ForEach(a => a.Abort());
+            SyncAxes_Abort();
         }
 
         public void StopAll()
@@ -216,6 +215,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 Thread.Sleep(500);
             }
+        }
+
+        public void SyncAxes_Abort()
+        {
+            Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_ABORT_Z}", ON_OFF.ON);
         }
 
         #endregion Synchronize Axes Methods

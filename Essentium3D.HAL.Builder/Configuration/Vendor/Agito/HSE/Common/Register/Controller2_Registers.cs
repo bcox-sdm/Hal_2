@@ -47,6 +47,7 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string AXES_RESET_Z = "AGenData[2]";	//From file: controller2.zaxes_synchronization.pup2
         public const string AXES_VALID_Z = "AGenData[1]";	//From file: controller2.zaxes_synchronization.pup2
         public const string AXES_HOME_Z = "AGenData[4]";	//From file: controller2.zaxes_synchronization.pup2
+        public const string AXES_ABORT_Z = "AGenData[5]";    //From file: controller2.zaxes_synchronization.pup2
         public const string G_TX_BUFFER = "AGenData[300]";	//From file: controller2.main.pup2
         public const string END_TIME_H0 = "CUserParam[12]";	//From file: controller2.tempcontrol.pup2
         public const string END_TIME_H1 = "DUserParam[12]";	//From file: controller2.tempcontrol.pup2

@@ -246,6 +246,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void SyncAxes_Home();
         /// <summary>
+        /// Abort Synchronizaed Axes
+        /// </summary>
+        void SyncAxes_Abort();
+        /// <summary>
         /// Returns true if one axis is in error state
         /// </summary>
         /// <returns></returns>
