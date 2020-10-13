@@ -532,6 +532,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            SynchronizedAxes.ForEach(a => a.Disable());
+            SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            SynchronizedAxes.ForEach(a => a.SetPositionLimits(a.InitialConfiguration.MinPositionLimit, a.InitialConfiguration.MaxPositionLimit));
+            SyncAxes_Reset();
             RecoverMachine();
         }
 
