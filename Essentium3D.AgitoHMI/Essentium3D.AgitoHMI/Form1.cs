@@ -111,8 +111,10 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteLine("Communication Failed - Connect Aborted");
                     return;
                 }
-
+                
                 product.StartRefreshData(500);
+                product.ResetControllerPrograms();
+                Thread.Sleep(1000);
                 product.PrepareMachine();
                 try
                 {
