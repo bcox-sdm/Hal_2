@@ -292,7 +292,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
                     }
                     if (_product.IsPrinting)
                     {
-                        lblPrintStatus.Text = $"{_product.ReportPrintProgress()}";
+                        lblPrintStatus.Text = $"{_product.ReportPrintProgress()} : {_product.PrintProgress:00.00}%";
                     }
                     else
                     {
