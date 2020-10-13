@@ -59,6 +59,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In JogVel OnExit");
 
+            _product.StopAxis(_axisId);
             _product.Halt();
         }
 
