@@ -113,19 +113,6 @@ namespace Essentium3D.AgitoHMI
                 }
                 
                 product.StartRefreshData(500);
-                product.ResetControllerPrograms();
-                Thread.Sleep(1000);
-                product.PrepareMachine();
-                try
-                {
-                    product.CheckSystem();
-                }
-                catch(Exception ex)
-                {
-                    Logger.WriteLine(ex.ToString());
-                }
-
-                DisableAllHozzles();
 
                 connected = true;
                 StartMonitoring();
@@ -333,22 +320,31 @@ namespace Essentium3D.AgitoHMI
                         //Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
                         T1Val.Text = $"{product.GetHeaterTemp(1):00.00}/{product.GetHeaterSetPoint(1):00.00} {(ON_OFF)product.ToolHeads[1].Heater.StatusParams.MotorOn}";
                         
-                        lbX1Home.Text = $"Home: {product.ToolHeads[1].X.StatusParams.HomingStat}";
-                        lbY1Home.Text = $"Home: {product.ToolHeads[1].Y.StatusParams.HomingStat}";
+                        lbX1Home.Text = $"{product.ToolHeads[1].X.StatusParams.HomingStat}";
+                        lbY1Home.Text = $"{product.ToolHeads[1].Y.StatusParams.HomingStat}";
                         //X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
                         //Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
                         //Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
                         T0Val.Text = $"{product.GetHeaterTemp(0):00.00}/{product.GetHeaterSetPoint(0):00.00} {(ON_OFF)product.ToolHeads[0].Heater.StatusParams.MotorOn}";
                         
-                        lbX0Home.Text = $"Homing: {product.ToolHeads[0].X.StatusParams.HomingStat}";
-                        lbY0Home.Text = $"Homing: {product.ToolHeads[0].Y.StatusParams.HomingStat}";
-                        lbZ1Home.Text = $"Homing: {product.ToolHeads[0].Z.StatusParams.HomingStat}";
+                        lbX0Home.Text = $"{product.ToolHeads[0].X.StatusParams.HomingStat}";
+                        lbY0Home.Text = $"{product.ToolHeads[0].Y.StatusParams.HomingStat}";
+                        lbZ1Home.Text = $"{product.ToolHeads[0].Z.StatusParams.HomingStat}";
 
-                        lbZ2Home.Text = $"Homing: {product.SynchronizedAxes[0].StatusParams.HomingStat}";
-                        lbZ3Home.Text = $"Homing: {product.SynchronizedAxes[1].StatusParams.HomingStat}";
+                        lbZ2Home.Invoke((MethodInvoker)delegate ()
+                        {
+                            lbZ2Home.Text = $"{product.SynchronizedAxes[0].StatusParams.HomingStat}";
+                        });
 
+                        lbZ3Home.Invoke((MethodInvoker)delegate ()
+                        {
+                            lbZ3Home.Text = $"{product.SynchronizedAxes[1].StatusParams.HomingStat}";
+                        });
 
-                        lbSyncStatus.Text = $"{product.IsSynchronized}";
+                        lbSyncStatus.Invoke((MethodInvoker)delegate ()
+                        {
+                            lbSyncStatus.Text = $"{product.IsSynchronized}";
+                        });
 
                         //Sensors
                         Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
@@ -416,6 +412,7 @@ namespace Essentium3D.AgitoHMI
         private void btnStartTouch_Click(object sender, EventArgs e)
         {
             product.StartTouchRoutine();
+            Logger.WriteLine($"Touch Routine on T{product.ActiveToolHead} started");
             Task t = Task.Run(() => {
                 while(product.IsTouchActive)
                 {
@@ -430,6 +427,8 @@ namespace Essentium3D.AgitoHMI
         private void btnResetUP_Click(object sender, EventArgs e)
         {
             product.ResetControllerPrograms();
+            Logger.WriteLine("Reseting User Programs");
+
         }
 
         private void btnUpFirstLayer_Click(object sender, EventArgs e)
@@ -440,7 +439,7 @@ namespace Essentium3D.AgitoHMI
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
             product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position - (double)numUDfirstLayer.Value);
-            Logger.WriteLine($"Touch Routine on T{product.ActiveToolHead} started");
+            
         }
 
         private void btnSynceEnable_Click(object sender, EventArgs e)
@@ -457,8 +456,16 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSyncRestart_Click(object sender, EventArgs e)
         {
-            product.SyncAxes_Reset();
-            Logger.WriteLine("SyncAxes Restarted");
+            try
+            {
+                product.SyncAxes_Reset();
+                Logger.WriteLine("SyncAxes Restarted");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.Message);
+            }
+            
         }
 
         private void btnSyncAbort_Click(object sender, EventArgs e)
@@ -467,34 +474,30 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteLine("SyncAxes Aborted");
         }
 
-        private void groupBox2_Enter(object sender, EventArgs e)
+        private void btnCheckSystem_Click(object sender, EventArgs e)
         {
-
+            try
+            {
+                product.CheckSystem();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
         }
 
-        private void label4_Click(object sender, EventArgs e)
+        private void btnPrepareMachine_Enter(object sender, EventArgs e)
         {
-
-        }
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label5_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void tbXYJogSpeed_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void tbZJogSpeed_TextChanged(object sender, EventArgs e)
-        {
-
+            try
+            {
+                Logger.WriteLine("Preparing Machine...");
+                product.PrepareMachine();
+                Logger.WriteLine("Machine Ready");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
         }
     }
 }

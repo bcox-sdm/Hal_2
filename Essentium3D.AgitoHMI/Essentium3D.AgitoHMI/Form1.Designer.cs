@@ -88,7 +88,10 @@
             this.lbZ1Home = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblT0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.T0Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbTouch0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.Touch0Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbCalVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnAbort = new System.Windows.Forms.Button();
             this.btnAutoBedLevel = new System.Windows.Forms.Button();
             this.lblRetract = new System.Windows.Forms.Label();
@@ -124,19 +127,18 @@
             this.label9 = new System.Windows.Forms.Label();
             this.button1 = new System.Windows.Forms.Button();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.lbZ3Home = new System.Windows.Forms.Label();
+            this.label13 = new System.Windows.Forms.Label();
+            this.lbZ2Home = new System.Windows.Forms.Label();
+            this.label11 = new System.Windows.Forms.Label();
+            this.lbSyncStatus = new System.Windows.Forms.Label();
+            this.label8 = new System.Windows.Forms.Label();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
-            this.label8 = new System.Windows.Forms.Label();
-            this.lbSyncStatus = new System.Windows.Forms.Label();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
-            this.lbZ2Home = new System.Windows.Forms.Label();
-            this.label11 = new System.Windows.Forms.Label();
-            this.lbZ3Home = new System.Windows.Forms.Label();
-            this.label13 = new System.Windows.Forms.Label();
-            this.lbTouch0 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lbCalVal = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.btnPrepareMachine = new System.Windows.Forms.Button();
+            this.btnCheckSystem = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -261,7 +263,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Size = new System.Drawing.Size(17, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -273,7 +275,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -679,7 +681,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 17);
+            this.lblT0.Size = new System.Drawing.Size(17, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -688,11 +690,29 @@
             this.T0Val.Name = "T0Val";
             this.T0Val.Size = new System.Drawing.Size(120, 17);
             // 
+            // lbTouch0
+            // 
+            this.lbTouch0.Name = "lbTouch0";
+            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch0.Text = "Touch";
+            // 
             // Touch0Val
             // 
             this.Touch0Val.AutoSize = false;
             this.Touch0Val.Name = "Touch0Val";
             this.Touch0Val.Size = new System.Drawing.Size(40, 17);
+            // 
+            // toolStripStatusLabel1
+            // 
+            this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
+            this.toolStripStatusLabel1.Size = new System.Drawing.Size(65, 17);
+            this.toolStripStatusLabel1.Text = "Calibration";
+            // 
+            // lbCalVal
+            // 
+            this.lbCalVal.AutoSize = false;
+            this.lbCalVal.Name = "lbCalVal";
+            this.lbCalVal.Size = new System.Drawing.Size(40, 17);
             // 
             // btnAbort
             // 
@@ -894,7 +914,6 @@
             this.tbZJogSpeed.Size = new System.Drawing.Size(54, 20);
             this.tbZJogSpeed.TabIndex = 56;
             this.tbZJogSpeed.Text = "30";
-            this.tbZJogSpeed.TextChanged += new System.EventHandler(this.tbZJogSpeed_TextChanged);
             // 
             // label4
             // 
@@ -904,7 +923,6 @@
             this.label4.Size = new System.Drawing.Size(65, 13);
             this.label4.TabIndex = 57;
             this.label4.Text = "Z JogSpeed";
-            this.label4.Click += new System.EventHandler(this.label4_Click);
             // 
             // label5
             // 
@@ -914,7 +932,6 @@
             this.label5.Size = new System.Drawing.Size(72, 13);
             this.label5.TabIndex = 59;
             this.label5.Text = "XY JogSpeed";
-            this.label5.Click += new System.EventHandler(this.label5_Click);
             // 
             // tbXYJogSpeed
             // 
@@ -923,7 +940,6 @@
             this.tbXYJogSpeed.Size = new System.Drawing.Size(54, 20);
             this.tbXYJogSpeed.TabIndex = 58;
             this.tbXYJogSpeed.Text = "50";
-            this.tbXYJogSpeed.TextChanged += new System.EventHandler(this.tbXYJogSpeed_TextChanged);
             // 
             // btnDownFirstLayer
             // 
@@ -1066,6 +1082,60 @@
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Sync Axes";
             // 
+            // lbZ3Home
+            // 
+            this.lbZ3Home.AutoSize = true;
+            this.lbZ3Home.Location = new System.Drawing.Point(80, 162);
+            this.lbZ3Home.Name = "lbZ3Home";
+            this.lbZ3Home.Size = new System.Drawing.Size(40, 13);
+            this.lbZ3Home.TabIndex = 78;
+            this.lbZ3Home.Text = "FALSE";
+            // 
+            // label13
+            // 
+            this.label13.AutoSize = true;
+            this.label13.Location = new System.Drawing.Point(10, 161);
+            this.label13.Name = "label13";
+            this.label13.Size = new System.Drawing.Size(62, 13);
+            this.label13.TabIndex = 77;
+            this.label13.Text = "Z3 Homing:";
+            // 
+            // lbZ2Home
+            // 
+            this.lbZ2Home.AutoSize = true;
+            this.lbZ2Home.Location = new System.Drawing.Point(80, 138);
+            this.lbZ2Home.Name = "lbZ2Home";
+            this.lbZ2Home.Size = new System.Drawing.Size(40, 13);
+            this.lbZ2Home.TabIndex = 76;
+            this.lbZ2Home.Text = "FALSE";
+            // 
+            // label11
+            // 
+            this.label11.AutoSize = true;
+            this.label11.Location = new System.Drawing.Point(10, 138);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(62, 13);
+            this.label11.TabIndex = 75;
+            this.label11.Text = "Z2 Homing:";
+            // 
+            // lbSyncStatus
+            // 
+            this.lbSyncStatus.AutoSize = true;
+            this.lbSyncStatus.Location = new System.Drawing.Point(80, 115);
+            this.lbSyncStatus.Name = "lbSyncStatus";
+            this.lbSyncStatus.Size = new System.Drawing.Size(40, 13);
+            this.lbSyncStatus.TabIndex = 74;
+            this.lbSyncStatus.Text = "FALSE";
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(10, 115);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(67, 13);
+            this.label8.TabIndex = 73;
+            this.label8.Text = "Sync Status:";
+            // 
             // groupBox2
             // 
             this.groupBox2.Controls.Add(this.label1);
@@ -1080,7 +1150,6 @@
             this.groupBox2.TabIndex = 74;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "T1 Offsets";
-            this.groupBox2.Enter += new System.EventHandler(this.groupBox2_Enter);
             // 
             // groupBox3
             // 
@@ -1125,26 +1194,10 @@
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Jog Controls";
             // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(10, 115);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(67, 13);
-            this.label8.TabIndex = 73;
-            this.label8.Text = "Sync Status:";
-            // 
-            // lbSyncStatus
-            // 
-            this.lbSyncStatus.AutoSize = true;
-            this.lbSyncStatus.Location = new System.Drawing.Point(80, 115);
-            this.lbSyncStatus.Name = "lbSyncStatus";
-            this.lbSyncStatus.Size = new System.Drawing.Size(40, 13);
-            this.lbSyncStatus.TabIndex = 74;
-            this.lbSyncStatus.Text = "FALSE";
-            // 
             // groupBox5
             // 
+            this.groupBox5.Controls.Add(this.btnCheckSystem);
+            this.groupBox5.Controls.Add(this.btnPrepareMachine);
             this.groupBox5.Controls.Add(this.btnResetUP);
             this.groupBox5.Controls.Add(this.btnStartTouch);
             this.groupBox5.Controls.Add(this.btnRecover);
@@ -1156,59 +1209,25 @@
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
             // 
-            // lbZ2Home
+            // btnPrepareMachine
             // 
-            this.lbZ2Home.AutoSize = true;
-            this.lbZ2Home.Location = new System.Drawing.Point(80, 138);
-            this.lbZ2Home.Name = "lbZ2Home";
-            this.lbZ2Home.Size = new System.Drawing.Size(40, 13);
-            this.lbZ2Home.TabIndex = 76;
-            this.lbZ2Home.Text = "FALSE";
+            this.btnPrepareMachine.Location = new System.Drawing.Point(9, 135);
+            this.btnPrepareMachine.Name = "btnPrepareMachine";
+            this.btnPrepareMachine.Size = new System.Drawing.Size(95, 23);
+            this.btnPrepareMachine.TabIndex = 49;
+            this.btnPrepareMachine.Text = "PrepareMachine";
+            this.btnPrepareMachine.UseVisualStyleBackColor = true;
+            this.btnPrepareMachine.Enter += new System.EventHandler(this.btnPrepareMachine_Enter);
             // 
-            // label11
+            // btnCheckSystem
             // 
-            this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(10, 138);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(62, 13);
-            this.label11.TabIndex = 75;
-            this.label11.Text = "Z2 Homing:";
-            // 
-            // lbZ3Home
-            // 
-            this.lbZ3Home.AutoSize = true;
-            this.lbZ3Home.Location = new System.Drawing.Point(80, 162);
-            this.lbZ3Home.Name = "lbZ3Home";
-            this.lbZ3Home.Size = new System.Drawing.Size(40, 13);
-            this.lbZ3Home.TabIndex = 78;
-            this.lbZ3Home.Text = "FALSE";
-            // 
-            // label13
-            // 
-            this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(10, 161);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(62, 13);
-            this.label13.TabIndex = 77;
-            this.label13.Text = "Z3 Homing:";
-            // 
-            // lbTouch0
-            // 
-            this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
-            this.lbTouch0.Text = "Touch";
-            // 
-            // lbCalVal
-            // 
-            this.lbCalVal.AutoSize = false;
-            this.lbCalVal.Name = "lbCalVal";
-            this.lbCalVal.Size = new System.Drawing.Size(40, 17);
-            // 
-            // toolStripStatusLabel1
-            // 
-            this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
-            this.toolStripStatusLabel1.Size = new System.Drawing.Size(65, 17);
-            this.toolStripStatusLabel1.Text = "Calibration";
+            this.btnCheckSystem.Location = new System.Drawing.Point(9, 164);
+            this.btnCheckSystem.Name = "btnCheckSystem";
+            this.btnCheckSystem.Size = new System.Drawing.Size(95, 23);
+            this.btnCheckSystem.TabIndex = 50;
+            this.btnCheckSystem.Text = "CheckSystem";
+            this.btnCheckSystem.UseVisualStyleBackColor = true;
+            this.btnCheckSystem.Click += new System.EventHandler(this.btnCheckSystem_Click);
             // 
             // Form1
             // 
@@ -1251,7 +1270,6 @@
             this.MaximizeBox = false;
             this.Name = "Form1";
             this.Text = "Home: OFF";
-            this.Load += new System.EventHandler(this.Form1_Load);
             this.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseDoubleClick);
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
@@ -1386,6 +1404,8 @@
         private System.Windows.Forms.ToolStripStatusLabel lbTouch0;
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
         private System.Windows.Forms.ToolStripStatusLabel lbCalVal;
+        private System.Windows.Forms.Button btnCheckSystem;
+        private System.Windows.Forms.Button btnPrepareMachine;
     }
 }
 

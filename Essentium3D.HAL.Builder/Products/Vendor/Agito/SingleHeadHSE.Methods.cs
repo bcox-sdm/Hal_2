@@ -170,10 +170,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller2.SetRegister<ON_OFF>($"{Controller2_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
             Logger.WriteLine($"Disabling Sync Axes...");
-            while (SynchronizedAxes.Any(a => a.IsInMotion | a.MotionMode != MotionModeType.PTP))
-            {
-                Thread.Sleep(500);
-            }
+            Thread.Sleep(500);
         }
 
         /// <summary>
@@ -193,7 +190,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             //TODO: Remove while loop
             //Logger.WriteLine($"Reseting Sync Axes...");
             int counter = 0;
-
+            
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller2.GetRegister<bool>($"{Controller2_Registers.AXES_RESET_Z}"))
             {
                 counter++;
