@@ -361,5 +361,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="z_offsets"></param>
         void ApplyZOffsets(double[] z_offsets);
 
+        /// <summary>
+        /// Get the current percentage progress through a print
+        /// </summary>
+        double PrintProgress { get; }
+
     }
 }

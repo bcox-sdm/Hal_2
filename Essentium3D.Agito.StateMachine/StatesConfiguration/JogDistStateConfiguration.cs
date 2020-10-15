@@ -31,8 +31,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogDistTrigger, OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -43,13 +41,23 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _axisId = jogCommand.Item1;
             _direction = jogCommand.Item2;
 
+            // Start jogging thread
+            Task.Run(() => JogDist());
+        }
+
+        private static void JogDist()
+        {
             try
             {
                 _product.Jog(_axisId, JogType.DISTANCE, _direction);
                 //Wait for the messages to be received
                 Thread.Sleep(50);
-                //Start monitoring the routine
-                StartCheckTask();
+                while (_product.IsJogging(_axisId))
+                {
+                    Thread.Sleep(5);
+                }
+
+                _machine.Fire(MainTrigger.Halt);
             }
             catch (Exception ex)
             {
@@ -58,53 +66,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
-
-        }
-
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In JogDist OnActivate");
-            try
-            {
-                StartCheckTask();
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine("Error JogDist State OnActivate");
-                _product.Halt();
-                _machine.Fire(MainTrigger.CriticalError);
-            }
-        }
-
-        private static void StartCheckTask()
-        {
-            while (_product.IsJogging(_axisId))
-            {
-                Thread.Sleep(5);
-            }
-
-            _machine.Fire(MainTrigger.Halt);
-
-            /*
-             TimeSpan homingTimeOut = TimeSpan.FromSeconds(30);
-            if (TimeoutRetryHandler.RetryUntilSuccessOrTimeout(() => !_product.IsJogging(_axisId),
-                homingTimeOut))
-            {
-                _product.ResetAllAxes();
-                _machine.Fire(MainTrigger.Halt);
-                return;
-            }
-            _product.Halt();
-            Logger.WriteLine($"Homing routine Timeout after: {homingTimeOut} seconds");
-            _machine.Fire(MainTrigger.NonCriticalError);
-            */
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In JogDist OnDeactivate");
-
-            _product.Halt();
         }
 
         private static void OnExit()

@@ -31,8 +31,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogVelTrigger, OnEntry)
-                .OnActivate(OnActivate)                                                 //.PermitReentry()
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -57,32 +55,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             }
         }
 
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In JogVel OnActivate");
-
-            try
-            {
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine("Error JogDist State OnEntry");
-                _product.Halt();
-                _machine.Fire(MainTrigger.CriticalError);
-            }
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In JogVel OnDeactivate");
-
-            _product.Halt();
-        }
-
         private static void OnExit()
         {
             Logger.WriteLine("In JogVel OnExit");
 
+            _product.StopAxis(_axisId);
             _product.Halt();
         }
 

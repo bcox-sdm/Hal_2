@@ -19,9 +19,12 @@ namespace Essentium3D.Agito.Domain.Utilities
                 TextBox.Invoke(new MethodInvoker(() => { Write(value); }));
             else
             {
-                (TextBox as TextBox).AppendText(value.ToString());
-                (TextBox as TextBox).SelectionStart = TextBox.Text.Length;
-                (TextBox as TextBox).ScrollToCaret();
+                lock (TextBox)
+                {
+                    (TextBox as TextBox).AppendText(value.ToString());
+                    (TextBox as TextBox).SelectionStart = TextBox.Text.Length;
+                    (TextBox as TextBox).ScrollToCaret();
+                }
             }
         }
 
