@@ -663,8 +663,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFan(bool enable)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].PartFanEnable(enable); //Being worked on
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].PartFan.Enable = enable;
         }
 
         /// <summary>
@@ -672,8 +671,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFanDuty(double percentage)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].SetPartFanDuty(percentage); //Being worked on
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].PartFan.DutyCycle = (int)percentage;
         }
 
         //Unsure if needed for this achitecture
