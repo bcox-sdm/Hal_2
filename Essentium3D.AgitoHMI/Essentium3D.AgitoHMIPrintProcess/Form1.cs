@@ -140,8 +140,6 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
             ResetLimitsHelper();
 
-            DisableAllHozzles();
-
             EnableUIButtons(true);
         }
 
@@ -273,21 +271,21 @@ namespace Essentium3D.AgitoHMIPrintProcess
         private void MonProc(object prodduct)
         {
             IProduct p = _product as IProduct;
-            while (p.IsConnected)
+            while(p.IsConnected)
             {
-                lblState.Text = $"STATE: {_process.CurrentState}";
                 try
                 {
+                    lblState.Text = $"STATE: {_process.CurrentState}";
                     if (_product?.ToolHeads?.Count >= 2)
                     {
-                        X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
-                        Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
-                        Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
+                        //X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
+                        //Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
+                        //Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
                         T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
 
-                        X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
-                        Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
-                        Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
+                        //X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
+                        //Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
+                        //Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
                         T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
                     }
                     if (_product.IsPrinting)
@@ -298,11 +296,12 @@ namespace Essentium3D.AgitoHMIPrintProcess
                     {
                         lblPrintStatus.Text = "";
                     }
+                    Thread.Sleep(200);
                 }
-                catch (AgitoException) { }
-                catch (Exception ex) { }
-                Thread.Sleep(200);
-
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"{ex.ToString()}");
+                }
             }
         }
 
@@ -358,6 +357,11 @@ namespace Essentium3D.AgitoHMIPrintProcess
         private void btnResetErrMsg_Click(object sender, EventArgs e)
         {
             _product.ResetLatchedErrors();
+        }
+
+        private void btnUserProgReset_Click(object sender, EventArgs e)
+        {
+            _product.ResetControllerPrograms();
         }
     }
 }
