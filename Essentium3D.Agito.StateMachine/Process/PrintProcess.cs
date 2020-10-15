@@ -155,8 +155,13 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.RECOVER:
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
+                case MainState.BED_LEVELING:
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
+                    break;
                 default:
                     im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
                     break;
             }
             return im;
@@ -189,9 +194,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             if (CurrentState == MainState.READY)
             {
-                _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-                _product.ToolHeads[0].Extruder.Disable();
-                _product.StartABL();
+                BedLevel();
             }
         }
 
