@@ -105,6 +105,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsTouchActive { get; }
 
         /// <summary>
+        /// Constains a list of the synchronized axes of the product
+        /// </summary>
+        List<Axis> SynchronizedAxes { get; }
+
+        /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
         void CheckSystem();

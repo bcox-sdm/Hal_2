@@ -317,13 +317,12 @@ namespace Essentium3D.AgitoHMI
         {
             Thread monThread = new Thread(MonProc);
             monThread.IsBackground = true;
-            monThread.Start(product);
+            monThread.Start();
         }
 
-        private void MonProc(object prodduct)
+        private void MonProc()
         {
-            IProduct p = product as IProduct;
-            while (p.IsConnected)
+            while (product.IsConnected)
             {
                 try
                 {
@@ -333,18 +332,27 @@ namespace Essentium3D.AgitoHMI
                         //Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
                         //Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
                         T1Val.Text = $"{product.GetHeaterTemp(1):00.00}/{product.GetHeaterSetPoint(1):00.00} {(ON_OFF)product.ToolHeads[1].Heater.StatusParams.MotorOn}";
-                        Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
-                        lbX1Home.Text = $"Home: {product.ToolHeads[1].X.HomeSensor.Get()}";
-                        lbY1Home.Text = $"Home: {product.ToolHeads[1].Y.HomeSensor.Get()}";
+                        
+                        lbX1Home.Text = $"Home: {product.ToolHeads[1].X.StatusParams.HomingStat}";
+                        lbY1Home.Text = $"Home: {product.ToolHeads[1].Y.StatusParams.HomingStat}";
                         //X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
                         //Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
                         //Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
                         T0Val.Text = $"{product.GetHeaterTemp(0):00.00}/{product.GetHeaterSetPoint(0):00.00} {(ON_OFF)product.ToolHeads[0].Heater.StatusParams.MotorOn}";
-                        Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
-                        lbX0Home.Text = $"Home: {product.ToolHeads[0].X.HomeSensor.Get()}";
-                        lbY0Home.Text = $"Home: {product.ToolHeads[0].Y.HomeSensor.Get()}";
-                        lbZ1Home.Text = $"Home: {product.ToolHeads[0].Z.HomeSensor.Get()}";
+                        
+                        lbX0Home.Text = $"Homing: {product.ToolHeads[0].X.StatusParams.HomingStat}";
+                        lbY0Home.Text = $"Homing: {product.ToolHeads[0].Y.StatusParams.HomingStat}";
+                        lbZ1Home.Text = $"Homing: {product.ToolHeads[0].Z.StatusParams.HomingStat}";
 
+                        lbZ2Home.Text = $"Homing: {product.SynchronizedAxes[0].StatusParams.HomingStat}";
+                        lbZ3Home.Text = $"Homing: {product.SynchronizedAxes[1].StatusParams.HomingStat}";
+
+
+                        lbSyncStatus.Text = $"{product.IsSynchronized}";
+
+                        //Sensors
+                        Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
+                        Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
                         lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
                     }
                 }
@@ -432,9 +440,59 @@ namespace Essentium3D.AgitoHMI
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
             product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position - (double)numUDfirstLayer.Value);
+            Logger.WriteLine($"Touch Routine on T{product.ActiveToolHead} started");
         }
 
-        private void label6_Click(object sender, EventArgs e)
+        private void btnSynceEnable_Click(object sender, EventArgs e)
+        {
+            product.SyncAxes_Enable();
+            Logger.WriteLine("SyncAxes Enable");
+        }
+
+        private void btnSyncDisable_Click(object sender, EventArgs e)
+        {
+            product.SyncAxes_Disable();
+            Logger.WriteLine("SyncAxes Disable");
+        }
+
+        private void btnSyncRestart_Click(object sender, EventArgs e)
+        {
+            product.SyncAxes_Reset();
+            Logger.WriteLine("SyncAxes Restarted");
+        }
+
+        private void btnSyncAbort_Click(object sender, EventArgs e)
+        {
+            product.SyncAxes_Abort();
+            Logger.WriteLine("SyncAxes Aborted");
+        }
+
+        private void groupBox2_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label4_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tbXYJogSpeed_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tbZJogSpeed_TextChanged(object sender, EventArgs e)
         {
 
         }
