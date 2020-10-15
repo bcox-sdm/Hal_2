@@ -11,6 +11,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -190,14 +191,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             //TODO: Remove while loop
             //Logger.WriteLine($"Reseting Sync Axes...");
             int counter = 0;
-            
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller2.GetRegister<bool>($"{Controller2_Registers.AXES_RESET_Z}"))
             {
                 counter++;
-                if (counter > 3)
-                    throw new Exception("Axes Sync not successful");
-
-                Thread.Sleep(500);
+                if (counter++ > 3)
+                    throw new Exception("Reset Sync Axes  not successful");
+                Thread.Sleep(300);
             }
         }
 
@@ -539,7 +538,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            SynchronizedAxes.ForEach(a => a.Disable());
+            SyncAxes_Abort();
+            int counter = 0;
+            while (IsSynchronized)
+            {
+                Thread.Sleep(100);
+                if (counter++ > 3)
+                    throw new Exception("Not possible to Abort Sync Axes");
+            }
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SynchronizedAxes.ForEach(a => a.SetPositionLimits(a.InitialConfiguration.MinPositionLimit, a.InitialConfiguration.MaxPositionLimit));
             SyncAxes_Reset();
