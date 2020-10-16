@@ -60,73 +60,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             double[] error = new double[] { 1000, 1000, 1000 };
             double error_limit = 0.5;
 
-            await Task.Run(() =>
+            while (_mreABL.WaitOne(1) && (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
             {
-                while (_mreABL.WaitOne(1) && (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
+                if (_mreABL.WaitOne(1) == false)
+                    break;
+
+                List<Vector3> results = new List<Vector3>();
+
+                foreach (Vector3 point in points)
                 {
+
                     if (_mreABL.WaitOne(1) == false)
                         break;
 
-                    List<Vector3> results = new List<Vector3>();
-
-                    foreach (Vector3 point in points)
+                    Logger.WriteLine($"Moving to Z:{point.Z}");
+                    Z1.MoveAbsolute(position: point.Z, speed: 10);
+                    while (Z1.IsInMotion)
                     {
-
                         if (_mreABL.WaitOne(1) == false)
                             break;
-
-                        Logger.WriteLine($"Moving to Z:{point.Z}");
-                        Z1.MoveAbsolute(position: point.Z, speed: 10);
-                        while (Z1.IsInMotion)
-                        {
-                            if (_mreABL.WaitOne(1) == false)
-                                break;
-                            Thread.Sleep(500);
-                        }
-
-                        Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
-                        X0.MoveAbsolute(position: point.X, speed: 100);
-                        Y0.MoveAbsolute(position: point.Y, speed: 100);
-                        while (X0.IsInMotion || Y0.IsInMotion)
-                        {
-                            if (_mreABL.WaitOne(1) == false)
-                                break;
-                            Thread.Sleep(500);
-                        }
-                        if (_mreABL.WaitOne(1) == false)
-                            break;
-
-
-                        if (_currentToolhead.TouchSensor.Get())
-                        {
-                            Logger.WriteLine("Sensor is already pressed please check the system");
-                            AbortABL();
-                            break;
-                        }
-
-
-                        Logger.WriteLine($"Starting Touch Routine");
-                        StartTouchRoutine();
-
-
-                        while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
-                        {
-                            if (_mreABL.WaitOne(1) == false)
-                                break;
-                            Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
-                            Thread.Sleep(500);
-                        }
-
-                        if (_mreABL.WaitOne(1) == false)
-                            break;
-
-                        double sample = GetTouchSample();
-                        results.Add(new Vector3(point.X, point.Y, (float)sample));
+                        Thread.Sleep(500);
                     }
 
-                    Z1.MoveAbsolute(25, 5);
-
-                    while (Z1.IsInMotion)
+                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                    X0.MoveAbsolute(position: point.X, speed: 100);
+                    Y0.MoveAbsolute(position: point.Y, speed: 100);
+                    while (X0.IsInMotion || Y0.IsInMotion)
                     {
                         if (_mreABL.WaitOne(1) == false)
                             break;
@@ -135,43 +94,81 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     if (_mreABL.WaitOne(1) == false)
                         break;
 
-                    Logger.WriteLine("RESULTS = ");
-                    int i = 0;
 
-                    //Get Error Criteria
-                    foreach (Vector3 result in results)
+                    if (_currentToolhead.TouchSensor.Get())
+                    {
+                        Logger.WriteLine("Sensor is already pressed please check the system");
+                        AbortABL();
+                        break;
+                    }
+
+
+                    Logger.WriteLine($"Starting Touch Routine");
+                    StartTouchRoutine();
+
+
+                    while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
                     {
                         if (_mreABL.WaitOne(1) == false)
                             break;
-                        Logger.WriteLine($"{result.Z}");
-                        error[i++] = Math.Abs(result.Z);
+                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+                        Thread.Sleep(500);
                     }
 
                     if (_mreABL.WaitOne(1) == false)
                         break;
 
-                    BedLeveler bedLeveler = new BedLeveler();
-                    double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
-
-                    if(Math.Abs(z_offsets[0]) > this.MaxZOffsetLimit || Math.Abs(z_offsets[1]) > this.MaxPhaseLimit || Math.Abs(z_offsets[2]) >  this.MaxPhaseLimit)
-                    {
-                        Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
-                        AbortABL();
-                        break;
-                    }
-
-                    Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
-                    this.ReportZOffsets();
-
-                    ApplyZOffsets(z_offsets);
-
-                    Logger.WriteLine($"VALUES AFTER COMPENSATION:");
-                    this.ReportZOffsets();
-
-                    Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
-                    
+                    double sample = GetTouchSample();
+                    results.Add(new Vector3(point.X, point.Y, (float)sample));
                 }
-            });
+
+                Z1.MoveAbsolute(25, 5);
+
+                while (Z1.IsInMotion)
+                {
+                    if (_mreABL.WaitOne(1) == false)
+                        break;
+                    Thread.Sleep(500);
+                }
+                if (_mreABL.WaitOne(1) == false)
+                    break;
+
+                Logger.WriteLine("RESULTS = ");
+                int i = 0;
+
+                //Get Error Criteria
+                foreach (Vector3 result in results)
+                {
+                    if (_mreABL.WaitOne(1) == false)
+                        break;
+                    Logger.WriteLine($"{result.Z}");
+                    error[i++] = Math.Abs(result.Z);
+                }
+
+                if (_mreABL.WaitOne(1) == false)
+                    break;
+
+                BedLeveler bedLeveler = new BedLeveler();
+                double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
+
+                if(Math.Abs(z_offsets[0]) > this.MaxZOffsetLimit || Math.Abs(z_offsets[1]) > this.MaxPhaseLimit || Math.Abs(z_offsets[2]) >  this.MaxPhaseLimit)
+                {
+                    Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
+                    AbortABL();
+                    break;
+                }
+
+                Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
+                this.ReportZOffsets();
+
+                ApplyZOffsets(z_offsets);
+
+                Logger.WriteLine($"VALUES AFTER COMPENSATION:");
+                this.ReportZOffsets();
+
+                Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
+                    
+            }
             IsABLActive = false;
         }
 

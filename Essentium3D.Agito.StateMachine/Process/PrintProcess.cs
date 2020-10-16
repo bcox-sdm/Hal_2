@@ -28,6 +28,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
+using Essentium3D.Agito.StateMachine.StatesConfiguration;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -73,6 +74,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             OffStateConfiguration.Configure(_product, Machine);
             ConnectStateConfiguration.Configure(_product, Machine);
             ReadyStateConfiguration.Configure(_product, Machine);
+            BedLevelStateConfiguration.Configure(_product, Machine);
             HomingStateConfiguration.Configure(_product, Machine);
             JogVelStateConfiguration.Configure(_product, Machine, JogVelTrigger);
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);

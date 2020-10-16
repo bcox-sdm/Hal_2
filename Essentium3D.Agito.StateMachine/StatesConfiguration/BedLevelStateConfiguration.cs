@@ -17,6 +17,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
     {
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
+        private static Task _bedLevelTask;
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
@@ -46,7 +47,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
                 _product.ToolHeads[0].Extruder.Disable();
-                _product.StartABL();
+                _bedLevelTask = Task.Run(() => _product.StartABL());
+
+                Thread.Sleep(50);
 
                 while (_product.IsABLActive)
                 {
@@ -66,8 +69,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             Logger.WriteLine("In BedLevel OnExit");
-
             _product.Halt();
+            _bedLevelTask.Wait();
         }
     }
 }
