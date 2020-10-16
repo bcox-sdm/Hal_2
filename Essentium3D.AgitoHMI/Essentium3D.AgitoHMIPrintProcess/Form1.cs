@@ -9,7 +9,9 @@ using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 //using Newtonsoft.Json;
 using System;
+using System.ComponentModel;
 using System.IO;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -25,12 +27,44 @@ namespace Essentium3D.AgitoHMIPrintProcess
         private bool[] heaterEnabled = { false, false };
         private int[] heaterTemps = { 220, 220 };
         private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
+        private int oldLength = 0;
 
+        StringBuilder stringBuilder = new StringBuilder();
+
+        public class FormTextWriter : TextWriter
+        {
+            static StringBuilder sb;
+            public FormTextWriter(StringBuilder s)
+            {
+                sb = s;
+            }
+
+            public override void Write(char value)
+            {
+                lock (sb)
+                {
+                    sb.Append(value);
+                }
+            }
+
+            public override void Write(string value)
+            {
+                lock (sb)
+                {
+                    sb.Append(value);
+                }
+            }
+
+            public override Encoding Encoding
+            {
+                get { return Encoding.ASCII; }
+            }
+        }
 
         public Form1()
         {
             InitializeComponent();
-            Console.SetOut(new ConsoleRedirect(debugText));
+            Console.SetOut(new FormTextWriter(stringBuilder));
 
             EnableUIButtons(false);
 
@@ -38,6 +72,10 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _process = new PrintProcess(_product);
 
             ToolheadDropdown.DataSource = toolheads;
+        }
+
+        private void consoleDelegate(char value)
+        {
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -100,13 +138,13 @@ namespace Essentium3D.AgitoHMIPrintProcess
         {
             if (connected)
             {
-                Logger.WriteLine("Disconnecting ...");
+                connected = false;
+
                 if (_product.IsConnected)
                 {
                     _process.TurnOff();
                 }
 
-                connected = false;
                 btnConnect.Text = "Connect";
                 Logger.WriteLine("Disconnected");
             }
@@ -123,13 +161,19 @@ namespace Essentium3D.AgitoHMIPrintProcess
                 DisableAllHozzles();
 
                 connected = true;
-                StartMonitoring();
+                //StartMonitoring();
+                statusStripWorker.RunWorkerAsync();
 
                 btnConnect.Text = "Disconnect";
             }
 
             //enable/disable buttons
             EnableUIButtons(connected);
+
+            HozzleSetTemp.Enabled = connected;
+            btnEnableHeater.Enabled = connected;
+            btnSetHeaterTemp.Enabled = connected;
+            ToolheadDropdown.Enabled = connected;
         }
 
         private async void btnHome_Click(object sender, EventArgs e)
@@ -247,10 +291,10 @@ namespace Essentium3D.AgitoHMIPrintProcess
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
             btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
-            HozzleSetTemp.Enabled = enableDisable;
-            btnEnableHeater.Enabled = enableDisable;
+            //HozzleSetTemp.Enabled = enableDisable;
+            //btnEnableHeater.Enabled = enableDisable;
             //btnSetHeaterTemp.Enabled = enableDisable;
-            ToolheadDropdown.Enabled = enableDisable;
+            //ToolheadDropdown.Enabled = enableDisable;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
             btnAutoBedLevel.Enabled = enableDisable;
@@ -258,51 +302,6 @@ namespace Essentium3D.AgitoHMIPrintProcess
             btnRetract.Enabled = enableDisable;
             ToolheadXLimit.Enabled = enableDisable;
             btnResetLimit.Enabled = enableDisable;
-        }
-
-
-        private void StartMonitoring()
-        {
-            Thread monThread = new Thread(MonProc);
-            monThread.IsBackground = true;
-            monThread.Start(_product);
-        }
-
-        private void MonProc(object prodduct)
-        {
-            IProduct p = _product as IProduct;
-            while(p.IsConnected)
-            {
-                try
-                {
-                    lblState.Text = $"STATE: {_process.CurrentState}";
-                    if (_product?.ToolHeads?.Count >= 2)
-                    {
-                        //X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
-                        //Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
-                        //Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
-                        T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
-
-                        //X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
-                        //Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
-                        //Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
-                        T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
-                    }
-                    if (_product.IsPrinting)
-                    {
-                        lblPrintStatus.Text = $"{_product.ReportPrintProgress()} : {_product.PrintProgress:00.00}%";
-                    }
-                    else
-                    {
-                        lblPrintStatus.Text = "";
-                    }
-                    Thread.Sleep(200);
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteLine($"{ex.ToString()}");
-                }
-            }
         }
 
         private async void btnAbort_Click(object sender, EventArgs e)
@@ -362,6 +361,59 @@ namespace Essentium3D.AgitoHMIPrintProcess
         private void btnUserProgReset_Click(object sender, EventArgs e)
         {
             _product.ResetControllerPrograms();
+        }
+
+        private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
+        {
+            IProduct p = _product as IProduct;
+            BackgroundWorker worker = sender as BackgroundWorker;
+            while (connected && p.IsConnected)
+            {
+                worker.ReportProgress(0);
+                Thread.Sleep(50);
+            }
+        }
+
+        private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
+        {
+            IProduct p = _product as IProduct;
+            debugText.Text = stringBuilder.ToString();
+            debugText.SelectionStart = debugText.Text.Length;
+            if (debugText.Text.Length != oldLength)
+            {
+                debugText.ScrollToCaret();
+            }
+            oldLength = debugText.Text.Length;
+            try
+            {
+                lblState.Text = $"STATE: {_process.CurrentState}";
+                if (_product?.ToolHeads?.Count >= 2)
+                {
+                    X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
+                    Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
+                    Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
+                    E1Val.Text = $"{_product.ToolHeads[1].Extruder.Position:00.00}";
+                    T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
+
+                    X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
+                    Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
+                    Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
+                    E0Val.Text = $"{_product.ToolHeads[0].Extruder.Position:00.00}";
+                    T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
+                }
+                if (_product.IsPrinting)
+                {
+                    lblPrintStatus.Text = $"{_product.ReportPrintProgress()} : {_product.PrintProgress:00.00}%";
+                }
+                else
+                {
+                    lblPrintStatus.Text = "";
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex.ToString()}");
+            }
         }
     }
 }
