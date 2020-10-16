@@ -40,6 +40,8 @@
             this.lblT1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.T1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblPrintStatus = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.E1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnHome = new System.Windows.Forms.Button();
             this.btnJogRelative = new System.Windows.Forms.Button();
             this.btnZero = new System.Windows.Forms.Button();
@@ -81,6 +83,8 @@
             this.Z0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblT0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.T0Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripStatusLabel2 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.E0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblState = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnAbort = new System.Windows.Forms.Button();
             this.btnAutoBedLevel = new System.Windows.Forms.Button();
@@ -95,6 +99,7 @@
             this.btnRecover = new System.Windows.Forms.Button();
             this.btnResetErrMsg = new System.Windows.Forms.Button();
             this.btnUserProgReset = new System.Windows.Forms.Button();
+            this.statusStripWorker = new System.ComponentModel.BackgroundWorker();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -125,10 +130,12 @@
             this.Z1Val,
             this.lblT1,
             this.T1Val,
+            this.toolStripStatusLabel1,
+            this.E1Val,
             this.lblPrintStatus});
             this.statusStrip.Location = new System.Drawing.Point(0, 467);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(758, 42);
+            this.statusStrip.Size = new System.Drawing.Size(997, 42);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
@@ -198,11 +205,28 @@
             this.T1Val.AutoSize = false;
             this.T1Val.Name = "T1Val";
             this.T1Val.Size = new System.Drawing.Size(120, 37);
+            this.T1Val.Text = "0";
+            this.T1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // lblPrintStatus
             // 
+            this.lblPrintStatus.AutoSize = false;
             this.lblPrintStatus.Name = "lblPrintStatus";
-            this.lblPrintStatus.Size = new System.Drawing.Size(0, 37);
+            this.lblPrintStatus.Size = new System.Drawing.Size(120, 37);
+            // 
+            // toolStripStatusLabel1
+            // 
+            this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
+            this.toolStripStatusLabel1.Size = new System.Drawing.Size(16, 37);
+            this.toolStripStatusLabel1.Text = "E:";
+            // 
+            // E1Val
+            // 
+            this.E1Val.AutoSize = false;
+            this.E1Val.Name = "E1Val";
+            this.E1Val.Size = new System.Drawing.Size(118, 37);
+            this.E1Val.Text = "0";
+            this.E1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // btnHome
             // 
@@ -511,10 +535,12 @@
             this.Z0Val,
             this.lblT0,
             this.T0Val,
+            this.toolStripStatusLabel2,
+            this.E0Val,
             this.lblState});
             this.statusStrip1.Location = new System.Drawing.Point(0, 425);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(758, 42);
+            this.statusStrip1.Size = new System.Drawing.Size(997, 42);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -584,12 +610,29 @@
             this.T0Val.AutoSize = false;
             this.T0Val.Name = "T0Val";
             this.T0Val.Size = new System.Drawing.Size(120, 37);
+            this.T0Val.Text = "0";
+            this.T0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // toolStripStatusLabel2
+            // 
+            this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
+            this.toolStripStatusLabel2.Size = new System.Drawing.Size(16, 37);
+            this.toolStripStatusLabel2.Text = "E:";
+            // 
+            // E0Val
+            // 
+            this.E0Val.AutoSize = false;
+            this.E0Val.Name = "E0Val";
+            this.E0Val.Size = new System.Drawing.Size(118, 37);
+            this.E0Val.Text = "0";
+            this.E0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // lblState
             // 
             this.lblState.Name = "lblState";
             this.lblState.Size = new System.Drawing.Size(45, 37);
             this.lblState.Text = "STATE: ";
+            this.lblState.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // btnAbort
             // 
@@ -717,9 +760,9 @@
             // 
             // btnResetErrMsg
             // 
-            this.btnResetErrMsg.Location = new System.Drawing.Point(280, 95);
+            this.btnResetErrMsg.Location = new System.Drawing.Point(302, 69);
             this.btnResetErrMsg.Name = "btnResetErrMsg";
-            this.btnResetErrMsg.Size = new System.Drawing.Size(138, 23);
+            this.btnResetErrMsg.Size = new System.Drawing.Size(125, 23);
             this.btnResetErrMsg.TabIndex = 47;
             this.btnResetErrMsg.Text = "Reset Latched AllStat";
             this.btnResetErrMsg.UseVisualStyleBackColor = true;
@@ -727,19 +770,25 @@
             // 
             // btnUserProgReset
             // 
-            this.btnUserProgReset.Location = new System.Drawing.Point(280, 124);
+            this.btnUserProgReset.Location = new System.Drawing.Point(303, 98);
             this.btnUserProgReset.Name = "btnUserProgReset";
-            this.btnUserProgReset.Size = new System.Drawing.Size(138, 23);
+            this.btnUserProgReset.Size = new System.Drawing.Size(125, 23);
             this.btnUserProgReset.TabIndex = 48;
             this.btnUserProgReset.Text = "Reset User Programs";
             this.btnUserProgReset.UseVisualStyleBackColor = true;
             this.btnUserProgReset.Click += new System.EventHandler(this.btnUserProgReset_Click);
             // 
+            // statusStripWorker
+            // 
+            this.statusStripWorker.WorkerReportsProgress = true;
+            this.statusStripWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.MonProc);
+            this.statusStripWorker.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.updateStatusBar);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(758, 509);
+            this.ClientSize = new System.Drawing.Size(997, 509);
             this.Controls.Add(this.btnUserProgReset);
             this.Controls.Add(this.btnResetErrMsg);
             this.Controls.Add(this.btnRecover);
@@ -872,6 +921,11 @@
         private System.Windows.Forms.ToolStripStatusLabel lblState;
         private System.Windows.Forms.ToolStripStatusLabel lblPrintStatus;
         private System.Windows.Forms.Button btnUserProgReset;
+        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
+        private System.Windows.Forms.ToolStripStatusLabel E1Val;
+        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel2;
+        private System.Windows.Forms.ToolStripStatusLabel E0Val;
+        private System.ComponentModel.BackgroundWorker statusStripWorker;
     }
 }
 
