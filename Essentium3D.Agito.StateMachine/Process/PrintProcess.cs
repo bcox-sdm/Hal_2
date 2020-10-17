@@ -27,6 +27,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -139,8 +140,25 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AutoBedLevelIterations = new FileWatcherList<Iteration>();
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
             im.BedPlanarizationResult = new FileWatcherList<Point3D>();
+            im.AxeZ2Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
+            im.AxeZ3Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
-            im.Status = (CurrentState == MainState.RUNNING) ? ModelLibrary.Printer.PrinterHandler.StateEnum.ST_RUNNING : ModelLibrary.Printer.PrinterHandler.StateEnum.ST_READY;
+            im.Progress = _product.PrintProgress;
+            switch (CurrentState)
+            {
+                case MainState.RUNNING:
+                    im.Status = StateEnum.ST_RUNNING;
+                    break;
+                case MainState.HOMING:
+                    im.Status = StateEnum.ST_HOMING;
+                    break;
+                case MainState.RECOVER:
+                    im.Status = StateEnum.ST_RECOVERY;
+                    break;
+                default:
+                    im.Status = StateEnum.ST_READY;
+                    break;
+            }
             return im;
         }
 
@@ -218,7 +236,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void EndUtilityMode()
         {
-            throw new NotImplementedException();
+            Fire(MainTrigger.GoToReady);
         }
 
         /// <summary>
@@ -300,7 +318,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void RecoverBedLevel()
         {
             //_product.RecoverBedLevel(); //Still needs to be implemented
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
         }
 
         //Unsure if necessary for this architecture
@@ -336,7 +354,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetController()
         {
-            throw new NotImplementedException();
         }
 
         /// <summary>
@@ -434,139 +451,134 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Jog(int jog, bool ContinueMovement)
         {
-            if (CurrentState == MainState.READY)
+            HSE_AxisID axisIdX = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+            HSE_AxisID axisIdY = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+            HSE_AxisID axisIdE = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+            HSE_AxisID axisIdZ = HSE_AxisID.Z1;
+
+            HSE_AxisID axisId = axisIdX;
+
+            bool IsStay = false;
+            JogType jogType = JogType.DISTANCE;
+            Directions direction = Directions.POSITIVE;
+
+            switch ((JogDirection)jog)
             {
+                case JogDirection.XPlus:
+                    axisId = axisIdX;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
+                    break;
 
-                HSE_AxisID axisIdX = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-                HSE_AxisID axisIdY = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-                HSE_AxisID axisIdE = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-                HSE_AxisID axisIdZ = HSE_AxisID.Z1;
+                case JogDirection.XLess:
+                    axisId = axisIdX;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                HSE_AxisID axisId = axisIdX;
+                case JogDirection.YPlus:
+                    axisId = axisIdY;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
+                    break;
 
-                bool IsStay = false;
-                JogType jogType = JogType.DISTANCE;
-                Directions direction = Directions.POSITIVE;
+                case JogDirection.YLess:
+                    axisId = axisIdY;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                switch ((JogDirection)jog)
-                {
-                    case JogDirection.XPlus:
-                        axisId = axisIdX;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.POSITIVE;
-                        break;
+                case JogDirection.BedUp:
+                    axisId = axisIdZ;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                    case JogDirection.XLess:
-                        axisId = axisIdX;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.NEGATIVE;
-                        break;
+                case JogDirection.BedDown:
+                    axisId = axisIdZ;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
+                    break;
 
-                    case JogDirection.YPlus:
-                        axisId = axisIdY;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.POSITIVE;
-                        break;
+                case JogDirection.RetractE:
+                    axisId = axisIdE;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                    case JogDirection.YLess:
-                        axisId = axisIdY;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.NEGATIVE;
-                        break;
+                case JogDirection.Extrude:
+                    axisId = axisIdE;
+                    jogType = JogType.DISTANCE;
+                    direction = Directions.POSITIVE;
+                    break;
 
-                    case JogDirection.BedUp:
-                        axisId = axisIdZ;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.NEGATIVE;
-                        break;
+                case JogDirection.StayXPlus:
+                    axisId = axisIdX;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
+                    break;
 
-                    case JogDirection.BedDown:
-                        axisId = axisIdZ;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.POSITIVE;
-                        break;
+                case JogDirection.StayXLess:
+                    axisId = axisIdX;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                    case JogDirection.RetractE:
-                        axisId = axisIdE;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.NEGATIVE;
-                        break;
+                case JogDirection.StayYPlus:
+                    axisId = axisIdY;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
+                    break;
 
-                    case JogDirection.Extrude:
-                        axisId = axisIdE;
-                        jogType = JogType.DISTANCE;
-                        direction = Directions.POSITIVE;
-                        break;
+                case JogDirection.StayYLess:
+                    axisId = axisIdY;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                    case JogDirection.StayXPlus:
-                        axisId = axisIdX;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.POSITIVE;
-                        break;
+                case JogDirection.StayBedUp:
+                    axisId = axisIdZ;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                    case JogDirection.StayXLess:
-                        axisId = axisIdX;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.NEGATIVE;
-                        break;
+                case JogDirection.StayBedDown:
+                    axisId = axisIdZ;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
+                    break;
 
-                    case JogDirection.StayYPlus:
-                        axisId = axisIdY;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.POSITIVE;
-                        break;
+                case JogDirection.StayRetractE:
+                    axisId = axisIdE;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.NEGATIVE;
+                    break;
 
-                    case JogDirection.StayYLess:
-                        axisId = axisIdY;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.NEGATIVE;
-                        break;
+                case JogDirection.StayExtrude:
+                    axisId = axisIdE;
+                    IsStay = true;
+                    jogType = JogType.VELOCITY;
+                    direction = Directions.POSITIVE;
+                    break;
+            }
 
-                    case JogDirection.StayBedUp:
-                        axisId = axisIdZ;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.NEGATIVE;
-                        break;
-
-                    case JogDirection.StayBedDown:
-                        axisId = axisIdZ;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.POSITIVE;
-                        break;
-
-                    case JogDirection.StayRetractE:
-                        axisId = axisIdE;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.NEGATIVE;
-                        break;
-
-                    case JogDirection.StayExtrude:
-                        axisId = axisIdE;
-                        IsStay = true;
-                        jogType = JogType.VELOCITY;
-                        direction = Directions.POSITIVE;
-                        break;
-                }
-
-                if (IsStay)
-                {
-                    if (ContinueMovement)
-                        Jog(axisId, jogType, direction);
-                    else
-                        _product.StopAxis(axisId);
-                }
-                else
-                {
+            if (IsStay)
+            {
+                if (ContinueMovement)
                     Jog(axisId, jogType, direction);
-                }
-
+                else
+                    Halt();
+            }
+            else
+            {
+                Jog(axisId, jogType, direction);
             }
         }
 

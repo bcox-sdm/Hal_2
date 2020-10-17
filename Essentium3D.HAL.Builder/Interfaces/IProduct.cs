@@ -386,5 +386,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void OpenDataBack();
 
 
+        /// <summary>
+        /// Get the current percentage progress through a print
+        /// </summary>
+        double PrintProgress { get; }
+
     }
 }

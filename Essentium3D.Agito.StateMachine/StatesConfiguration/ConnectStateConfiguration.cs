@@ -7,6 +7,7 @@ using System;
 using System.Diagnostics;
 using Essentium3D.HAL.Builder.Interfaces;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -23,8 +24,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -32,6 +31,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In Connect OnEntry");
 
+            // Start thread handling connection
+            Task.Run(() => Connect());
+        }
+
+        private static void Connect()
+        {
             try
             {
                 _product.Connect();
@@ -76,18 +81,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 //Logger.WriteLine(ex.ToString());
                 _machine.Fire(MainTrigger.TurnOff);
             }
-            
-        }
-
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In Connect OnActivate");
-        }
-
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In Connect OnDeactivate");
         }
 
         private static void OnExit()
