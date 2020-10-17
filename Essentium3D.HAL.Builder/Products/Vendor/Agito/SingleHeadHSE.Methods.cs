@@ -719,5 +719,34 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 cntr.UPManager.RunMainTask();
             }
         }
+
+
+        public void StartDataBack()
+        {
+            ConfigureLogger(Controller0);
+            Controller0.DataLogger.LogFileName = $"c:\\Essentium\\LoggingData\\AgitoLogFile_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}.txt";
+            Controller0.DataLogger.StartUploadTimer();
+            Controller0.DataLogger.Enable();
+
+        }
+
+        public void StopDataBack()
+        {
+            Controller0.DataLogger.StopUploadTimer();
+        }
+
+        public void OpenDataBack()
+        {
+            Process.Start("notepad.exe", Controller0.DataLogger.LogFileName);
+        }
+
+
+        private static void ConfigureLogger(Controller controller)
+        {
+            controller.DataLogger.Gap = 10;
+            controller.DataLogger.LogMode = LoggerMode.FULL_PAUSE;
+            controller.DataLogger.UploadRefreshPeriod = 200;
+            controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
+        }
     }
 }

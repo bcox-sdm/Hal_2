@@ -370,5 +370,21 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="z_offsets"></param>
         void ApplyZOffsets(double[] z_offsets);
 
+        /// <summary>
+        /// Start Logging Data
+        /// </summary>
+        void StartDataBack();
+
+        /// <summary>
+        /// Stop Logging Data
+        /// </summary>
+        void StopDataBack();
+
+        /// <summary>
+        /// Open Loggind Data File
+        /// </summary>
+        void OpenDataBack();
+
+
     }
 }

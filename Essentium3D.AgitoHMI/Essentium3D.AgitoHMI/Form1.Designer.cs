@@ -137,8 +137,11 @@
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
-            this.btnPrepareMachine = new System.Windows.Forms.Button();
             this.btnCheckSystem = new System.Windows.Forms.Button();
+            this.btnPrepareMachine = new System.Windows.Forms.Button();
+            this.btnOpenDataBack = new System.Windows.Forms.Button();
+            this.btnStopDataBack = new System.Windows.Forms.Button();
+            this.btnStartDataBack = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1196,6 +1199,9 @@
             // 
             // groupBox5
             // 
+            this.groupBox5.Controls.Add(this.btnOpenDataBack);
+            this.groupBox5.Controls.Add(this.btnStopDataBack);
+            this.groupBox5.Controls.Add(this.btnStartDataBack);
             this.groupBox5.Controls.Add(this.btnCheckSystem);
             this.groupBox5.Controls.Add(this.btnPrepareMachine);
             this.groupBox5.Controls.Add(this.btnResetUP);
@@ -1209,6 +1215,16 @@
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
             // 
+            // btnCheckSystem
+            // 
+            this.btnCheckSystem.Location = new System.Drawing.Point(9, 164);
+            this.btnCheckSystem.Name = "btnCheckSystem";
+            this.btnCheckSystem.Size = new System.Drawing.Size(95, 23);
+            this.btnCheckSystem.TabIndex = 50;
+            this.btnCheckSystem.Text = "CheckSystem";
+            this.btnCheckSystem.UseVisualStyleBackColor = true;
+            this.btnCheckSystem.Click += new System.EventHandler(this.btnCheckSystem_Click);
+            // 
             // btnPrepareMachine
             // 
             this.btnPrepareMachine.Location = new System.Drawing.Point(9, 135);
@@ -1219,15 +1235,35 @@
             this.btnPrepareMachine.UseVisualStyleBackColor = true;
             this.btnPrepareMachine.Enter += new System.EventHandler(this.btnPrepareMachine_Enter);
             // 
-            // btnCheckSystem
+            // btnOpenDataBack
             // 
-            this.btnCheckSystem.Location = new System.Drawing.Point(9, 164);
-            this.btnCheckSystem.Name = "btnCheckSystem";
-            this.btnCheckSystem.Size = new System.Drawing.Size(95, 23);
-            this.btnCheckSystem.TabIndex = 50;
-            this.btnCheckSystem.Text = "CheckSystem";
-            this.btnCheckSystem.UseVisualStyleBackColor = true;
-            this.btnCheckSystem.Click += new System.EventHandler(this.btnCheckSystem_Click);
+            this.btnOpenDataBack.Location = new System.Drawing.Point(9, 253);
+            this.btnOpenDataBack.Name = "btnOpenDataBack";
+            this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
+            this.btnOpenDataBack.TabIndex = 53;
+            this.btnOpenDataBack.Text = "OpenDataBack";
+            this.btnOpenDataBack.UseVisualStyleBackColor = true;
+            this.btnOpenDataBack.Click += new System.EventHandler(this.btnOpenDataBack_Click);
+            // 
+            // btnStopDataBack
+            // 
+            this.btnStopDataBack.Location = new System.Drawing.Point(9, 224);
+            this.btnStopDataBack.Name = "btnStopDataBack";
+            this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
+            this.btnStopDataBack.TabIndex = 52;
+            this.btnStopDataBack.Text = "StopDataBack";
+            this.btnStopDataBack.UseVisualStyleBackColor = true;
+            this.btnStopDataBack.Click += new System.EventHandler(this.btnStopDataBack_Click);
+            // 
+            // btnStartDataBack
+            // 
+            this.btnStartDataBack.Location = new System.Drawing.Point(9, 195);
+            this.btnStartDataBack.Name = "btnStartDataBack";
+            this.btnStartDataBack.Size = new System.Drawing.Size(95, 23);
+            this.btnStartDataBack.TabIndex = 51;
+            this.btnStartDataBack.Text = "StartDataBack";
+            this.btnStartDataBack.UseVisualStyleBackColor = true;
+            this.btnStartDataBack.Click += new System.EventHandler(this.btnStartDataBack_Click);
             // 
             // Form1
             // 
@@ -1406,6 +1442,9 @@
         private System.Windows.Forms.ToolStripStatusLabel lbCalVal;
         private System.Windows.Forms.Button btnCheckSystem;
         private System.Windows.Forms.Button btnPrepareMachine;
+        private System.Windows.Forms.Button btnOpenDataBack;
+        private System.Windows.Forms.Button btnStopDataBack;
+        private System.Windows.Forms.Button btnStartDataBack;
     }
 }
 

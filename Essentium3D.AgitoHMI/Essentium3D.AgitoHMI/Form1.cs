@@ -499,5 +499,41 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.ToString());
             }
         }
+
+        private void btnStartDataBack_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.StartDataBack();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnStopDataBack_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.StopDataBack();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnOpenDataBack_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.OpenDataBack();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }
