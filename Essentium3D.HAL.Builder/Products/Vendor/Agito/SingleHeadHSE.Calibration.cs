@@ -200,6 +200,5 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Thread.Sleep(1000);
         }
 
-
     }
 }
