@@ -389,17 +389,20 @@ namespace Essentium3D.AgitoHMIPrintProcess
                 lblState.Text = $"STATE: {_process.CurrentState}";
                 if (_product?.ToolHeads?.Count >= 2)
                 {
-                    X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
-                    Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
-                    Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
-                    E1Val.Text = $"{_product.ToolHeads[1].Extruder.Position:00.00}";
-                    T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
-
                     X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
                     Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
                     Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
-                    E0Val.Text = $"{_product.ToolHeads[0].Extruder.Position:00.00}";
+                    E0Val.Text = $"{_product.ToolHeads[0].Extruder.Position:00.00}/{_product.ToolHeads[0].Extruder.CurrentParams.Iq:00.00}";
                     T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
+
+                    X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
+                    Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
+                    Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
+                    E1Val.Text = $"{_product.ToolHeads[1].Extruder.Position:00.00}/{_product.ToolHeads[1].Extruder.CurrentParams.Iq:00.00}";
+                    T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
+
+                    Touch0Val.Text = $"{_product.ToolHeads[0].TouchSensor.Get()}";
+                    Touch1Val.Text = $"{_product.ToolHeads[0].TouchSensor.Get()}";
                 }
                 if (_product.IsPrinting)
                 {
