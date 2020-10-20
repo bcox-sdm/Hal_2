@@ -499,7 +499,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void Park()
         {
-            throw new NotImplementedException();
+            double E = ToolHeads[ActiveToolHead].ParkEDistance;
+            double X = ToolHeads[ActiveToolHead].ParkXPosition;
+            double Y = ToolHeads[ActiveToolHead].ParkYPosition;
+            double Z = ToolHeads[ActiveToolHead].ParkZDistance;
+
+            MoveToPoint(X, Y, Z, true);
         }
 
         public bool PermitABL()
@@ -509,6 +514,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool PermitPark()
         {
+            return true;
             throw new NotImplementedException();
         }
 

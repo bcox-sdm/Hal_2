@@ -176,9 +176,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SetActiveToolhead(int toolheadIndex)
+        public void SetActiveToolHead(int toolheadIndex)
         {
-            _product.ActiveToolHead = toolheadIndex;
+            if (toolheadIndex < _product.ToolHeads.Count)
+                _product.ActiveToolHead = toolheadIndex;
         }
 
         /// <summary>
@@ -627,13 +628,19 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.SetFeedRateOverride((int)percentage); //need to do some testing to figure out how to handle this cast properly
         }
 
+        /* 
+        public void Park()
+        {
+            Park();
+        }
+        */
+
         /// <summary>
         ///
         /// </summary>
         public void SetParkPositionE(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position;
         }
 
         /// <summary>
@@ -641,8 +648,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionX(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position;
         }
 
         /// <summary>
@@ -650,8 +656,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionY(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position;
         }
 
         /// <summary>
@@ -659,8 +664,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionZ(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position;
         }
 
         /// <summary>
@@ -733,7 +737,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionX(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
+            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position;
             throw new NotImplementedException();
         }
 
@@ -742,7 +746,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionY(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
+            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position;
             throw new NotImplementedException();
         }
 
@@ -751,7 +755,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionZ(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
+            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position;
             throw new NotImplementedException();
         }
 
@@ -868,12 +872,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetHozzleCTE(double value)
         {
             throw new NotImplementedException();
-        }
-
-        public void SetActiveToolHead(int head)
-        {
-            if (head < _product.ToolHeads.Count)
-            _product.ActiveToolHead = head;
         }
 
         #endregion Set Values
