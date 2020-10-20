@@ -32,8 +32,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In Recovery OnEntry");
 
-            // Disable before abort to prevent hanging on disabling sync
-            _product.DisableAll();
             _product.AbortAll();
         }
 
