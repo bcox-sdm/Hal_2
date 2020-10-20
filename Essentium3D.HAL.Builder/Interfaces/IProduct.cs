@@ -105,6 +105,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsTouchActive { get; }
 
         /// <summary>
+        /// Constains a list of the synchronized axes of the product
+        /// </summary>
+        List<Axis> SynchronizedAxes { get; }
+
+        /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
         void CheckSystem();
@@ -246,6 +251,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void SyncAxes_Home();
         /// <summary>
+        /// Abort Synchronizaed Axes
+        /// </summary>
+        void SyncAxes_Abort();
+        /// <summary>
         /// Returns true if one axis is in error state
         /// </summary>
         /// <returns></returns>
@@ -360,6 +369,22 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="z_offsets"></param>
         void ApplyZOffsets(double[] z_offsets);
+
+        /// <summary>
+        /// Start Logging Data
+        /// </summary>
+        void StartDataBack();
+
+        /// <summary>
+        /// Stop Logging Data
+        /// </summary>
+        void StopDataBack();
+
+        /// <summary>
+        /// Open Loggind Data File
+        /// </summary>
+        void OpenDataBack();
+
 
         /// <summary>
         /// Get the current percentage progress through a print
