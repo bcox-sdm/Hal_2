@@ -122,6 +122,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
            
         }
 
+        public void StopCNC()
+        {
+            Controller0.CNCA.StopCNC();
+        }
+
+        public void PauseCNC()
+        {
+            Controller0.CNCA.Pause();
+        }
+
+        public void ResumeCNC()
+        {
+            Controller0.CNCA.Resume();
+        }
+
+        public void DoStepCNC()
+        {
+            Controller0.CNCA.DoStep();
+        }
+
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>

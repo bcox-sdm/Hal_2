@@ -4,6 +4,8 @@ using Essentium3D.Agito.Segments;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using MathNet.Numerics;
+using System;
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
@@ -187,5 +189,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 return (double)Controller0.CNCA.InMotionId / (double)SegmentTotal * 100.0;
             }
         }
+
+        public ON_OFF StepMode { 
+            get { return Controller0.CNCA.StepMode; }
+            set { Controller0.CNCA.StepMode = value; }
+
+        }
+        public int FeedrateOverride
+        {
+            get { return Controller0.CNCA.Percents; }
+            set { Controller0.CNCA.Percents = value; }
+
+        }
+
+        public double FeedRate
+        {
+            get {
+                if (IsPrinting)
+                {
+                    double speed;
+                    
+                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
+                        speed = Z1.ConvertToUserUnits(Controller0.CNCA.Speed);
+                    else
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.Speed);
+                    return speed;
+                }
+                else
+                    return _currentToolhead.Speed;
+            }
+        }
+
     }
 }

@@ -102,7 +102,6 @@ namespace Essentium3D.Agito.Domain
         /// <summary>
         /// Should be used always as the initial segment on the CNC motions
         /// </summary>
-        /// <param name="initialPositions"></param>
         public int[] PushInitialPosition()
         {
             //TODO: Needs to change to send current involved axis initial Positions

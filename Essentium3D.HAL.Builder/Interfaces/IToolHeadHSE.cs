@@ -21,6 +21,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         MainAxis Z { get; }
         Axis GetAxisByKey(char cncKey);
         SlowPWM PartFan { get; }
+        double Speed { get; }
 
         IDigitalInput TouchSensor { get; }
         IDigitalInput HozzleSafetyStatus { get; }
