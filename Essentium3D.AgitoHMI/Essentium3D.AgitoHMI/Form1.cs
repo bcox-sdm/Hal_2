@@ -347,7 +347,7 @@ namespace Essentium3D.AgitoHMI
         {
             product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
             product.ToolHeads[0].Extruder.Disable();
-            product.StartABL();
+            Task.Run(() => product.StartABL());
             //product.StartTouchRoutine(mre);
         }
 
