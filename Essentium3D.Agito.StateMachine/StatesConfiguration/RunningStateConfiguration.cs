@@ -80,7 +80,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 if (!_product.IsAborted)
                 {
                     if (_product.CheckAxesErrors())
+                    {
                         _machine.Fire(MainTrigger.NonCriticalError);
+                        Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                    }
                     else
                     {
                         _machine.Fire(MainTrigger.PrintDone);
@@ -90,6 +93,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine($"NonCriticalError: {e}");
+                Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
         }
