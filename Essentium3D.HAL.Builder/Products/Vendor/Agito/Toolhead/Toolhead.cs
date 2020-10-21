@@ -33,6 +33,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public Register Reg_TouchSample { get; internal set; }
         public Register Reg_StartTouchRoutine { get; internal set; }
         public Register Reg_TouchDone { get; internal set; }
+        public double ParkEDistance { get; set; }
+        public double ParkXPosition { get; set; }
+        public double ParkYPosition { get; set; }
+        public double ParkZDistance { get; set; }
 
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)
         {
