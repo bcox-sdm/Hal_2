@@ -39,7 +39,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreateAxesList()
         {
             base.CreateAxesList();
-            Controller0Axes.AddRange(new List<Axis> { X1, Y1 });
+            Controller0Axes.AddRange(new List<Axis> { X1, Y1, E1 });
             Controller2Axes.AddRange(new List<Axis> { H1 });
             MainAxes.AddRange(new List<MainAxis> { X1, Y1 });
             Heaters.Add(H1);
