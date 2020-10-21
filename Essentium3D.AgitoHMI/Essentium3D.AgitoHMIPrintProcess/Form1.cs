@@ -80,7 +80,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _process.SetActiveToolhead(ToolheadDropdown.SelectedIndex);
+            _process.SetActiveToolHead(ToolheadDropdown.SelectedIndex);
 
             HozzleSetTemp.Value = heaterTemps[ToolheadDropdown.SelectedIndex];
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
@@ -248,11 +248,11 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _product.SetFeedRateOverride(100);
 
             int currentActiveToolhead = _product.ActiveToolHead;
-            _process.SetActiveToolhead(0);
+            _process.SetActiveToolHead(0);
             _process.Hozzle(true);
-            _process.SetActiveToolhead(1);
+            _process.SetActiveToolHead(1);
             _process.Hozzle(true);
-            _process.SetActiveToolhead(currentActiveToolhead);
+            _process.SetActiveToolHead(currentActiveToolhead);
 
             //await Task.Run(() => _process.Start());
 
@@ -273,11 +273,11 @@ namespace Essentium3D.AgitoHMIPrintProcess
         private void DisableAllHozzles()
         {
             int currentActiveToolhead = _product.ActiveToolHead;
-            _process.SetActiveToolhead(0);
+            _process.SetActiveToolHead(0);
             _process.Hozzle(false);
-            _process.SetActiveToolhead(1);
+            _process.SetActiveToolHead(1);
             _process.Hozzle(false);
-            _process.SetActiveToolhead(currentActiveToolhead);
+            _process.SetActiveToolHead(currentActiveToolhead);
 
             heaterEnabled[0] = false;
             heaterEnabled[1] = false;
