@@ -40,29 +40,4 @@
     <!-- 0 for avoid applying corner speed reduction for axis acceleration limitation.
                                                                   1 for limiting Automatic Corner Motion segment speed according to the user provided acceleration limitation per axis.-->
   </Corner>
-  <ToolHead>
-    <Id>0</Id>
-    <JumpVelocites>
-      <!--Repeat in all toolheads XY axes-->
-      <Axis>X</Axis>
-      <Value>15</Value>
-    </JumpVelocites>
-    <JumpVelocites>
-      <!--Repeat in all toolheads XY axes-->
-      <Axis>Y</Axis>
-      <Value>15</Value>
-    </JumpVelocites>
-    <MaxAxisAcceleration>
-      <Axis>X</Axis>
-      <Value>10000</Value>
-    </MaxAxisAcceleration>
-    <MaxAxisAcceleration>
-      <Axis>Y</Axis>
-      <Value>10000</Value>
-    </MaxAxisAcceleration>
-    <MaxAxisAcceleration>
-      <Axis>Z1</Axis>
-      <Value>250</Value>
-    </MaxAxisAcceleration>
-  </ToolHead>
 </InitialValues>
