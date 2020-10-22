@@ -60,9 +60,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.ResetAxes();
 
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                Logger.WriteLine("Error OnEntry of Homing Routing");
+                Logger.WriteLine("Error OnEntry of Homing Routine");
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }

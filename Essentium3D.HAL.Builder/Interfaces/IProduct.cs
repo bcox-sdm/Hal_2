@@ -225,11 +225,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="stepMode"></param>
         void SetCNCStepMode(ON_OFF stepMode);
         /// <summary>
-        /// Modifies the commanded feedrate by the percentage value
-        /// </summary>
-        /// <param name="percentage"></param>
-        void SetFeedRateOverride(int percentage);
-        /// <summary>
         /// Starts Auto Bed Level Routine
         /// </summary>
         void StartABL();
@@ -427,10 +422,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         int FeedrateOverride { get; set; }
 
-        /// <summary>
-        /// Returns the current feedrate of the machine
-        /// </summary>
-        double FeedRate { get; }
         #endregion
 
 

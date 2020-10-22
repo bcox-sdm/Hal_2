@@ -165,7 +165,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public int ActiveToolHead { get; set; } = 0;
         public double SafeZDistance { get; set; } = 10;
 
-        public double Feedrate => Controller0.CNCA.DPosRef;
         public IDigitalInput CalibrationSensor { get; internal set; }
 
         private List<CNCSegment> _segmentList = new List<CNCSegment>();
@@ -202,7 +201,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         }
 
-        public double FeedRate
+        public double Feedrate
         {
             get {
                 if (IsPrinting)

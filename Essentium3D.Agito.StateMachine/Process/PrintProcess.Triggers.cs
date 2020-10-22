@@ -12,8 +12,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CriticalError() => Fire(MainTrigger.CriticalError);
         public void Abort()
         {
-            //_product.AbortAll();
-
             if (this.CurrentState == AgitoController.States.MainState.RECOVER)
                 Fire(MainTrigger.TurnOff);
             else
@@ -23,6 +21,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Connect() => Fire(MainTrigger.Connect);
         public void Halt() => Fire(MainTrigger.Halt);
         public void Home() => Fire(MainTrigger.Home);
+        public void BedLevel() => Fire(MainTrigger.BedLevel);
         public void Start() => Fire(MainTrigger.Run);
         public void TurnOff() => Fire(MainTrigger.TurnOff);
         public void Jog(HSE_AxisID axisId, JogType jogType, Directions direction) {

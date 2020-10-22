@@ -41,20 +41,54 @@ namespace Essentium3D.Agito.Domain
         {
             if (this.IsConnected)
             {
-                
-                
-
                 if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
-                    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
-                    // TODO AIdentity[25] gives the 127 hardcode 
-                    AllStat = new AllStatInterpreter(127)
-                    .ParseAllStatData(GetAxesMask(),
-                        Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                        (int)GroupMask.All,
-                        response.MsgReceived);
+                    foreach (Axis axis in AxesList)
+                    {
+                        AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetSingleAxisMask(axis.PortId)}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                        // TODO AIdentity[25] gives the 127 hardcode 
+                        AllStat = new AllStatInterpreter(127)
+                        .ParseAllStatData(GetSingleAxisMask(axis.PortId),
+                            Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                            (int)GroupMask.All,
+                            response.MsgReceived);
+                        switch (axis.PortId)
+                        {
+                            case PortId.A:
+                                LoadAxisData(AllStat.A, axis);
+                                break;
+                            case PortId.B:
+                                LoadAxisData(AllStat.B, axis);
+                                break;
+                            case PortId.C:
+                                LoadAxisData(AllStat.C, axis);
+                                break;
+                            case PortId.D:
+                                LoadAxisData(AllStat.D, axis);
+                                break;
+                            case PortId.E:
+                                LoadAxisData(AllStat.E, axis);
+                                break;
+                            case PortId.F:
+                                LoadAxisData(AllStat.F, axis);
+                                break;
+                            case PortId.G:
+                                LoadAxisData(AllStat.G, axis);
+                                break;
+                            case PortId.H:
+                                LoadAxisData(AllStat.H, axis);
+                                break;
+                            case PortId.None:
+                                break;
+                            default:
+                                break;
+                        }
+                        if(this.AxesList[0].PortId == axis.PortId)
+                            LoadControllerData(AllStat);
+                    }
 
-                    DefragmentAllStat();
+                    //DefragmentAllStat();
+
                     /*
                     if (!CheckAxesConnected() & !AxesError & this.IsConnected)
                     {
@@ -96,8 +130,8 @@ namespace Essentium3D.Agito.Domain
         {
             FieldInfo[] allStatFields = AllStat.GetType().GetFields();
             LoadControllerData(AllStat);
-            LoadCNCAData(AllStat, CNCA);
-
+            //LoadCNCAData(AllStat, CNCA); Not Used
+            
             foreach (Axis axis in AxesList)
             {
                 var allStatAxisData = allStatFields.FirstOrDefault(data => data.Name.ToString() == axis.PortId.ToString());
@@ -277,10 +311,19 @@ namespace Essentium3D.Agito.Domain
             int axesMask = 0;
             foreach (Axis axis in AxesList)
             {
-                int mask = 0x1 << (int)(axis.PortId - PortId.A);
-                axesMask |= mask;
+                axesMask |= GetSingleAxisMask(axis.PortId);
             }
             return axesMask;
+        }
+
+        /// <summary>
+        /// Returns the mask used for AllStat calls
+        /// </summary>
+        /// <param name="portId"></param>
+        /// <returns></returns>
+        private int GetSingleAxisMask(PortId portId)
+        {
+            return (0x1 << (int)(portId - PortId.A));
         }
 
         /// <summary>

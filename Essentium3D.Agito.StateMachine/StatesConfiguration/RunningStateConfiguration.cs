@@ -7,11 +7,20 @@ using System;
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Interfaces;
 using System.Threading;
+using System.IO;
+using Newtonsoft.Json;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
+        public class OffsetsConfig
+        {
+            public double x;
+            public double y;
+            public double z;
+        }
+
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
@@ -31,6 +40,19 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static void OnEntry()
         {
             Logger.WriteLine("In Running OnEntry");
+
+            try
+            {
+                OffsetsConfig offsets = JsonConvert.DeserializeObject<OffsetsConfig>(File.ReadAllText(@"C:\Essentium\AgitoOffsets.json"));
+
+                _product.ToolHeads[1].Offsets = new double[3] { offsets.x, offsets.y, offsets.z };
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+
+                _product.ToolHeads[1].Offsets = new double[3] { 0, 0, 0 };
+            }
 
             // Start print thread
             Task.Run(() => Print());
@@ -58,7 +80,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 if (!_product.IsAborted)
                 {
                     if (_product.CheckAxesErrors())
+                    {
                         _machine.Fire(MainTrigger.NonCriticalError);
+                        Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                    }
                     else
                     {
                         _machine.Fire(MainTrigger.PrintDone);
@@ -68,6 +93,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine($"NonCriticalError: {e}");
+                Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
         }
@@ -76,7 +102,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In Running OnExit");
 
-            // Deactivate heaters? deactivate the whole thing?
+            _product.ToolHeads[1].Offsets = new double[3] { 0, 0, 0 };
         }
 
     }
