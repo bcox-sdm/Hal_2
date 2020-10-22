@@ -191,11 +191,11 @@ namespace Essentium3D.Agito.Domain
         {
             get
             {
-                return _messenger.GetParameter<ON_OFF>($"CNC{this.Id}StepMode");
+                return (ON_OFF)_messenger.GetParameter<int>($"CNC{this.Id}StepMode");
             }
             set
             {
-                _messenger.SetParameter<ON_OFF>($"CNC{this.Id}StepMode", value);
+                _messenger.SetParameter<int>($"CNC{this.Id}StepMode", (int)value);
             }
         }
 

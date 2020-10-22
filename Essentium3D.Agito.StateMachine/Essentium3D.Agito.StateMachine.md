@@ -30,7 +30,7 @@
   - [ResetWarning()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-ResetWarning 'Essentium3D.Agito.StateMachine.Process.PrintProcess.ResetWarning')
   - [Resume()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Resume 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Resume')
   - [SelectFile()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SelectFile-System-String,System-String,System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SelectFile(System.String,System.String,System.Boolean)')
-  - [SetActiveToolhead()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetActiveToolhead-System-Int32- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetActiveToolhead(System.Int32)')
+  - [SetActiveToolHead()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetActiveToolHead-System-Int32- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetActiveToolHead(System.Int32)')
   - [SetBedLevel()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetBedLevel-System-Double,System-Double,System-Double,System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetBedLevel(System.Double,System.Double,System.Double,System.Boolean)')
   - [SetBedOutput()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetBedOutput-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetBedOutput(System.Boolean)')
   - [SetBedTemperature()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetBedTemperature-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetBedTemperature(System.Double)')
@@ -371,8 +371,8 @@ This method has no parameters.
 
 This method has no parameters.
 
-<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetActiveToolhead-System-Int32-'></a>
-### SetActiveToolhead() `method`
+<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetActiveToolHead-System-Int32-'></a>
+### SetActiveToolHead() `method`
 
 ##### Summary
 

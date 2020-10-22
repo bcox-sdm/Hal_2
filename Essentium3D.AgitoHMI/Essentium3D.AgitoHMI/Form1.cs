@@ -267,7 +267,7 @@ namespace Essentium3D.AgitoHMI
             }
 
             product.SetCNCStepMode(ON_OFF.OFF);
-            product.SetFeedRateOverride(100);
+            product.FeedrateOverride = 100;
 
             int currentActiveToolhead = product.ActiveToolHead;
             product.ActiveToolHead = 0;
@@ -573,6 +573,16 @@ namespace Essentium3D.AgitoHMI
                         lbSyncStatus.Text = $"{product.IsSynchronized}";
                     });
 
+                    lbFeedrate.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbFeedrate.Text = $"{product.Feedrate:00.00}";
+                    });
+
+                    lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbFeedrateOverride.Text = $"{product.FeedrateOverride}";
+                    });
+
                     //Sensors
                     Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
                     Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
@@ -581,6 +591,91 @@ namespace Essentium3D.AgitoHMI
             }
             catch (AgitoException) { }
             catch (Exception /*ex*/) { }
+        }
+
+        private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
+        {
+            product.FeedrateOverride = tbFeedrateOverride.Value;
+        }
+
+        private void btnStopCNC_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.StopCNC();
+                Logger.WriteLine("Stop CNC");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnPauseCNC_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.PauseCNC();
+                Logger.WriteLine("Pause CNC");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnResumeCNC_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.ResumeCNC();
+                Logger.WriteLine("Resume CNC");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnDoStep_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.DoStepCNC();
+                Logger.WriteLine("Do Step");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void cbStepMode_CheckedChanged(object sender, EventArgs e)
+        {
+            if (cbStepMode.Checked == true)
+            {
+                try
+                {
+                    product.StepMode = ON_OFF.ON;
+                    Logger.WriteLine("Step Mode Enabled");
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine(ex.ToString());
+                }
+            }
+            else
+            {
+                try
+                {
+                    product.StepMode = ON_OFF.OFF;
+                    Logger.WriteLine("Step Mode Disabled");
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine(ex.ToString());
+                }
+            }
         }
     }
 }

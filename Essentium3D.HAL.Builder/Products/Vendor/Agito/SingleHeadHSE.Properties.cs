@@ -4,6 +4,8 @@ using Essentium3D.Agito.Segments;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using MathNet.Numerics;
+using System;
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
@@ -163,7 +165,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public int ActiveToolHead { get; set; } = 0;
         public double SafeZDistance { get; set; } = 10;
 
-        public double Feedrate => Controller0.CNCA.DPosRef;
         public IDigitalInput CalibrationSensor { get; internal set; }
 
         private List<CNCSegment> _segmentList = new List<CNCSegment>();
@@ -187,5 +188,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 return (double)Controller0.CNCA.InMotionId / (double)SegmentTotal * 100.0;
             }
         }
+
+        public ON_OFF StepMode { 
+            get { return Controller0.CNCA.StepMode; }
+            set { Controller0.CNCA.StepMode = value; }
+
+        }
+        public int FeedrateOverride
+        {
+            get { return Controller0.CNCA.Percents; }
+            set { Controller0.CNCA.Percents = value; }
+
+        }
+
+        public double Feedrate
+        {
+            get {
+                if (IsPrinting)
+                {
+                    double speed;
+                    
+                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
+                        speed = 0;
+                    else
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
+                    return speed;
+                }
+                else
+                    return _currentToolhead.Speed;
+            }
+        }
+
     }
 }

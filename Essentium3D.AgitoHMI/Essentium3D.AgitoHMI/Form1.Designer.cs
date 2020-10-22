@@ -40,6 +40,8 @@
             this.lblZ1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.Z1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripStatusLabel6 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripStatusLabel3 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.E1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblT1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.T1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lbTouch1 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -86,6 +88,8 @@
             this.lblZ0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.Z0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lbZ1Home = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripStatusLabel2 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.E0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblT0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.T0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lbTouch0 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -124,7 +128,6 @@
             this.btnSyncRestart = new System.Windows.Forms.Button();
             this.btnSyncDisable = new System.Windows.Forms.Button();
             this.btnSyncEnable = new System.Windows.Forms.Button();
-            this.label9 = new System.Windows.Forms.Label();
             this.button1 = new System.Windows.Forms.Button();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.lbZ3Home = new System.Windows.Forms.Label();
@@ -137,16 +140,24 @@
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.btnCheckSystem = new System.Windows.Forms.Button();
+            this.btnPrepareMachine = new System.Windows.Forms.Button();
             this.btnOpenDataBack = new System.Windows.Forms.Button();
             this.btnStopDataBack = new System.Windows.Forms.Button();
             this.btnStartDataBack = new System.Windows.Forms.Button();
-            this.btnCheckSystem = new System.Windows.Forms.Button();
-            this.btnPrepareMachine = new System.Windows.Forms.Button();
             this.statusStripWorker = new System.ComponentModel.BackgroundWorker();
-            this.toolStripStatusLabel2 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolStripStatusLabel3 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.E0Val = new System.Windows.Forms.ToolStripStatusLabel();
-            this.E1Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.groupBox6 = new System.Windows.Forms.GroupBox();
+            this.btnStopCNC = new System.Windows.Forms.Button();
+            this.btnPauseCNC = new System.Windows.Forms.Button();
+            this.btnResumeCNC = new System.Windows.Forms.Button();
+            this.label9 = new System.Windows.Forms.Label();
+            this.lbFeedrate = new System.Windows.Forms.Label();
+            this.tbFeedrateOverride = new System.Windows.Forms.TrackBar();
+            this.label10 = new System.Windows.Forms.Label();
+            this.lbFeedrateOverride = new System.Windows.Forms.Label();
+            this.btnDoStep = new System.Windows.Forms.Button();
+            this.cbStepMode = new System.Windows.Forms.CheckBox();
+            this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -158,6 +169,9 @@
             this.groupBox3.SuspendLayout();
             this.groupBox4.SuspendLayout();
             this.groupBox5.SuspendLayout();
+            this.groupBox6.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).BeginInit();
+            this.groupBox7.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -182,9 +196,9 @@
             this.lbY1Home,
             this.lblZ1,
             this.Z1Val,
+            this.toolStripStatusLabel6,
             this.toolStripStatusLabel3,
             this.E1Val,
-            this.toolStripStatusLabel6,
             this.lblT1,
             this.T1Val,
             this.lbTouch1,
@@ -270,10 +284,24 @@
             this.toolStripStatusLabel6.Name = "toolStripStatusLabel6";
             this.toolStripStatusLabel6.Size = new System.Drawing.Size(140, 17);
             // 
+            // toolStripStatusLabel3
+            // 
+            this.toolStripStatusLabel3.Name = "toolStripStatusLabel3";
+            this.toolStripStatusLabel3.Size = new System.Drawing.Size(16, 17);
+            this.toolStripStatusLabel3.Text = "E:";
+            // 
+            // E1Val
+            // 
+            this.E1Val.AutoSize = false;
+            this.E1Val.Name = "E1Val";
+            this.E1Val.Size = new System.Drawing.Size(100, 17);
+            this.E1Val.Text = "0";
+            this.E1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 17);
+            this.lblT1.Size = new System.Drawing.Size(16, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -285,7 +313,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -599,9 +627,9 @@
             this.lbY0Home,
             this.lblZ0,
             this.Z0Val,
+            this.lbZ1Home,
             this.toolStripStatusLabel2,
             this.E0Val,
-            this.lbZ1Home,
             this.lblT0,
             this.T0Val,
             this.lbTouch0,
@@ -690,10 +718,24 @@
             this.lbZ1Home.Size = new System.Drawing.Size(140, 17);
             this.lbZ1Home.Text = "Home: OFF";
             // 
+            // toolStripStatusLabel2
+            // 
+            this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
+            this.toolStripStatusLabel2.Size = new System.Drawing.Size(16, 17);
+            this.toolStripStatusLabel2.Text = "E:";
+            // 
+            // E0Val
+            // 
+            this.E0Val.AutoSize = false;
+            this.E0Val.Name = "E0Val";
+            this.E0Val.Size = new System.Drawing.Size(100, 17);
+            this.E0Val.Text = "0";
+            this.E0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 17);
+            this.lblT0.Size = new System.Drawing.Size(16, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -705,7 +747,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -830,7 +872,7 @@
             // 
             // BtnReset
             // 
-            this.BtnReset.Location = new System.Drawing.Point(9, 106);
+            this.BtnReset.Location = new System.Drawing.Point(38, 103);
             this.BtnReset.Name = "BtnReset";
             this.BtnReset.Size = new System.Drawing.Size(95, 23);
             this.BtnReset.TabIndex = 45;
@@ -840,7 +882,7 @@
             // 
             // btnRecover
             // 
-            this.btnRecover.Location = new System.Drawing.Point(9, 77);
+            this.btnRecover.Location = new System.Drawing.Point(38, 74);
             this.btnRecover.Name = "btnRecover";
             this.btnRecover.Size = new System.Drawing.Size(95, 23);
             this.btnRecover.TabIndex = 46;
@@ -850,7 +892,7 @@
             // 
             // btnStartTouch
             // 
-            this.btnStartTouch.Location = new System.Drawing.Point(9, 48);
+            this.btnStartTouch.Location = new System.Drawing.Point(38, 45);
             this.btnStartTouch.Name = "btnStartTouch";
             this.btnStartTouch.Size = new System.Drawing.Size(95, 23);
             this.btnStartTouch.TabIndex = 47;
@@ -860,7 +902,7 @@
             // 
             // btnResetUP
             // 
-            this.btnResetUP.Location = new System.Drawing.Point(9, 19);
+            this.btnResetUP.Location = new System.Drawing.Point(38, 16);
             this.btnResetUP.Name = "btnResetUP";
             this.btnResetUP.Size = new System.Drawing.Size(95, 23);
             this.btnResetUP.TabIndex = 48;
@@ -956,7 +998,7 @@
             // btnDownFirstLayer
             // 
             this.btnDownFirstLayer.Image = global::Essentium3D.AgitoHMI.Properties.Resources.down;
-            this.btnDownFirstLayer.Location = new System.Drawing.Point(124, 33);
+            this.btnDownFirstLayer.Location = new System.Drawing.Point(120, 51);
             this.btnDownFirstLayer.Name = "btnDownFirstLayer";
             this.btnDownFirstLayer.Size = new System.Drawing.Size(22, 16);
             this.btnDownFirstLayer.TabIndex = 61;
@@ -966,7 +1008,7 @@
             // btnUpFirstLayer
             // 
             this.btnUpFirstLayer.Image = global::Essentium3D.AgitoHMI.Properties.Resources.up;
-            this.btnUpFirstLayer.Location = new System.Drawing.Point(33, 33);
+            this.btnUpFirstLayer.Location = new System.Drawing.Point(29, 51);
             this.btnUpFirstLayer.Name = "btnUpFirstLayer";
             this.btnUpFirstLayer.Size = new System.Drawing.Size(22, 16);
             this.btnUpFirstLayer.TabIndex = 60;
@@ -981,7 +1023,7 @@
             0,
             0,
             131072});
-            this.numUDfirstLayer.Location = new System.Drawing.Point(61, 32);
+            this.numUDfirstLayer.Location = new System.Drawing.Point(57, 50);
             this.numUDfirstLayer.Maximum = new decimal(new int[] {
             2,
             0,
@@ -999,7 +1041,7 @@
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(24, 17);
+            this.label6.Location = new System.Drawing.Point(20, 35);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(43, 13);
             this.label6.TabIndex = 63;
@@ -1008,7 +1050,7 @@
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(113, 17);
+            this.label7.Location = new System.Drawing.Point(109, 35);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(43, 13);
             this.label7.TabIndex = 64;
@@ -1053,15 +1095,6 @@
             this.btnSyncEnable.Text = "Enable";
             this.btnSyncEnable.UseVisualStyleBackColor = true;
             this.btnSyncEnable.Click += new System.EventHandler(this.btnSynceEnable_Click);
-            // 
-            // label9
-            // 
-            this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(1044, 12);
-            this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(45, 13);
-            this.label9.TabIndex = 71;
-            this.label9.Text = "Sensors";
             // 
             // button1
             // 
@@ -1208,9 +1241,6 @@
             // 
             // groupBox5
             // 
-            this.groupBox5.Controls.Add(this.btnOpenDataBack);
-            this.groupBox5.Controls.Add(this.btnStopDataBack);
-            this.groupBox5.Controls.Add(this.btnStartDataBack);
             this.groupBox5.Controls.Add(this.btnCheckSystem);
             this.groupBox5.Controls.Add(this.btnPrepareMachine);
             this.groupBox5.Controls.Add(this.btnResetUP);
@@ -1219,44 +1249,14 @@
             this.groupBox5.Controls.Add(this.BtnReset);
             this.groupBox5.Location = new System.Drawing.Point(985, 150);
             this.groupBox5.Name = "groupBox5";
-            this.groupBox5.Size = new System.Drawing.Size(170, 304);
+            this.groupBox5.Size = new System.Drawing.Size(171, 204);
             this.groupBox5.TabIndex = 77;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
             // 
-            // btnOpenDataBack
-            // 
-            this.btnOpenDataBack.Location = new System.Drawing.Point(9, 253);
-            this.btnOpenDataBack.Name = "btnOpenDataBack";
-            this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnOpenDataBack.TabIndex = 53;
-            this.btnOpenDataBack.Text = "OpenDataBack";
-            this.btnOpenDataBack.UseVisualStyleBackColor = true;
-            this.btnOpenDataBack.Click += new System.EventHandler(this.btnOpenDataBack_Click);
-            // 
-            // btnStopDataBack
-            // 
-            this.btnStopDataBack.Location = new System.Drawing.Point(9, 224);
-            this.btnStopDataBack.Name = "btnStopDataBack";
-            this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnStopDataBack.TabIndex = 52;
-            this.btnStopDataBack.Text = "StopDataBack";
-            this.btnStopDataBack.UseVisualStyleBackColor = true;
-            this.btnStopDataBack.Click += new System.EventHandler(this.btnStopDataBack_Click);
-            // 
-            // btnStartDataBack
-            // 
-            this.btnStartDataBack.Location = new System.Drawing.Point(9, 195);
-            this.btnStartDataBack.Name = "btnStartDataBack";
-            this.btnStartDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnStartDataBack.TabIndex = 51;
-            this.btnStartDataBack.Text = "StartDataBack";
-            this.btnStartDataBack.UseVisualStyleBackColor = true;
-            this.btnStartDataBack.Click += new System.EventHandler(this.btnStartDataBack_Click);
-            // 
             // btnCheckSystem
             // 
-            this.btnCheckSystem.Location = new System.Drawing.Point(9, 164);
+            this.btnCheckSystem.Location = new System.Drawing.Point(38, 161);
             this.btnCheckSystem.Name = "btnCheckSystem";
             this.btnCheckSystem.Size = new System.Drawing.Size(95, 23);
             this.btnCheckSystem.TabIndex = 50;
@@ -1266,7 +1266,7 @@
             // 
             // btnPrepareMachine
             // 
-            this.btnPrepareMachine.Location = new System.Drawing.Point(9, 135);
+            this.btnPrepareMachine.Location = new System.Drawing.Point(38, 132);
             this.btnPrepareMachine.Name = "btnPrepareMachine";
             this.btnPrepareMachine.Size = new System.Drawing.Size(95, 23);
             this.btnPrepareMachine.TabIndex = 49;
@@ -1274,51 +1274,185 @@
             this.btnPrepareMachine.UseVisualStyleBackColor = true;
             this.btnPrepareMachine.Enter += new System.EventHandler(this.btnPrepareMachine_Enter);
             // 
+            // btnOpenDataBack
+            // 
+            this.btnOpenDataBack.Location = new System.Drawing.Point(22, 76);
+            this.btnOpenDataBack.Name = "btnOpenDataBack";
+            this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
+            this.btnOpenDataBack.TabIndex = 53;
+            this.btnOpenDataBack.Text = "OpenDataBack";
+            this.btnOpenDataBack.UseVisualStyleBackColor = true;
+            this.btnOpenDataBack.Click += new System.EventHandler(this.btnOpenDataBack_Click);
+            // 
+            // btnStopDataBack
+            // 
+            this.btnStopDataBack.Location = new System.Drawing.Point(22, 47);
+            this.btnStopDataBack.Name = "btnStopDataBack";
+            this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
+            this.btnStopDataBack.TabIndex = 52;
+            this.btnStopDataBack.Text = "StopDataBack";
+            this.btnStopDataBack.UseVisualStyleBackColor = true;
+            this.btnStopDataBack.Click += new System.EventHandler(this.btnStopDataBack_Click);
+            // 
+            // btnStartDataBack
+            // 
+            this.btnStartDataBack.Location = new System.Drawing.Point(22, 18);
+            this.btnStartDataBack.Name = "btnStartDataBack";
+            this.btnStartDataBack.Size = new System.Drawing.Size(95, 23);
+            this.btnStartDataBack.TabIndex = 51;
+            this.btnStartDataBack.Text = "StartDataBack";
+            this.btnStartDataBack.UseVisualStyleBackColor = true;
+            this.btnStartDataBack.Click += new System.EventHandler(this.btnStartDataBack_Click);
+            // 
             // statusStripWorker
             // 
             this.statusStripWorker.WorkerReportsProgress = true;
             this.statusStripWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.MonProc);
             this.statusStripWorker.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.updateStatusBar);
             // 
-            // toolStripStatusLabel2
+            // groupBox6
             // 
-            this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
-            this.toolStripStatusLabel2.Size = new System.Drawing.Size(16, 17);
-            this.toolStripStatusLabel2.Text = "E:";
+            this.groupBox6.Controls.Add(this.btnOpenDataBack);
+            this.groupBox6.Controls.Add(this.btnStopDataBack);
+            this.groupBox6.Controls.Add(this.btnStartDataBack);
+            this.groupBox6.Location = new System.Drawing.Point(1162, 29);
+            this.groupBox6.Name = "groupBox6";
+            this.groupBox6.Size = new System.Drawing.Size(136, 105);
+            this.groupBox6.TabIndex = 78;
+            this.groupBox6.TabStop = false;
+            this.groupBox6.Text = "Data Logging";
             // 
-            // toolStripStatusLabel3
+            // btnStopCNC
             // 
-            this.toolStripStatusLabel3.Name = "toolStripStatusLabel3";
-            this.toolStripStatusLabel3.Size = new System.Drawing.Size(16, 17);
-            this.toolStripStatusLabel3.Text = "E:";
+            this.btnStopCNC.Location = new System.Drawing.Point(17, 16);
+            this.btnStopCNC.Name = "btnStopCNC";
+            this.btnStopCNC.Size = new System.Drawing.Size(95, 23);
+            this.btnStopCNC.TabIndex = 51;
+            this.btnStopCNC.Text = "Stop";
+            this.btnStopCNC.UseVisualStyleBackColor = true;
+            this.btnStopCNC.Click += new System.EventHandler(this.btnStopCNC_Click);
             // 
-            // E0Val
+            // btnPauseCNC
             // 
-            this.E0Val.AutoSize = false;
-            this.E0Val.Name = "E0Val";
-            this.E0Val.Size = new System.Drawing.Size(100, 17);
-            this.E0Val.Text = "0";
-            this.E0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnPauseCNC.Location = new System.Drawing.Point(17, 45);
+            this.btnPauseCNC.Name = "btnPauseCNC";
+            this.btnPauseCNC.Size = new System.Drawing.Size(95, 23);
+            this.btnPauseCNC.TabIndex = 79;
+            this.btnPauseCNC.Text = "Pause";
+            this.btnPauseCNC.UseVisualStyleBackColor = true;
+            this.btnPauseCNC.Click += new System.EventHandler(this.btnPauseCNC_Click);
             // 
-            // E1Val
+            // btnResumeCNC
             // 
-            this.E1Val.AutoSize = false;
-            this.E1Val.Name = "E1Val";
-            this.E1Val.Size = new System.Drawing.Size(100, 17);
-            this.E1Val.Text = "0";
-            this.E1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnResumeCNC.Location = new System.Drawing.Point(17, 74);
+            this.btnResumeCNC.Name = "btnResumeCNC";
+            this.btnResumeCNC.Size = new System.Drawing.Size(95, 23);
+            this.btnResumeCNC.TabIndex = 80;
+            this.btnResumeCNC.Text = "Resume";
+            this.btnResumeCNC.UseVisualStyleBackColor = true;
+            this.btnResumeCNC.Click += new System.EventHandler(this.btnResumeCNC_Click);
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(303, 63);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(52, 13);
+            this.label9.TabIndex = 81;
+            this.label9.Text = "Feedrate:";
+            // 
+            // lbFeedrate
+            // 
+            this.lbFeedrate.AutoSize = true;
+            this.lbFeedrate.Location = new System.Drawing.Point(361, 63);
+            this.lbFeedrate.Name = "lbFeedrate";
+            this.lbFeedrate.Size = new System.Drawing.Size(13, 13);
+            this.lbFeedrate.TabIndex = 82;
+            this.lbFeedrate.Text = "0";
+            // 
+            // tbFeedrateOverride
+            // 
+            this.tbFeedrateOverride.LargeChange = 20;
+            this.tbFeedrateOverride.Location = new System.Drawing.Point(299, 101);
+            this.tbFeedrateOverride.Maximum = 200;
+            this.tbFeedrateOverride.Minimum = 10;
+            this.tbFeedrateOverride.Name = "tbFeedrateOverride";
+            this.tbFeedrateOverride.Size = new System.Drawing.Size(129, 45);
+            this.tbFeedrateOverride.TabIndex = 83;
+            this.tbFeedrateOverride.TickFrequency = 10;
+            this.tbFeedrateOverride.Value = 100;
+            this.tbFeedrateOverride.Scroll += new System.EventHandler(this.tbFeedrateOverride_Scroll);
+            // 
+            // label10
+            // 
+            this.label10.AutoSize = true;
+            this.label10.Location = new System.Drawing.Point(303, 82);
+            this.label10.Name = "label10";
+            this.label10.Size = new System.Drawing.Size(50, 13);
+            this.label10.TabIndex = 84;
+            this.label10.Text = "Override:";
+            // 
+            // lbFeedrateOverride
+            // 
+            this.lbFeedrateOverride.AutoSize = true;
+            this.lbFeedrateOverride.Location = new System.Drawing.Point(361, 81);
+            this.lbFeedrateOverride.Name = "lbFeedrateOverride";
+            this.lbFeedrateOverride.Size = new System.Drawing.Size(13, 13);
+            this.lbFeedrateOverride.TabIndex = 85;
+            this.lbFeedrateOverride.Text = "0";
+            // 
+            // btnDoStep
+            // 
+            this.btnDoStep.Location = new System.Drawing.Point(17, 103);
+            this.btnDoStep.Name = "btnDoStep";
+            this.btnDoStep.Size = new System.Drawing.Size(95, 23);
+            this.btnDoStep.TabIndex = 86;
+            this.btnDoStep.Text = "Do Step";
+            this.btnDoStep.UseVisualStyleBackColor = true;
+            this.btnDoStep.Click += new System.EventHandler(this.btnDoStep_Click);
+            // 
+            // cbStepMode
+            // 
+            this.cbStepMode.AutoSize = true;
+            this.cbStepMode.Location = new System.Drawing.Point(17, 138);
+            this.cbStepMode.Name = "cbStepMode";
+            this.cbStepMode.Size = new System.Drawing.Size(78, 17);
+            this.cbStepMode.TabIndex = 87;
+            this.cbStepMode.Text = "Step Mode";
+            this.cbStepMode.UseVisualStyleBackColor = true;
+            this.cbStepMode.CheckedChanged += new System.EventHandler(this.cbStepMode_CheckedChanged);
+            // 
+            // groupBox7
+            // 
+            this.groupBox7.Controls.Add(this.cbStepMode);
+            this.groupBox7.Controls.Add(this.btnDoStep);
+            this.groupBox7.Controls.Add(this.btnResumeCNC);
+            this.groupBox7.Controls.Add(this.btnPauseCNC);
+            this.groupBox7.Controls.Add(this.btnStopCNC);
+            this.groupBox7.Location = new System.Drawing.Point(1167, 150);
+            this.groupBox7.Name = "groupBox7";
+            this.groupBox7.Size = new System.Drawing.Size(130, 203);
+            this.groupBox7.TabIndex = 88;
+            this.groupBox7.TabStop = false;
+            this.groupBox7.Text = "CNC controls";
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1310, 501);
+            this.Controls.Add(this.groupBox7);
+            this.Controls.Add(this.lbFeedrateOverride);
+            this.Controls.Add(this.label10);
+            this.Controls.Add(this.tbFeedrateOverride);
+            this.Controls.Add(this.lbFeedrate);
+            this.Controls.Add(this.label9);
+            this.Controls.Add(this.groupBox6);
             this.Controls.Add(this.groupBox5);
             this.Controls.Add(this.groupBox4);
             this.Controls.Add(this.groupBox3);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
-            this.Controls.Add(this.label9);
             this.Controls.Add(this.btnResetLimit);
             this.Controls.Add(this.extruderUpDown);
             this.Controls.Add(this.lblExtrusionSpeed);
@@ -1367,6 +1501,10 @@
             this.groupBox4.ResumeLayout(false);
             this.groupBox4.PerformLayout();
             this.groupBox5.ResumeLayout(false);
+            this.groupBox6.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).EndInit();
+            this.groupBox7.ResumeLayout(false);
+            this.groupBox7.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -1467,7 +1605,6 @@
         private System.Windows.Forms.Button btnSyncRestart;
         private System.Windows.Forms.Button btnSyncDisable;
         private System.Windows.Forms.Button btnSyncEnable;
-        private System.Windows.Forms.Label label9;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.GroupBox groupBox2;
@@ -1493,6 +1630,18 @@
         private System.Windows.Forms.ToolStripStatusLabel E1Val;
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel2;
         private System.Windows.Forms.ToolStripStatusLabel E0Val;
+        private System.Windows.Forms.GroupBox groupBox6;
+        private System.Windows.Forms.Button btnStopCNC;
+        private System.Windows.Forms.Button btnPauseCNC;
+        private System.Windows.Forms.Button btnResumeCNC;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Label lbFeedrate;
+        private System.Windows.Forms.TrackBar tbFeedrateOverride;
+        private System.Windows.Forms.Label label10;
+        private System.Windows.Forms.Label lbFeedrateOverride;
+        private System.Windows.Forms.Button btnDoStep;
+        private System.Windows.Forms.CheckBox cbStepMode;
+        private System.Windows.Forms.GroupBox groupBox7;
     }
 }
 

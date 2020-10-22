@@ -109,6 +109,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         List<Axis> SynchronizedAxes { get; }
 
+
+        /// <summary>
+        /// Get the current percentage progress through a print
+        /// </summary>
+        double PrintProgress { get; }
+
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
         /// </summary>
@@ -207,10 +213,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="z"></param>
         /// <param name="safeZFirst"></param>
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
-        /// <summary>
-        /// Stats the printing form CNC
-        /// </summary>
-        void StartCNC();
+        
         /// <summary>
         /// Stop the specified Axis
         /// </summary>
@@ -221,11 +224,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="stepMode"></param>
         void SetCNCStepMode(ON_OFF stepMode);
-        /// <summary>
-        /// Modifies the commanded feedrate by the percentage value
-        /// </summary>
-        /// <param name="percentage"></param>
-        void SetFeedRateOverride(int percentage);
         /// <summary>
         /// Starts Auto Bed Level Routine
         /// </summary>
@@ -385,11 +383,48 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void OpenDataBack();
 
+        #region CNC Commands
+        /// <summary>
+        /// Stats the printing form CNC
+        /// </summary>
+        void StartCNC();
 
         /// <summary>
-        /// Get the current percentage progress through a print
+        /// Stops CNC motion at the end of current motion.
         /// </summary>
-        double PrintProgress { get; }
+        void StopCNC();
+
+        /// <summary>
+        /// Decrease speed to 0 along the trayectory of the CNC motion
+        /// </summary>
+        void PauseCNC();
+
+        /// <summary>
+        /// Resumes paused CNC motion
+        /// </summary>
+        void ResumeCNC();
+
+        /// <summary>
+        /// Executes a single buffered command on CNC motion
+        /// </summary>
+        void DoStepCNC();
+
+        /// <summary>
+        /// Enables or disables the step mode on the CNC
+        /// </summary>
+        ON_OFF StepMode { get; set; }
+
+        /// <summary>
+        ///  Used by the user to scale the CNC speed (and acceleration/deceleration) along the CNC path. 
+        ///  By affecting the speed and acceleration/deceleration, the feedrate override actually affects the duration of time that will be needed to perform the CNC motion.
+        /// A value of 100 (%) means that the motion will be according to the values defined in the CNC FIFO segments.
+        /// A value of 50 (%), for example, means that the CNC will be performed at twice the time that was needed to perform the nominal CNC motion as defined in the CNC FIFO.
+        /// </summary>
+        int FeedrateOverride { get; set; }
+
+        #endregion
+
+
 
     }
 }

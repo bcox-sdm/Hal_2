@@ -37,6 +37,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkXPosition { get; set; }
         public double ParkYPosition { get; set; }
         public double ParkZDistance { get; set; }
+        public double Speed => Math.Sqrt(Math.Pow(X.Velocity, 2) + Math.Pow(Y.Velocity, 2));
 
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)
         {

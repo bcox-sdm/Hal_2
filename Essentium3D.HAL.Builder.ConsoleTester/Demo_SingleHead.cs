@@ -58,7 +58,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
 
                 //Configure and Prepare CNC
                 product.SetCNCStepMode(ON_OFF.OFF);
-                product.SetFeedRateOverride(100);
+                product.FeedrateOverride = 100;
 
                 product.ActiveToolHead = 0;
                 product.EnableHeater();

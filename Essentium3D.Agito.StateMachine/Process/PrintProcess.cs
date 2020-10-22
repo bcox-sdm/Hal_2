@@ -627,7 +627,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetOverride(double percentage)
         {
-            _product.SetFeedRateOverride((int)percentage); //need to do some testing to figure out how to handle this cast properly
+            _product.FeedrateOverride = (int)percentage; //need to do some testing to figure out how to handle this cast properly
         }
 
         /* 

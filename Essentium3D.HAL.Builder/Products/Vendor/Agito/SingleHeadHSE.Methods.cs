@@ -376,7 +376,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SyncAxes_Disable();
             SyncAxes_Home();
             Z1.Home();
-            Thread.Sleep(3000);
+            Thread.Sleep(3000); 
             foreach(MainAxis axis in MainAxes)
             {
                 if (axis == Z1)
