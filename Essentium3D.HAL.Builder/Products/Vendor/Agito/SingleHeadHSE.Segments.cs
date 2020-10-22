@@ -103,21 +103,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {_segmentList.Count}");
             SegmentTotal = _segmentList.Count;
-            int[] initialPositions = Controller0.CNCA.PushInitialPosition();
             
             string fullFileName = FileToProcess + "_DEBUG.txt";
             File.Delete(fullFileName);
             using (StreamWriter w = File.AppendText(fullFileName))
             {
-                w.WriteLine(CNCSegmentTypes.Get_T7_SetInitialPositions(Controller0.CNCA.GetPortIds(),
-                                                                       initialPositions).ToUserProgram());
                 w.WriteLine(UserProgram.ConvertToUserProgram(_segmentList),0);
             }
-            //Process.Start("notepad.exe", fullFileName);
             FillBuffer();
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
             int i = 0;
-            Controller0.CNCA.InvolvedAxes.ForEach(a => a.SetPosition(initialPositions[i++], true));
             Controller0.CNCA.Start();
            
         }
