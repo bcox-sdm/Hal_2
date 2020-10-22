@@ -209,9 +209,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     double speed;
                     
                     if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
-                        speed = Z1.ConvertToUserUnits(Controller0.CNCA.Speed);
+                        speed = 0;
                     else
-                        speed = X0.ConvertToUserUnits(Controller0.CNCA.Speed);
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
                     return speed;
                 }
                 else

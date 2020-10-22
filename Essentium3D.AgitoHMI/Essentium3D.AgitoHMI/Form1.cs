@@ -575,7 +575,7 @@ namespace Essentium3D.AgitoHMI
 
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
-                        lbFeedrate.Text = $"{product.Feedrate}";
+                        lbFeedrate.Text = $"{product.Feedrate:00.00}";
                     });
 
                     lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
