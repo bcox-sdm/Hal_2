@@ -19,6 +19,7 @@ using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
+using Essentium3D.Agito.StateMachine.StatesConfiguration;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -76,6 +77,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             OffStateConfiguration.Configure(_product, Machine);
             ConnectStateConfiguration.Configure(_product, Machine);
             ReadyStateConfiguration.Configure(_product, Machine);
+            BedLevelStateConfiguration.Configure(_product, Machine);
             HomingStateConfiguration.Configure(_product, Machine);
             JogVelStateConfiguration.Configure(_product, Machine, JogVelTrigger);
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
@@ -158,8 +160,13 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.RECOVER:
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
+                case MainState.BED_LEVELING:
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
+                    break;
                 default:
                     im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
                     break;
             }
             return im;
@@ -172,9 +179,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SetActiveToolhead(int toolheadIndex)
+        public void SetActiveToolHead(int toolheadIndex)
         {
-            _product.ActiveToolHead = toolheadIndex;
+            if (toolheadIndex < _product.ToolHeads.Count)
+                _product.ActiveToolHead = toolheadIndex;
         }
 
         /// <summary>
@@ -192,9 +200,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             if (CurrentState == MainState.READY)
             {
-                _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-                _product.ToolHeads[0].Extruder.Disable();
-                _product.StartABL();
+                BedLevel();
             }
         }
 
@@ -624,13 +630,19 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.SetFeedRateOverride((int)percentage); //need to do some testing to figure out how to handle this cast properly
         }
 
+        /* 
+        public void Park()
+        {
+            Park();
+        }
+        */
+
         /// <summary>
         ///
         /// </summary>
         public void SetParkPositionE(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position;
         }
 
         /// <summary>
@@ -638,8 +650,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionX(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position;
         }
 
         /// <summary>
@@ -647,8 +658,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionY(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position;
         }
 
         /// <summary>
@@ -656,8 +666,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionZ(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position;
         }
 
         /// <summary>
@@ -730,7 +739,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionX(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position; //Still needs to be implemented
+            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position;
             throw new NotImplementedException();
         }
 
@@ -739,7 +748,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionY(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position; //Still needs to be implemented
+            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position;
             throw new NotImplementedException();
         }
 
@@ -748,7 +757,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionZ(double Position)
         {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position; //Still needs to be implemented
+            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position;
             throw new NotImplementedException();
         }
 
@@ -868,12 +877,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetHozzleCTE(double value)
         {
             throw new NotImplementedException();
-        }
-
-        public void SetActiveToolHead(int head)
-        {
-            if (head < _product.ToolHeads.Count)
-            _product.ActiveToolHead = head;
         }
 
         #endregion Set Values

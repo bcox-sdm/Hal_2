@@ -56,7 +56,7 @@ namespace Essentium3D.Agito.Domain
             return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");
         }
 
-        private readonly object lockMe = new object();
+        private static readonly object lockMe = new object();
 
         /// <summary>
         /// Synchronous message to Agito Controller

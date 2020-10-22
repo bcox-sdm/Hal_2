@@ -1,0 +1,76 @@
+﻿using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.AgitoController;
+using Essentium3D.AgitoController.States;
+using Essentium3D.AgitoController.Triggers;
+using Essentium3D.HAL.Builder.Interfaces;
+using Stateless;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
+{
+    class BedLevelStateConfiguration : IStateConfiguration
+    {
+        private static IProduct _product;
+        private static StateMachine<MainState, MainTrigger> _machine;
+        private static Task _bedLevelTask;
+
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        {
+            _product = routines;
+            _machine = machine;
+            _machine.Configure(MainState.BED_LEVELING)
+                .SubstateOf(MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER)
+                .Permit(MainTrigger.GoToReady, MainState.READY)
+                .Permit(MainTrigger.Halt, MainState.READY)
+                .OnEntry(OnEntry)
+                .OnExit(OnExit);
+        }
+
+        private static void OnEntry()
+        {
+            Logger.WriteLine("In BedLevel OnEntry");
+
+            // Start Auto Bed Leveling thread
+            Task.Run(() => BedLevel());
+        }
+
+        private static void BedLevel()
+        {
+            try
+            {
+                _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                _product.ToolHeads[0].Extruder.Disable();
+                _bedLevelTask = Task.Run(() => _product.StartABL());
+
+                Thread.Sleep(50);
+
+                while (_product.IsABLActive)
+                {
+                    Thread.Sleep(100);
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.WriteLine("Error OnEntry of BedLevel Routine");
+                _product.Halt();
+                _machine.Fire(MainTrigger.CriticalError);
+            }
+
+            _machine.Fire(MainTrigger.GoToReady);
+        }
+
+        private static void OnExit()
+        {
+            Logger.WriteLine("In BedLevel OnExit");
+            _product.Halt();
+            _bedLevelTask.Wait();
+        }
+    }
+}

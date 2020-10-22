@@ -11,6 +11,8 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Text;
+using System.ComponentModel;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -21,12 +23,45 @@ namespace Essentium3D.AgitoHMI
         private bool[] heaterEnabled = { false, false };
         private int[] heaterTemps = { 220, 220 };
         private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
+        private int oldLength = 0;
+
+        StringBuilder stringBuilder = new StringBuilder();
+
+        public class FormTextWriter : TextWriter
+        {
+            static StringBuilder sb;
+            public FormTextWriter(StringBuilder s)
+            {
+                sb = s;
+            }
+
+            public override void Write(char value)
+            {
+                lock (sb)
+                {
+                    sb.Append(value);
+                }
+            }
+
+            public override void Write(string value)
+            {
+                lock (sb)
+                {
+                    sb.Append(value);
+                }
+            }
+
+            public override Encoding Encoding
+            {
+                get { return Encoding.ASCII; }
+            }
+        }
 
 
         public Form1()
         {
             InitializeComponent();
-            Console.SetOut(new ConsoleRedirect(debugText));
+            Console.SetOut(new FormTextWriter(stringBuilder));
 
             EnableUIButtons(false);
 
@@ -115,7 +150,8 @@ namespace Essentium3D.AgitoHMI
                 product.StartRefreshData(500);
 
                 connected = true;
-                StartMonitoring();
+                //StartMonitoring();
+                statusStripWorker.RunWorkerAsync();
 
                 btnConnect.Text = "Disconnect";
                 //Logger.WriteLine("Connected");
@@ -300,64 +336,6 @@ namespace Essentium3D.AgitoHMI
 
         private readonly IProduct product;
 
-        private void StartMonitoring()
-        {
-            Thread monThread = new Thread(MonProc);
-            monThread.IsBackground = true;
-            monThread.Start();
-        }
-
-        private void MonProc()
-        {
-            while (product.IsConnected)
-            {
-                try
-                {
-                    if (product?.ToolHeads?.Count >= 2)
-                    {
-                        //X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
-                        //Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
-                        //Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
-                        T1Val.Text = $"{product.GetHeaterTemp(1):00.00}/{product.GetHeaterSetPoint(1):00.00} {(ON_OFF)product.ToolHeads[1].Heater.StatusParams.MotorOn}";
-                        
-                        lbX1Home.Text = $"{product.ToolHeads[1].X.StatusParams.HomingStat}";
-                        lbY1Home.Text = $"{product.ToolHeads[1].Y.StatusParams.HomingStat}";
-                        //X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
-                        //Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
-                        //Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
-                        T0Val.Text = $"{product.GetHeaterTemp(0):00.00}/{product.GetHeaterSetPoint(0):00.00} {(ON_OFF)product.ToolHeads[0].Heater.StatusParams.MotorOn}";
-                        
-                        lbX0Home.Text = $"{product.ToolHeads[0].X.StatusParams.HomingStat}";
-                        lbY0Home.Text = $"{product.ToolHeads[0].Y.StatusParams.HomingStat}";
-                        lbZ1Home.Text = $"{product.ToolHeads[0].Z.StatusParams.HomingStat}";
-
-                        lbZ2Home.Invoke((MethodInvoker)delegate ()
-                        {
-                            lbZ2Home.Text = $"{product.SynchronizedAxes[0].StatusParams.HomingStat}";
-                        });
-
-                        lbZ3Home.Invoke((MethodInvoker)delegate ()
-                        {
-                            lbZ3Home.Text = $"{product.SynchronizedAxes[1].StatusParams.HomingStat}";
-                        });
-
-                        lbSyncStatus.Invoke((MethodInvoker)delegate ()
-                        {
-                            lbSyncStatus.Text = $"{product.IsSynchronized}";
-                        });
-
-                        //Sensors
-                        Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
-                        Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
-                        lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
-                    }
-                }
-                catch (AgitoException) { }
-                catch (Exception /*ex*/) { }
-                Thread.Sleep(500);
-            }
-        }
-
         private void btnAbort_Click(object sender, EventArgs e)
         {
             product.AbortAll();
@@ -369,7 +347,7 @@ namespace Essentium3D.AgitoHMI
         {
             product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
             product.ToolHeads[0].Extruder.Disable();
-            product.StartABL();
+            Task.Run(() => product.StartABL());
             //product.StartTouchRoutine(mre);
         }
 
@@ -534,6 +512,75 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine(ex.ToString());
             }
+        }
+
+        private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
+        {
+            IProduct p = product as IProduct;
+            BackgroundWorker worker = sender as BackgroundWorker;
+            while (connected && p.IsConnected)
+            {
+                worker.ReportProgress(0);
+                Thread.Sleep(50);
+            }
+        }
+
+        private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
+        {
+            IProduct p = product as IProduct;
+            debugText.Text = stringBuilder.ToString();
+            debugText.SelectionStart = debugText.Text.Length;
+            if (debugText.Text.Length != oldLength)
+            {
+                debugText.ScrollToCaret();
+            }
+            oldLength = debugText.Text.Length;
+            try
+            {
+                if (product?.ToolHeads?.Count >= 2)
+                {
+                    X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
+                    Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
+                    Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
+                    E1Val.Text = $"{product.ToolHeads[1].Extruder.Position:00.00}/{product.ToolHeads[1].Extruder.CurrentParams.MotorCurr:00.00}";
+                    T1Val.Text = $"{product.GetHeaterTemp(1):00.00}/{product.GetHeaterSetPoint(1):00.00} {(ON_OFF)product.ToolHeads[1].Heater.StatusParams.MotorOn}";
+
+                    lbX1Home.Text = $"{product.ToolHeads[1].X.StatusParams.HomingStat}";
+                    lbY1Home.Text = $"{product.ToolHeads[1].Y.StatusParams.HomingStat}";
+
+                    X0Val.Text = $"{product.ToolHeads[0].X.Position:00.00}";
+                    Y0Val.Text = $"{product.ToolHeads[0].Y.Position:00.00}";
+                    Z0Val.Text = $"{product.ToolHeads[0].Z.Position:00.00}";
+                    E0Val.Text = $"{product.ToolHeads[0].Extruder.Position:00.00}/{product.ToolHeads[0].Extruder.CurrentParams.MotorCurr:00.00}";
+                    T0Val.Text = $"{product.GetHeaterTemp(0):00.00}/{product.GetHeaterSetPoint(0):00.00} {(ON_OFF)product.ToolHeads[0].Heater.StatusParams.MotorOn}";
+
+                    lbX0Home.Text = $"{product.ToolHeads[0].X.StatusParams.HomingStat}";
+                    lbY0Home.Text = $"{product.ToolHeads[0].Y.StatusParams.HomingStat}";
+                    lbZ1Home.Text = $"{product.ToolHeads[0].Z.StatusParams.HomingStat}";
+
+                    lbZ2Home.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbZ2Home.Text = $"{product.SynchronizedAxes[0].StatusParams.HomingStat}";
+                    });
+
+                    lbZ3Home.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbZ3Home.Text = $"{product.SynchronizedAxes[1].StatusParams.HomingStat}";
+                    });
+
+                    lbSyncStatus.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbSyncStatus.Text = $"{product.IsSynchronized}";
+                    });
+
+                    //Sensors
+                    Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
+                    Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
+                    lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
+                }
+            }
+            catch (AgitoException) { }
+            catch (Exception /*ex*/) { }
         }
     }
 }
