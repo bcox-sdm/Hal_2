@@ -148,12 +148,6 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         List<Register> RegistersList { get; set; }
         #endregion
-
-
-        /// <summary>
-        /// TBD. Depecrated Propertie to access controller by this tag
-        /// </summary>
-        public int Order { get; set; }
         
     }
 }

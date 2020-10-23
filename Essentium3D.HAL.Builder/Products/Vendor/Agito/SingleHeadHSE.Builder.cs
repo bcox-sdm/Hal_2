@@ -139,14 +139,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private void Controller2_AllStatErrorEvent(object sender, string error)
         {
-            Logger.WriteLine($"AllStatErrorEvent_0: {error}");
-            Logger.WriteLine("-----------------------------");
+            Logger.WriteLine($"AllStatErrorEvent on {Messenger2.IpAddress}: \n {error} \n ------------------------------");
         }
 
         private void Controller0_AllStatErrorEvent(object sender, string error)
         {
-            Logger.WriteLine($"AllStatErrorEvent_2: {error}");
-            Logger.WriteLine("-----------------------------");
+            Logger.WriteLine($"AllStatErrorEvent on {Messenger0.IpAddress}: \n {error} \n ------------------------------");
+            
         }
 
         /// <summary>
