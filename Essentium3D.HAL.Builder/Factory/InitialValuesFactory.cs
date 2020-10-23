@@ -83,32 +83,6 @@ namespace Essentium3D.HAL.Builder.Factory
             result.Corner.RadiusOnError = (RadiusOrError)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_RADIUSORERROR)));
             result.Corner.Type = (CornerType)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", CORNER_TYPE)));
 
-
-            XmlNodeList nodeList = ConfigurationFileReader.Instance.GetValuesListFromXPath(configurationDocument, DEFAULTXMLFILENAMESPACE.Replace("{0}", TOOLHEAD));
-            result.ToolHeads = new List<InitialValuesToolHeadConfiguration>();
-            foreach (XmlNode node in nodeList)
-            {
-                InitialValuesToolHeadConfiguration toolhead = new InitialValuesToolHeadConfiguration();
-                toolhead.JumpVelocities = new List<InitialConfigurationAxisValue>();
-                toolhead.MaxAxisAcceleration = new List<InitialConfigurationAxisValue>();
-                foreach (XmlNode child in node.SelectNodes(JUMPVELOCITES))
-                {
-                    InitialConfigurationAxisValue value = new InitialConfigurationAxisValue();
-                    value.Axis = child.SelectSingleNode(AXIS).InnerText;
-                    value.Value = double.Parse( child.SelectSingleNode(VALUE).InnerText);
-                    toolhead.JumpVelocities.Add(value);
-                }
-
-                foreach (XmlNode child in node.SelectNodes(MAxAxisACCELERATION))
-                {
-                    InitialConfigurationAxisValue value = new InitialConfigurationAxisValue();
-                    value.Axis = child.SelectSingleNode(AXIS).InnerText;
-                    value.Value = double.Parse(child.SelectSingleNode(VALUE).InnerText);
-                    toolhead.MaxAxisAcceleration.Add(value);
-                }
-                toolhead.Id = int.Parse(node.SelectSingleNode(ID).InnerText);
-                result.ToolHeads.Add(toolhead);
-            }
             return result;
         }
     }

@@ -23,6 +23,7 @@ namespace Essentium3D.HAL.Builder.Configuration
         public static string CONTROLLER = "Controller";
         public static string CNC_AXIS = "CNCAxis";
         public static string REGISTER = "Register";
+        public static string TOOLHEAD = "Toolhead";
 
         public static string X0 = "X0.xml";
         public static string X1 = "X1.xml";
@@ -46,12 +47,11 @@ namespace Essentium3D.HAL.Builder.Configuration
         public static string CONTROLLER_1 = "Controller1.xml";
         public static string CONTROLLER_2 = "Controller2.xml";
 
-        public static string TOOLHEAD_0 = "T0";
-        public static string TOOLHEAD_1 = "T1";
+        public static string TOOLHEAD_0 = "T0.xml";
+        public static string TOOLHEAD_1 = "T1.xml";
 
 
         public static string CNCINITCONFIG = "CNCInitConfig.xml";
-
 
     }
 }

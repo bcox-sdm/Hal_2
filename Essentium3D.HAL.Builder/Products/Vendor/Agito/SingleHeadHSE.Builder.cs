@@ -16,7 +16,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class SingleHeadHSE : IBuilder
     {
         #region Config Files Namespaces
-        private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
+        private string singleHeadNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
         //private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
         //private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
         //private string commonNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.COMMON}";
@@ -82,17 +82,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateAxes()
         {
-            X0 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X0}", Messenger0); //X xml configuration file
-            Y0 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y0}", Messenger0); //Y xml configuration file
-            Z1 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z1}", Messenger0); //Z1 xml configuration file
-            E0 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_0}", Messenger0); //E xml configuration file
+            X0 = MainAxisFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X0}", Messenger0); //X xml configuration file
+            Y0 = MainAxisFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y0}", Messenger0); //Y xml configuration file
+            Z1 = MainAxisFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z1}", Messenger0); //Z1 xml configuration file
+            E0 = ExtruderFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_0}", Messenger0); //E xml configuration file
 
-            Z2 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z2}", Messenger2); //Z2 xml configuration file
-            Z3 = AxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z3}", Messenger2); //Z3 xml configuration file
+            Z2 = AxisFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z2}", Messenger2); //Z2 xml configuration file
+            Z3 = AxisFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Z3}", Messenger2); //Z3 xml configuration file
 
             // Messenger0 is the CNC messenger
             // Messenger2 is the default messenger used by non-cnc mode
-            H0 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_0}", Messenger2, Messenger0); //H xml configuration file
+            H0 = HeaterFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_0}", Messenger2, Messenger0); //H xml configuration file
         }
 
         /// <summary>
@@ -124,11 +124,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateControllers()
         {
-            Controller0 = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", new ControllerConfiguration(), Controller0Axes, Controller0Registers, Messenger0);
+            Controller0 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", new ControllerConfiguration(), Controller0Axes, Controller0Registers, Messenger0);
             Controller0.AllStatRefreshPeriod = 500;
             Controller0.AllStatErrorEvent -= Controller0_AllStatErrorEvent;
             Controller0.AllStatErrorEvent += Controller0_AllStatErrorEvent;
-            Controller2 = ControllerFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_2}", new ControllerConfiguration(), Controller2Axes, Controller2Registers, Messenger2);
+            Controller2 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_2}", new ControllerConfiguration(), Controller2Axes, Controller2Registers, Messenger2);
             Controller2.AllStatRefreshPeriod = 500;
             Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
             Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
@@ -172,8 +172,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             //Initialize CNC Axes
             Controller0.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
 
-            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", Controller0Registers, E0, cncExtruderNamespace);
-            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{defaultNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", Controller0Registers, H0, cncHeaterNamespace);
+            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{singleHeadNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", Controller0Registers, E0, cncExtruderNamespace);
+            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{singleHeadNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", Controller0Registers, H0, cncHeaterNamespace);
 
         }
 
@@ -182,16 +182,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateToolHead()
         {
-            DigitalInput touchSensor = new DigitalInput(X0, 8);
-            DigitalInput hozzleSafetyStatus = new DigitalInput(H0, 5);
-            DigitalOutput hozzleSafetyRelay = new DigitalOutput(H0, 1);
-            SlowPWM partFan = new SlowPWM(Messenger0,
+            
+
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, $"{singleHeadNamespace}.{XMLFileNames.TOOLHEAD}.{XMLFileNames.TOOLHEAD_0}"));
+             
+            ToolHeads[0].PartFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T0_ENABLE),
                                 new Register(Controller0_Registers.PART_FAN_T0_DUTY));
-
-            ToolHeads = new List<ToolHead>(){
-                ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, HSE_ToolHeadID.T0, partFan, touchSensor, hozzleSafetyStatus, hozzleSafetyRelay )
-             };
             ToolHeads[0].Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T0);
             ToolHeads[0].Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T0);
             ToolHeads[0].Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T0);
@@ -210,7 +207,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateInitialCncConfiguration()
         {
-            InitialCncConfiguration = InitialValuesFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
+            InitialCncConfiguration = InitialValuesFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
         }
 
 

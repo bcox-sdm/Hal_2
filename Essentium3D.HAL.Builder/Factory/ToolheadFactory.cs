@@ -43,8 +43,33 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay) 
+        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, string configurationPropertiesFile)
         {
+
+            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
+
+            InitialValuesToolHeadConfiguration toolheadConfig = new InitialValuesToolHeadConfiguration
+            {
+                Id = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Id"))),
+                Offset_X = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Offsets/X"))),
+                Offset_Y = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Offsets/Y"))),
+                Offset_Z = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Offsets/Z"))),
+                Offset_H = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Offsets/H"))),
+                Park_X = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Park/X"))),
+                Park_Y = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Park/Y"))),
+                Park_Z = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Park/Z"))),
+                Park_E = double.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "Park/E"))),
+                TouchSensorPort = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "TouchSensor/Port"))[0],
+                TouchSensorInputNum = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "TouchSensor/Input"))),
+                HozzleSafetyInputNum = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "HozzleSafety/Input"))),
+                HozzleSafetyOutputNum = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.TOOLHEAD.Replace("{0}", "HozzleSafety/Output"))),
+            };
+            return new ToolHead(axes, extruder, heater, toolheadConfig);
+        }
+
+    public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay) 
+        {
+
             return new ToolHead(axes, extruder, heater, id, partFan, touchSensor, hSafetyStatus, hSafetyRelay);
         }
     }
