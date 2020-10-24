@@ -43,6 +43,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void Build()
         {
+            CreateInitialConfigurations();
             CreateCommunicationPorts();
             CreateAxes();
             CreateAxesList();
@@ -51,8 +52,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateCncAxes();
             CreatePeripherals();
             CreateToolHead();
-            CreateInitialConfigurations();
-
         }
 
 
@@ -187,7 +186,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateToolHead()
         {
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, $"{singleHeadNamespace}.{XMLFileNames.TOOLHEAD_0}"));
+
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}"));
              
             ToolHeads[0].PartFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T0_ENABLE),
@@ -195,6 +195,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads[0].Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T0);
             ToolHeads[0].Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T0);
             ToolHeads[0].Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T0);
+            ToolHeads[0].TriggerDistance = MachineParameters.TriggerDistance_T0;
 
         }
 
@@ -209,6 +210,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == port);
             CalibrationSensor = new DigitalInput(calSensorAxis, InputNum);
+            UserParameters = JsonConvert.DeserializeObject<UserParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
+
 
         }
 

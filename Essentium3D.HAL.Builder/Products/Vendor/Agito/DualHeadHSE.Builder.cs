@@ -13,6 +13,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class DualHeadHSE : SingleHeadHSE
     {
         private string dualheadNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.DUAL_HEAD}";
+        private string configFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}";
+        private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
 
 
         public MainAxis X1, Y1; // gantry and head 
@@ -75,13 +77,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreateToolHead()
         {
             base.CreateToolHead();
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, $"{dualheadNamespace}.{XMLFileNames.TOOLHEAD_1}"));
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}"));
             ToolHeads[1].PartFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
                                 new Register(Controller0_Registers.PART_FAN_T1_DUTY));
             ToolHeads[1].Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T1);
             ToolHeads[1].Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T1);
             ToolHeads[1].Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T1);
+            ToolHeads[1].TriggerDistance = MachineParameters.TriggerDistance_T1;
         }
 
     }
