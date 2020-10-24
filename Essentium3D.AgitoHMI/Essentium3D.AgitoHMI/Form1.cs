@@ -68,6 +68,19 @@ namespace Essentium3D.AgitoHMI
             product = new DualHeadHSE();
 
             ToolheadDropdown.DataSource = toolheads;
+
+            InitializeScreen();
+        }
+
+        private void InitializeScreen()
+        {
+            tbZJogSpeed.Text = $"{product.UserParameters.ZSpeed}";
+            tbXYJogSpeed.Text = $"{product.UserParameters.XYSpeed}";
+            tbXoffsetT1.Text = $"{product.ToolHeads[1].Offsets[0]}";
+            tbYoffsetT1.Text = $"{product.ToolHeads[1].Offsets[1]}";
+            tbZoffsetT1.Text = $"{product.ToolHeads[1].Offsets[2]}";
+            extruderUpDown.Value = (decimal)product.UserParameters.ESpeed;
+
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
