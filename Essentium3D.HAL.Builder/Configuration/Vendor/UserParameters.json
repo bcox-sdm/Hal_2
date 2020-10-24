@@ -1,0 +1,11 @@
+{
+  "StanbyTemp_H0": 220.0,
+  "StanbyTemp_H1": 220.0,
+  "XYDistance": 100.0,
+  "ZDistance": 20.0,
+  "EDistance": 10.0,
+  "SafeZDistance": 25.0,
+  "XYSpeed": 100.0,
+  "ZSpeed": 25.0,
+  "ESpeed": 5.0
+}

@@ -189,70 +189,34 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\X1.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Y1.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\E1.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\H1.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\E0.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\H0.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\X0.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Y0.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z1.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z2.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Z3.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
     <None Include="app.config" />
+    <None Include="Configuration\Vendor\Agito\HSE\AgitoParameters.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Controller101.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Controller103.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\E1.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\H1.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\X1.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\Y1.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Messenger101.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Messenger103.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\E0.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\H0.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\X0.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\Y0.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\Z1.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\Z2.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\Axes\Z3.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\T0.json" />
+    <None Include="Configuration\Vendor\Agito\HSE\T1.json" />
+    <None Include="Configuration\Vendor\CNCParameters.json" />
+    <None Include="Configuration\Vendor\MachineParameters.json" />
+    <None Include="Configuration\Vendor\ProductParameters.json" />
+    <None Include="Configuration\Vendor\UserParameters.json" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Peripherals.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

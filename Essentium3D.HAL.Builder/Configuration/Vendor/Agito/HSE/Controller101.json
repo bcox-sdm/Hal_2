@@ -1,0 +1,6 @@
+{
+  "AllStatRefreshPeriod": 500,
+  "UploadRefreshPeriod": 200,
+  "DataLoggerGap": 10,
+  "DataLoggerMode": 0
+}

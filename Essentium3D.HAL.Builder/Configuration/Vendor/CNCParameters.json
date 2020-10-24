@@ -1,0 +1,9 @@
+{
+  "PathAcceleration": 10000.0,
+  "PathDeceleration": 10000.0,
+  "PathJerk": 6.0,
+  "VerticalAcceleration": 300.0,
+  "VerticalDeceleration": 300.0,
+  "VerticalJerk": 6.0,
+  "AgitoInternalFeedRateOverride": 100
+}

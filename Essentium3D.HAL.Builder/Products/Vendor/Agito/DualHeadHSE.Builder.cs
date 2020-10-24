@@ -14,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     {
         private string dualheadNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.DUAL_HEAD}";
         private string configFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}";
-        private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
+        private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
 
 
         public MainAxis X1, Y1; // gantry and head 
@@ -24,12 +24,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreateAxes()
         {
             base.CreateAxes();
-
-            X1 = MainAxisFactory.Instance.Create($"{dualheadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X1}", Messenger0); //X xml configuration file
-            Y1 = MainAxisFactory.Instance.Create($"{dualheadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y1}", Messenger0); //Y xml configuration file
-            E1 = ExtruderFactory.Instance.Create($"{dualheadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_1}", Messenger0); //E xml configuration file
-            H1 = HeaterFactory.Instance.Create($"{dualheadNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_1}", Messenger2, Messenger0);  //H xml configuration file
-
+            X1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X1}", Messenger0); 
+            Y1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y1}", Messenger0); 
+            E1 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E1}", Messenger0);
+            H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H1}", Messenger2, Messenger0);  
         }
 
         public override void CreateAxesList()
