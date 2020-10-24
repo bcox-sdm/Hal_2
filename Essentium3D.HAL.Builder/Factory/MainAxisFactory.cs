@@ -56,6 +56,7 @@ namespace Essentium3D.HAL.Builder.Factory
                 JumpVelocity = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "JumpVelocity"))),
                 HomeSensorInput = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.AXIS.Replace("{0}", "HomeSensorInput"))),
             };
+
             Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
 
             return new MainAxis(configuration, messenger, id);

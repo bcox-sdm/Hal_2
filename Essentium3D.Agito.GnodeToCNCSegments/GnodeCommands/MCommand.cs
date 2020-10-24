@@ -73,7 +73,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
             var toolHead = toolHeads[node.Machine.ActiveTool];
             var heaterAxis = toolHead.getHeater(); 
-            Register registerTempRef = heaterAxis.TemperatureReference;
+            Register registerTempRef = heaterAxis.Reg_TemperatureReference;
 
           
             T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)(node.Machine.ExtruderTemp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
@@ -87,9 +87,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
             var toolHead = toolHeads[node.Machine.ActiveTool];
             var heaterAxis = toolHead.getHeater();
-            Register registerTempRef = heaterAxis.TemperatureReference;
-            Register registerTemp = heaterAxis.Temperature;
-            Register registerAboveTemp = heaterAxis.AboveTemperature;
+            Register registerTempRef = heaterAxis.Reg_TemperatureReference;
+            Register registerTemp = heaterAxis.Reg_Temperature;
+            Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
 
             T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
                 registerTempRef.ArrayType,

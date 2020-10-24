@@ -147,7 +147,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
                 
-                product.StartRefreshData(500);
+                product.StartRefreshData();
 
                 connected = true;
                 //StartMonitoring();
@@ -266,7 +266,7 @@ namespace Essentium3D.AgitoHMI
                 return;
             }
 
-            product.SetCNCStepMode(ON_OFF.OFF);
+            product.StepMode = ON_OFF.OFF;
             product.FeedrateOverride = 100;
 
             int currentActiveToolhead = product.ActiveToolHead;

@@ -83,13 +83,14 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Configuration\HSEFileNames.cs" />
+    <Compile Include="Configuration\HSEFilePaths.cs" />
     <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller0_Registers.cs" />
     <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller1_Registers.cs" />
     <Compile Include="Configuration\Vendor\Agito\HSE\Common\Register\Controller2_Registers.cs" />
     <Compile Include="Configuration\XMLConfigurationParameters.cs" />
     <Compile Include="Configuration\XMLFileNames.cs" />
     <Compile Include="Configuration\XMLFileNamespaces.cs" />
-    <Compile Include="Factory\InitialValuesFactory.cs" />
     <Compile Include="Factory\Interfaces\IFactory.cs" />
     <Compile Include="Factory\MainAxisFactory.cs" />
     <Compile Include="Factory\ExtruderFactory.cs" />
@@ -188,10 +189,6 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Axis\Template\Default.xml" />
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Template\Default.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Controller\Controller0.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -207,22 +204,16 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Template\Default.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
     <EmbeddedResource Include="Configuration\Vendor\Agito\Messaging\Messenger2.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Template\Default.xml" />
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\X1.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Axis\Y1.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\Toolhead\T1.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\DualHead\T1.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
@@ -282,7 +273,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Toolhead\T0.xml">
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\T0.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
@@ -293,6 +284,11 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\Vendor\Agito\HSE\SingleHead\Peripherals.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.ErrorHandler.Connection;
 using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Segments;
 using System;
@@ -15,86 +16,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE
     {
-
-
-        private bool _start = false;
-
-        private async Task QueueSegments(ISourceBlock<IEnumerable<CNCSegment>> source)
-        {
-            int freeMemory = Controller0.CNCA.FreeSpace;
-            //#if DEBUG
-            //            freeMemory = 4;
-            //#endif
-
-            while (await source.OutputAvailableAsync())
-            {
-                freeMemory = Controller0.CNCA.FreeSpace;
-                var data = await source.ReceiveAsync();
-                List<CNCSegment> auxProcess = data.ToList();
-                try
-                {
-                    while (auxProcess.Any())
-                    {
-
-                        if (freeMemory > 256)
-                        {
-                            freeMemory = 128;
-                        }
-                        else
-                        {
-                            if (!_start)
-                            {
-                                StartCNC();
-                                _start = true;
-                            }
-                            freeMemory = 0;
-                        }
-
-                        int speceNeeded = 0;
-                        var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + x.Parameters.Count + 3) < (freeMemory - 64)).ToList();
-                        //var segmentsNew = auxProcess.TakeWhile(x => (speceNeeded = speceNeeded + 1) < freeMemory).ToList();
-
-                        if (segmentsNew.Count == 0)
-                        {
-                            await Task.Delay(10000);
-                        }
-
-
-                        auxProcess.RemoveRange(0, segmentsNew.Count);
-                        if (segmentsNew.Any())
-                        {
-                            //Logger.WriteLine("send package");
-                            Controller0.CNCA.PushMultipleSegments(segmentsNew);
-
-
-                            //#if DEBUG
-                            //                            freeMemory = 4;
-                            //#endif
-                        }
-
-                        await Task.Delay(100);
-                        freeMemory = Controller0.CNCA.FreeSpace;
-                    }
-                }
-                catch (Exception ex)
-                { }
-            }
-            if (!_start)
-            {
-                StartCNC();
-                _start = true;
-            }
-        }
-
-
         public virtual void StartCNC()
         {
-
             // File Conversion
             AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>());
             string FileToProcess = string.Empty;
             FileToProcess =Path.Combine(FileDirectory, FileName);
-            _segmentList = converter.CreateInitialConfigurations(InitialCncConfiguration);
+            _segmentList = converter.CreateInitialConfigurations(CNCParameters);
             _segmentList.AddRange(converter.GetInitialESync());
             _segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
 
@@ -112,7 +40,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             FillBuffer();
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
-            int i = 0;
             Controller0.CNCA.Start();
            
         }
@@ -144,9 +71,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             if (_segmentList.Any())
             {
+                //TODO: Move Constants to AgitoParameters
                 List<CNCSegment> subSegments = new List<CNCSegment>();
                 int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                int nextMemory = _segmentList.First().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                int nextMemory = _segmentList.First().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
                 while (freeMemory > nextMemory && _segmentList.Any())
                 {
                     int usedMemory = 0;
@@ -155,20 +83,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             _segmentList.Any())
                     {
                         subSegments.Add(_segmentList.First());
-                        usedMemory += _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                        usedMemory += _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; 
                         _segmentList.RemoveAt(0); // Remove first element
                         if (_segmentList.Any())
-                            nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                            nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; 
                     }
                     if (subSegments.Count > 0)
                     {
-                        Controller0.CNCA.PushMultipleSegments(subSegments);
+                        Controller0.CNCA.PushMultipleSegments(subSegments,AgitoParameters.DisableBulkSegments);
                         subSegments.Clear();
                     }
                     if (_segmentList.Any())
                         nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
                     freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                    //Logger.WriteLine($"Remaining CNC Commands: {_segmentList.Count}");
                 }
             }
             return _segmentList.Any();

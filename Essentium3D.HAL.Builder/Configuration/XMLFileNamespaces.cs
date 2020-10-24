@@ -19,6 +19,7 @@ namespace Essentium3D.HAL.Builder.Configuration
         public const string MESSAGING = "/Messaging/{0}";
 
         public const string TOOLHEAD = "/Toolhead/{0}";
+        public const string CAL_SENSOR = "/Peripherals/Sensors/Calibration/{0}";
 
     }
 }

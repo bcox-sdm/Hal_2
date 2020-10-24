@@ -244,7 +244,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
         private async void btnPrint_Click(object sender, EventArgs e)
         {
             EnableUIButtons(false);
-            _product.SetCNCStepMode(ON_OFF.OFF);
+            _product.StepMode = ON_OFF.OFF;
             _product.FeedrateOverride = 100;
 
             int currentActiveToolhead = _product.ActiveToolHead;

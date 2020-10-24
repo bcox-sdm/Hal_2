@@ -135,8 +135,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         #endregion State Machine Methods
 
         #region Get Values
-
-        public dynamic GetCurrentValues() => _product.CurrentValues();
+        
 
         public IPrinterImage GetStatus()
         {

@@ -1,8 +1,10 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Segments;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using MathNet.Numerics;
 using System;
@@ -12,7 +14,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE : IProduct
     {
+        public ProductParametersType ProductParameters { get; set; }
+        public MachineParametersType MachineParameters { get; set; }
+        public UserParametersType UserParameters { get; set; }
 
+        private AgitoParametersType AgitoParameters { get; set; }
         public double XYDistance { get; set; }
 
         public double ZDistance { get; set; }
@@ -75,6 +81,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 return isHomeSuccesful;
             }
         }
+
 
         public bool IsAborted { get; set; }
 

@@ -10,9 +10,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     {
         public override void StartCNC()
         {
-            //TODO Need an XML configuration value for 150 and 750
-            ToolHeads[1].X.SetPositionLimits(150, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
-            ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, 750);
+            X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
+            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.InitialConfiguration.MaxPositionLimit);
             base.StartCNC();
         }
     }

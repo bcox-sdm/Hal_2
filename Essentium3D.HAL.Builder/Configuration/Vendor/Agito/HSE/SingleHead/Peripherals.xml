@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Peripherals>
+  <Sensors>
+    <Calibration>
+      <Port>A</Port>
+      <Input>6</Input>
+    </Calibration>
+  </Sensors>
+</Peripherals>

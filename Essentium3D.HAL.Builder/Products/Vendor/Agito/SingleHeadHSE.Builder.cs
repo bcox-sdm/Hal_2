@@ -10,6 +10,13 @@ using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
+using System.Xml;
+using Essentium3D.ConfigurationReader;
+using System.Linq;
+using Newtonsoft.Json;
+using System.IO;
+using System;
+using Essentium3D.Agito.Domain.Parameters;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -17,6 +24,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     {
         #region Config Files Namespaces
         private string singleHeadNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.SINGLE_HEAD}";
+        private string configFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}";
+        private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
+        private string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
         //private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
         //private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
         //private string commonNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.COMMON}";
@@ -25,7 +35,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
-        public InitialCncValuesConfiguration InitialCncConfiguration { get; set; }
+        public CNCParametersType CNCParameters { get; set; }
+        
 
         /// <summary>
         /// Calls the build sequence to configure the product from the configuration files
@@ -40,7 +51,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateCncAxes();
             CreatePeripherals();
             CreateToolHead();
-            CreateInitialCncConfiguration();
+            CreateInitialConfigurations();
 
         }
 
@@ -124,12 +135,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateControllers()
         {
-            Controller0 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", new ControllerConfiguration(), Controller0Axes, Controller0Registers, Messenger0);
-            Controller0.AllStatRefreshPeriod = 500;
+            Controller0 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", Controller0Axes, Controller0Registers, Messenger0);
             Controller0.AllStatErrorEvent -= Controller0_AllStatErrorEvent;
             Controller0.AllStatErrorEvent += Controller0_AllStatErrorEvent;
-            Controller2 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_2}", new ControllerConfiguration(), Controller2Axes, Controller2Registers, Messenger2);
-            Controller2.AllStatRefreshPeriod = 500;
+            Controller2 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_2}", Controller2Axes, Controller2Registers, Messenger2);
             Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
             Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
             Controllers = new List<Controller> { Controller0, Controller2 };
@@ -161,18 +170,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             E0.CncSynchronizationEnabled = new Register(Controller0_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
             E0.SetRegisters();
 
-            H0.AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H0);
-            H0.MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H0);
-            H0.MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H0);
-            H0.Temperature = new Register(Controller0_Registers.TEMPERATURE_H0);
-            H0.TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H0);
+            H0.Reg_AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H0);
+            H0.Reg_MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H0);
+            H0.Reg_MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H0);
+            H0.Reg_Temperature = new Register(Controller0_Registers.TEMPERATURE_H0);
+            H0.Reg_TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H0);
             H0.SetRegisters();
 
             //Initialize CNC Axes
             Controller0.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
-
-            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{singleHeadNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.EXTRUDER_0}", Controller0Registers, E0, cncExtruderNamespace);
-            //CNCAxisRegisterFactory.Instance.SetCNCAxisRegistersList($"{singleHeadNamespace}.{XMLFileNames.CNC_AXIS}.{XMLFileNames.HEATER_0}", Controller0Registers, H0, cncHeaterNamespace);
 
         }
 
@@ -181,9 +187,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateToolHead()
         {
-            
-
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, $"{singleHeadNamespace}.{XMLFileNames.TOOLHEAD}.{XMLFileNames.TOOLHEAD_0}"));
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, $"{singleHeadNamespace}.{XMLFileNames.TOOLHEAD_0}"));
              
             ToolHeads[0].PartFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T0_ENABLE),
@@ -196,17 +200,39 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public virtual void CreatePeripherals()
         {
-            CalibrationSensor = new DigitalInput(X0, 6);
-            //TODO: Find a way to add IDigitalInputs and Outputs ToolHead related
+            //TODO SensorFactory
+            string configurationPropertiesFile = $"{singleHeadNamespace}.{XMLFileNames.PERIPHERALS}";
+            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
+
+            char port = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CAL_SENSOR.Replace("{0}", "Port"))[0];
+            int InputNum = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CAL_SENSOR.Replace("{0}", "Input")));
+
+            Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == port);
+            CalibrationSensor = new DigitalInput(calSensorAxis, InputNum);
 
         }
 
         /// <summary>
         /// Method to load CNC configuration
         /// </summary>
-        public virtual void CreateInitialCncConfiguration()
+        public virtual void CreateInitialConfigurations()
         {
-            InitialCncConfiguration = InitialValuesFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
+            
+            if(File.Exists($"{configFilePath}{HSEFileNames.CNC_PARAMS}"))
+            {
+                //TODO: Check if is the latest, if not update to latest
+                CNCParameters = JsonConvert.DeserializeObject<CNCParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CNC_PARAMS}"));
+            }
+            else
+            {
+                //TODO: Create Default file
+                throw new Exception($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS} do not exists");
+            }
+            //TODO: Create method to repeat code with next parameters
+            AgitoParameters = JsonConvert.DeserializeObject<AgitoParametersType>(File.ReadAllText($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
+            ProductParameters = JsonConvert.DeserializeObject<ProductParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
+            MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
+            UserParameters = JsonConvert.DeserializeObject<UserParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
         }
 
 

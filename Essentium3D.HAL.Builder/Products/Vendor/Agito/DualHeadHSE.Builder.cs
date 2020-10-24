@@ -53,11 +53,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             E1.CncSynchronizationEnabled = new Register(Controller0_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E1);
             E1.SetRegisters();
 
-            H1.AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H1);
-            H1.MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H1);
-            H1.MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H1);
-            H1.Temperature = new Register(Controller0_Registers.TEMPERATURE_H1);
-            H1.TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H1);
+            H1.Reg_AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H1);
+            H1.Reg_MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H1);
+            H1.Reg_MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H1);
+            H1.Reg_Temperature = new Register(Controller0_Registers.TEMPERATURE_H1);
+            H1.Reg_TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H1);
             H1.SetRegisters();
 
             //Add to Involved Axes using CNCA
@@ -67,9 +67,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreatePeripherals()
         {
             base.CreatePeripherals();
-            partFan_T1 = new SlowPWM(Messenger0,
-                new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
-                new Register(Controller0_Registers.PART_FAN_T1_DUTY));
         }
 
         /// <summary>
@@ -78,7 +75,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreateToolHead()
         {
             base.CreateToolHead();
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, $"{dualheadNamespace}.{XMLFileNames.TOOLHEAD}.{XMLFileNames.TOOLHEAD_1}"));
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, $"{dualheadNamespace}.{XMLFileNames.TOOLHEAD_1}"));
             ToolHeads[1].PartFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
                                 new Register(Controller0_Registers.PART_FAN_T1_DUTY));

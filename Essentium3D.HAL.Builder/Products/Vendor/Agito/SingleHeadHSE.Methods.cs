@@ -12,6 +12,7 @@ using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -22,14 +23,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE : IProduct
     {
-        /// <summary>
-        /// Enable/Disable CNC step mode
-        /// </summary>
-        /// <param name="stepMode"> Enable = True, Disable = False</param>
-        public void SetCNCStepMode(ON_OFF stepMode)
-        {
-            Controller0.CNCA.StepMode = stepMode;
-        }
 
         /// <summary>
         /// Sets the Feedrate Override for the CNC motion
@@ -38,42 +31,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void SetFeedRateOverride(int feedrateOverride)
         {
             Controller0.CNCA.Percents = feedrateOverride;
-        }
-
-        /// <summary>
-        /// Start CNC motion, requires that the Controller buffer is preloaded with segments.
-        /// </summary>
-        public void StartSyncCNC(AgitoConverter converter)
-        {
-            try
-            {
-                //DataBlocks  Dataflow Configuration
-                var blockOptions = new DataflowBlockOptions();
-                blockOptions.BoundedCapacity = InitialCncConfiguration.ComputerBufferSize;
-                blockOptions.EnsureOrdered = true;
-                var _buffer = new BufferBlock<IEnumerable<CNCSegment>>(blockOptions);
-
-                _start = false;
-                Controller0.CNCA.Clear();
-
-                string FileToProcess = string.Empty;
-                FileToProcess = FileDirectory.ToString() + FileName.ToString();
-
-                Task readFileTask = converter.ConvertFileAsync(_buffer, FileToProcess);
-                Task sendSegments = QueueSegments(_buffer);
-
-                if (readFileTask.IsFaulted)
-                    throw readFileTask.Exception;
-
-                if (sendSegments.IsFaulted)
-                    throw sendSegments.Exception;
-
-                Task.WaitAll(sendSegments, readFileTask);
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
         }
 
         public void AbortAll()
@@ -133,6 +90,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     axis.StartCommutation();
                     Thread.Sleep(1000);
                 }
+                //TODO: Replace Exception with Event
                 if (!axis.IsCommutated)
                     throw new Exception($"{axis.CNCName} is not commutated");
 
@@ -143,6 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                                  from Axis axis in cntrl.AxesList
                                  select axis)
             {
+                //TODO: Replace Exception with Event
                 if (!axis.NoFault)
                     throw new Exception($"{axis.CNCName} has a fault: {axis.ConFlt}");
             }
@@ -225,12 +184,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         #endregion Synchronize Axes Methods
-
-        public dynamic CurrentValues()
-        {
-            throw new NotImplementedException();
-        }
-
 
         public dynamic GetStatus()
         {
@@ -376,7 +329,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SyncAxes_Disable();
             SyncAxes_Home();
             Z1.Home();
-            Thread.Sleep(3000); 
+            Thread.Sleep(ProductParameters.HomeWaitZ); 
             foreach(MainAxis axis in MainAxes)
             {
                 if (axis == Z1)
@@ -398,17 +351,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 th.Y.SetPositionLimits(th.Y.InitialConfiguration.MinPositionLimit, th.Y.InitialConfiguration.MaxPositionLimit);
                 th.X.SetPosition(th.X.InitialConfiguration.HomePosition);
                 th.Y.SetPosition(th.Y.InitialConfiguration.HomePosition);
-                th.Z.SetPosition(th.Z.InitialConfiguration.HomePosition);
+                
             }
 
             //Set Home Positions
 
             SyncAxes_Disable();
-            SynchronizedAxes.ForEach(a => a.SetPositionLimits(a.InitialConfiguration.MinPositionLimit, a.InitialConfiguration.MaxPositionLimit));
-            SynchronizedAxes.ForEach(a => a.SetPosition(a.InitialConfiguration.HomePosition));
+            Z1.SetPosition(MachineParameters.ZHomePosition);
+            Z2.SetPosition(MachineParameters.ZHomePosition);
+            Z3.SetPosition(MachineParameters.ZHomePosition);
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ2, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ2);
+            Z3.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ3, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ3);
             //  TODO: Change to configuration file
             SyncAxes_Reset();
-            SyncAxes_SetOffsets(0, 0);
+            SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
         }
 
         public void EnableAll()
@@ -429,6 +386,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ToolHeads[ActiveToolHead].Z.MoveAbsolute(z, ZSpeed);
             while (safeZFirst & ToolHeads[ActiveToolHead].Z.IsInMotion)
             {
+                //TODO: Remove while loop
                 Thread.Sleep(500);
             }
             if (ToolHeads[ActiveToolHead].Z.ConFlt != ConFlt.NO_FAULT)
@@ -552,6 +510,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Abort();
+            //TODO: replace exception with return and event message
             int counter = 0;
             while (IsSynchronized)
             {
@@ -560,15 +519,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     throw new Exception("Not possible to Abort Sync Axes");
             }
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            SynchronizedAxes.ForEach(a => a.SetPositionLimits(a.InitialConfiguration.MinPositionLimit, a.InitialConfiguration.MaxPositionLimit));
-            SyncAxes_Reset();
+            SyncAxes_Disable();
+            Z1.SetPosition(0);
+            Z2.SetPosition(0);
+            Z3.SetPosition(0);
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z3.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             RecoverMachine();
         }
 
         public void SetHeaterTemp(double temp)
         {
             Heater heater = ToolHeads[ActiveToolHead].Heater;
-            Controller0.SetRegister<int>(heater.TemperatureReference.ToString(), (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+            Controller0.SetRegister<int>(heater.Reg_TemperatureReference.ToString(), (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
         }
 
         public double GetHeaterTemp(int toolHead)
@@ -576,30 +540,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (ToolHeads.Count > toolHead)
             {
                 Heater heater = ToolHeads[toolHead].Heater;
-                return Controller0.GetRegister<int>(heater.Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+                return Controller0.GetRegister<int>(heater.Reg_Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
             }
             return 0.0;
         }
 
         public void StopAxis(HSE_AxisID axisId)
         {
-            foreach (var axis in from MainAxis axis in MainAxes
-                                 where axis.ID == axisId
-                                 select axis)
-            {
-                axis.Stop();
-            }
-            foreach (var axis in from Extruder axis in Extruders
-                                 where axis.ID == axisId
-                                 select axis)
-            {
-                axis.Stop();
-            }
+            Axis axis = GetAxisByAxisId(axisId);
+            axis.Stop();
         }
 
         public void SetStandbyTemp(double temp)
         {
-            throw new NotImplementedException();
+            //Consider adding Toolhead UserParams
+            if (_currentToolhead.ID == HSE_ToolHeadID.T0)
+                UserParameters.StanbyTemp_H0 = temp;
+            if (_currentToolhead.ID == HSE_ToolHeadID.T1)
+                UserParameters.StanbyTemp_H1 = temp;
         }
 
         public Axis GetToolHeadAxis(string axis, int toolId)
@@ -640,10 +598,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// Starts Timer that refresh machine data
         /// </summary>
         /// <param name="refreshRate"> In milliseconds </param>
-        public void StartRefreshData(int refreshRate)
+        public void StartRefreshData(int refreshRate= 0)
         {
-            Controller0.AllStatRefreshPeriod = refreshRate;
-            Controller2.AllStatRefreshPeriod = refreshRate;
+            if (refreshRate == 0)
+            {
+                Controller0.AllStatRefreshPeriod = Controller0.DefaultConfiguration.AllStatRefreshPeriod;
+                Controller2.AllStatRefreshPeriod = Controller2.DefaultConfiguration.AllStatRefreshPeriod;
+            }
+            else
+            {
+                Controller0.AllStatRefreshPeriod = refreshRate;
+                Controller2.AllStatRefreshPeriod = refreshRate;
+            }
             Controller0.StartAllStatTimer();
             Controller2.StartAllStatTimer();
         }
@@ -710,7 +676,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (ToolHeads.Count > toolHead)
             {
                 Heater heater = ToolHeads[toolHead].Heater;
-                return Controller0.GetRegister<int>(heater.TemperatureReference.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+                return Controller0.GetRegister<int>(heater.Reg_TemperatureReference.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
             }
             return 0.0;
         }
@@ -730,7 +696,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void StartDataBack()
         {
             ConfigureLogger(Controller0);
-            Controller0.DataLogger.LogFileName = $"c:\\Essentium\\LoggingData\\AgitoLogFile_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}.txt";
+            Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}.txt";
+            Controller0.DataLogger.LogFilePath = LogDataFilePath;
             Controller0.DataLogger.StartUploadTimer();
             Controller0.DataLogger.Enable();
 
@@ -743,15 +710,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void OpenDataBack()
         {
-            Process.Start("notepad.exe", Controller0.DataLogger.LogFileName);
+            Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
 
         private static void ConfigureLogger(Controller controller)
         {
-            controller.DataLogger.Gap = 10;
-            controller.DataLogger.LogMode = LoggerMode.FULL_PAUSE;
-            controller.DataLogger.UploadRefreshPeriod = 200;
+            controller.DataLogger.Gap = controller.DefaultConfiguration.DataLoggerGap;
+            controller.DataLogger.LogMode = controller.DefaultConfiguration.DataLoggerMode;
+            controller.DataLogger.UploadRefreshPeriod = controller.DefaultConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
     }

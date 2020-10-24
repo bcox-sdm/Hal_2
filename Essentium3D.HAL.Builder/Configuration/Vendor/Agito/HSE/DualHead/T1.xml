@@ -1,20 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Toolhead>
-  <Id>0</Id>
-  <Offsets>
-    <X>0</X>
-    <Y>0</Y>
-    <Z>0</Z>
-    <H>0</H>
-  </Offsets>
-  <Park>
-    <X>0</X>
-    <Y>10</Y>
-    <Z>10</Z>
-    <E>5</E>
-  </Park>
+  <Id>1</Id>
   <TouchSensor>
-    <Port>A</Port>
+    <Port>E</Port>
     <Input>8</Input>
   </TouchSensor>
   <HozzleSafety>

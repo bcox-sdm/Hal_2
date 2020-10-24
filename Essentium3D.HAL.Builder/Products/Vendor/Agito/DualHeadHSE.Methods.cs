@@ -1,8 +1,12 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Parameters;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Properties;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -27,26 +31,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y1.Enable();
             Z1.Enable();
 
-            Logger.WriteLine($"Moving Z down:{this.SafeZDistance}");
+            Logger.WriteLine($"Moving Z down:{MachineParameters.BedLevelingZSafeDistance}");
 
             ActiveToolHead = 1;
-            ZSpeed = 40;
-            MoveToPoint(900, 0, 50, true);
-            Z1.MoveRelative(Directions.POSITIVE, distance: this.SafeZDistance, speed: this.ZSpeed);
+            ZSpeed = MachineParameters.BedLevelingZSpeed;
+            MoveToPoint(
+                ToolHeads[ActiveToolHead].X.InitialConfiguration.HomePosition,
+                ToolHeads[ActiveToolHead].Y.InitialConfiguration.HomePosition,
+                MachineParameters.BedLevelingZSafeDistance, false);
 
             await Task.Run(() =>
             {
-                while (Z1.IsInMotion | X1.IsInMotion | Y1.IsInMotion)
+                while (Z1.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion)
                 {
                     Thread.Sleep(500);
                 }
             });
 
-            ToolHeads[0].X.SetPositionLimits(-5, 675);
-            ToolHeads[1].X.SetPositionLimits(825, 905);
+            X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
+            X1.SetPositionLimits(MachineParameters.FullBedMaxLimit_X0 + MachineParameters.ToolHeadSafeDistance,
+                                 X1.InitialConfiguration.MaxPositionLimit);
 
             ActiveToolHead = 0;
-            ZSpeed = 25;
             base.StartABL();
 
             //TODO: Calibration process
@@ -54,9 +60,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
 
         private void LoadTriggerDist()
-        {
-            triggerDist0 = Settings.Default.TriggerDist0;
-            triggerDist1 = Settings.Default.TriggerDist1;
+        {   
+            MachineParametersType machineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}"));
+            
+            triggerDist0 = machineParameters.TriggerDistance_T0;
+            triggerDist1 = machineParameters.TriggerDistance_T1;
         }
 
     }

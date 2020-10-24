@@ -36,10 +36,19 @@ namespace Essentium3D.HAL.Builder.Factory
         #endregion
 
 
-        public Controller Create(string configurationPropertiesFile, ControllerConfiguration configuration,  List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        public Controller Create(string configurationPropertiesFile,  List<Axis> axesList, List<Register> registersList, Messenger messenger)
         {
             XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-           
+
+            ControllerConfiguration configuration = new ControllerConfiguration
+            {
+                AllStatRefreshPeriod = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "AllStatRefreshPeriod"))),
+                UploadRefreshPeriod =  int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "DataLogger/UploadRefreshPeriod"))),
+                DataLoggerGap = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "DataLogger/Gap"))),
+                DataLoggerMode = (LoggerMode)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "DataLogger/LoggerMode"))),
+
+            };
+
             return new Controller(configuration, messenger, axesList, registersList);
         }
     }

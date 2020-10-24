@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain.Parameters;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -15,8 +16,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private ManualResetEvent _mreABL = new ManualResetEvent(true);
 
-        public double MaxPhaseLimit { get; private set; } = 8;
-        public double MaxZOffsetLimit { get; private set; } = 25;
 
         public void AbortABL()
         {
@@ -27,7 +26,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
-            Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(5));
+            Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller0.SetRegister<int>(Controller0_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
             Controller0.SetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -48,7 +48,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z1.Enable();
             E0.Disable();
             
-            this.SetHeaterTemp(220);
+            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             //TODO: Replace to read from file
             Vector3 point1 = new Vector3(90, 30, 25);
@@ -58,8 +58,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             List<Vector3> points = new List<Vector3> { point1, point2, point3 };
 
             double[] error = new double[] { 1000, 1000, 1000 };
-            double error_limit = 0.5;
+            double error_limit = MachineParameters.BedLevelingErrorLimit;
 
+            //TODO: Change While for For Loop based on max iterations
+            //TODO: Change Error Criteria to Phase and offset Convegency
+            //TODO: Change to NPoint Bed Level
             while (_mreABL.WaitOne(1) && (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
             {
                 if (_mreABL.WaitOne(1) == false)
@@ -74,7 +77,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         break;
 
                     Logger.WriteLine($"Moving to Z:{point.Z}");
-                    Z1.MoveAbsolute(position: point.Z, speed: 10);
+                    Z1.MoveAbsolute(position: point.Z, speed: MachineParameters.BedLevelingZSpeed);
                     while (Z1.IsInMotion)
                     {
                         if (_mreABL.WaitOne(1) == false)
@@ -83,9 +86,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     }
 
                     Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
-                    X0.MoveAbsolute(position: point.X, speed: 100);
-                    Y0.MoveAbsolute(position: point.Y, speed: 100);
-                    while (X0.IsInMotion || Y0.IsInMotion)
+                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: MachineParameters.BedLevelingXYSpeed);
+                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: MachineParameters.BedLevelingXYSpeed);
+                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                     {
                         if (_mreABL.WaitOne(1) == false)
                             break;
@@ -122,9 +125,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     results.Add(new Vector3(point.X, point.Y, (float)sample));
                 }
 
-                Z1.MoveAbsolute(25, 5);
+                Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed);
 
                 while (Z1.IsInMotion)
+                {
+                    if (_mreABL.WaitOne(1) == false)
+                        break;
+                    Thread.Sleep(500);
+                }
+                if (_mreABL.WaitOne(1) == false)
+                    break;
+
+                double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
+                double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
+                Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+                _currentToolhead.X.MoveAbsolute(position: xPos, speed: MachineParameters.BedLevelingXYSpeed);
+                _currentToolhead.Y.MoveAbsolute(position: yPos, speed: MachineParameters.BedLevelingXYSpeed);
+                while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                 {
                     if (_mreABL.WaitOne(1) == false)
                         break;
@@ -151,7 +168,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 BedLeveler bedLeveler = new BedLeveler();
                 double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
 
-                if(Math.Abs(z_offsets[0]) > this.MaxZOffsetLimit || Math.Abs(z_offsets[1]) > this.MaxPhaseLimit || Math.Abs(z_offsets[2]) >  this.MaxPhaseLimit)
+                if(Math.Abs(z_offsets[0]) > MachineParameters.MaxZOffsetLimit || 
+                    Math.Abs(z_offsets[1]) > MachineParameters.MaxPhaseLimit || 
+                    Math.Abs(z_offsets[2]) > MachineParameters.MaxPhaseLimit)
                 {
                     Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
                     AbortABL();
@@ -165,9 +184,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                 Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
-
-                Logger.WriteLine($"Z Home Should be: {ToolHeads[0].Z.InitialConfiguration.HomePosition + z_offsets[0]}");
-                    
+                Logger.WriteLine($"Z Home Changed to : {MachineParameters.ZHomePosition}");
             }
             IsABLActive = false;
         }
@@ -187,14 +204,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
             double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
 
-
             Z1.SetPosition(Z1.Position + z_offsets[0]);
             double newZ2offset = currentZ2offset + z_offsets[1];
             double newZ3offset = currentZ3offset + z_offsets[2];
-            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(newZ2offset));
-            Controller2.SetRegister<int>(Controller2_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(newZ3offset));
+            SyncAxes_SetOffsets(newZ2offset, newZ3offset);
 
-            Thread.Sleep(1000);
+            //Update Machine Parameters
+            MachineParameters.ZHomePosition += z_offsets[0];
+            MachineParameters.PhaseZ2 += z_offsets[1];
+            MachineParameters.PhaseZ3 += z_offsets[2];
+            //TODO: Write to JsonFile MachineParameters
+            
         }
 
     }

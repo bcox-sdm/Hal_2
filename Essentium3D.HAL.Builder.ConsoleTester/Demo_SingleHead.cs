@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.Connect();
                 if (!product.IsConnected)
                     throw new Exception("Communication Failed");
-                product.StartRefreshData(500);
+                product.StartRefreshData();
                 product.PrepareMachine();
                 product.CheckSystem();
                 product.HomeAll();
@@ -54,10 +54,10 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 }
                 Logger.WriteLine($"Z Pos:{product.ToolHeads[0].Z.Position:00.00} Vel:{product.ToolHeads[0].Z.Velocity:00.00}");
 
-                
+
 
                 //Configure and Prepare CNC
-                product.SetCNCStepMode(ON_OFF.OFF);
+                product.StepMode = ON_OFF.OFF;
                 product.FeedrateOverride = 100;
 
                 product.ActiveToolHead = 0;

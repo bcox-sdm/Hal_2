@@ -24,7 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public MainAxis X { get; }
         public MainAxis Y { get; }
         public MainAxis Z { get; }
-        public double[] Offsets { get; set; } = new double[] { 0, 0, 0, 0 };
+        public double[] Offsets { get; set; } = new double[] { 0, 0, 0 };
         public double TriggerDistance { get; set; }
         public SlowPWM PartFan { get; internal set; }
         public IDigitalInput TouchSensor { get; }
@@ -45,11 +45,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             X = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             Y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
             Z = mainAxes.First(axis => axis.ID == HSE_AxisID.Z1);
-            Offsets = new double[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
-            ParkEDistance = toolHeadConfig.Park_E;
-            ParkXPosition = toolHeadConfig.Park_X;
-            ParkYPosition = toolHeadConfig.Park_Y;
-            ParkZDistance = toolHeadConfig.Park_Z;
             Extruder = extruder;
             Heater = heater;
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;

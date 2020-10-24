@@ -28,7 +28,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.ToolHeads[0].Z.SetPosition(0);
 
                 //Configure and Prepare CNC
-                product.SetCNCStepMode(ON_OFF.OFF);
+                product.StepMode = ON_OFF.OFF;
                 product.FeedrateOverride = 100;
 
                 product.FileDirectory = "Gcodes\\";

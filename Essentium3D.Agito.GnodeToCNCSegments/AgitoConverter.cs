@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
+using Essentium3D.Agito.Domain.Parameters;
 
 namespace Essentium3D.Agito.GnodeToCNCSegments
 {
@@ -32,16 +33,16 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
         /// Creates the Agito CNC Segment list of initial parameters loaded from Configuration file.
         /// </summary>
         /// <returns></returns>
-        public List<CNCSegment> CreateInitialConfigurations(InitialCncValuesConfiguration InitialCncConfiguration)
+        public List<CNCSegment> CreateInitialConfigurations(CNCParametersType cncParameters)
         {
 
 
             List<CNCSegment> configuration = new List<CNCSegment>();
             IAxisConvertable axis = ToolHeads[0].getX();
-            T5SetVectorParams vectorConfiguration = new T5SetVectorParams((int)InitialCncConfiguration.SpeedPercent,
-                                                                        axis.ConvertToCounts(InitialCncConfiguration.MaxAcceleration),
-                                                                        axis.ConvertToCounts((int)InitialCncConfiguration.MaxDeceleration),
-                                                                        (int)InitialCncConfiguration.Jerk);
+            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(cncParameters.AgitoInternalFeedRateOverride,
+                                                                        axis.ConvertToCounts(cncParameters.PathAcceleration),
+                                                                        axis.ConvertToCounts((int)cncParameters.PathDeceleration),
+                                                                        (int)cncParameters.PathJerk);
             configuration.Add(vectorConfiguration.GetSegment());
             /*
             T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);

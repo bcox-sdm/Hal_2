@@ -1,5 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Controller>
-  <Vendor>Agito</Vendor>
-  <Order>2</Order>
+  <AllStatRefreshPeriod>500</AllStatRefreshPeriod> <!-- ms -->
+  <DataLogger>
+    <UploadRefreshPeriod>200</UploadRefreshPeriod> <!-- ms -->
+    <Gap>10</Gap> <!-- ms -->
+    <LoggerMode>0</LoggerMode> <!-- FULL_PAUSE = 0, OVERWRITE_OLD = 1 -->
+  </DataLogger>
 </Controller>
