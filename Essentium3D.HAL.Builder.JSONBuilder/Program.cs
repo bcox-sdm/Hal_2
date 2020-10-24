@@ -21,11 +21,13 @@ namespace Essentium3D.HAL.Builder.JSONBuilder
                 ComputerBufferSize = 10000,
                 DefaultTextEditor = "notepad.exe",
             };
-
+            Directory.CreateDirectory($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
+            
             // serialize JSON directly to a file
             using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.PRODUCT_PARAMS}"))
             {
                 JsonSerializer serializer = new JsonSerializer();
+                serializer.Formatting = Formatting.Indented;
                 serializer.Serialize(file, productParams);
             }
 
@@ -54,6 +56,7 @@ namespace Essentium3D.HAL.Builder.JSONBuilder
             using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}"))
             {
                 JsonSerializer serializer = new JsonSerializer();
+                serializer.Formatting = Formatting.Indented;
                 serializer.Serialize(file, machineParameters);
             }
 
@@ -65,6 +68,7 @@ namespace Essentium3D.HAL.Builder.JSONBuilder
             using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.USER_PARAMS}"))
             {
                 JsonSerializer serializer = new JsonSerializer();
+                serializer.Formatting = Formatting.Indented;
                 serializer.Serialize(file, userParameters);
             }
 
@@ -81,6 +85,7 @@ namespace Essentium3D.HAL.Builder.JSONBuilder
             using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CNC_PARAMS}"))
             {
                 JsonSerializer serializer = new JsonSerializer();
+                serializer.Formatting = Formatting.Indented;
                 serializer.Serialize(file, cNCParameters);
             }
 
@@ -90,6 +95,7 @@ namespace Essentium3D.HAL.Builder.JSONBuilder
             using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"))
             {
                 JsonSerializer serializer = new JsonSerializer();
+                serializer.Formatting = Formatting.Indented;
                 serializer.Serialize(file, agitoParameters);
             }
 
