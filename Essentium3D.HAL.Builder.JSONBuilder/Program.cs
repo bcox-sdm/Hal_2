@@ -62,7 +62,14 @@ namespace Essentium3D.HAL.Builder.JSONBuilder
 
             UserParametersType userParameters = new UserParametersType { 
                 StanbyTemp_H0 = 220,
-                StanbyTemp_H1 = 220 
+                StanbyTemp_H1 = 220,
+                XYDistance = 100,
+                ZDistance = 20,
+                EDistance = 10,
+                XYSpeed = 100,
+                ZSpeed = 25,
+                ESpeed = 5,
+                SafeZDistance = 25,
             };
 
             using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.USER_PARAMS}"))
