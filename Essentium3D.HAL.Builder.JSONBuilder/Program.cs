@@ -97,7 +97,10 @@ namespace Essentium3D.HAL.Builder.JSONBuilder
             }
 
             AgitoParametersType agitoParameters = new AgitoParametersType { 
-                DisableBulkSegments = false};
+                DisableBulkSegments = false,
+                CalibrationSensorInput = 6,
+                CalibrationSensorPort = 'A'
+            };
 
             using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"))
             {

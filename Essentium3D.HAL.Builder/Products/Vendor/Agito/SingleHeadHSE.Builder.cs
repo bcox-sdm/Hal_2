@@ -197,18 +197,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public virtual void CreatePeripherals()
         {
-            //TODO SensorFactory
-            string configurationPropertiesFile = $"{singleHeadNamespace}.{XMLFileNames.PERIPHERALS}";
-            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-
-            char port = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CAL_SENSOR.Replace("{0}", "Port"))[0];
-            int InputNum = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CAL_SENSOR.Replace("{0}", "Input")));
-
-            Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == port);
-            CalibrationSensor = new DigitalInput(calSensorAxis, InputNum);
-            UserParameters = JsonConvert.DeserializeObject<UserParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
-
-
+            Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.CalibrationSensorPort);
+            CalibrationSensor = new DigitalInput(calSensorAxis, AgitoParameters.CalibrationSensorInput);
         }
 
         /// <summary>
