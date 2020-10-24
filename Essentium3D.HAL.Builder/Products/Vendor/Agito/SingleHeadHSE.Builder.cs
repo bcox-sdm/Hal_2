@@ -60,12 +60,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateCommunicationPorts()
         {
-            Messenger0 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_0}");
-            Messenger2 = MessagingFactory.Instance.Create($"{XMLFileNames.MESSAGING}.{XMLFileNames.MESSENGER_2}");
-
+            Messenger0 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
+            Messenger2 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_103}");
 
             Messenger0.MessageErrorEvent += Messenger0_MessageErrorEvent;
-
             Messenger2.MessageErrorEvent += Messenger2_MessageErrorEvent;
 
             //Messenger0.MessageErrorEvent += _OnAgitoError;
@@ -141,8 +139,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
             Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
             Controllers = new List<Controller> { Controller0, Controller2 };
-
-
         }
 
         private void Controller2_AllStatErrorEvent(object sender, string error)

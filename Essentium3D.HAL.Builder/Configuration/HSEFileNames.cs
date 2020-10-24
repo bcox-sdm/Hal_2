@@ -28,5 +28,7 @@ namespace Essentium3D.HAL.Builder.Configuration
         public static string Z3 = "Z3.json";
         public static string CONTROLLER_101 = "Controller101.json";
         public static string CONTROLLER_103 = "Controller103.json";
+        public static string MESSENGER_101 = "Messenger101.json";
+        public static string MESSENGER_103 = "Messenger103.json";
     }
 }
