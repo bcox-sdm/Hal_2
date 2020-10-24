@@ -134,10 +134,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateControllers()
         {
-            Controller0 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_0}", Controller0Axes, Controller0Registers, Messenger0);
+            Controller0 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller0Axes, Controller0Registers, Messenger0);
             Controller0.AllStatErrorEvent -= Controller0_AllStatErrorEvent;
             Controller0.AllStatErrorEvent += Controller0_AllStatErrorEvent;
-            Controller2 = ControllerFactory.Instance.Create($"{singleHeadNamespace}.{XMLFileNames.CONTROLLER}.{XMLFileNames.CONTROLLER_2}", Controller2Axes, Controller2Registers, Messenger2);
+            Controller2 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller2Axes, Controller2Registers, Messenger2);
             Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
             Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
             Controllers = new List<Controller> { Controller0, Controller2 };

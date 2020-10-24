@@ -10,6 +10,8 @@ using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Xml;
 using Essentium3D.Agito.Core;
+using System.IO;
+using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
@@ -38,16 +40,7 @@ namespace Essentium3D.HAL.Builder.Factory
 
         public Controller Create(string configurationPropertiesFile,  List<Axis> axesList, List<Register> registersList, Messenger messenger)
         {
-            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-
-            ControllerConfiguration configuration = new ControllerConfiguration
-            {
-                AllStatRefreshPeriod = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "AllStatRefreshPeriod"))),
-                UploadRefreshPeriod =  int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "DataLogger/UploadRefreshPeriod"))),
-                DataLoggerGap = int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "DataLogger/Gap"))),
-                DataLoggerMode = (LoggerMode)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.CONTROLLER.Replace("{0}", "DataLogger/LoggerMode"))),
-
-            };
+            ControllerConfiguration configuration = JsonConvert.DeserializeObject<ControllerConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
             return new Controller(configuration, messenger, axesList, registersList);
         }

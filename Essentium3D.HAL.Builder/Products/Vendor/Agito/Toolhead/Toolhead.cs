@@ -1,15 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Linq.Expressions;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
-using System.Net.Http.Headers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
