@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
 using System;
+using Essentium3D.Agito.GnodeToCNCSegments;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
@@ -97,14 +98,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 axisZ.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z + offsets[2]) });
                 var newSegmentZ = new T1LinearMove(axisZ, feedRate, 0);
                 //TODO: Need to replace HardCoded for dynamic segments
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(100, zAxis.ConvertToCounts(100), zAxis.ConvertToCounts(100), JerkType.us3904));
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
+                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
+                                                                    (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                        registerExtRatio.ArrayType,
                        registerExtRatio.Index,
                        0,
                        eAxis.PortId));
                 result.Add(newSegmentZ.GetSegment());
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(100, xAxis.ConvertToCounts(10000), xAxis.ConvertToCounts(10000), JerkType.us3904));
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
             }
 
             if (node.Arguments.ContainsKey('E'))

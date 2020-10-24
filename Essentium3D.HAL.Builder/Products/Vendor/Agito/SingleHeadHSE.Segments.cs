@@ -19,10 +19,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public virtual void StartCNC()
         {
             // File Conversion
-            AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>());
+            AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>(),CNCParameters);
             string FileToProcess = string.Empty;
             FileToProcess =Path.Combine(FileDirectory, FileName);
-            _segmentList = converter.CreateInitialConfigurations(CNCParameters);
+            _segmentList = converter.CreateInitialConfigurations();
             _segmentList.AddRange(converter.GetInitialESync());
             _segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
 

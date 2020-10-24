@@ -1,6 +1,8 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
 using Essentium3D.Agito.Segments;
+using Essentium3D.AMC;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +23,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
         public List<CNCSegment> Parse()
         {
+            switch (_Node.Code)
+            {
+                case 0: //AMC Codes
+                    switch ((AMCCommands)_Node.SubCode)
+                    {
+                        case AMCCommands.ACCEL: //"ACCEL"
+                            ConversionState.Instance.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_accel;
+                            break;
+
+                        case AMCCommands.DECEL: //"DECEL"
+                            ConversionState.Instance.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_decel;
+                            break;
+
+                        case AMCCommands.JERK: //"JERK"
+                            return null;
+                            //ConversionState.Instance.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_jerk;
+                            break;
+
+                        default:
+                            return null;
+                    }
+                    break;
+                default:
+                    return null;
+            }
             return null;
         }
     }

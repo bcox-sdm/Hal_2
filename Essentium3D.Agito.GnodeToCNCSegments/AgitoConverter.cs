@@ -19,30 +19,29 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
 {
     public class AgitoConverter
     {
-
-
         List<IToolHeadConvertable> ToolHeads { get; }
         public int ComputerBufferSize { get; set; } = 10000;
 
-        public AgitoConverter(List<IToolHeadConvertable> toolHeads)
+        public AgitoConverter(List<IToolHeadConvertable> toolHeads, CNCParametersType cncParameters)
         {
             ToolHeads = toolHeads;
+            ConversionState.Instance.InitializeParameters(cncParameters);
         }
 
         /// <summary>
         /// Creates the Agito CNC Segment list of initial parameters loaded from Configuration file.
         /// </summary>
         /// <returns></returns>
-        public List<CNCSegment> CreateInitialConfigurations(CNCParametersType cncParameters)
+        public List<CNCSegment> CreateInitialConfigurations()
         {
 
 
             List<CNCSegment> configuration = new List<CNCSegment>();
             IAxisConvertable axis = ToolHeads[0].getX();
-            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(cncParameters.AgitoInternalFeedRateOverride,
-                                                                        axis.ConvertToCounts(cncParameters.PathAcceleration),
-                                                                        axis.ConvertToCounts((int)cncParameters.PathDeceleration),
-                                                                        (int)cncParameters.PathJerk);
+            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                        axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                        axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                        (int)ConversionState.Instance.CNCParameters.PathJerk);
             configuration.Add(vectorConfiguration.GetSegment());
             /*
             T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
