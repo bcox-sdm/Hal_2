@@ -109,8 +109,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                        eAxis.PortId));
                 result.Add(newSegmentZ.GetSegment());
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
                                                                     (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
             }
 
