@@ -70,13 +70,14 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     {
                         SegmentsRemain = _product.FillBuffer();
                     }
-                    Thread.Sleep(100);
+                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                    Thread.Sleep(5);
                     if (_product.IsAborted)
                     {
                         break;
                     }
                 }
-                _product.CheckSystem();
+
                 if (!_product.IsAborted)
                 {
                     if (_product.CheckAxesErrors())
@@ -89,6 +90,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                         _machine.Fire(MainTrigger.PrintDone);
                     }
                 }
+                _product.CheckSystem();
             }
             catch (Exception e)
             {

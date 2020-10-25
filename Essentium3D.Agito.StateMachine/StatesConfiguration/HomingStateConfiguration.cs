@@ -52,7 +52,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 if (!_product.IsHomeSuccessful)
                 {
                     Logger.WriteLine("Homing Sequence was not successful!");
-                    _machine.Fire(MainTrigger.NonCriticalError);
+                    _machine.Fire(MainTrigger.CriticalError);
                     return;
                 }
 

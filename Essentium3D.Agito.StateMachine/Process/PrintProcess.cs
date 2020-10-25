@@ -35,6 +35,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         private readonly IProduct _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
+        protected Int64 PrintStartTicks = 0;
+
         #endregion Fields
 
         /// <summary>
@@ -152,6 +154,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;
+                    im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
                     break;
                 case MainState.HOMING:
                     im.Status = StateEnum.ST_HOMING;
@@ -166,6 +169,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 default:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
+                    im.ElapsedPrintingTime = 0;
                     break;
             }
             return im;
@@ -850,6 +854,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
         {
+            PrintStartTicks = DateTime.Now.Ticks;
             Start();
         }
 
