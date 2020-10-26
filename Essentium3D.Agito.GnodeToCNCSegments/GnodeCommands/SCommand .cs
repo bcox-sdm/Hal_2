@@ -33,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                             break;
 
                         case AMCCommands.DECEL: //"DECEL"
-                            ConversionState.Instance.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_decel;
+                            ConversionState.Instance.CNCParameters.PathDeceleration = _Node.Machine.CNC_XY_decel;
                             break;
 
                         case AMCCommands.JERK: //"JERK"
