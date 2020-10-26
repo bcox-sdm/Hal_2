@@ -150,6 +150,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AxeZ3Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
             im.Progress = _product.PrintProgress;
+            im.Error = new ErrorInformation();
+
             switch (CurrentState)
             {
                 case MainState.RUNNING:
@@ -160,6 +162,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
+                    im.Error.Description = _product.ReportAxisError();
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
                 case MainState.BED_LEVELING:
@@ -320,8 +323,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Pause()
         {
-            //_product.PauseCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.PauseCNC();
         }
 
         /// <summary>
@@ -366,6 +368,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetController()
         {
+            //_product.ResetControllerPrograms();
         }
 
         /// <summary>
@@ -381,8 +384,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Resume()
         {
-            //_product.ResumeCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            Fire(MainTrigger.Resume);
         }
 
         /// <summary>
