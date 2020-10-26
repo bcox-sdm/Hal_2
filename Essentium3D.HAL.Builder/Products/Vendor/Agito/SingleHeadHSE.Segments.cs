@@ -31,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {_segmentList.Count}");
             SegmentTotal = _segmentList.Count;
-            
+
             string fullFileName = FileToProcess + "_DEBUG.txt";
             File.Delete(fullFileName);
             using (StreamWriter w = File.AppendText(fullFileName))
@@ -41,7 +41,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             FillBuffer();
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
             Controller0.CNCA.Start();
-           
+        }
+
+        public void RestartCNC(int segment= -1)
+        {
+            // File Conversion
+            AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>(), CNCParameters);
+            string FileToProcess = string.Empty;
+            FileToProcess = Path.Combine(FileDirectory, FileName);
+            _segmentList = converter.CreateInitialConfigurations();
+            _segmentList.AddRange(converter.GetInitialESync());
+            _segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
+
+            // Buffer Preparation (without clear)
+            Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {_segmentList.Count}");
+            SegmentTotal = _segmentList.Count;
+
+            // Remove already buffered segments, or manually specified ones
+            int lastBufferedSegment = segment >= 0 ? segment : Controller0.CNCA.LastUsedId;
+            Logger.WriteLine($"Last buffered segment: {lastBufferedSegment}");
+            _segmentList.RemoveRange(0, lastBufferedSegment);
+
+            string fullFileName = FileToProcess + "_DEBUG.txt";
+            File.Delete(fullFileName);
+            using (StreamWriter w = File.AppendText(fullFileName))
+            {
+                w.WriteLine(UserProgram.ConvertToUserProgram(_segmentList), 0);
+            }
+            FillBuffer();
+            Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
         }
 
         public void StopCNC()
@@ -54,9 +83,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.Pause();
         }
 
-        public void ResumeCNC()
+        public void UnpauseCNC()
         {
-            Controller0.CNCA.Resume();
+            Controller0.CNCA.Unpause();
         }
 
         public void DoStepCNC()

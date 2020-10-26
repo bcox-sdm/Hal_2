@@ -393,9 +393,15 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         #region CNC Commands
         /// <summary>
-        /// Stats the printing form CNC
+        /// Starts the printing from CNC
         /// </summary>
         void StartCNC();
+
+        /// <summary>
+        /// Starts the printing from CNC at last segment or segment specified
+        /// </summary>
+        /// <param name="segment">optional explicit segment to resume at</param>
+        void RestartCNC(int segment= -1);
 
         /// <summary>
         /// Stops CNC motion at the end of current motion.
