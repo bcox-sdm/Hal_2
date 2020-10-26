@@ -17,7 +17,13 @@ namespace Essentium3D.Agito.StateMachine.Process
             else
                 Fire(MainTrigger.CriticalError);
         }
-        public void Cancel() => Fire(MainTrigger.Cancel);
+        public void Cancel()
+        {
+            _product.StopCNC();
+            _product.UnpauseCNC();
+            Stop();
+            _product.CheckSystem();
+        }
         public void Connect() => Fire(MainTrigger.Connect);
         public void Halt() => Fire(MainTrigger.Halt);
         public void Home() => Fire(MainTrigger.Home);

@@ -14,13 +14,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
-        public class OffsetsConfig
-        {
-            public double x;
-            public double y;
-            public double z;
-        }
-
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
@@ -33,7 +26,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.PrintDone, MainState.READY)
-                .OnEntry(OnEntry)
+                .OnEntryFrom(MainTrigger.Resume, OnResumeEntry)
+                .OnEntryFrom(MainTrigger.Run, OnEntry)
                 .OnExit(OnExit);
         }
 
@@ -41,30 +35,36 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         {
             Logger.WriteLine("In Running OnEntry");
 
-            //try
-            //{
-            //    OffsetsConfig offsets = JsonConvert.DeserializeObject<OffsetsConfig>(File.ReadAllText(@"C:\Essentium\AgitoOffsets.json"));
-
-            //    _product.ToolHeads[1].Offsets = new double[3] { offsets.x, offsets.y, offsets.z };
-            //}
-            //catch (Exception ex)
-            //{
-            //    Console.WriteLine(ex.Message);
-
-            //    _product.ToolHeads[1].Offsets = new double[3] { 0, 0, 0 };
-            //}
-
             // Start print thread
             Task.Run(() => Print());
         }
 
-        private static void Print()
+        private static void OnResumeEntry()
+        {
+            Logger.WriteLine("In Running OnResumeEntry");
+
+            // Start print thread
+            Task.Run(() => Print(true));
+        }
+
+        private static void Print(bool resume= false)
         {
             try
             {
-                _product.StartCNC();
+                // Different start and resume sequences
+                if (resume)
+                {
+                    //_product.RestartCNC();
+                    _product.UnpauseCNC();
+                }
+                else
+                {
+                    _product.StartCNC();
+                }
+
+                // Keep buffer full until print is ended or paused
                 bool SegmentsRemain = true;
-                while (_product.IsPrinting)
+                while (_product.IsPrinting && !_product.IsPaused)
                 {
                     if (SegmentsRemain)
                     {
@@ -78,19 +78,23 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     }
                 }
 
-                if (!_product.IsAborted)
+                // Log any errors on exit
+                if (_product.CheckAxesErrors())
                 {
-                    if (_product.CheckAxesErrors())
-                    {
-                        _machine.Fire(MainTrigger.NonCriticalError);
-                        Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
-                    }
-                    else
-                    {
-                        _machine.Fire(MainTrigger.PrintDone);
-                    }
+                    _machine.Fire(MainTrigger.NonCriticalError);
+                    Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
                 }
-                _product.CheckSystem();
+                else
+                {
+                    _machine.Fire(MainTrigger.PrintDone);
+                }
+
+                // If print is not paused, check system
+                // for faults and commutation errors
+                if (!_product.IsPaused)
+                {
+                    _product.CheckSystem();
+                }
             }
             catch (Exception e)
             {
@@ -103,8 +107,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static void OnExit()
         {
             Logger.WriteLine("In Running OnExit");
-
-            //_product.ToolHeads[1].Offsets = new double[3] { 0, 0, 0 };
         }
 
     }
