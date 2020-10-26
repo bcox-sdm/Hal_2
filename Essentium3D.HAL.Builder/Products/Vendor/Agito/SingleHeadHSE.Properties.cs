@@ -61,6 +61,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool IsPrinting => Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
 
+        public bool IsPaused => Controller0.CNCA.IsPaused;
+
         public bool IsHoming
         {
             get
