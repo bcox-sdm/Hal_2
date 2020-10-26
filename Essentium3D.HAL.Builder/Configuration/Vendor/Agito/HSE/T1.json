@@ -1,0 +1,15 @@
+{
+  "Id": 1,
+  "Offset_X": 14.5,
+  "Offset_Y": -1.5,
+  "Offset_Z": 0.7,
+  "Offset_H": 0.0,
+  "Park_X": 895.0,
+  "Park_Y": 10.0,
+  "Park_Z": 10.0,
+  "Park_E": 5.0,
+  "TouchSensorPort": "E",
+  "TouchSensorInputNum": 8,
+  "HozzleSafetyInputNum": 5,
+  "HozzleSafetyOutputNum": 1
+}

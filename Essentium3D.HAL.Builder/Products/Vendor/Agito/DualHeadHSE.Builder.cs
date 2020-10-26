@@ -12,28 +12,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        private string defaultNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.DUAL_HEAD}";
+        private string dualheadNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.DUAL_HEAD}";
+        private string configFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}";
+        private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
 
 
         public MainAxis X1, Y1; // gantry and head 
         public Extruder E1;
         public Heater H1;
 
-
-        public override void CreateInitialCncConfiguration()
-        {
-            InitialCncConfiguration = InitialValuesFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.CNCINITCONFIG}", Messenger0);
-        }
-
         public override void CreateAxes()
         {
             base.CreateAxes();
-
-            X1 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.X1}", Messenger0); //X xml configuration file
-            Y1 = MainAxisFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.Y1}", Messenger0); //Y xml configuration file
-            E1 = ExtruderFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.EXTRUDER_1}", Messenger0); //E xml configuration file
-            H1 = HeaterFactory.Instance.Create($"{defaultNamespace}.{XMLFileNames.AXIS}.{XMLFileNames.HEATER_1}", Messenger2, Messenger0);  //H xml configuration file
-
+            X1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X1}", Messenger0); 
+            Y1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y1}", Messenger0); 
+            E1 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E1}", Messenger0);
+            H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H1}", Messenger2, Messenger0);  
         }
 
         public override void CreateAxesList()
@@ -59,11 +53,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             E1.CncSynchronizationEnabled = new Register(Controller0_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E1);
             E1.SetRegisters();
 
-            H1.AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H1);
-            H1.MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H1);
-            H1.MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H1);
-            H1.Temperature = new Register(Controller0_Registers.TEMPERATURE_H1);
-            H1.TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H1);
+            H1.Reg_AboveTemperature = new Register(Controller0_Registers.ABOVE_TEMPERATURE_H1);
+            H1.Reg_MaxLimit = new Register(Controller0_Registers.TEMPERATURE_MAX_LIMIT_H1);
+            H1.Reg_MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H1);
+            H1.Reg_Temperature = new Register(Controller0_Registers.TEMPERATURE_H1);
+            H1.Reg_TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H1);
             H1.SetRegisters();
 
             //Add to Involved Axes using CNCA
@@ -73,9 +67,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreatePeripherals()
         {
             base.CreatePeripherals();
-            partFan_T1 = new SlowPWM(Messenger0,
-                new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
-                new Register(Controller0_Registers.PART_FAN_T1_DUTY));
         }
 
         /// <summary>
@@ -83,21 +74,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public override void CreateToolHead()
         {
-            //TODO: Change to XML configuration the bit and axis
-            DigitalInput touchSensor = new DigitalInput(X1, 8);
-            DigitalInput hozzleSafetyStatus = new DigitalInput(H1, 5);
-            DigitalOutput hozzleSafetyRelay = new DigitalOutput(H1, 1);
-            SlowPWM partFan = new SlowPWM(Messenger0,
+            base.CreateToolHead();
+            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}"));
+            ToolHeads[1].PartFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
                                 new Register(Controller0_Registers.PART_FAN_T1_DUTY));
-
-
-            base.CreateToolHead();
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, HSE_ToolHeadID.T1, partFan, touchSensor, hozzleSafetyStatus, hozzleSafetyRelay));
             ToolHeads[1].Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T1);
             ToolHeads[1].Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T1);
             ToolHeads[1].Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T1);
-
+            ToolHeads[1].TriggerDistance = MachineParameters.TriggerDistance_T1;
         }
 
     }

@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Configuration
+{
+    public static class HSEFilePaths
+    {
+        public static string ESSENTIUM_FOLDER = "c:\\Essentium\\";
+        public static string LOG_DATA_FOLDER = "LoggingData\\";
+        public static string CONFIG_FOLDER = "ConfigurationFiles\\";
+        public static string AGITO_FOLDER = "Agito\\";
+        public static string AXES_FOLDER = "Axes\\";
+    }
+}

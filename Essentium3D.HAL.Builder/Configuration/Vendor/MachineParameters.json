@@ -1,0 +1,20 @@
+{
+  "PhaseZ2": 0.0,
+  "PhaseZ3": 0.0,
+  "ZHomePosition": 600.0,
+  "ZMinLimit": -5.0,
+  "ZMaxLimit": 605.0,
+  "TouchFastSpeed": 5.0,
+  "TouchLowSpeed": 1.0,
+  "BedLevelingErrorLimit": 0.5,
+  "BedLevelingZSpeed": 10.0,
+  "BedLevelingXYSpeed": 100.0,
+  "BedLevelingZSafeDistance": 25.0,
+  "MaxZOffsetLimit": 25.0,
+  "MaxPhaseLimit": 8.0,
+  "TriggerDistance_T0": 0.3,
+  "TriggerDistance_T1": 0.3,
+  "ToolHeadSafeDistance": 150,
+  "FullBedMaxLimit_X0": 700.0,
+  "FullBedMinLimit_X1": 150.0
+}

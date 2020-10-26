@@ -2,7 +2,9 @@
 {
     public class ControllerConfiguration
     {
-        public int Order { get; set; }
-        public object ControllerType { get; set; }
+        public int AllStatRefreshPeriod { get; set; }
+        public int UploadRefreshPeriod { get; set; }
+        public int DataLoggerGap { get; set; }
+        public LoggerMode DataLoggerMode { get; set; }
     }
 }

@@ -9,6 +9,9 @@ using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
+using System.IO;
+using Newtonsoft.Json;
+
 namespace Essentium3D.HAL.Builder.Factory
 {
     public class MessagingFactory
@@ -38,14 +41,8 @@ namespace Essentium3D.HAL.Builder.Factory
         #endregion
 
         public Messenger Create(string configurationPropertiesFile)
-        {
-
-            XmlDocument configurationDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{configurationPropertiesFile}");
-            MessagingConfiguration configuration = new MessagingConfiguration
-            {
-                IpAddress = ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "IpAddress")),
-                AACommControllerType = (ControllerType)int.Parse(ConfigurationFileReader.Instance.GetValueFromXPath(configurationDocument, XMLFileNamespaces.MESSAGING.Replace("{0}", "AACommControllerType")))
-            };
+        { 
+            MessagingConfiguration configuration = JsonConvert.DeserializeObject<MessagingConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
             return new Messenger(configuration);
         }

@@ -48,7 +48,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     //return;
                 }
 
-                _product.StartRefreshData(500);
+                _product.StartRefreshData();
 
                 //if (_product.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
                 //{

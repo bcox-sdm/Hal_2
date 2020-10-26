@@ -13,6 +13,8 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using System.IO;
+using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
@@ -43,9 +45,11 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay) 
+        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, string configurationPropertiesFile)
         {
-            return new ToolHead(axes, extruder, heater, id, partFan, touchSensor, hSafetyStatus, hSafetyRelay);
+            InitialValuesToolHeadConfiguration toolheadConfig = JsonConvert.DeserializeObject<InitialValuesToolHeadConfiguration>(File.ReadAllText(configurationPropertiesFile));
+            return new ToolHead(axes, extruder, heater, toolheadConfig);
         }
+
     }
 }

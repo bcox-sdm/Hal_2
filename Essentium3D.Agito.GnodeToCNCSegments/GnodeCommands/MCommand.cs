@@ -73,10 +73,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
             var toolHead = toolHeads[node.Machine.ActiveTool];
             var heaterAxis = toolHead.getHeater(); 
-            Register registerTempRef = heaterAxis.TemperatureReference;
+            Register registerTempRef = heaterAxis.Reg_TemperatureReference;
+            double[] offsets = toolHead.Offsets;
 
-          
-            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, (int)(node.Machine.ExtruderTemp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
+            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, 
+                (int)((node.Machine.ExtruderTemp) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
             result.Add(setRatio.GetSegment());
 
             return result;
@@ -87,14 +88,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             List<CNCSegment> result = new List<CNCSegment>();
             var toolHead = toolHeads[node.Machine.ActiveTool];
             var heaterAxis = toolHead.getHeater();
-            Register registerTempRef = heaterAxis.TemperatureReference;
-            Register registerTemp = heaterAxis.Temperature;
-            Register registerAboveTemp = heaterAxis.AboveTemperature;
+            Register registerTempRef = heaterAxis.Reg_TemperatureReference;
+            Register registerTemp = heaterAxis.Reg_Temperature;
+            Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
+            double[] offsets = toolHead.Offsets;
 
             T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
                 registerTempRef.ArrayType,
                 registerTempRef.Index-1,   
-                new int[] {0 , (int)node.Machine.ExtruderTemp*AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG}, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
+                new int[] {0 , (int)(node.Machine.ExtruderTemp) *AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG}, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
                 registerAboveTemp.Index,
                 TriggerType.EqualTo,
                 AuxiliaryConstants.ABOVE_TEMP_FLAG,

@@ -1,26 +1,43 @@
 ﻿using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System.Threading;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProduct
     {
         /// <summary>
+        /// Contains the product parameters 
+        /// </summary>
+        ProductParametersType ProductParameters { get; set; }
+        /// <summary>
+        /// Contains the machine parameters
+        /// </summary>
+        MachineParametersType MachineParameters { get; set; }
+        /// <summary>
+        /// Contains the User parameters
+        /// </summary>
+        UserParametersType UserParameters { get; set; }
+        /// <summary>
         /// Stores the default distance to move on a relative motion of X and Y
         /// </summary>
         double XYDistance { get; set; }
+
         /// <summary>
         /// Stores the default distance to move on a relative motion of Z
         /// </summary>
         double ZDistance { get; set; }
+
         /// <summary>
         /// Stores the default distance to move on a relative motion of E
         /// </summary>
         double EDistance { get; set; }
+
         /// <summary>
         /// Stores the File Directory that will be used to construct the File Path together with FileName
         /// </summary>
@@ -129,7 +146,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Start the refresh rate of pulling parameters from the controllers
         /// </summary>
         /// <param name="refreshRate"></param>
-        void StartRefreshData(int refreshRate);
+        void StartRefreshData(int refreshRate = 0);
+
         /// <summary>
         /// Stops the refresh of pulling parameters from the controller
         /// </summary>
@@ -138,11 +156,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Connects program with product
         /// </summary>
         void Connect();
-        /// <summary>
-        /// DEPECRATED FUNCTION
-        /// </summary>
-        /// <returns></returns>
-        dynamic CurrentValues();
         /// <summary>
         /// Disconnect program from product
         /// </summary>
@@ -219,11 +232,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
-        /// <summary>
-        /// Set if CNC will be in step mode or continous mode
-        /// </summary>
-        /// <param name="stepMode"></param>
-        void SetCNCStepMode(ON_OFF stepMode);
         /// <summary>
         /// Starts Auto Bed Level Routine
         /// </summary>

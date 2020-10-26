@@ -3,6 +3,7 @@ using AAComm.Shared;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Features;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Corner;
 using System;
 using System.Collections.Generic;
@@ -22,6 +23,12 @@ namespace Essentium3D.Agito.Domain
         /// Flag to indicate if Allstat is valid
         /// </summary>
         public bool IsAllStatValid { get; set; } = false;
+
+        /// <summary>
+        /// Contains the default parameters loaded from the configuration file
+        /// </summary>
+        public ControllerConfiguration DefaultConfiguration { get; set; }
+
         #region Composition Objects
 
         /// <summary>
@@ -148,12 +155,6 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         List<Register> RegistersList { get; set; }
         #endregion
-
-
-        /// <summary>
-        /// TBD. Depecrated Propertie to access controller by this tag
-        /// </summary>
-        public int Order { get; set; }
         
     }
 }

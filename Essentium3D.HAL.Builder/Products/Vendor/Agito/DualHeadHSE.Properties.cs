@@ -9,6 +9,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        private SlowPWM partFan_T1;
+        
     }
 }

@@ -1,8 +1,10 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Segments;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using MathNet.Numerics;
 using System;
@@ -12,22 +14,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE : IProduct
     {
+        public ProductParametersType ProductParameters { get; set; }
+        public MachineParametersType MachineParameters { get; set; }
+        public UserParametersType UserParameters { get; set; }
 
-        public double XYDistance { get; set; }
+        private AgitoParametersType AgitoParameters { get; set; }
+        public double XYDistance { get => UserParameters.XYDistance;  set => UserParameters.XYDistance = value;  }
 
-        public double ZDistance { get; set; }
+        public double ZDistance { get => UserParameters.ZDistance; set => UserParameters.ZDistance = value; }
 
-        public double EDistance { get; set; }
+        public double EDistance { get => UserParameters.EDistance; set => UserParameters.EDistance = value; }
+
+        public double XYSpeed { get => UserParameters.XYSpeed; set => UserParameters.XYSpeed = value; }
+
+        public double ZSpeed { get => UserParameters.ZSpeed; set => UserParameters.ZSpeed = value; }
+
+        public double ESpeed { get => UserParameters.ESpeed; set => UserParameters.ESpeed = value; }
+
+        public double SafeZDistance { get => UserParameters.SafeZDistance; set => UserParameters.SafeZDistance = value; }
 
         public string FileDirectory { get; set; }
 
         public string FileName { get; set; }
-
-        public double XYSpeed { get; set; } = 100;
-
-        public double ZSpeed { get; set; } = 30;
-
-        public double ESpeed { get; set; } = 5;
 
         public bool IsMoving
         {
@@ -76,9 +84,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
+
         public bool IsAborted { get; set; }
 
-        public List<ToolHead> ToolHeads { get; set; }
+        public List<ToolHead> ToolHeads { get; set; } = new List<ToolHead>();
 
         /// <summary>
         /// Main Axes
@@ -163,7 +172,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
 
         public int ActiveToolHead { get; set; } = 0;
-        public double SafeZDistance { get; set; } = 10;
 
         public IDigitalInput CalibrationSensor { get; internal set; }
 

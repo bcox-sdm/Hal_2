@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MathNet.Numerics.Statistics;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -46,12 +47,13 @@ namespace Essentium3D.HAL.Builder.Configuration
         public static string CONTROLLER_1 = "Controller1.xml";
         public static string CONTROLLER_2 = "Controller2.xml";
 
-        public static string TOOLHEAD_0 = "T0";
-        public static string TOOLHEAD_1 = "T1";
+        public static string TOOLHEAD_0 = "T0.xml";
+        public static string TOOLHEAD_1 = "T1.xml";
 
 
         public static string CNCINITCONFIG = "CNCInitConfig.xml";
 
+        public static string PERIPHERALS = "Peripherals.xml";
 
     }
 }

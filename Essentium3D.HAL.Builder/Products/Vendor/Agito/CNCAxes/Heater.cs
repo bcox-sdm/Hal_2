@@ -17,23 +17,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public List<Register> Registers { get; set; }
         public Messenger CncMessenger { get; set; }
 
-        public Register TemperatureReference { get; set; }
-        public Register Temperature { get; set; }
-        public Register AboveTemperature { get; set; }
+        public Register Reg_TemperatureReference { get; set; }
+        public Register Reg_Temperature { get; set; }
+        public Register Reg_AboveTemperature { get; set; }
 
-        public Register MaxLimit { get; set; }
+        public Register Reg_MaxLimit { get; set; }
 
-        public Register MinLimit { get; set; }
+        public Register Reg_MinLimit { get; set; }
 
         public HSE_HeaterID HeaterID { get; }
 
         public void SetRegisters()
         {
-            Registers.Add(TemperatureReference);
-            Registers.Add(Temperature);
-            Registers.Add(AboveTemperature);
-            Registers.Add(MaxLimit);
-            Registers.Add(MinLimit);
+            Registers.Add(Reg_TemperatureReference);
+            Registers.Add(Reg_Temperature);
+            Registers.Add(Reg_AboveTemperature);
+            Registers.Add(Reg_MaxLimit);
+            Registers.Add(Reg_MinLimit);
             if ((Registers.Count == 0) || (Registers.FindAll(reg => reg == null).Any()))
             {
                 //TODO: Create Exception for product or HAL builder

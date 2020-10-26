@@ -1,0 +1,15 @@
+{
+  "Port": "D",
+  "CNCName": "E0",
+  "MaxAcceleration": 10000,
+  "MaxDeceleration": 10000,
+  "EmergencyDeceleration": 10000,
+  "MaxJerk": 5,
+  "UserUnitsNumerator": 86,
+  "UserUnitsDenominator": 10000,
+  "HomePosition": 0.0,
+  "MinPositionLimit": -18399210.0,
+  "MaxPositionLimit": 18399210.0,
+  "JumpVelocity": 0.0,
+  "HomeSensorInput": 0
+}

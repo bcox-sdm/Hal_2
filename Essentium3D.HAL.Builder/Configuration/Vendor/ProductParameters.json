@@ -1,0 +1,5 @@
+{
+  "HomeWaitZ": 3000,
+  "ComputerBufferSize": 10000,
+  "DefaultTextEditor": "notepad.exe",
+}
