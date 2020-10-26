@@ -187,7 +187,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public dynamic GetStatus()
         {
-            UInt32 ts = (UInt32)((DateTimeOffset)DateTime.Now).ToUnixTimeMilliseconds();
+            UInt32 ts = (UInt32)DateTime.Now.Ticks;
             PrinterImage im = new PrinterImage()
             {
                 lightOnOff = false,
