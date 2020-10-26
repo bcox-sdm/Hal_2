@@ -410,7 +410,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Resumes paused CNC motion
         /// </summary>
-        void ResumeCNC();
+        void UnpauseCNC();
 
         /// <summary>
         /// Executes a single buffered command on CNC motion
