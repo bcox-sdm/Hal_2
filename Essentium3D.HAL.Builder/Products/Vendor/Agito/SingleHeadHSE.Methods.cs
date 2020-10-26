@@ -250,7 +250,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 OffSet = 0,
                 Override = 0,
                 PartFan = ToolHeads[ActiveToolHead].PartFan.Enable,
-                Pause = false,
+                Pause = IsPaused,
                 PositionE = ToolHeads[ActiveToolHead].Extruder.Position,
                 PositionLimits = new List<LimitValues>( new LimitValues[] { // TODO: Read some sort of config
                     new LimitValues {
