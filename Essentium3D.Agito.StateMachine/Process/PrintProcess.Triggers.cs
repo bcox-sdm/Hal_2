@@ -19,6 +19,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
         public void Cancel()
         {
+            _product.IsPrintPaused = false;
             _product.StopCNC();
             Stop();
             _product.CheckSystem();
