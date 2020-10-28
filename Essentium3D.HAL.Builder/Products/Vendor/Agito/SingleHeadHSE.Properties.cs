@@ -229,5 +229,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
+        public bool IsPrintPaused
+        {
+            get => Messenger0.GetRegister<bool>(Controller0_Registers.PRINT_PAUSED);
+            set => Messenger0.SetRegister<bool>(Controller0_Registers.PRINT_PAUSED, value);
+        }
+
     }
 }

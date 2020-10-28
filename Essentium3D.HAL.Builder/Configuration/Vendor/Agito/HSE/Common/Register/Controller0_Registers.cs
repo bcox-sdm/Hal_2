@@ -37,13 +37,15 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
 
         public const string START_TOUCH_ROUTINE_T0              = "AGenData[500]";  //From file: controller0.routines.pup2
         public const string TOUCH_DONE_T0		                = "AGenData[501]";	//From file: controller0.routines.pup2
-        public const string SAMPLE_T0                           = "AGenData[503]";   //From file: controller0.routines.pup2
+        public const string SAMPLE_T0                           = "AGenData[503]";  //From file: controller0.routines.pup2
         public const string FAST_SPEED                          = "AGenData[504]";	//From file: controller0.routines.pup2
         public const string LOW_SPEED                           = "AGenData[505]";  //From file: controller0.routines.pup2
 
         public const string START_TOUCH_ROUTINE_T1              = "AGenData[510]";  //From file: controller0.routines.pup2
         public const string TOUCH_DONE_T1                       = "AGenData[511]";	//From file: controller0.routines.pup2
-        public const string SAMPLE_T1                           = "AGenData[513]";   //From file: controller0.routines.pup2
+        public const string SAMPLE_T1                           = "AGenData[513]";  //From file: controller0.routines.pup2
+
+        public const string PRINT_PAUSED                        = "AGenData[600]";  //HAL Layer Register
 
         public const string EXTRUDER_KVALUE_E0			        = "DUserParam[6]";	//From file: controller0.cnc_extruder.pup2
         public const string EXTRUDER_KVALUE_E1			        = "GUserParam[6]";	//From file: controller0.cnc_extruder.pup2

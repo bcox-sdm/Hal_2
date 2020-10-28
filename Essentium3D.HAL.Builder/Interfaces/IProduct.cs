@@ -441,6 +441,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         int FeedrateOverride { get; set; }
 
+        /// <summary>
+        /// Is the printer paused during a print
+        /// </summary>
+        bool IsPrintPaused { get; set; }
         #endregion
 
 
