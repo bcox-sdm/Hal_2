@@ -54,8 +54,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 // Different start and resume sequences
                 if (resume)
                 {
-                    //_product.RestartCNC();
-                    _product.UnpauseCNC();
+                    _product.PopPrintState();
+                    _product.RestartCNC();
                 }
                 else
                 {
@@ -64,7 +64,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
                 // Keep buffer full until print is ended or paused
                 bool SegmentsRemain = true;
-                while (_product.IsPrinting && !_product.IsPaused)
+                while (_product.IsPrinting)
                 {
                     if (SegmentsRemain)
                     {
@@ -91,7 +91,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
                 // If print is not paused, check system
                 // for faults and commutation errors
-                if (!_product.IsPaused)
+                if (!_product.IsPrintPaused)
                 {
                     _product.CheckSystem();
                 }

@@ -16,8 +16,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE
     {
+        // used to save print state
+        private Queue<double> AxesPrintPositions = new Queue<double>();
+
         public virtual void StartCNC()
         {
+            IsPrintPaused = false;
             // File Conversion
             AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>(),CNCParameters);
             string FileToProcess = string.Empty;
@@ -45,6 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void RestartCNC(int segment= -1)
         {
+            IsPrintPaused = false;
             // File Conversion
             AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>(), CNCParameters);
             string FileToProcess = string.Empty;
@@ -71,6 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             FillBuffer();
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
+            Controller0.CNCA.Start();
         }
 
         public void StopCNC()
@@ -130,6 +136,34 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return _segmentList.Any();
         }
 
+        public void PushPrintState()
+        {
+            // Save toolhead position
+            foreach (ToolHead t in ToolHeads)
+            {
+                AxesPrintPositions.Enqueue(t.X.Position);
+                AxesPrintPositions.Enqueue(t.Y.Position);
+                t.Extruder.PushRegisters();
+            }
 
+            // Save bed position
+            AxesPrintPositions.Enqueue(Z1.Position);
+        }
+
+        public void PopPrintState()
+        {
+            // Do XY motions first
+            foreach (ToolHead t in ToolHeads)
+            {
+                t.X.MoveAbsolute(AxesPrintPositions.Dequeue(), XYSpeed);
+                t.Y.MoveAbsolute(AxesPrintPositions.Dequeue(), XYSpeed);
+                while (t.X.IsInMotion || t.Y.IsInMotion) ;
+                t.Extruder.PopRegisters();
+            }
+
+            // Do Z motion last
+            Z1.MoveAbsolute(AxesPrintPositions.Dequeue(), ZSpeed);
+            while (Z1.IsInMotion) ;
+        }
     }
 }

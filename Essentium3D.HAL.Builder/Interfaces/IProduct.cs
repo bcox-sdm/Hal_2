@@ -445,6 +445,18 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Is the printer paused during a print
         /// </summary>
         bool IsPrintPaused { get; set; }
+
+        /// <summary>
+        /// Save the print state
+        /// </summary>
+        void PushPrintState();
+
+        /// <summary>
+        /// Return the printer to the saved print state
+        /// This will move axes
+        /// </summary>
+        void PopPrintState();
+
         #endregion
 
 
