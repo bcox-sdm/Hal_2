@@ -429,11 +429,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         ON_OFF StepMode { get; set; }
 
         /// <summary>
-        /// Returns the status of the IsPaused flag from Agito core
-        /// </summary>
-        bool IsPaused { get; }
-
-        /// <summary>
         ///  Used by the user to scale the CNC speed (and acceleration/deceleration) along the CNC path. 
         ///  By affecting the speed and acceleration/deceleration, the feedrate override actually affects the duration of time that will be needed to perform the CNC motion.
         /// A value of 100 (%) means that the motion will be according to the values defined in the CNC FIFO segments.
