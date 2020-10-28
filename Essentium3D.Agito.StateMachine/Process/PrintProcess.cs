@@ -169,6 +169,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
                     break;
+                case MainState.OFF:
+                    im.Status = StateEnum.ST_OFF;
+                    break;
+                case MainState.CONNECTING:
+                    im.Status = StateEnum.ST_STARTING;
+                    break;
                 default:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
@@ -323,6 +329,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Pause()
         {
+            Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(0)}");
+            Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(1)}");
             _product.IsPrintPaused = true;
             _product.StopCNC();
             _product.PushPrintState();

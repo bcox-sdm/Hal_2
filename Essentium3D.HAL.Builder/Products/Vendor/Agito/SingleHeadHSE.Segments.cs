@@ -158,7 +158,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 t.X.MoveAbsolute(AxesPrintPositions.Dequeue(), XYSpeed);
                 t.Y.MoveAbsolute(AxesPrintPositions.Dequeue(), XYSpeed);
                 while (t.X.IsInMotion || t.Y.IsInMotion) ;
-                t.Extruder.PopRegisters();
+                //t.Extruder.PopRegisters();
             }
 
             // Do Z motion last

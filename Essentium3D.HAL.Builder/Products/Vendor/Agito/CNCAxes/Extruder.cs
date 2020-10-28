@@ -63,6 +63,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             {
                 Messenger.SetRegister<int>(r.ToString(), SavedRegisterValues.Dequeue());
             }
+            Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)MotionModeType.PTP);
         }
 
         public Extruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID axisId) : base(configuration, messenger)

@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using System.Threading;
 using System.IO;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -54,12 +55,23 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 // Different start and resume sequences
                 if (resume)
                 {
-                    _product.PopPrintState();
+                    Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(1)}");
+                    _product.PauseCNC();
                     _product.RestartCNC();
+                    foreach (ToolHead t in _product.ToolHeads)
+                    {
+                        t.Extruder.PopRegisters();
+                    }
+                    Thread.Sleep(200);
+                    Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(1)}");
+                    _product.UnpauseCNC();
                 }
                 else
                 {
                     _product.StartCNC();
+                    Thread.Sleep(200);
                 }
 
                 // Keep buffer full until print is ended or paused
@@ -70,8 +82,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     {
                         SegmentsRemain = _product.FillBuffer();
                     }
-                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
-                    Thread.Sleep(5);
+                    //Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                    Thread.Sleep(100);
                     if (_product.IsAborted)
                     {
                         break;

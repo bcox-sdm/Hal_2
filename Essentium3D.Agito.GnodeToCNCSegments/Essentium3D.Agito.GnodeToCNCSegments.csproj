@@ -109,7 +109,7 @@
   <ItemGroup>
     <None Include="App.config" />
     <EmbeddedResource Include="Configuration\InitialValues.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <None Include="packages.config" />
   </ItemGroup>
