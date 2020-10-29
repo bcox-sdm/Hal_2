@@ -20,6 +20,8 @@ using Essentium3D.ModelLibrary;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using System.Threading;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -329,10 +331,15 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Pause()
         {
-            Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(0)}");
-            Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(1)}");
+            //Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(0)}");
+            //Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(1)}");
             _product.IsPrintPaused = true;
             _product.StopCNC();
+            foreach (ToolHead t in _product.ToolHeads)
+            {
+                SpinWait.SpinUntil(() => !(t.X.IsInMotion || t.Y.IsInMotion), 2000);
+            }
+            SpinWait.SpinUntil(() => !_product.ToolHeads[0].Z.IsInMotion, 2000);
             _product.PushPrintState();
         }
 

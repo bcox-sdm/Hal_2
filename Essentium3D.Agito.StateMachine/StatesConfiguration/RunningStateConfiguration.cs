@@ -55,40 +55,37 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 // Different start and resume sequences
                 if (resume)
                 {
-                    Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(0)}");
-                    Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(1)}");
+                    //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(0)}");
+                    //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(1)}");
+                    _product.PopPrintState();
                     _product.PauseCNC();
                     _product.RestartCNC();
                     foreach (ToolHead t in _product.ToolHeads)
                     {
                         t.Extruder.PopRegisters();
                     }
-                    Thread.Sleep(200);
-                    Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(0)}");
-                    Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(1)}");
+                    Thread.Sleep(50);
+                    //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(0)}");
+                    //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(1)}");
                     _product.UnpauseCNC();
                 }
                 else
                 {
                     _product.StartCNC();
-                    Thread.Sleep(200);
+                    SpinWait.SpinUntil(() => _product.IsPrinting, 200);
                 }
 
                 // Keep buffer full until print is ended or paused
                 bool SegmentsRemain = true;
-                while (_product.IsPrinting)
+                do
                 {
                     if (SegmentsRemain)
                     {
                         SegmentsRemain = _product.FillBuffer();
                     }
-                    //Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
                     Thread.Sleep(100);
-                    if (_product.IsAborted)
-                    {
-                        break;
-                    }
-                }
+                } while (_product.IsPrinting && !_product.IsAborted);
 
                 // Log any errors on exit
                 if (_product.CheckAxesErrors())

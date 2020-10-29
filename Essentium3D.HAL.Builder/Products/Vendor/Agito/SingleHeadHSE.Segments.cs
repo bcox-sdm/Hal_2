@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 
@@ -143,6 +144,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 AxesPrintPositions.Enqueue(t.X.Position);
                 AxesPrintPositions.Enqueue(t.Y.Position);
+                //AxesPrintPositions.Enqueue(t.Extruder.Position);
+                //Logger.WriteLine($"PUSH: {t.ID} XPos: {t.X.Position}");
+                //Logger.WriteLine($"PUSH: {t.ID} YPos: {t.Y.Position}");
+                //Logger.WriteLine($"PUSH: {t.ID} EPos: {t.Extruder.Position}");
                 t.Extruder.PushRegisters();
             }
 
@@ -155,15 +160,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // Do XY motions first
             foreach (ToolHead t in ToolHeads)
             {
+                //Logger.WriteLine($"POP: {t.ID} XPos: {t.X.Position}");
+                //Logger.WriteLine($"POP: {t.ID} YPos: {t.Y.Position}");
+                //Logger.WriteLine($"POP: {t.ID} EPos: {t.Extruder.Position}");
                 t.X.MoveAbsolute(AxesPrintPositions.Dequeue(), XYSpeed);
                 t.Y.MoveAbsolute(AxesPrintPositions.Dequeue(), XYSpeed);
-                while (t.X.IsInMotion || t.Y.IsInMotion) ;
-                //t.Extruder.PopRegisters();
+                SpinWait.SpinUntil(() => !(t.X.IsInMotion || t.Y.IsInMotion), 1000);
+                //t.Extruder.SetPosition(AxesPrintPositions.Dequeue());
             }
 
             // Do Z motion last
             Z1.MoveAbsolute(AxesPrintPositions.Dequeue(), ZSpeed);
-            while (Z1.IsInMotion) ;
+            SpinWait.SpinUntil(() => !Z1.IsInMotion, 1000);
         }
     }
 }
