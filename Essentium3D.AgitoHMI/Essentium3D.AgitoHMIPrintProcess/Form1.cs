@@ -418,5 +418,20 @@ namespace Essentium3D.AgitoHMIPrintProcess
                 Logger.WriteLine($"{ex.ToString()}");
             }
         }
+
+        private void btnPausePrint_Click(object sender, EventArgs e)
+        {
+            _process.Pause();
+        }
+
+        private void btnResumePrint_Click(object sender, EventArgs e)
+        {
+            _process.Resume();
+        }
+
+        private void btn_CancelPrint_Click(object sender, EventArgs e)
+        {
+            _process.Cancel();
+        }
     }
 }
