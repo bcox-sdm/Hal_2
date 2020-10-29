@@ -120,7 +120,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 {
                     //Conversion to Micrometers
                     int feedRate = eAxis.ConvertToCounts(node.Machine.Feedrate);
-                    int targetPosition = eAxis.ConvertToCounts(node.E);  // [um] 
+                    int targetPosition = eAxis.ConvertToCounts(node.E_delta);  // [um] 
                     if (node.Code == 28)
                     {
                         feedRate = eAxis.ConvertToCounts(AuxiliaryConstants.G28_FEEDRATE_E_TEMPORARY_MM_S);  // [um/s] TODO: Use CNCInit default Home Speed
