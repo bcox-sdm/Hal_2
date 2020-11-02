@@ -178,9 +178,10 @@ namespace Essentium3D.AgitoHMI
         {
             EnableUIButtons(false);
 
-            product.HomeAll();
             await Task.Run(() =>
             {
+
+                product.HomeAll();
                 while (product.IsHoming)
                 {
                     Thread.Sleep(500);
@@ -596,6 +597,11 @@ namespace Essentium3D.AgitoHMI
                         lbFeedrateOverride.Text = $"{product.FeedrateOverride}";
                     });
 
+                    lbRelay.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbRelay.Text = $"{(product.ToolHeads[product.ActiveToolHead].HozzleSafetyStatus.Get()? "ERROR":"ON")}";
+                    });
+
                     //Sensors
                     Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
                     Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
@@ -688,6 +694,19 @@ namespace Essentium3D.AgitoHMI
                 {
                     Logger.WriteLine(ex.ToString());
                 }
+            }
+        }
+
+        private void btnCloseRelay_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Logger.WriteLine($"Closing Relay {product.ToolHeads[product.ActiveToolHead].Heater.HeaterID}");
+                product.CloseSafetyRelay();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
             }
         }
     }
