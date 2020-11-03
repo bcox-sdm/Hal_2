@@ -552,6 +552,7 @@ namespace Essentium3D.AgitoHMI
             {
                 if (product?.ToolHeads?.Count >= 2)
                 {
+
                     X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
                     Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
                     Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
@@ -571,30 +572,30 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $"{product.ToolHeads[0].Y.StatusParams.HomingStat}";
                     lbZ1Home.Text = $"{product.ToolHeads[0].Z.StatusParams.HomingStat}";
 
-                    lbZ2Home.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbZ2Home.Text = $"{product.SynchronizedAxes[0].StatusParams.HomingStat}";
-                    });
+                    //lbZ2Home.Invoke((MethodInvoker)delegate ()
+                    //{
+                    //    lbZ2Home.Text = $"{product.SynchronizedAxes[0].StatusParams.HomingStat}";
+                    //});
 
-                    lbZ3Home.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbZ3Home.Text = $"{product.SynchronizedAxes[1].StatusParams.HomingStat}";
-                    });
+                    //lbZ3Home.Invoke((MethodInvoker)delegate ()
+                    //{
+                    //    lbZ3Home.Text = $"{product.SynchronizedAxes[1].StatusParams.HomingStat}";
+                    //});
 
-                    lbSyncStatus.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbSyncStatus.Text = $"{product.IsSynchronized}";
-                    });
+                    //lbSyncStatus.Invoke((MethodInvoker)delegate ()
+                    //{
+                    //    lbSyncStatus.Text = $"{product.IsSynchronized}";
+                    //});
 
-                    lbFeedrate.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbFeedrate.Text = $"{product.Feedrate:00.00}";
-                    });
+                    //lbFeedrate.Invoke((MethodInvoker)delegate ()
+                    //{
+                    //    lbFeedrate.Text = $"{product.Feedrate:00.00}";
+                    //});
 
-                    lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
-                    {
-                        lbFeedrateOverride.Text = $"{product.FeedrateOverride}";
-                    });
+                    //lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
+                    //{
+                    //    lbFeedrateOverride.Text = $"{product.FeedrateOverride}";
+                    //});
 
                     //Sensors
                     Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
