@@ -452,6 +452,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void PopPrintState();
 
+        bool IsHeaterAtTemp(double PercentThreshold = 5, int toolhead = -1);
         #endregion
 
 

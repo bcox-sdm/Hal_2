@@ -545,6 +545,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return 0.0;
         }
 
+        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1)
+        {
+            double temp;
+            double setpoint;
+            // default to active toolhead
+            if (toolhead == -1)
+            {
+                temp = GetHeaterTemp(ActiveToolHead);
+                setpoint = GetHeaterSetPoint(ActiveToolHead);
+            }
+            else
+            {
+                temp = GetHeaterTemp(toolhead);
+                setpoint = GetHeaterSetPoint(toolhead);
+            }
+            return Math.Abs((setpoint - temp) / setpoint) < percentThreshold / 100.0;
+        }
+
         public void StopAxis(HSE_AxisID axisId)
         {
             Axis axis = GetAxisByAxisId(axisId);
