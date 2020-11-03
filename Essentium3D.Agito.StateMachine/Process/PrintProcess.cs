@@ -88,6 +88,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine);
             RecoveryStateConfiguration.Configure(_product, Machine);
+            PausingStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
@@ -331,16 +332,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Pause()
         {
-            //Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(0)}");
-            //Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(1)}");
-            _product.IsPrintPaused = true;
-            _product.StopCNC();
-            foreach (ToolHead t in _product.ToolHeads)
-            {
-                SpinWait.SpinUntil(() => !(t.X.IsInMotion || t.Y.IsInMotion), 2000);
-            }
-            SpinWait.SpinUntil(() => !_product.ToolHeads[0].Z.IsInMotion, 2000);
-            _product.PushPrintState();
+            Fire(MainTrigger.Pause);
         }
 
         /// <summary>
@@ -457,8 +449,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             throw new NotImplementedException();
         }
-
-        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
 
         /// <summary>
         ///
@@ -612,8 +602,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
         }
 
-        //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
-
         /// <summary>
         ///
         /// </summary>
@@ -651,13 +639,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _product.FeedrateOverride = (int)percentage; //need to do some testing to figure out how to handle this cast properly
         }
-
-        /* 
-        public void Park()
-        {
-            Park();
-        }
-        */
 
         /// <summary>
         ///
@@ -721,7 +702,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureBed(double Temp)
         {
-            throw new NotImplementedException();
+            SetBedTemperature(Temp);
         }
 
         /// <summary>
@@ -729,7 +710,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureH1(double Temp)
         {
-            throw new NotImplementedException();
+            SetHozzleTargetTemp(Temp);
         }
 
         /// <summary>
@@ -737,7 +718,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureIR1(double Temp)
         {
-            throw new NotImplementedException();
+            SetIR1Temperature(Temp);
         }
 
         /// <summary>
@@ -745,7 +726,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureIR2(double Temp)
         {
-            throw new NotImplementedException();
+            SetIR2Temperature(Temp);
         }
 
         /// <summary>

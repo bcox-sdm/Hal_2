@@ -27,6 +27,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.PrintDone, MainState.READY)
+                .Permit(MainTrigger.Pause, MainState.PAUSING)
                 .OnEntryFrom(MainTrigger.Resume, OnResumeEntry)
                 .OnEntryFrom(MainTrigger.Run, OnEntry)
                 .OnExit(OnExit);
@@ -84,7 +85,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                         SegmentsRemain = _product.FillBuffer();
                     }
                     Logger.WriteLine($"{_product.ReportPrintProgress()}");
-                    Thread.Sleep(100);
+                    Thread.Sleep(5);
                 } while (_product.IsPrinting && !_product.IsAborted);
 
                 // Log any errors on exit
@@ -93,16 +94,12 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     _machine.Fire(MainTrigger.NonCriticalError);
                     Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
                 }
-                else
+                else if (!_product.IsPrintPaused)
                 {
-                    _machine.Fire(MainTrigger.PrintDone);
-                }
-
-                // If print is not paused, check system
-                // for faults and commutation errors
-                if (!_product.IsPrintPaused)
-                {
+                    // If print is not paused, check system
+                    // for faults and commutation errors
                     _product.CheckSystem();
+                    _machine.Fire(MainTrigger.PrintDone);
                 }
             }
             catch (Exception e)
