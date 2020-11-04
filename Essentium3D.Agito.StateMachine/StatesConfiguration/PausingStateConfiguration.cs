@@ -42,9 +42,13 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _product.StopCNC();
             Task.Run(() =>
             {
-                SpinWait.SpinUntil(() => !_product.ToolHeads.Select(t => (t.X.IsInMotion || t.Y.IsInMotion || t.Z.IsInMotion)).Where(b => b).Any(), 2000);
-            }).ContinueWith(_ =>
+                return SpinWait.SpinUntil(() => !_product.ToolHeads.Select(t => (t.X.IsInMotion || t.Y.IsInMotion || t.Z.IsInMotion)).Where(b => b).Any(), 5 * 1000);
+            }).ContinueWith(timedOut =>
             {
+                if (!timedOut.Result)
+                {
+                    Logger.WriteLine("Motion Wait TimedOut");
+                }
                 _product.PushPrintState();
                 Logger.WriteLine("State Saved");
                 var ActiveToolHead = _product.ActiveToolHead;
@@ -53,6 +57,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _product.ActiveToolHead = 1;
                 _product.SetHeaterTemp(_product.UserParameters.StanbyTemp_H1);
                 _product.ActiveToolHead = ActiveToolHead;
+
+                _product.StopAll();
+
                 _machine.Fire(MainTrigger.PauseDone);
             });
         }
