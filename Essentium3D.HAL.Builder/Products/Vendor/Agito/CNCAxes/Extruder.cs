@@ -57,13 +57,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         /// <summary>
         /// Pop CNC registers so we continue a CNC routine after PTP mode
         /// </summary>
-        public void PopRegisters()
+        public void PopRegisters(bool usePTP = true)
         {
             foreach (Register r in Registers)
             {
                 Messenger.SetRegister<int>(r.ToString(), SavedRegisterValues.Dequeue());
             }
-            Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)MotionModeType.PTP);
+            if (usePTP)
+            {
+                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)1);
+            }
+            else
+            {
+                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)2);
+            }
         }
 
         public Extruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID axisId) : base(configuration, messenger)
