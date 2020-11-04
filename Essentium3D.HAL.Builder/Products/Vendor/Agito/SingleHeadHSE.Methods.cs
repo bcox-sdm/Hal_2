@@ -187,12 +187,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public dynamic GetStatus()
         {
-            UInt32 ts = (UInt32)((DateTimeOffset)DateTime.Now).ToUnixTimeMilliseconds();
+            UInt32 ts = (UInt32)DateTime.Now.Ticks;
             PrinterImage im = new PrinterImage()
             {
                 lightOnOff = false,
                 AbIndex = 0,
-                AblTouchSensor = false,
+                AblTouchSensor = ToolHeads[ActiveToolHead].TouchSensor.Get(),
                 ActiveAblDone = true, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
@@ -236,43 +236,43 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Ir2Request = false,
                 Ir2Target = 0,
                 IR2Valid = false,
-                JogDistanceE = 10, // TODO: load from config
-                JogDistanceXY = 10, // TODO: load from config
-                JogDistanceZ = 10, // TODO: load from config
-                JogMaxVelocityE = 100, // TODO: load from config
+                JogDistanceE = EDistance,
+                JogDistanceXY = XYDistance,
+                JogDistanceZ = ZDistance,
+                JogMaxVelocityE = 250, // TODO: load from config
                 JogMaxVelocityXY = 100, // TODO: load from config
                 JogMaxVelocityZ = 100, // TODO: load from config
-                JogVelocityE = 10, // TODO: load from config
-                JogVelocityXY = 10, // TODO: load from config
-                JogVelocityZ = 10, // TODO: load from config
+                JogVelocityE = ESpeed,
+                JogVelocityXY = XYSpeed,
+                JogVelocityZ = ZSpeed,
                 MidasVersion = "Agito",
-                Model = 0,
-                OffSet = 0,
-                Override = 0,
+                Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
+                OffSet = ToolHeads[ActiveToolHead].TriggerDistance,
+                Override = FeedrateOverride,
                 PartFan = ToolHeads[ActiveToolHead].PartFan.Enable,
                 Pause = false,
                 PositionE = ToolHeads[ActiveToolHead].Extruder.Position,
-                PositionLimits = new List<LimitValues>( new LimitValues[] { // TODO: Read some sort of config
+                PositionLimits = new List<LimitValues>( new LimitValues[] {
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
-                        MaxMeasuredValue = 735,
-                        MinMeasuredValue = -2,
-                        MaxTargetValue = 730,
-                        MinTargetValue = -1
+                        MaxMeasuredValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MaxPositionLimit,
+                        MinMeasuredValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MinPositionLimit,
+                        MaxTargetValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MaxPositionLimit,
+                        MinTargetValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MinPositionLimit
                     },
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
-                        MaxMeasuredValue = 505,
-                        MinMeasuredValue = -2,
-                        MaxTargetValue = 500,
-                        MinTargetValue = -1
+                        MaxMeasuredValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MaxPositionLimit,
+                        MinMeasuredValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MinPositionLimit,
+                        MaxTargetValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MaxPositionLimit,
+                        MinTargetValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MinPositionLimit
                     },
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
-                        MaxMeasuredValue = 605,
-                        MinMeasuredValue = -2,
-                        MaxTargetValue = 600,
-                        MinTargetValue = -1
+                        MaxMeasuredValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MaxPositionLimit,
+                        MinMeasuredValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MinPositionLimit,
+                        MaxTargetValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MaxPositionLimit,
+                        MinTargetValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MinPositionLimit
                     }
                 } ),
                 PositionX = ToolHeads[ActiveToolHead].X.Position,
@@ -282,16 +282,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     ExtrucionCompensation = 1,
                     LayerCorrectionAmount = 0,
-                    ParkPositionE = 0,
-                    ParkPositionX = 0,
-                    ParkPositionY = 0,
-                    ParkPositionZ = 25,
+                    ParkPositionE = ToolHeads[ActiveToolHead].ParkEDistance,
+                    ParkPositionX = ToolHeads[ActiveToolHead].ParkXPosition,
+                    ParkPositionY = ToolHeads[ActiveToolHead].ParkYPosition,
+                    ParkPositionZ = ToolHeads[ActiveToolHead].ParkZDistance,
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = 220,
+                    StandByTempetureH1 = UserParameters.StanbyTemp_H0,
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
-                    UtilityPositionX = 0,
-                    UtilityPositionY = 0,
+                    UtilityPositionX = ToolHeads[ActiveToolHead].ParkXPosition,
+                    UtilityPositionY = ToolHeads[ActiveToolHead].ParkYPosition,
                     UtilityPositionZ = 50
                 },
                 PrintFile = "",
@@ -312,7 +312,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.Velocity },
                 VacuumError = false,
                 VacuumOnOff = false,
-                Warnings = false, // BAD
+                Warnings = false,
                 ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
             };
 

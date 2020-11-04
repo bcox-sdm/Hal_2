@@ -770,9 +770,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetHozzleStatus(bool value)
         {
             if (value)
-                _product.ToolHeads[0].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHead].Heater.Enable();
             else
-                _product.ToolHeads[0].Heater.Disable();
+                _product.ToolHeads[_product.ActiveToolHead].Heater.Disable();
         }
 
         /// <summary>
