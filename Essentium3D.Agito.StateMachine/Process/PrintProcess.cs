@@ -178,6 +178,9 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.CONNECTING:
                     im.Status = StateEnum.ST_STARTING;
                     break;
+                case MainState.PAUSING:
+                    im.Status = StateEnum.ST_STOPPING;
+                    break;
                 default:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
