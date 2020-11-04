@@ -58,17 +58,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 {
                     //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(0)}");
                     //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(1)}");
-                    _product.PopPrintState();
-                    _product.PauseCNC();
                     _product.RestartCNC();
-                    foreach (ToolHead t in _product.ToolHeads)
-                    {
-                        t.Extruder.PopRegisters();
-                    }
-                    Thread.Sleep(50);
                     //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(0)}");
                     //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(1)}");
-                    _product.UnpauseCNC();
                 }
                 else
                 {
@@ -85,28 +77,34 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                         SegmentsRemain = _product.FillBuffer();
                     }
                     Logger.WriteLine($"{_product.ReportPrintProgress()}");
-                    Thread.Sleep(5);
+                    Thread.Sleep(100);
                 } while (_product.IsPrinting && !_product.IsAborted);
 
                 // Log any errors on exit
-                if (_product.CheckAxesErrors())
+                if (!_product.IsPrintPaused)
                 {
-                    _machine.Fire(MainTrigger.NonCriticalError);
-                    Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
-                }
-                else if (!_product.IsPrintPaused)
-                {
-                    // If print is not paused, check system
-                    // for faults and commutation errors
-                    _product.CheckSystem();
-                    _machine.Fire(MainTrigger.PrintDone);
+                    if (_product.CheckAxesErrors())
+                    {
+                        _machine.Fire(MainTrigger.NonCriticalError);
+                        Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                    }
+                    else
+                    {
+                        // If print is not paused, check system
+                        // for faults and commutation errors
+                        _product.CheckSystem();
+                        _machine.Fire(MainTrigger.PrintDone);
+                    }
                 }
             }
             catch (Exception e)
             {
-                Logger.WriteLine($"NonCriticalError: {e}");
-                Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
-                _machine.Fire(MainTrigger.NonCriticalError);
+                if (!_product.IsPrintPaused)
+                {
+                    Logger.WriteLine($"NonCriticalError: {e}");
+                    Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                    _machine.Fire(MainTrigger.NonCriticalError);
+                }
             }
         }
 

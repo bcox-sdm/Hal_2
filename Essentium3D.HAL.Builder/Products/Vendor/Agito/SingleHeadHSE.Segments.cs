@@ -50,6 +50,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void RestartCNC(int segment= -1)
         {
+            PopPrintState();
+            PauseCNC();
+
             IsPrintPaused = false;
             // File Conversion
             AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>(), CNCParameters);
@@ -58,6 +61,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _segmentList = converter.CreateInitialConfigurations();
             _segmentList.AddRange(converter.GetInitialESync());
             _segmentList.AddRange(converter.ConvertFileSync(FileToProcess));
+
+            var lastMovingSegment = _segmentList[Controller0.CNCA.InMotionId];
 
             // Buffer Preparation (without clear)
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
@@ -78,6 +83,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             FillBuffer();
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
             Controller0.CNCA.Start();
+
+            foreach (ToolHead t in ToolHeads)
+            {
+                if (lastMovingSegment.Type == SegmentType.T1_LinearMotion ||
+                    lastMovingSegment.Type == SegmentType.T2_ArcMotion ||
+                    lastMovingSegment.Type == SegmentType.T3_HelixMotion ||
+                    lastMovingSegment.Type == SegmentType.T9_WriteToArray)
+                {
+                    t.Extruder.PopRegisters(true);
+                }
+                else
+                {
+                    t.Extruder.PopRegisters(false);
+                }
+            }
+
+            Thread.Sleep(200);
+
+            UnpauseCNC();
         }
 
         public void StopCNC()
@@ -145,10 +169,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 AxesPrintPositions.Enqueue(t.X.Position);
                 AxesPrintPositions.Enqueue(t.Y.Position);
                 AxesPrintPositions.Enqueue(GetHeaterSetPoint(t.getId()));
-                //AxesPrintPositions.Enqueue(t.Extruder.Position);
-                //Logger.WriteLine($"PUSH: {t.ID} XPos: {t.X.Position}");
-                //Logger.WriteLine($"PUSH: {t.ID} YPos: {t.Y.Position}");
-                //Logger.WriteLine($"PUSH: {t.ID} EPos: {t.Extruder.Position}");
                 t.Extruder.PushRegisters();
             }
 
@@ -161,28 +181,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // Do XY motions first
             foreach (ToolHead t in ToolHeads)
             {
-                //Logger.WriteLine($"POP: {t.ID} XPos: {t.X.Position}");
-                //Logger.WriteLine($"POP: {t.ID} YPos: {t.Y.Position}");
-                //Logger.WriteLine($"POP: {t.ID} EPos: {t.Extruder.Position}");
                 var xPos = AxesPrintPositions.Dequeue();
                 var yPos = AxesPrintPositions.Dequeue();
                 var hSet = AxesPrintPositions.Dequeue();
-                Controller0.SetRegister<int>(t.Heater.Reg_TemperatureReference.ToString(), (int)(hSet * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
-                //var starttime = DateTime.Now.Ticks;
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.getId()), 60 * 1000);
-                //while (IsHeaterAtTemp(5, t.getId())! && (new TimeSpan(DateTime.Now.Ticks - starttime) < timeoutTimeSpan))
-                //    Thread.Sleep(10);
 
+                // Heat up
+                Controller0.SetRegister<int>(t.Heater.Reg_TemperatureReference.ToString(), (int)(hSet * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+
+                // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);
                 t.Y.MoveAbsolute(yPos, XYSpeed);
-                //starttime = DateTime.Now.Ticks;
-                //timeoutTimeSpan = new TimeSpan(0, 0, 0, 60, 0);
-                //while ((t.X.IsInMotion || t.Y.IsInMotion) && (new TimeSpan(DateTime.Now.Ticks - starttime) < timeoutTimeSpan))
-                    //Thread.Sleep(10);
-                SpinWait.SpinUntil(() => !(t.X.IsInMotion || t.Y.IsInMotion), 60 * 1000);
             }
 
-            // Do Z motion last
+            // Wait for everything
+            foreach (ToolHead t in ToolHeads)
+            {
+                SpinWait.SpinUntil(() => !(t.X.IsInMotion || t.Y.IsInMotion), 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.getId()), 60 * 1000);
+            }
+
+             // Do Z motion last
             Z1.MoveAbsolute(AxesPrintPositions.Dequeue(), ZSpeed);
             SpinWait.SpinUntil(() => !Z1.IsInMotion, 60 * 1000);
         }
