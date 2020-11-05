@@ -361,8 +361,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z2.SetPosition(MachineParameters.ZHomePosition);
             Z3.SetPosition(MachineParameters.ZHomePosition);
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ2, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ2);
-            Z3.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ3, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ3);
+            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+            //Z2.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ2, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ2);
+            //Z3.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ3, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ3);
             //  TODO: Change to configuration file
             SyncAxes_Reset();
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
@@ -520,12 +522,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Disable();
-            Z1.SetPosition(0);
-            Z2.SetPosition(0);
-            Z3.SetPosition(0);
+            //Z1.SetPosition(0);
+            //Z2.SetPosition(0);
+            //Z3.SetPosition(0);
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z3.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
             RecoverMachine();
         }
 
