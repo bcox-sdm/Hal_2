@@ -216,19 +216,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 BedRequest = false,
                 BedTarget = 0,
                 CoolDownTime = 6, // S model cooldown
-                DecayHeight = 0,
+                //DecayHeight = 0,
                 DemandPathVelocity = 0,
                 DoorPolarity = false,
-                ElapsedPrintingTime = 0,
+                //ElapsedPrintingTime = 0,
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
                 FanDuty = ToolHeads[ActiveToolHead].PartFan.DutyCycle,
-                FirstLayerOffset = 0,
+                //FirstLayerOffset = 0,
                 Hozzle = ToolHeads[ActiveToolHead].Heater.StatusParams.MotorOn == ON_OFF.ON,
-                HozzleCTE = 0,
+                //HozzleCTE = 0,
+                HozzleCte = 0,
                 HozzleTargetTemperature = (double)GetHeaterSetPoint(ActiveToolHead),
                 HozzleTemperature = (double)GetHeaterTemp(ActiveToolHead),
+                HozzleTemperatureRef = (double)GetHeaterSetPoint(ActiveToolHead),
                 InPhaseX = true, // we aren't out of phase
                 IOBoardStatus = null,
                 Ir1Request = false,
