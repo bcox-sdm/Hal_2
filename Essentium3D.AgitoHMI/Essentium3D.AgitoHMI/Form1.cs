@@ -374,6 +374,7 @@ namespace Essentium3D.AgitoHMI
             product.AbortAll();
             DisableAllHozzles();
             EnableUIButtons(true);
+            Logger.WriteLine("Aborted");
         }
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
@@ -413,11 +414,13 @@ namespace Essentium3D.AgitoHMI
         private void BtnReset_Click(object sender, EventArgs e)
         {
             product.ResetLatchedErrors();
+            Logger.WriteLine("Latched Errors Reset");
         }
 
         private void btnRecover_Click(object sender, EventArgs e)
         {
             product.RecoverMachine();
+            Logger.WriteLine("Machine Recovered");
         }
 
         private void btnStartTouch_Click(object sender, EventArgs e)
@@ -490,6 +493,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 product.CheckSystem();
+                Logger.WriteLine("System Checked");
             }
             catch (Exception ex)
             {
@@ -497,12 +501,15 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnPrepareMachine_Enter(object sender, EventArgs e)
+        private async void btnPrepareMachine_Enter(object sender, EventArgs e)
         {
             try
             {
                 Logger.WriteLine("Preparing Machine...");
-                product.PrepareMachine();
+                await Task.Run(() =>
+                {
+                    product.PrepareMachine();
+                });
                 Logger.WriteLine("Machine Ready");
             }
             catch (Exception ex)
@@ -516,6 +523,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 product.StartDataBack();
+                Logger.WriteLine("Data Back Started");
             }
             catch (Exception ex)
             {
@@ -528,6 +536,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 product.StopDataBack();
+                Logger.WriteLine("Data Back Stopped");
             }
             catch (Exception ex)
             {
