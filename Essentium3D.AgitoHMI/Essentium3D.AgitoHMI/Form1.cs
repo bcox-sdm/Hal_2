@@ -576,7 +576,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
                     Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
-                    Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00}";
+                    Z1Val.Text = $"{product.ToolHeads[1].Z.Position:00.00} {((SingleHeadHSE)product).Z2.Position:00.00} {((SingleHeadHSE)product).Z3.Position:00.00}";
                     E1Val.Text = $"{product.ToolHeads[1].Extruder.Position:00.00}/{product.ToolHeads[1].Extruder.CurrentParams.MotorCurr:00.00}";
                     T1Val.Text = $"{product.GetHeaterTemp(1):00.00}/{product.GetHeaterSetPoint(1):00.00} {(ON_OFF)product.ToolHeads[1].Heater.StatusParams.MotorOn}";
 
