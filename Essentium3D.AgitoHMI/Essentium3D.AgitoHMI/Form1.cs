@@ -15,6 +15,7 @@ using System.Text;
 using System.ComponentModel;
 using System.Deployment;
 using System.Reflection;
+using System.Configuration;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -563,7 +564,7 @@ namespace Essentium3D.AgitoHMI
             while (connected && p.IsConnected)
             {
                 worker.ReportProgress(0);
-                Thread.Sleep(50);
+                Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
             }
         }
 
