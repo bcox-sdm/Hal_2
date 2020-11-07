@@ -207,10 +207,17 @@ namespace Essentium3D.Agito.Domain
             try
             {
                 //Helper class to check limits and convert values to desired units
-                Keyword<int> keyword = new Keyword<int>(CommAPI.MessagesContainer.GetDataFromMnemonic(command));
+
+                string[] parameters = command.Split('[');
+                MessageData infoData = CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
+                Keyword<int> keyword = new Keyword<int>(infoData);
+                string index = parameters.Length > 1 ? "[" + parameters[1] : "";
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}{index}");
+
+                //Keyword<int> keyword = new Keyword<int>(CommAPI.MessagesContainer.GetDataFromMnemonic(command));
 
                 //Prepare and Send Message
-                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+                //AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
                 AACommEventArgs result = SendMessage(message);
                 if (result.IsError)  
                     return false;
