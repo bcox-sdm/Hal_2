@@ -24,6 +24,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class SingleHeadHSE : IProduct
     {
 
+        public void CloseSafetyRelay()
+        {
+            _currentToolhead.HozzleSafetyRelay.Set(true);
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelay.Set(false);
+        }
+
+        public void OpenSafetyRelay()
+        {
+            throw new NotImplementedException();
+            /*
+            _currentToolhead.HozzleSafetyRelay.Set(true);
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelay.Set(false);
+            */
+        }
+
         /// <summary>
         /// Sets the Feedrate Override for the CNC motion
         /// </summary>

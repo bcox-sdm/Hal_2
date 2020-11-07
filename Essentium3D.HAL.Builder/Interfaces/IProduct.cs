@@ -391,6 +391,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void OpenDataBack();
 
+        /// <summary>
+        /// Close the Relay for the Safety Hozzle
+        /// </summary>
+        void CloseSafetyRelay();
+
+        /// <summary>
+        /// Close the Relay for the Safety Hozzle
+        /// </summary>
+        void OpenSafetyRelay();
+
         #region CNC Commands
         /// <summary>
         /// Stats the printing form CNC
@@ -431,6 +441,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         int FeedrateOverride { get; set; }
 
         #endregion
+
+
 
 
 
