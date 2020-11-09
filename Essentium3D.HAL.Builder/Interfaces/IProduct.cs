@@ -397,7 +397,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void CloseSafetyRelay();
 
         /// <summary>
-        /// Close the Relay for the Safety Hozzle
+        /// Open the Relay for the Safety Hozzle
         /// </summary>
         void OpenSafetyRelay();
 
