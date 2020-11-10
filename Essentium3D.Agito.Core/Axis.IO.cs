@@ -1,4 +1,5 @@
 ﻿using AAComm.Services;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Keywords;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public int DInPort => Messenger.GetParameter<int>("DInPort", this.PortIdChar);
 
+
         /// <summary>
         /// Reads specific Input
         /// </summary>
@@ -33,7 +35,25 @@ namespace Essentium3D.Agito.Core
         {
             return Messenger.GetParameter<int>($"AInPort[{channelNumber}]", this.PortIdChar);
         }
-        
+
+        /// <summary>
+        /// Sets gain value for an analog input
+        /// </summary>
+        /// <returns></returns>
+        public void SetAnalogGain(double gain, int channelNumber)
+        {
+            Messenger.SetParameter<int>($"AInGain[{channelNumber}]", (int)gain*AuxiliaryConstants.CONTROLLER_PERIOD, this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets gain value for an analog input
+        /// </summary>
+        /// <returns></returns>
+        public void SetAnalogOffset(int offset, int channelNumber)
+        {
+            Messenger.SetParameter<int>($"AInOffset[{channelNumber}]", offset, this.PortIdChar);
+        }
+
         /// <summary>
         /// Contains the value of the Digital Output Port
         /// </summary>
