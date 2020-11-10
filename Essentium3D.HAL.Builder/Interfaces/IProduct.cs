@@ -401,6 +401,15 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void OpenSafetyRelay();
 
+        bool MCodeBedRequest { get; set; }
+        int MCodeBedSetpoint { get; }
+
+        bool MCodeIR1Request { get; set; }
+        int MCodeIR1Setpoint { get; }
+
+        bool MCodeIR2Request { get; set; }
+        int MCodeIR2Setpoint { get; }
+
         #region CNC Commands
         /// <summary>
         /// Stats the printing form CNC

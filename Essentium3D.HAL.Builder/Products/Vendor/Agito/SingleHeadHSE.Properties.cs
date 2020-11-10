@@ -227,5 +227,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
+        public bool MCodeBedRequest
+        {
+            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_BED);
+            set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_BED, value);
+        }
+        public int MCodeBedSetpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_BED); }
+
+        public bool MCodeIR1Request
+        {
+            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR1);
+            set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR1, value);
+        }
+        public int MCodeIR1Setpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_IR1); }
+
+        public bool MCodeIR2Request
+        {
+            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2);
+            set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2, value);
+        }
+        public int MCodeIR2Setpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_IR2); }
     }
 }
