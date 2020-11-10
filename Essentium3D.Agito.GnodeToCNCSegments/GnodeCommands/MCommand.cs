@@ -33,6 +33,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     return Parse_M107(_Node, ToolHeads);
                 case 109:
                     return Parse_M109(_Node, ToolHeads);
+                case 140:
+                case 141:
+                case 142:
+                case 143:
+                    return Parse_M14x(_Node, ToolHeads);
+                case 190:
+                case 191:
+                case 192:
+                case 193:
+                    return Parse_M19x(_Node, ToolHeads);
                 case 900:
                     return Parse_M900(_Node, ToolHeads);
             }
@@ -103,6 +113,76 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 registerTempRef.PortId);
             result.Add(wait.GetSegment());
 
+            return result;
+        }
+
+        private List<CNCSegment> Parse_M14x(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            int reqIndex = 605;
+            int setIndex = 606;
+
+            switch (node.Code)
+            {
+                case 140:
+                    reqIndex = 605;
+                    setIndex = 606;
+                    break;
+                case 141:
+                    reqIndex = 607;
+                    setIndex = 608;
+                    break;
+                case 142:
+                    reqIndex = 609;
+                    setIndex = 610;
+                    break;
+                case 143:
+                    reqIndex = 611;
+                    setIndex = 612;
+                    break;
+            }
+
+            T9WriteToArray setHeater = new T9WriteToArray(ArrayType.GenData, setIndex, (int)node.Arguments['S']);
+            T9WriteToArray heaterRequest = new T9WriteToArray(ArrayType.GenData, reqIndex, 1);
+            result.Add(setHeater.GetSegment());
+            result.Add(heaterRequest.GetSegment());
+            return result;
+        }
+
+        private List<CNCSegment> Parse_M19x(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            int reqIndex = 605;
+            int setIndex = 606;
+
+            switch (node.Code)
+            {
+                case 190:
+                    reqIndex = 605;
+                    setIndex = 606;
+                    break;
+                case 191:
+                    reqIndex = 607;
+                    setIndex = 608;
+                    break;
+                case 192:
+                    reqIndex = 609;
+                    setIndex = 610;
+                    break;
+                case 193:
+                    reqIndex = 611;
+                    setIndex = 612;
+                    break;
+            }
+
+            T9WriteToArray setHeater = new T9WriteToArray(ArrayType.GenData, setIndex, (int)node.Arguments['S']);
+            T9WriteToArray heaterRequest = new T9WriteToArray(ArrayType.GenData, reqIndex, 1);
+            T12WaitUsingUserArray heaterWait = new T12WaitUsingUserArray(ArrayType.GenData, reqIndex, TriggerType.EqualTo, 0);
+            result.Add(setHeater.GetSegment());
+            result.Add(heaterRequest.GetSegment());
+            result.Add(heaterWait.GetSegment());
             return result;
         }
 
