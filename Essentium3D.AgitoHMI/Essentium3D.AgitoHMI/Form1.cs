@@ -13,6 +13,9 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Text;
 using System.ComponentModel;
+using System.Deployment;
+using System.Reflection;
+using System.Configuration;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -24,7 +27,6 @@ namespace Essentium3D.AgitoHMI
         private int[] heaterTemps = { 220, 220 };
         private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private int oldLength = 0;
-
         StringBuilder stringBuilder = new StringBuilder();
 
         public class FormTextWriter : TextWriter
@@ -57,6 +59,24 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        public string VersionLabel
+        {
+            get
+            {
+                if (System.Deployment.Application.ApplicationDeployment.IsNetworkDeployed)
+                {
+                    Version ver = System.Deployment.Application.ApplicationDeployment.CurrentDeployment.CurrentVersion;
+                    return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+                }
+                else
+                {
+                    var ver = Assembly.GetExecutingAssembly().GetName().Version;
+                    return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+                }
+            }
+        }
+
+
 
         public Form1()
         {
@@ -69,6 +89,7 @@ namespace Essentium3D.AgitoHMI
 
             ToolheadDropdown.DataSource = toolheads;
 
+            this.Text = VersionLabel;
             InitializeScreen();
         }
 
@@ -355,6 +376,7 @@ namespace Essentium3D.AgitoHMI
             product.AbortAll();
             DisableAllHozzles();
             EnableUIButtons(true);
+            Logger.WriteLine("Aborted");
         }
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
@@ -394,11 +416,13 @@ namespace Essentium3D.AgitoHMI
         private void BtnReset_Click(object sender, EventArgs e)
         {
             product.ResetLatchedErrors();
+            Logger.WriteLine("Latched Errors Reset");
         }
 
         private void btnRecover_Click(object sender, EventArgs e)
         {
             product.RecoverMachine();
+            Logger.WriteLine("Machine Recovered");
         }
 
         private void btnStartTouch_Click(object sender, EventArgs e)
@@ -471,6 +495,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 product.CheckSystem();
+                Logger.WriteLine("System Checked");
             }
             catch (Exception ex)
             {
@@ -478,12 +503,15 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnPrepareMachine_Enter(object sender, EventArgs e)
+        private async void btnPrepareMachine_Enter(object sender, EventArgs e)
         {
             try
             {
                 Logger.WriteLine("Preparing Machine...");
-                product.PrepareMachine();
+                await Task.Run(() =>
+                {
+                    product.PrepareMachine();
+                });
                 Logger.WriteLine("Machine Ready");
             }
             catch (Exception ex)
@@ -497,6 +525,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 product.StartDataBack();
+                Logger.WriteLine("Data Back Started");
             }
             catch (Exception ex)
             {
@@ -509,6 +538,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 product.StopDataBack();
+                Logger.WriteLine("Data Back Stopped");
             }
             catch (Exception ex)
             {
@@ -535,22 +565,24 @@ namespace Essentium3D.AgitoHMI
             while (connected && p.IsConnected)
             {
                 worker.ReportProgress(0);
-                Thread.Sleep(50);
+                Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
             }
         }
 
         private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
         {
-            IProduct p = product as IProduct;
-            debugText.Text = stringBuilder.ToString();
-            debugText.SelectionStart = debugText.Text.Length;
-            if (debugText.Text.Length != oldLength)
-            {
-                debugText.ScrollToCaret();
-            }
-            oldLength = debugText.Text.Length;
             try
             {
+
+                IProduct p = product as IProduct;
+                debugText.Text = stringBuilder.ToString();
+                debugText.SelectionStart = debugText.Text.Length;
+                if (debugText.Text.Length != oldLength)
+                {
+                    debugText.ScrollToCaret();
+                }
+                oldLength = debugText.Text.Length;
+            
                 if (product?.ToolHeads?.Count >= 2)
                 {
                     X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
@@ -609,7 +641,8 @@ namespace Essentium3D.AgitoHMI
                 }
             }
             catch (AgitoException) { }
-            catch (Exception /*ex*/) { }
+            
+            catch (Exception ex) { }
         }
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
