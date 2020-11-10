@@ -4,10 +4,14 @@ namespace Essentium3D.Agito.Domain.Interfaces
 {
     public interface IHeaterConvertable : IAxisConvertable
     {
-        Register Reg_AboveTemperature { get; set; }
-        Register Reg_MaxLimit { get; set; }
-        Register Reg_MinLimit { get; set; }
-        Register Reg_Temperature { get; set; }
-        Register Reg_TemperatureReference { get; set; }
+        Register Reg_AboveTemperature { get;  }
+        Register Reg_MaxLimit { get;  }
+        Register Reg_MinLimit { get;  }
+        Register Reg_Temperature { get;  }
+        Register Reg_TemperatureReference { get; }
+        Register Reg_Kp { get;  }
+        Register Reg_Ki { get; }
+        Register Reg_Kd { get; }
+        Register Reg_FFW { get; }
     }
 }

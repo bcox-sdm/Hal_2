@@ -47,7 +47,7 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
-        /// Sets gain value for an analog input
+        /// Sets offset value for an analog input
         /// </summary>
         /// <param name="offset"> mV </param>
         /// <param name="channelNumber"></param>
@@ -64,6 +64,33 @@ namespace Essentium3D.Agito.Core
         public void SetAnalogFilter(double filter, int channelNumber)
         {
             Messenger.SetParameter<int>($"AInFilt[{channelNumber}]", (int)(filter*100), this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Returns gain value for an analog input
+        /// </summary>
+        /// <param name="channelNumber"></param>
+        public double GetAnalogGain(int channelNumber)
+        {
+            return Messenger.GetParameter<double>($"AInGain[{channelNumber}]", this.PortIdChar)/(double)AuxiliaryConstants.CONTROLLER_PERIOD;
+        }
+
+        /// <summary>
+        /// Returns offset value for an analog input
+        /// </summary>
+        /// <param name="channelNumber"></param>
+        public int GetAnalogOffset(int channelNumber)
+        {
+            return Messenger.GetParameter<int>($"AInOffset[{channelNumber}]", this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets filter value for an analog input
+        /// </summary>
+        /// <param name="channelNumber"></param>
+        public double GetAnalogFilter(int channelNumber)
+        {
+            return Messenger.GetParameter<double>($"AInFilt[{channelNumber}]", this.PortIdChar)/100.0;
         }
 
         /// <summary>
