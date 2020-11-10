@@ -43,7 +43,7 @@ namespace Essentium3D.Agito.Core
         /// <param name="channelNumber"></param>
         public void SetAnalogGain(double gain, int channelNumber)
         {
-            Messenger.SetParameter<int>($"AInGain[{channelNumber}]", (int)gain*AuxiliaryConstants.CONTROLLER_PERIOD, this.PortIdChar);
+            Messenger.SetParameter<int>($"AInGain[{channelNumber}]", (int)(gain*AuxiliaryConstants.CONTROLLER_PERIOD), this.PortIdChar);
         }
 
         /// <summary>
