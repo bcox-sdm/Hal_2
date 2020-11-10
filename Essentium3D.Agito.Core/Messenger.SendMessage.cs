@@ -56,6 +56,11 @@ namespace Essentium3D.Agito.Domain
             return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");
         }
 
+        internal void SetParameter<T>(string v, object p, char portIdChar)
+        {
+            throw new NotImplementedException();
+        }
+
         private static readonly object lockMe = new object();
 
         /// <summary>

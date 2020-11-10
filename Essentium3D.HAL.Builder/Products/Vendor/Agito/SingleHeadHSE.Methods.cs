@@ -537,6 +537,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 if (counter++ > 3)
                     throw new Exception("Not possible to Abort Sync Axes");
             }
+            ToolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Disable();
             //Z1.SetPosition(0);
