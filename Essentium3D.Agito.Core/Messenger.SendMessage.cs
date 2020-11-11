@@ -96,16 +96,31 @@ namespace Essentium3D.Agito.Domain
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
                 if (error.Contains("Not Connected!"))
                 {
-                    if (response.MsgSent.Contains("AllStat"))
+                    bool successfulReconnect = false;
+                    for (int i = 0; i < 3; i++)
                     {
-                        if(_allStatConnectError)
-                            return;
-                        _allStatConnectError = true;
-                        
+                        successfulReconnect = Connect();
+                        if (successfulReconnect)
+                        {
+                            break;
+                        }
                     }
-                       
-                    //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
-                    throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
+
+                    if (!successfulReconnect)
+                    {
+                        if (response.MsgSent.Contains("AllStat"))
+                        {
+                            if (_allStatConnectError)
+                                return;
+                            _allStatConnectError = true;
+
+                        }
+
+                        IsConnected = false;
+
+                        //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
+                        throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
+                    }
                 }
                     
                 OnMessageErrorEvent(error);
