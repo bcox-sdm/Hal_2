@@ -38,7 +38,7 @@ namespace Essentium3D.Agito.Domain
         /// <summary>
         /// Returns if communication is established with Agito Controller
         /// </summary>
-        public bool IsConnected => CommAPI.IsConnected;
+        public bool IsConnected { get; private set; }
 
         /// <summary>
         /// Ip address of the TCP/IP communication with Agito Controller

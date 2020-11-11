@@ -66,11 +66,11 @@ namespace Essentium3D.Agito.Domain
                         }
                         else
                             Logger.WriteLine($"Connection to {IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
-
                     }
                     else
                         Logger.WriteLine("Failed to Restart Server");
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    IsConnected = false;
                     return false;
 
                 case ConnectResult.FailAboutData:
@@ -86,6 +86,7 @@ namespace Essentium3D.Agito.Domain
                     }
                     else
                         Logger.WriteLine($"Connection to {IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
+                    IsConnected = false;
                     return false;
                 case ConnectResult.FailControllerInBootMode:
                 case ConnectResult.InvalidConnectionData:
@@ -98,18 +99,25 @@ namespace Essentium3D.Agito.Domain
                 case ConnectResult.CANLibMissing:
                     Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    IsConnected = false;
                     return false;
                 default:
+                    IsConnected = false;
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
                     return false;
             }
+            IsConnected = true;
             return true;
         }
 
         /// <summary>
         /// Disconnects Controller
         /// </summary>
-        public void Disconnect() => CommAPI.Disconnect();
+        public void Disconnect()
+        {
+            IsConnected = false;
+            CommAPI.Disconnect();
+        }
 
 
         /// <summary>
@@ -126,7 +134,6 @@ namespace Essentium3D.Agito.Domain
                 string msg = $"SetParameters: {portId}{param} = {value}";
                 //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
-                return default;
             }
             try
             {
