@@ -9,6 +9,8 @@ using Essentium3D.HAL.Builder.Interfaces;
 using System.Threading;
 using System.IO;
 using Newtonsoft.Json;
+using Essentium3D.Framework.ModelLibrary.Printer.Interface;
+using Essentium3D.ModelLibrary.Printer.Client;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -23,11 +25,13 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
+        private static IIOBoardHandler _ioboard;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
+            _ioboard = ioboard;
             _machine.Configure(MainState.RUNNING)
                 .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
@@ -40,19 +44,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static void OnEntry()
         {
             Logger.WriteLine("In Running OnEntry");
-
-            //try
-            //{
-            //    OffsetsConfig offsets = JsonConvert.DeserializeObject<OffsetsConfig>(File.ReadAllText(@"C:\Essentium\AgitoOffsets.json"));
-
-            //    _product.ToolHeads[1].Offsets = new double[3] { offsets.x, offsets.y, offsets.z };
-            //}
-            //catch (Exception ex)
-            //{
-            //    Console.WriteLine(ex.Message);
-
-            //    _product.ToolHeads[1].Offsets = new double[3] { 0, 0, 0 };
-            //}
 
             // Start print thread
             Task.Run(() => Print());
@@ -75,6 +66,42 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     if (_product.IsAborted)
                     {
                         break;
+                    }
+
+                    // Logic for IOBoard MCodes
+                    if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
+                    {
+                        IOBoardStatus status = new IOBoardStatus();
+                        _ioboard.UpdateValues(ref status, null);
+                        if (_product.MCodeBedRequest)
+                        {
+                            _ioboard.SetBedOutput(true);
+                            _ioboard.SetBedTemperature(_product.MCodeBedSetpoint);
+                            if (Math.Abs(status.BedInTemperature - _product.MCodeBedSetpoint) <= 1.0)
+                            {
+                                _product.MCodeBedRequest = false;
+                            }
+                        }
+
+                        if (_product.MCodeBedRequest)
+                        {
+                            _ioboard.SetIR1Output(true, null);
+                            _ioboard.SetIR1Temperature(_product.MCodeIR2Setpoint);
+                            if (Math.Abs(status.IR1Temperature - _product.MCodeIR1Setpoint) <= 1.0)
+                            {
+                                _product.MCodeIR1Request = false;
+                            }
+                        }
+
+                        if (_product.MCodeBedRequest)
+                        {
+                            _ioboard.SetIR2Output(true);
+                            _ioboard.SetIR2Temperature(_product.MCodeIR2Setpoint);
+                            if (Math.Abs(status.IR2Temperature - _product.MCodeIR2Setpoint) <= 1.0)
+                            {
+                                _product.MCodeIR2Request = false;
+                            }
+                        }
                     }
                 }
 
