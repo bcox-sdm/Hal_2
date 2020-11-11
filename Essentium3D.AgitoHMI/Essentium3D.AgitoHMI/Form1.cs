@@ -583,7 +583,7 @@ namespace Essentium3D.AgitoHMI
                 }
                 oldLength = debugText.Text.Length;
             
-                if (product?.ToolHeads?.Count >= 2)
+                if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
                     X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
                     Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
