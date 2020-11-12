@@ -16,6 +16,7 @@ using System.ComponentModel;
 using System.Deployment;
 using System.Reflection;
 using System.Configuration;
+using System.Diagnostics;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -39,6 +40,7 @@ namespace Essentium3D.AgitoHMI
 
             public override void Write(char value)
             {
+                Trace.Write(value);
                 lock (sb)
                 {
                     sb.Append(value);
@@ -47,6 +49,7 @@ namespace Essentium3D.AgitoHMI
 
             public override void Write(string value)
             {
+                Trace.WriteLine(value);
                 lock (sb)
                 {
                     sb.Append(value);
@@ -571,10 +574,13 @@ namespace Essentium3D.AgitoHMI
         {
             IProduct p = product as IProduct;
             BackgroundWorker worker = sender as BackgroundWorker;
-            while (connected && p.IsConnected)
+            while (true)
             {
-                worker.ReportProgress(0);
-                Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
+                if (connected && p.IsConnected)
+                {
+                    worker.ReportProgress(0);
+                    Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
+                }
             }
         }
 
@@ -584,7 +590,16 @@ namespace Essentium3D.AgitoHMI
             {
 
                 IProduct p = product as IProduct;
-                debugText.Text = stringBuilder.ToString();
+                string sbText = stringBuilder.ToString();
+
+                if (sbText.Length > 12000)
+                {
+                    debugText.Text = sbText.Substring(sbText.Length - 12001);
+                }
+                else
+                {
+                    debugText.Text = sbText;
+                }
                 debugText.SelectionStart = debugText.Text.Length;
                 if (debugText.Text.Length != oldLength)
                 {
