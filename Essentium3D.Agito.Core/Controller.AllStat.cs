@@ -43,49 +43,56 @@ namespace Essentium3D.Agito.Domain
             {
                 if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
-                    foreach (Axis axis in AxesList)
-                    {
-                        AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetSingleAxisMask(axis.PortId)}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
-                        // TODO AIdentity[25] gives the 127 hardcode 
-                        AllStat = new AllStatInterpreter(127)
-                        .ParseAllStatData(GetSingleAxisMask(axis.PortId),
+                    //foreach (Axis axis in AxesList)
+                    //{
+                    //    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetSingleAxisMask(axis.PortId)}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                    //    // TODO AIdentity[25] gives the 127 hardcode 
+                    //    AllStat = new AllStatInterpreter(127)
+                    //    .ParseAllStatData(GetSingleAxisMask(axis.PortId),
+                    //        Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                    //        (int)GroupMask.All,
+                    //        response.MsgReceived);
+                    //    switch (axis.PortId)
+                    //    {
+                    //        case PortId.A:
+                    //            LoadAxisData(AllStat.A, axis);
+                    //            break;
+                    //        case PortId.B:
+                    //            LoadAxisData(AllStat.B, axis);
+                    //            break;
+                    //        case PortId.C:
+                    //            LoadAxisData(AllStat.C, axis);
+                    //            break;
+                    //        case PortId.D:
+                    //            LoadAxisData(AllStat.D, axis);
+                    //            break;
+                    //        case PortId.E:
+                    //            LoadAxisData(AllStat.E, axis);
+                    //            break;
+                    //        case PortId.F:
+                    //            LoadAxisData(AllStat.F, axis);
+                    //            break;
+                    //        case PortId.G:
+                    //            LoadAxisData(AllStat.G, axis);
+                    //            break;
+                    //        case PortId.H:
+                    //            LoadAxisData(AllStat.H, axis);
+                    //            break;
+                    //        case PortId.None:
+                    //            break;
+                    //        default:
+                    //            break;
+                    //    }
+                    //    if(this.AxesList[0].PortId == axis.PortId)
+                    //        LoadControllerData(AllStat);
+                    //}
+                    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                    AllStat = new AllStatInterpreter(127)
+                        .ParseAllStatData(GetAxesMask(),
                             Messenger.CommAPI.IdentityContainer.NumberOfAxes,
                             (int)GroupMask.All,
-                            response.MsgReceived);
-                        switch (axis.PortId)
-                        {
-                            case PortId.A:
-                                LoadAxisData(AllStat.A, axis);
-                                break;
-                            case PortId.B:
-                                LoadAxisData(AllStat.B, axis);
-                                break;
-                            case PortId.C:
-                                LoadAxisData(AllStat.C, axis);
-                                break;
-                            case PortId.D:
-                                LoadAxisData(AllStat.D, axis);
-                                break;
-                            case PortId.E:
-                                LoadAxisData(AllStat.E, axis);
-                                break;
-                            case PortId.F:
-                                LoadAxisData(AllStat.F, axis);
-                                break;
-                            case PortId.G:
-                                LoadAxisData(AllStat.G, axis);
-                                break;
-                            case PortId.H:
-                                LoadAxisData(AllStat.H, axis);
-                                break;
-                            case PortId.None:
-                                break;
-                            default:
-                                break;
-                        }
-                        if(this.AxesList[0].PortId == axis.PortId)
-                            LoadControllerData(AllStat);
-                    }
+                            response.MsgReceived); ;
+                    DefragmentAllStat();
 
                     //DefragmentAllStat();
 
