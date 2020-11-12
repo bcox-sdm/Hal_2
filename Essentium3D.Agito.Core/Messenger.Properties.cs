@@ -10,6 +10,8 @@ using AAComm.Services;
 using AAComm.Shared;
 using Essentium3D.Agito.Domain.Corner;
 using Essentium3D.Agito.Domain;
+using System.Threading;
+using Essentium3D.Agito.ErrorHandler;
 
 namespace Essentium3D.Agito.Domain
 {
@@ -45,10 +47,25 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         public string IpAddress { get; set; }
 
+
+        private CommAPI _commAPI { get; }
+
+        private bool DisconnectUnlock { get; set; }
+
         /// <summary>
         /// Retruns AAComm.CommAPI object
         /// </summary>
-        public CommAPI CommAPI { get; }
+        public CommAPI CommAPI
+        {
+            get
+            {
+                if(!SpinWait.SpinUntil(() => DisconnectUnlock, 10000))
+                {
+                    throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, "CommAPI lock timed out");
+                }
+                return _commAPI;
+            }
+        }
 
         /// <summary>
         /// Returns True if AACommServer is running

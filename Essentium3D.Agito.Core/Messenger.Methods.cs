@@ -37,7 +37,7 @@ namespace Essentium3D.Agito.Domain
             };
             if (!IsServerRunning)
                 StartServer("");
-            ConnectResult connectResult = CommAPI.Connect(connectionData);
+            ConnectResult connectResult = _commAPI.Connect(connectionData);
 
             switch (connectResult)
             {
@@ -57,7 +57,7 @@ namespace Essentium3D.Agito.Domain
                     if (RestartAACommServer())
                     {
                         Logger.WriteLine("AACommServer Restarted Succesfully");
-                        connectResult = CommAPI.Connect(connectionData);
+                        connectResult = _commAPI.Connect(connectionData);
                         if (connectResult == ConnectResult.Success)
                         {
                             controllerType = (ControllerType)AACommControllerType;
@@ -77,7 +77,7 @@ namespace Essentium3D.Agito.Domain
                 case ConnectResult.CorruptAboutFile:
                     Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
                     Logger.WriteLine("Forcing About Data...");
-                    connectResult = CommAPI.Connect(connectionData, true);
+                    connectResult = _commAPI.Connect(connectionData, true);
                     if (connectResult == ConnectResult.Success)
                     {
                         controllerType = (ControllerType)AACommControllerType;

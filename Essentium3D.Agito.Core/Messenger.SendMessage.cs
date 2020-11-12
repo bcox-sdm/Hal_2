@@ -94,8 +94,9 @@ namespace Essentium3D.Agito.Domain
             if (response.IsError | response.MsgReceived.Contains("ERR"))
             {
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
-                if (error.Contains("Not Connected!"))
+                if (error.Contains("Not Connected!") || error.Contains("FATAL: Timeout"))
                 {
+                    DisconnectUnlock = false; // lock
                     bool successfulReconnect = false;
                     for (int i = 0; i < 3; i++)
                     {
@@ -104,9 +105,11 @@ namespace Essentium3D.Agito.Domain
                         if (successfulReconnect)
                         {
                             Logger.WriteLine("Reconnection Successful");
-                            break;
+                            DisconnectUnlock = true; // unlock
+                            return;
                         }
                     }
+                    DisconnectUnlock = true; // unlock
 
                     if (!successfulReconnect)
                     {
