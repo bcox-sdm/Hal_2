@@ -99,15 +99,18 @@ namespace Essentium3D.Agito.Domain
                     bool successfulReconnect = false;
                     for (int i = 0; i < 3; i++)
                     {
+                        Logger.WriteLine($"Reconnection Attempt {i + 1}");
                         successfulReconnect = Connect();
                         if (successfulReconnect)
                         {
+                            Logger.WriteLine("Reconnection Successful");
                             break;
                         }
                     }
 
                     if (!successfulReconnect)
                     {
+                        Logger.WriteLine("Reconnection Failed");
                         if (response.MsgSent.Contains("AllStat"))
                         {
                             if (_allStatConnectError)

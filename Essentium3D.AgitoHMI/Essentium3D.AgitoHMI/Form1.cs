@@ -314,18 +314,27 @@ namespace Essentium3D.AgitoHMI
             product.StartCNC();
             await Task.Run(() =>
             {
-                while (product.IsPrinting)
+                bool isprinting = product.IsPrinting;
+                while (isprinting)
                 {
-                    product.FillBuffer();
-                    if (product.IsAborted)
+                    try
                     {
-                        break;
+                        product.FillBuffer();
+                        if (product.IsAborted)
+                        {
+                            break;
+                        }
+                        Logger.WriteLine($"{product.ReportPrintProgress()}" +
+                            $" | E0 Curr: {product.ToolHeads[0].Extruder.CurrentParams.MotorCurr}" +
+                            $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
+                        );
+                        isprinting = product.IsPrinting;
+                        Thread.Sleep(1000);
                     }
-                    Logger.WriteLine($"{product.ReportPrintProgress()}" +
-                        $" | E0 Curr: {product.ToolHeads[0].Extruder.CurrentParams.MotorCurr}" +
-                        $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
-                    );
-                    Thread.Sleep(1000);
+                    catch (Exception ex)
+                    {
+                        Logger.WriteLine($"Caught Exception: {ex} {ex.StackTrace} {ex.InnerException}");
+                    }
                 }
             });
 
