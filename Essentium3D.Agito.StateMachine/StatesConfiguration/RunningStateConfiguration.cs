@@ -64,17 +64,26 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             {
                 _product.StartCNC();
                 bool SegmentsRemain = true;
-                while (_product.IsPrinting)
+                bool IsPrinting = true;
+                while (IsPrinting)
                 {
-                    if (SegmentsRemain)
+                    try
                     {
-                        SegmentsRemain = _product.FillBuffer();
+                        if (SegmentsRemain)
+                        {
+                            SegmentsRemain = _product.FillBuffer();
+                        }
+                        Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                        Thread.Sleep(5);
+                        if (_product.IsAborted)
+                        {
+                            break;
+                        }
+                        IsPrinting = _product.IsPrinting;
                     }
-                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
-                    Thread.Sleep(5);
-                    if (_product.IsAborted)
+                    catch (Exception ex)
                     {
-                        break;
+                        Logger.WriteLine($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
                     }
                 }
 
