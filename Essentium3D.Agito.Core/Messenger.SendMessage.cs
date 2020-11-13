@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Domain
@@ -61,7 +62,7 @@ namespace Essentium3D.Agito.Domain
             throw new NotImplementedException();
         }
 
-        private static readonly object lockMe = new object();
+        private readonly object lockMe = new object();
 
         /// <summary>
         /// Synchronous message to Agito Controller
@@ -98,7 +99,7 @@ namespace Essentium3D.Agito.Domain
                 {
                     DisconnectUnlock = false; // lock
                     bool successfulReconnect = false;
-                    for (int i = 0; i < 3; i++)
+                    for (int i = 0; i < 10; i++)
                     {
                         Logger.WriteLine($"Reconnection Attempt {i + 1}");
                         successfulReconnect = Connect();
@@ -108,6 +109,7 @@ namespace Essentium3D.Agito.Domain
                             DisconnectUnlock = true; // unlock
                             return;
                         }
+                        Thread.Sleep(10 * i);
                     }
                     DisconnectUnlock = true; // unlock
 
