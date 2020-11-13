@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using System.Threading;
 using System.IO;
 using Newtonsoft.Json;
+using Essentium3D.Agito.ErrorHandler;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -80,6 +81,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                             break;
                         }
                         IsPrinting = _product.IsPrinting;
+                    }
+                    catch (AgitoException aex)
+                    {
+                        Logger.WriteLine($"Print Loop Agito Exception Caught: {aex} {aex.StackTrace}");
                     }
                     catch (Exception ex)
                     {
