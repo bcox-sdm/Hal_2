@@ -75,8 +75,7 @@ namespace Essentium3D.Agito.Domain
                 if (this.MessageMode == SyncMode.ASYNC)
                     throw new AgitoException(AgitoWrapperErrorCodes.SYNC_ILEGAL, $"Ilegal Sync Message Request, Message is in ASYNC mode");
                 AACommEventArgs response = CommAPI.SendReceive(aaCommMessage);
-                CheckResponseError(response);
-                return response;
+                return CheckResponseError(response);
             }
         }
 
@@ -84,7 +83,7 @@ namespace Essentium3D.Agito.Domain
         /// This function checks if the response is error or is boot and triggers the OnMessageErrorEvent with the corresponding message
         /// </summary>
         /// <param name="response"></param>
-        private void CheckResponseError(AACommEventArgs response)
+        private AACommEventArgs CheckResponseError(AACommEventArgs response)
         {
             if (response.IsBoot)
             {
@@ -106,7 +105,7 @@ namespace Essentium3D.Agito.Domain
                         {
                             Logger.WriteLine("Reconnection Successful");
                             DisconnectUnlock = true; // unlock
-                            return;
+                            return RetrySendReceive(response);
                         }
                     }
                     DisconnectUnlock = true; // unlock
@@ -117,7 +116,7 @@ namespace Essentium3D.Agito.Domain
                         if (response.MsgSent.Contains("AllStat"))
                         {
                             if (_allStatConnectError)
-                                return;
+                                return response;
                             _allStatConnectError = true;
 
                         }
@@ -128,10 +127,35 @@ namespace Essentium3D.Agito.Domain
                         throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
                     }
                 }
-                    
+                
+                if (error.Contains("requires array index") || error.Contains("Unknown controller error code"))
+                {
+                    return RetrySendReceive(response);
+                }
                 OnMessageErrorEvent(error);
             }
+            _retryCounter = 0;
+            return response;
         }
 
+        private int _retryCounter = 0;
+        private const int MAX_RETRIES = 3;
+
+        private AACommEventArgs RetrySendReceive(AACommEventArgs retryResponse)
+        {
+            if (_retryCounter < MAX_RETRIES)
+            {
+                _retryCounter++;
+                Logger.WriteLine($"Retry No. {_retryCounter}");
+                AACommEventArgs response = CommAPI.SendReceive(new AACommMessage(retryResponse.MsgSent));
+                return CheckResponseError(response);
+            }
+            else 
+            {
+                string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(retryResponse, CommAPI.MessagesContainer);
+                _retryCounter = 0;
+                throw new AgitoException(AgitoWrapperErrorCodes.RETRY_ERROR, error);
+            }
+        }
     }
 }
