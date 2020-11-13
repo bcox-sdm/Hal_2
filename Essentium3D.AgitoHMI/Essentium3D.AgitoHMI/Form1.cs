@@ -17,6 +17,7 @@ using System.Deployment;
 using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -188,7 +189,10 @@ namespace Essentium3D.AgitoHMI
 
                 connected = true;
                 //StartMonitoring();
-                statusStripWorker.RunWorkerAsync();
+                if (!statusStripWorker.IsBusy)
+                {
+                    statusStripWorker.RunWorkerAsync();
+                }
 
                 btnConnect.Text = "Disconnect";
                 //Logger.WriteLine("Connected");
@@ -336,7 +340,7 @@ namespace Essentium3D.AgitoHMI
                     }
                     catch (Exception ex)
                     {
-                        Logger.WriteLine($"Caught Exception: {ex} {ex.StackTrace} {ex.InnerException}");
+                        Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                     }
                 }
             });
@@ -576,10 +580,14 @@ namespace Essentium3D.AgitoHMI
             BackgroundWorker worker = sender as BackgroundWorker;
             while (true)
             {
-                if (connected && p.IsConnected)
+                try
                 {
                     worker.ReportProgress(0);
                     Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
                 }
             }
         }
@@ -664,9 +672,14 @@ namespace Essentium3D.AgitoHMI
                     lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
                 }
             }
-            catch (AgitoException) { }
-            
-            catch (Exception ex) { }
+            catch (AgitoException ex)
+            {
+                Logger.WriteLine($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"Caught Exception in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+            }
         }
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
