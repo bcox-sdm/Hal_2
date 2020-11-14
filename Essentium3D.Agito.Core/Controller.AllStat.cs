@@ -83,9 +83,16 @@ namespace Essentium3D.Agito.Domain
                             default:
                                 break;
                         }
-                        if(this.AxesList[0].PortId == axis.PortId)
+                        if (this.AxesList[0].PortId == axis.PortId)
                             LoadControllerData(AllStat);
                     }
+                    //AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                    //AllStat = new AllStatInterpreter(127)
+                    //    .ParseAllStatData(GetAxesMask(),
+                    //        Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                    //        (int)GroupMask.All,
+                    //        response.MsgReceived); ;
+                    //DefragmentAllStat();
 
                     //DefragmentAllStat();
 

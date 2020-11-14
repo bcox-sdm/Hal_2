@@ -73,5 +73,6 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string K2_H0			                    = "AGenData[803]";	//From file: controller0.main.pup2
         public const string K1_H0			                    = "AGenData[802]";	//From file: controller0.main.pup2
         public const string LOCK			                    = "AGenData[806]";	//From file: controller0.main.pup2
+
     }
 }

@@ -51,6 +51,7 @@
       <HintPath>..\packages\System.ComponentModel.Annotations.4.6.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
@@ -98,6 +99,7 @@
     <Compile Include="Factory\ProductType.cs" />
     <Compile Include="Factory\RegisterFactory.cs" />
     <Compile Include="Factory\ToolheadFactory.cs" />
+    <Compile Include="Interfaces\IAnalogInput.cs" />
     <Compile Include="Interfaces\IDigitalInput.cs" />
     <Compile Include="Interfaces\IDigitalOutput.cs" />
     <Compile Include="Interfaces\IHeaterHSE.cs" />
@@ -113,6 +115,7 @@
     <Compile Include="Products\Vendor\Agito\CNCAxes\Extruder.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Heater.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\MainAxis.cs" />
+    <Compile Include="Products\Vendor\Agito\IOs\AnalogInput.cs" />
     <Compile Include="Products\Vendor\Agito\IOs\DigitalInput.cs" />
     <Compile Include="Products\Vendor\Agito\IOs\DigitalOutput.cs" />
     <Compile Include="Products\Vendor\Agito\DualHeadHSE.Builder.cs">

@@ -70,6 +70,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             }
             catch (Exception ex)
             {
+                Logger.WriteLine($"{ex} {ex.StackTrace}");
                 _machine.Fire(MainTrigger.CriticalError);
             }
             

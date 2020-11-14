@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.IOs;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -26,7 +27,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public IDigitalInput TouchSensor { get; }
         public IDigitalInput HozzleSafetyStatus { get; }
         public IDigitalOutput HozzleSafetyRelay { get; set ; }
-
+        private IAnalogInput RTD_101 { get; set; }
+        private IAnalogInput RTD_103 { get; set; }
         public Register Reg_TouchSample { get; internal set; }
         public Register Reg_StartTouchRoutine { get; internal set; }
         public Register Reg_TouchDone { get; internal set; }
@@ -36,8 +38,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkZDistance { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(X.Velocity, 2) + Math.Pow(Y.Velocity, 2));
 
+        public InitialValuesToolHeadConfiguration DefaultConfiguration { get; set; }
+
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, InitialValuesToolHeadConfiguration toolHeadConfig)
         {
+            DefaultConfiguration = toolHeadConfig;
             X = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             Y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
             Z = mainAxes.First(axis => axis.ID == HSE_AxisID.Z1);
@@ -48,6 +53,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ParkYPosition = toolHeadConfig.Park_Y;
             Extruder = extruder;
             Heater = heater;
+            RTD_101 = new AnalogInput(Extruder, 1);
+            RTD_103 = new AnalogInput(Heater, 1);
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;
             TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum); 
             HozzleSafetyRelay = new DigitalOutput(Heater, toolHeadConfig.HozzleSafetyOutputNum); 
@@ -100,6 +107,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public int getId() => (int)ID;
 
         public IPWM_Convertable getPartFan() => PartFan as IPWM_Convertable;
+
+        public void ConfigureRTD()
+        {
+            RTD_101.Gain = DefaultConfiguration.GainRTD_101;
+            RTD_103.Gain = DefaultConfiguration.GainRTD_103;
+            RTD_101.Offset = DefaultConfiguration.OffsetRTD_101;
+            RTD_103.Offset = DefaultConfiguration.OffsetRTD_103;
+        }
 
     }
 }
