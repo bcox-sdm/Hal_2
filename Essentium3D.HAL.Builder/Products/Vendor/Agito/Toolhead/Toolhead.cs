@@ -10,6 +10,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.IOs;
+using Essentium3D.Agito.Core.Features;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -37,6 +38,45 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkYPosition { get; set; }
         public double ParkZDistance { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(X.Velocity, 2) + Math.Pow(Y.Velocity, 2));
+
+        public ToolHeadStatus GetStatus(List<StatusItem> statusItems)
+        {
+            Dictionary<string, string> res = statusItems.ToDictionary(x => x.Message, x => x.Value);
+            DigitalInput touchSensor = TouchSensor as DigitalInput;
+            return new ToolHeadStatus()
+            {
+                XPosition = double.Parse(res[X.PortIdChar + "Pos"]),
+                YPosition = double.Parse(res[Y.PortIdChar + "Pos"]),
+                ZPosition = double.Parse(res[Z.PortIdChar + "Pos"]),
+                EPosition = double.Parse(res[Extruder.PortIdChar + "Pos"]),
+                HTemperature = double.Parse(res[Heater.Reg_Temperature.ToString()]),
+                HTargetTemperature = double.Parse(res[Heater.Reg_TemperatureReference.ToString()]),
+                PartFanDuty = int.Parse(res[PartFan.getRegDutyCycle().ToString()]),
+                PartFanEnable = bool.Parse(res[PartFan.getRegEnable().ToString()]),
+                HEnable = bool.Parse(res[Heater.PortIdChar + "MotorOn"]),
+                TouchSensor = (int.Parse(res[touchSensor.Axis.PortIdChar + "DInPort"]) & (1 << touchSensor.InputNum - 1)) != 0,
+            };
+        }
+
+        public List<StatusItem> CreateStatusList(ToolHead toolhead)
+        {
+
+            DigitalInput touchSensor = TouchSensor as DigitalInput;
+            List<StatusItem> statusItems = new List<StatusItem>();
+            statusItems.Add(new StatusItem(X, "Pos"));
+            statusItems.Add(new StatusItem(Y, "Pos"));
+            statusItems.Add(new StatusItem(Z, "Pos"));
+            statusItems.Add(new StatusItem(X.Messenger, Heater.Reg_Temperature.ToString()));
+            statusItems.Add(new StatusItem(X.Messenger, Heater.Reg_TemperatureReference.ToString()));
+            statusItems.Add(new StatusItem(Extruder.Messenger, PartFan.getRegDutyCycle().ToString()));
+            statusItems.Add(new StatusItem(Extruder.Messenger, PartFan.getRegEnable().ToString()));
+            statusItems.Add(new StatusItem(Heater,"MotorOn"));
+            statusItems.Add(new StatusItem(touchSensor.Axis, "DInPort"));
+
+
+            return statusItems;
+        }
+
 
         public InitialValuesToolHeadConfiguration DefaultConfiguration { get; set; }
 
