@@ -546,7 +546,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
-            CloseSafetyRelay();
+
+            // Close all relays
+            ToolHeads.ForEach(t =>
+            {
+                t.HozzleSafetyRelay.Set(true);
+                Thread.Sleep(100);
+                t.HozzleSafetyRelay.Set(false);
+            });
+
             RecoverMachine();
         }
 
