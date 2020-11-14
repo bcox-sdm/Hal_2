@@ -225,6 +225,8 @@ namespace Essentium3D.Agito.Domain
 
             this.Time = controllerData.Time;
 
+            LoadCNCAData(controllerData, this.CNCA);
+
         }
 
         /// <summary>
@@ -338,28 +340,28 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         /// <param name="allStatData"></param>
         /// <param name="cnc"></param>
-        private void LoadCNCAData(AllStatData allStatData, CNC cnc)
+        private void LoadCNCAData(AllStatAxisData allStatData, CNC cnc)
         {
             if (cnc != null)
             {
 
                 //Status 
-                //cnc.status[0] = allStatData.A.CNCAStatus_1;
-                //cnc.status[1] = allStatData.A.CNCAStatus_2;
-                //cnc.status[2] = allStatData.A.CNCAStatus_3;
-                //cnc.status[3] = allStatData.A.CNCAStatus_4;
-                //cnc.status[4] = allStatData.A.CNCAStatus_5;
-                //cnc.status[5] = allStatData.A.CNCAStatus_6;
-                //cnc.status[6] = allStatData.A.CNCAStatus_7;
-                //cnc.status[7] = allStatData.A.CNCAStatus_8;
-                //cnc.status[8] = allStatData.A.CNCAStatus_9;
-                //cnc.status[9] = allStatData.A.CNCAStatus_10;
-                //cnc.status[10] = allStatData.A.CNCAStatus_11;
-                //cnc.status[11] = allStatData.A.CNCAStatus_12;
+                cnc.Parameters.Status_1 = allStatData.CNCAStatus_1;
+                cnc.Parameters.Status_2 = allStatData.CNCAStatus_2;
+                cnc.Parameters.Status_3 = allStatData.CNCAStatus_3;
+                cnc.Parameters.Status_4 = allStatData.CNCAStatus_4;
+                cnc.Parameters.Status_5 = allStatData.CNCAStatus_5;
+                cnc.Parameters.Status_6 = allStatData.CNCAStatus_6;
+                cnc.Parameters.Status_7 = allStatData.CNCAStatus_7;
+                cnc.Parameters.Status_8 = allStatData.CNCAStatus_8;
+                cnc.Parameters.Status_9 = allStatData.CNCAStatus_9;
+                cnc.Parameters.Status_10 = allStatData.CNCAStatus_10;
+                cnc.Parameters.Status_11 = allStatData.CNCAStatus_11;
+                cnc.Parameters.Status_12 = allStatData.CNCAStatus_12;
 
                 //Vector data
-                //cnc.DPosRef = allStatData.A.CNCAdPosRef;
-                //cnc.PosRef = allStatData.A.CNCAPosRef;
+                cnc.Parameters.DPosRef = allStatData.CNCAdPosRef;
+                cnc.Parameters.PosRef = allStatData.CNCAPosRef;
             }
         }
     }

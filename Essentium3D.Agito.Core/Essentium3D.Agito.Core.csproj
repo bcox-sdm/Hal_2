@@ -94,6 +94,7 @@
     </Compile>
     <Compile Include="Features\UPManager.cs" />
     <Compile Include="Interfaces\IMessenger.cs" />
+    <Compile Include="Keywords\CNCParameters.cs" />
     <Compile Include="Keywords\CurrentParameters.cs" />
     <Compile Include="Keywords\ForceParameters.cs" />
     <Compile Include="Axis.IO.cs">
