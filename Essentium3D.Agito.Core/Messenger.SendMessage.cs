@@ -128,7 +128,7 @@ namespace Essentium3D.Agito.Domain
                     }
                 }
                 
-                if (error.Contains("requires array index") || error.Contains("Unknown controller error code"))
+                if (error.Contains("requires array index") || error.Contains("Unknown controller error code") || error.Contains("The number of received bytes is unexpected"))
                 {
                     return RetrySendReceive(response);
                 }
@@ -146,7 +146,7 @@ namespace Essentium3D.Agito.Domain
             if (_retryCounter < MAX_RETRIES)
             {
                 _retryCounter++;
-                Logger.WriteLine($"Retry No. {_retryCounter}");
+                Logger.WriteLine($"Retry No. {_retryCounter}, Msg{retryResponse.MsgSent}");
                 AACommEventArgs response = CommAPI.SendReceive(new AACommMessage(retryResponse.MsgSent));
                 return CheckResponseError(response);
             }
