@@ -600,20 +600,13 @@ namespace Essentium3D.AgitoHMI
                 IProduct p = product as IProduct;
                 string sbText = stringBuilder.ToString();
 
-                if (sbText.Length > 12000)
+                if (debugText.Text.Length != sbText.Length)
                 {
-                    debugText.Text = sbText.Substring(sbText.Length - 12001);
-                }
-                else
-                {
-                    debugText.Text = sbText;
-                }
-                debugText.SelectionStart = debugText.Text.Length;
-                if (debugText.Text.Length != oldLength)
-                {
+                    string diff = sbText.Substring(debugText.Text.Length);
+                    debugText.AppendText(diff);
+                    debugText.SelectionStart = debugText.Text.Length;
                     debugText.ScrollToCaret();
                 }
-                oldLength = debugText.Text.Length;
             
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
