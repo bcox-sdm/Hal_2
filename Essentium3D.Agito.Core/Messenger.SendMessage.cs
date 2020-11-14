@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Domain
@@ -56,7 +57,12 @@ namespace Essentium3D.Agito.Domain
             return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");
         }
 
-        private static readonly object lockMe = new object();
+        internal void SetParameter<T>(string v, object p, char portIdChar)
+        {
+            throw new NotImplementedException();
+        }
+
+        private readonly object lockMe = new object();
 
         /// <summary>
         /// Synchronous message to Agito Controller
@@ -89,18 +95,40 @@ namespace Essentium3D.Agito.Domain
             if (response.IsError | response.MsgReceived.Contains("ERR"))
             {
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
-                if (error.Contains("Not Connected!"))
+                if (error.Contains("Not Connected!") || error.Contains("FATAL: Timeout"))
                 {
-                    if (response.MsgSent.Contains("AllStat"))
+                    DisconnectUnlock = false; // lock
+                    bool successfulReconnect = false;
+                    for (int i = 0; i < 10; i++)
                     {
-                        if(_allStatConnectError)
+                        Logger.WriteLine($"Reconnection Attempt {i + 1}");
+                        successfulReconnect = Connect();
+                        if (successfulReconnect)
+                        {
+                            Logger.WriteLine("Reconnection Successful");
+                            DisconnectUnlock = true; // unlock
                             return;
-                        _allStatConnectError = true;
-                        
+                        }
+                        Thread.Sleep(10 * i);
                     }
-                       
-                    //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
-                    throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
+                    DisconnectUnlock = true; // unlock
+
+                    if (!successfulReconnect)
+                    {
+                        Logger.WriteLine("Reconnection Failed");
+                        if (response.MsgSent.Contains("AllStat"))
+                        {
+                            if (_allStatConnectError)
+                                return;
+                            _allStatConnectError = true;
+
+                        }
+
+                        IsConnected = false;
+
+                        //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
+                        throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
+                    }
                 }
                     
                 OnMessageErrorEvent(error);

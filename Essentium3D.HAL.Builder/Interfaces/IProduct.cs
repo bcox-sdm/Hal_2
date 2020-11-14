@@ -391,6 +391,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void OpenDataBack();
 
+        /// <summary>
+        /// Close the Relay for the Safety Hozzle
+        /// </summary>
+        void CloseSafetyRelay();
+
+        /// <summary>
+        /// Open the Relay for the Safety Hozzle
+        /// </summary>
+        void OpenSafetyRelay();
+
         #region CNC Commands
         /// <summary>
         /// Starts the printing from CNC
@@ -454,6 +464,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         bool IsHeaterAtTemp(double PercentThreshold = 5, int toolhead = -1);
         #endregion
+
+
 
 
 

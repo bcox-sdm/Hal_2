@@ -24,6 +24,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class SingleHeadHSE : IProduct
     {
 
+        public void CloseSafetyRelay()
+        {
+            _currentToolhead.HozzleSafetyRelay.Set(true);
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelay.Set(false);
+        }
+
+        public void OpenSafetyRelay()
+        {
+            throw new NotImplementedException();
+            /*
+            _currentToolhead.HozzleSafetyRelay.Set(true);
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelay.Set(false);
+            */
+        }
+
         /// <summary>
         /// Sets the Feedrate Override for the CNC motion
         /// </summary>
@@ -520,6 +537,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 if (counter++ > 3)
                     throw new Exception("Not possible to Abort Sync Axes");
             }
+            ToolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Disable();
             //Z1.SetPosition(0);
@@ -528,6 +546,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+            CloseSafetyRelay();
             RecoverMachine();
         }
 

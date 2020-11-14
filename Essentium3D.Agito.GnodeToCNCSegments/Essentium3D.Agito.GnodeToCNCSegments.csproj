@@ -37,16 +37,16 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
+      <HintPath>..\packages\Essentium3D.Gnode.0.5.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
+      <HintPath>..\packages\Essentium3D.Gnode.0.5.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
+      <HintPath>..\packages\Essentium3D.Gnode.0.5.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
     </Reference>
-    <Reference Include="Essentium3D.Gnode, Version=0.4.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Gnode.Debug.0.7.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
+    <Reference Include="Essentium3D.Gnode, Version=0.5.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.0.5.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
     </Reference>
     <Reference Include="MathNet.Numerics, Version=4.11.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\MathNet.Numerics.4.11.0\lib\net461\MathNet.Numerics.dll</HintPath>

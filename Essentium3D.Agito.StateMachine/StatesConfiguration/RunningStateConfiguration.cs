@@ -10,6 +10,7 @@ using System.Threading;
 using System.IO;
 using Newtonsoft.Json;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.Agito.ErrorHandler;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -70,15 +71,32 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
                 // Keep buffer full until print is ended or paused
                 bool SegmentsRemain = true;
-                do
+                bool IsPrinting = true;
+                while (IsPrinting)
                 {
-                    if (SegmentsRemain)
+                    try
                     {
-                        SegmentsRemain = _product.FillBuffer();
+                        if (SegmentsRemain)
+                        {
+                            SegmentsRemain = _product.FillBuffer();
+                        }
+                        Logger.WriteLine($"{_product.ReportPrintProgress()}");
+                        Thread.Sleep(5);
+                        if (_product.IsAborted)
+                        {
+                            break;
+                        }
+                        IsPrinting = _product.IsPrinting;
                     }
-                    Logger.WriteLine($"{_product.ReportPrintProgress()}");
-                    Thread.Sleep(100);
-                } while (_product.IsPrinting && !_product.IsAborted);
+                    catch (AgitoException aex)
+                    {
+                        Logger.WriteLine($"Print Loop Agito Exception Caught: {aex} {aex.StackTrace}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.WriteLine($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
+                    }
+                }
 
                 // Log any errors on exit
                 if (!_product.IsPrintPaused)

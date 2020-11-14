@@ -16,7 +16,15 @@ namespace Essentium3D.Agito.Domain.Configuration
         public char TouchSensorPort { get; set; }
         public int TouchSensorInputNum { get; set; }
         public int HozzleSafetyInputNum { get; set; }
-
         public int HozzleSafetyOutputNum { get; set; }
+        public int OffsetRTD_101 { get; set; }
+        public double GainRTD_101 { get; set; }
+        public int OffsetRTD_103 { get; set; }
+        public double GainRTD_103 { get; set; }
+        public int HozzleKp {get; set; }
+        public int HozzleKi { get; set; }
+        public int HozzleKd { get; set; }
+        public int HozzleFFW { get; set; }
+
     }
 }

@@ -158,6 +158,10 @@
             this.btnDoStep = new System.Windows.Forms.Button();
             this.cbStepMode = new System.Windows.Forms.CheckBox();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.btnCloseRelay = new System.Windows.Forms.Button();
+            this.lbRelay = new System.Windows.Forms.Label();
+            this.label14 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -172,6 +176,7 @@
             this.groupBox6.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).BeginInit();
             this.groupBox7.SuspendLayout();
+            this.groupBox8.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -1436,11 +1441,52 @@
             this.groupBox7.TabStop = false;
             this.groupBox7.Text = "CNC controls";
             // 
+            // groupBox8
+            // 
+            this.groupBox8.Controls.Add(this.label14);
+            this.groupBox8.Controls.Add(this.lbRelay);
+            this.groupBox8.Controls.Add(this.btnCloseRelay);
+            this.groupBox8.Location = new System.Drawing.Point(987, 360);
+            this.groupBox8.Name = "groupBox8";
+            this.groupBox8.Size = new System.Drawing.Size(168, 93);
+            this.groupBox8.TabIndex = 89;
+            this.groupBox8.TabStop = false;
+            this.groupBox8.Text = "Hozzle Safety";
+            // 
+            // btnCloseRelay
+            // 
+            this.btnCloseRelay.Location = new System.Drawing.Point(36, 23);
+            this.btnCloseRelay.Name = "btnCloseRelay";
+            this.btnCloseRelay.Size = new System.Drawing.Size(95, 23);
+            this.btnCloseRelay.TabIndex = 51;
+            this.btnCloseRelay.Text = "Close Relay";
+            this.btnCloseRelay.UseVisualStyleBackColor = true;
+            this.btnCloseRelay.Click += new System.EventHandler(this.btnCloseRelay_Click);
+            // 
+            // lbRelay
+            // 
+            this.lbRelay.AutoSize = true;
+            this.lbRelay.Location = new System.Drawing.Point(91, 63);
+            this.lbRelay.Name = "lbRelay";
+            this.lbRelay.Size = new System.Drawing.Size(22, 13);
+            this.lbRelay.TabIndex = 79;
+            this.lbRelay.Text = "OK";
+            // 
+            // label14
+            // 
+            this.label14.AutoSize = true;
+            this.label14.Location = new System.Drawing.Point(23, 63);
+            this.label14.Name = "label14";
+            this.label14.Size = new System.Drawing.Size(37, 13);
+            this.label14.TabIndex = 79;
+            this.label14.Text = "Status";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1310, 501);
+            this.Controls.Add(this.groupBox8);
             this.Controls.Add(this.groupBox7);
             this.Controls.Add(this.lbFeedrateOverride);
             this.Controls.Add(this.label10);
@@ -1482,7 +1528,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "Form1";
-            this.Text = "Home: OFF";
+            this.Text = "Agito HAL HMI Version: 0.0.0";
             this.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseDoubleClick);
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
@@ -1505,6 +1551,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).EndInit();
             this.groupBox7.ResumeLayout(false);
             this.groupBox7.PerformLayout();
+            this.groupBox8.ResumeLayout(false);
+            this.groupBox8.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -1642,6 +1690,10 @@
         private System.Windows.Forms.Button btnDoStep;
         private System.Windows.Forms.CheckBox cbStepMode;
         private System.Windows.Forms.GroupBox groupBox7;
+        private System.Windows.Forms.GroupBox groupBox8;
+        private System.Windows.Forms.Button btnCloseRelay;
+        private System.Windows.Forms.Label label14;
+        private System.Windows.Forms.Label lbRelay;
     }
 }
 
