@@ -16,6 +16,8 @@ using System.ComponentModel;
 using System.Deployment;
 using System.Reflection;
 using System.Configuration;
+using System.Diagnostics;
+using System.Linq;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -39,6 +41,7 @@ namespace Essentium3D.AgitoHMI
 
             public override void Write(char value)
             {
+                Trace.Write(value);
                 lock (sb)
                 {
                     sb.Append(value);
@@ -47,6 +50,7 @@ namespace Essentium3D.AgitoHMI
 
             public override void Write(string value)
             {
+                Trace.WriteLine(value);
                 lock (sb)
                 {
                     sb.Append(value);
@@ -185,7 +189,10 @@ namespace Essentium3D.AgitoHMI
 
                 connected = true;
                 //StartMonitoring();
-                statusStripWorker.RunWorkerAsync();
+                if (!statusStripWorker.IsBusy)
+                {
+                    statusStripWorker.RunWorkerAsync();
+                }
 
                 btnConnect.Text = "Disconnect";
                 //Logger.WriteLine("Connected");
@@ -314,18 +321,27 @@ namespace Essentium3D.AgitoHMI
             product.StartCNC();
             await Task.Run(() =>
             {
-                while (product.IsPrinting)
+                bool isprinting = product.IsPrinting;
+                while (isprinting)
                 {
-                    product.FillBuffer();
-                    if (product.IsAborted)
+                    try
                     {
-                        break;
+                        product.FillBuffer();
+                        if (product.IsAborted)
+                        {
+                            break;
+                        }
+                        Logger.WriteLine($"{product.ReportPrintProgress()}" +
+                            $" | E0 Curr: {product.ToolHeads[0].Extruder.CurrentParams.MotorCurr}" +
+                            $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
+                        );
+                        isprinting = product.IsPrinting;
+                        Thread.Sleep(1000);
                     }
-                    Logger.WriteLine($"{product.ReportPrintProgress()}" +
-                        $" | E0 Curr: {product.ToolHeads[0].Extruder.CurrentParams.MotorCurr}" +
-                        $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
-                    );
-                    Thread.Sleep(1000);
+                    catch (Exception ex)
+                    {
+                        Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                    }
                 }
             });
 
@@ -562,10 +578,17 @@ namespace Essentium3D.AgitoHMI
         {
             IProduct p = product as IProduct;
             BackgroundWorker worker = sender as BackgroundWorker;
-            while (connected && p.IsConnected)
+            while (true)
             {
-                worker.ReportProgress(0);
-                Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
+                try
+                {
+                    worker.ReportProgress(0);
+                    Thread.Sleep(Int32.Parse(ConfigurationManager.AppSettings["RefreshRate"]));
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
+                }
             }
         }
 
@@ -575,15 +598,17 @@ namespace Essentium3D.AgitoHMI
             {
 
                 IProduct p = product as IProduct;
-                debugText.Text = stringBuilder.ToString();
-                debugText.SelectionStart = debugText.Text.Length;
-                if (debugText.Text.Length != oldLength)
+                string sbText = stringBuilder.ToString();
+
+                if (debugText.Text.Length != sbText.Length)
                 {
+                    string diff = sbText.Substring(debugText.Text.Length);
+                    debugText.AppendText(diff);
+                    debugText.SelectionStart = debugText.Text.Length;
                     debugText.ScrollToCaret();
                 }
-                oldLength = debugText.Text.Length;
             
-                if (product?.ToolHeads?.Count >= 2)
+                if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
                     X1Val.Text = $"{product.ToolHeads[1].X.Position:00.00}";
                     Y1Val.Text = $"{product.ToolHeads[1].Y.Position:00.00}";
@@ -640,9 +665,14 @@ namespace Essentium3D.AgitoHMI
                     lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
                 }
             }
-            catch (AgitoException) { }
-            
-            catch (Exception ex) { }
+            catch (AgitoException ex)
+            {
+                Logger.WriteLine($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"Caught Exception in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+            }
         }
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)

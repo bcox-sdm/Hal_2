@@ -23,7 +23,8 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         public Messenger()
         {
-            CommAPI = new CommAPI();
+            _commAPI = new CommAPI();
+            DisconnectUnlock = true;
             MessageMode = SyncMode.ASYNC;
             CommAPI.OnCommsError += CommAPI_OnCommsError;
             CommAPI.OnPushMessageReceived += CommAPI_OnPushMessageReceived;
