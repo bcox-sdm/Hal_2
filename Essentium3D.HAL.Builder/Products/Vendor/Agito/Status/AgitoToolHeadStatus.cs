@@ -18,13 +18,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         public IStatusItem PositionY { get; internal set; }
 
+        public IStatusItem PositionZ { get; internal set; }
+
+        public IStatusItem PositionE { get; internal set; }
+
         public IStatusItem VelX { get; internal set; }
 
         public IStatusItem VelY { get; internal set; }
 
-        public IStatusItem PositionZ { get; internal set; }
+        public IStatusItem VelZ { get; internal set; }
 
-        public IStatusItem PositionE { get; internal set; }
+        public IStatusItem VelE { get; internal set; }
 
         public IStatusItem HTemperature { get; internal set; }
 
@@ -70,6 +74,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             PositionE = new AgitoStatusItem(_toolHead.Extruder, "Pos");
             VelX = new AgitoStatusItem(_toolHead.X, "Vel[1]");
             VelY = new AgitoStatusItem(_toolHead.Y, "Vel[1]");
+            VelZ = new AgitoStatusItem(_toolHead.Z, "Vel[1]");
+            VelE = new AgitoStatusItem(_toolHead.Extruder, "Vel[1]");
             HTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_Temperature.ToString());
             HTargetTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_TemperatureReference.ToString());
             HEnable = new AgitoStatusItem(_toolHead.Heater, "MotorOn");
@@ -87,10 +93,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             List<AgitoStatusItem> statusItems = new List<AgitoStatusItem>();
             statusItems.Add(PositionX as AgitoStatusItem);
             statusItems.Add(PositionY as AgitoStatusItem);
-            statusItems.Add(VelX as AgitoStatusItem);
-            statusItems.Add(VelY as AgitoStatusItem);
             statusItems.Add(PositionZ as AgitoStatusItem);
             statusItems.Add(PositionE as AgitoStatusItem);
+            statusItems.Add(VelX as AgitoStatusItem);
+            statusItems.Add(VelY as AgitoStatusItem);
+            statusItems.Add(VelZ as AgitoStatusItem);
+            statusItems.Add(VelE as AgitoStatusItem);
             statusItems.Add(HTemperature as AgitoStatusItem);
             statusItems.Add(HTargetTemperature as AgitoStatusItem);
             statusItems.Add(HEnable as AgitoStatusItem);
@@ -118,6 +126,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             PositionE.Update($"{_toolHead.Extruder.ConvertToUserUnits(int.Parse(PositionE.Value)):00.00}");
             VelX.Update($"{_toolHead.X.ConvertToUserUnits(int.Parse(VelX.Value)):00.00}");
             VelY.Update($"{_toolHead.Y.ConvertToUserUnits(int.Parse(VelY.Value)):00.00}");
+            VelZ.Update($"{_toolHead.Z.ConvertToUserUnits(int.Parse(VelZ.Value)):00.00}");
+            VelE.Update($"{_toolHead.Extruder.ConvertToUserUnits(int.Parse(VelE.Value)):00.00}");
             HTemperature.Update($"{int.Parse(HTemperature.Value) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
             HTargetTemperature.Update($"{int.Parse(HTargetTemperature.Value) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
             HEnable.Update($"{(ON_OFF)int.Parse(HEnable.Value)}");

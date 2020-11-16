@@ -713,7 +713,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"Caught Exception in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                
             }
         }
 
