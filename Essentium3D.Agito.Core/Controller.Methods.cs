@@ -13,7 +13,7 @@ using Essentium3D.Agito.ErrorHandler.Register;
 using System.Threading;
 using Essentium3D.Agito.Core;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
