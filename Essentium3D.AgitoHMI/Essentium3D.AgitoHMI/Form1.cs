@@ -671,7 +671,7 @@ namespace Essentium3D.AgitoHMI
                     lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
                 }
             }
-            catch(IndexOutOfRangeException )
+            catch(ArgumentOutOfRangeException )
             {
 
             }
