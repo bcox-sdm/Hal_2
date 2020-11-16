@@ -202,9 +202,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion Synchronize Axes Methods
 
+        private Stopwatch trendStopWatch = new Stopwatch();
         public dynamic GetStatus()
         {
-            UInt32 ts = (UInt32)DateTime.Now.Ticks;
+            // start stopwatch on first poll
+            if (!trendStopWatch.IsRunning)
+                trendStopWatch.Start();
+
+            long ts = trendStopWatch.ElapsedTicks;
             PrinterImage im = new PrinterImage()
             {
                 lightOnOff = false,
