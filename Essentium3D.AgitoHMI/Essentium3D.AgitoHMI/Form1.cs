@@ -337,7 +337,7 @@ namespace Essentium3D.AgitoHMI
                             $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
                         );
                         isprinting = product.IsPrinting;
-                        Thread.Sleep(1000);
+                        Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
                     }
                     catch (Exception ex)
                     {
