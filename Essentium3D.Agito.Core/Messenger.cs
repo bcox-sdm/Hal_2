@@ -11,7 +11,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Corner;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     /// <summary>
     /// Class <c>Messenger</c> models the communication hub between the class <c>Controller</c>, the class <c>Axis</c> and the real Agito Controller

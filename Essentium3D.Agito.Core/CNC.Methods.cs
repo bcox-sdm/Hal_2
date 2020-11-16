@@ -9,7 +9,7 @@ using System.Text;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.Core;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class CNC
     {
@@ -132,19 +132,12 @@ namespace Essentium3D.Agito.Domain
         /// <param name="segment"></param>
         public void PushSegment(CNCSegment segment)
         {
-            StringBuilder strSegments = new StringBuilder();
-            /*
-            strSegments.Append($"ACNC{this.Id}PushType,{segment.EncryptedType};");
-            foreach (int parameter in segment.Parameters)
-            {
-                strSegments.Append($"ACNC{this.Id}PushParam,{parameter};");
-            }
-            */
-            strSegments.Append($"{segment.EncryptedType}");
-            segment.Parameters.ForEach(p => strSegments.Append($",{p}"));
-            strSegments.Append(";");
-            if (!_messenger.SendSegments(strSegments.ToString()))
-                throw new AgitoException(AgitoWrapperErrorCodes.PUSH_SEGMENT_ERROR, $"Error Sending Segment: {strSegments}");
+            List<string> msgs = new List<string>{$"ACNCAPushType,{segment.EncryptedType}" };
+            segment.Parameters.ForEach(p => msgs.Add($"ACNCAPushParam,{ p}"));
+
+            if (!_messenger.SendSegmentParts(msgs))
+                throw new AgitoException(AgitoWrapperErrorCodes.SEND_SEGMENT_PART_ERROR, $"Error Sending Single Segment");
+
         }
 
         /// <summary>

@@ -39,7 +39,6 @@
             this.lbY1Home = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblZ1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.Z1Val = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolStripStatusLabel6 = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripStatusLabel3 = new System.Windows.Forms.ToolStripStatusLabel();
             this.E1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblT1 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -159,9 +158,9 @@
             this.cbStepMode = new System.Windows.Forms.CheckBox();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
-            this.btnCloseRelay = new System.Windows.Forms.Button();
-            this.lbRelay = new System.Windows.Forms.Label();
             this.label14 = new System.Windows.Forms.Label();
+            this.lbRelay = new System.Windows.Forms.Label();
+            this.btnCloseRelay = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -201,7 +200,6 @@
             this.lbY1Home,
             this.lblZ1,
             this.Z1Val,
-            this.toolStripStatusLabel6,
             this.toolStripStatusLabel3,
             this.E1Val,
             this.lblT1,
@@ -279,15 +277,9 @@
             // 
             this.Z1Val.AutoSize = false;
             this.Z1Val.Name = "Z1Val";
-            this.Z1Val.Size = new System.Drawing.Size(150, 17);
+            this.Z1Val.Size = new System.Drawing.Size(190, 17);
             this.Z1Val.Text = "0";
             this.Z1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // toolStripStatusLabel6
-            // 
-            this.toolStripStatusLabel6.AutoSize = false;
-            this.toolStripStatusLabel6.Name = "toolStripStatusLabel6";
-            this.toolStripStatusLabel6.Size = new System.Drawing.Size(140, 17);
             // 
             // toolStripStatusLabel3
             // 
@@ -306,7 +298,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 17);
+            this.lblT1.Size = new System.Drawing.Size(16, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -318,7 +310,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -550,7 +542,7 @@
             // lblPointX
             // 
             this.lblPointX.AutoSize = true;
-            this.lblPointX.Location = new System.Drawing.Point(135, 41);
+            this.lblPointX.Location = new System.Drawing.Point(135, 58);
             this.lblPointX.Name = "lblPointX";
             this.lblPointX.Size = new System.Drawing.Size(14, 13);
             this.lblPointX.TabIndex = 29;
@@ -740,7 +732,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 17);
+            this.lblT0.Size = new System.Drawing.Size(16, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -752,7 +744,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -1453,15 +1445,14 @@
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Hozzle Safety";
             // 
-            // btnCloseRelay
+            // label14
             // 
-            this.btnCloseRelay.Location = new System.Drawing.Point(36, 23);
-            this.btnCloseRelay.Name = "btnCloseRelay";
-            this.btnCloseRelay.Size = new System.Drawing.Size(95, 23);
-            this.btnCloseRelay.TabIndex = 51;
-            this.btnCloseRelay.Text = "Close Relay";
-            this.btnCloseRelay.UseVisualStyleBackColor = true;
-            this.btnCloseRelay.Click += new System.EventHandler(this.btnCloseRelay_Click);
+            this.label14.AutoSize = true;
+            this.label14.Location = new System.Drawing.Point(23, 63);
+            this.label14.Name = "label14";
+            this.label14.Size = new System.Drawing.Size(37, 13);
+            this.label14.TabIndex = 79;
+            this.label14.Text = "Status";
             // 
             // lbRelay
             // 
@@ -1472,14 +1463,15 @@
             this.lbRelay.TabIndex = 79;
             this.lbRelay.Text = "OK";
             // 
-            // label14
+            // btnCloseRelay
             // 
-            this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(23, 63);
-            this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(37, 13);
-            this.label14.TabIndex = 79;
-            this.label14.Text = "Status";
+            this.btnCloseRelay.Location = new System.Drawing.Point(36, 23);
+            this.btnCloseRelay.Name = "btnCloseRelay";
+            this.btnCloseRelay.Size = new System.Drawing.Size(95, 23);
+            this.btnCloseRelay.TabIndex = 51;
+            this.btnCloseRelay.Text = "Close Relay";
+            this.btnCloseRelay.UseVisualStyleBackColor = true;
+            this.btnCloseRelay.Click += new System.EventHandler(this.btnCloseRelay_Click);
             // 
             // Form1
             // 
@@ -1625,7 +1617,6 @@
         private System.Windows.Forms.ToolStripStatusLabel lbX0Home;
         private System.Windows.Forms.ToolStripStatusLabel lbX1Home;
         private System.Windows.Forms.ToolStripStatusLabel lbY1Home;
-        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel6;
         private System.Windows.Forms.ToolStripStatusLabel lbY0Home;
         private System.Windows.Forms.ToolStripStatusLabel lbZ1Home;
         private System.Windows.Forms.ToolStripStatusLabel Touch0Val;

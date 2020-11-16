@@ -11,7 +11,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
@@ -43,6 +43,7 @@ namespace Essentium3D.Agito.Domain
             {
                 if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
+                    /*
                     foreach (Axis axis in AxesList)
                     {
                         AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetSingleAxisMask(axis.PortId)}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
@@ -86,13 +87,16 @@ namespace Essentium3D.Agito.Domain
                         if (this.AxesList[0].PortId == axis.PortId)
                             LoadControllerData(AllStat);
                     }
-                    //AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
-                    //AllStat = new AllStatInterpreter(127)
-                    //    .ParseAllStatData(GetAxesMask(),
-                    //        Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                    //        (int)GroupMask.All,
-                    //        response.MsgReceived); ;
-                    //DefragmentAllStat();
+                    */
+
+
+                    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                    AllStat = new AllStatInterpreter(127)
+                        .ParseAllStatData(GetAxesMask(),
+                            Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                            (int)GroupMask.All,
+                            response.MsgReceived); ;
+                    DefragmentAllStat();
 
                     //DefragmentAllStat();
 
@@ -225,6 +229,8 @@ namespace Essentium3D.Agito.Domain
 
             this.Time = controllerData.Time;
 
+            LoadCNCAData(controllerData, this.CNCA);
+
         }
 
         /// <summary>
@@ -282,18 +288,18 @@ namespace Essentium3D.Agito.Domain
                 //axis.AInPort[3] = axisData.AInPort_4;
 
                 // Position Parameters
-                axis.PositionParams.Pos = axisData.Pos;
-                axis.PositionParams.PosError = axisData.PosErr;
-                axis.PositionParams.PosRef = axisData.PosRef;
+                axis.PositionParams.Pos = axis.ConvertToUserUnits(axisData.Pos);
+                axis.PositionParams.PosError = axis.ConvertToUserUnits(axisData.PosErr);
+                axis.PositionParams.PosRef = axis.ConvertToUserUnits(axisData.PosRef);
 
                 // Velocity Parameters
-                axis.VelocityParams.DPosRef = axisData.dPosRef;
-                axis.VelocityParams.VelError = axisData.VelErr;
-                axis.VelocityParams.VelRef = axisData.VelRef;
-                axis.VelocityParams.Vel[0] = axisData.Vel_1;
-                axis.VelocityParams.Vel[1] = axisData.Vel_2;
-                axis.VelocityParams.Vel[2] = axisData.Vel_3;
-                axis.VelocityParams.Vel[3] = axisData.Vel_4;
+                axis.VelocityParams.DPosRef = axis.ConvertToUserUnits(axisData.dPosRef);
+                axis.VelocityParams.VelError = axis.ConvertToUserUnits(axisData.VelErr);
+                axis.VelocityParams.VelRef = axis.ConvertToUserUnits(axisData.VelRef);
+                axis.VelocityParams.Vel[0] = axis.ConvertToUserUnits(axisData.Vel_1);
+                axis.VelocityParams.Vel[1] = axis.ConvertToUserUnits(axisData.Vel_2);
+                axis.VelocityParams.Vel[2] = axis.ConvertToUserUnits(axisData.Vel_3);
+                axis.VelocityParams.Vel[3] = axis.ConvertToUserUnits(axisData.Vel_4);
 
                 // Current Parameters
                 axis.CurrentParams.Ia = axisData.Ia;
@@ -337,29 +343,29 @@ namespace Essentium3D.Agito.Domain
         /// Loads AllStat data related to CNCA
         /// </summary>
         /// <param name="allStatData"></param>
-        /// <param name="cnc"></param>
-        private void LoadCNCAData(AllStatData allStatData, CNC cnc)
+        /// <param name="cncA"></param>
+        private void LoadCNCAData(AllStatAxisData allStatData, CNC cncA)
         {
-            if (cnc != null)
+            if (cncA != null)
             {
 
                 //Status 
-                //cnc.status[0] = allStatData.A.CNCAStatus_1;
-                //cnc.status[1] = allStatData.A.CNCAStatus_2;
-                //cnc.status[2] = allStatData.A.CNCAStatus_3;
-                //cnc.status[3] = allStatData.A.CNCAStatus_4;
-                //cnc.status[4] = allStatData.A.CNCAStatus_5;
-                //cnc.status[5] = allStatData.A.CNCAStatus_6;
-                //cnc.status[6] = allStatData.A.CNCAStatus_7;
-                //cnc.status[7] = allStatData.A.CNCAStatus_8;
-                //cnc.status[8] = allStatData.A.CNCAStatus_9;
-                //cnc.status[9] = allStatData.A.CNCAStatus_10;
-                //cnc.status[10] = allStatData.A.CNCAStatus_11;
-                //cnc.status[11] = allStatData.A.CNCAStatus_12;
+                cncA.Parameters.Status_1 = allStatData.CNCAStatus_1;
+                cncA.Parameters.Status_2 = allStatData.CNCAStatus_2;
+                cncA.Parameters.Status_3 = allStatData.CNCAStatus_3;
+                cncA.Parameters.Status_4 = allStatData.CNCAStatus_4;
+                cncA.Parameters.Status_5 = allStatData.CNCAStatus_5;
+                cncA.Parameters.Status_6 = allStatData.CNCAStatus_6;
+                cncA.Parameters.Status_7 = allStatData.CNCAStatus_7;
+                cncA.Parameters.Status_8 = allStatData.CNCAStatus_8;
+                cncA.Parameters.Status_9 = allStatData.CNCAStatus_9;
+                cncA.Parameters.Status_10 = allStatData.CNCAStatus_10;
+                cncA.Parameters.Status_11 = allStatData.CNCAStatus_11;
+                cncA.Parameters.Status_12 = allStatData.CNCAStatus_12;
 
                 //Vector data
-                //cnc.DPosRef = allStatData.A.CNCAdPosRef;
-                //cnc.PosRef = allStatData.A.CNCAPosRef;
+                cncA.Parameters.DPosRef = allStatData.CNCAdPosRef;
+                cncA.Parameters.PosRef = allStatData.CNCAPosRef;
             }
         }
     }

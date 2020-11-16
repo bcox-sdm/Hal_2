@@ -4,18 +4,19 @@ using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.Timers;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {
         // Specify what you want to happen when the Elapsed event is raised.
         private void OnAllStatTimedEvent(object source, ElapsedEventArgs e)
         {
-            AllStatTimer.Enabled = false;
-            if(this.IsConnected)
-                this.RequestAllStat();
-            if(this.IsConnected)
-                AllStatTimer.Enabled = true;
+            AllStatTimer.Stop();
+            if (!this.IsConnected || _stopAllStat)
+                return;
+
+            this.RequestAllStat();
+            AllStatTimer.Start();
         }
 
         /// <summary>
