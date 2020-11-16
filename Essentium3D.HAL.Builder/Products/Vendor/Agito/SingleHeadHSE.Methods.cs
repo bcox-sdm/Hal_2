@@ -202,9 +202,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion Synchronize Axes Methods
 
+        private Stopwatch trendStopWatch = new Stopwatch();
         public dynamic GetStatus()
         {
-            UInt32 ts = (UInt32)DateTime.Now.Ticks;
+            // start stopwatch on first poll
+            if (!trendStopWatch.IsRunning)
+                trendStopWatch.Start();
+
+            long ts = trendStopWatch.ElapsedTicks;
             PrinterImage im = new PrinterImage()
             {
                 lightOnOff = false,
@@ -323,10 +328,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = (double)GetHeaterSetPoint(ActiveToolHead) },
                 TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = GetHeaterTemp(ActiveToolHead) },
                 TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = Z1.PositionParams.Pos },
-                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.VelocityParams.VelRaw },
-                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.VelocityParams.VelRaw },
-                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].X.VelocityParams.VelRaw },
-                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.VelocityParams.VelRaw },
+                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = Feedrate },
+                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.VelocityParams.VelAverage },
+                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].X.VelocityParams.VelAverage },
+                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.VelocityParams.VelAverage },
                 VacuumError = false,
                 VacuumOnOff = false,
                 Warnings = false,
