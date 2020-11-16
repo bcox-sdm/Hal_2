@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 
@@ -38,6 +39,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 w.WriteLine(UserProgram.ConvertToUserProgram(_segmentList),0);
             }
+            Logger.WriteLine($"Downloading {_segmentList.Count} Segments...");
             FillBuffer();
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Segments = {_segmentList.Count}");
             Controller0.CNCA.Start();
@@ -71,32 +73,56 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             if (_segmentList.Any())
             {
-                //TODO: Move Constants to AgitoParameters
-                List<CNCSegment> subSegments = new List<CNCSegment>();
-                int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                int nextMemory = _segmentList.First().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                while (freeMemory > nextMemory && _segmentList.Any())
+                StopRefreshData();
+                try
                 {
-                    int usedMemory = 0;
-                    while (usedMemory < (freeMemory - nextMemory) &&
-                            ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
-                            _segmentList.Any())
+                    int counter = 0;
+                    //TODO: Move Constants to AgitoParameters
+                    List<CNCSegment> subSegments = new List<CNCSegment>();
+                    int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                    int nextMemory = _segmentList.First().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                    while (freeMemory > nextMemory && _segmentList.Any())
                     {
-                        subSegments.Add(_segmentList.First());
-                        usedMemory += _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; 
-                        _segmentList.RemoveAt(0); // Remove first element
+                        if (IsAborted)
+                            break;
+                        int usedMemory = 0;
+                        while (usedMemory < (freeMemory - nextMemory) &&
+                                ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
+                                _segmentList.Any())
+                        {
+                            subSegments.Add(_segmentList.First());
+                            usedMemory += _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                            _segmentList.RemoveAt(0); // Remove first element
+                            if (_segmentList.Any())
+                                nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                        }
+                        if (subSegments.Count > 0)
+                        {
+                            Controller0.CNCA.PushMultipleSegments(subSegments, AgitoParameters.DisableBulkSegments);
+                            subSegments.Clear();
+                        }
                         if (_segmentList.Any())
-                            nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; 
+                            nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                        freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                        if(counter++ > 100)
+                        {
+                            counter = 0;
+                            Logger.WriteLine($"Buffer Free Memory: {freeMemory}, Remaining Segments:{_segmentList.Count()}");
+                        }
+
                     }
-                    if (subSegments.Count > 0)
-                    {
-                        Controller0.CNCA.PushMultipleSegments(subSegments,AgitoParameters.DisableBulkSegments);
-                        subSegments.Clear();
-                    }
-                    if (_segmentList.Any())
-                        nextMemory = _segmentList.First().Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
-                    freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+
+                   
                 }
+                catch(Exception ex)
+                {
+                    Logger.WriteLine($"Error downloading segments: \n{ex.Message}");
+                }
+                finally
+                {
+                    StartRefreshData();
+                }
+                
             }
             return _segmentList.Any();
         }

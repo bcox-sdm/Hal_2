@@ -318,9 +318,10 @@ namespace Essentium3D.AgitoHMI
             product.EnableHeater();
             product.ActiveToolHead = currentActiveToolhead;
 
-            product.StartCNC();
             await Task.Run(() =>
             {
+
+                product.StartCNC();
                 bool isprinting = product.IsPrinting;
                 while (isprinting)
                 {
@@ -598,15 +599,20 @@ namespace Essentium3D.AgitoHMI
             {
 
                 IProduct p = product as IProduct;
-                string sbText = stringBuilder.ToString();
 
-                if (debugText.Text.Length != sbText.Length)
+                if(stringBuilder.Length > 0)
                 {
-                    string diff = sbText.Substring(debugText.Text.Length);
-                    debugText.AppendText(diff);
-                    debugText.SelectionStart = debugText.Text.Length;
-                    debugText.ScrollToCaret();
+                    string sbText = stringBuilder.ToString();
+
+                    if (debugText.Text.Length != sbText.Length)
+                    {
+                        string diff = sbText.Substring(debugText.Text.Length);
+                        debugText.AppendText(diff);
+                        debugText.SelectionStart = debugText.Text.Length;
+                        debugText.ScrollToCaret();
+                    }
                 }
+                
             
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
@@ -664,6 +670,10 @@ namespace Essentium3D.AgitoHMI
                     Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
                     lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
                 }
+            }
+            catch(IndexOutOfRangeException )
+            {
+
             }
             catch (AgitoException ex)
             {
@@ -772,5 +782,6 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.ToString());
             }
         }
+
     }
 }

@@ -75,17 +75,19 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         public void StartAllStatTimer()
         {
+            _stopAllStat = false;
             this.AllStatTimer.Interval = this.AllStatRefreshPeriod;
             this.AllStatTimer.Start();
         }
 
+        private bool _stopAllStat = false;
         /// <summary>
         /// Stop requesting AllStat Data
         /// </summary>
         public void StopAllStatTimer()
         {
             IsAllStatValid = false;
-            this.AllStatTimer.Stop();
+            _stopAllStat = true;
         }
 
         /// <summary>
