@@ -43,7 +43,5 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
         IStatusItem HomingStatY { get; }
         IStatusItem HomingStatZ { get; }
         IStatusItem HozzleSafety { get; }
-
-        void FormatData();
     }
 }

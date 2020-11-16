@@ -16,7 +16,5 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
         IStatusItem LastInBufferId { get;  }
         IStatusItem Progress { get; }
         IStatusItem FIFO_Involved_Axes { get; }
-
-        void FormatData();
     }
 }

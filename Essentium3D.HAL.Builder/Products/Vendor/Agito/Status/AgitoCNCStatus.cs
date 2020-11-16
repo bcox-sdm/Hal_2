@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
-    public class AgitoCNCStatus : ICNCStatus
+    public class AgitoCNCStatus : ICNCStatus, IAgitoStatus
     {
 
         public IStatusItem IsPrinting { get; internal set; }

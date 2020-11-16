@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
-    public class AgitoToolHeadStatus : IToolHeadStatus
+    public class AgitoToolHeadStatus : IToolHeadStatus, IAgitoStatus
     {
         public IStatusItem PositionX { get; internal set; }
 

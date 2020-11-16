@@ -614,6 +614,7 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadStatus statusT0 = product.StatusHandler.ToolHeadStatusList[0];
                 IToolHeadStatus statusT1 = product.StatusHandler.ToolHeadStatusList[1];
                 ICNCStatus statusCNC = product.StatusHandler.CNCStatus;
+                IBedStatus statusBed = product.StatusHandler.BedStatus;
 
                 string sbText = stringBuilder.ToString();
 
@@ -631,13 +632,12 @@ namespace Essentium3D.AgitoHMI
                 {
                     X1Val.Text = $"{statusT1.PositionX.Value}";
                     Y1Val.Text = $"{statusT1.PositionY.Value}";
-                    //Z1Val.Text = $"{statusT1.PositionZ.Value} {((SingleHeadHSE)product).Z2.PositionParams.Pos:00.00} {((SingleHeadHSE)product).Z3.PositionParams.Pos:00.00}";
-                    Z1Val.Text = $"{statusT1.PositionZ.Value}" ;
+                    Z1Val.Text = $"{statusT1.PositionZ.Value} {statusBed.PositionZ2.Value} {statusBed.PositionZ3.Value}";
                     E1Val.Text = $"{statusT1.PositionE.Value}/{statusT1.ECurrent.Value}";
                     T1Val.Text = $"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
 
                     lbX1Home.Text = $"{statusT1.HomingStatX.Value}";
-                    lbY1Home.Text = $"{statusT1.HomingStatX.Value}";
+                    lbY1Home.Text = $"{statusT1.HomingStatY.Value}";
 
                     X0Val.Text = $"{statusT0.PositionX.Value}";
                     Y0Val.Text = $"{statusT0.PositionY.Value}";
@@ -649,23 +649,23 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $"{statusT0.HomingStatZ.Value}";
 
-                    /*
+                    
                     lbZ2Home.Invoke((MethodInvoker)delegate ()
                     {
-                        lbZ2Home.Text = $"{product.SynchronizedAxes[0].StatusParams.HomingStat}";
+                        lbZ2Home.Text = $"{statusBed.HomingStatZ2.Value}";
                     });
 
                     lbZ3Home.Invoke((MethodInvoker)delegate ()
                     {
-                        lbZ3Home.Text = $"{product.SynchronizedAxes[1].StatusParams.HomingStat}";
+                        lbZ3Home.Text = $"{statusBed.HomingStatZ3.Value}";
                     });
 
                     lbSyncStatus.Invoke((MethodInvoker)delegate ()
                     {
-                        lbSyncStatus.Text = $"{product.IsSynchronized}";
+                        lbSyncStatus.Text = $"{statusBed.IsSynchronized.Value}";
                     });
                     
-                    */
+                    
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
 
@@ -689,7 +689,7 @@ namespace Essentium3D.AgitoHMI
 
                     lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
                     {
-                        lbFeedrateOverride.Text = $"{product.FeedrateOverride}";
+                        lbFeedrateOverride.Text = statusCNC.FeedRateOverride.Value;
                     });
 
                     lbRelay.Invoke((MethodInvoker)delegate ()

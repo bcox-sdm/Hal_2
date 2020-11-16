@@ -24,9 +24,10 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
         public Action OnCycleEnded { get; set; }
         public List<IToolHeadStatus> ToolHeadStatusList { get; internal set; } = new List<IToolHeadStatus>();
         public ICNCStatus CNCStatus { get; internal set; }
-
+        public IBedStatus BedStatus { get; internal set; }
 
         private List<ToolHead> _toolHeads;
+        private List<Axis> _syncAxes;
         private List<Messenger> _messengers;
         private CNC _cnc;
         private List<Controller> _controllers;
@@ -37,11 +38,12 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
         List<string> _BulkMessageList = new List<string>();
 
 
-        public AgitoStatusHandler(List<Controller> controllers, List<ToolHead> toolheads, List<Messenger> messengers)
+        public AgitoStatusHandler(List<Controller> controllers, List<ToolHead> toolheads, List<Messenger> messengers, List<Axis> syncAxes)
         {
             _toolHeads = toolheads;
             _messengers = messengers;
             _controllers = controllers;
+            _syncAxes = syncAxes;
             _cnc = controllers[0].CNCA;
             _Timer = new Timer(controllers[0].DefaultConfiguration.AllStatRefreshPeriod);
             _Timer.Elapsed += Timer_Elapsed;
@@ -91,7 +93,7 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
 
         private void CreateAgitoStatusItems()
         {
-            
+            //ToolHead Status
             foreach (ToolHead toolHead in _toolHeads)
             {
                 AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
@@ -100,8 +102,13 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
                 agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
 
             }
+            //CNC status
             CNCStatus = new AgitoCNCStatus(_controllers[0]);
             agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
+
+            //BedStatus
+            BedStatus = new AgitoBedStatus(_syncAxes, _messengers[1]);
+            agitoStatusItems.AddRange((BedStatus as AgitoBedStatus).CreateStatusList());
         }
 
         private void SplitListInMessengers()
@@ -140,8 +147,10 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
                     }
                 }
                 );
-                Parallel.ForEach(ToolHeadStatusList, th => th.FormatData());
-                CNCStatus.FormatData();
+                Parallel.ForEach(ToolHeadStatusList, th => (th as IAgitoStatus).FormatData());
+                (CNCStatus as IAgitoStatus).FormatData();
+                (BedStatus as IAgitoStatus).FormatData();
+
                 //ToolHeadStatusList.ForEach(th => th.FormatData());
             }
             catch(Exception ex)
