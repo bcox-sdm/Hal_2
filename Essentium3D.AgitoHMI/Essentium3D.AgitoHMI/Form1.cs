@@ -613,6 +613,7 @@ namespace Essentium3D.AgitoHMI
                 IStatusHandler status = product.StatusHandler;
                 IToolHeadStatus statusT0 = product.StatusHandler.ToolHeadStatusList[0];
                 IToolHeadStatus statusT1 = product.StatusHandler.ToolHeadStatusList[1];
+                ICNCStatus statusCNC = product.StatusHandler.CNCStatus;
 
                 string sbText = stringBuilder.ToString();
 
@@ -663,26 +664,43 @@ namespace Essentium3D.AgitoHMI
                     {
                         lbSyncStatus.Text = $"{product.IsSynchronized}";
                     });
-                    '
+                    
+                    */
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
-                        lbFeedrate.Text = $"{product.Feedrate:00.00}";
+
+                        if (!bool.TryParse(statusCNC.IsPrinting.Value, out bool result))
+                            result = int.Parse(statusCNC.IsPrinting.Value) == 1;
+                        if (result)
+                        {
+                            string speed;
+
+                            if (int.Parse(statusCNC.FIFO_Involved_Axes.Value) == (int)CNCMemberAxes.C)
+                                speed = "0";
+                            else
+                                speed = statusCNC.FeedRate.Value;
+                            lbFeedrate.Text = speed;
+                        }
+                        else
+
+                            lbFeedrate.Text = status.ToolHeadStatusList[product.ActiveToolHead].Speed.Value;
+                        
                     });
 
                     lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
                     {
                         lbFeedrateOverride.Text = $"{product.FeedrateOverride}";
                     });
-                    */
+
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $"{(status.ToolHeadStatusList[product.ActiveToolHead].HozzleSafety )}";
+                        lbRelay.Text = status.ToolHeadStatusList[product.ActiveToolHead].HozzleSafety.Value;
                     });
 
 
                     //Sensors
-                    //Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
-                    //Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
+                    Touch0Val.Text = statusT0.TouchSensor.Value;
+                    Touch1Val.Text = statusT1.TouchSensor.Value;
                     //lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
                 }
             }

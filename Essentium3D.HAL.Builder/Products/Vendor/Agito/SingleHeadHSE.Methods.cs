@@ -665,7 +665,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public string ReportPrintProgress()
         {
-            return $"{Controller0.CNCA.Parameters.InMotionId}/{Controller0.CNCA.Parameters.LastUsedId}/{SegmentTotal}";
+            return $"{StatusHandler.CNCStatus.InMotionId.Value}/{StatusHandler.CNCStatus.LastInBufferId.Value}/{SegmentTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)

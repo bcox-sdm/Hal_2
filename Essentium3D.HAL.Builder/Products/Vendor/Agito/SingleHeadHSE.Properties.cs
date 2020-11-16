@@ -197,7 +197,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     return 0.0;
                 }
-                return (double)Controller0.CNCA.InMotionId / (double)SegmentTotal * 100.0;
+                return double.Parse(StatusHandler.CNCStatus.InMotionId.Value) / (double)SegmentTotal * 100.0;
             }
         }
 
@@ -221,10 +221,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     double speed;
                     
-                    if (Controller0.CNCA.Parameters.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
+                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
                         speed = 0;
                     else
-                        speed = X0.ConvertToUserUnits(Controller0.CNCA.Parameters.DPosRef);
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
                     return speed;
                 }
                 else

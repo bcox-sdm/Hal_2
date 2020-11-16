@@ -130,7 +130,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller2Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller2_Registers));
         }
 
-        private List<StatusItem> Controller0StatusList;
 
 
         /// <summary>

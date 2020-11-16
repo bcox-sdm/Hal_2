@@ -10,13 +10,19 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
 {
     public interface IToolHeadStatus
     {
+        IStatusItem PositionZ { get; }
+
         IStatusItem PositionX { get; }
 
         IStatusItem PositionY { get; }
 
-        IStatusItem PositionZ { get; }
-
         IStatusItem PositionE { get; }
+
+        IStatusItem VelX { get; }
+
+        IStatusItem VelY { get; }
+
+        IStatusItem Speed { get; }
 
         IStatusItem HTemperature { get; }
 

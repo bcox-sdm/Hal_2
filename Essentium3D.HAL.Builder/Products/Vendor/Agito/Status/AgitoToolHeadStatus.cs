@@ -18,6 +18,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         public IStatusItem PositionY { get; internal set; }
 
+        public IStatusItem VelX { get; internal set; }
+
+        public IStatusItem VelY { get; internal set; }
+
         public IStatusItem PositionZ { get; internal set; }
 
         public IStatusItem PositionE { get; internal set; }
@@ -45,6 +49,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public IStatusItem HomingStatZ { get; internal set; }
         public IStatusItem HozzleSafety { get; internal set; }
 
+        public IStatusItem Speed { get; internal set; }
+
         private ToolHead _toolHead;
 
         public AgitoToolHeadStatus(ToolHead toolhead)
@@ -62,9 +68,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             PositionY = new AgitoStatusItem(_toolHead.Y, "Pos");
             PositionZ = new AgitoStatusItem(_toolHead.Z, "Pos");
             PositionE = new AgitoStatusItem(_toolHead.Extruder, "Pos");
+            VelX = new AgitoStatusItem(_toolHead.X, "Vel[1]");
+            VelY = new AgitoStatusItem(_toolHead.Y, "Vel[1]");
             HTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_Temperature.ToString());
             HTargetTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_TemperatureReference.ToString());
-            HEnable =  new AgitoStatusItem(_toolHead.Heater, "MotorOn"); 
+            HEnable = new AgitoStatusItem(_toolHead.Heater, "MotorOn");
             PartFanDuty = new AgitoStatusItem(_toolHead.Extruder.Messenger, _toolHead.PartFan.getRegDutyCycle().ToString());
             PartFanEnable = new AgitoStatusItem(_toolHead.Extruder.Messenger, _toolHead.PartFan.getRegEnable().ToString());
             TouchSensor = new AgitoStatusItem(touchSensor.Axis, "DInPort");
@@ -74,10 +82,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             HomingStatY = new AgitoStatusItem(_toolHead.Y, "HomingStat");
             HomingStatZ = new AgitoStatusItem(_toolHead.Z, "HomingStat");
             HozzleSafety = new AgitoStatusItem(hozzleSafety.Axis, "DInPort");
+            Speed = new AgitoStatusItem(_toolHead.X, "Vel[1]");
 
             List<AgitoStatusItem> statusItems = new List<AgitoStatusItem>();
             statusItems.Add(PositionX as AgitoStatusItem);
             statusItems.Add(PositionY as AgitoStatusItem);
+            statusItems.Add(VelX as AgitoStatusItem);
+            statusItems.Add(VelY as AgitoStatusItem);
             statusItems.Add(PositionZ as AgitoStatusItem);
             statusItems.Add(PositionE as AgitoStatusItem);
             statusItems.Add(HTemperature as AgitoStatusItem);
@@ -105,6 +116,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             PositionY.Update($"{_toolHead.Y.ConvertToUserUnits(int.Parse(PositionY.Value)):00.00}");
             PositionZ.Update($"{_toolHead.Z.ConvertToUserUnits(int.Parse(PositionZ.Value)):00.00}");
             PositionE.Update($"{_toolHead.Extruder.ConvertToUserUnits(int.Parse(PositionE.Value)):00.00}");
+            VelX.Update($"{_toolHead.X.ConvertToUserUnits(int.Parse(VelX.Value)):00.00}");
+            VelY.Update($"{_toolHead.Y.ConvertToUserUnits(int.Parse(VelY.Value)):00.00}");
             HTemperature.Update($"{int.Parse(HTemperature.Value) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
             HTargetTemperature.Update($"{int.Parse(HTargetTemperature.Value) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
             HEnable.Update($"{(ON_OFF)int.Parse(HEnable.Value)}");
@@ -117,7 +130,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             HomingStatY.Update($"{(HomingStatType)int.Parse(HomingStatY.Value)}");
             HomingStatZ.Update($"{(HomingStatType)int.Parse(HomingStatZ.Value)}");
             bool hozzleState = (int.Parse(HozzleSafety.Value) & (1 << hozzleSafety.InputNum - 1)) != 0;
-            HozzleSafety.Update($"{ (hozzleState? "Error":"OK")}");
+            HozzleSafety.Update($"{ (hozzleState ? "Error" : "OK")}");
+            Speed.Update($"{Math.Sqrt(Math.Pow(double.Parse(VelX.Value), 2) + Math.Pow(double.Parse(VelY.Value), 2)):00.00}");
+
+
         }
 
 

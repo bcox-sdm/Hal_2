@@ -29,6 +29,7 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
         private List<ToolHead> _toolHeads;
         private List<Messenger> _messengers;
         private CNC _cnc;
+        private List<Controller> _controllers;
         private readonly Timer _Timer;
         private bool _Stopped;
         private List<AgitoStatusItem> agitoStatusItems;
@@ -40,6 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
         {
             _toolHeads = toolheads;
             _messengers = messengers;
+            _controllers = controllers;
             _cnc = controllers[0].CNCA;
             _Timer = new Timer(controllers[0].DefaultConfiguration.AllStatRefreshPeriod);
             _Timer.Elapsed += Timer_Elapsed;
@@ -74,7 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
         public void Build()
         {
             InitializeLists();
-            CreateToolHeadStatus();
+            CreateAgitoStatusItems();
             SplitListInMessengers();
             CreateBulkMessage();
         }
@@ -87,7 +89,7 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
             
         }
 
-        private void CreateToolHeadStatus()
+        private void CreateAgitoStatusItems()
         {
             
             foreach (ToolHead toolHead in _toolHeads)
@@ -98,6 +100,8 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
                 agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
 
             }
+            CNCStatus = new AgitoCNCStatus(_controllers[0]);
+            agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
         }
 
         private void SplitListInMessengers()
@@ -137,6 +141,7 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
                 }
                 );
                 Parallel.ForEach(ToolHeadStatusList, th => th.FormatData());
+                CNCStatus.FormatData();
                 //ToolHeadStatusList.ForEach(th => th.FormatData());
             }
             catch(Exception ex)
