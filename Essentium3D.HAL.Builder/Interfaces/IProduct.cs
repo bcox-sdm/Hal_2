@@ -23,6 +23,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains the User parameters
         /// </summary>
         UserParametersType UserParameters { get; set; }
+
+        /// <summary>
+        /// Contatins all the status variables used for HMI
+        /// </summary>
+        IStatusHandler StatusHandler { get; set; }
+
         /// <summary>
         /// Stores the default distance to move on a relative motion of X and Y
         /// </summary>

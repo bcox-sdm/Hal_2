@@ -17,6 +17,8 @@ using Newtonsoft.Json;
 using System.IO;
 using System;
 using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.Agito.Core.Features;
+using System.ComponentModel;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -52,6 +54,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateCncAxes();
             CreatePeripherals();
             CreateToolHead();
+            CreateStatus();
         }
 
 
@@ -126,6 +129,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller0_Registers));
             Controller2Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller2_Registers));
         }
+
+        private List<StatusItem> Controller0StatusList;
+
 
         /// <summary>
         /// Create controllers using the axes lists, registers and messenger components
@@ -229,5 +235,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
 
+        public virtual void CreateStatus()
+        {
+            StatusHandler = new AgitoStatusHandler(Controllers, ToolHeads, new List<Messenger> { Messenger0, Messenger2});
+        }
     }
 }

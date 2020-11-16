@@ -18,6 +18,7 @@ using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
 using System.Linq;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -166,6 +167,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine("Disconnecting ...");
                 if (product.IsConnected)
                 {
+                    product.StatusHandler.Stop();
                     product.Disconnect();
                     product.StopRefreshData();
                 }
@@ -184,8 +186,10 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteLine("Communication Failed - Connect Aborted");
                     return;
                 }
-                
-                product.StartRefreshData();
+
+
+                product.StatusHandler.Start();
+                //product.StartRefreshData();
 
                 connected = true;
                 //StartMonitoring();
@@ -332,10 +336,7 @@ namespace Essentium3D.AgitoHMI
                         {
                             break;
                         }
-                        Logger.WriteLine($"{product.ReportPrintProgress()}" +
-                            $" | E0 Curr: {product.ToolHeads[0].Extruder.CurrentParams.MotorCurr}" +
-                            $" | E1 Curr: {product.ToolHeads[1].Extruder.CurrentParams.MotorCurr}"
-                        );
+                        Logger.WriteLine($"{product.ReportPrintProgress()}");
                         isprinting = product.IsPrinting;
                         Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
                     }
@@ -598,11 +599,22 @@ namespace Essentium3D.AgitoHMI
             try
             {
 
-                IProduct p = product as IProduct;
 
-                if(stringBuilder.Length > 0)
-                {
-                    string sbText = stringBuilder.ToString();
+                IProduct p = product as IProduct;
+                /*
+                int initialToolhead = product.ActiveToolHead;
+                product.ActiveToolHead  = 0;
+                PrinterImage imageT0 = (PrinterImage)product.GetStatus();
+                product.ActiveToolHead = 1;
+                PrinterImage imageT1 = (PrinterImage)product.GetStatus();
+                product.ActiveToolHead = initialToolhead;
+                */
+
+                IStatusHandler status = product.StatusHandler;
+                IToolHeadStatus statusT0 = product.StatusHandler.ToolHeadStatusList[0];
+                IToolHeadStatus statusT1 = product.StatusHandler.ToolHeadStatusList[1];
+
+                string sbText = stringBuilder.ToString();
 
                     if (debugText.Text.Length != sbText.Length)
                     {
@@ -616,25 +628,27 @@ namespace Essentium3D.AgitoHMI
             
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
-                    X1Val.Text = $"{product.ToolHeads[1].X.PositionParams.Pos:00.00}";
-                    Y1Val.Text = $"{product.ToolHeads[1].Y.PositionParams.Pos:00.00}";
-                    Z1Val.Text = $"{product.ToolHeads[1].Z.PositionParams.Pos:00.00} {((SingleHeadHSE)product).Z2.PositionParams.Pos:00.00} {((SingleHeadHSE)product).Z3.PositionParams.Pos:00.00}";
-                    E1Val.Text = $"{product.ToolHeads[1].Extruder.PositionParams.Pos:00.00}/{product.ToolHeads[1].Extruder.CurrentParams.MotorCurr:00.00}";
-                    T1Val.Text = $"{product.GetHeaterTemp(1):00.00}/{product.GetHeaterSetPoint(1):00.00} {(ON_OFF)product.ToolHeads[1].Heater.StatusParams.MotorOn}";
+                    X1Val.Text = $"{statusT1.PositionX.Value}";
+                    Y1Val.Text = $"{statusT1.PositionY.Value}";
+                    //Z1Val.Text = $"{statusT1.PositionZ.Value} {((SingleHeadHSE)product).Z2.PositionParams.Pos:00.00} {((SingleHeadHSE)product).Z3.PositionParams.Pos:00.00}";
+                    Z1Val.Text = $"{statusT1.PositionZ.Value}" ;
+                    E1Val.Text = $"{statusT1.PositionE.Value}/{statusT1.ECurrent.Value}";
+                    T1Val.Text = $"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
 
-                    lbX1Home.Text = $"{product.ToolHeads[1].X.StatusParams.HomingStat}";
-                    lbY1Home.Text = $"{product.ToolHeads[1].Y.StatusParams.HomingStat}";
+                    lbX1Home.Text = $"{statusT1.HomingStatX.Value}";
+                    lbY1Home.Text = $"{statusT1.HomingStatX.Value}";
 
-                    X0Val.Text = $"{product.ToolHeads[0].X.PositionParams.Pos:00.00}";
-                    Y0Val.Text = $"{product.ToolHeads[0].Y.PositionParams.Pos:00.00}";
-                    Z0Val.Text = $"{product.ToolHeads[0].Z.PositionParams.Pos:00.00}";
-                    E0Val.Text = $"{product.ToolHeads[0].Extruder.PositionParams.Pos:00.00}/{product.ToolHeads[0].Extruder.CurrentParams.MotorCurr:00.00}";
-                    T0Val.Text = $"{product.GetHeaterTemp(0):00.00}/{product.GetHeaterSetPoint(0):00.00} {(ON_OFF)product.ToolHeads[0].Heater.StatusParams.MotorOn}";
+                    X0Val.Text = $"{statusT0.PositionX.Value}";
+                    Y0Val.Text = $"{statusT0.PositionY.Value}";
+                    Z0Val.Text = $"{statusT0.PositionZ.Value}";
+                    E0Val.Text = $"{statusT0.PositionE.Value}/{statusT0.ECurrent.Value}";
+                    T0Val.Text = $"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
 
-                    lbX0Home.Text = $"{product.ToolHeads[0].X.StatusParams.HomingStat}";
-                    lbY0Home.Text = $"{product.ToolHeads[0].Y.StatusParams.HomingStat}";
-                    lbZ1Home.Text = $"{product.ToolHeads[0].Z.StatusParams.HomingStat}";
+                    lbX0Home.Text = $"{statusT0.HomingStatX.Value}";
+                    lbY0Home.Text = $"{statusT0.HomingStatY.Value}";
+                    lbZ1Home.Text = $"{statusT0.HomingStatZ.Value}";
 
+                    /*
                     lbZ2Home.Invoke((MethodInvoker)delegate ()
                     {
                         lbZ2Home.Text = $"{product.SynchronizedAxes[0].StatusParams.HomingStat}";
@@ -649,7 +663,7 @@ namespace Essentium3D.AgitoHMI
                     {
                         lbSyncStatus.Text = $"{product.IsSynchronized}";
                     });
-
+                    '
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
                         lbFeedrate.Text = $"{product.Feedrate:00.00}";
@@ -659,25 +673,25 @@ namespace Essentium3D.AgitoHMI
                     {
                         lbFeedrateOverride.Text = $"{product.FeedrateOverride}";
                     });
-
+                    */
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $"{(product.ToolHeads[product.ActiveToolHead].HozzleSafetyStatus.Get()? "ERROR":"ON")}";
+                        lbRelay.Text = $"{(status.ToolHeadStatusList[product.ActiveToolHead].HozzleSafety )}";
                     });
 
-                    //Sensors
-                    Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
-                    Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
-                    lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
-                }
-            }
-            catch(ArgumentOutOfRangeException )
-            {
 
+                    //Sensors
+                    //Touch0Val.Text = $"{product.ToolHeads[0].TouchSensor.Get()}";
+                    //Touch1Val.Text = $"{product.ToolHeads[1].TouchSensor.Get()}";
+                    //lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
+                }
             }
             catch (AgitoException ex)
             {
                 Logger.WriteLine($"Caught AgitoException in Update Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+            }
+            catch (ArgumentOutOfRangeException )
+            {
             }
             catch (Exception ex)
             {

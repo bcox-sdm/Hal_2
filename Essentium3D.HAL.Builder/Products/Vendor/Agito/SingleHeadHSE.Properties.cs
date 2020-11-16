@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using MathNet.Numerics;
 using System;
 using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -19,6 +20,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public UserParametersType UserParameters { get; set; }
 
         private AgitoParametersType AgitoParameters { get; set; }
+
+        public IStatusHandler StatusHandler { get; set; }
 
         public double XYDistance { get => UserParameters.XYDistance;  set => UserParameters.XYDistance = value;  }
 
