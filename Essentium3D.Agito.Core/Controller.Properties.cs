@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Dynamic;
 using System.Threading;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Controller
     {

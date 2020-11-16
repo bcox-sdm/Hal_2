@@ -19,6 +19,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public UserParametersType UserParameters { get; set; }
 
         private AgitoParametersType AgitoParameters { get; set; }
+
         public double XYDistance { get => UserParameters.XYDistance;  set => UserParameters.XYDistance = value;  }
 
         public double ZDistance { get => UserParameters.ZDistance; set => UserParameters.ZDistance = value; }
@@ -211,6 +212,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         }
 
+
         public double Feedrate
         {
             get {
@@ -218,10 +220,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     double speed;
                     
-                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
+                    if (Controller0.CNCA.Parameters.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
                         speed = 0;
                     else
-                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.Parameters.DPosRef);
                     return speed;
                 }
                 else

@@ -7,7 +7,7 @@ using AAComm.Services;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {

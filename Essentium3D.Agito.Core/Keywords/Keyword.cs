@@ -33,7 +33,26 @@ namespace Essentium3D.Agito.Domain.Keywords
             if (isParseOk)
                 return ConvertFromInt32(result);
             else
-                throw new AgitoException(AgitoWrapperErrorCodes.KEYWORD_PARSE_ERROR, $"Conversion to Int32 error, value to parse:{response.MsgReceived}");
+            {
+                string msgReceived = response.MsgReceived;
+                string msgReceivedSafe = "[";
+
+                foreach (char b in Encoding.ASCII.GetBytes(msgReceived))
+                {
+                    if (Char.IsLetterOrDigit(b) || b == '[' || b == ']')
+                    {
+                        msgReceivedSafe += b;
+                    }
+                    else
+                    {
+                        msgReceivedSafe += $"\\x{(byte)b:X2}";
+                    }
+                }
+
+                msgReceivedSafe += "]";
+
+                throw new AgitoException(AgitoWrapperErrorCodes.KEYWORD_PARSE_ERROR, $"Conversion to Int32 error, value to parse: {msgReceivedSafe}");
+            }
         }
 
         /// <summary>

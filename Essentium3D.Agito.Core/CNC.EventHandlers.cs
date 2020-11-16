@@ -1,7 +1,7 @@
 ﻿using AAComm.Services;
 using System;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class CNC
     {

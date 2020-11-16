@@ -1,17 +1,23 @@
 ﻿//using Essentium.Converter.Agito;
 using AAComm.Services;
 using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Agito.Domain;
 using System;
 using System.Collections.Generic;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     /// <summary>
     /// Contains all FIFO parameters and Methods as defined by Agito Documentation
     /// </summary>
     public partial class CNC
     {
+        /// <summary>
+        /// Contains all the properties but loaded from Allstat, use this for HMI applications
+        /// </summary>
+        public CNCParameters Parameters { get; internal set; } = new CNCParameters();
+
         private Messenger _messenger;
         
         /// <summary>

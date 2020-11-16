@@ -10,6 +10,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.IOs;
+using Essentium3D.Agito.Core.Features;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -37,6 +38,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkYPosition { get; set; }
         public double ParkZDistance { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(X.Velocity, 2) + Math.Pow(Y.Velocity, 2));
+
 
         public InitialValuesToolHeadConfiguration DefaultConfiguration { get; set; }
 
