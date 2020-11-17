@@ -277,7 +277,13 @@ namespace Essentium3D.AgitoHMI
 
         private void btnZero_Click(object sender, EventArgs e)
         {
+            ((SingleHeadHSE)product).Z1.Disable();
+            //((SingleHeadHSE)product).Z2.Disable();
+            //((SingleHeadHSE)product).Z3.Disable();
             product.ToolHeads[0].Z.SetPosition(0);
+            //((SingleHeadHSE)product).Z3.Enable();
+            //((SingleHeadHSE)product).Z2.Enable();
+            ((SingleHeadHSE)product).Z1.Enable();
         }
 
         private void btnSelectFile_Click(object sender, EventArgs e)
@@ -466,13 +472,24 @@ namespace Essentium3D.AgitoHMI
 
         private void btnUpFirstLayer_Click(object sender, EventArgs e)
         {
+            ((SingleHeadHSE)product).Z1.Disable();
+            //((SingleHeadHSE)product).Z2.Disable();
+            //((SingleHeadHSE)product).Z3.Disable();
             product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position + (double)numUDfirstLayer.Value);
+            //((SingleHeadHSE)product).Z3.Enable();
+            //((SingleHeadHSE)product).Z2.Enable();
+            ((SingleHeadHSE)product).Z1.Enable();
         }
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
+            ((SingleHeadHSE)product).Z1.Disable();
+            //((SingleHeadHSE)product).Z2.Disable();
+            //((SingleHeadHSE)product).Z3.Disable();
             product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position - (double)numUDfirstLayer.Value);
-            
+            //((SingleHeadHSE)product).Z3.Enable();
+            //((SingleHeadHSE)product).Z2.Enable();
+            ((SingleHeadHSE)product).Z1.Enable();
         }
 
         private void btnSynceEnable_Click(object sender, EventArgs e)
