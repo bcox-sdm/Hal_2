@@ -616,14 +616,14 @@ namespace Essentium3D.AgitoHMI
 
                 string sbText = stringBuilder.ToString();
 
-                    if (debugText.Text.Length != sbText.Length)
-                    {
-                        string diff = sbText.Substring(debugText.Text.Length);
-                        debugText.AppendText(diff);
-                        debugText.SelectionStart = debugText.Text.Length;
-                        debugText.ScrollToCaret();
-                    }
+                if (debugText.Text.Length != sbText.Length)
+                {
+                    string diff = sbText.Substring(debugText.Text.Length);
+                    debugText.AppendText(diff);
+                    debugText.SelectionStart = debugText.Text.Length;
+                    debugText.ScrollToCaret();
                 }
+                
                 
             
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
