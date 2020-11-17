@@ -8,7 +8,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
     public interface IAgitoStatus
     {
-        void FormatData();
         List<AgitoStatusItem> CreateStatusList();
 
     }

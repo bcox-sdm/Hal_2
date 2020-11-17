@@ -53,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public IStatusItem HomingStatZ { get; internal set; }
         public IStatusItem HozzleSafety { get; internal set; }
 
-        public IStatusItem Speed { get; internal set; }
+        public IStatusItem Speed => new AgitoStatusItem(_toolHead.X, "Vel[1]", (x) => $"{Math.Sqrt(Math.Pow(double.Parse(VelX.Value), 2) + Math.Pow(double.Parse(VelY.Value), 2)):00.00}");
 
         private ToolHead _toolHead;
 
@@ -68,27 +68,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             DigitalInput touchSensor = _toolHead.TouchSensor as DigitalInput;
             DigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as DigitalInput;
 
-            PositionX = new AgitoStatusItem(_toolHead.X, "Pos");
-            PositionY = new AgitoStatusItem(_toolHead.Y, "Pos");
-            PositionZ = new AgitoStatusItem(_toolHead.Z, "Pos");
-            PositionE = new AgitoStatusItem(_toolHead.Extruder, "Pos");
-            VelX = new AgitoStatusItem(_toolHead.X, "Vel[1]");
-            VelY = new AgitoStatusItem(_toolHead.Y, "Vel[1]");
-            VelZ = new AgitoStatusItem(_toolHead.Z, "Vel[1]");
-            VelE = new AgitoStatusItem(_toolHead.Extruder, "Vel[1]");
-            HTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_Temperature.ToString());
-            HTargetTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_TemperatureReference.ToString());
-            HEnable = new AgitoStatusItem(_toolHead.Heater, "MotorOn");
-            PartFanDuty = new AgitoStatusItem(_toolHead.Extruder.Messenger, _toolHead.PartFan.getRegDutyCycle().ToString());
-            PartFanEnable = new AgitoStatusItem(_toolHead.Extruder.Messenger, _toolHead.PartFan.getRegEnable().ToString());
-            TouchSensor = new AgitoStatusItem(touchSensor.Axis, "DInPort");
-            ECurrent = new AgitoStatusItem(_toolHead.Extruder, "MotorCurr");
-            HCurrent = new AgitoStatusItem(_toolHead.Heater, "MotorCurr");
-            HomingStatX = new AgitoStatusItem(_toolHead.X, "HomingStat");
-            HomingStatY = new AgitoStatusItem(_toolHead.Y, "HomingStat");
-            HomingStatZ = new AgitoStatusItem(_toolHead.Z, "HomingStat");
-            HozzleSafety = new AgitoStatusItem(hozzleSafety.Axis, "DInPort");
-            Speed = new AgitoStatusItem(_toolHead.X, "Vel[1]");
+            PositionX = new AgitoStatusItem(_toolHead.X, "Pos", (x) => $"{_toolHead.X.ConvertToUserUnits(int.Parse(x)):00.00}");
+            PositionY = new AgitoStatusItem(_toolHead.Y, "Pos", (x) => $"{_toolHead.Y.ConvertToUserUnits(int.Parse(x)):00.00}");
+            PositionZ = new AgitoStatusItem(_toolHead.Z, "Pos", (x) => $"{_toolHead.Z.ConvertToUserUnits(int.Parse(x)):00.00}");
+            PositionE = new AgitoStatusItem(_toolHead.Extruder, "Pos", (x) => $"{_toolHead.Extruder.ConvertToUserUnits(int.Parse(x)):00.00}");
+            VelX = new AgitoStatusItem(_toolHead.X, "Vel[1]", (x) => $"{_toolHead.X.ConvertToUserUnits(int.Parse(x)):00.00}");
+            VelY = new AgitoStatusItem(_toolHead.Y, "Vel[1]", (x) => $"{_toolHead.Y.ConvertToUserUnits(int.Parse(x)):00.00}");
+            VelZ = new AgitoStatusItem(_toolHead.Z, "Vel[1]", (x) => $"{_toolHead.Z.ConvertToUserUnits(int.Parse(x)):00.00}");
+            VelE = new AgitoStatusItem(_toolHead.Extruder, "Vel[1]", (x) => $"{ _toolHead.Extruder.ConvertToUserUnits(int.Parse(x)):00.00}");
+            HTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_Temperature.ToString(), (x) => $"{int.Parse(x) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
+            HTargetTemperature = new AgitoStatusItem(_toolHead.X.Messenger, _toolHead.Heater.Reg_TemperatureReference.ToString(), (x) => $"{int.Parse(x) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
+            HEnable = new AgitoStatusItem(_toolHead.Heater, "MotorOn", (x) => $"{(ON_OFF)int.Parse(x)}");
+            PartFanDuty = new AgitoStatusItem(_toolHead.Extruder.Messenger, _toolHead.PartFan.getRegDutyCycle().ToString(), (x) => x);
+            PartFanEnable = new AgitoStatusItem(_toolHead.Extruder.Messenger, _toolHead.PartFan.getRegEnable().ToString(), (x) => $"{(ON_OFF)int.Parse(x)}");
+            TouchSensor = new AgitoStatusItem(touchSensor.Axis, "DInPort", (x) => $"{(int.Parse(x) & (1 << touchSensor.InputNum - 1)) != 0}");
+            ECurrent = new AgitoStatusItem(_toolHead.Extruder, "MotorCurr", (x) => $"{int.Parse(x) * AuxiliaryConstants.milliA_TO_A_MULTIPLIER:00.00}");
+            HCurrent = new AgitoStatusItem(_toolHead.Heater, "MotorCurr", (x) => $"{int.Parse(x) * AuxiliaryConstants.milliA_TO_A_MULTIPLIER:00.00}");
+            HomingStatX = new AgitoStatusItem(_toolHead.X, "HomingStat", (x) => $"{(HomingStatType)int.Parse(x)}");
+            HomingStatY = new AgitoStatusItem(_toolHead.Y, "HomingStat", (x) => $"{(HomingStatType)int.Parse(x)}");
+            HomingStatZ = new AgitoStatusItem(_toolHead.Z, "HomingStat", (x) => $"{(HomingStatType)int.Parse(x)}");
+            HozzleSafety = new AgitoStatusItem(hozzleSafety.Axis, "DInPort", (x) => $"{ (((int.Parse(x) & (1 << hozzleSafety.InputNum - 1)) != 0) ? "Error" : "OK")}");
 
             List<AgitoStatusItem> statusItems = new List<AgitoStatusItem>();
             statusItems.Add(PositionX as AgitoStatusItem);
@@ -114,37 +113,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             return statusItems;
         }
 
-        public void FormatData()
-        {
-
-            DigitalInput touchSensor = _toolHead.TouchSensor as DigitalInput;
-            DigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as DigitalInput;
-
-            PositionX.Update($"{_toolHead.X.ConvertToUserUnits(int.Parse(PositionX.Value)):00.00}");
-            PositionY.Update($"{_toolHead.Y.ConvertToUserUnits(int.Parse(PositionY.Value)):00.00}");
-            PositionZ.Update($"{_toolHead.Z.ConvertToUserUnits(int.Parse(PositionZ.Value)):00.00}");
-            PositionE.Update($"{_toolHead.Extruder.ConvertToUserUnits(int.Parse(PositionE.Value)):00.00}");
-            VelX.Update($"{_toolHead.X.ConvertToUserUnits(int.Parse(VelX.Value)):00.00}");
-            VelY.Update($"{_toolHead.Y.ConvertToUserUnits(int.Parse(VelY.Value)):00.00}");
-            VelZ.Update($"{_toolHead.Z.ConvertToUserUnits(int.Parse(VelZ.Value)):00.00}");
-            VelE.Update($"{_toolHead.Extruder.ConvertToUserUnits(int.Parse(VelE.Value)):00.00}");
-            HTemperature.Update($"{int.Parse(HTemperature.Value) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
-            HTargetTemperature.Update($"{int.Parse(HTargetTemperature.Value) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER:00.00}");
-            HEnable.Update($"{(ON_OFF)int.Parse(HEnable.Value)}");
-            PartFanDuty.Update($"{int.Parse(PartFanDuty.Value)}");
-            PartFanEnable.Update($"{(ON_OFF)int.Parse(PartFanEnable.Value)}");
-            TouchSensor.Update($"{(int.Parse(TouchSensor.Value) & (1 << touchSensor.InputNum - 1)) != 0}");
-            ECurrent.Update($"{int.Parse(ECurrent.Value) * AuxiliaryConstants.milliA_TO_A_MULTIPLIER:00.00}");
-            HCurrent.Update($"{int.Parse(HCurrent.Value) * AuxiliaryConstants.milliA_TO_A_MULTIPLIER:00.00}");
-            HomingStatX.Update($"{(HomingStatType)int.Parse(HomingStatX.Value)}");
-            HomingStatY.Update($"{(HomingStatType)int.Parse(HomingStatY.Value)}");
-            HomingStatZ.Update($"{(HomingStatType)int.Parse(HomingStatZ.Value)}");
-            bool hozzleState = (int.Parse(HozzleSafety.Value) & (1 << hozzleSafety.InputNum - 1)) != 0;
-            HozzleSafety.Update($"{ (hozzleState ? "Error" : "OK")}");
-            Speed.Update($"{Math.Sqrt(Math.Pow(double.Parse(VelX.Value), 2) + Math.Pow(double.Parse(VelY.Value), 2)):00.00}");
-
-
-        }
 
 
 

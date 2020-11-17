@@ -12,28 +12,41 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     {
         public Messenger Messenger { get; set; }
         public string Message { get; internal set; }
-        public string Value { get; internal set; } = "0";
+        public string Value { get; internal set; }
         public string Name { get; internal set; }
 
-        public void Update(string value)
-        {
-            Value = value;
-        }
 
-        public AgitoStatusItem(Messenger msgr, string message)
+        public AgitoStatusItem(Messenger msgr, string message, ConversionDelegate formatFunc)
         {
             Messenger = msgr;
             Message = message;
+            FormatValue = formatFunc;
+            Update("0");
         }
 
-
-        public AgitoStatusItem(Axis axis, string mneumonic)
+        public AgitoStatusItem(Axis axis, string mneumonic, ConversionDelegate formatFunc)
         {
             Messenger = axis.Messenger;
             Message = axis.PortIdChar + mneumonic;
-            Value = "0";
+            FormatValue = formatFunc;
+            Update("0");
         }
 
+        public void Update(string value)
+        {
+            Value = FormatValue(value);
+        }
+
+        /// <summary>
+        /// Delegate to call the conversion 
+        /// </summary>
+        /// <param name="value"></param>
+        public delegate string ConversionDelegate(string value);
+
+        /// <summary>
+        /// Delegate function that could be Async or sync depending of the property SyncMode
+        /// </summary>
+        public ConversionDelegate FormatValue;
 
     }
 }

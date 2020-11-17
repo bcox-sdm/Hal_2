@@ -654,6 +654,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             Controller0.StartAllStatTimer();
             Controller2.StartAllStatTimer();
+
+            StatusHandler.Start();
         }
 
         /// <summary>
@@ -663,6 +665,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller0.StopAllStatTimer();
             Controller2.StopAllStatTimer();
+            StatusHandler.Stop();
         }
 
         /// <summary>

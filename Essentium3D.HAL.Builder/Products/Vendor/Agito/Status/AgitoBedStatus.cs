@@ -33,11 +33,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public List<AgitoStatusItem> CreateStatusList()
         {
 
-            IsSynchronized = new AgitoStatusItem(_messenger, Controller2_Registers.AXES_SYNCHRONIZE_Z);
-            HomingStatZ2 = new AgitoStatusItem(_syncAxes[0], "HomingStat");
-            HomingStatZ3 = new AgitoStatusItem(_syncAxes[1], "HomingStat");
-            PositionZ2 = new AgitoStatusItem(_syncAxes[0], "Pos");
-            PositionZ3 = new AgitoStatusItem(_syncAxes[1], "Pos");
+            IsSynchronized = new AgitoStatusItem(_messenger, Controller2_Registers.AXES_SYNCHRONIZE_Z, x=> $"{(int.Parse(x) == 1 ? true : false)}");
+            HomingStatZ2 = new AgitoStatusItem(_syncAxes[0], "HomingStat", x=> $"{(HomingStatType)int.Parse(x)}");
+            HomingStatZ3 = new AgitoStatusItem(_syncAxes[1], "HomingStat", x=> $"{(HomingStatType)int.Parse(x)}");
+            PositionZ2 = new AgitoStatusItem(_syncAxes[0], "Pos", x=> $"{_syncAxes[0].ConvertToUserUnits(int.Parse(x)):00.00}");
+            PositionZ3 = new AgitoStatusItem(_syncAxes[1], "Pos", x=> $"{_syncAxes[1].ConvertToUserUnits(int.Parse(x)):00.00}");
 
 
             List<AgitoStatusItem> statusItems = new List<AgitoStatusItem>();
@@ -49,13 +49,5 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             return statusItems;
         }
 
-        public void FormatData()
-        {
-            IsSynchronized.Update($"{(int.Parse(IsSynchronized.Value) == 1 ? true : false)}");
-            HomingStatZ2.Update($"{(HomingStatType)int.Parse(HomingStatZ2.Value)}");
-            HomingStatZ3.Update($"{(HomingStatType)int.Parse(HomingStatZ3.Value)}");
-            PositionZ2.Update($"{_syncAxes[0].ConvertToUserUnits(int.Parse(PositionZ2.Value)):00.00}");
-            PositionZ3.Update($"{_syncAxes[1].ConvertToUserUnits(int.Parse(PositionZ3.Value)):00.00}");
-        }
     }
 }

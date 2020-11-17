@@ -143,15 +143,10 @@ namespace Essentium3D.HAL.Builder.Products.HSE_Components
                     var items = _messengersItemsList[i];
                     for (int j = 0; j < results.Count(); j++)
                     {
-                        items[j].Value = results[j];
+                        items[j].Update(results[j]);
                     }
                 }
                 );
-                Parallel.ForEach(ToolHeadStatusList, th => (th as IAgitoStatus).FormatData());
-                (CNCStatus as IAgitoStatus).FormatData();
-                (BedStatus as IAgitoStatus).FormatData();
-
-                //ToolHeadStatusList.ForEach(th => th.FormatData());
             }
             catch(Exception ex)
             {

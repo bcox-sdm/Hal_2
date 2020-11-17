@@ -167,7 +167,6 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine("Disconnecting ...");
                 if (product.IsConnected)
                 {
-                    product.StatusHandler.Stop();
                     product.Disconnect();
                     product.StopRefreshData();
                 }
@@ -188,8 +187,7 @@ namespace Essentium3D.AgitoHMI
                 }
 
 
-                product.StatusHandler.Start();
-                //product.StartRefreshData();
+                product.StartRefreshData();
 
                 connected = true;
                 //StartMonitoring();
@@ -630,8 +628,8 @@ namespace Essentium3D.AgitoHMI
             
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
-                    X1Val.Text = $"{statusT1.PositionX.Value}";
-                    Y1Val.Text = $"{statusT1.PositionY.Value}";
+                    X1Val.Text = statusT1.PositionX.Value;
+                    Y1Val.Text = statusT1.PositionY.Value;
                     Z1Val.Text = $"{statusT1.PositionZ.Value} {statusBed.PositionZ2.Value} {statusBed.PositionZ3.Value}";
                     E1Val.Text = $"{statusT1.PositionE.Value}/{statusT1.ECurrent.Value}";
                     T1Val.Text = $"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";

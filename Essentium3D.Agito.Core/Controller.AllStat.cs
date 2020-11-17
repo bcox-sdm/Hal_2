@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -89,12 +90,12 @@ namespace Essentium3D.Agito.Core
                     }
                     */
 
-
-                    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                    int groupMask = (int)(GroupMask.GenStat | GroupMask.MotorStat | GroupMask.ProgStat);
+                    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{groupMask}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
                     AllStat = new AllStatInterpreter(127)
                         .ParseAllStatData(GetAxesMask(),
                             Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                            (int)GroupMask.All,
+                            groupMask,
                             response.MsgReceived); ;
                     DefragmentAllStat();
 
@@ -214,7 +215,7 @@ namespace Essentium3D.Agito.Core
                 StringBuilder sb = new StringBuilder();
                 var pair = ProgError.Select((Value, Index) => (Value, Index))
                  .Single(p => p.Value != 0);
-                sb.AppendLine($"Error in User Program {pair.Index}: {ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(pair.Value)}");
+                sb.AppendLine($"Error in Task {pair.Index-1}: {ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(pair.Value)}");
                 OnAllStatErrorEvent(sb.ToString());
             }
 

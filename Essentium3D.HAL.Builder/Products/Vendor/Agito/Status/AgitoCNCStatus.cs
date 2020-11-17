@@ -34,12 +34,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public List<AgitoStatusItem> CreateStatusList()
         {
               
-            FeedRate = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}DPosRef");
-            FeedRateOverride = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Percents");
-            InMotionId = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[9]");
-            LastInBufferId = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[8]");
-            IsPrinting = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[10]");
-            FIFO_Involved_Axes = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[12]");
+            FeedRate = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}DPosRef", x=> $"{_cnc.InvolvedAxes[0].ConvertToUserUnits(int.Parse(x)):00.00}");
+            FeedRateOverride = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Percents", x => x);
+            InMotionId = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[9]", x=> x);
+            LastInBufferId = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[8]", x=> x);
+            IsPrinting = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[10]", x=> $"{((CNCFIFOMotionStatus)int.Parse(x) == CNCFIFOMotionStatus.IN_MOTION ? true : false)}");
+            FIFO_Involved_Axes = new AgitoStatusItem(_controller.Messenger, $"ACNC{_cnc.Id}Status[12]", x=> x);
 
 
             List<AgitoStatusItem> statusItems = new List<AgitoStatusItem>();
@@ -50,12 +50,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             statusItems.Add(IsPrinting as AgitoStatusItem);
             statusItems.Add(FIFO_Involved_Axes as AgitoStatusItem);
             return statusItems;
-        }
-
-        public void FormatData()
-        {
-            FeedRate.Update($"{_cnc.InvolvedAxes[0].ConvertToUserUnits(int.Parse(FeedRate.Value)):00.00}");
-            IsPrinting.Update($"{((CNCFIFOMotionStatus)int.Parse(IsPrinting.Value) == CNCFIFOMotionStatus.IN_MOTION? true: false)}");
         }
     }
 }
