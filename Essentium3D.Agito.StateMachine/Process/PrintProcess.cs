@@ -570,7 +570,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     IsStay = true;
                     jogType = JogType.VELOCITY;
                     direction = Directions.NEGATIVE;
-                    _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
+                    JogExtruderHelper();
                     break;
 
                 case JogDirection.StayExtrude:
@@ -578,7 +578,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     IsStay = true;
                     jogType = JogType.VELOCITY;
                     direction = Directions.POSITIVE;
-                    _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
+                    JogExtruderHelper();
                     break;
             }
 
@@ -593,6 +593,14 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 Jog(axisId, jogType, direction);
             }
+        }
+
+        // small helper method to turn off, set postion to 0, then turn it back on the active extruder to avoid build up of postion error
+        private void JogExtruderHelper()
+        {
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.Disable();
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.Enable();
         }
 
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
