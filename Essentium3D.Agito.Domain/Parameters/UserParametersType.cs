@@ -52,5 +52,9 @@ namespace Essentium3D.Agito.Domain.Parameters
         /// Stores the default speed to move on E
         /// </summary>
         public double ESpeed { get; set; }
+        /// <summary>
+        /// Period in ms for print buffer refill loop
+        /// </summary>
+        public int? PrintLoopPeriod { get; set; }
     }
 }

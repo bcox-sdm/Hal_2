@@ -81,7 +81,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                             SegmentsRemain = _product.FillBuffer();
                         }
                         Logger.WriteLine($"{_product.ReportPrintProgress()}");
-                        Thread.Sleep(5);
+                        Thread.Sleep(_product.UserParameters.PrintLoopPeriod ?? 1000);
                         if (_product.IsAborted)
                         {
                             break;

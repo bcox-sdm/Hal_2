@@ -7,5 +7,6 @@
   "SafeZDistance": 25.0,
   "XYSpeed": 100.0,
   "ZSpeed": 25.0,
-  "ESpeed": 5.0
+  "ESpeed": 5.0,
+  "PrintLoopPeriod":  1000
 }
