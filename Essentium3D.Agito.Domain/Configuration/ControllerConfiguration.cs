@@ -6,5 +6,6 @@
         public int UploadRefreshPeriod { get; set; }
         public int DataLoggerGap { get; set; }
         public LoggerMode DataLoggerMode { get; set; }
+        public bool? UseSingleAxesAllStat { get; set; }
     }
 }
