@@ -12,8 +12,9 @@ using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Corner;
 using System.Net.Configuration;
+using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
@@ -272,8 +273,48 @@ namespace Essentium3D.Agito.Domain
             }
         }
 
+
         /// <summary>
-        /// Helper method to catch errors when sending segments
+        /// Helper method to catch errors when sending a segment in parts using string list
+        /// </summary>
+        /// <param name="segmentParts"></param>
+        /// <returns></returns>
+        public bool SendSegmentParts(List<string> segmentParts)
+        {
+            if (!IsConnected)
+            {
+                string msg = $"Send Segment Type: {segmentParts.First()}";
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
+                return default;
+            }
+            try
+            {
+                //Prepare and Send Message
+                foreach (string part in segmentParts)
+                {
+                    AACommMessage message = new AACommMessage(part, MessageType.Regular, AAComm.Shared.TimeoutMs.Default);
+                    AACommEventArgs result = SendMessage(message);
+                    if (result.IsError | result.MsgReceived.Contains("ERR"))  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    {
+                        //string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(result, CommAPI.MessagesContainer);
+                        //Logger.WriteLine($"ERROR: {error}");
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.SEND_SEGMENT_PART_ERROR, ex);
+                // OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Helper method to catch errors when sending segments in BMC mode
         /// </summary>
         /// <param name="bulkMessage"></param>
         /// <returns></returns>

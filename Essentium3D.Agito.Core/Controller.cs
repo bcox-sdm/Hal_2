@@ -7,7 +7,7 @@ using System;
 using Essentium3D.Agito.Core.Features;
 using Essentium3D.Agito.Core;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     /// <summary>
     /// Class <c>Controller</c> models an Agito Controller of the Centralized series. The class is a wrapper for all the agito CAN commands that NON-port related. 
