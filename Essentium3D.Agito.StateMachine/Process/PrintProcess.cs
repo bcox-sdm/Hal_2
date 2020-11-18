@@ -150,11 +150,19 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AxeZ3Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
             im.Progress = _product.PrintProgress;
+            im.IR2Valid = true;
+
+            im.BedTarget = 60;
+            im.Ir1Target = 20;
+            im.Ir2Target = 20;
+
             switch (CurrentState)
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;
                     im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
+                    im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
+                    im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
                     break;
                 case MainState.HOMING:
                     im.Status = StateEnum.ST_HOMING;
@@ -702,6 +710,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureBed(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureBed");
             throw new NotImplementedException();
         }
 
@@ -710,6 +719,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureH1(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureH1");
             throw new NotImplementedException();
         }
 
@@ -718,6 +728,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureIR1(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureIR1");
             throw new NotImplementedException();
         }
 
@@ -726,6 +737,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureIR2(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureIR2");
             throw new NotImplementedException();
         }
 
