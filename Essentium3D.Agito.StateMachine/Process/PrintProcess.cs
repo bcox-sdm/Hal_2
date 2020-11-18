@@ -570,6 +570,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     IsStay = true;
                     jogType = JogType.VELOCITY;
                     direction = Directions.NEGATIVE;
+                    _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
                     break;
 
                 case JogDirection.StayExtrude:
@@ -577,6 +578,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     IsStay = true;
                     jogType = JogType.VELOCITY;
                     direction = Directions.POSITIVE;
+                    _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
                     break;
             }
 
