@@ -24,6 +24,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     public partial class SingleHeadHSE : IProduct
     {
 
+        public void CloseSafetyRelay()
+        {
+            _currentToolhead.HozzleSafetyRelay.Set(true);
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelay.Set(false);
+        }
+
+        public void OpenSafetyRelay()
+        {
+            throw new NotImplementedException();
+            /*
+            _currentToolhead.HozzleSafetyRelay.Set(true);
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelay.Set(false);
+            */
+        }
+
         /// <summary>
         /// Sets the Feedrate Override for the CNC motion
         /// </summary>
@@ -185,9 +202,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion Synchronize Axes Methods
 
+        private Stopwatch trendStopWatch = new Stopwatch();
         public dynamic GetStatus()
         {
-            UInt32 ts = (UInt32)DateTime.Now.Ticks;
+            // start stopwatch on first poll
+            if (!trendStopWatch.IsRunning)
+                trendStopWatch.Start();
+
+            long ts = trendStopWatch.ElapsedTicks;
             PrinterImage im = new PrinterImage()
             {
                 lightOnOff = false,
@@ -253,7 +275,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Override = FeedrateOverride,
                 PartFan = ToolHeads[ActiveToolHead].PartFan.Enable,
                 Pause = false,
-                PositionE = ToolHeads[ActiveToolHead].Extruder.Position,
+                PositionE = ToolHeads[ActiveToolHead].Extruder.PositionParams.Pos,
                 PositionLimits = new List<LimitValues>( new LimitValues[] {
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
@@ -277,9 +299,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         MinTargetValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MinPositionLimit
                     }
                 } ),
-                PositionX = ToolHeads[ActiveToolHead].X.Position,
-                PositionY = ToolHeads[ActiveToolHead].Y.Position,
-                PositionZ1 = Z1.Position,
+                PositionX = ToolHeads[ActiveToolHead].X.PositionParams.Pos,
+                PositionY = ToolHeads[ActiveToolHead].Y.PositionParams.Pos,
+                PositionZ1 = Z1.PositionParams.Pos,
                 PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
                 {
                     ExtrucionCompensation = 1,
@@ -307,11 +329,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = Heaters[ActiveToolHead].CurrentParams.MotorCurr / 1000 },
                 TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = (double)GetHeaterSetPoint(ActiveToolHead) },
                 TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = GetHeaterTemp(ActiveToolHead) },
-                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = Z1.Position },
-                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.Velocity },
-                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.Velocity },
-                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].X.Velocity },
-                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.Velocity },
+                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = Z1.PositionParams.Pos },
+                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = Feedrate },
+                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.VelocityParams.VelAverage },
+                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].X.VelocityParams.VelAverage },
+                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.VelocityParams.VelAverage },
                 VacuumError = false,
                 VacuumOnOff = false,
                 Warnings = false,
@@ -522,6 +544,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 if (counter++ > 3)
                     throw new Exception("Not possible to Abort Sync Axes");
             }
+            ToolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Disable();
             //Z1.SetPosition(0);
@@ -530,6 +553,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+
+            // Close all relays
+            ToolHeads.ForEach(t =>
+            {
+                t.HozzleSafetyRelay.Set(true);
+                Thread.Sleep(100);
+                t.HozzleSafetyRelay.Set(false);
+            });
+
             RecoverMachine();
         }
 
@@ -635,7 +667,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public string ReportPrintProgress()
         {
-            return $"{Controller0.CNCA.InMotionId}/{Controller0.CNCA.LastUsedId}/{SegmentTotal}";
+            return $"{Controller0.CNCA.Parameters.InMotionId}/{Controller0.CNCA.Parameters.LastUsedId}/{SegmentTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)

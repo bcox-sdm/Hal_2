@@ -58,6 +58,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             H1.Reg_MinLimit = new Register(Controller0_Registers.TEMPERATURE_MIN_LIMIT_H1);
             H1.Reg_Temperature = new Register(Controller0_Registers.TEMPERATURE_H1);
             H1.Reg_TemperatureReference = new Register(Controller0_Registers.TEMPERATURE_REFERENCE_H1);
+            H1.Reg_Kp = new Register(Controller2_Registers.KP_H1);
+            H1.Reg_Ki = new Register(Controller2_Registers.KI_H1);
+            H1.Reg_Kd = new Register(Controller2_Registers.KD_H1);
+            H1.Reg_FFW = new Register(Controller2_Registers.FEED_FORWARD_COMPENSATION_H1);
             H1.SetRegisters();
 
             //Add to Involved Axes using CNCA

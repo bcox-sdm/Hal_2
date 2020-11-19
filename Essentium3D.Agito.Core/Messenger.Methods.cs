@@ -12,8 +12,9 @@ using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Corner;
 using System.Net.Configuration;
+using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
@@ -37,7 +38,7 @@ namespace Essentium3D.Agito.Domain
             };
             if (!IsServerRunning)
                 StartServer("");
-            ConnectResult connectResult = CommAPI.Connect(connectionData);
+            ConnectResult connectResult = _commAPI.Connect(connectionData);
 
             switch (connectResult)
             {
@@ -57,7 +58,7 @@ namespace Essentium3D.Agito.Domain
                     if (RestartAACommServer())
                     {
                         Logger.WriteLine("AACommServer Restarted Succesfully");
-                        connectResult = CommAPI.Connect(connectionData);
+                        connectResult = _commAPI.Connect(connectionData);
                         if (connectResult == ConnectResult.Success)
                         {
                             controllerType = (ControllerType)AACommControllerType;
@@ -66,18 +67,18 @@ namespace Essentium3D.Agito.Domain
                         }
                         else
                             Logger.WriteLine($"Connection to {IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
-
                     }
                     else
                         Logger.WriteLine("Failed to Restart Server");
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    IsConnected = false;
                     return false;
 
                 case ConnectResult.FailAboutData:
                 case ConnectResult.CorruptAboutFile:
                     Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
                     Logger.WriteLine("Forcing About Data...");
-                    connectResult = CommAPI.Connect(connectionData, true);
+                    connectResult = _commAPI.Connect(connectionData, true);
                     if (connectResult == ConnectResult.Success)
                     {
                         controllerType = (ControllerType)AACommControllerType;
@@ -86,6 +87,7 @@ namespace Essentium3D.Agito.Domain
                     }
                     else
                         Logger.WriteLine($"Connection to {IpAddress} failed on Second Attempt, ({connectResult.ToString()})");
+                    IsConnected = false;
                     return false;
                 case ConnectResult.FailControllerInBootMode:
                 case ConnectResult.InvalidConnectionData:
@@ -98,18 +100,25 @@ namespace Essentium3D.Agito.Domain
                 case ConnectResult.CANLibMissing:
                     Logger.WriteLine($"{System.Enum.GetName(typeof(ConnectResult), connectResult)}: { IpAddress }");
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
+                    IsConnected = false;
                     return false;
                 default:
+                    IsConnected = false;
                     //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.CONNECTION_ERROR, $"{this}: {connectResult.ToString()}"));
                     return false;
             }
+            IsConnected = true;
             return true;
         }
 
         /// <summary>
         /// Disconnects Controller
         /// </summary>
-        public void Disconnect() => CommAPI.Disconnect();
+        public void Disconnect()
+        {
+            IsConnected = false;
+            CommAPI.Disconnect();
+        }
 
 
         /// <summary>
@@ -126,7 +135,6 @@ namespace Essentium3D.Agito.Domain
                 string msg = $"SetParameters: {portId}{param} = {value}";
                 //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
-                return default;
             }
             try
             {
@@ -207,10 +215,17 @@ namespace Essentium3D.Agito.Domain
             try
             {
                 //Helper class to check limits and convert values to desired units
-                Keyword<int> keyword = new Keyword<int>(CommAPI.MessagesContainer.GetDataFromMnemonic(command));
+
+                string[] parameters = command.Split('[');
+                MessageData infoData = CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
+                Keyword<int> keyword = new Keyword<int>(infoData);
+                string index = parameters.Length > 1 ? "[" + parameters[1] : "";
+                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}{index}");
+
+                //Keyword<int> keyword = new Keyword<int>(CommAPI.MessagesContainer.GetDataFromMnemonic(command));
 
                 //Prepare and Send Message
-                AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
+                //AACommMessage message = new AACommMessage($"{portId}{keyword.InfoData.Mnemonic}");
                 AACommEventArgs result = SendMessage(message);
                 if (result.IsError)  
                     return false;
@@ -258,8 +273,48 @@ namespace Essentium3D.Agito.Domain
             }
         }
 
+
         /// <summary>
-        /// Helper method to catch errors when sending segments
+        /// Helper method to catch errors when sending a segment in parts using string list
+        /// </summary>
+        /// <param name="segmentParts"></param>
+        /// <returns></returns>
+        public bool SendSegmentParts(List<string> segmentParts)
+        {
+            if (!IsConnected)
+            {
+                string msg = $"Send Segment Type: {segmentParts.First()}";
+                //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
+                throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
+                return default;
+            }
+            try
+            {
+                //Prepare and Send Message
+                foreach (string part in segmentParts)
+                {
+                    AACommMessage message = new AACommMessage(part, MessageType.Regular, AAComm.Shared.TimeoutMs.Default);
+                    AACommEventArgs result = SendMessage(message);
+                    if (result.IsError | result.MsgReceived.Contains("ERR"))  //OnMessageErrorEvent is triggered on Send Message no need to handle here
+                    {
+                        //string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(result, CommAPI.MessagesContainer);
+                        //Logger.WriteLine($"ERROR: {error}");
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.SEND_SEGMENT_PART_ERROR, ex);
+                // OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Helper method to catch errors when sending segments in BMC mode
         /// </summary>
         /// <param name="bulkMessage"></param>
         /// <returns></returns>

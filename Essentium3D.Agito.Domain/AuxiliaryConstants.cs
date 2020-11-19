@@ -22,5 +22,6 @@ namespace Essentium3D.Agito.Domain
         public const int BULK_MESSAGE_LIMIT = 60;
         public const int CNC_BUFFER_THRESHOLD = 100;
         public const int SEGMENT_OVERHEAD_SIZE = 3;
+        public const int CONTROLLER_PERIOD = 65536;
     }
 }

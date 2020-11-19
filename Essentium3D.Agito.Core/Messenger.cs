@@ -11,7 +11,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Corner;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     /// <summary>
     /// Class <c>Messenger</c> models the communication hub between the class <c>Controller</c>, the class <c>Axis</c> and the real Agito Controller
@@ -23,7 +23,8 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         public Messenger()
         {
-            CommAPI = new CommAPI();
+            _commAPI = new CommAPI();
+            DisconnectUnlock = true;
             MessageMode = SyncMode.ASYNC;
             CommAPI.OnCommsError += CommAPI_OnCommsError;
             CommAPI.OnPushMessageReceived += CommAPI_OnPushMessageReceived;

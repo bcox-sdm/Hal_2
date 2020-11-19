@@ -9,9 +9,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.Domain
+namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
@@ -56,7 +57,12 @@ namespace Essentium3D.Agito.Domain
             return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");
         }
 
-        private static readonly object lockMe = new object();
+        internal void SetParameter<T>(string v, object p, char portIdChar)
+        {
+            throw new NotImplementedException();
+        }
+
+        private readonly object lockMe = new object();
 
         /// <summary>
         /// Synchronous message to Agito Controller
@@ -70,8 +76,7 @@ namespace Essentium3D.Agito.Domain
                 if (this.MessageMode == SyncMode.ASYNC)
                     throw new AgitoException(AgitoWrapperErrorCodes.SYNC_ILEGAL, $"Ilegal Sync Message Request, Message is in ASYNC mode");
                 AACommEventArgs response = CommAPI.SendReceive(aaCommMessage);
-                CheckResponseError(response);
-                return response;
+                return CheckResponseError(response);
             }
         }
 
@@ -79,7 +84,7 @@ namespace Essentium3D.Agito.Domain
         /// This function checks if the response is error or is boot and triggers the OnMessageErrorEvent with the corresponding message
         /// </summary>
         /// <param name="response"></param>
-        private void CheckResponseError(AACommEventArgs response)
+        private AACommEventArgs CheckResponseError(AACommEventArgs response)
         {
             if (response.IsBoot)
             {
@@ -89,23 +94,70 @@ namespace Essentium3D.Agito.Domain
             if (response.IsError | response.MsgReceived.Contains("ERR"))
             {
                 string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(response, CommAPI.MessagesContainer);
-                if (error.Contains("Not Connected!"))
+                if (error.Contains("Not Connected!") || error.Contains("FATAL: Timeout"))
                 {
-                    if (response.MsgSent.Contains("AllStat"))
+                    DisconnectUnlock = false; // lock
+                    bool successfulReconnect = false;
+                    for (int i = 0; i < 10; i++)
                     {
-                        if(_allStatConnectError)
-                            return;
-                        _allStatConnectError = true;
-                        
+                        Logger.WriteLine($"Reconnection Attempt {i + 1}");
+                        successfulReconnect = Connect();
+                        if (successfulReconnect)
+                        {
+                            Logger.WriteLine("Reconnection Successful");
+                            DisconnectUnlock = true; // unlock
+                            return RetrySendReceive(response);
+                        }
+                        Thread.Sleep(10 * i);
                     }
-                       
-                    //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
-                    throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
+                    DisconnectUnlock = true; // unlock
+
+                    if (!successfulReconnect)
+                    {
+                        Logger.WriteLine("Reconnection Failed");
+                        if (response.MsgSent.Contains("AllStat"))
+                        {
+                            if (_allStatConnectError)
+                                return response;
+                            _allStatConnectError = true;
+
+                        }
+
+                        IsConnected = false;
+
+                        //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, error));
+                        throw new AgitoException(AgitoWrapperErrorCodes.NOT_CONNECTED, error);
+                    }
                 }
-                    
+                
+                if (error.Contains("requires array index") || error.Contains("Unknown controller error code") || error.Contains("The number of received bytes is unexpected"))
+                {
+                    return RetrySendReceive(response);
+                }
                 OnMessageErrorEvent(error);
             }
+            _retryCounter = 0;
+            return response;
         }
 
+        private int _retryCounter = 0;
+        private const int MAX_RETRIES = 3;
+
+        private AACommEventArgs RetrySendReceive(AACommEventArgs retryResponse)
+        {
+            if (_retryCounter < MAX_RETRIES)
+            {
+                _retryCounter++;
+                Logger.WriteLine($"Retry No. {_retryCounter}, Msg{retryResponse.MsgSent}");
+                AACommEventArgs response = CommAPI.SendReceive(new AACommMessage(retryResponse.MsgSent));
+                return CheckResponseError(response);
+            }
+            else 
+            {
+                string error = ControllerErrorInterpreter.Instance.GetFormattedErrorText(retryResponse, CommAPI.MessagesContainer);
+                _retryCounter = 0;
+                throw new AgitoException(AgitoWrapperErrorCodes.RETRY_ERROR, error);
+            }
+        }
     }
 }

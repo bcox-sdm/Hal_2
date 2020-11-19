@@ -823,10 +823,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetIR1Output(bool Output)
         {
-            //_IOBoardHandler.SetIR1Output(Output);
-            // IIOBoardHandler interface is coupled to AMC for some reason in this one method
-            // needs to be refactored more to work as expected
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR1Output(Output, (PrinterImage)GetStatus());
+            _IOBoardHandler.SetIR2Output(Output);
         }
 
         /// <summary>
@@ -842,7 +840,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetIR2Temperature(double Temperature)
         {
-            _IOBoardHandler.SetIR1Temperature(Temperature);
+            _IOBoardHandler.SetIR2Temperature(Temperature);
         }
 
         public void Lights(bool Enable)
