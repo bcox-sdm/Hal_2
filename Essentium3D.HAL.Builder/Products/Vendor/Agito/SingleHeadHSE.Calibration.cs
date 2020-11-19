@@ -204,7 +204,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z2));
             double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller2_Registers.OFFSET_Z3));
 
+            Z1.Disable();
             Z1.SetPosition(Z1.Position + z_offsets[0]);
+            Z1.Enable();
             double newZ2offset = currentZ2offset + z_offsets[1];
             double newZ3offset = currentZ3offset + z_offsets[2];
             SyncAxes_SetOffsets(newZ2offset, newZ3offset);
