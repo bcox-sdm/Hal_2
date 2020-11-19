@@ -85,6 +85,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Thread.Sleep(500);
                     }
 
+                    Thread.Sleep(100); // Extra sleep for safety
+
                     Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
                     _currentToolhead.X.MoveAbsolute(position: point.X, speed: MachineParameters.BedLevelingXYSpeed);
                     _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: MachineParameters.BedLevelingXYSpeed);
@@ -97,6 +99,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     if (_mreABL.WaitOne(1) == false)
                         break;
 
+                    Thread.Sleep(100); // Extra sleep for safety
 
                     if (_currentToolhead.TouchSensor.Get())
                     {
@@ -125,6 +128,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     results.Add(new Vector3(point.X, point.Y, (float)sample));
                 }
 
+                Thread.Sleep(100); // Extra sleep for safety
+
                 Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed);
 
                 while (Z1.IsInMotion)
@@ -135,6 +140,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 }
                 if (_mreABL.WaitOne(1) == false)
                     break;
+
+                Thread.Sleep(100); // Extra sleep for safety
 
                 double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
                 double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
@@ -149,6 +156,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 }
                 if (_mreABL.WaitOne(1) == false)
                     break;
+
+                Thread.Sleep(100); // Extra sleep for safety
 
                 Logger.WriteLine("RESULTS = ");
                 int i = 0;
