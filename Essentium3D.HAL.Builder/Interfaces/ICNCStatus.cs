@@ -1,20 +1,19 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.HAL.Builder.Products.HSE_Components
+﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface ICNCStatus
+    public interface ICNCStatus : IStatus
     {
-        IStatusItem IsPrinting { get; }
-        IStatusItem FeedRate { get; }
-        IStatusItem FeedRateOverride { get; }
-        IStatusItem InMotionId { get; }
-        IStatusItem LastInBufferId { get;  }
-        IStatusItem Progress { get; }
-        IStatusItem FIFO_Involved_Axes { get; }
+        IStatusItem<bool> IsPrinting { get; }
+
+        IStatusItem<double> FeedRate { get; }
+
+        IStatusItem<int> FeedRateOverride { get; }
+
+        IStatusItem<int> InMotionId { get; }
+
+        IStatusItem<int> LastInBufferId { get;  }
+
+        IStatusItem<double> Progress { get; }
+
+        IStatusItem<int> FIFO_Involved_Axes { get; }
     }
 }

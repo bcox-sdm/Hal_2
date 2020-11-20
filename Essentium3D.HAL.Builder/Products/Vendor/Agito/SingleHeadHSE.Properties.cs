@@ -197,7 +197,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     return 0.0;
                 }
-                return double.Parse(StatusHandler.CNCStatus.InMotionId.Value) / (double)SegmentTotal * 100.0;
+                return StatusHandler.CNCStatus.InMotionId.Value / (double)SegmentTotal * 100.0;
             }
         }
 

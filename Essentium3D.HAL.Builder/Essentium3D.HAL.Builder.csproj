@@ -109,6 +109,7 @@
     <Compile Include="Interfaces\IProduct.cs" />
     <Compile Include="Interfaces\IPulseWidthModulation.cs" />
     <Compile Include="Interfaces\IStatusItem.cs" />
+    <Compile Include="Interfaces\IStatusItemBase.cs" />
     <Compile Include="Interfaces\IToolHeadHSE.cs" />
     <Compile Include="Interfaces\ICNCStatus.cs" />
     <Compile Include="Products\HSE_Components\MoveToPointCommand.cs" />
@@ -162,7 +163,8 @@
     <Compile Include="Interfaces\IToolHeadStatus.cs" />
     <Compile Include="Products\Vendor\Agito\Status\AgitoStatusItem.cs" />
     <Compile Include="Products\Vendor\Agito\Status\AgitoToolHeadStatus.cs" />
-    <Compile Include="Products\Vendor\Agito\Status\IAgitoStatus.cs" />
+    <Compile Include="Interfaces\IStatus.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\IAgitoStatusItemBase.cs" />
     <Compile Include="Products\Vendor\Agito\Toolhead\ToolHead.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />

@@ -1,52 +1,48 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
-    public class AgitoStatusItem : IStatusItem
+    public class AgitoStatusItem<T> : IStatusItem<T>, IAgitoStatusItemBase
     {
         public Messenger Messenger { get; set; }
-        public string Message { get; internal set; }
-        public string Value { get; internal set; }
+        public string Message { get; set; }
+        public int RawValue { get; private set; }
+        public T Value { get; private set; }
         public string Name { get; internal set; }
 
-
-        public AgitoStatusItem(Messenger msgr, string message, ConversionDelegate formatFunc)
+        public AgitoStatusItem(Messenger msgr, string message, ConversionDelegate convertFunc)
         {
             Messenger = msgr;
             Message = message;
-            FormatValue = formatFunc;
-            Update("0");
+            ConvertValue = convertFunc;
+            Update(0);
         }
 
-        public AgitoStatusItem(Axis axis, string mneumonic, ConversionDelegate formatFunc)
+        public AgitoStatusItem(Axis axis, string mnemonic, ConversionDelegate convertFunc)
         {
             Messenger = axis.Messenger;
-            Message = axis.PortIdChar + mneumonic;
-            FormatValue = formatFunc;
-            Update("0");
+            Message = axis.PortIdChar + mnemonic;
+            ConvertValue = convertFunc;
+            Update(0);
         }
 
-        public void Update(string value)
+        public void Update(int value)
         {
-            Value = FormatValue(value);
+            RawValue = value;
+            Value = ConvertValue(RawValue);
         }
 
         /// <summary>
         /// Delegate to call the conversion 
         /// </summary>
         /// <param name="value"></param>
-        public delegate string ConversionDelegate(string value);
+        public delegate T ConversionDelegate(int value);
 
         /// <summary>
         /// Delegate function that could be Async or sync depending of the property SyncMode
         /// </summary>
-        public ConversionDelegate FormatValue;
+        private readonly ConversionDelegate ConvertValue;
 
     }
 }

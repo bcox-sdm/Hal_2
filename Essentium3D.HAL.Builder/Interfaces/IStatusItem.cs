@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.HAL.Builder.Interfaces
+﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IStatusItem
+    public interface IStatusItem<out T> : IStatusItemBase
     {
-        string Value { get; } 
-        void Update(string value);
+        int RawValue { get; }
+        T Value { get; }
     }
 }

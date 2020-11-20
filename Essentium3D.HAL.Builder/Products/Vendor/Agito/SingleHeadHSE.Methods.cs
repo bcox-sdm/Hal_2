@@ -222,7 +222,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 lightOnOff = false,
                 AbIndex = 0,
-                AblTouchSensor = bool.Parse(statusToolHead.TouchSensor.Value),
+                AblTouchSensor = statusToolHead.TouchSensor.Value,
                 ActiveAblDone = true, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
@@ -253,12 +253,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
-                FanDuty = double.Parse(statusToolHead.PartFanDuty.Value),
+                FanDuty = statusToolHead.PartFanDuty.Value,
                 FirstLayerOffset = 0,
-                Hozzle = statusToolHead.HEnable.Value == $"{ON_OFF.ON}",
+                Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
                 HozzleCTE = 0,
-                HozzleTargetTemperature = double.Parse(statusToolHead.HTargetTemperature.Value),
-                HozzleTemperature = double.Parse(statusToolHead.HTemperature.Value),
+                HozzleTargetTemperature = statusToolHead.HTargetTemperature.Value,
+                HozzleTemperature = statusToolHead.HTemperature.Value,
             InPhaseX = true, // we aren't out of phase
                 IOBoardStatus = null,
                 Ir1Request = false,
@@ -279,9 +279,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
                 OffSet = ToolHeads[ActiveToolHead].TriggerDistance,
                 Override = FeedrateOverride,
-                PartFan = statusToolHead.PartFanEnable.Value == $"{ON_OFF.ON}",
+                PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
                 Pause = false,
-                PositionE = double.Parse(statusToolHead.PositionE.Value),
+                PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>( new LimitValues[] {
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
@@ -305,9 +305,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         MinTargetValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MinPositionLimit
                     }
                 } ),
-                PositionX = double.Parse(statusToolHead.PositionX.Value),
-                PositionY = double.Parse(statusToolHead.PositionY.Value),
-                PositionZ1 = double.Parse(statusToolHead.PositionZ.Value),
+                PositionX = statusToolHead.PositionX.Value,
+                PositionY = statusToolHead.PositionY.Value,
+                PositionZ1 = statusToolHead.PositionZ.Value,
                 PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
                 {
                     ExtrucionCompensation = 1,
@@ -331,15 +331,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 SpeedMode = false, // ?
                 Status = 0,
                 SubStatus = 0, // also needs to be set in process, may not be applicable
-                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.ECurrent.Value) },
-                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.HCurrent.Value) },
-                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.HTargetTemperature.Value) },
-                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.HTemperature.Value) },
-                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.PositionZ.Value) },
-                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.VelZ.Value) },
-                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.VelE.Value) },
-                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.VelX.Value) },
-                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = double.Parse(statusToolHead.VelY.Value) },
+                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.ECurrent.Value },
+                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HCurrent.Value },
+                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTargetTemperature.Value },
+                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTemperature.Value },
+                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.PositionZ.Value },
+                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelZ.Value },
+                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelE.Value },
+                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelX.Value },
+                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelY.Value },
                 VacuumError = false,
                 VacuumOnOff = false,
                 Warnings = false,
@@ -676,7 +676,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public string ReportPrintProgress()
         {
-            return $"{StatusHandler.CNCStatus.InMotionId.Value}/{StatusHandler.CNCStatus.LastInBufferId.Value}/{SegmentTotal}";
+            return $"{StatusHandler.CNCStatus.InMotionId.RawValue}/{StatusHandler.CNCStatus.LastInBufferId.RawValue}/{SegmentTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)

@@ -1,49 +1,49 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Core.Features;
+﻿using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.HAL.Builder.Products.HSE_Components
+namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IToolHeadStatus
+    public interface IToolHeadStatus : IStatus
     {
-        IStatusItem PositionZ { get; }
+        IStatusItem<double> PositionZ { get; }
 
-        IStatusItem PositionX { get; }
+        IStatusItem<double> PositionX { get; }
 
-        IStatusItem PositionY { get; }
+        IStatusItem<double> PositionY { get; }
 
-        IStatusItem PositionE { get; }
+        IStatusItem<double> PositionE { get; }
 
-        IStatusItem VelX { get; }
+        IStatusItem<double> VelX { get; }
 
-        IStatusItem VelY { get; }
+        IStatusItem<double> VelY { get; }
 
-        IStatusItem Speed { get; }
+        IStatusItem<double> Speed { get; }
 
-        IStatusItem HTemperature { get; }
+        IStatusItem<double> HTemperature { get; }
 
-        IStatusItem HTargetTemperature { get; }
+        IStatusItem<double> HTargetTemperature { get; }
 
-        IStatusItem HEnable { get; }
+        IStatusItem<ON_OFF> HEnable { get; }
 
-        IStatusItem PartFanDuty { get; }
+        IStatusItem<int> PartFanDuty { get; }
 
-        IStatusItem PartFanEnable { get; }
+        IStatusItem<ON_OFF> PartFanEnable { get; }
 
-        IStatusItem TouchSensor { get; }
+        IStatusItem<bool> TouchSensor { get; }
 
-        IStatusItem ECurrent { get; }
+        IStatusItem<double> ECurrent { get; }
 
-        IStatusItem HCurrent { get; }
-        IStatusItem HomingStatX { get; }
-        IStatusItem HomingStatY { get; }
-        IStatusItem HomingStatZ { get; }
-        IStatusItem HozzleSafety { get; }
-        IStatusItem VelZ { get; }
-        IStatusItem VelE { get; }
+        IStatusItem<double> HCurrent { get; }
+
+        IStatusItem<HomingStatType> HomingStatX { get; }
+
+        IStatusItem<HomingStatType> HomingStatY { get; }
+
+        IStatusItem<HomingStatType> HomingStatZ { get; }
+
+        IStatusItem<bool> HozzleSafety { get; }
+
+        IStatusItem<double> VelZ { get; }
+
+        IStatusItem<double> VelE { get; }
     }
 }
