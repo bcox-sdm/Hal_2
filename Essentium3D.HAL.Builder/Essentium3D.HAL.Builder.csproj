@@ -31,8 +31,8 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.37.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Framework.ModelLibrary.0.1.37\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
+    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.40.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Framework.ModelLibrary.0.1.40\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.IOBoard.IOBoardLib.1.4.0\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>

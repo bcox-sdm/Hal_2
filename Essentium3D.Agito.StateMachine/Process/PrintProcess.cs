@@ -889,6 +889,16 @@ namespace Essentium3D.Agito.StateMachine.Process
             ((SingleHeadHSE)_product).Z1.SetPosition(value);
         }
 
+        public void TurnHeatersOff()
+        {
+            _IOBoardHandler.TurnHeatersOff(GetStatus());
+        }
+
+        public void DisconnectIOBoard()
+        {
+            _IOBoardHandler.Disconnect();
+        }
+
         #endregion Set Values
     }
 }
