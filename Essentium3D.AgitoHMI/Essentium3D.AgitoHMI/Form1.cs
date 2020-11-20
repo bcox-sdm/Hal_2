@@ -628,24 +628,24 @@ namespace Essentium3D.AgitoHMI
             
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
-                    X1Val.Text = statusT1.PositionX.Value;
-                    Y1Val.Text = statusT1.PositionY.Value;
-                    Z1Val.Text = $"{statusT1.PositionZ.Value} {statusBed.PositionZ2.Value} {statusBed.PositionZ3.Value}";
-                    E1Val.Text = $"{statusT1.PositionE.Value}/{statusT1.ECurrent.Value}";
-                    T1Val.Text = $"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
+                    X1Val.Text = $@"{statusT1.PositionX.Value}";
+                    Y1Val.Text = $@"{statusT1.PositionY.Value}";
+                    Z1Val.Text = $@"{statusT1.PositionZ.Value} {statusBed.PositionZ2.Value} {statusBed.PositionZ3.Value}";
+                    E1Val.Text = $@"{statusT1.PositionE.Value}/{statusT1.ECurrent.Value}";
+                    T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
 
-                    lbX1Home.Text = $"{statusT1.HomingStatX.Value}";
-                    lbY1Home.Text = $"{statusT1.HomingStatY.Value}";
+                    lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
+                    lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
 
-                    X0Val.Text = $"{statusT0.PositionX.Value}";
-                    Y0Val.Text = $"{statusT0.PositionY.Value}";
-                    Z0Val.Text = $"{statusT0.PositionZ.Value}";
-                    E0Val.Text = $"{statusT0.PositionE.Value}/{statusT0.ECurrent.Value}";
-                    T0Val.Text = $"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
+                    X0Val.Text = $@"{statusT0.PositionX.Value}";
+                    Y0Val.Text = $@"{statusT0.PositionY.Value}";
+                    Z0Val.Text = $@"{statusT0.PositionZ.Value}";
+                    E0Val.Text = $@"{statusT0.PositionE.Value}/{statusT0.ECurrent.Value}";
+                    T0Val.Text = $@"{statusT0.HTemperature.Value}/{statusT0.HTargetTemperature.Value} {(statusT0.HEnable.Value)}";
 
-                    lbX0Home.Text = $"{statusT0.HomingStatX.Value}";
-                    lbY0Home.Text = $"{statusT0.HomingStatY.Value}";
-                    lbZ1Home.Text = $"{statusT0.HomingStatZ.Value}";
+                    lbX0Home.Text = $@"{statusT0.HomingStatX.Value}";
+                    lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
+                    lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
                     
                     lbZ2Home.Invoke((MethodInvoker)delegate ()
@@ -666,39 +666,36 @@ namespace Essentium3D.AgitoHMI
                     
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
-
-                        if (!bool.TryParse(statusCNC.IsPrinting.Value, out bool result))
-                            result = int.Parse(statusCNC.IsPrinting.Value) == 1;
-                        if (result)
+                        if (statusCNC.IsPrinting.Value)
                         {
                             string speed;
 
-                            if (int.Parse(statusCNC.FIFO_Involved_Axes.Value) == (int)CNCMemberAxes.C)
+                            if (statusCNC.FIFO_Involved_Axes.Value == (int) CNCMemberAxes.C)
                                 speed = "0";
                             else
-                                speed = statusCNC.FeedRate.Value;
+                                speed = $@"{statusCNC.FeedRate.Value}";
                             lbFeedrate.Text = speed;
                         }
                         else
 
-                            lbFeedrate.Text = status.ToolHeadStatusList[product.ActiveToolHead].Speed.Value;
+                            lbFeedrate.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHead].Speed.Value}";
                         
                     });
 
                     lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
                     {
-                        lbFeedrateOverride.Text = statusCNC.FeedRateOverride.Value;
+                        lbFeedrateOverride.Text = $@"{statusCNC.FeedRateOverride.Value}";
                     });
 
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = status.ToolHeadStatusList[product.ActiveToolHead].HozzleSafety.Value;
+                        lbRelay.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHead].HozzleSafety.Value}";
                     });
 
 
                     //Sensors
-                    Touch0Val.Text = statusT0.TouchSensor.Value;
-                    Touch1Val.Text = statusT1.TouchSensor.Value;
+                    Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
+                    Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
                     //lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
                 }
             }
