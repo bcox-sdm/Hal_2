@@ -237,7 +237,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public virtual void CreateStatus()
         {
-            StatusHandler = new AgitoStatusHandler(Controllers, ToolHeads, new List<Messenger> { Messenger0, Messenger2}, SynchronizedAxes);
+            StatusHandler = new AgitoStatusHandler(Controllers, ToolHeads, new List<Messenger> { Messenger0, Messenger2}, SynchronizedAxes, this);
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         ICNCStatus CNCStatus { get; }
         IBedStatus BedStatus { get; }
-
+        IMiscStatus MiscStatus { get; }
         
     }
 }

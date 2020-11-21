@@ -94,6 +94,7 @@
     <Compile Include="Configuration\XMLFileNamespaces.cs" />
     <Compile Include="Factory\Interfaces\IFactory.cs" />
     <Compile Include="Interfaces\IBedStatus.cs" />
+    <Compile Include="Interfaces\IMiscStatus.cs" />
     <Compile Include="Interfaces\IStatusHandler.cs" />
     <Compile Include="Factory\MainAxisFactory.cs" />
     <Compile Include="Factory\ExtruderFactory.cs" />
@@ -119,6 +120,7 @@
     <Compile Include="Products\HSE_Components\HSE_AxisID.cs" />
     <Compile Include="Products\Vendor\Agito\Status\AgitoBedStatus.cs" />
     <Compile Include="Products\Vendor\Agito\Status\AgitoCNCStatus.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\AgitoMiscStatus.cs" />
     <Compile Include="Products\Vendor\Agito\Status\AgitoStatusHandler.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Extruder.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Heater.cs" />

@@ -15,15 +15,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     {
         public int RefreshCycle { get; set; }
         public Action OnCycleEnded { get; set; }
-        public List<IToolHeadStatus> ToolHeadStatusList { get; internal set; } = new List<IToolHeadStatus>();
-        public ICNCStatus CNCStatus { get; internal set; }
-        public IBedStatus BedStatus { get; internal set; }
+        public List<IToolHeadStatus> ToolHeadStatusList { get; private set; } = new List<IToolHeadStatus>();
+        public ICNCStatus CNCStatus { get; private set; }
+        public IBedStatus BedStatus { get; private set; }
+        public IMiscStatus MiscStatus { get; private set; }
 
-        private List<ToolHead> _toolHeads;
-        private List<Axis> _syncAxes;
-        private List<Messenger> _messengers;
+        private readonly List<ToolHead> _toolHeads;
+        private readonly List<Axis> _syncAxes;
+        private readonly List<Messenger> _messengers;
         private CNC _cnc;
-        private List<Controller> _controllers;
+        private readonly List<Controller> _controllers;
+        private readonly IProduct _product;
         private readonly Timer _Timer;
         private bool _Stopped;
         private List<IStatusItemBase> agitoStatusItems;
@@ -31,11 +33,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         List<string> _BulkMessageList = new List<string>();
 
 
-        public AgitoStatusHandler(List<Controller> controllers, List<ToolHead> toolheads, List<Messenger> messengers, List<Axis> syncAxes)
+        public AgitoStatusHandler(List<Controller> controllers, List<ToolHead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product)
         {
             _toolHeads = toolheads;
             _messengers = messengers;
             _controllers = controllers;
+            _product = product;
             _syncAxes = syncAxes;
             _cnc = controllers[0].CNCA;
             _Timer = new Timer(controllers[0].DefaultConfiguration.AllStatRefreshPeriod);
@@ -102,6 +105,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             //BedStatus
             BedStatus = new AgitoBedStatus(_syncAxes, _messengers[1]);
             agitoStatusItems.AddRange((BedStatus as AgitoBedStatus).CreateStatusList());
+
+            MiscStatus = new AgitoMiscStatus(_messengers, _product);
+            agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
         }
 
         private void SplitListInMessengers()
@@ -128,12 +134,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         {
             try
             {
-                Parallel.For(0, _messengers.Count(), i =>
+                Parallel.For(0, _messengers.Count, i =>
                 {
                     string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
                     string[] results = response.Split('>');
                     List<IStatusItemBase> items = _messengersItemsList[i];
-                    for (int j = 0; j < results.Count(); j++)
+                    for (int j = 0; j < results.Length; j++)
                     {
                         items[j].Update(int.Parse(results[j]));
                     }

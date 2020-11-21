@@ -613,6 +613,7 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadStatus statusT1 = product.StatusHandler.ToolHeadStatusList[1];
                 ICNCStatus statusCNC = product.StatusHandler.CNCStatus;
                 IBedStatus statusBed = product.StatusHandler.BedStatus;
+                IMiscStatus miscStatus = product.StatusHandler.MiscStatus;
 
                 string sbText = stringBuilder.ToString();
 
@@ -624,8 +625,6 @@ namespace Essentium3D.AgitoHMI
                     debugText.ScrollToCaret();
                 }
                 
-                
-            
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
                 {
                     X1Val.Text = $@"{statusT1.PositionX.Value}";
@@ -647,7 +646,6 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
-                    
                     lbZ2Home.Invoke((MethodInvoker)delegate ()
                     {
                         lbZ2Home.Text = $"{statusBed.HomingStatZ2.Value}";
@@ -663,14 +661,13 @@ namespace Essentium3D.AgitoHMI
                         lbSyncStatus.Text = $"{statusBed.IsSynchronized.Value}";
                     });
                     
-                    
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
                         if (statusCNC.IsPrinting.Value)
                         {
                             string speed;
 
-                            if (statusCNC.FIFO_Involved_Axes.Value == (int) CNCMemberAxes.C)
+                            if (statusCNC.FIFOInvolvedAxes.Value == (int) CNCMemberAxes.C)
                                 speed = "0";
                             else
                                 speed = $@"{statusCNC.FeedRate.Value}";
@@ -692,11 +689,10 @@ namespace Essentium3D.AgitoHMI
                         lbRelay.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHead].HozzleSafety.Value}";
                     });
 
-
                     //Sensors
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
-                    //lbCalVal.Text = $"{product.CalibrationSensor.Get()}";
+                    lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
                 }
             }
             catch (AgitoException ex)
