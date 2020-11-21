@@ -14,6 +14,6 @@
 
         IStatusItem<double> Progress { get; }
 
-        IStatusItem<int> FIFO_Involved_Axes { get; }
+        IStatusItem<int> FIFOInvolvedAxes { get; }
     }
 }

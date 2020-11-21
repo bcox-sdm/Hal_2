@@ -5,8 +5,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
     public class AgitoStatusItem<T> : IStatusItem<T>, IAgitoStatusItemBase
     {
-        public Messenger Messenger { get; set; }
-        public string Message { get; set; }
+        public Messenger Messenger { get; private set; }
+        public string Message { get; private set; }
         public int RawValue { get; private set; }
         public T Value { get; private set; }
         public string Name { get; internal set; }

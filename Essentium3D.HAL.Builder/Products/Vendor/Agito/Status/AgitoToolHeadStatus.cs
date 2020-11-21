@@ -8,45 +8,45 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
     public class AgitoToolHeadStatus : IToolHeadStatus
     {
-        public IStatusItem<double> PositionX { get; internal set; }
+        public IStatusItem<double> PositionX { get; private set; }
 
-        public IStatusItem<double> PositionY { get; internal set; }
+        public IStatusItem<double> PositionY { get; private set; }
 
-        public IStatusItem<double> PositionZ { get; internal set; }
+        public IStatusItem<double> PositionZ { get; private set; }
 
-        public IStatusItem<double> PositionE { get; internal set; }
+        public IStatusItem<double> PositionE { get; private set; }
 
-        public IStatusItem<double> VelX { get; internal set; }
+        public IStatusItem<double> VelX { get; private set; }
 
-        public IStatusItem<double> VelY { get; internal set; }
+        public IStatusItem<double> VelY { get; private set; }
 
-        public IStatusItem<double> VelZ { get; internal set; }
+        public IStatusItem<double> VelZ { get; private set; }
 
-        public IStatusItem<double> VelE { get; internal set; }
+        public IStatusItem<double> VelE { get; private set; }
 
-        public IStatusItem<double> HTemperature { get; internal set; }
+        public IStatusItem<double> HTemperature { get; private set; }
 
-        public IStatusItem<double> HTargetTemperature { get; internal set; }
+        public IStatusItem<double> HTargetTemperature { get; private set; }
 
-        public IStatusItem<ON_OFF> HEnable { get; internal set; }
+        public IStatusItem<ON_OFF> HEnable { get; private set; }
 
-        public IStatusItem<int> PartFanDuty { get; internal set; }
+        public IStatusItem<int> PartFanDuty { get; private set; }
 
-        public IStatusItem<ON_OFF> PartFanEnable { get; internal set; }
+        public IStatusItem<ON_OFF> PartFanEnable { get; private set; }
 
-        public IStatusItem<bool> TouchSensor { get; internal set; }
+        public IStatusItem<bool> TouchSensor { get; private set; }
 
-        public IStatusItem<double> ECurrent { get; internal set; }
+        public IStatusItem<double> ECurrent { get; private set; }
 
-        public IStatusItem<double> HCurrent { get; internal set; }
+        public IStatusItem<double> HCurrent { get; private set; }
 
-        public IStatusItem<HomingStatType> HomingStatX { get; internal set; }
+        public IStatusItem<HomingStatType> HomingStatX { get; private set; }
 
-        public IStatusItem<HomingStatType> HomingStatY { get; internal set; }
+        public IStatusItem<HomingStatType> HomingStatY { get; private set; }
 
-        public IStatusItem<HomingStatType> HomingStatZ { get; internal set; }
+        public IStatusItem<HomingStatType> HomingStatZ { get; private set; }
 
-        public IStatusItem<bool> HozzleSafety { get; internal set; }
+        public IStatusItem<bool> HozzleSafety { get; private set; }
 
         public IStatusItem<double> Speed => new AgitoStatusItem<double>(_toolHead.X, "Vel[1]", x =>Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 

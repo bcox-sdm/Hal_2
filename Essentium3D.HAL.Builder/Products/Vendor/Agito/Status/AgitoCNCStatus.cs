@@ -10,16 +10,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     public class AgitoCNCStatus : ICNCStatus
     {
 
-        public IStatusItem<bool> IsPrinting { get; internal set; }
-        public IStatusItem<double> FeedRate { get; internal set; }
-        public IStatusItem<int> FeedRateOverride { get; internal set; }
-        public IStatusItem<int> InMotionId { get; internal set; }
-        public IStatusItem<int> LastInBufferId { get; internal set; }
+        public IStatusItem<bool> IsPrinting { get; private set; }
+        public IStatusItem<double> FeedRate { get; private set; }
+        public IStatusItem<int> FeedRateOverride { get; private set; }
+        public IStatusItem<int> InMotionId { get; private set; }
+        public IStatusItem<int> LastInBufferId { get; private set; }
         public IStatusItem<double> Progress => throw new NotImplementedException();
-        public IStatusItem<int> FIFO_Involved_Axes { get; internal set; }
+        public IStatusItem<int> FIFOInvolvedAxes { get; private set; }
 
-        private CNC _cnc;
-        private Controller _controller;
+        private readonly CNC _cnc;
+        private readonly Controller _controller;
 
         public AgitoCNCStatus(Controller controller)
         {
@@ -34,7 +34,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             FeedRateOverride = new AgitoStatusItem<int>(_controller.Messenger, $"ACNC{_cnc.Id}Percents", x => x);
             InMotionId = new AgitoStatusItem<int>(_controller.Messenger, $"ACNC{_cnc.Id}Status[9]", x=> x);
             LastInBufferId = new AgitoStatusItem<int>(_controller.Messenger, $"ACNC{_cnc.Id}Status[8]", x=> x);
-            FIFO_Involved_Axes = new AgitoStatusItem<int>(_controller.Messenger, $"ACNC{_cnc.Id}Status[12]", x=> x);
+            FIFOInvolvedAxes = new AgitoStatusItem<int>(_controller.Messenger, $"ACNC{_cnc.Id}Status[12]", x=> x);
 
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
@@ -44,7 +44,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                 InMotionId,
                 LastInBufferId,
                 IsPrinting,
-                FIFO_Involved_Axes
+                FIFOInvolvedAxes
             };
             return statusItems;
         }

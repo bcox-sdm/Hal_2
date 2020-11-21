@@ -9,11 +9,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     public class AgitoBedStatus : IBedStatus
     {
 
-        public IStatusItem<bool> IsSynchronized { get; internal set; }
-        public IStatusItem<HomingStatType> HomingStatZ3 { get; internal set; }
-        public IStatusItem<HomingStatType> HomingStatZ2 { get; internal set; }
-        public IStatusItem<double> PositionZ3 { get; internal set; }
-        public IStatusItem<double> PositionZ2 { get; internal set; }
+        public IStatusItem<bool> IsSynchronized { get; private set; }
+        public IStatusItem<HomingStatType> HomingStatZ3 { get; private set; }
+        public IStatusItem<HomingStatType> HomingStatZ2 { get; private set; }
+        public IStatusItem<double> PositionZ3 { get; private set; }
+        public IStatusItem<double> PositionZ2 { get; private set; }
                                       
         private readonly List<Axis> _syncAxes;
         private readonly Messenger _messenger;
