@@ -44,62 +44,64 @@ namespace Essentium3D.Agito.Core
             {
                 if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
-                    /*
-                    foreach (Axis axis in AxesList)
+                    if (DefaultConfiguration.UseSingleAxesAllStat ?? false)
                     {
-                        AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetSingleAxisMask(axis.PortId)}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
-                        // TODO AIdentity[25] gives the 127 hardcode 
-                        AllStat = new AllStatInterpreter(127)
-                        .ParseAllStatData(GetSingleAxisMask(axis.PortId),
-                            Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                            (int)GroupMask.All,
-                            response.MsgReceived);
-                        switch (axis.PortId)
+                        // All Axes AllStat
+                        foreach (Axis axis in AxesList)
                         {
-                            case PortId.A:
-                                LoadAxisData(AllStat.A, axis);
-                                break;
-                            case PortId.B:
-                                LoadAxisData(AllStat.B, axis);
-                                break;
-                            case PortId.C:
-                                LoadAxisData(AllStat.C, axis);
-                                break;
-                            case PortId.D:
-                                LoadAxisData(AllStat.D, axis);
-                                break;
-                            case PortId.E:
-                                LoadAxisData(AllStat.E, axis);
-                                break;
-                            case PortId.F:
-                                LoadAxisData(AllStat.F, axis);
-                                break;
-                            case PortId.G:
-                                LoadAxisData(AllStat.G, axis);
-                                break;
-                            case PortId.H:
-                                LoadAxisData(AllStat.H, axis);
-                                break;
-                            case PortId.None:
-                                break;
-                            default:
-                                break;
+                            AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetSingleAxisMask(axis.PortId)}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                            // TODO AIdentity[25] gives the 127 hardcode 
+                            AllStat = new AllStatInterpreter(127)
+                            .ParseAllStatData(GetSingleAxisMask(axis.PortId),
+                                Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                                (int)GroupMask.All,
+                                response.MsgReceived);
+                            switch (axis.PortId)
+                            {
+                                case PortId.A:
+                                    LoadAxisData(AllStat.A, axis);
+                                    break;
+                                case PortId.B:
+                                    LoadAxisData(AllStat.B, axis);
+                                    break;
+                                case PortId.C:
+                                    LoadAxisData(AllStat.C, axis);
+                                    break;
+                                case PortId.D:
+                                    LoadAxisData(AllStat.D, axis);
+                                    break;
+                                case PortId.E:
+                                    LoadAxisData(AllStat.E, axis);
+                                    break;
+                                case PortId.F:
+                                    LoadAxisData(AllStat.F, axis);
+                                    break;
+                                case PortId.G:
+                                    LoadAxisData(AllStat.G, axis);
+                                    break;
+                                case PortId.H:
+                                    LoadAxisData(AllStat.H, axis);
+                                    break;
+                                case PortId.None:
+                                    break;
+                                default:
+                                    break;
+                            }
+                            if (this.AxesList[0].PortId == axis.PortId)
+                                LoadControllerData(AllStat);
                         }
-                        if (this.AxesList[0].PortId == axis.PortId)
-                            LoadControllerData(AllStat);
                     }
-                    */
-
-                    int groupMask = (int)(GroupMask.GenStat | GroupMask.MotorStat | GroupMask.ProgStat);
-                    AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{groupMask}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
-                    AllStat = new AllStatInterpreter(127)
-                        .ParseAllStatData(GetAxesMask(),
-                            Messenger.CommAPI.IdentityContainer.NumberOfAxes,
-                            groupMask,
-                            response.MsgReceived); ;
-                    DefragmentAllStat();
-
-                    //DefragmentAllStat();
+                    else
+                    {
+                        // Single Axes AllStat
+                        AACommEventArgs response = Messenger.SendMessage(new AACommMessage($"AAllStat[{GetAxesMask()}],{(int)GroupMask.All}", MessageType.Continuous, AAComm.Shared.TimeoutMs.Default));
+                        AllStat = new AllStatInterpreter(127)
+                            .ParseAllStatData(GetAxesMask(),
+                                Messenger.CommAPI.IdentityContainer.NumberOfAxes,
+                                (int)GroupMask.All,
+                                response.MsgReceived); ;
+                        DefragmentAllStat();
+                    }
 
                     /*
                     if (!CheckAxesConnected() & !AxesError & this.IsConnected)
