@@ -234,23 +234,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool MCodeBedRequest
         {
-            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_BED);
+            get => StatusHandler.MiscStatus.MCodeBedRequest.Value;
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_BED, value);
         }
-        public int MCodeBedSetpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_BED); }
+        public int MCodeBedSetpoint { get => StatusHandler.MiscStatus.MCodeBedSetPoint.Value; }
 
         public bool MCodeIR1Request
         {
-            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR1);
+            get => StatusHandler.MiscStatus.MCodeIR1Request.Value;
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR1, value);
         }
-        public int MCodeIR1Setpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_IR1); }
+        public int MCodeIR1Setpoint { get => StatusHandler.MiscStatus.MCodeIR1SetPoint.Value; }
 
         public bool MCodeIR2Request
         {
-            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2);
+            get => StatusHandler.MiscStatus.MCodeIR2Request.Value;
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2, value);
         }
-        public int MCodeIR2Setpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_IR2); }
+        public int MCodeIR2Setpoint { get => StatusHandler.MiscStatus.MCodeIR2SetPoint.Value; }
     }
 }
