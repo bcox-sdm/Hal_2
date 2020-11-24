@@ -308,6 +308,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             //Is this supposed to be active toolhead dependent
             double correctionAmount = 0.05;
             double currentZPosition = _product.ToolHeads[0].Z.Position;
+            _product.ToolHeads[_product.ActiveToolHead].Z.Disable();
             if (positive)
             {
                 _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition + correctionAmount);
@@ -316,6 +317,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition - correctionAmount);
             }
+            _product.ToolHeads[_product.ActiveToolHead].Z.Enable();
         }
 
         //Part of the IOBoard functionality
