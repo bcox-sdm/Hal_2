@@ -119,7 +119,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                                     ThalesBedRequestToggleLatch = true;
                                 }
 
-                                if (Math.Abs(status.BedInTemperature - _product.MCodeBedSetpoint) <= 1.0)
+                                if ((_product.MCodeBedSetpoint - status.BedInTemperature) <= 1.0)
                                 {
                                     _product.MCodeBedRequest = false;
                                     ThalesBedRequestToggleLatch = false;
@@ -141,7 +141,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                                     ThalesIR1RequestToggleLatch = true;
                                 }
 
-                                if (Math.Abs(status.IR2Temperature - _product.MCodeIR1Setpoint) <= 1.0)
+                                if ((_product.MCodeIR1Setpoint - status.IR1Temperature) <= 1.0)
                                 {
                                     _product.MCodeIR1Request = false;
                                     ThalesIR1RequestToggleLatch = false;
@@ -163,7 +163,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                                     ThalesIR2RequestToggleLatch = true;
                                 }
 
-                                if (Math.Abs(status.IR2Temperature - _product.MCodeIR2Setpoint) <= 1.0)
+                                if ((_product.MCodeIR2Setpoint - status.IR2Temperature) <= 1.0)
                                 {
                                     _product.MCodeIR2Request = false;
                                     ThalesIR2RequestToggleLatch = false;
