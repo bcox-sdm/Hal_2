@@ -87,7 +87,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogVelStateConfiguration.Configure(_product, Machine, JogVelTrigger);
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
             ParkingStateConfiguration.Configure(_product, Machine);
-            RunningStateConfiguration.Configure(_product, Machine);
+            RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
@@ -153,11 +153,23 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AxeZ3Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
             im.Progress = _product.PrintProgress;
+            im.IR2Valid = true;
+
+            im.BedTarget = 60;
+            im.Ir1Target = 20;
+            im.Ir2Target = 20;
+
             switch (CurrentState)
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;
                     //im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
+                    im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
+                    im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
+                    im.Ir1Request = RunningStateConfiguration.ThalesIR1RequestToggle;
+                    im.Ir1Target = RunningStateConfiguration.ThalesIR1Target;
+                    im.Ir2Request = RunningStateConfiguration.ThalesIR2RequestToggle;
+                    im.Ir2Target = RunningStateConfiguration.ThalesIR2Target;
                     break;
                 case MainState.HOMING:
                     im.Status = StateEnum.ST_HOMING;
@@ -299,6 +311,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             //Is this supposed to be active toolhead dependent
             double correctionAmount = 0.05;
             double currentZPosition = _product.ToolHeads[0].Z.Position;
+            _product.ToolHeads[_product.ActiveToolHead].Z.Disable();
             if (positive)
             {
                 _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition + correctionAmount);
@@ -307,6 +320,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition - correctionAmount);
             }
+            _product.ToolHeads[_product.ActiveToolHead].Z.Enable();
         }
 
         //Part of the IOBoard functionality
@@ -573,6 +587,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     IsStay = true;
                     jogType = JogType.VELOCITY;
                     direction = Directions.NEGATIVE;
+                    JogExtruderHelper();
                     break;
 
                 case JogDirection.StayExtrude:
@@ -580,6 +595,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     IsStay = true;
                     jogType = JogType.VELOCITY;
                     direction = Directions.POSITIVE;
+                    JogExtruderHelper();
                     break;
             }
 
@@ -594,6 +610,14 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 Jog(axisId, jogType, direction);
             }
+        }
+
+        // small helper method to turn off, set postion to 0, then turn it back on the active extruder to avoid build up of postion error
+        private void JogExtruderHelper()
+        {
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.Disable();
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
+            _product.ToolHeads[_product.ActiveToolHead].Extruder.Enable();
         }
 
         //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
@@ -705,6 +729,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureBed(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureBed");
             throw new NotImplementedException();
         }
 
@@ -713,6 +738,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureH1(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureH1");
             throw new NotImplementedException();
         }
 
@@ -721,6 +747,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureIR1(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureIR1");
             throw new NotImplementedException();
         }
 
@@ -729,6 +756,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetStandByTempetureIR2(double Temp)
         {
+            Logger.WriteLine("SetStandByTempetureIR2");
             throw new NotImplementedException();
         }
 
