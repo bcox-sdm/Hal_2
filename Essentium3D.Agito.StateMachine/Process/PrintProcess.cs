@@ -163,6 +163,10 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
+                    im.Ir1Request = RunningStateConfiguration.ThalesIR1RequestToggle;
+                    im.Ir1Target = RunningStateConfiguration.ThalesIR1Target;
+                    im.Ir2Request = RunningStateConfiguration.ThalesIR2RequestToggle;
+                    im.Ir2Target = RunningStateConfiguration.ThalesIR2Target;
                     break;
                 case MainState.HOMING:
                     im.Status = StateEnum.ST_HOMING;
