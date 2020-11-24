@@ -9,7 +9,10 @@ using Essentium3D.HAL.Builder.Interfaces;
 using System.Threading;
 using System.IO;
 using Newtonsoft.Json;
+using Essentium3D.Framework.ModelLibrary.Printer.Interface;
+using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
 
 namespace Essentium3D.AgitoController.StatesConfiguration
 {
@@ -24,11 +27,25 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
+        private static IIOBoardHandler _ioboard;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        private static bool ThalesBedRequestToggleLatch = false;
+        private static bool ThalesIR1RequestToggleLatch = false;
+        private static bool ThalesIR2RequestToggleLatch = false;
+
+        public static bool ThalesBedRequestToggle = false;
+        public static bool ThalesIR1RequestToggle = false;
+        public static bool ThalesIR2RequestToggle = false;
+
+        public static double ThalesBedTarget = 0.0;
+        public static double ThalesIR1Target = 0.0;
+        public static double ThalesIR2Target = 0.0;
+
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
+            _ioboard = ioboard;
             _machine.Configure(MainState.RUNNING)
                 .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
@@ -41,19 +58,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static void OnEntry()
         {
             Logger.WriteLine("In Running OnEntry");
-
-            //try
-            //{
-            //    OffsetsConfig offsets = JsonConvert.DeserializeObject<OffsetsConfig>(File.ReadAllText(@"C:\Essentium\AgitoOffsets.json"));
-
-            //    _product.ToolHeads[1].Offsets = new double[3] { offsets.x, offsets.y, offsets.z };
-            //}
-            //catch (Exception ex)
-            //{
-            //    Console.WriteLine(ex.Message);
-
-            //    _product.ToolHeads[1].Offsets = new double[3] { 0, 0, 0 };
-            //}
 
             // Start print thread
             Task.Run(() => Print());
@@ -89,6 +93,93 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     catch (Exception ex)
                     {
                         Logger.WriteLine($"Print Loop Exception Caught: {ex} {ex.StackTrace}");
+                    }
+
+                    // Logic for IOBoard MCodes
+                    if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
+                    {
+                        try
+                        {
+
+                            IOBoardStatus status = new IOBoardStatus();
+                            _ioboard.UpdateValues(ref status, (PrinterImage)_product.GetStatus());
+
+                            if (_product.MCodeBedRequest)
+                            {
+                                if (ThalesBedTarget != _product.MCodeBedSetpoint)
+                                {
+                                    ThalesBedRequestToggleLatch = false;
+                                }
+
+                                ThalesBedTarget = _product.MCodeBedSetpoint;
+
+                                if (!ThalesBedRequestToggleLatch)
+                                {
+                                    ThalesBedRequestToggle = !ThalesBedRequestToggle;
+                                    ThalesBedRequestToggleLatch = true;
+                                }
+
+                                if (Math.Abs(status.BedInTemperature - _product.MCodeBedSetpoint) <= 1.0)
+                                {
+                                    _product.MCodeBedRequest = false;
+                                    ThalesBedRequestToggleLatch = false;
+                                }
+                            }
+
+                            if (_product.MCodeIR1Request)
+                            {
+                                if (ThalesIR1Target != _product.MCodeIR1Setpoint)
+                                {
+                                    ThalesIR1RequestToggleLatch = false;
+                                }
+
+                                ThalesIR1Target = _product.MCodeIR1Setpoint;
+
+                                if (!ThalesIR1RequestToggleLatch)
+                                {
+                                    ThalesIR1RequestToggle = !ThalesIR1RequestToggle;
+                                    ThalesIR1RequestToggleLatch = true;
+                                }
+
+                                if (Math.Abs(status.IR2Temperature - _product.MCodeIR1Setpoint) <= 1.0)
+                                {
+                                    _product.MCodeIR1Request = false;
+                                    ThalesIR1RequestToggleLatch = false;
+                                }
+                            }
+
+                            if (_product.MCodeIR2Request)
+                            {
+                                if (ThalesIR2Target != _product.MCodeIR2Setpoint)
+                                {
+                                    ThalesIR2RequestToggleLatch = false;
+                                }
+
+                                ThalesIR2Target = _product.MCodeIR2Setpoint;
+
+                                if (!ThalesIR2RequestToggleLatch)
+                                {
+                                    ThalesIR2RequestToggle = !ThalesIR2RequestToggle;
+                                    ThalesIR2RequestToggleLatch = true;
+                                }
+
+                                if (Math.Abs(status.IR2Temperature - _product.MCodeIR2Setpoint) <= 1.0)
+                                {
+                                    _product.MCodeIR2Request = false;
+                                    ThalesIR2RequestToggleLatch = false;
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.WriteLine($"Exception in IOBoard MCode Handler in Print Loop: {ex.Message} {ex.StackTrace}");
+                        }
+                    }
+                    else
+                    {
+                        ThalesBedRequestToggleLatch = false;
+                        ThalesIR1RequestToggleLatch = false;
+                        ThalesIR2RequestToggleLatch = false;
                     }
                 }
 
