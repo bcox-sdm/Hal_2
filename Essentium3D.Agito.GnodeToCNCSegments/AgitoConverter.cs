@@ -43,6 +43,9 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                                                                         axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
                                                                         (int)ConversionState.Instance.CNCParameters.PathJerk);
             configuration.Add(vectorConfiguration.GetSegment());
+            
+
+
             /*
             T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
             configuration.Add(cornerConfiguration.GetSegment());
@@ -62,8 +65,6 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                     auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
                 }
             }
-
-            
 
             T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
             configuration.Add(maximalVelocityConfiguration.GetSegment());
@@ -258,6 +259,17 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                         if (gnode.Code != -1)
                         {
                             List<CNCSegment> list = ParseGnodeToSegment(gnode);
+
+                            if (list.Any(s => s.isMotionBlocking))
+                            {
+                                CNCSegment lastMotion = window.Last(s => s.isMotion);
+                                if(lastMotion != null)
+                                {
+                                    lastMotion.EndVelocity = 0;
+                                }
+                            }
+                                
+                                    
                             if (list == null)
                             {
                             }

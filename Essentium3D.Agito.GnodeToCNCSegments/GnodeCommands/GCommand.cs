@@ -90,28 +90,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
             {
+                //Prepare Z Motion Segments
                 int feedRate = zAxis.ConvertToCounts(node.Machine.Feedrate);
                 if (node.Code == 28)
                 {
                     feedRate = AuxiliaryConstants.G28_FEEDRATE_Z_TEMPORARY_MM_S;
                 }
                 axisZ.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z + offsets[2]) });
-                var newSegmentZ = new T1LinearMove(axisZ, feedRate, 0);
-                //TODO: Need to replace HardCoded for dynamic segments
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
-                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
-                                                                    (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerExtRatio.ArrayType,
-                       registerExtRatio.Index,
-                       0,
-                       eAxis.PortId));
+                var newSegmentZ = new T1LinearMove(axisZ, feedRate, endSpeed: 0);
+
+                
+                if(!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+                {
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                   zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
+                                                                   zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
+                                                                   (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+
+                    result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
+                           registerExtRatio.ArrayType,
+                           registerExtRatio.Index,
+                           0,
+                           eAxis.PortId));
+                }
+
                 result.Add(newSegmentZ.GetSegment());
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+                ConversionState.Instance.IsLastZMotion = true;
+                ConversionState.Instance.LastEratio = 0;
             }
 
             if (node.Arguments.ContainsKey('E'))
@@ -139,17 +144,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                        0,
                        registerExtRatio.PortId));
                     result.Add(wait.GetSegment());
-                    
+
+                    ConversionState.Instance.IsLastZMotion = false;
+                    ConversionState.Instance.LastEratio = 0;
+
+
                 }
                 else
                 {
-                    //TODO: This should only be added the first E motion not all
-                    var setRatio = new T9WriteToArray(
-                        registerExtRatio.ArrayType,
-                        registerExtRatio.Index,
-                        (int)(node.ERatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio),
-                        cncAxisId: registerExtRatio.PortId);
-                    result.Add(setRatio.GetSegment());
+                    double eRatio = node.ERatio;
+                    if (eRatio != ConversionState.Instance.LastEratio)
+                    {
+                        var setRatio = new T9WriteToArray(
+                            registerExtRatio.ArrayType,
+                            registerExtRatio.Index,
+                            (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio),
+                            cncAxisId: registerExtRatio.PortId);
+                        result.Add(setRatio.GetSegment());
+                        ConversionState.Instance.LastEratio = eRatio;
+                    }
                 }
             }
             else
@@ -159,17 +172,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                        registerExtRatio.Index,
                        0,
                        eAxis.PortId));
+                ConversionState.Instance.LastEratio = 0;
             }
+
             if (axis.Count > 0)
             {
+                if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
+                {
+                    //Recover Path Vector Parameters
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+                }
+
                 int feedRate = xAxis.ConvertToCounts(node.Machine.Feedrate);
                 if (node.Code == 28)
                 {
-                    feedRate = xAxis.ConvertToCounts(100); // [um/s] TODO: Use CNCInit default Home Speed
+                    feedRate = xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
                 }
-                T1LinearMove newSegment = new T1LinearMove(axis, feedRate, 0);
+                T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
                 result.Add(newSegment.GetSegment());
+
+
+                ConversionState.Instance.IsLastZMotion = false;
             }
+
 
             return result;
         }
