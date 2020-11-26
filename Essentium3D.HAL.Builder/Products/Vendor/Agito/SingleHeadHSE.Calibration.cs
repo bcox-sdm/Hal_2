@@ -34,6 +34,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public double GetTouchSample() => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(_currentToolhead.Reg_TouchSample.ToString())) + _currentToolhead.TriggerDistance;
 
+        public void StartCalibrationTouchRoutine()
+        {
+            Logger.WriteLine($"Starting Touch Routine");
+            Z1.Enable();
+            Controller0.SetRegister<int>(Controller0_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller0.SetRegister<int>(Controller0_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_CAL, true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        public double GetCalibrationTouchSample() => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.SAMPLE_CAL));
+
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>

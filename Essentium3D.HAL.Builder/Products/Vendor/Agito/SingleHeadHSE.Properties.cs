@@ -186,6 +186,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool IsTouchActive => Messenger0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
 
+        public bool IsCalibrationTouchActive => Messenger0.GetRegister<bool>(Controller0_Registers.TOUCH_DONE_CAL);
+
         public double PrintProgress
         {
             get

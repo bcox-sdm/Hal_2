@@ -122,6 +122,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsTouchActive { get; }
 
         /// <summary>
+        /// Returns true if the calibration sensor touch routine is active
+        /// </summary>
+        bool IsCalibrationTouchActive { get; }
+
+        /// <summary>
         /// Constains a list of the synchronized axes of the product
         /// </summary>
         List<Axis> SynchronizedAxes { get; }
@@ -335,7 +340,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="mre"></param>
         void StartTouchRoutine();
-
+        /// <summary>
+        /// Initialize Touch Routine for calibration sensor
+        /// </summary>
+        /// <param name="mre"></param>
+        void StartCalibrationTouchRoutine();
         /// <summary>
         /// Reset the latched axes error flag
         /// </summary>
@@ -369,6 +378,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <returns></returns>
         double GetTouchSample();
+
+        /// <summary>
+        /// Returns the last sample value from the calibration sensor
+        /// </summary>
+        /// <returns></returns>
+        double GetCalibrationTouchSample();
 
         /// <summary>
         /// Apply the Z Offsets to the all the Z axes
