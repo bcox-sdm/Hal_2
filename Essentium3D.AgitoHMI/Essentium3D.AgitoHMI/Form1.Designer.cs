@@ -139,6 +139,7 @@
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.btnStartCalTouch = new System.Windows.Forms.Button();
             this.btnCheckSystem = new System.Windows.Forms.Button();
             this.btnPrepareMachine = new System.Windows.Forms.Button();
             this.btnOpenDataBack = new System.Windows.Forms.Button();
@@ -208,7 +209,7 @@
             this.Touch1Val});
             this.statusStrip.Location = new System.Drawing.Point(0, 479);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(1310, 22);
+            this.statusStrip.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
@@ -635,7 +636,7 @@
             this.lbCalVal});
             this.statusStrip1.Location = new System.Drawing.Point(0, 457);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(1310, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -1238,6 +1239,7 @@
             // 
             // groupBox5
             // 
+            this.groupBox5.Controls.Add(this.btnStartCalTouch);
             this.groupBox5.Controls.Add(this.btnCheckSystem);
             this.groupBox5.Controls.Add(this.btnPrepareMachine);
             this.groupBox5.Controls.Add(this.btnResetUP);
@@ -1246,10 +1248,20 @@
             this.groupBox5.Controls.Add(this.BtnReset);
             this.groupBox5.Location = new System.Drawing.Point(985, 150);
             this.groupBox5.Name = "groupBox5";
-            this.groupBox5.Size = new System.Drawing.Size(171, 204);
+            this.groupBox5.Size = new System.Drawing.Size(171, 228);
             this.groupBox5.TabIndex = 77;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
+            // 
+            // btnStartCalTouch
+            // 
+            this.btnStartCalTouch.Location = new System.Drawing.Point(38, 190);
+            this.btnStartCalTouch.Name = "btnStartCalTouch";
+            this.btnStartCalTouch.Size = new System.Drawing.Size(95, 23);
+            this.btnStartCalTouch.TabIndex = 51;
+            this.btnStartCalTouch.Text = "Start Cal Touch";
+            this.btnStartCalTouch.UseVisualStyleBackColor = true;
+            this.btnStartCalTouch.Click += new System.EventHandler(this.btnStartCalTouch_Click);
             // 
             // btnCheckSystem
             // 
@@ -1273,7 +1285,7 @@
             // 
             // btnOpenDataBack
             // 
-            this.btnOpenDataBack.Location = new System.Drawing.Point(22, 76);
+            this.btnOpenDataBack.Location = new System.Drawing.Point(41, 76);
             this.btnOpenDataBack.Name = "btnOpenDataBack";
             this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnOpenDataBack.TabIndex = 53;
@@ -1283,7 +1295,7 @@
             // 
             // btnStopDataBack
             // 
-            this.btnStopDataBack.Location = new System.Drawing.Point(22, 47);
+            this.btnStopDataBack.Location = new System.Drawing.Point(41, 47);
             this.btnStopDataBack.Name = "btnStopDataBack";
             this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnStopDataBack.TabIndex = 52;
@@ -1293,7 +1305,7 @@
             // 
             // btnStartDataBack
             // 
-            this.btnStartDataBack.Location = new System.Drawing.Point(22, 18);
+            this.btnStartDataBack.Location = new System.Drawing.Point(41, 18);
             this.btnStartDataBack.Name = "btnStartDataBack";
             this.btnStartDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnStartDataBack.TabIndex = 51;
@@ -1314,14 +1326,14 @@
             this.groupBox6.Controls.Add(this.btnStartDataBack);
             this.groupBox6.Location = new System.Drawing.Point(1162, 29);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(136, 105);
+            this.groupBox6.Size = new System.Drawing.Size(173, 105);
             this.groupBox6.TabIndex = 78;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Data Logging";
             // 
             // btnStopCNC
             // 
-            this.btnStopCNC.Location = new System.Drawing.Point(17, 16);
+            this.btnStopCNC.Location = new System.Drawing.Point(36, 17);
             this.btnStopCNC.Name = "btnStopCNC";
             this.btnStopCNC.Size = new System.Drawing.Size(95, 23);
             this.btnStopCNC.TabIndex = 51;
@@ -1331,7 +1343,7 @@
             // 
             // btnPauseCNC
             // 
-            this.btnPauseCNC.Location = new System.Drawing.Point(17, 45);
+            this.btnPauseCNC.Location = new System.Drawing.Point(36, 46);
             this.btnPauseCNC.Name = "btnPauseCNC";
             this.btnPauseCNC.Size = new System.Drawing.Size(95, 23);
             this.btnPauseCNC.TabIndex = 79;
@@ -1341,7 +1353,7 @@
             // 
             // btnResumeCNC
             // 
-            this.btnResumeCNC.Location = new System.Drawing.Point(17, 74);
+            this.btnResumeCNC.Location = new System.Drawing.Point(36, 75);
             this.btnResumeCNC.Name = "btnResumeCNC";
             this.btnResumeCNC.Size = new System.Drawing.Size(95, 23);
             this.btnResumeCNC.TabIndex = 80;
@@ -1400,7 +1412,7 @@
             // 
             // btnDoStep
             // 
-            this.btnDoStep.Location = new System.Drawing.Point(17, 103);
+            this.btnDoStep.Location = new System.Drawing.Point(36, 104);
             this.btnDoStep.Name = "btnDoStep";
             this.btnDoStep.Size = new System.Drawing.Size(95, 23);
             this.btnDoStep.TabIndex = 86;
@@ -1411,7 +1423,7 @@
             // cbStepMode
             // 
             this.cbStepMode.AutoSize = true;
-            this.cbStepMode.Location = new System.Drawing.Point(17, 138);
+            this.cbStepMode.Location = new System.Drawing.Point(36, 139);
             this.cbStepMode.Name = "cbStepMode";
             this.cbStepMode.Size = new System.Drawing.Size(78, 17);
             this.cbStepMode.TabIndex = 87;
@@ -1428,7 +1440,7 @@
             this.groupBox7.Controls.Add(this.btnStopCNC);
             this.groupBox7.Location = new System.Drawing.Point(1167, 150);
             this.groupBox7.Name = "groupBox7";
-            this.groupBox7.Size = new System.Drawing.Size(130, 203);
+            this.groupBox7.Size = new System.Drawing.Size(168, 203);
             this.groupBox7.TabIndex = 88;
             this.groupBox7.TabStop = false;
             this.groupBox7.Text = "CNC controls";
@@ -1438,7 +1450,7 @@
             this.groupBox8.Controls.Add(this.label14);
             this.groupBox8.Controls.Add(this.lbRelay);
             this.groupBox8.Controls.Add(this.btnCloseRelay);
-            this.groupBox8.Location = new System.Drawing.Point(987, 360);
+            this.groupBox8.Location = new System.Drawing.Point(1167, 361);
             this.groupBox8.Name = "groupBox8";
             this.groupBox8.Size = new System.Drawing.Size(168, 93);
             this.groupBox8.TabIndex = 89;
@@ -1477,7 +1489,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1310, 501);
+            this.ClientSize = new System.Drawing.Size(1347, 501);
             this.Controls.Add(this.groupBox8);
             this.Controls.Add(this.groupBox7);
             this.Controls.Add(this.lbFeedrateOverride);
@@ -1685,6 +1697,7 @@
         private System.Windows.Forms.Button btnCloseRelay;
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label lbRelay;
+        private System.Windows.Forms.Button btnStartCalTouch;
     }
 }
 

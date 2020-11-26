@@ -800,5 +800,18 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void btnStartCalTouch_Click(object sender, EventArgs e)
+        {
+            product.StartCalibrationTouchRoutine();
+            Logger.WriteLine($"Touch Routine on Calibration Sensor started");
+            Task t = Task.Run(() => {
+                while (!product.IsCalibrationTouchActive)
+                {
+                    Thread.Sleep(300);
+                    Logger.WriteLine($"Sensor: {product.CalibrationSensor.Get()}");
+                }
+                Logger.WriteLine($"Sample: {product.GetCalibrationTouchSample()}");
+            });
+        }
     }
 }
