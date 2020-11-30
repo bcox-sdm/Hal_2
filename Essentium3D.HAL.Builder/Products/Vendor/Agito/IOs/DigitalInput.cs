@@ -14,8 +14,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
     /// </summary>
     public class DigitalInput : IDigitalInput
     {
-        private Axis _axis;
-        private int _inputNum;
+        internal Axis Axis;
+        internal int InputNum;
 
         /// <summary>
         /// Ctor for Digital Output requires an Axis and an output number
@@ -24,8 +24,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
         /// <param name="inputNum"></param>
         public DigitalInput(Axis axis, int inputNum)
         {
-            _axis = axis;
-            _inputNum = inputNum;
+            Axis = axis;
+            InputNum = inputNum;
         }
 
         /// <summary>
@@ -34,7 +34,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
         /// <param name="state"></param>
         public bool Get()
         {
-            return _axis.GetDigitalInput(_inputNum);
+            return Axis.GetDigitalInput(InputNum);
         }
 
     }

@@ -116,7 +116,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Aggregated object which is used to communicated with the Agito Controller
         /// </summary>
-        private Messenger Messenger { get; }
+        public Messenger Messenger { get; }
 
         #endregion
 
