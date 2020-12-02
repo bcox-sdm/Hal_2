@@ -64,6 +64,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMach
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder.JSONBuilder", "Essentium3D.HAL.Builder.JSONBuilder\Essentium3D.HAL.Builder.JSONBuilder.csproj", "{65A70806-3554-4AE4-B626-4B2C790DF325}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{BC83E889-7A39-43A7-B72D-F1BC4CABA036}"
+	ProjectSection(SolutionItems) = preProject
+		Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg
+		Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg
+		NuGet.config = NuGet.config
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
