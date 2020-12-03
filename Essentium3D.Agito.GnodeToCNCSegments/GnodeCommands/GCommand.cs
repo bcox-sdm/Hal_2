@@ -6,6 +6,7 @@ using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
 using System;
 using Essentium3D.Agito.GnodeToCNCSegments;
+using Essentium3D.Domain.Enums;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
@@ -106,17 +107,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
                                                                    (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
-
-                    result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                           registerExtRatio.ArrayType,
-                           registerExtRatio.Index,
-                           0,
-                           eAxis.PortId));
                 }
 
+                SetERatio(result, registerExtRatio, 0);
                 result.Add(newSegmentZ.GetSegment());
                 ConversionState.Instance.IsLastZMotion = true;
-                ConversionState.Instance.LastEratio = 0;
             }
 
             if (node.Arguments.ContainsKey('E'))
@@ -138,41 +133,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                                 TriggerType.EqualTo,
                                 (int)ExtruderMotionModeType.STANDBY,
                                 cncAxisId: registerExtTarget.PortId);
-                    result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerExtRatio.ArrayType,
-                       registerExtRatio.Index,
-                       0,
-                       registerExtRatio.PortId));
-                    result.Add(wait.GetSegment());
 
+                    SetERatio(result, registerExtRatio, 0);
                     ConversionState.Instance.IsLastZMotion = false;
-                    ConversionState.Instance.LastEratio = 0;
-
-
                 }
                 else
                 {
                     double eRatio = node.ERatio;
-                    if (eRatio != ConversionState.Instance.LastEratio)
-                    {
-                        var setRatio = new T9WriteToArray(
-                            registerExtRatio.ArrayType,
-                            registerExtRatio.Index,
-                            (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio),
-                            cncAxisId: registerExtRatio.PortId);
-                        result.Add(setRatio.GetSegment());
-                        ConversionState.Instance.LastEratio = eRatio;
-                    }
+                    SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio));
                 }
             }
             else
             {
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerExtRatio.ArrayType,
-                       registerExtRatio.Index,
-                       0,
-                       eAxis.PortId));
-                ConversionState.Instance.LastEratio = 0;
+                SetERatio(result, registerExtRatio, 0);
             }
 
             if (axis.Count > 0)
@@ -197,9 +170,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
                 ConversionState.Instance.IsLastZMotion = false;
             }
-
-
             return result;
+        }
+
+        private void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio)
+        {
+            if (ConversionState.Instance.LastEratio != eRatio) //Check if E ratio is different from 0
+            {
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
+                       registerExtRatio.ArrayType,
+                       registerExtRatio.Index,
+                       eRatio,
+                       registerExtRatio.PortId));
+
+            }
+            ConversionState.Instance.LastEratio = eRatio;
         }
 
 

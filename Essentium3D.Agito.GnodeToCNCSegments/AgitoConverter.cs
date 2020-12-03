@@ -56,13 +56,13 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             foreach (IToolHeadConvertable toolHead in ToolHeads)
             {
                 axis = toolHead.getX();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
+                auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity)});
                 axis = toolHead.getY();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
-                if(toolHead.getId() == 0)
+                auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                if (toolHead.getId() == 0)
                 {
                     axis = toolHead.getZ();
-                    auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
+                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
                 }
             }
 
@@ -260,30 +260,37 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                         {
                             List<CNCSegment> list = ParseGnodeToSegment(gnode);
 
-                            if (list.Any(s => s.isMotionBlocking))
+                            if (list != null)
                             {
-                                CNCSegment lastMotion = window.Last(s => s.isMotion);
-                                if(lastMotion != null)
+                                if (window.Count > 0)
                                 {
-                                    lastMotion.EndVelocity = 0;
+                                    //Set end velocity to 0 of last motion
+                                    CNCSegment lastMotion = window.LastOrDefault(s => s.isMotion);   //Get last motion segment (if exists)
+                                    CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); //Get current motion segment (if exists)
+                                                                                                     // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
+                                    if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null && !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
+                                    {
+                                        lastMotion.EndVelocity = 0;
+                                    }
                                 }
-                            }
-                                
-                                    
-                            if (list == null)
-                            {
-                            }
-                            else
-                            {
-                                list.ForEach(s => s.GcodeSource = $"line {lineNo}: {gnode}");
+                                list.ForEach(s => s.GcodeSource = $"line {lineNo}: {gnode}");   //Tag segment with current gcode line
                                 window.AddRange(list);
                             }
                         }
-
                     }
                     catch (Exception ex)
                     {
                         throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
+                    }
+                }
+                //For last segment
+                if (window.Count > 0)
+                {
+                    //Set end velocity to 0 of last motion
+                    CNCSegment lastMotion = window.LastOrDefault(s => s.isMotion);   //Get last motion segment (if exists)
+                    if (lastMotion != null)
+                    {
+                        lastMotion.EndVelocity = 0;
                     }
                 }
             }
