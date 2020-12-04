@@ -7,6 +7,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -396,6 +397,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAbort_Click(object sender, EventArgs e)
         {
+            _mreEvent.Reset();
             product.AbortAll();
             DisableAllHozzles();
             EnableUIButtons(true);
@@ -824,10 +826,14 @@ namespace Essentium3D.AgitoHMI
 
         }
 
+        private ManualResetEvent _mreEvent = new ManualResetEvent(true);
+
         private void btnStartGridProbe_Click(object sender, EventArgs e)
         {
             SingleHeadHSE shh = (SingleHeadHSE)product;
-            Task t = Task.Run(() => {
+
+            Task t = Task.Run(() =>
+            {
                 try
                 {
                     ToolHead _currentToolhead = shh.ToolHeads[shh.ActiveToolHead];
@@ -843,79 +849,142 @@ namespace Essentium3D.AgitoHMI
 
                     int nSamples = int.Parse(tbCalSamples.Text);
 
+                    List<List<double>> rawSamples = new List<List<double>>();
+                    List<List<double>> avgSamples = new List<List<double>>();
+
+                    _mreEvent.Set();
+
+                    // Set safe minimum z to bottom trigger
                     shh.CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
-                    _currentToolhead.Z.MoveRelative(Directions.POSITIVE, shh.MachineParameters.BedLevelingZSafeDistance, shh.MachineParameters.BedLevelingZSpeed);
+                    // Move away in Z
+                    _currentToolhead.Z.MoveRelative(Directions.POSITIVE, shh.MachineParameters.BedLevelingZSafeDistance,
+                        shh.MachineParameters.BedLevelingZSpeed);
 
                     while (_currentToolhead.Z.IsInMotion)
                     {
-                        Thread.Sleep(100);
+                        if (!_mreEvent.WaitOne(100))
+                            return;
                     }
 
+                    // Move to first X Y position
                     _currentToolhead.X.MoveAbsolute(startX, shh.MachineParameters.BedLevelingXYSpeed);
                     _currentToolhead.Y.MoveAbsolute(startY, shh.MachineParameters.BedLevelingXYSpeed);
 
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                     {
-                        Thread.Sleep(100);
+                        if (!_mreEvent.WaitOne(100))
+                            return;
                     }
 
+                    // point count
+                    int n = 0;
+
+                    // Do X points slow
                     for (int x = 0; x < numX; x++)
                     {
+                        // Do Y points fast
                         for (int y = 0; y < numY; y++)
                         {
+                            // Move to safe Z
                             _currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
 
                             while (_currentToolhead.Z.IsInMotion)
                             {
-                                Thread.Sleep(100);
+                                if (!_mreEvent.WaitOne(100))
+                                    return;
                             }
 
-                            shh.StartCalibrationTouchRoutine();
-
-                            while (!product.IsCalibrationTouchActive)
+                            double cumsum = 0.0;
+                            // multi-sample point
+                            for (int s = 0; s < nSamples; s++)
                             {
-                                Thread.Sleep(300);
-                                Logger.WriteLine($"Sensor: {product.CalibrationSensor.Get()}");
+                                n += 1;
+                                Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
+                                // Start routine
+                                shh.StartCalibrationTouchRoutine();
+                                Console.Write("Probing");
+
+                                // Wait for routine
+                                while (!product.IsCalibrationTouchActive)
+                                {
+                                    if (!_mreEvent.WaitOne(100))
+                                        return;
+                                    Console.Write(".");
+                                }
+
+                                Console.WriteLine("Done");
+
+                                double sample = product.GetCalibrationTouchSample();
+
+                                Logger.WriteLine($"Sample: {sample}");
+
+                                // add to cumulative sum
+                                cumsum += sample;
+
+                                // add to sample list
+                                rawSamples.Add(new List<double>() { _currentToolhead.X.Position, _currentToolhead.Y.Position, sample });
+
+                                // Move to safe Z
+                                _currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
+
+                                while (_currentToolhead.Z.IsInMotion)
+                                {
+                                    if (!_mreEvent.WaitOne(100))
+                                        return;
+                                }
                             }
-                            Logger.WriteLine($"Sample: {product.GetCalibrationTouchSample()}");
+                            avgSamples.Add(new List<double>() {_currentToolhead.X.Position, _currentToolhead.Y.Position, cumsum / nSamples});
 
-                            _currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
-
-                            while (_currentToolhead.Z.IsInMotion)
+                            // Don't shift on last point
+                            if (y < (numY - 1))
                             {
-                                Thread.Sleep(100);
-                            }
-
-                            if (x % 2 == 0)
-                            {
-                                _currentToolhead.X.MoveRelative(Directions.POSITIVE, incY, shh.MachineParameters.BedLevelingXYSpeed);
-                            }
-                            else
-                            {
-                                _currentToolhead.X.MoveRelative(Directions.NEGATIVE, incY, shh.MachineParameters.BedLevelingXYSpeed);
+                                // Zigzag for minimal horizontal movement between points
+                                _currentToolhead.Y.MoveRelative(x % 2 == 0 ? Directions.POSITIVE : Directions.NEGATIVE,
+                                    incY, shh.MachineParameters.BedLevelingXYSpeed);
                             }
 
                             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                             {
-                                Thread.Sleep(100);
+                                if (!_mreEvent.WaitOne(100))
+                                    return;
                             }
                         }
 
-                        _currentToolhead.X.MoveRelative(Directions.POSITIVE, incX, shh.MachineParameters.BedLevelingXYSpeed);
+                        // Move to next X row
+                        _currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,
+                            shh.MachineParameters.BedLevelingXYSpeed);
 
                         while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                         {
-                            Thread.Sleep(100);
+                            if (!_mreEvent.WaitOne(100))
+                                return;
                         }
                     }
+
+                    StringWriter results = new StringWriter();
+
+                    results.WriteLine("Results");
+                    results.WriteLine("Averaged Results:");
+                    foreach (List<double> p in avgSamples)
+                    {
+                        results.WriteLine($"{p[0]},{p[1]},{p[2]}");
+                    }
+
+                    results.WriteLine("Raw Results:");
+                    foreach (List<double> p in rawSamples)
+                    {
+                        results.WriteLine($"{p[0]},{p[1]},{p[2]}");
+                    }
+
+                    Logger.WriteLine(results.ToString());
 
                 }
                 catch
                 {
 
                 }
-            }
+            });
         }
     }
 }
