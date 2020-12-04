@@ -42,10 +42,10 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                                                                         axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
                                                                         axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
                                                                         (int)ConversionState.Instance.CNCParameters.PathJerk);
-            configuration.Add(vectorConfiguration.GetSegment());
+            CNCSegment vectorParamsSegments = vectorConfiguration.GetSegment();
+            vectorParamsSegments.GcodeSource = ";Initial Vector Params";
+            configuration.Add(vectorParamsSegments);
             
-
-
             /*
             T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
             configuration.Add(cornerConfiguration.GetSegment());
@@ -67,7 +67,9 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             }
 
             T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
-            configuration.Add(maximalVelocityConfiguration.GetSegment());
+            CNCSegment jumpVelocitySegment = maximalVelocityConfiguration.GetSegment();
+            jumpVelocitySegment.GcodeSource = "; Initial JumpVelocity";
+            configuration.Add(jumpVelocitySegment);
             
             auxMoves.Clear();
 
@@ -110,12 +112,15 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                    registerExtRatio.Index,
                    0,
                    registerExtRatio.PortId));
+                segments.Last().GcodeSource = $"Initial Eratio = 0 T{toolhead.getId()}";
                 //Set Kfactor to 0
                 segments.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                    registerKValue.ArrayType,
                    registerKValue.Index,
                    0,
                    registerKValue.PortId));
+
+                segments.Last().GcodeSource = $"Initial M900 K0 T{toolhead.getId()}";
                 //Enable Synchronized
                 int targetPosition = 0;
                 segments.Add(CNCSegmentTypes.Get_T18_MultipleWriteToArrayAndWait(
@@ -125,6 +130,7 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                     TriggerType.EqualTo,
                     (int)ExtruderMotionModeType.STANDBY,
                     cncAxisId: registerExtTarget.PortId));
+                segments.Last().GcodeSource = $"Initial G92 E0 T{toolhead.getId()}";
             }
             return segments;
         }

@@ -163,6 +163,7 @@ namespace Essentium3D.Agito.Segments
                         case SegmentType.T11_SetCoordinateOffsets:
                         case SegmentType.T12_WaitUsingUserArray:
                         case SegmentType.T13_SetPositions:
+                        case SegmentType.T18_MultipleWriteToUserArrayAndWait:
                             isMotionBlocking = true;
                             break;
                         default:
