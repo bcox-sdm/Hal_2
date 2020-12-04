@@ -813,5 +813,109 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"Sample: {product.GetCalibrationTouchSample()}");
             });
         }
+
+        private void groupBox9_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void cbCalAverage_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnStartGridProbe_Click(object sender, EventArgs e)
+        {
+            SingleHeadHSE shh = (SingleHeadHSE)product;
+            Task t = Task.Run(() => {
+                try
+                {
+                    ToolHead _currentToolhead = shh.ToolHeads[shh.ActiveToolHead];
+                    double startX = double.Parse(tbCalStartX.Text);
+                    double startY = double.Parse(tbCalStartY.Text);
+                    double startZ = double.Parse(tbCalStartZ.Text);
+
+                    double incX = double.Parse(tbCalIncX.Text);
+                    double incY = double.Parse(tbCalIncY.Text);
+
+                    int numX = int.Parse(tbCalGridX.Text);
+                    int numY = int.Parse(tbCalGridY.Text);
+
+                    int nSamples = int.Parse(tbCalSamples.Text);
+
+                    shh.CalibrationMinZ = double.Parse(tbCalMinZ.Text);
+
+                    _currentToolhead.Z.MoveRelative(Directions.POSITIVE, shh.MachineParameters.BedLevelingZSafeDistance, shh.MachineParameters.BedLevelingZSpeed);
+
+                    while (_currentToolhead.Z.IsInMotion)
+                    {
+                        Thread.Sleep(100);
+                    }
+
+                    _currentToolhead.X.MoveAbsolute(startX, shh.MachineParameters.BedLevelingXYSpeed);
+                    _currentToolhead.Y.MoveAbsolute(startY, shh.MachineParameters.BedLevelingXYSpeed);
+
+                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    {
+                        Thread.Sleep(100);
+                    }
+
+                    for (int x = 0; x < numX; x++)
+                    {
+                        for (int y = 0; y < numY; y++)
+                        {
+                            _currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
+
+                            while (_currentToolhead.Z.IsInMotion)
+                            {
+                                Thread.Sleep(100);
+                            }
+
+                            shh.StartCalibrationTouchRoutine();
+
+                            while (!product.IsCalibrationTouchActive)
+                            {
+                                Thread.Sleep(300);
+                                Logger.WriteLine($"Sensor: {product.CalibrationSensor.Get()}");
+                            }
+                            Logger.WriteLine($"Sample: {product.GetCalibrationTouchSample()}");
+
+                            _currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
+
+                            while (_currentToolhead.Z.IsInMotion)
+                            {
+                                Thread.Sleep(100);
+                            }
+
+                            if (x % 2 == 0)
+                            {
+                                _currentToolhead.X.MoveRelative(Directions.POSITIVE, incY, shh.MachineParameters.BedLevelingXYSpeed);
+                            }
+                            else
+                            {
+                                _currentToolhead.X.MoveRelative(Directions.NEGATIVE, incY, shh.MachineParameters.BedLevelingXYSpeed);
+                            }
+
+                            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                            {
+                                Thread.Sleep(100);
+                            }
+                        }
+
+                        _currentToolhead.X.MoveRelative(Directions.POSITIVE, incX, shh.MachineParameters.BedLevelingXYSpeed);
+
+                        while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                        {
+                            Thread.Sleep(100);
+                        }
+                    }
+
+                }
+                catch
+                {
+
+                }
+            }
+        }
     }
 }

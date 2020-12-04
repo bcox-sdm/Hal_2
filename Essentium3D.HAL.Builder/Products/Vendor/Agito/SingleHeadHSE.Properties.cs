@@ -251,5 +251,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2, value);
         }
         public int MCodeIR2Setpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_IR2); }
+
+        public double CalibrationMinZ
+        {
+            get => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.MIN_Z_CAL));
+            set => Controller0.SetRegister(Controller0_Registers.MIN_Z_CAL, Z1.ConvertToCounts(value));
+        }
+
+        public double CalibrationProbeSource
+        {
+            get => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.PROBE_SOURCE_CAL));
+        }
     }
 }

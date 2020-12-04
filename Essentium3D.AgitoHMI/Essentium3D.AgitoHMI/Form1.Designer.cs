@@ -139,9 +139,9 @@
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
-            this.btnStartCalTouch = new System.Windows.Forms.Button();
             this.btnCheckSystem = new System.Windows.Forms.Button();
             this.btnPrepareMachine = new System.Windows.Forms.Button();
+            this.btnStartCalTouch = new System.Windows.Forms.Button();
             this.btnOpenDataBack = new System.Windows.Forms.Button();
             this.btnStopDataBack = new System.Windows.Forms.Button();
             this.btnStartDataBack = new System.Windows.Forms.Button();
@@ -162,6 +162,27 @@
             this.label14 = new System.Windows.Forms.Label();
             this.lbRelay = new System.Windows.Forms.Label();
             this.btnCloseRelay = new System.Windows.Forms.Button();
+            this.groupBox9 = new System.Windows.Forms.GroupBox();
+            this.label21 = new System.Windows.Forms.Label();
+            this.tbCalMinZ = new System.Windows.Forms.TextBox();
+            this.btnStartGridProbe = new System.Windows.Forms.Button();
+            this.label17 = new System.Windows.Forms.Label();
+            this.label20 = new System.Windows.Forms.Label();
+            this.tbCalGridY = new System.Windows.Forms.TextBox();
+            this.tbCalGridX = new System.Windows.Forms.TextBox();
+            this.label18 = new System.Windows.Forms.Label();
+            this.label19 = new System.Windows.Forms.Label();
+            this.tbCalIncY = new System.Windows.Forms.TextBox();
+            this.tbCalIncX = new System.Windows.Forms.TextBox();
+            this.label12 = new System.Windows.Forms.Label();
+            this.label15 = new System.Windows.Forms.Label();
+            this.label16 = new System.Windows.Forms.Label();
+            this.tbCalStartZ = new System.Windows.Forms.TextBox();
+            this.tbCalStartY = new System.Windows.Forms.TextBox();
+            this.tbCalStartX = new System.Windows.Forms.TextBox();
+            this.label22 = new System.Windows.Forms.Label();
+            this.tbCalSamples = new System.Windows.Forms.TextBox();
+            this.cbCalAverage = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -177,6 +198,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).BeginInit();
             this.groupBox7.SuspendLayout();
             this.groupBox8.SuspendLayout();
+            this.groupBox9.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -207,7 +229,7 @@
             this.T1Val,
             this.lbTouch1,
             this.Touch1Val});
-            this.statusStrip.Location = new System.Drawing.Point(0, 479);
+            this.statusStrip.Location = new System.Drawing.Point(0, 581);
             this.statusStrip.Name = "statusStrip";
             this.statusStrip.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip.SizingGrip = false;
@@ -299,7 +321,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Size = new System.Drawing.Size(17, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -311,7 +333,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -610,7 +632,7 @@
             this.debugText.Multiline = true;
             this.debugText.Name = "debugText";
             this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.debugText.Size = new System.Drawing.Size(734, 159);
+            this.debugText.Size = new System.Drawing.Size(734, 261);
             this.debugText.TabIndex = 13;
             // 
             // statusStrip1
@@ -634,7 +656,7 @@
             this.Touch0Val,
             this.toolStripStatusLabel1,
             this.lbCalVal});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 457);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 559);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip1.SizingGrip = false;
@@ -733,7 +755,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 17);
+            this.lblT0.Size = new System.Drawing.Size(17, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -745,7 +767,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -1239,7 +1261,6 @@
             // 
             // groupBox5
             // 
-            this.groupBox5.Controls.Add(this.btnStartCalTouch);
             this.groupBox5.Controls.Add(this.btnCheckSystem);
             this.groupBox5.Controls.Add(this.btnPrepareMachine);
             this.groupBox5.Controls.Add(this.btnResetUP);
@@ -1252,16 +1273,6 @@
             this.groupBox5.TabIndex = 77;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
-            // 
-            // btnStartCalTouch
-            // 
-            this.btnStartCalTouch.Location = new System.Drawing.Point(38, 190);
-            this.btnStartCalTouch.Name = "btnStartCalTouch";
-            this.btnStartCalTouch.Size = new System.Drawing.Size(95, 23);
-            this.btnStartCalTouch.TabIndex = 51;
-            this.btnStartCalTouch.Text = "Start Cal Touch";
-            this.btnStartCalTouch.UseVisualStyleBackColor = true;
-            this.btnStartCalTouch.Click += new System.EventHandler(this.btnStartCalTouch_Click);
             // 
             // btnCheckSystem
             // 
@@ -1282,6 +1293,16 @@
             this.btnPrepareMachine.Text = "PrepareMachine";
             this.btnPrepareMachine.UseVisualStyleBackColor = true;
             this.btnPrepareMachine.Enter += new System.EventHandler(this.btnPrepareMachine_Enter);
+            // 
+            // btnStartCalTouch
+            // 
+            this.btnStartCalTouch.Location = new System.Drawing.Point(17, 128);
+            this.btnStartCalTouch.Name = "btnStartCalTouch";
+            this.btnStartCalTouch.Size = new System.Drawing.Size(95, 23);
+            this.btnStartCalTouch.TabIndex = 51;
+            this.btnStartCalTouch.Text = "Start Cal Touch";
+            this.btnStartCalTouch.UseVisualStyleBackColor = true;
+            this.btnStartCalTouch.Click += new System.EventHandler(this.btnStartCalTouch_Click);
             // 
             // btnOpenDataBack
             // 
@@ -1450,7 +1471,7 @@
             this.groupBox8.Controls.Add(this.label14);
             this.groupBox8.Controls.Add(this.lbRelay);
             this.groupBox8.Controls.Add(this.btnCloseRelay);
-            this.groupBox8.Location = new System.Drawing.Point(1167, 361);
+            this.groupBox8.Location = new System.Drawing.Point(765, 460);
             this.groupBox8.Name = "groupBox8";
             this.groupBox8.Size = new System.Drawing.Size(168, 93);
             this.groupBox8.TabIndex = 89;
@@ -1485,11 +1506,217 @@
             this.btnCloseRelay.UseVisualStyleBackColor = true;
             this.btnCloseRelay.Click += new System.EventHandler(this.btnCloseRelay_Click);
             // 
+            // groupBox9
+            // 
+            this.groupBox9.Controls.Add(this.cbCalAverage);
+            this.groupBox9.Controls.Add(this.label22);
+            this.groupBox9.Controls.Add(this.tbCalSamples);
+            this.groupBox9.Controls.Add(this.label21);
+            this.groupBox9.Controls.Add(this.tbCalMinZ);
+            this.groupBox9.Controls.Add(this.btnStartCalTouch);
+            this.groupBox9.Controls.Add(this.btnStartGridProbe);
+            this.groupBox9.Controls.Add(this.label17);
+            this.groupBox9.Controls.Add(this.label20);
+            this.groupBox9.Controls.Add(this.tbCalGridY);
+            this.groupBox9.Controls.Add(this.tbCalGridX);
+            this.groupBox9.Controls.Add(this.label18);
+            this.groupBox9.Controls.Add(this.label19);
+            this.groupBox9.Controls.Add(this.tbCalIncY);
+            this.groupBox9.Controls.Add(this.tbCalIncX);
+            this.groupBox9.Controls.Add(this.label12);
+            this.groupBox9.Controls.Add(this.label15);
+            this.groupBox9.Controls.Add(this.label16);
+            this.groupBox9.Controls.Add(this.tbCalStartZ);
+            this.groupBox9.Controls.Add(this.tbCalStartY);
+            this.groupBox9.Controls.Add(this.tbCalStartX);
+            this.groupBox9.Location = new System.Drawing.Point(985, 388);
+            this.groupBox9.Name = "groupBox9";
+            this.groupBox9.Size = new System.Drawing.Size(350, 165);
+            this.groupBox9.TabIndex = 90;
+            this.groupBox9.TabStop = false;
+            this.groupBox9.Text = "Calibration";
+            this.groupBox9.Enter += new System.EventHandler(this.groupBox9_Enter);
+            // 
+            // label21
+            // 
+            this.label21.AutoSize = true;
+            this.label21.Location = new System.Drawing.Point(147, 133);
+            this.label21.Name = "label21";
+            this.label21.Size = new System.Drawing.Size(34, 13);
+            this.label21.TabIndex = 67;
+            this.label21.Text = "Min Z";
+            // 
+            // tbCalMinZ
+            // 
+            this.tbCalMinZ.Location = new System.Drawing.Point(190, 130);
+            this.tbCalMinZ.Name = "tbCalMinZ";
+            this.tbCalMinZ.Size = new System.Drawing.Size(54, 20);
+            this.tbCalMinZ.TabIndex = 66;
+            this.tbCalMinZ.Text = "-1";
+            // 
+            // btnStartGridProbe
+            // 
+            this.btnStartGridProbe.Location = new System.Drawing.Point(17, 99);
+            this.btnStartGridProbe.Name = "btnStartGridProbe";
+            this.btnStartGridProbe.Size = new System.Drawing.Size(95, 23);
+            this.btnStartGridProbe.TabIndex = 65;
+            this.btnStartGridProbe.Text = "Start Grid Probe";
+            this.btnStartGridProbe.UseVisualStyleBackColor = true;
+            this.btnStartGridProbe.Click += new System.EventHandler(this.btnStartGridProbe_Click);
+            // 
+            // label17
+            // 
+            this.label17.AutoSize = true;
+            this.label17.Location = new System.Drawing.Point(233, 50);
+            this.label17.Name = "label17";
+            this.label17.Size = new System.Drawing.Size(39, 13);
+            this.label17.TabIndex = 64;
+            this.label17.Text = "Y Num";
+            // 
+            // label20
+            // 
+            this.label20.AutoSize = true;
+            this.label20.Location = new System.Drawing.Point(233, 24);
+            this.label20.Name = "label20";
+            this.label20.Size = new System.Drawing.Size(39, 13);
+            this.label20.TabIndex = 63;
+            this.label20.Text = "X Num";
+            // 
+            // tbCalGridY
+            // 
+            this.tbCalGridY.Location = new System.Drawing.Point(276, 47);
+            this.tbCalGridY.Name = "tbCalGridY";
+            this.tbCalGridY.Size = new System.Drawing.Size(54, 20);
+            this.tbCalGridY.TabIndex = 62;
+            this.tbCalGridY.Text = "5";
+            // 
+            // tbCalGridX
+            // 
+            this.tbCalGridX.Location = new System.Drawing.Point(276, 21);
+            this.tbCalGridX.Name = "tbCalGridX";
+            this.tbCalGridX.Size = new System.Drawing.Size(54, 20);
+            this.tbCalGridX.TabIndex = 61;
+            this.tbCalGridX.Text = "5";
+            // 
+            // label18
+            // 
+            this.label18.AutoSize = true;
+            this.label18.Location = new System.Drawing.Point(122, 50);
+            this.label18.Name = "label18";
+            this.label18.Size = new System.Drawing.Size(32, 13);
+            this.label18.TabIndex = 60;
+            this.label18.Text = "Y Inc";
+            // 
+            // label19
+            // 
+            this.label19.AutoSize = true;
+            this.label19.Location = new System.Drawing.Point(122, 24);
+            this.label19.Name = "label19";
+            this.label19.Size = new System.Drawing.Size(32, 13);
+            this.label19.TabIndex = 59;
+            this.label19.Text = "X Inc";
+            // 
+            // tbCalIncY
+            // 
+            this.tbCalIncY.Location = new System.Drawing.Point(165, 47);
+            this.tbCalIncY.Name = "tbCalIncY";
+            this.tbCalIncY.Size = new System.Drawing.Size(54, 20);
+            this.tbCalIncY.TabIndex = 57;
+            this.tbCalIncY.Text = "1.0";
+            // 
+            // tbCalIncX
+            // 
+            this.tbCalIncX.Location = new System.Drawing.Point(165, 21);
+            this.tbCalIncX.Name = "tbCalIncX";
+            this.tbCalIncX.Size = new System.Drawing.Size(54, 20);
+            this.tbCalIncX.TabIndex = 56;
+            this.tbCalIncX.Text = "1.0";
+            // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(15, 76);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(39, 13);
+            this.label12.TabIndex = 55;
+            this.label12.Text = "Start Z";
+            // 
+            // label15
+            // 
+            this.label15.AutoSize = true;
+            this.label15.Location = new System.Drawing.Point(15, 50);
+            this.label15.Name = "label15";
+            this.label15.Size = new System.Drawing.Size(39, 13);
+            this.label15.TabIndex = 54;
+            this.label15.Text = "Start Y";
+            // 
+            // label16
+            // 
+            this.label16.AutoSize = true;
+            this.label16.Location = new System.Drawing.Point(15, 24);
+            this.label16.Name = "label16";
+            this.label16.Size = new System.Drawing.Size(39, 13);
+            this.label16.TabIndex = 53;
+            this.label16.Text = "Start X";
+            // 
+            // tbCalStartZ
+            // 
+            this.tbCalStartZ.Location = new System.Drawing.Point(58, 73);
+            this.tbCalStartZ.Name = "tbCalStartZ";
+            this.tbCalStartZ.Size = new System.Drawing.Size(54, 20);
+            this.tbCalStartZ.TabIndex = 51;
+            this.tbCalStartZ.Text = "0";
+            // 
+            // tbCalStartY
+            // 
+            this.tbCalStartY.Location = new System.Drawing.Point(58, 47);
+            this.tbCalStartY.Name = "tbCalStartY";
+            this.tbCalStartY.Size = new System.Drawing.Size(54, 20);
+            this.tbCalStartY.TabIndex = 50;
+            this.tbCalStartY.Text = "0";
+            // 
+            // tbCalStartX
+            // 
+            this.tbCalStartX.Location = new System.Drawing.Point(58, 21);
+            this.tbCalStartX.Name = "tbCalStartX";
+            this.tbCalStartX.Size = new System.Drawing.Size(54, 20);
+            this.tbCalStartX.TabIndex = 49;
+            this.tbCalStartX.Text = "100";
+            // 
+            // label22
+            // 
+            this.label22.AutoSize = true;
+            this.label22.Location = new System.Drawing.Point(117, 76);
+            this.label22.Name = "label22";
+            this.label22.Size = new System.Drawing.Size(47, 13);
+            this.label22.TabIndex = 69;
+            this.label22.Text = "Samples";
+            // 
+            // tbCalSamples
+            // 
+            this.tbCalSamples.Location = new System.Drawing.Point(165, 73);
+            this.tbCalSamples.Name = "tbCalSamples";
+            this.tbCalSamples.Size = new System.Drawing.Size(54, 20);
+            this.tbCalSamples.TabIndex = 68;
+            this.tbCalSamples.Text = "3";
+            // 
+            // cbCalAverage
+            // 
+            this.cbCalAverage.AutoSize = true;
+            this.cbCalAverage.Location = new System.Drawing.Point(236, 75);
+            this.cbCalAverage.Name = "cbCalAverage";
+            this.cbCalAverage.Size = new System.Drawing.Size(72, 17);
+            this.cbCalAverage.TabIndex = 88;
+            this.cbCalAverage.Text = "Average?";
+            this.cbCalAverage.UseVisualStyleBackColor = true;
+            this.cbCalAverage.CheckedChanged += new System.EventHandler(this.cbCalAverage_CheckedChanged);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1347, 501);
+            this.ClientSize = new System.Drawing.Size(1347, 603);
+            this.Controls.Add(this.groupBox9);
             this.Controls.Add(this.groupBox8);
             this.Controls.Add(this.groupBox7);
             this.Controls.Add(this.lbFeedrateOverride);
@@ -1557,6 +1784,8 @@
             this.groupBox7.PerformLayout();
             this.groupBox8.ResumeLayout(false);
             this.groupBox8.PerformLayout();
+            this.groupBox9.ResumeLayout(false);
+            this.groupBox9.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -1698,6 +1927,27 @@
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label lbRelay;
         private System.Windows.Forms.Button btnStartCalTouch;
+        private System.Windows.Forms.GroupBox groupBox9;
+        private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.Label label15;
+        private System.Windows.Forms.Label label16;
+        private System.Windows.Forms.TextBox tbCalStartZ;
+        private System.Windows.Forms.TextBox tbCalStartY;
+        private System.Windows.Forms.TextBox tbCalStartX;
+        private System.Windows.Forms.Label label21;
+        private System.Windows.Forms.TextBox tbCalMinZ;
+        private System.Windows.Forms.Button btnStartGridProbe;
+        private System.Windows.Forms.Label label17;
+        private System.Windows.Forms.Label label20;
+        private System.Windows.Forms.TextBox tbCalGridY;
+        private System.Windows.Forms.TextBox tbCalGridX;
+        private System.Windows.Forms.Label label18;
+        private System.Windows.Forms.Label label19;
+        private System.Windows.Forms.TextBox tbCalIncY;
+        private System.Windows.Forms.TextBox tbCalIncX;
+        private System.Windows.Forms.CheckBox cbCalAverage;
+        private System.Windows.Forms.Label label22;
+        private System.Windows.Forms.TextBox tbCalSamples;
     }
 }
 
