@@ -23,8 +23,8 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <InstallUrl>https://hseagito.blob.core.windows.net/agitohmi/</InstallUrl>
-    <UpdateUrl>https://hseagito.blob.core.windows.net/agitohmi/</UpdateUrl>
+    <InstallUrl>https://publicclickonce.blob.core.windows.net/agito/agitohmi/</InstallUrl>
+    <UpdateUrl>https://publicclickonce.blob.core.windows.net/agito/agitohmi/</UpdateUrl>
     <ProductName>Agito HMI</ProductName>
     <PublisherName>Essentium Inc.</PublisherName>
     <SuiteName>R&amp;D Tools</SuiteName>
@@ -33,7 +33,7 @@
     <OpenBrowserOnPublish>false</OpenBrowserOnPublish>
     <AutorunEnabled>true</AutorunEnabled>
     <TrustUrlParameters>true</TrustUrlParameters>
-    <ApplicationRevision>14</ApplicationRevision>
+    <ApplicationRevision>16</ApplicationRevision>
     <ApplicationVersion>0.1.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -60,11 +60,10 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestCertificateThumbprint>05D3F1A5FCB402F744CBF918480505C087711FD3</ManifestCertificateThumbprint>
+    <ManifestCertificateThumbprint>BFE8F7A2AF73C8206E7D14ADDDB034E96452D0FD</ManifestCertificateThumbprint>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestKeyFile>
-    </ManifestKeyFile>
+    <ManifestKeyFile>Essentium3D.AgitoHMI_TemporaryKey.pfx</ManifestKeyFile>
   </PropertyGroup>
   <PropertyGroup>
     <GenerateManifests>true</GenerateManifests>
