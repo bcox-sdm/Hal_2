@@ -18,13 +18,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core", "E
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "StateMachine", "StateMachine", "{790C4737-47D3-4F61-A0AB-F70682701B08}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMachineTests", "Essentium3D.Agito.StateMachineTests\Essentium3D.Agito.StateMachineTests.csproj", "{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Segments", "Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj", "{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.ConfigurationReader", "Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj", "{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Archimedes", "Essentium3D.Archimedes\Essentium3D.Archimedes.csproj", "{7C27D93D-690C-4437-A493-3F7B589E63A7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.GnodeToCNCSegments.Tests", "Essentium3D.HAL.Builder.Tests\Essentium3D.Agito.GnodeToCNCSegments.Tests.csproj", "{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593}"
 EndProject
@@ -64,6 +60,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMach
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder.JSONBuilder", "Essentium3D.HAL.Builder.JSONBuilder\Essentium3D.HAL.Builder.JSONBuilder.csproj", "{65A70806-3554-4AE4-B626-4B2C790DF325}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{BC83E889-7A39-43A7-B72D-F1BC4CABA036}"
+	ProjectSection(SolutionItems) = preProject
+		Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg
+		Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg
+		NuGet.config = NuGet.config
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -90,10 +93,6 @@ Global
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3}.Release|Any CPU.Build.0 = Release|Any CPU
-		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5}.Release|Any CPU.Build.0 = Release|Any CPU
 		{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -102,10 +101,6 @@ Global
 		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}.Release|Any CPU.Build.0 = Release|Any CPU
-		{7C27D93D-690C-4437-A493-3F7B589E63A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{7C27D93D-690C-4437-A493-3F7B589E63A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{7C27D93D-690C-4437-A493-3F7B589E63A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{7C27D93D-690C-4437-A493-3F7B589E63A7}.Release|Any CPU.Build.0 = Release|Any CPU
 		{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -173,7 +168,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{A23DD104-AD06-43B6-94A8-B9AEA53ABBC4} = {790C4737-47D3-4F61-A0AB-F70682701B08}
 		{6323F103-2B31-4515-BEE2-A13A28BF70B3} = {F82CEE71-8792-47AB-A904-E0012AB2BB9B}
-		{FBBB64A6-BE8A-48E9-A0DB-292CC84492D5} = {790C4737-47D3-4F61-A0AB-F70682701B08}
 		{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD} = {329EAA6C-3281-437A-86FB-9FF0998809E8}
 		{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593} = {329EAA6C-3281-437A-86FB-9FF0998809E8}
 		{CC83F462-1482-49F2-86EC-D6359144BB61} = {F82CEE71-8792-47AB-A904-E0012AB2BB9B}

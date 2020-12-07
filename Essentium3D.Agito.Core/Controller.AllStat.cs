@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -216,7 +217,7 @@ namespace Essentium3D.Agito.Core
                 StringBuilder sb = new StringBuilder();
                 var pair = ProgError.Select((Value, Index) => (Value, Index))
                  .Single(p => p.Value != 0);
-                sb.AppendLine($"Error in User Program {pair.Index}: {ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(pair.Value)}");
+                sb.AppendLine($"Error in Task {pair.Index-1}: {ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(pair.Value)}");
                 OnAllStatErrorEvent(sb.ToString());
             }
 

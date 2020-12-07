@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using MathNet.Numerics;
 using System;
 using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -19,6 +20,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public UserParametersType UserParameters { get; set; }
 
         private AgitoParametersType AgitoParameters { get; set; }
+
+        public IStatusHandler StatusHandler { get; set; }
 
         public double XYDistance { get => UserParameters.XYDistance;  set => UserParameters.XYDistance = value;  }
 
@@ -196,7 +199,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     return 0.0;
                 }
-                return (double)Controller0.CNCA.InMotionId / (double)SegmentTotal * 100.0;
+                return StatusHandler.CNCStatus.InMotionId.Value / (double)SegmentTotal * 100.0;
             }
         }
 
@@ -220,10 +223,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     double speed;
                     
-                    if (Controller0.CNCA.Parameters.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
+                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
                         speed = 0;
                     else
-                        speed = X0.ConvertToUserUnits(Controller0.CNCA.Parameters.DPosRef);
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
                     return speed;
                 }
                 else
@@ -233,23 +236,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool MCodeBedRequest
         {
-            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_BED);
+            get => StatusHandler.MiscStatus.MCodeBedRequest.Value;
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_BED, value);
         }
-        public int MCodeBedSetpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_BED); }
+        public int MCodeBedSetpoint { get => StatusHandler.MiscStatus.MCodeBedSetPoint.Value; }
 
         public bool MCodeIR1Request
         {
-            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR1);
+            get => StatusHandler.MiscStatus.MCodeIR1Request.Value;
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR1, value);
         }
-        public int MCodeIR1Setpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_IR1); }
+        public int MCodeIR1Setpoint { get => StatusHandler.MiscStatus.MCodeIR1SetPoint.Value; }
 
         public bool MCodeIR2Request
         {
-            get => Controller0.GetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2);
+            get => StatusHandler.MiscStatus.MCodeIR2Request.Value;
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2, value);
         }
+        public int MCodeIR2Setpoint { get => StatusHandler.MiscStatus.MCodeIR2SetPoint.Value; }
         public int MCodeIR2Setpoint { get => Controller0.GetRegister<int>(Controller0_Registers.MCODE_SETPOINT_IR2); }
 
         public double CalibrationMinZ

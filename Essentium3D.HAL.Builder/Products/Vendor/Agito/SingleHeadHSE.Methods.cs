@@ -85,10 +85,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void Disconnect()
         {
+            StatusHandler.Stop();
             foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
             {
-                controller.StopAllStatTimer();
 
+                controller.StopAllStatTimer();
                 controller.Disconnect();
             }
         }
@@ -205,6 +206,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private Stopwatch trendStopWatch = new Stopwatch();
         public dynamic GetStatus()
         {
+
+
+            IStatusHandler status = StatusHandler;
+            IToolHeadStatus statusToolHead = StatusHandler.ToolHeadStatusList[ActiveToolHead];
+            ICNCStatus statusCNC = StatusHandler.CNCStatus;
+            IBedStatus statusBed = StatusHandler.BedStatus;
+
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
                 trendStopWatch.Start();
@@ -214,7 +222,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 lightOnOff = false,
                 AbIndex = 0,
-                AblTouchSensor = ToolHeads[ActiveToolHead].TouchSensor.Get(),
+                AblTouchSensor = statusToolHead.TouchSensor.Value,
                 ActiveAblDone = true, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
@@ -245,13 +253,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
-                FanDuty = ToolHeads[ActiveToolHead].PartFan.DutyCycle,
+                FanDuty = statusToolHead.PartFanDuty.Value,
                 FirstLayerOffset = 0,
-                Hozzle = ToolHeads[ActiveToolHead].Heater.StatusParams.MotorOn == ON_OFF.ON,
+                Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
                 HozzleCTE = 0,
-                HozzleTargetTemperature = (double)GetHeaterSetPoint(ActiveToolHead),
-                HozzleTemperature = (double)GetHeaterTemp(ActiveToolHead),
-                InPhaseX = true, // we aren't out of phase
+                HozzleTargetTemperature = statusToolHead.HTargetTemperature.Value,
+                HozzleTemperature = statusToolHead.HTemperature.Value,
+            InPhaseX = true, // we aren't out of phase
                 IOBoardStatus = null,
                 Ir1Request = false,
                 Ir1Target = 0,
@@ -271,9 +279,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
                 OffSet = ToolHeads[ActiveToolHead].TriggerDistance,
                 Override = FeedrateOverride,
-                PartFan = ToolHeads[ActiveToolHead].PartFan.Enable,
+                PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
                 Pause = false,
-                PositionE = ToolHeads[ActiveToolHead].Extruder.PositionParams.Pos,
+                PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>( new LimitValues[] {
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
@@ -297,9 +305,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         MinTargetValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MinPositionLimit
                     }
                 } ),
-                PositionX = ToolHeads[ActiveToolHead].X.PositionParams.Pos,
-                PositionY = ToolHeads[ActiveToolHead].Y.PositionParams.Pos,
-                PositionZ1 = Z1.PositionParams.Pos,
+                PositionX = statusToolHead.PositionX.Value,
+                PositionY = statusToolHead.PositionY.Value,
+                PositionZ1 = statusToolHead.PositionZ.Value,
                 PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
                 {
                     ExtrucionCompensation = 1,
@@ -323,15 +331,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 SpeedMode = false, // ?
                 Status = 0,
                 SubStatus = 0, // also needs to be set in process, may not be applicable
-                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.CurrentParams.MotorCurr / 1000 },
-                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = Heaters[ActiveToolHead].CurrentParams.MotorCurr / 1000 },
-                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = (double)GetHeaterSetPoint(ActiveToolHead) },
-                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = GetHeaterTemp(ActiveToolHead) },
-                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = Z1.PositionParams.Pos },
-                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = Feedrate },
-                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Extruder.VelocityParams.VelAverage },
-                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].X.VelocityParams.VelAverage },
-                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = ToolHeads[ActiveToolHead].Y.VelocityParams.VelAverage },
+                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.ECurrent.Value },
+                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HCurrent.Value },
+                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTargetTemperature.Value },
+                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTemperature.Value },
+                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.PositionZ.Value },
+                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelZ.Value },
+                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelE.Value },
+                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelX.Value },
+                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelY.Value },
                 VacuumError = false,
                 VacuumOnOff = false,
                 Warnings = false,
@@ -646,6 +654,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             Controller0.StartAllStatTimer();
             Controller2.StartAllStatTimer();
+
+            StatusHandler.Start();
         }
 
         /// <summary>
@@ -655,6 +665,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             Controller0.StopAllStatTimer();
             Controller2.StopAllStatTimer();
+            StatusHandler.Stop();
         }
 
         /// <summary>
@@ -665,7 +676,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public string ReportPrintProgress()
         {
-            return $"{Controller0.CNCA.Parameters.InMotionId}/{Controller0.CNCA.Parameters.LastUsedId}/{SegmentTotal}";
+            return $"{StatusHandler.CNCStatus.InMotionId.RawValue}/{StatusHandler.CNCStatus.LastInBufferId.RawValue}/{SegmentTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)
