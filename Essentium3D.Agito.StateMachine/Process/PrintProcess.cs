@@ -142,9 +142,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Get Values
         
 
-        public IPrinterImage GetStatus()
+        public IPrinterStatus GetStatus()
         {
-            PrinterImage im = (PrinterImage)_product.GetStatus();
+            PrinterStatus im = (PrinterStatus)_product.GetStatus();
             im.AutoBedLevelPoints = new FileWatcherList<GoToPoint>();
             im.AutoBedLevelIterations = new FileWatcherList<Iteration>();
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
@@ -851,7 +851,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetIR1Output(bool Output)
         {
-            _IOBoardHandler.SetIR1Output(Output, (PrinterImage)GetStatus());
+            _IOBoardHandler.SetIR1Output(Output, (PrinterStatus)GetStatus());
             _IOBoardHandler.SetIR2Output(Output);
         }
 

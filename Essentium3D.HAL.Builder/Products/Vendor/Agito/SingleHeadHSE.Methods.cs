@@ -218,7 +218,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 trendStopWatch.Start();
 
             long ts = trendStopWatch.ElapsedTicks;
-            PrinterImage im = new PrinterImage()
+            PrinterStatus im = new PrinterStatus()
             {
                 lightOnOff = false,
                 AbIndex = 0,
@@ -245,6 +245,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 BedPlanarizationResult = null,
                 BedRequest = false,
                 BedTarget = 0,
+                BlPointsFn = "",
                 CoolDownTime = 6, // S model cooldown
                 //DecayHeight = 0,
                 DemandPathVelocity = 0,
