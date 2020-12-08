@@ -384,17 +384,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 
             }
 
-            //Set Home Positions
 
             SyncAxes_Disable();
+
+            // Disable motors so SetPosition behaves well
+            Z1.Disable();
+            Z2.Disable();
+            Z3.Disable();
+
+            //Set home positions
             Z1.SetPosition(MachineParameters.ZHomePosition);
             Z2.SetPosition(MachineParameters.ZHomePosition);
             Z3.SetPosition(MachineParameters.ZHomePosition);
+
+            // Re-enable everything for sync
+            Z1.Enable();
+            Z2.Enable();
+            Z3.Enable();
+
+            // Set limits
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
-            //Z2.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ2, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ2);
-            //Z3.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ3, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ3);
+
             //  TODO: Change to configuration file
             SyncAxes_Reset();
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
