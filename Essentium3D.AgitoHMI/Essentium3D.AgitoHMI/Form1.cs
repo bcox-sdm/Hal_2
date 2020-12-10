@@ -451,12 +451,14 @@ namespace Essentium3D.AgitoHMI
 
         private void btnStartTouch_Click(object sender, EventArgs e)
         {
+            _mreEvent.Set();
             product.StartTouchRoutine();
             Logger.WriteLine($"Touch Routine on T{product.ActiveToolHead} started");
             Task t = Task.Run(() => {
                 while(product.IsTouchActive)
                 {
-                    Thread.Sleep(300);
+                    if (!_mreEvent.WaitOne(300))
+                        return;
                     Logger.WriteLine($"Sensor: {product.ToolHeads[product.ActiveToolHead].TouchSensor.Get()}");
                 }
                 Logger.WriteLine($"Sample: {product.GetTouchSample()}");
@@ -827,12 +829,19 @@ namespace Essentium3D.AgitoHMI
 
         private void btnStartCalTouch_Click(object sender, EventArgs e)
         {
+
+            _mreEvent.Set();
+
+            // Set safe minimum z to bottom trigger
+            ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
+
             product.StartCalibrationTouchRoutine();
             Logger.WriteLine($"Touch Routine on Calibration Sensor started");
             Task t = Task.Run(() => {
                 while (!product.IsCalibrationTouchActive)
                 {
-                    Thread.Sleep(300);
+                    if (!_mreEvent.WaitOne(300))
+                        return;
                     Logger.WriteLine($"Sensor: {product.CalibrationSensor.Get()}");
                 }
                 Logger.WriteLine($"Sample: {product.GetCalibrationTouchSample()}");
@@ -936,6 +945,12 @@ namespace Essentium3D.AgitoHMI
                                     Console.Write(".");
                                 }
 
+                                while (_currentToolhead.Z.IsInMotion)
+                                {
+                                    if (!_mreEvent.WaitOne(100))
+                                        return;
+                                }
+
                                 Console.WriteLine("Done");
 
                                 double sample = product.GetCalibrationTouchSample();
@@ -947,6 +962,12 @@ namespace Essentium3D.AgitoHMI
 
                                 // add to sample list
                                 rawSamples.Add(new List<double>() { _currentToolhead.X.Position, _currentToolhead.Y.Position, sample });
+
+                                while (_currentToolhead.Z.IsInMotion)
+                                {
+                                    if (!_mreEvent.WaitOne(100))
+                                        return;
+                                }
 
                                 // Move to safe Z
                                 _currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
