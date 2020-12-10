@@ -20,6 +20,7 @@ using Essentium3D.ModelLibrary;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -36,6 +37,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         protected Int64 PrintStartTicks = 0;
+
+        public event EventHandler PrinterStateChanged;
 
         #endregion Fields
 
@@ -139,9 +142,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Get Values
         
 
-        public IPrinterImage GetStatus()
+        public IPrinterStatus GetStatus()
         {
-            PrinterImage im = (PrinterImage)_product.GetStatus();
+            PrinterStatus im = (PrinterStatus)_product.GetStatus();
             im.AutoBedLevelPoints = new FileWatcherList<GoToPoint>();
             im.AutoBedLevelIterations = new FileWatcherList<Iteration>();
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
@@ -160,7 +163,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;
-                    im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
+                    //im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
                     im.Ir1Request = RunningStateConfiguration.ThalesIR1RequestToggle;
@@ -181,7 +184,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 default:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
-                    im.ElapsedPrintingTime = 0;
+                    //im.ElapsedPrintingTime = 0;
                     break;
             }
             return im;
@@ -234,7 +237,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CalculateAutoBedLevelPoints()
         {
             //Need to ask iTexico about this
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
         }
 
         /// <summary>
@@ -243,7 +246,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CalculateBedPlanarizationPoints()
         {
             //Need to ask iTexico about this
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
         }
 
         /// <summary>
@@ -296,7 +299,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void InitialExecution()
         {
             //Need to ask iTexico
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
         }
 
         /// <summary>
@@ -848,7 +851,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetIR1Output(bool Output)
         {
-            _IOBoardHandler.SetIR1Output(Output, (PrinterImage)GetStatus());
+            _IOBoardHandler.SetIR1Output(Output, (PrinterStatus)GetStatus());
             _IOBoardHandler.SetIR2Output(Output);
         }
 
@@ -907,6 +910,23 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetHozzleCTE(double value)
         {
             throw new NotImplementedException();
+        }
+
+        public void ForceNewZPosition(double value)
+        {
+            ((SingleHeadHSE)_product).Z1.Disable();
+            ((SingleHeadHSE)_product).Z1.SetPosition(value);
+            ((SingleHeadHSE)_product).Z1.Enable();
+        }
+
+        public void TurnHeatersOff()
+        {
+            _IOBoardHandler.TurnHeatersOff(GetStatus());
+        }
+
+        public void DisconnectIOBoard()
+        {
+            _IOBoardHandler.Disconnect();
         }
 
         #endregion Set Values

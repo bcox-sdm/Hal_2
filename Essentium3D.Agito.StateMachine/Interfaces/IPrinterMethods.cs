@@ -82,6 +82,6 @@ namespace Essentium3D.Agito.StateMachine.Interfaces
         void SetDecayHeight(double value);
         void SetHozzleCTE(double value);
 
-        IPrinterImage GetStatus();
+        IPrinterStatus GetStatus();
     }
 }
