@@ -87,7 +87,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             double[] offsets = toolHead.Offsets;
 
             T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, 
-                (int)((node.Machine.ExtruderTemp) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
+                (int)((node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
             result.Add(setRatio.GetSegment());
 
             return result;
@@ -106,7 +106,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
                 registerTempRef.ArrayType,
                 registerTempRef.Index-1,   
-                new int[] {0 , (int)(node.Machine.ExtruderTemp) *AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG}, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
+                new int[] {0 , (int)(node.Machine.ExtruderTemp + offsets[3]) *AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG}, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
                 registerAboveTemp.Index,
                 TriggerType.EqualTo,
                 AuxiliaryConstants.ABOVE_TEMP_FLAG,
