@@ -17,6 +17,7 @@ using System.Configuration;
 using System.Diagnostics;
 using System.Linq;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using MathNet.Numerics.Statistics;
 
@@ -859,7 +860,21 @@ namespace Essentium3D.AgitoHMI
 
         private ManualResetEvent _mreEvent = new ManualResetEvent(true);
 
-        private (Matrix, List<List<double>>) GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1)
+        private Vector<double> colMean(Matrix<double> A)
+        {
+            Matrix<double> B = Matrix<double>.Build.Dense(1, A.RowCount, (i, j) => 1);
+
+            return (B * A).Row(0) / A.ColumnCount;
+        }
+
+        private Vector<double> rowMean(Matrix<double> A)
+        {
+            Matrix<double> B = Matrix<double>.Build.Dense( A.ColumnCount, 1, (i, j) => 1);
+
+            return (A * B).Column(0) / A.RowCount;
+        }
+
+        private (Matrix<double>, List<List<double>>) GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1)
         {
             (double startX, double startY, double startZ) = startCord;
             (double incX, double incY) = increments;
@@ -868,7 +883,7 @@ namespace Essentium3D.AgitoHMI
             List<List<double>> rawSamples = new List<List<double>>();
             List<List<double>> avgSamples = new List<List<double>>();
 
-            Matrix samples = new DenseMatrix(numY, numX);
+            Matrix<double> samples = new DenseMatrix(numY, numX);
 
             SingleHeadHSE shh = (SingleHeadHSE)product;
             ToolHead currentToolhead = toolHead < 0 ? shh.ToolHeads[shh.ActiveToolHead] : shh.ToolHeads[toolHead];
@@ -1045,7 +1060,7 @@ namespace Essentium3D.AgitoHMI
 
                     double minZ = double.Parse(tbCalMinZ.Text);
 
-                    (Matrix mSamples, List<List<double>> lSamples) = GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ);
+                    (Matrix<double> mSamples, List<List<double>> lSamples) = GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ);
 
                     Console.WriteLine($"Result Matrix:\n{mSamples.ToMatrixString()}");
                 }
@@ -1074,7 +1089,7 @@ namespace Essentium3D.AgitoHMI
 
                     double minZ = double.Parse(tbAutoMinZ.Text);
                     double refTemp = double.Parse(tbAutoRefTemp.Text);
-                    Matrix mSamplesCoarse, mSamplesFine;
+                    Matrix<double> mSamplesCoarse, mSamplesFine;
                     List<List<double>> lSamplesCoarse, lSamplesFine;
                     double minSample, maxSample;
                     int samplePos, r, c;
@@ -1097,9 +1112,17 @@ namespace Essentium3D.AgitoHMI
                     if (!_mreEvent.WaitOne(1))
                         return;
 
+                    var rowMeanV = rowMean(mSamplesCoarse);
+                    var colMeanV = colMean(mSamplesCoarse);
+
+                    var maxRowMean = rowMeanV.AsArray().Max();
+                    var maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
+                    var maxColMean = colMeanV.AsArray().Max();
+                    var maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
+
                     maxSample = mSamplesCoarse.AsColumnMajorArray().Max();
                     samplePos = Array.IndexOf(mSamplesCoarse.Storage.AsColumnMajorArray(), maxSample);
-                    (r, c) = (samplePos % coarseN, samplePos / coarseN);
+                    (r, c) = (maxRowMeanPos, maxColMeanPos);
                     (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
 
                     Console.WriteLine("Result Matrix");
