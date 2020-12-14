@@ -218,7 +218,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 trendStopWatch.Start();
 
             long ts = trendStopWatch.ElapsedTicks;
-            PrinterImage im = new PrinterImage()
+            PrinterStatus im = new PrinterStatus()
             {
                 lightOnOff = false,
                 AbIndex = 0,
@@ -245,21 +245,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 BedPlanarizationResult = null,
                 BedRequest = false,
                 BedTarget = 0,
+                BlPointsFn = "",
                 CoolDownTime = 6, // S model cooldown
-                DecayHeight = 0,
+                //DecayHeight = 0,
                 DemandPathVelocity = 0,
                 DoorPolarity = false,
-                ElapsedPrintingTime = 0,
+                //ElapsedPrintingTime = 0,
                 Enable = false, // should likely get filled by state machine
                 EnableTopo = false,
                 Error = new ErrorInformation(), // no errors
                 FanDuty = statusToolHead.PartFanDuty.Value,
-                FirstLayerOffset = 0,
+                //FirstLayerOffset = 0,
                 Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
-                HozzleCTE = 0,
+                //HozzleCTE = 0,
+                HozzleCte = 0,
                 HozzleTargetTemperature = statusToolHead.HTargetTemperature.Value,
                 HozzleTemperature = statusToolHead.HTemperature.Value,
-            InPhaseX = true, // we aren't out of phase
+                HozzleTemperatureRef = statusToolHead.HTargetTemperature.Value,
+                InPhaseX = true, // we aren't out of phase
                 IOBoardStatus = null,
                 Ir1Request = false,
                 Ir1Target = 0,
@@ -384,17 +387,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 
             }
 
-            //Set Home Positions
 
             SyncAxes_Disable();
+
+            // Disable motors so SetPosition behaves well
+            Z1.Disable();
+            Z2.Disable();
+            Z3.Disable();
+
+            //Set home positions
             Z1.SetPosition(MachineParameters.ZHomePosition);
             Z2.SetPosition(MachineParameters.ZHomePosition);
             Z3.SetPosition(MachineParameters.ZHomePosition);
+
+            // Re-enable everything for sync
+            Z1.Enable();
+            Z2.Enable();
+            Z3.Enable();
+
+            // Set limits
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
-            //Z2.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ2, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ2);
-            //Z3.SetPositionLimits(MachineParameters.ZMinLimit + MachineParameters.PhaseZ3, MachineParameters.ZMaxLimit + MachineParameters.PhaseZ3);
+
             //  TODO: Change to configuration file
             SyncAxes_Reset();
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);

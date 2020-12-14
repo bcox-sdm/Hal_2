@@ -102,7 +102,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                         {
 
                             IOBoardStatus status = new IOBoardStatus();
-                            _ioboard.UpdateValues(ref status, (PrinterImage)_product.GetStatus());
+                            _ioboard.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
 
                             if (_product.MCodeBedRequest)
                             {
