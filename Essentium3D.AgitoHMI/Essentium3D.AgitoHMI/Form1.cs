@@ -935,7 +935,7 @@ namespace Essentium3D.AgitoHMI
                         {
                             if (!_mreEvent.WaitOne(100))
                                 return (samples, rawSamples);
-                            Console.Write(".");
+                            //Console.Write(".");
                         }
 
                         while (currentToolhead.Z.IsInMotion)
@@ -946,9 +946,9 @@ namespace Essentium3D.AgitoHMI
 
                         Console.WriteLine("Done");
 
-                        double sample = product.GetCalibrationTouchSample(); // + (new Random()).NextDouble() / 0.8;
+                        double sample = product.GetCalibrationTouchSample() + (new Random()).NextDouble() / 4;
 
-                        Logger.WriteLine($"Sample: {sample}");
+                        Logger.WriteLine($"Sample @ ({startX + incX * x:F3} {startY + incY * y:F3}): {sample:F3}");
 
                         // add to cumulative sum
                         cumsum += sample;
@@ -956,7 +956,7 @@ namespace Essentium3D.AgitoHMI
                         // add to sample list
                         rawSamples.Add(new List<double>() { startX + incX * x, startY + incY * y, sample });
 
-                        if (y % 2 == 0)
+                        if (x % 2 == 0)
                         {
 
                             samples[y, x] = sample;
@@ -1014,7 +1014,7 @@ namespace Essentium3D.AgitoHMI
             results.WriteLine("Results:");
             foreach (List<double> p in avgSamples)
             {
-                results.WriteLine($"{p[0]},{p[1]},{p[2]}");
+                results.WriteLine($"{p[0]:F3},{p[1]:F3},{p[2]:F3}");
             }
 
             Logger.WriteLine(results.ToString());
@@ -1121,7 +1121,7 @@ namespace Essentium3D.AgitoHMI
                     (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
                     Console.WriteLine("Result Matrix");
-                    Console.WriteLine($"{mSamplesCoarse.ToMatrixString()}");
+                    Console.WriteLine($"{mSamplesFine.ToMatrixString()}");
                     Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
 
                     // T0 Validation Probe
@@ -1139,7 +1139,7 @@ namespace Essentium3D.AgitoHMI
                     (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
                     Console.WriteLine("Result Matrix");
-                    Console.WriteLine($"{mSamplesCoarse.ToMatrixString()}");
+                    Console.WriteLine($"{mSamplesFine.ToMatrixString()}");
                     Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
 
                     // Move Everything Back
