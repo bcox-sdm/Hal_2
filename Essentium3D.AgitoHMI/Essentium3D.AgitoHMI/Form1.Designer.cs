@@ -185,17 +185,9 @@
             this.tabControl1 = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tabPage2 = new System.Windows.Forms.TabPage();
-            this.label23 = new System.Windows.Forms.Label();
-            this.tbAutoT0X = new System.Windows.Forms.TextBox();
-            this.tbAutoT0Y = new System.Windows.Forms.TextBox();
-            this.tbAutoT0Z = new System.Windows.Forms.TextBox();
-            this.label24 = new System.Windows.Forms.Label();
-            this.label25 = new System.Windows.Forms.Label();
-            this.label26 = new System.Windows.Forms.Label();
-            this.tbAutoT1X = new System.Windows.Forms.TextBox();
-            this.tbAutoT1Y = new System.Windows.Forms.TextBox();
-            this.tbAutoT1Z = new System.Windows.Forms.TextBox();
-            this.label27 = new System.Windows.Forms.Label();
+            this.btnAutoCal = new System.Windows.Forms.Button();
+            this.tbAutoRefTemp = new System.Windows.Forms.TextBox();
+            this.label33 = new System.Windows.Forms.Label();
             this.label28 = new System.Windows.Forms.Label();
             this.tbFineInc = new System.Windows.Forms.TextBox();
             this.tbFineN = new System.Windows.Forms.TextBox();
@@ -206,9 +198,17 @@
             this.tbAutoMinZ = new System.Windows.Forms.TextBox();
             this.label31 = new System.Windows.Forms.Label();
             this.label32 = new System.Windows.Forms.Label();
-            this.tbAutoRefTemp = new System.Windows.Forms.TextBox();
-            this.label33 = new System.Windows.Forms.Label();
-            this.btnAutoCal = new System.Windows.Forms.Button();
+            this.label27 = new System.Windows.Forms.Label();
+            this.tbAutoT1X = new System.Windows.Forms.TextBox();
+            this.tbAutoT1Y = new System.Windows.Forms.TextBox();
+            this.tbAutoT1Z = new System.Windows.Forms.TextBox();
+            this.label26 = new System.Windows.Forms.Label();
+            this.label23 = new System.Windows.Forms.Label();
+            this.tbAutoT0X = new System.Windows.Forms.TextBox();
+            this.tbAutoT0Y = new System.Windows.Forms.TextBox();
+            this.tbAutoT0Z = new System.Windows.Forms.TextBox();
+            this.label24 = new System.Windows.Forms.Label();
+            this.label25 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -349,7 +349,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Size = new System.Drawing.Size(17, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -361,7 +361,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -783,7 +783,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 17);
+            this.lblT0.Size = new System.Drawing.Size(17, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -795,7 +795,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -1783,98 +1783,32 @@
             this.tabPage2.Text = "Auto Calibration";
             this.tabPage2.UseVisualStyleBackColor = true;
             // 
-            // label23
+            // btnAutoCal
             // 
-            this.label23.AutoSize = true;
-            this.label23.Location = new System.Drawing.Point(5, 22);
-            this.label23.Name = "label23";
-            this.label23.Size = new System.Drawing.Size(39, 13);
-            this.label23.TabIndex = 59;
-            this.label23.Text = "Start X";
+            this.btnAutoCal.Location = new System.Drawing.Point(8, 101);
+            this.btnAutoCal.Name = "btnAutoCal";
+            this.btnAutoCal.Size = new System.Drawing.Size(95, 23);
+            this.btnAutoCal.TabIndex = 51;
+            this.btnAutoCal.Text = "Start AutoCal";
+            this.btnAutoCal.UseVisualStyleBackColor = true;
+            this.btnAutoCal.Click += new System.EventHandler(this.btnAutoCal_Click);
             // 
-            // tbAutoT0X
+            // tbAutoRefTemp
             // 
-            this.tbAutoT0X.Location = new System.Drawing.Point(48, 19);
-            this.tbAutoT0X.Name = "tbAutoT0X";
-            this.tbAutoT0X.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoT0X.TabIndex = 56;
-            this.tbAutoT0X.Text = "315";
+            this.tbAutoRefTemp.Location = new System.Drawing.Point(278, 103);
+            this.tbAutoRefTemp.Name = "tbAutoRefTemp";
+            this.tbAutoRefTemp.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoRefTemp.TabIndex = 78;
+            this.tbAutoRefTemp.Text = "100";
             // 
-            // tbAutoT0Y
+            // label33
             // 
-            this.tbAutoT0Y.Location = new System.Drawing.Point(48, 45);
-            this.tbAutoT0Y.Name = "tbAutoT0Y";
-            this.tbAutoT0Y.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoT0Y.TabIndex = 57;
-            this.tbAutoT0Y.Text = "-1";
-            // 
-            // tbAutoT0Z
-            // 
-            this.tbAutoT0Z.Location = new System.Drawing.Point(48, 71);
-            this.tbAutoT0Z.Name = "tbAutoT0Z";
-            this.tbAutoT0Z.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoT0Z.TabIndex = 58;
-            this.tbAutoT0Z.Text = "5";
-            // 
-            // label24
-            // 
-            this.label24.AutoSize = true;
-            this.label24.Location = new System.Drawing.Point(5, 48);
-            this.label24.Name = "label24";
-            this.label24.Size = new System.Drawing.Size(39, 13);
-            this.label24.TabIndex = 60;
-            this.label24.Text = "Start Y";
-            // 
-            // label25
-            // 
-            this.label25.AutoSize = true;
-            this.label25.Location = new System.Drawing.Point(5, 74);
-            this.label25.Name = "label25";
-            this.label25.Size = new System.Drawing.Size(39, 13);
-            this.label25.TabIndex = 61;
-            this.label25.Text = "Start Z";
-            // 
-            // label26
-            // 
-            this.label26.AutoSize = true;
-            this.label26.Location = new System.Drawing.Point(45, 3);
-            this.label26.Name = "label26";
-            this.label26.Size = new System.Drawing.Size(20, 13);
-            this.label26.TabIndex = 62;
-            this.label26.Text = "T0";
-            // 
-            // tbAutoT1X
-            // 
-            this.tbAutoT1X.Location = new System.Drawing.Point(108, 19);
-            this.tbAutoT1X.Name = "tbAutoT1X";
-            this.tbAutoT1X.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoT1X.TabIndex = 63;
-            this.tbAutoT1X.Text = "325";
-            // 
-            // tbAutoT1Y
-            // 
-            this.tbAutoT1Y.Location = new System.Drawing.Point(108, 45);
-            this.tbAutoT1Y.Name = "tbAutoT1Y";
-            this.tbAutoT1Y.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoT1Y.TabIndex = 64;
-            this.tbAutoT1Y.Text = "-2";
-            // 
-            // tbAutoT1Z
-            // 
-            this.tbAutoT1Z.Location = new System.Drawing.Point(108, 71);
-            this.tbAutoT1Z.Name = "tbAutoT1Z";
-            this.tbAutoT1Z.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoT1Z.TabIndex = 65;
-            this.tbAutoT1Z.Text = "5";
-            // 
-            // label27
-            // 
-            this.label27.AutoSize = true;
-            this.label27.Location = new System.Drawing.Point(105, 3);
-            this.label27.Name = "label27";
-            this.label27.Size = new System.Drawing.Size(20, 13);
-            this.label27.TabIndex = 66;
-            this.label27.Text = "T1";
+            this.label33.AutoSize = true;
+            this.label33.Location = new System.Drawing.Point(219, 106);
+            this.label33.Name = "label33";
+            this.label33.Size = new System.Drawing.Size(54, 13);
+            this.label33.TabIndex = 79;
+            this.label33.Text = "Ref Temp";
             // 
             // label28
             // 
@@ -1891,7 +1825,7 @@
             this.tbFineInc.Name = "tbFineInc";
             this.tbFineInc.Size = new System.Drawing.Size(54, 20);
             this.tbFineInc.TabIndex = 74;
-            this.tbFineInc.Text = "0.25";
+            this.tbFineInc.Text = "0.1";
             // 
             // tbFineN
             // 
@@ -1961,32 +1895,98 @@
             this.label32.TabIndex = 72;
             this.label32.Text = "Min Z";
             // 
-            // tbAutoRefTemp
+            // label27
             // 
-            this.tbAutoRefTemp.Location = new System.Drawing.Point(278, 103);
-            this.tbAutoRefTemp.Name = "tbAutoRefTemp";
-            this.tbAutoRefTemp.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoRefTemp.TabIndex = 78;
-            this.tbAutoRefTemp.Text = "-1";
+            this.label27.AutoSize = true;
+            this.label27.Location = new System.Drawing.Point(105, 3);
+            this.label27.Name = "label27";
+            this.label27.Size = new System.Drawing.Size(20, 13);
+            this.label27.TabIndex = 66;
+            this.label27.Text = "T1";
             // 
-            // label33
+            // tbAutoT1X
             // 
-            this.label33.AutoSize = true;
-            this.label33.Location = new System.Drawing.Point(219, 106);
-            this.label33.Name = "label33";
-            this.label33.Size = new System.Drawing.Size(54, 13);
-            this.label33.TabIndex = 79;
-            this.label33.Text = "Ref Temp";
+            this.tbAutoT1X.Location = new System.Drawing.Point(108, 19);
+            this.tbAutoT1X.Name = "tbAutoT1X";
+            this.tbAutoT1X.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoT1X.TabIndex = 63;
+            this.tbAutoT1X.Text = "315";
             // 
-            // btnAutoCal
+            // tbAutoT1Y
             // 
-            this.btnAutoCal.Location = new System.Drawing.Point(8, 101);
-            this.btnAutoCal.Name = "btnAutoCal";
-            this.btnAutoCal.Size = new System.Drawing.Size(95, 23);
-            this.btnAutoCal.TabIndex = 51;
-            this.btnAutoCal.Text = "Start AutoCal";
-            this.btnAutoCal.UseVisualStyleBackColor = true;
-            this.btnAutoCal.Click += new System.EventHandler(this.btnAutoCal_Click);
+            this.tbAutoT1Y.Location = new System.Drawing.Point(108, 45);
+            this.tbAutoT1Y.Name = "tbAutoT1Y";
+            this.tbAutoT1Y.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoT1Y.TabIndex = 64;
+            this.tbAutoT1Y.Text = "-1";
+            // 
+            // tbAutoT1Z
+            // 
+            this.tbAutoT1Z.Location = new System.Drawing.Point(108, 71);
+            this.tbAutoT1Z.Name = "tbAutoT1Z";
+            this.tbAutoT1Z.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoT1Z.TabIndex = 65;
+            this.tbAutoT1Z.Text = "5";
+            // 
+            // label26
+            // 
+            this.label26.AutoSize = true;
+            this.label26.Location = new System.Drawing.Point(45, 3);
+            this.label26.Name = "label26";
+            this.label26.Size = new System.Drawing.Size(20, 13);
+            this.label26.TabIndex = 62;
+            this.label26.Text = "T0";
+            // 
+            // label23
+            // 
+            this.label23.AutoSize = true;
+            this.label23.Location = new System.Drawing.Point(5, 22);
+            this.label23.Name = "label23";
+            this.label23.Size = new System.Drawing.Size(39, 13);
+            this.label23.TabIndex = 59;
+            this.label23.Text = "Start X";
+            // 
+            // tbAutoT0X
+            // 
+            this.tbAutoT0X.Location = new System.Drawing.Point(48, 19);
+            this.tbAutoT0X.Name = "tbAutoT0X";
+            this.tbAutoT0X.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoT0X.TabIndex = 56;
+            this.tbAutoT0X.Text = "325";
+            // 
+            // tbAutoT0Y
+            // 
+            this.tbAutoT0Y.Location = new System.Drawing.Point(48, 45);
+            this.tbAutoT0Y.Name = "tbAutoT0Y";
+            this.tbAutoT0Y.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoT0Y.TabIndex = 57;
+            this.tbAutoT0Y.Text = "-2";
+            // 
+            // tbAutoT0Z
+            // 
+            this.tbAutoT0Z.Location = new System.Drawing.Point(48, 71);
+            this.tbAutoT0Z.Name = "tbAutoT0Z";
+            this.tbAutoT0Z.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoT0Z.TabIndex = 58;
+            this.tbAutoT0Z.Text = "5";
+            // 
+            // label24
+            // 
+            this.label24.AutoSize = true;
+            this.label24.Location = new System.Drawing.Point(5, 48);
+            this.label24.Name = "label24";
+            this.label24.Size = new System.Drawing.Size(39, 13);
+            this.label24.TabIndex = 60;
+            this.label24.Text = "Start Y";
+            // 
+            // label25
+            // 
+            this.label25.AutoSize = true;
+            this.label25.Location = new System.Drawing.Point(5, 74);
+            this.label25.Name = "label25";
+            this.label25.Size = new System.Drawing.Size(39, 13);
+            this.label25.TabIndex = 61;
+            this.label25.Text = "Start Z";
             // 
             // Form1
             // 

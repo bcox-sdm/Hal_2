@@ -888,6 +888,8 @@ namespace Essentium3D.AgitoHMI
                     return (samples, rawSamples);
             }
 
+            Logger.WriteLine($"Starting At: {startX} {startY}");
+
             // Move to first X Y position
             currentToolhead.X.MoveAbsolute(startX, shh.MachineParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, shh.MachineParameters.BedLevelingXYSpeed);
@@ -897,6 +899,8 @@ namespace Essentium3D.AgitoHMI
                 if (!_mreEvent.WaitOne(100))
                     return (samples, rawSamples);
             }
+
+            Thread.Sleep(1000);
 
             // point count
             int n = 0;
@@ -942,7 +946,7 @@ namespace Essentium3D.AgitoHMI
 
                         Console.WriteLine("Done");
 
-                        double sample = product.GetCalibrationTouchSample() + (new Random()).NextDouble() / 0.8;
+                        double sample = product.GetCalibrationTouchSample(); // + (new Random()).NextDouble() / 0.8;
 
                         Logger.WriteLine($"Sample: {sample}");
 
@@ -1076,7 +1080,7 @@ namespace Essentium3D.AgitoHMI
                     int samplePos, r, c;
                     double minX, minY, maxX, maxY;
 
-                    int toolHead = 0
+                    int toolHead = 0;
 
                     var tmpTool = product.ActiveToolHead;
                     product.ActiveToolHead = 0;
