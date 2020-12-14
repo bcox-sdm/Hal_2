@@ -75,7 +75,7 @@ namespace Essentium3D.Agito.Segments
         {
             int i = startingId;
             StringBuilder sb = new StringBuilder();
-            segments.ForEach(s => sb.AppendLine($"ID:{startingId++}\n" + s.ToUserProgram() + "\n\n"));
+            segments.ForEach(s => sb.AppendLine($"//ID:{startingId++}\n" + s.ToUserProgram() + "\n\n"));
             return sb.ToString();
         }
     }

@@ -546,7 +546,7 @@ namespace Essentium3D.Agito.Segments
                     return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, Value1, Value2, Value3 and Value4";
                 case SegmentType.T18_MultipleWriteToUserArrayAndWait:
                     return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue,\n"+
-                           " , Value1, Value2, Value3, Value4, TriggerIndexValue, TriggerType, Trigger Value";
+                           "// , Value1, Value2, Value3, Value4, TriggerIndexValue, TriggerType, Trigger Value";
                 default:
                     return $"";
             }
