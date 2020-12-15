@@ -961,7 +961,7 @@ namespace Essentium3D.AgitoHMI
 
                         Console.WriteLine("Done");
 
-                        double sample = product.GetCalibrationTouchSample() + (new Random()).NextDouble() / 4;
+                        double sample = product.GetCalibrationTouchSample(); // + (new Random()).NextDouble() / 4;
 
                         Logger.WriteLine($"Sample @ ({startX + incX * x:F3} {startY + incY * y:F3}): {sample:F3}");
 
@@ -1077,9 +1077,9 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    double startX = double.Parse(tbAutoT0X.Text);
-                    double startY = double.Parse(tbAutoT0Y.Text);
-                    double startZ = double.Parse(tbAutoT0Z.Text);
+                    double startX = double.Parse((product.ActiveToolHead == 0 ? tbAutoT0X : tbAutoT1X).Text);
+                    double startY = double.Parse((product.ActiveToolHead == 0 ? tbAutoT0Y : tbAutoT1Y).Text);
+                    double startZ = double.Parse((product.ActiveToolHead == 0 ? tbAutoT0Z : tbAutoT1Z).Text);
 
                     double coarseInc = double.Parse(tbAutoCoarseInc.Text);
                     double fineInc = double.Parse(tbFineInc.Text);
@@ -1095,7 +1095,7 @@ namespace Essentium3D.AgitoHMI
                     int samplePos, r, c;
                     double minX, minY, maxX, maxY;
 
-                    int toolHead = 0;
+                    int toolHead = product.ActiveToolHead;
 
                     var tmpTool = product.ActiveToolHead;
                     product.ActiveToolHead = 0;
@@ -1167,22 +1167,22 @@ namespace Essentium3D.AgitoHMI
 
                     // Move Everything Back
 
-                    product.ToolHeads[0].Z.MoveAbsolute(25, double.Parse(tbZJogSpeed.Text));
+                    product.ToolHeads[product.ActiveToolHead].Z.MoveRelative(Directions.POSITIVE, 25, double.Parse(tbZJogSpeed.Text));
 
-                    while (product.ToolHeads[0].Z.IsInMotion)
+                    while (product.ToolHeads[product.ActiveToolHead].Z.IsInMotion)
                     {
                         if (!_mreEvent.WaitOne(100))
                             return;
                     }
 
-                    product.ToolHeads[0].X.MoveAbsolute(20, double.Parse(tbXYJogSpeed.Text));
-                    product.ToolHeads[0].Y.MoveAbsolute(20, double.Parse(tbXYJogSpeed.Text));
+                    //product.ToolHeads[0].X.MoveAbsolute(20, double.Parse(tbXYJogSpeed.Text));
+                    //product.ToolHeads[0].Y.MoveAbsolute(20, double.Parse(tbXYJogSpeed.Text));
 
-                    while (product.ToolHeads[0].X.IsInMotion || product.ToolHeads[0].Y.IsInMotion)
-                    {
-                        if (!_mreEvent.WaitOne(100))
-                            return;
-                    }
+                    //while (product.ToolHeads[0].X.IsInMotion || product.ToolHeads[0].Y.IsInMotion)
+                    //{
+                    //    if (!_mreEvent.WaitOne(100))
+                    //        return;
+                    //}
 
                     tmpTool = product.ActiveToolHead;
                     product.ActiveToolHead = 0;
