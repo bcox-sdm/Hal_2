@@ -162,7 +162,6 @@
             this.label14 = new System.Windows.Forms.Label();
             this.lbRelay = new System.Windows.Forms.Label();
             this.btnCloseRelay = new System.Windows.Forms.Button();
-            this.cbCalAverage = new System.Windows.Forms.CheckBox();
             this.label22 = new System.Windows.Forms.Label();
             this.tbCalSamples = new System.Windows.Forms.TextBox();
             this.label21 = new System.Windows.Forms.Label();
@@ -209,6 +208,8 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
+            this.cbT0Cal04 = new System.Windows.Forms.CheckBox();
+            this.cbT1Cal04 = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -349,7 +350,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 17);
+            this.lblT1.Size = new System.Drawing.Size(16, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -361,7 +362,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -783,7 +784,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 17);
+            this.lblT0.Size = new System.Drawing.Size(16, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -795,7 +796,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -1534,17 +1535,6 @@
             this.btnCloseRelay.UseVisualStyleBackColor = true;
             this.btnCloseRelay.Click += new System.EventHandler(this.btnCloseRelay_Click);
             // 
-            // cbCalAverage
-            // 
-            this.cbCalAverage.AutoSize = true;
-            this.cbCalAverage.Location = new System.Drawing.Point(228, 60);
-            this.cbCalAverage.Name = "cbCalAverage";
-            this.cbCalAverage.Size = new System.Drawing.Size(72, 17);
-            this.cbCalAverage.TabIndex = 88;
-            this.cbCalAverage.Text = "Average?";
-            this.cbCalAverage.UseVisualStyleBackColor = true;
-            this.cbCalAverage.CheckedChanged += new System.EventHandler(this.cbCalAverage_CheckedChanged);
-            // 
             // label22
             // 
             this.label22.AutoSize = true;
@@ -1720,7 +1710,6 @@
             // 
             // tabPage1
             // 
-            this.tabPage1.Controls.Add(this.cbCalAverage);
             this.tabPage1.Controls.Add(this.label16);
             this.tabPage1.Controls.Add(this.label22);
             this.tabPage1.Controls.Add(this.tbCalStartX);
@@ -1751,6 +1740,8 @@
             // 
             // tabPage2
             // 
+            this.tabPage2.Controls.Add(this.cbT1Cal04);
+            this.tabPage2.Controls.Add(this.cbT0Cal04);
             this.tabPage2.Controls.Add(this.btnAutoCal);
             this.tabPage2.Controls.Add(this.tbAutoRefTemp);
             this.tabPage2.Controls.Add(this.label33);
@@ -1804,7 +1795,7 @@
             // label33
             // 
             this.label33.AutoSize = true;
-            this.label33.Location = new System.Drawing.Point(219, 106);
+            this.label33.Location = new System.Drawing.Point(220, 106);
             this.label33.Name = "label33";
             this.label33.Size = new System.Drawing.Size(54, 13);
             this.label33.TabIndex = 79;
@@ -1987,6 +1978,26 @@
             this.label25.Size = new System.Drawing.Size(39, 13);
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
+            // 
+            // cbT0Cal04
+            // 
+            this.cbT0Cal04.AutoSize = true;
+            this.cbT0Cal04.Location = new System.Drawing.Point(108, 105);
+            this.cbT0Cal04.Name = "cbT0Cal04";
+            this.cbT0Cal04.Size = new System.Drawing.Size(114, 17);
+            this.cbT0Cal04.TabIndex = 80;
+            this.cbT0Cal04.Text = "0.4mm Hozzle T0?";
+            this.cbT0Cal04.UseVisualStyleBackColor = true;
+            // 
+            // cbT1Cal04
+            // 
+            this.cbT1Cal04.AutoSize = true;
+            this.cbT1Cal04.Location = new System.Drawing.Point(108, 121);
+            this.cbT1Cal04.Name = "cbT1Cal04";
+            this.cbT1Cal04.Size = new System.Drawing.Size(114, 17);
+            this.cbT1Cal04.TabIndex = 81;
+            this.cbT1Cal04.Text = "0.4mm Hozzle T1?";
+            this.cbT1Cal04.UseVisualStyleBackColor = true;
             // 
             // Form1
             // 
@@ -2224,7 +2235,6 @@
         private System.Windows.Forms.Label label19;
         private System.Windows.Forms.TextBox tbCalIncY;
         private System.Windows.Forms.TextBox tbCalIncX;
-        private System.Windows.Forms.CheckBox cbCalAverage;
         private System.Windows.Forms.Label label22;
         private System.Windows.Forms.TextBox tbCalSamples;
         private System.Windows.Forms.TabControl tabControl1;
@@ -2254,6 +2264,8 @@
         private System.Windows.Forms.TextBox tbAutoT0Z;
         private System.Windows.Forms.Label label24;
         private System.Windows.Forms.Label label25;
+        private System.Windows.Forms.CheckBox cbT1Cal04;
+        private System.Windows.Forms.CheckBox cbT0Cal04;
     }
 }
 
