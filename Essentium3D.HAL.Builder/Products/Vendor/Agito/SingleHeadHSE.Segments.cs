@@ -20,6 +20,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public virtual void StartCNC()
         {
             // File Conversion
+            Logger.WriteLine("Converting Gcode...");
             AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>(),CNCParameters);
             string FileToProcess = string.Empty;
             FileToProcess =Path.Combine(FileDirectory, FileName);
@@ -32,7 +33,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {_segmentList.Count}");
             SegmentTotal = _segmentList.Count;
-            
+
+
+            Logger.WriteLine("Writing Debug File...");
             string fullFileName = FileToProcess + "_DEBUG.txt";
             File.Delete(fullFileName);
             using (StreamWriter w = File.AppendText(fullFileName))
