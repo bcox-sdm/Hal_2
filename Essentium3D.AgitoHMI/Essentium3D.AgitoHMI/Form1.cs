@@ -1135,18 +1135,18 @@ namespace Essentium3D.AgitoHMI
 
             // Move Everything Back
 
-            product.ToolHeads[product.ActiveToolHead].Z.MoveAbsolute(product.MachineParameters.BedLevelingZSafeDistance, product.MachineParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(product.MachineParameters.BedLevelingZSafeDistance, product.MachineParameters.BedLevelingZSpeed);
 
-            while (product.ToolHeads[product.ActiveToolHead].Z.IsInMotion)
+            while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mreEvent.WaitOne(100))
                     return (-1, -1, -1);
             }
 
             currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, product.MachineParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, product.MachineParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, product.MachineParameters.BedLevelingXYSpeed);
 
-            while (product.ToolHeads[0].X.IsInMotion || product.ToolHeads[0].Y.IsInMotion)
+            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
             {
                 if (!_mreEvent.WaitOne(100))
                     return (-1, -1, -1);
@@ -1242,18 +1242,18 @@ namespace Essentium3D.AgitoHMI
 
             // Move Everything Back
 
-            product.ToolHeads[product.ActiveToolHead].Z.MoveAbsolute(product.MachineParameters.BedLevelingZSafeDistance, product.MachineParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(product.MachineParameters.BedLevelingZSafeDistance, product.MachineParameters.BedLevelingZSpeed);
 
-            while (product.ToolHeads[product.ActiveToolHead].Z.IsInMotion)
+            while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mreEvent.WaitOne(100))
                     return (-1, -1, -1);
             }
 
             currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, product.MachineParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, product.MachineParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, product.MachineParameters.BedLevelingXYSpeed);
 
-            while (product.ToolHeads[0].X.IsInMotion || product.ToolHeads[0].Y.IsInMotion)
+            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
             {
                 if (!_mreEvent.WaitOne(100))
                     return (-1, -1, -1);
@@ -1327,6 +1327,8 @@ namespace Essentium3D.AgitoHMI
                     double xT0, yT0, zT0;
                     double xT1, yT1, zT1;
 
+                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
+
                     if (cbT0Cal04.Checked)
                     {
                         (xT0, yT0, zT0) = ToolHead04AutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
@@ -1338,16 +1340,22 @@ namespace Essentium3D.AgitoHMI
                             refTemp, minZ, 0);
                     }
 
+                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
+
+                    product.ToolHeads[1].X.SetPositionLimits(startX1 - 50, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+
                     if (cbT1Cal04.Checked)
                     {
-                        (xT1, yT1, zT1) = ToolHead04AutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
+                        (xT1, yT1, zT1) = ToolHead04AutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
                             refTemp, minZ, 1);
                     }
                     else
                     {
-                        (xT1, yT1, zT1) = ToolHeadAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
+                        (xT1, yT1, zT1) = ToolHeadAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
                             refTemp, minZ, 1);
                     }
+
+                    product.ToolHeads[1].X.SetPositionLimits(product.ToolHeads[1].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
 
                     Console.WriteLine("Offsets:");
                     Console.WriteLine($"x: {xT1 - xT0}");
