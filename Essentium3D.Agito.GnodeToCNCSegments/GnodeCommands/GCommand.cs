@@ -60,7 +60,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
         private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
-
+            
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
@@ -157,8 +157,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                                                                     xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
                                                                     xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
                                                                     (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
-                }
 
+                    ConversionState.Instance.IsLastZMotion = false;
+                }
+                if (node.Length < double.Epsilon)
+                    return result;
                 int feedRate = xAxis.ConvertToCounts(node.Machine.Feedrate);
                 if (node.Code == 28)
                 {
@@ -166,10 +169,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 }
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
                 result.Add(newSegment.GetSegment());
-
-
-                ConversionState.Instance.IsLastZMotion = false;
             }
+
             return result;
         }
 
