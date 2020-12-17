@@ -1327,6 +1327,9 @@ namespace Essentium3D.AgitoHMI
                     double xT0, yT0, zT0;
                     double xT1, yT1, zT1;
 
+                    Stopwatch sw = new Stopwatch();
+                    sw.Start();
+
                     product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
 
                     if (cbT0Cal04.Checked)
@@ -1357,10 +1360,13 @@ namespace Essentium3D.AgitoHMI
 
                     product.ToolHeads[1].X.SetPositionLimits(product.ToolHeads[1].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
 
+                    sw.Stop();
+
                     Console.WriteLine("Offsets:");
                     Console.WriteLine($"x: {xT1 - xT0}");
                     Console.WriteLine($"y: {yT1 - yT0}");
                     Console.WriteLine($"z: {zT0 - zT1}");
+                    Console.WriteLine($"Time to calibrate: {sw.Elapsed.ToString("g")}");
                 }
                 catch
                 {
