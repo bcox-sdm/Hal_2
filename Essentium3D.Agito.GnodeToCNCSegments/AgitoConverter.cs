@@ -247,6 +247,7 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             //TO Read Only SegmentsFiles
             // List<CNCSegment> list = UserProgram.ConvertToSegments(file);
             // await target.SendAsync(list);
+            CNCSegment lastMotion= null;
 
             using (FileStream fs = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (BufferedStream bs = new BufferedStream(fs))
@@ -271,13 +272,14 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                                 if (window.Count > 0)
                                 {
                                     //Set end velocity to 0 of last motion
-                                    CNCSegment lastMotion = window.LastOrDefault(s => s.isMotion);   //Get last motion segment (if exists)
                                     CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); //Get current motion segment (if exists)
                                                                                                      // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
                                     if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null && !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
                                     {
                                         lastMotion.EndVelocity = 0;
                                     }
+                                    if(currentMotion != null)
+                                        lastMotion = currentMotion;
                                 }
                                 list.ForEach(s => s.GcodeSource = $"line {lineNo}: {gnode}");   //Tag segment with current gcode line
                                 window.AddRange(list);
