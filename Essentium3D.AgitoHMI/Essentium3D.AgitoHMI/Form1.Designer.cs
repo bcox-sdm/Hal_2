@@ -163,6 +163,7 @@
             this.btnCloseRelay = new System.Windows.Forms.Button();
             this.label12 = new System.Windows.Forms.Label();
             this.tbPartFan = new System.Windows.Forms.TextBox();
+            this.btnSetPartFan = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1491,13 +1492,23 @@
             this.tbPartFan.Size = new System.Drawing.Size(54, 20);
             this.tbPartFan.TabIndex = 90;
             this.tbPartFan.Text = "0";
-            this.tbPartFan.TextChanged += new System.EventHandler(this.tbPartFan_TextChanged);
+            // 
+            // btnSetPartFan
+            // 
+            this.btnSetPartFan.Location = new System.Drawing.Point(539, 71);
+            this.btnSetPartFan.Name = "btnSetPartFan";
+            this.btnSetPartFan.Size = new System.Drawing.Size(40, 23);
+            this.btnSetPartFan.TabIndex = 92;
+            this.btnSetPartFan.Text = "Set";
+            this.btnSetPartFan.UseVisualStyleBackColor = true;
+            this.btnSetPartFan.Click += new System.EventHandler(this.btnSetPartFan_Click);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1310, 501);
+            this.Controls.Add(this.btnSetPartFan);
             this.Controls.Add(this.label12);
             this.Controls.Add(this.tbPartFan);
             this.Controls.Add(this.groupBox8);
@@ -1709,6 +1720,7 @@
         private System.Windows.Forms.Label lbRelay;
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.TextBox tbPartFan;
+        private System.Windows.Forms.Button btnSetPartFan;
     }
 }
 

@@ -818,9 +818,9 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void tbPartFan_TextChanged(object sender, EventArgs e)
+        private void btnSetPartFan_Click(object sender, EventArgs e)
         {
-            if(int.TryParse(tbPartFan.Text, out int fanSpeed))
+            if (int.TryParse(tbPartFan.Text, out int fanSpeed))
             {
                 product.ToolHeads[product.ActiveToolHead].PartFan.Enable = (fanSpeed > 0); // enable fan when set over 0
                 product.ToolHeads[product.ActiveToolHead].PartFan.DutyCycle = fanSpeed;
