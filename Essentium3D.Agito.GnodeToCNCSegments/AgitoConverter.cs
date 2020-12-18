@@ -295,7 +295,6 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                 if (window.Count > 0)
                 {
                     //Set end velocity to 0 of last motion
-                    CNCSegment lastMotion = window.LastOrDefault(s => s.isMotion);   //Get last motion segment (if exists)
                     if (lastMotion != null)
                     {
                         lastMotion.EndVelocity = 0;
