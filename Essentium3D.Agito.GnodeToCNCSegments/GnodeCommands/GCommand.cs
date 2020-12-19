@@ -26,8 +26,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             {
                 case 0:
                 case 1:
-                case 28:
                     return Parse_G0_1(_Node, ToolHeads);
+                case 28:
+                    return Parse_G28(_Node, ToolHeads);
                 case 4:
                     return Parse_G4(_Node);
                 case 92:
@@ -77,8 +78,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             Register registerExtTarget = eAxis.CncTarget;
             Register registerMotionMode = eAxis.CncMotionMode;
             Register registerExtSpeed = eAxis.CncSpeed;
-
-            //TODO: Change to Enum
+             
+            //TODO: Change to Enum (Probably on Gnode library)
             if (node.Arguments.ContainsKey('X'))
             {
                 axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + offsets[0]) });
@@ -163,14 +164,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 if (node.Length < double.Epsilon)
                     return result;
                 int feedRate = xAxis.ConvertToCounts(node.Machine.Feedrate);
-                if (node.Code == 28)
-                {
-                    feedRate = xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
-                }
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
                 result.Add(newSegment.GetSegment());
             }
 
+            return result;
+        }
+
+        private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+
+            List<CNCSegment> result = new List<CNCSegment>();
+            List<AxisMove> axis = new List<AxisMove>();
+
+            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
+
+            double[] offsets = toolHead.Offsets;
+            IAxisConvertable xAxis = toolHead.getX();
+            IAxisConvertable yAxis = toolHead.getY();
+            IAxisConvertable zAxis = toolHead.getZ();
+
+            int feedRate = xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
+        
+            T1LinearMove newSegment = new T1LinearMove(axis, feedRate, 0);
+            result.Add(newSegment.GetSegment());
+        
             return result;
         }
 
