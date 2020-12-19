@@ -31,6 +31,8 @@ namespace Essentium3D.AgitoHMI
         private int[] heaterTemps = { 220, 220 };
         private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private int oldLength = 0;
+
+        private ManualResetEvent _mreEvent = new ManualResetEvent(true);
         StringBuilder stringBuilder = new StringBuilder();
 
         public class FormTextWriter : TextWriter
@@ -396,7 +398,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAbort_Click(object sender, EventArgs e)
         {
-            _mreEvent.Reset();
             product.AbortAll();
             DisableAllHozzles();
             EnableUIButtons(true);
@@ -845,427 +846,8 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteLine($"Sensor: {product.CalibrationSensor.Get()}");
                 }
                 Logger.WriteLine($"Sample: {product.GetCalibrationTouchSample()}");
+                Logger.WriteLine($"Source: {product.GetCalibrationTouchSource()}");
             });
-        }
-
-        private void groupBox9_Enter(object sender, EventArgs e)
-        {
-
-        }
-
-        private void cbCalAverage_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private ManualResetEvent _mreEvent = new ManualResetEvent(true);
-
-        private Vector<double> colMean(Matrix<double> A)
-        {
-            Matrix<double> B = Matrix<double>.Build.Dense(1, A.RowCount, (i, j) => 1);
-
-            return (B * A).Row(0) / A.ColumnCount;
-        }
-
-        private Vector<double> rowMean(Matrix<double> A)
-        {
-            Matrix<double> B = Matrix<double>.Build.Dense( A.ColumnCount, 1, (i, j) => 1);
-
-            return (A * B).Column(0) / A.RowCount;
-        }
-
-        private (Matrix<double>, List<(double, double, double)>) GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenameNote = "")
-        {
-            (double startX, double startY, double startZ) = startCord;
-            (double incX, double incY) = increments;
-            (int numX, int numY) = nxn;
-
-            List<(double, double, double)> rawSamples = new List<(double, double, double)>();
-            List<(double, double, double)> avgSamples = new List<(double, double, double)>();
-
-            Matrix<double> samples = new DenseMatrix(numY, numX);
-
-            SingleHeadHSE shh = (SingleHeadHSE)product;
-            ToolHead currentToolhead = toolHead < 0 ? shh.ToolHeads[shh.ActiveToolHead] : shh.ToolHeads[toolHead];
-
-            _mreEvent.Set();
-
-            // Set safe minimum z to bottom trigger
-            shh.CalibrationMinZ = minZ;
-
-            // Move away in Z
-            currentToolhead.Z.MoveRelative(Directions.POSITIVE, shh.MachineParameters.BedLevelingZSafeDistance,
-                shh.MachineParameters.BedLevelingZSpeed);
-
-            while (currentToolhead.Z.IsInMotion)
-            {
-                if (!_mreEvent.WaitOne(100))
-                    return (samples, rawSamples);
-            }
-
-            Logger.WriteLine($"Starting At: {startX} {startY}");
-
-            // Move to first X Y position
-            currentToolhead.X.MoveAbsolute(startX, shh.MachineParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, shh.MachineParameters.BedLevelingXYSpeed);
-
-            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
-            {
-                if (!_mreEvent.WaitOne(100))
-                    return (samples, rawSamples);
-            }
-
-            Thread.Sleep(500);
-
-            // point count
-            int n = 0;
-
-            // Do X points slow
-            for (int x = 0; x < numX; x++)
-            {
-                // Do Y points fast
-                for (int y = 0; y < numY; y++)
-                {
-                    // Move to safe Z
-                    currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
-
-                    while (currentToolhead.Z.IsInMotion)
-                    {
-                        if (!_mreEvent.WaitOne(100))
-                            return (samples, rawSamples);
-                    }
-
-                    double cumsum = 0.0;
-                    // multi-sample point
-                    for (int s = 0; s < nSamples; s++)
-                    {
-                        n += 1;
-                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
-                        // Start routine
-                        shh.StartCalibrationTouchRoutine();
-                        Console.Write("Probing");
-
-                        // Wait for routine
-                        while (!product.IsCalibrationTouchActive)
-                        {
-                            if (!_mreEvent.WaitOne(100))
-                                return (samples, rawSamples);
-                            //Console.Write(".");
-                        }
-
-                        while (currentToolhead.Z.IsInMotion)
-                        {
-                            if (!_mreEvent.WaitOne(100))
-                                return (samples, rawSamples);
-                        }
-
-                        Console.WriteLine("Done");
-
-                        double sample = product.GetCalibrationTouchSample(); // + (new Random()).NextDouble() / 4;
-
-                        Logger.WriteLine($"Sample @ ({startX + incX * x:F3} {startY + incY * y:F3}): {sample:F3}");
-
-                        // add to cumulative sum
-                        cumsum += sample;
-
-                        // add to sample list
-                        rawSamples.Add((startX + incX * x, startY + incY * y, sample));
-
-                        if (x % 2 == 0)
-                        {
-
-                            samples[y, x] = sample;
-                        }
-                        else
-                        {
-                            samples[numY - y - 1, x] = sample;
-                        }
-
-                        while (currentToolhead.Z.IsInMotion)
-                        {
-                            if (!_mreEvent.WaitOne(100))
-                                return (samples, rawSamples);
-                        }
-
-                        // Move to safe Z
-                        currentToolhead.Z.MoveAbsolute(startZ, shh.MachineParameters.BedLevelingZSpeed);
-
-                        while (currentToolhead.Z.IsInMotion)
-                        {
-                            if (!_mreEvent.WaitOne(100))
-                                return (samples, rawSamples);
-                        }
-                    }
-
-                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples));
-
-                    // Don't shift on last point
-                    if (y < (numY - 1))
-                    {
-                        // Zigzag for minimal horizontal movement between points
-                        currentToolhead.Y.MoveRelative(x % 2 == 0 ? Directions.POSITIVE : Directions.NEGATIVE,
-                            incY, shh.MachineParameters.BedLevelingXYSpeed);
-                    }
-
-                    while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
-                    {
-                        if (!_mreEvent.WaitOne(100))
-                            return (samples, rawSamples);
-                    }
-                }
-
-                // Move to next X row
-                currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,
-                    shh.MachineParameters.BedLevelingXYSpeed);
-
-                while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
-                {
-                    if (!_mreEvent.WaitOne(100))
-                        return (samples, rawSamples);
-                }
-            }
-
-            StringWriter results = new StringWriter();
-
-            results.WriteLine("Results:");
-            foreach ((double px, double py, double pz) in avgSamples)
-            {
-                results.WriteLine($"{px:F3},{py:F3},{pz:F3}");
-            }
-
-            Logger.WriteLine(results.ToString());
-
-            if (dumpToCsv)
-            {
-                string logPath = Path.Combine(@"C:\Essentium\LoggingData\", $"{filenameNote}{DateTime.Now:yyyy-MM-dd_HH-mm-ss-fff}{numX}x{numY}.csv");
-
-                using (StreamWriter outputFile = new StreamWriter(logPath, true))
-                {
-                    outputFile.WriteLine("x,y,z");
-                    foreach ((double px, double py, double pz) in avgSamples)
-                    {
-                        outputFile.WriteLine($"{px:F3},{py:F3},{pz:F3}");
-                    }
-                }
-            }
-
-            return (samples, avgSamples);
-        }
-
-        private (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1,  int toolHead = -1)
-        {
-            (double startX, double startY, double startZ) = startCord;
-            (double coarseInc, double fineInc) = increments;
-            (int coarseN, int fineN) = nxn;
-
-            Matrix<double> mSamplesCoarse, mSamplesFine;
-            List<(double, double, double)> lSamplesCoarse, lSamplesFine;
-            double minSample, maxSample;
-            int samplePos, r, c;
-            double minX, minY, maxX, maxY;
-
-            SingleHeadHSE shh = (SingleHeadHSE)product;
-            ToolHead currentToolhead = toolHead < 0 ? shh.ToolHeads[shh.ActiveToolHead] : shh.ToolHeads[toolHead];
-
-            var tmpTool = product.ActiveToolHead;
-            product.ActiveToolHead = toolHead < 0 ? product.ActiveToolHead : toolHead;
-            product.SetHeaterTemp(refTemp);
-            product.EnableHeater();
-            product.ActiveToolHead = tmpTool;
-
-            // T0 Coarse Probe
-
-            (mSamplesCoarse, lSamplesCoarse) = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
-                return (-1, -1, -1);
-
-            var rowMeanV = rowMean(mSamplesCoarse);
-            var colMeanV = colMean(mSamplesCoarse);
-
-            var maxRowMean = rowMeanV.AsArray().Max();
-            var maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
-            var maxColMean = colMeanV.AsArray().Max();
-            var maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
-
-            maxSample = mSamplesCoarse.AsColumnMajorArray().Max();
-            samplePos = Array.IndexOf(mSamplesCoarse.Storage.AsColumnMajorArray(), maxSample);
-            (r, c) = (maxRowMeanPos, maxColMeanPos);
-            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{mSamplesCoarse.ToMatrixString()}");
-            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
-
-            // T0 Fine Probe
-
-            startX = maxX - fineInc * ((fineN - 1) / 2);
-            startY = maxY - fineInc * ((fineN - 1) / 2);
-
-            (mSamplesFine, lSamplesFine) = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
-                return (-1, -1, -1);
-
-            minSample = mSamplesFine.AsColumnMajorArray().Min();
-            samplePos = Array.IndexOf(mSamplesFine.Storage.AsColumnMajorArray(), minSample);
-            (r, c) = (samplePos % fineN, samplePos / fineN);
-            (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{mSamplesFine.ToMatrixString()}");
-            Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
-
-            // T0 Validation Probe
-
-            startX = minX - fineInc * ((fineN - 1) / 2);
-            startY = minY - fineInc * ((fineN - 1) / 2);
-
-            (mSamplesFine, lSamplesFine) = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
-                return (-1, -1, -1);
-
-            minSample = mSamplesFine.AsColumnMajorArray().Min();
-            samplePos = Array.IndexOf(mSamplesFine.Storage.AsColumnMajorArray(), minSample);
-            (r, c) = (samplePos % fineN, samplePos / fineN);
-            (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{mSamplesFine.ToMatrixString()}");
-            Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
-
-            // Move Everything Back
-
-            currentToolhead.Z.MoveAbsolute(product.MachineParameters.BedLevelingZSafeDistance, product.MachineParameters.BedLevelingZSpeed);
-
-            while (currentToolhead.Z.IsInMotion)
-            {
-                if (!_mreEvent.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, product.MachineParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, product.MachineParameters.BedLevelingXYSpeed);
-
-            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
-            {
-                if (!_mreEvent.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            tmpTool = product.ActiveToolHead;
-            product.ActiveToolHead = toolHead < 0 ? product.ActiveToolHead : toolHead;
-            product.SetHeaterTemp(0);
-            product.DisableHeater();
-            product.ActiveToolHead = tmpTool;
-
-            return (minX, minY, minSample);
-        }
-
-        private (double, double) FindBarycenter(List<(double, double, double)> samples, double thresholdPercent)
-        {
-            double minZ = samples.Select(p => p.Item3).Min();
-            double maxZ = samples.Select(p => p.Item3).Max();
-            double cutoff = maxZ - thresholdPercent * (maxZ - minZ);
-
-            IEnumerable<(double, double, double)> plateau = samples.Where(p => p.Item3 > cutoff);
-
-            double meanx = plateau.Select(p => p.Item1).Mean();
-            double meany = plateau.Select(p => p.Item2).Mean();
-
-            return (meanx, meany);
-        }
-
-        private (double, double, double) ToolHead04AutoCalibration((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1)
-        {
-            (double startX, double startY, double startZ) = startCord;
-            (double coarseInc, double fineInc) = increments;
-            (int coarseN, int fineN) = nxn;
-
-            Matrix<double> mSamplesCoarse, mSamplesFine;
-            List<(double, double, double)> lSamplesCoarse, lSamplesFine;
-            double minSample, maxSample;
-            int samplePos, r, c;
-            double minX, minY, maxX, maxY;
-
-            SingleHeadHSE shh = (SingleHeadHSE)product;
-            ToolHead currentToolhead = toolHead < 0 ? shh.ToolHeads[shh.ActiveToolHead] : shh.ToolHeads[toolHead];
-
-            var tmpTool = product.ActiveToolHead;
-            product.ActiveToolHead = toolHead < 0 ? product.ActiveToolHead : toolHead;
-            product.SetHeaterTemp(refTemp);
-            product.EnableHeater();
-            product.ActiveToolHead = tmpTool;
-
-            // T0 Coarse Probe
-
-            (mSamplesCoarse, lSamplesCoarse) = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
-                return (-1, -1, -1);
-
-            var rowMeanV = rowMean(mSamplesCoarse);
-            var colMeanV = colMean(mSamplesCoarse);
-
-            var maxRowMean = rowMeanV.AsArray().Max();
-            var maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
-            var maxColMean = colMeanV.AsArray().Max();
-            var maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
-
-            maxSample = mSamplesCoarse.AsColumnMajorArray().Max();
-            samplePos = Array.IndexOf(mSamplesCoarse.Storage.AsColumnMajorArray(), maxSample);
-            (r, c) = (maxRowMeanPos, maxColMeanPos);
-            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{mSamplesCoarse.ToMatrixString()}");
-            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
-
-            // T0 Fine Probe
-
-            startX = maxX - fineInc * ((fineN - 1) / 2);
-            startY = maxY - fineInc * ((fineN - 1) / 2);
-
-            (mSamplesFine, lSamplesFine) = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
-                return (-1, -1, -1);
-
-            maxSample = mSamplesCoarse.AsColumnMajorArray().Max();
-            samplePos = Array.IndexOf(mSamplesCoarse.Storage.AsColumnMajorArray(), maxSample);
-            (r, c) = (maxRowMeanPos, maxColMeanPos);
-            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
-            (double bcx, double bcy) = FindBarycenter(lSamplesFine, 0.2);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{mSamplesFine.ToMatrixString()}");
-            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
-            Console.WriteLine($"Barycenter: {bcx} {bcy}");
-
-            // Move Everything Back
-
-            currentToolhead.Z.MoveAbsolute(product.MachineParameters.BedLevelingZSafeDistance, product.MachineParameters.BedLevelingZSpeed);
-
-            while (currentToolhead.Z.IsInMotion)
-            {
-                if (!_mreEvent.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, product.MachineParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, product.MachineParameters.BedLevelingXYSpeed);
-
-            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
-            {
-                if (!_mreEvent.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            tmpTool = product.ActiveToolHead;
-            product.ActiveToolHead = toolHead < 0 ? product.ActiveToolHead : toolHead;
-            product.SetHeaterTemp(0);
-            product.DisableHeater();
-            product.ActiveToolHead = tmpTool;
-
-            return (bcx, bcy, maxSample);
         }
 
         private void btnStartGridProbe_Click(object sender, EventArgs e)
@@ -1290,13 +872,13 @@ namespace Essentium3D.AgitoHMI
 
                     double minZ = double.Parse(tbCalMinZ.Text);
 
-                    (Matrix<double> mSamples, List<(double, double, double)> lSamples) = GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ);
+                    var probeResults = product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
+                                                                                                            dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
-                    Console.WriteLine($"Result Matrix:\n{mSamples.ToMatrixString()}");
+                    Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
                 }
                 catch
                 {
-
                 }
             });
         }
@@ -1334,12 +916,12 @@ namespace Essentium3D.AgitoHMI
 
                     if (cbT0Cal04.Checked)
                     {
-                        (xT0, yT0, zT0) = ToolHead04AutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
+                        (xT0, yT0, zT0) = product.ToolHeadSmallAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
                             refTemp, minZ, 0);
                     }
                     else
                     {
-                        (xT0, yT0, zT0) = ToolHeadAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
+                        (xT0, yT0, zT0) = product.ToolHeadAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
                             refTemp, minZ, 0);
                     }
 
@@ -1349,12 +931,12 @@ namespace Essentium3D.AgitoHMI
 
                     if (cbT1Cal04.Checked)
                     {
-                        (xT1, yT1, zT1) = ToolHead04AutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
+                        (xT1, yT1, zT1) = product.ToolHeadSmallAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
                             refTemp, minZ, 1);
                     }
                     else
                     {
-                        (xT1, yT1, zT1) = ToolHeadAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
+                        (xT1, yT1, zT1) = product.ToolHeadAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
                             refTemp, minZ, 1);
                     }
 

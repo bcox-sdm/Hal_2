@@ -184,6 +184,8 @@
             this.tabControl1 = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tabPage2 = new System.Windows.Forms.TabPage();
+            this.cbT1Cal04 = new System.Windows.Forms.CheckBox();
+            this.cbT0Cal04 = new System.Windows.Forms.CheckBox();
             this.btnAutoCal = new System.Windows.Forms.Button();
             this.tbAutoRefTemp = new System.Windows.Forms.TextBox();
             this.label33 = new System.Windows.Forms.Label();
@@ -208,8 +210,9 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
-            this.cbT0Cal04 = new System.Windows.Forms.CheckBox();
-            this.cbT1Cal04 = new System.Windows.Forms.CheckBox();
+            this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
+            this.tbCSVPrefix = new System.Windows.Forms.TextBox();
+            this.label34 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1538,7 +1541,7 @@
             // label22
             // 
             this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(109, 61);
+            this.label22.Location = new System.Drawing.Point(105, 61);
             this.label22.Name = "label22";
             this.label22.Size = new System.Drawing.Size(47, 13);
             this.label22.TabIndex = 69;
@@ -1555,7 +1558,7 @@
             // label21
             // 
             this.label21.AutoSize = true;
-            this.label21.Location = new System.Drawing.Point(139, 118);
+            this.label21.Location = new System.Drawing.Point(230, 61);
             this.label21.Name = "label21";
             this.label21.Size = new System.Drawing.Size(34, 13);
             this.label21.TabIndex = 67;
@@ -1563,7 +1566,7 @@
             // 
             // tbCalMinZ
             // 
-            this.tbCalMinZ.Location = new System.Drawing.Point(182, 115);
+            this.tbCalMinZ.Location = new System.Drawing.Point(268, 58);
             this.tbCalMinZ.Name = "tbCalMinZ";
             this.tbCalMinZ.Size = new System.Drawing.Size(54, 20);
             this.tbCalMinZ.TabIndex = 66;
@@ -1616,7 +1619,7 @@
             // label18
             // 
             this.label18.AutoSize = true;
-            this.label18.Location = new System.Drawing.Point(114, 35);
+            this.label18.Location = new System.Drawing.Point(120, 35);
             this.label18.Name = "label18";
             this.label18.Size = new System.Drawing.Size(32, 13);
             this.label18.TabIndex = 60;
@@ -1625,7 +1628,7 @@
             // label19
             // 
             this.label19.AutoSize = true;
-            this.label19.Location = new System.Drawing.Point(114, 9);
+            this.label19.Location = new System.Drawing.Point(120, 9);
             this.label19.Name = "label19";
             this.label19.Size = new System.Drawing.Size(32, 13);
             this.label19.TabIndex = 59;
@@ -1710,6 +1713,9 @@
             // 
             // tabPage1
             // 
+            this.tabPage1.Controls.Add(this.label34);
+            this.tabPage1.Controls.Add(this.tbCSVPrefix);
+            this.tabPage1.Controls.Add(this.cbSaveGridCSV);
             this.tabPage1.Controls.Add(this.label16);
             this.tabPage1.Controls.Add(this.label22);
             this.tabPage1.Controls.Add(this.tbCalStartX);
@@ -1773,6 +1779,26 @@
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Auto Calibration";
             this.tabPage2.UseVisualStyleBackColor = true;
+            // 
+            // cbT1Cal04
+            // 
+            this.cbT1Cal04.AutoSize = true;
+            this.cbT1Cal04.Location = new System.Drawing.Point(108, 121);
+            this.cbT1Cal04.Name = "cbT1Cal04";
+            this.cbT1Cal04.Size = new System.Drawing.Size(114, 17);
+            this.cbT1Cal04.TabIndex = 81;
+            this.cbT1Cal04.Text = "0.4mm Hozzle T1?";
+            this.cbT1Cal04.UseVisualStyleBackColor = true;
+            // 
+            // cbT0Cal04
+            // 
+            this.cbT0Cal04.AutoSize = true;
+            this.cbT0Cal04.Location = new System.Drawing.Point(108, 105);
+            this.cbT0Cal04.Name = "cbT0Cal04";
+            this.cbT0Cal04.Size = new System.Drawing.Size(114, 17);
+            this.cbT0Cal04.TabIndex = 80;
+            this.cbT0Cal04.Text = "0.4mm Hozzle T0?";
+            this.cbT0Cal04.UseVisualStyleBackColor = true;
             // 
             // btnAutoCal
             // 
@@ -1979,25 +2005,32 @@
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
             // 
-            // cbT0Cal04
+            // cbSaveGridCSV
             // 
-            this.cbT0Cal04.AutoSize = true;
-            this.cbT0Cal04.Location = new System.Drawing.Point(108, 105);
-            this.cbT0Cal04.Name = "cbT0Cal04";
-            this.cbT0Cal04.Size = new System.Drawing.Size(114, 17);
-            this.cbT0Cal04.TabIndex = 80;
-            this.cbT0Cal04.Text = "0.4mm Hozzle T0?";
-            this.cbT0Cal04.UseVisualStyleBackColor = true;
+            this.cbSaveGridCSV.AutoSize = true;
+            this.cbSaveGridCSV.Location = new System.Drawing.Point(208, 84);
+            this.cbSaveGridCSV.Name = "cbSaveGridCSV";
+            this.cbSaveGridCSV.Size = new System.Drawing.Size(97, 17);
+            this.cbSaveGridCSV.TabIndex = 70;
+            this.cbSaveGridCSV.Text = "Save Grid CSV";
+            this.cbSaveGridCSV.UseVisualStyleBackColor = true;
             // 
-            // cbT1Cal04
+            // tbCSVPrefix
             // 
-            this.cbT1Cal04.AutoSize = true;
-            this.cbT1Cal04.Location = new System.Drawing.Point(108, 121);
-            this.cbT1Cal04.Name = "cbT1Cal04";
-            this.cbT1Cal04.Size = new System.Drawing.Size(114, 17);
-            this.cbT1Cal04.TabIndex = 81;
-            this.cbT1Cal04.Text = "0.4mm Hozzle T1?";
-            this.cbT1Cal04.UseVisualStyleBackColor = true;
+            this.tbCSVPrefix.Location = new System.Drawing.Point(268, 107);
+            this.tbCSVPrefix.Name = "tbCSVPrefix";
+            this.tbCSVPrefix.Size = new System.Drawing.Size(54, 20);
+            this.tbCSVPrefix.TabIndex = 71;
+            this.tbCSVPrefix.Text = "3";
+            // 
+            // label34
+            // 
+            this.label34.AutoSize = true;
+            this.label34.Location = new System.Drawing.Point(205, 110);
+            this.label34.Name = "label34";
+            this.label34.Size = new System.Drawing.Size(57, 13);
+            this.label34.TabIndex = 72;
+            this.label34.Text = "CSV Prefix";
             // 
             // Form1
             // 
@@ -2266,6 +2299,9 @@
         private System.Windows.Forms.Label label25;
         private System.Windows.Forms.CheckBox cbT1Cal04;
         private System.Windows.Forms.CheckBox cbT0Cal04;
+        private System.Windows.Forms.Label label34;
+        private System.Windows.Forms.TextBox tbCSVPrefix;
+        private System.Windows.Forms.CheckBox cbSaveGridCSV;
     }
 }
 

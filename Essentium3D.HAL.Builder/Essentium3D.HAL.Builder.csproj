@@ -215,6 +215,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
+    <None Include="Configuration\Vendor\CalibrationParameters.json" />
     <None Include="Configuration\Vendor\Agito\HSE\AgitoParameters.json" />
     <None Include="Configuration\Vendor\Agito\HSE\Controller101.json" />
     <None Include="Configuration\Vendor\Agito\HSE\Controller103.json" />

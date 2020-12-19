@@ -6,6 +6,7 @@ using System.Threading;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
+using MathNet.Numerics.LinearAlgebra;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
@@ -23,6 +24,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains the User parameters
         /// </summary>
         UserParametersType UserParameters { get; set; }
+        /// <summary>
+        /// Contains the Calibration parameters
+        /// </summary>
+        CalibrationParametersType CalibrationParameters { get; set; }
 
         /// <summary>
         /// Contatins all the status variables used for HMI
@@ -392,10 +397,49 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double GetCalibrationTouchSample();
 
         /// <summary>
+        /// Returns the source of the last calibration probe (t0abl, t1abl, cal button, etc.)
+        /// </summary>
+        /// <returns>Enum type of which probe was touched</returns>
+        TriggerSourceType GetCalibrationTouchSource();
+
+        /// <summary>
         /// Apply the Z Offsets to the all the Z axes
         /// </summary>
         /// <param name="z_offsets"></param>
         void ApplyZOffsets(double[] z_offsets);
+
+        /// <summary>
+        /// Probe space in a n*
+        /// </summary>
+        /// <param name="startCord">Initial coordinates for probe</param>
+        /// <param name="increments">Tuple for x and y increment distance</param>
+        /// <param name="nxn">Tuple for the number of probes in x and y</param>
+        /// <param name="nSamples">integer for how many sample probes to take at each location and average</param>
+        /// <param name="minZ">distance to end probe and return min height</param>
+        /// <param name="toolHead">toolhead to perform probe on</param>
+        /// <param name="dumpToCsv">if specified, a csv will be output to the LoggingData folder with the formatted data</param>
+        /// <param name="filenamePrefix">a string which will be prepended to csv filename</param>
+        /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
+        GridProbeResult GridProbe((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
+            bool dumpToCsv = false, string filenamePrefix = "");
+
+        (double, double, double) ToolHeadAutoCalibration(int toolHead = -1);
+
+        (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1);
+
+        (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
+
+        (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
+
+        /// <summary>
+        /// Auto-calibrate both heads.
+        /// Long blocking method, use a task and monitor progress
+        /// </summary>
+        /// <returns></returns>
+        (double, double, double) OffsetsAutoCalibrationRoutine();
 
         /// <summary>
         /// Start Logging Data
@@ -471,10 +515,5 @@ namespace Essentium3D.HAL.Builder.Interfaces
         int FeedrateOverride { get; set; }
 
         #endregion
-
-
-
-
-
     }
 }

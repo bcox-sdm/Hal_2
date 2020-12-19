@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public ProductParametersType ProductParameters { get; set; }
         public MachineParametersType MachineParameters { get; set; }
         public UserParametersType UserParameters { get; set; }
-
+        public CalibrationParametersType CalibrationParameters { get; set; }
         private AgitoParametersType AgitoParameters { get; set; }
 
         public IStatusHandler StatusHandler { get; set; }
