@@ -161,6 +161,9 @@
             this.label14 = new System.Windows.Forms.Label();
             this.lbRelay = new System.Windows.Forms.Label();
             this.btnCloseRelay = new System.Windows.Forms.Button();
+            this.label12 = new System.Windows.Forms.Label();
+            this.tbPartFan = new System.Windows.Forms.TextBox();
+            this.btnSetPartFan = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -829,7 +832,7 @@
             // lblExtrusionSpeed
             // 
             this.lblExtrusionSpeed.AutoSize = true;
-            this.lblExtrusionSpeed.Location = new System.Drawing.Point(476, 82);
+            this.lblExtrusionSpeed.Location = new System.Drawing.Point(441, 108);
             this.lblExtrusionSpeed.Name = "lblExtrusionSpeed";
             this.lblExtrusionSpeed.Size = new System.Drawing.Size(87, 13);
             this.lblExtrusionSpeed.TabIndex = 42;
@@ -837,7 +840,7 @@
             // 
             // extruderUpDown
             // 
-            this.extruderUpDown.Location = new System.Drawing.Point(479, 101);
+            this.extruderUpDown.Location = new System.Drawing.Point(444, 124);
             this.extruderUpDown.Maximum = new decimal(new int[] {
             25,
             0,
@@ -1473,11 +1476,41 @@
             this.btnCloseRelay.UseVisualStyleBackColor = true;
             this.btnCloseRelay.Click += new System.EventHandler(this.btnCloseRelay_Click);
             // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(476, 57);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(64, 13);
+            this.label12.TabIndex = 91;
+            this.label12.Text = "Part Fan (%)";
+            // 
+            // tbPartFan
+            // 
+            this.tbPartFan.Location = new System.Drawing.Point(479, 73);
+            this.tbPartFan.Name = "tbPartFan";
+            this.tbPartFan.Size = new System.Drawing.Size(54, 20);
+            this.tbPartFan.TabIndex = 90;
+            this.tbPartFan.Text = "0";
+            // 
+            // btnSetPartFan
+            // 
+            this.btnSetPartFan.Location = new System.Drawing.Point(539, 71);
+            this.btnSetPartFan.Name = "btnSetPartFan";
+            this.btnSetPartFan.Size = new System.Drawing.Size(40, 23);
+            this.btnSetPartFan.TabIndex = 92;
+            this.btnSetPartFan.Text = "Set";
+            this.btnSetPartFan.UseVisualStyleBackColor = true;
+            this.btnSetPartFan.Click += new System.EventHandler(this.btnSetPartFan_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1310, 501);
+            this.Controls.Add(this.btnSetPartFan);
+            this.Controls.Add(this.label12);
+            this.Controls.Add(this.tbPartFan);
             this.Controls.Add(this.groupBox8);
             this.Controls.Add(this.groupBox7);
             this.Controls.Add(this.lbFeedrateOverride);
@@ -1685,6 +1718,9 @@
         private System.Windows.Forms.Button btnCloseRelay;
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label lbRelay;
+        private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.TextBox tbPartFan;
+        private System.Windows.Forms.Button btnSetPartFan;
     }
 }
 
