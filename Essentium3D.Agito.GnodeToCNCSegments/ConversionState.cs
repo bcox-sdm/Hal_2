@@ -55,7 +55,8 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                 VerticalAcceleration = cncParameters.VerticalAcceleration,
                 VerticalDeceleration = cncParameters.VerticalDeceleration,
                 VerticalJerk = cncParameters.VerticalJerk,
-                HomingXYSpeed = cncParameters.HomingXYSpeed
+                HomingXYSpeed = cncParameters.HomingXYSpeed,
+                ApplyJumpVelocity = cncParameters.ApplyJumpVelocity
             };
 
             LastEratio = 0;

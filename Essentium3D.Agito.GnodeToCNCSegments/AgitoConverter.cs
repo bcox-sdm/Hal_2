@@ -51,27 +51,32 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             configuration.Add(cornerConfiguration.GetSegment());
 
             */
-            List<AxisMove> auxMoves = new List<AxisMove>();
             
-            foreach (IToolHeadConvertable toolHead in ToolHeads)
+            
+            if(ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
             {
-                axis = toolHead.getX();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity)});
-                axis = toolHead.getY();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-                if (toolHead.getId() == 0)
-                {
-                    axis = toolHead.getZ();
-                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-                }
-            }
+                List<AxisMove> auxMoves = new List<AxisMove>();
 
-            T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
-            CNCSegment jumpVelocitySegment = maximalVelocityConfiguration.GetSegment();
-            jumpVelocitySegment.GcodeSource = "; Initial JumpVelocity";
-            configuration.Add(jumpVelocitySegment);
+                foreach (IToolHeadConvertable toolHead in ToolHeads)
+                {
+                    axis = toolHead.getX();
+                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                    axis = toolHead.getY();
+                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                    if (toolHead.getId() == 0)
+                    {
+                        axis = toolHead.getZ();
+                        auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                    }
+                }
+                T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+                CNCSegment jumpVelocitySegment = maximalVelocityConfiguration.GetSegment();
+                jumpVelocitySegment.GcodeSource = "; Initial JumpVelocity";
+                configuration.Add(jumpVelocitySegment);
+
+                auxMoves.Clear();
+            }
             
-            auxMoves.Clear();
 
             /*
             foreach (IToolHeadConvertable toolHead in ToolHeads)
