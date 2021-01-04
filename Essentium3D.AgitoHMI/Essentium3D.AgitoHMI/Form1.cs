@@ -100,6 +100,7 @@ namespace Essentium3D.AgitoHMI
             tbXoffsetT1.Text = $"{product.ToolHeads[1].Offsets[0]}";
             tbYoffsetT1.Text = $"{product.ToolHeads[1].Offsets[1]}";
             tbZoffsetT1.Text = $"{product.ToolHeads[1].Offsets[2]}";
+            tbHoffsetT1.Text = $"{product.ToolHeads[1].Offsets[3]}";
             extruderUpDown.Value = (decimal)product.UserParameters.ESpeed;
 
         }
@@ -303,7 +304,7 @@ namespace Essentium3D.AgitoHMI
             EnableUIButtons(false);
             try
             {
-                product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text) };
+                product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
             }
             catch(Exception ex)
             {
@@ -826,5 +827,6 @@ namespace Essentium3D.AgitoHMI
                 product.ToolHeads[product.ActiveToolHead].PartFan.DutyCycle = fanSpeed;
             }
         }
+
     }
 }

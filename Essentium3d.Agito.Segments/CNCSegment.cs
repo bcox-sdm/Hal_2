@@ -144,12 +144,12 @@ namespace Essentium3D.Agito.Segments
         {
             StringBuilder sb = new StringBuilder();
             if (this.GcodeSource.Length > 0)
-                sb.AppendLine($";Gcode: {this.GcodeSource}");
-            sb.AppendLine($";Type{this.Type}: {this.Description}");
-            sb.Append($";Involved Axes: ");
+                sb.AppendLine($"//Gcode: {this.GcodeSource}");
+            sb.AppendLine($"//Type{this.Type}: {this.Description}");
+            sb.Append($"//Involved Axes: ");
             this.InvolvedAxes.ForEach(a => sb.Append($"{a},"));
             sb.Append($"\n");
-            sb.AppendLine($";{CNCSegmentTypes.GetTypeParametersDescription(this.Type)}");
+            sb.AppendLine($"//{CNCSegmentTypes.GetTypeParametersDescription(this.Type)}");
             sb.AppendLine($"ACNCAPushType,{this.EncryptedType}");
             foreach (int parameter in this.Parameters)
             {

@@ -39,6 +39,11 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
         }
         #endregion
 
+
+        public bool IsLastMotionBlocking { get; set; } = true;
+        public bool IsLastZMotion { get; set; } = false;
+        public double LastEratio { get; set; } = 0;
+
         public void InitializeParameters(CNCParametersType cncParameters)
         {
             CNCParameters = new CNCParametersType
@@ -50,7 +55,13 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                 VerticalAcceleration = cncParameters.VerticalAcceleration,
                 VerticalDeceleration = cncParameters.VerticalDeceleration,
                 VerticalJerk = cncParameters.VerticalJerk,
+                HomingXYSpeed = cncParameters.HomingXYSpeed,
+                ApplyJumpVelocity = cncParameters.ApplyJumpVelocity
             };
+
+            LastEratio = 0;
+            IsLastMotionBlocking = true;
+            IsLastZMotion = false;
         }
 
 

@@ -397,11 +397,11 @@ namespace Essentium3D.Agito.Segments
                 throw new ArgumentException($"The number of Involved Axes: {involvedAxes.Count} doesn't match the size of maxVel array: {maxVel.Length}");
             CNCSegment segment = new CNCSegment(SegmentType.T15_SetMaximalVelocityJumpParams, involvedAxes);
             //Velocity Jump Mode
-            segment.Parameters.Add((int)jumpMode);
             foreach (int t in maxVel)
             {
                 segment.Parameters.Add(t);
             }
+            segment.Parameters.Add((int)jumpMode);
             return segment;
         }
 
@@ -539,14 +539,14 @@ namespace Essentium3D.Agito.Segments
                 case SegmentType.T14_AutomaticCornerMotion:
                     return $"10 dummy parameters all 0";
                 case SegmentType.T15_SetMaximalVelocityJumpParams:
-                    return $"VelocityJumpMode, MaxDV1, MaxDV2, MaxDV3, MaxDV4";
+                    return $"MaxDV1, MaxDV2, MaxDV3, MaxDV4, .. MaxDVInvolvedN, VelocityJumpMode";
                 case SegmentType.T16_SetAxesMaximalAccelerations:
                     return $"MaxAcc1, MaxAcc2, MaxAcc3, MaxAcc4";
                 case SegmentType.T17_MultipleWriteToUserArray:
                     return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue, Value1, Value2, Value3 and Value4";
                 case SegmentType.T18_MultipleWriteToUserArrayAndWait:
                     return $"ArraySelection (GenData[] or UserParam[]), AxisIdentification (used for UserParam[] only), IndexValue,\n"+
-                           " , Value1, Value2, Value3, Value4, TriggerIndexValue, TriggerType, Trigger Value";
+                           "// , Value1, Value2, Value3, Value4, TriggerIndexValue, TriggerType, Trigger Value";
                 default:
                     return $"";
             }

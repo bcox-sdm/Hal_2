@@ -136,6 +136,8 @@
             this.lbSyncStatus = new System.Windows.Forms.Label();
             this.label8 = new System.Windows.Forms.Label();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.label15 = new System.Windows.Forms.Label();
+            this.tbHoffsetT1 = new System.Windows.Forms.TextBox();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
@@ -912,7 +914,7 @@
             // 
             // tbXoffsetT1
             // 
-            this.tbXoffsetT1.Location = new System.Drawing.Point(58, 21);
+            this.tbXoffsetT1.Location = new System.Drawing.Point(93, 13);
             this.tbXoffsetT1.Name = "tbXoffsetT1";
             this.tbXoffsetT1.Size = new System.Drawing.Size(54, 20);
             this.tbXoffsetT1.TabIndex = 49;
@@ -920,7 +922,7 @@
             // 
             // tbYoffsetT1
             // 
-            this.tbYoffsetT1.Location = new System.Drawing.Point(58, 47);
+            this.tbYoffsetT1.Location = new System.Drawing.Point(93, 39);
             this.tbYoffsetT1.Name = "tbYoffsetT1";
             this.tbYoffsetT1.Size = new System.Drawing.Size(54, 20);
             this.tbYoffsetT1.TabIndex = 50;
@@ -928,7 +930,7 @@
             // 
             // tbZoffsetT1
             // 
-            this.tbZoffsetT1.Location = new System.Drawing.Point(58, 73);
+            this.tbZoffsetT1.Location = new System.Drawing.Point(93, 65);
             this.tbZoffsetT1.Name = "tbZoffsetT1";
             this.tbZoffsetT1.Size = new System.Drawing.Size(54, 20);
             this.tbZoffsetT1.TabIndex = 51;
@@ -937,7 +939,7 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(38, 76);
+            this.label1.Location = new System.Drawing.Point(73, 68);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(14, 13);
             this.label1.TabIndex = 55;
@@ -946,7 +948,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(38, 50);
+            this.label2.Location = new System.Drawing.Point(73, 42);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(14, 13);
             this.label2.TabIndex = 54;
@@ -955,7 +957,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(38, 24);
+            this.label3.Location = new System.Drawing.Point(73, 16);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(14, 13);
             this.label3.TabIndex = 53;
@@ -1183,6 +1185,8 @@
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.label15);
+            this.groupBox2.Controls.Add(this.tbHoffsetT1);
             this.groupBox2.Controls.Add(this.label1);
             this.groupBox2.Controls.Add(this.label2);
             this.groupBox2.Controls.Add(this.label3);
@@ -1191,10 +1195,27 @@
             this.groupBox2.Controls.Add(this.tbXoffsetT1);
             this.groupBox2.Location = new System.Drawing.Point(765, 28);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(210, 107);
+            this.groupBox2.Size = new System.Drawing.Size(210, 118);
             this.groupBox2.TabIndex = 74;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "T1 Offsets";
+            // 
+            // label15
+            // 
+            this.label15.AutoSize = true;
+            this.label15.Location = new System.Drawing.Point(73, 94);
+            this.label15.Name = "label15";
+            this.label15.Size = new System.Drawing.Size(15, 13);
+            this.label15.TabIndex = 57;
+            this.label15.Text = "H";
+            // 
+            // tbHoffsetT1
+            // 
+            this.tbHoffsetT1.Location = new System.Drawing.Point(93, 91);
+            this.tbHoffsetT1.Name = "tbHoffsetT1";
+            this.tbHoffsetT1.Size = new System.Drawing.Size(54, 20);
+            this.tbHoffsetT1.TabIndex = 56;
+            this.tbHoffsetT1.Text = "0";
             // 
             // groupBox3
             // 
@@ -1721,6 +1742,8 @@
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.TextBox tbPartFan;
         private System.Windows.Forms.Button btnSetPartFan;
+        private System.Windows.Forms.Label label15;
+        private System.Windows.Forms.TextBox tbHoffsetT1;
     }
 }
 

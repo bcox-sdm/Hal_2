@@ -5,5 +5,7 @@
   "VerticalAcceleration": 300.0,
   "VerticalDeceleration": 300.0,
   "VerticalJerk": 6.0,
-  "AgitoInternalFeedRateOverride": 100
+  "AgitoInternalFeedRateOverride": 100,
+  "ApplyJumpVelocity": true,
+  "HomingXYSpeed": 100
 }

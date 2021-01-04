@@ -16,6 +16,10 @@ namespace Essentium3D.Agito.Domain.Parameters
         public Double VerticalDeceleration { get; set; }
 
         public Double VerticalJerk { get; set; }
+
+        public Double HomingXYSpeed { get; set; }
+
+        public bool ApplyJumpVelocity { get; set; }
         public int AgitoInternalFeedRateOverride { get; set; }
     }
 }

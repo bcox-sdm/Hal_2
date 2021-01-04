@@ -42,33 +42,41 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                                                                         axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
                                                                         axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
                                                                         (int)ConversionState.Instance.CNCParameters.PathJerk);
-            configuration.Add(vectorConfiguration.GetSegment());
+            CNCSegment vectorParamsSegments = vectorConfiguration.GetSegment();
+            vectorParamsSegments.GcodeSource = ";Initial Vector Params";
+            configuration.Add(vectorParamsSegments);
+            
             /*
             T6SetCornerParams cornerConfiguration = new T6SetCornerParams(InitialCncConfiguration.Corner.Type, (int)InitialCncConfiguration.Corner.RadiusMethod, (int)InitialCncConfiguration.Corner.RadiusOnError, InitialCncConfiguration.Corner.AxisAcceleration, InitialCncConfiguration.Corner.MinimalAngle, (int)InitialCncConfiguration.Corner.LimitType);
             configuration.Add(cornerConfiguration.GetSegment());
 
             */
-            List<AxisMove> auxMoves = new List<AxisMove>();
             
-            foreach (IToolHeadConvertable toolHead in ToolHeads)
+            
+            if(ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
             {
-                axis = toolHead.getX();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
-                axis = toolHead.getY();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
-                if(toolHead.getId() == 0)
+                List<AxisMove> auxMoves = new List<AxisMove>();
+
+                foreach (IToolHeadConvertable toolHead in ToolHeads)
                 {
-                    axis = toolHead.getZ();
-                    auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.JumpVelocity) });
+                    axis = toolHead.getX();
+                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                    axis = toolHead.getY();
+                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                    if (toolHead.getId() == 0)
+                    {
+                        axis = toolHead.getZ();
+                        auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                    }
                 }
+                T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+                CNCSegment jumpVelocitySegment = maximalVelocityConfiguration.GetSegment();
+                jumpVelocitySegment.GcodeSource = "; Initial JumpVelocity";
+                configuration.Add(jumpVelocitySegment);
+
+                auxMoves.Clear();
             }
-
             
-
-            T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
-            configuration.Add(maximalVelocityConfiguration.GetSegment());
-            
-            auxMoves.Clear();
 
             /*
             foreach (IToolHeadConvertable toolHead in ToolHeads)
@@ -109,12 +117,15 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                    registerExtRatio.Index,
                    0,
                    registerExtRatio.PortId));
+                segments.Last().GcodeSource = $"Initial Eratio = 0 T{toolhead.getId()}";
                 //Set Kfactor to 0
                 segments.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                    registerKValue.ArrayType,
                    registerKValue.Index,
                    0,
                    registerKValue.PortId));
+
+                segments.Last().GcodeSource = $"Initial M900 K0 T{toolhead.getId()}";
                 //Enable Synchronized
                 int targetPosition = 0;
                 segments.Add(CNCSegmentTypes.Get_T18_MultipleWriteToArrayAndWait(
@@ -124,6 +135,7 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                     TriggerType.EqualTo,
                     (int)ExtruderMotionModeType.STANDBY,
                     cncAxisId: registerExtTarget.PortId));
+                segments.Last().GcodeSource = $"Initial G92 E0 T{toolhead.getId()}";
             }
             return segments;
         }
@@ -240,6 +252,7 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
             //TO Read Only SegmentsFiles
             // List<CNCSegment> list = UserProgram.ConvertToSegments(file);
             // await target.SendAsync(list);
+            CNCSegment lastMotion= null;
 
             using (FileStream fs = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (BufferedStream bs = new BufferedStream(fs))
@@ -258,20 +271,38 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                         if (gnode.Code != -1)
                         {
                             List<CNCSegment> list = ParseGnodeToSegment(gnode);
-                            if (list == null)
+
+                            if (list != null)
                             {
-                            }
-                            else
-                            {
-                                list.ForEach(s => s.GcodeSource = $"line {lineNo}: {gnode}");
+                                if (window.Count > 0)
+                                {
+                                    //Set end velocity to 0 of last motion
+                                    CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); //Get current motion segment (if exists)
+                                                                                                     // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
+                                    if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null && !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
+                                    {
+                                        lastMotion.EndVelocity = 0;
+                                    }
+                                    if(currentMotion != null)
+                                        lastMotion = currentMotion;
+                                }
+                                list.ForEach(s => s.GcodeSource = $"line {lineNo}: {gnode}");   //Tag segment with current gcode line
                                 window.AddRange(list);
                             }
                         }
-
                     }
                     catch (Exception ex)
                     {
                         throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
+                    }
+                }
+                //For last segment
+                if (window.Count > 0)
+                {
+                    //Set end velocity to 0 of last motion
+                    if (lastMotion != null)
+                    {
+                        lastMotion.EndVelocity = 0;
                     }
                 }
             }

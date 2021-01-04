@@ -6,6 +6,7 @@ using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
 using System;
 using Essentium3D.Agito.GnodeToCNCSegments;
+using Essentium3D.Domain.Enums;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
@@ -25,8 +26,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             {
                 case 0:
                 case 1:
-                case 28:
                     return Parse_G0_1(_Node, ToolHeads);
+                case 28:
+                    return Parse_G28(_Node, ToolHeads);
                 case 4:
                     return Parse_G4(_Node);
                 case 92:
@@ -59,7 +61,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
         private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
-
+            
             List<CNCSegment> result = new List<CNCSegment>();
 
             List<AxisMove> axis = new List<AxisMove>();
@@ -76,8 +78,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             Register registerExtTarget = eAxis.CncTarget;
             Register registerMotionMode = eAxis.CncMotionMode;
             Register registerExtSpeed = eAxis.CncSpeed;
-
-            //TODO: Change to Enum
+             
+            //TODO: Change to Enum (Probably on Gnode library)
             if (node.Arguments.ContainsKey('X'))
             {
                 axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + offsets[0]) });
@@ -90,28 +92,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
             if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
             {
+                //Prepare Z Motion Segments
                 int feedRate = zAxis.ConvertToCounts(node.Machine.Feedrate);
                 if (node.Code == 28)
                 {
                     feedRate = AuxiliaryConstants.G28_FEEDRATE_Z_TEMPORARY_MM_S;
                 }
                 axisZ.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z + offsets[2]) });
-                var newSegmentZ = new T1LinearMove(axisZ, feedRate, 0);
-                //TODO: Need to replace HardCoded for dynamic segments
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
-                                                                    zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
-                                                                    (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerExtRatio.ArrayType,
-                       registerExtRatio.Index,
-                       0,
-                       eAxis.PortId));
+                var newSegmentZ = new T1LinearMove(axisZ, feedRate, endSpeed: 0);
+
+                
+                if(!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+                {
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                   zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
+                                                                   zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
+                                                                   (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+                }
+
+                SetERatio(result, registerExtRatio, 0);
                 result.Add(newSegmentZ.GetSegment());
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+                ConversionState.Instance.IsLastZMotion = true;
             }
 
             if (node.Arguments.ContainsKey('E'))
@@ -133,45 +134,76 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                                 TriggerType.EqualTo,
                                 (int)ExtruderMotionModeType.STANDBY,
                                 cncAxisId: registerExtTarget.PortId);
-                    result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerExtRatio.ArrayType,
-                       registerExtRatio.Index,
-                       0,
-                       registerExtRatio.PortId));
-                    result.Add(wait.GetSegment());
-                    
+
+                    SetERatio(result, registerExtRatio, 0);
+                    ConversionState.Instance.IsLastZMotion = false;
                 }
                 else
                 {
-                    //TODO: This should only be added the first E motion not all
-                    var setRatio = new T9WriteToArray(
-                        registerExtRatio.ArrayType,
-                        registerExtRatio.Index,
-                        (int)(node.ERatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio),
-                        cncAxisId: registerExtRatio.PortId);
-                    result.Add(setRatio.GetSegment());
+                    double eRatio = node.ERatio;
+                    SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio));
                 }
             }
             else
             {
-                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
-                       registerExtRatio.ArrayType,
-                       registerExtRatio.Index,
-                       0,
-                       eAxis.PortId));
+                SetERatio(result, registerExtRatio, 0);
             }
+
             if (axis.Count > 0)
             {
-                int feedRate = xAxis.ConvertToCounts(node.Machine.Feedrate);
-                if (node.Code == 28)
+                if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
                 {
-                    feedRate = xAxis.ConvertToCounts(100); // [um/s] TODO: Use CNCInit default Home Speed
+                    //Recover Path Vector Parameters
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+
+                    ConversionState.Instance.IsLastZMotion = false;
                 }
-                T1LinearMove newSegment = new T1LinearMove(axis, feedRate, 0);
+                if (node.Length < double.Epsilon)
+                    return result;
+                int feedRate = xAxis.ConvertToCounts(node.Machine.Feedrate);
+                T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
                 result.Add(newSegment.GetSegment());
             }
 
             return result;
+        }
+
+        private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+
+            List<CNCSegment> result = new List<CNCSegment>();
+            List<AxisMove> axis = new List<AxisMove>();
+
+            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
+
+            double[] offsets = toolHead.Offsets;
+            IAxisConvertable xAxis = toolHead.getX();
+            IAxisConvertable yAxis = toolHead.getY();
+            IAxisConvertable zAxis = toolHead.getZ();
+
+            int feedRate = xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
+        
+            T1LinearMove newSegment = new T1LinearMove(axis, feedRate, 0);
+            result.Add(newSegment.GetSegment());
+        
+            return result;
+        }
+
+        private void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio)
+        {
+            if (ConversionState.Instance.LastEratio != eRatio) //Check if E ratio is different from 0
+            {
+                result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
+                       registerExtRatio.ArrayType,
+                       registerExtRatio.Index,
+                       eRatio,
+                       registerExtRatio.PortId));
+
+            }
+            ConversionState.Instance.LastEratio = eRatio;
         }
 
 
