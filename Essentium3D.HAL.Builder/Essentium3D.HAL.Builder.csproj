@@ -31,11 +31,14 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.32.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Framework.ModelLibrary.0.1.32\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
+    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.41.0, Culture=neutral, processorArchitecture=x86">
+      <HintPath>..\packages\Essentium3D.Framework.ModelLibrary.0.1.41\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
     </Reference>
-    <Reference Include="MathNet.Numerics, Version=4.9.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\MathNet.Numerics.4.9.0\lib\net461\MathNet.Numerics.dll</HintPath>
+    <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.IOBoard.IOBoardLib.1.4.0\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>
+    </Reference>
+    <Reference Include="MathNet.Numerics, Version=4.11.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\MathNet.Numerics.4.11.0\lib\net461\MathNet.Numerics.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.1.1.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
@@ -53,6 +56,10 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.IO.Ports, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Ports.4.7.0\lib\net461\System.IO.Ports.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
     <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
     </Reference>
@@ -93,6 +100,9 @@
     <Compile Include="Configuration\XMLFileNames.cs" />
     <Compile Include="Configuration\XMLFileNamespaces.cs" />
     <Compile Include="Factory\Interfaces\IFactory.cs" />
+    <Compile Include="Interfaces\IBedStatus.cs" />
+    <Compile Include="Interfaces\IMiscStatus.cs" />
+    <Compile Include="Interfaces\IStatusHandler.cs" />
     <Compile Include="Factory\MainAxisFactory.cs" />
     <Compile Include="Factory\ExtruderFactory.cs" />
     <Compile Include="Factory\HeaterFactory.cs" />
@@ -106,12 +116,19 @@
     <Compile Include="Interfaces\IAxisHSE.cs" />
     <Compile Include="Interfaces\IProduct.cs" />
     <Compile Include="Interfaces\IPulseWidthModulation.cs" />
+    <Compile Include="Interfaces\IStatusItem.cs" />
+    <Compile Include="Interfaces\IStatusItemBase.cs" />
     <Compile Include="Interfaces\IToolHeadHSE.cs" />
+    <Compile Include="Interfaces\ICNCStatus.cs" />
     <Compile Include="Products\HSE_Components\MoveToPointCommand.cs" />
     <Compile Include="Products\HSE_Components\MoveRelativeCommand.cs" />
     <Compile Include="Products\HSE_Components\HSE_ToolHeadID.cs" />
     <Compile Include="Products\HSE_Components\HSE_HeaterID.cs" />
     <Compile Include="Products\HSE_Components\HSE_AxisID.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\AgitoBedStatus.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\AgitoCNCStatus.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\AgitoMiscStatus.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\AgitoStatusHandler.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Extruder.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\Heater.cs" />
     <Compile Include="Products\Vendor\Agito\CNCAxes\MainAxis.cs" />
@@ -152,6 +169,11 @@
       <DependentUpon>SingleHeadHSE.cs</DependentUpon>
     </Compile>
     <Compile Include="Products\Vendor\Agito\IOs\SlowPWM.cs" />
+    <Compile Include="Interfaces\IToolHeadStatus.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\AgitoStatusItem.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\AgitoToolHeadStatus.cs" />
+    <Compile Include="Interfaces\IStatus.cs" />
+    <Compile Include="Products\Vendor\Agito\Status\IAgitoStatusItemBase.cs" />
     <Compile Include="Products\Vendor\Agito\Toolhead\ToolHead.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Products\Vendor\Agito\SingleHeadHSE.cs" />
