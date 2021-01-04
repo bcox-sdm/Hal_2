@@ -827,5 +827,6 @@ namespace Essentium3D.AgitoHMI
                 product.ToolHeads[product.ActiveToolHead].PartFan.DutyCycle = fanSpeed;
             }
         }
+
     }
 }
