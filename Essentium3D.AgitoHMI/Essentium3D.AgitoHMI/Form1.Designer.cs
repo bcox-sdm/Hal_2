@@ -175,7 +175,7 @@
             this.label19 = new System.Windows.Forms.Label();
             this.tbCalIncY = new System.Windows.Forms.TextBox();
             this.tbCalIncX = new System.Windows.Forms.TextBox();
-            this.label12 = new System.Windows.Forms.Label();
+            this.labelGridStartZ = new System.Windows.Forms.Label();
             this.label15 = new System.Windows.Forms.Label();
             this.label16 = new System.Windows.Forms.Label();
             this.tbCalStartZ = new System.Windows.Forms.TextBox();
@@ -183,6 +183,9 @@
             this.tbCalStartX = new System.Windows.Forms.TextBox();
             this.tabControl1 = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.label34 = new System.Windows.Forms.Label();
+            this.tbCSVPrefix = new System.Windows.Forms.TextBox();
+            this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
             this.tabPage2 = new System.Windows.Forms.TabPage();
             this.cbT1Cal04 = new System.Windows.Forms.CheckBox();
             this.cbT0Cal04 = new System.Windows.Forms.CheckBox();
@@ -210,9 +213,6 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
-            this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
-            this.tbCSVPrefix = new System.Windows.Forms.TextBox();
-            this.label34 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1650,14 +1650,14 @@
             this.tbCalIncX.TabIndex = 56;
             this.tbCalIncX.Text = "1.0";
             // 
-            // label12
+            // labelGridStartZ
             // 
-            this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(7, 61);
-            this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(39, 13);
-            this.label12.TabIndex = 55;
-            this.label12.Text = "Start Z";
+            this.labelGridStartZ.AutoSize = true;
+            this.labelGridStartZ.Location = new System.Drawing.Point(7, 61);
+            this.labelGridStartZ.Name = "labelGridStartZ";
+            this.labelGridStartZ.Size = new System.Drawing.Size(39, 13);
+            this.labelGridStartZ.TabIndex = 55;
+            this.labelGridStartZ.Text = "Start Z";
             // 
             // label15
             // 
@@ -1726,7 +1726,7 @@
             this.tabPage1.Controls.Add(this.tbCalMinZ);
             this.tabPage1.Controls.Add(this.label15);
             this.tabPage1.Controls.Add(this.btnStartCalTouch);
-            this.tabPage1.Controls.Add(this.label12);
+            this.tabPage1.Controls.Add(this.labelGridStartZ);
             this.tabPage1.Controls.Add(this.btnStartGridProbe);
             this.tabPage1.Controls.Add(this.tbCalIncX);
             this.tabPage1.Controls.Add(this.label17);
@@ -1743,6 +1743,33 @@
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
             this.tabPage1.UseVisualStyleBackColor = true;
+            // 
+            // label34
+            // 
+            this.label34.AutoSize = true;
+            this.label34.Location = new System.Drawing.Point(205, 110);
+            this.label34.Name = "label34";
+            this.label34.Size = new System.Drawing.Size(57, 13);
+            this.label34.TabIndex = 72;
+            this.label34.Text = "CSV Prefix";
+            // 
+            // tbCSVPrefix
+            // 
+            this.tbCSVPrefix.Location = new System.Drawing.Point(268, 107);
+            this.tbCSVPrefix.Name = "tbCSVPrefix";
+            this.tbCSVPrefix.Size = new System.Drawing.Size(54, 20);
+            this.tbCSVPrefix.TabIndex = 71;
+            this.tbCSVPrefix.Text = "3";
+            // 
+            // cbSaveGridCSV
+            // 
+            this.cbSaveGridCSV.AutoSize = true;
+            this.cbSaveGridCSV.Location = new System.Drawing.Point(208, 84);
+            this.cbSaveGridCSV.Name = "cbSaveGridCSV";
+            this.cbSaveGridCSV.Size = new System.Drawing.Size(97, 17);
+            this.cbSaveGridCSV.TabIndex = 70;
+            this.cbSaveGridCSV.Text = "Save Grid CSV";
+            this.cbSaveGridCSV.UseVisualStyleBackColor = true;
             // 
             // tabPage2
             // 
@@ -2005,33 +2032,6 @@
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
             // 
-            // cbSaveGridCSV
-            // 
-            this.cbSaveGridCSV.AutoSize = true;
-            this.cbSaveGridCSV.Location = new System.Drawing.Point(208, 84);
-            this.cbSaveGridCSV.Name = "cbSaveGridCSV";
-            this.cbSaveGridCSV.Size = new System.Drawing.Size(97, 17);
-            this.cbSaveGridCSV.TabIndex = 70;
-            this.cbSaveGridCSV.Text = "Save Grid CSV";
-            this.cbSaveGridCSV.UseVisualStyleBackColor = true;
-            // 
-            // tbCSVPrefix
-            // 
-            this.tbCSVPrefix.Location = new System.Drawing.Point(268, 107);
-            this.tbCSVPrefix.Name = "tbCSVPrefix";
-            this.tbCSVPrefix.Size = new System.Drawing.Size(54, 20);
-            this.tbCSVPrefix.TabIndex = 71;
-            this.tbCSVPrefix.Text = "3";
-            // 
-            // label34
-            // 
-            this.label34.AutoSize = true;
-            this.label34.Location = new System.Drawing.Point(205, 110);
-            this.label34.Name = "label34";
-            this.label34.Size = new System.Drawing.Size(57, 13);
-            this.label34.TabIndex = 72;
-            this.label34.Text = "CSV Prefix";
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2251,7 +2251,7 @@
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label lbRelay;
         private System.Windows.Forms.Button btnStartCalTouch;
-        private System.Windows.Forms.Label label12;
+        private System.Windows.Forms.Label labelGridStartZ;
         private System.Windows.Forms.Label label15;
         private System.Windows.Forms.Label label16;
         private System.Windows.Forms.TextBox tbCalStartZ;

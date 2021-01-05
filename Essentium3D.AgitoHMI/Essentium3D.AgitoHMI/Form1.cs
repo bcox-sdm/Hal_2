@@ -5,7 +5,6 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,11 +14,6 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
-using System.Linq;
-using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using MathNet.Numerics.LinearAlgebra;
-using MathNet.Numerics.LinearAlgebra.Double;
-using MathNet.Numerics.Statistics;
 
 namespace Essentium3D.AgitoHMI
 {
