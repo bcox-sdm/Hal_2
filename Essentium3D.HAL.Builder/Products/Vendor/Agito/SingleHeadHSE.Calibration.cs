@@ -246,6 +246,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             
         }
 
+        private int _totalProbeSamples = 1;
+        private int _currentProbeSample = 0;
+
         public GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
             bool dumpToCsv = false, string filenamePrefix = "")
@@ -293,6 +296,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // point count
             int n = 0;
 
+            _currentProbeSample = 0;
+            _totalProbeSamples = numX * numY * nSamples;
+
             // Do X points slow
             for (int x = 0; x < numX; x++)
             {
@@ -313,6 +319,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     for (int s = 0; s < nSamples; s++)
                     {
                         n += 1;
+                        _currentProbeSample = n;
                         Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
                         // Start routine
                         StartCalibrationTouchRoutine();
@@ -425,6 +432,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
 
+        private int _totalCalibrationStages = 1;
+        private int _currentCalibrationStage = 0;
+
+        /// <summary>
+        /// Returns the current progress of 
+        /// </summary>
+        public double CalibrationProgress => (_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages;
+
+        /// <summary>
+        /// Perform a calibration for hozzles with diameters greater than equal to 0.8mm from values in calibration settings
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadAutoCalibration(int toolHead = -1)
         {
             int useToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
@@ -511,8 +531,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SetHeaterTemp(refTemp);
             EnableHeater();
             ActiveToolHead = tmpTool;
+            
+            _totalCalibrationStages = 3;
 
             // T0 Coarse Probe
+            _currentCalibrationStage = 0;
 
             GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
             if (!_mreEvent.WaitOne(1))
@@ -536,7 +559,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
 
             // T0 Fine Probe
+            _currentCalibrationStage = 1;
 
+            // calculate new probe point from prior results
             startX = maxX - fineInc * ((fineN - 1) / 2);
             startY = maxY - fineInc * ((fineN - 1) / 2);
 
@@ -554,7 +579,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
 
             // T0 Validation Probe
+            _currentCalibrationStage = 2;
 
+            // calculate new probe point from prior results
             startX = minX - fineInc * ((fineN - 1) / 2);
             startY = minY - fineInc * ((fineN - 1) / 2);
 
@@ -618,7 +645,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             EnableHeater();
             ActiveToolHead = tmpTool;
 
+            _totalCalibrationStages = 2;
+
             // T0 Coarse Probe
+            _currentCalibrationStage = 0;
 
             GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
             if (!_mreEvent.WaitOne(1))
@@ -642,7 +672,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
 
             // T0 Fine Probe
+            _currentCalibrationStage = 1;
 
+            // calculate new probe point from prior results
             startX = maxX - fineInc * ((fineN - 1) / 2);
             startY = maxY - fineInc * ((fineN - 1) / 2);
 
