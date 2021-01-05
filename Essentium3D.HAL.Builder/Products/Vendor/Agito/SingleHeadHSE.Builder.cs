@@ -46,7 +46,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void Build()
         {
-            CreateInitialConfigurations();
+            CreateConfigurations();
             CreateCommunicationPorts();
             CreateAxes();
             CreateAxesList();
@@ -212,9 +212,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         /// <summary>
-        /// Method to load CNC configuration
+        /// Method to load high level configurations (cnc, machine, product, calibration, etc)
         /// </summary>
-        public virtual void CreateInitialConfigurations()
+        public virtual void CreateConfigurations()
         {
             
             if(File.Exists($"{configFilePath}{HSEFileNames.CNC_PARAMS}"))
@@ -227,11 +227,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 //TODO: Create Default file
                 throw new Exception($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS} do not exists");
             }
+
             //TODO: Create method to repeat code with next parameters
             AgitoParameters = JsonConvert.DeserializeObject<AgitoParametersType>(File.ReadAllText($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
             ProductParameters = JsonConvert.DeserializeObject<ProductParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
             MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
             UserParameters = JsonConvert.DeserializeObject<UserParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
+            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
         }
 
 

@@ -25,6 +25,8 @@ namespace Essentium3D.AgitoHMI
         private int[] heaterTemps = { 220, 220 };
         private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private int oldLength = 0;
+
+        private ManualResetEvent _mreEvent = new ManualResetEvent(true);
         StringBuilder stringBuilder = new StringBuilder();
 
         public class FormTextWriter : TextWriter
@@ -445,12 +447,14 @@ namespace Essentium3D.AgitoHMI
 
         private void btnStartTouch_Click(object sender, EventArgs e)
         {
+            _mreEvent.Set();
             product.StartTouchRoutine();
             Logger.WriteLine($"Touch Routine on T{product.ActiveToolHead} started");
             Task t = Task.Run(() => {
                 while(product.IsTouchActive)
                 {
-                    Thread.Sleep(300);
+                    if (!_mreEvent.WaitOne(300))
+                        return;
                     Logger.WriteLine($"Sensor: {product.ToolHeads[product.ActiveToolHead].TouchSensor.Get()}");
                 }
                 Logger.WriteLine($"Sample: {product.GetTouchSample()}");
@@ -819,6 +823,134 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void btnStartCalTouch_Click(object sender, EventArgs e)
+        {
+
+            _mreEvent.Set();
+
+            // Set safe minimum z to bottom trigger
+            ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
+
+            product.StartCalibrationTouchRoutine();
+            Logger.WriteLine($"Touch Routine on Calibration Sensor started");
+            Task t = Task.Run(() => {
+                while (!product.IsCalibrationTouchActive)
+                {
+                    if (!_mreEvent.WaitOne(300))
+                        return;
+                    Logger.WriteLine($"Sensor: {product.CalibrationSensor.Get()}");
+                }
+                Logger.WriteLine($"Sample: {product.GetCalibrationTouchSample()}");
+                Logger.WriteLine($"Source: {product.GetCalibrationTouchSource()}");
+            });
+        }
+
+        private void btnStartGridProbe_Click(object sender, EventArgs e)
+        {
+            SingleHeadHSE shh = (SingleHeadHSE)product;
+
+            Task t = Task.Run(() =>
+            {
+                try
+                {
+                    double startX = double.Parse(tbCalStartX.Text);
+                    double startY = double.Parse(tbCalStartY.Text);
+                    double startZ = double.Parse(tbCalStartZ.Text);
+
+                    double incX = double.Parse(tbCalIncX.Text);
+                    double incY = double.Parse(tbCalIncY.Text);
+
+                    int numX = int.Parse(tbCalGridX.Text);
+                    int numY = int.Parse(tbCalGridY.Text);
+
+                    int nSamples = int.Parse(tbCalSamples.Text);
+
+                    double minZ = double.Parse(tbCalMinZ.Text);
+
+                    var probeResults = product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
+                                                                                                            dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
+
+                    Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
+                }
+                catch
+                {
+                }
+            });
+        }
+
+        private void btnAutoCal_Click(object sender, EventArgs e)
+        {
+            Task t = Task.Run(() =>
+            {
+                try
+                {
+                    double startX0 = double.Parse(tbAutoT0X.Text);
+                    double startY0 = double.Parse(tbAutoT0Y.Text);
+                    double startZ0 = double.Parse(tbAutoT0Z.Text);
+
+                    double startX1 = double.Parse(tbAutoT1X.Text);
+                    double startY1 = double.Parse(tbAutoT1Y.Text);
+                    double startZ1 = double.Parse(tbAutoT1Z.Text);
+
+                    double coarseInc = double.Parse(tbAutoCoarseInc.Text);
+                    double fineInc = double.Parse(tbFineInc.Text);
+
+                    int coarseN = int.Parse(tbAutoCoarseN.Text);
+                    int fineN = int.Parse(tbFineN.Text);
+
+                    double minZ = double.Parse(tbAutoMinZ.Text);
+                    double refTemp = double.Parse(tbAutoRefTemp.Text);
+
+                    double xT0, yT0, zT0;
+                    double xT1, yT1, zT1;
+
+                    Stopwatch sw = new Stopwatch();
+                    sw.Start();
+
+                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
+
+                    if (cbT0Cal04.Checked)
+                    {
+                        (xT0, yT0, zT0) = product.ToolHeadSmallAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
+                            refTemp, minZ, 0);
+                    }
+                    else
+                    {
+                        (xT0, yT0, zT0) = product.ToolHeadAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
+                            refTemp, minZ, 0);
+                    }
+
+                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
+
+                    product.ToolHeads[1].X.SetPositionLimits(startX1 - 50, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+
+                    if (cbT1Cal04.Checked)
+                    {
+                        (xT1, yT1, zT1) = product.ToolHeadSmallAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
+                            refTemp, minZ, 1);
+                    }
+                    else
+                    {
+                        (xT1, yT1, zT1) = product.ToolHeadAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
+                            refTemp, minZ, 1);
+                    }
+
+                    product.ToolHeads[1].X.SetPositionLimits(product.ToolHeads[1].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+
+                    sw.Stop();
+
+                    Console.WriteLine("Offsets:");
+                    Console.WriteLine($"x: {xT1 - xT0}");
+                    Console.WriteLine($"y: {yT1 - yT0}");
+                    Console.WriteLine($"z: {zT0 - zT1}");
+                    Console.WriteLine($"Time to calibrate: {sw.Elapsed.ToString("g")}");
+                }
+                catch
+                {
+
+                }
+            });
+        }
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
             if (int.TryParse(tbPartFan.Text, out int fanSpeed))

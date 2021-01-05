@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public ProductParametersType ProductParameters { get; set; }
         public MachineParametersType MachineParameters { get; set; }
         public UserParametersType UserParameters { get; set; }
-
+        public CalibrationParametersType CalibrationParameters { get; set; }
         private AgitoParametersType AgitoParameters { get; set; }
 
         public IStatusHandler StatusHandler { get; set; }
@@ -189,6 +189,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public bool IsTouchActive => Messenger0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
 
+        public bool IsCalibrationTouchActive => Messenger0.GetRegister<bool>(Controller0_Registers.TOUCH_DONE_CAL);
+
         public double PrintProgress
         {
             get
@@ -252,5 +254,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_IR2, value);
         }
         public int MCodeIR2Setpoint { get => StatusHandler.MiscStatus.MCodeIR2SetPoint.Value; }
+
+        public double CalibrationMinZ
+        {
+            get => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.MIN_Z_CAL));
+            set => Controller0.SetRegister(Controller0_Registers.MIN_Z_CAL, Z1.ConvertToCounts(value));
+        }
+
+        public double CalibrationProbeSource
+        {
+            get => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.PROBE_SOURCE_CAL));
+        }
     }
 }

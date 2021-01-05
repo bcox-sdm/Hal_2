@@ -45,6 +45,12 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string TOUCH_DONE_T1                       = "AGenData[511]";	//From file: controller0.routines.pup2
         public const string SAMPLE_T1                           = "AGenData[513]";   //From file: controller0.routines.pup2
 
+        public const string START_TOUCH_ROUTINE_CAL             = "AGenData[520]";  //From file: controller0.routines.pup2
+        public const string TOUCH_DONE_CAL                      = "AGenData[521]";	//From file: controller0.routines.pup2
+        public const string SAMPLE_CAL                          = "AGenData[523]";  //From file: controller0.routines.pup2
+        public const string MIN_Z_CAL                           = "AGenData[524]";	//From file: controller0.routines.pup2
+        public const string PROBE_SOURCE_CAL                    = "AGenData[525]";  //From file: controller0.routines.pup2
+
         public const string MCODE_REQUEST_BED                   = "AGenData[605]";
         public const string MCODE_SETPOINT_BED                  = "AGenData[606]";
         public const string MCODE_REQUEST_IR1                   = "AGenData[607]";

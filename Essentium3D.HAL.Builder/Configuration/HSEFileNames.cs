@@ -13,6 +13,7 @@ namespace Essentium3D.HAL.Builder.Configuration
         public static string PRODUCT_PARAMS = "ProductParameters.json";
         public static string CNC_PARAMS = "CNCParameters.json";
         public static string AGITO_PARAMS = "AgitoParameters.json";
+        public static string CALIBRATION_PARAMS = "CalibrationParameters.json";
         public static string TOOLHEAD_0 = "T0.json";
         public static string TOOLHEAD_1 = "T1.json";
         public static string X0 = "X0.json";
