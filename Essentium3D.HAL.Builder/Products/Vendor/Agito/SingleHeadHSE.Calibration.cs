@@ -21,6 +21,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private ManualResetEvent _mreABL = new ManualResetEvent(true);
         private ManualResetEvent _mreEvent = new ManualResetEvent(true);
 
+        public event EventHandler<double> RaiseCalibrationProgressUpdate;
+
         public void AbortABL()
         {
             _mreABL.Reset();
@@ -55,7 +57,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
-        public async virtual void StartABL()
+        public virtual void StartABL()
         {
 
             IsABLActive = true;
@@ -246,8 +248,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             
         }
 
-        private int _totalProbeSamples = 1;
-        private int _currentProbeSample = 0;
+        private double _totalProbeSamples = 1;
+        private double _currentProbeSample = 0;
+        private double _totalCalibrationStages = 1;
+        private double _currentCalibrationStage = 0;
+        private double _totalHeadsCalibrating = 1;
+        private double _currentHeadCalibrating = 0;
 
         public GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
@@ -298,6 +304,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             _currentProbeSample = 0;
             _totalProbeSamples = numX * numY * nSamples;
+            OnRaiseCalibrationProgressUpdate();
 
             // Do X points slow
             for (int x = 0; x < numX; x++)
@@ -320,6 +327,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     {
                         n += 1;
                         _currentProbeSample = n;
+                        OnRaiseCalibrationProgressUpdate();
+
                         Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
                         // Start routine
                         StartCalibrationTouchRoutine();
@@ -432,13 +441,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
 
-        private int _totalCalibrationStages = 1;
-        private int _currentCalibrationStage = 0;
 
         /// <summary>
         /// Returns the current progress of 
         /// </summary>
-        public double CalibrationProgress => (_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages;
+        public double CalibrationProgress => ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
 
         /// <summary>
         /// Perform a calibration for hozzles with diameters greater than equal to 0.8mm from values in calibration settings
@@ -521,18 +528,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Get the row, column, and value of the max sample in GridPointResult
         /// </summary>
-        /// <param name="data"></param>
+        /// <param name="data">result of a grid probe</param>
+        /// <param name="UseMean">instead of true max, take a mean of the rows and columns and use the intersection of the maxes</param>
         /// <returns>(row, column, max sample value)</returns>
-        private (int, int, double) MaxPoint(GridProbeResult data)
+        private (int, int, double) MaxPoint(GridProbeResult data, bool UseMean=false)
         {
-            MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
-            MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
-
             double maxSample = data.ProbeMatrix.AsColumnMajorArray().Max();
-            int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
-            (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
+            if (UseMean)
+            {
+                MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
+                MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
 
-            return (r, c, maxSample);
+                double maxRowMean = rowMeanV.AsArray().Max();
+                int maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
+                double maxColMean = colMeanV.AsArray().Max();
+                int maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
+
+                return (maxRowMeanPos, maxColMeanPos, maxSample);
+            }
+            else
+            {
+                int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
+                (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
+
+                return (r, c, maxSample);
+            }
         }
 
         /// <summary>
@@ -591,7 +611,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            (r, c, maxSample) = MaxPoint(coarseResult);
+            (r, c, maxSample) = MaxPoint(coarseResult, true); // for initial max use mean to account for noise
             (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -602,8 +622,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _currentCalibrationStage = 1;
 
             // calculate new probe point from prior results
-            startX = maxX - fineInc * ((fineN - 1) / 2);
-            startY = maxY - fineInc * ((fineN - 1) / 2);
+            startX = maxX - fineInc * ((fineN - 1) / 2.0);
+            startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
             GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
             if (!_mreEvent.WaitOne(1))
@@ -620,8 +640,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _currentCalibrationStage = 2;
 
             // calculate new probe point from prior results
-            startX = minX - fineInc * ((fineN - 1) / 2);
-            startY = minY - fineInc * ((fineN - 1) / 2);
+            startX = minX - fineInc * ((fineN - 1) / 2.0);
+            startY = minY - fineInc * ((fineN - 1) / 2.0);
 
             GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
             if (!_mreEvent.WaitOne(1))
@@ -713,8 +733,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _currentCalibrationStage = 1;
 
             // calculate new probe point from prior results
-            startX = maxX - fineInc * ((fineN - 1) / 2);
-            startY = maxY - fineInc * ((fineN - 1) / 2);
+            startX = maxX - fineInc * ((fineN - 1) / 2.0);
+            startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
             GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
             if (!_mreEvent.WaitOne(1))
@@ -758,7 +778,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return (bcx, bcy, maxSample);
         }
 
-
         /// <summary>
         /// Perform total machine hozzle calibration and return offsets
         /// </summary>
@@ -779,6 +798,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // setup limits to allow free movement to button
             ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
 
+            _totalHeadsCalibrating = 2;
+            _currentProbeSample = 0;
+            _currentCalibrationStage = 0;
+            _currentHeadCalibrating = 0;
+            OnRaiseCalibrationProgressUpdate();
+
             // Do calibration based on toolhead diameter
             if (CalibrationParameters.T0IsSmallToolhead)
             {
@@ -795,6 +820,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             // setup limits to allow free movement to button
             ToolHeads[1].X.SetPositionLimits(startX1 - 50, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+
+            _currentHeadCalibrating = 1;
 
             // Do calibration based on toolhead diameter
             if (CalibrationParameters.T1IsSmallToolhead)
@@ -821,6 +848,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // return offsets
             // TODO: skolaut: save offsets into config file once we have a user flow determined
             return (xT1 - xT0, yT1 - yT0, zT0 - zT1);
+        }
+
+        /// <summary>
+        /// Event wrapper for progress updates during calibration
+        /// </summary>
+        protected virtual void OnRaiseCalibrationProgressUpdate()
+        {
+            // Make a temporary copy of the event to avoid possibility of
+            // a race condition if the last subscriber unsubscribes
+            // immediately after the null check and before the event is raised.
+            EventHandler<double> raiseEvent = RaiseCalibrationProgressUpdate;
+
+            // Event will be null if there are no subscribers
+            raiseEvent?.Invoke(this, CalibrationProgress);
         }
     }
 }
