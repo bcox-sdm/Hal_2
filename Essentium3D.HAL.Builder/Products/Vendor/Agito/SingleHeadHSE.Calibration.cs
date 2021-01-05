@@ -479,6 +479,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 refTemp, minZ, toolHead);
         }
 
+        /// <summary>
+        /// Perform a calibration for small diameter hozzles (less than 0.8mm) from values in calibration settings
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1)
         {
             int useToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
@@ -513,6 +518,50 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 refTemp, minZ, toolHead);
         }
 
+        /// <summary>
+        /// Get the row, column, and value of the max sample in GridPointResult
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns>(row, column, max sample value)</returns>
+        private (int, int, double) MaxPoint(GridProbeResult data)
+        {
+            MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
+            MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
+
+            double maxSample = data.ProbeMatrix.AsColumnMajorArray().Max();
+            int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
+            (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
+
+            return (r, c, maxSample);
+        }
+
+        /// <summary>
+        /// Get the row, column, and value of the min sample in GridPointResult
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns>(row, column, min sample value)</returns>
+        private (int, int, double) MinPoint(GridProbeResult data)
+        {
+            MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
+            MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
+
+            double minSample = data.ProbeMatrix.AsColumnMajorArray().Min();
+            int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), minSample);
+            (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
+
+            return (r, c, minSample);
+        }
+
+        /// <summary>
+        /// Perform a calibration for hozzles with diameters greater than equal to 0.8mm from values in calibration settings
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate</param>
+        /// <param name="increments">pair tuple for coarse and fine probe distance increments</param>
+        /// <param name="nxn">pair of values for square grid length in the coarse and fine stages</param>
+        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1)
         {
@@ -521,11 +570,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             (int coarseN, int fineN) = nxn;
 
             double minSample, maxSample;
-            int samplePos, r, c;
+            int r, c;
             double minX, minY, maxX, maxY;
 
             ToolHead currentToolhead = toolHead < 0 ? ToolHeads[ActiveToolHead] : ToolHeads[toolHead];
 
+            // heat hozzle to reference temp to account for thermal expansion
             int tmpTool = ActiveToolHead;
             ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
             SetHeaterTemp(refTemp);
@@ -541,17 +591,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(coarseResult.ProbeMatrix);
-            MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(coarseResult.ProbeMatrix);
-
-            double maxRowMean = rowMeanV.AsArray().Max();
-            int maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
-            double maxColMean = colMeanV.AsArray().Max();
-            int maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
-
-            maxSample = coarseResult.ProbeMatrix.AsColumnMajorArray().Max();
-            samplePos = Array.IndexOf(coarseResult.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
-            (r, c) = (maxRowMeanPos, maxColMeanPos);
+            (r, c, maxSample) = MaxPoint(coarseResult);
             (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -569,9 +609,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            minSample = fineResult.ProbeMatrix.AsColumnMajorArray().Min();
-            samplePos = Array.IndexOf(fineResult.ProbeMatrix.Storage.AsColumnMajorArray(), minSample);
-            (r, c) = (samplePos % fineN, samplePos / fineN);
+            (r, c, minSample) = MinPoint(coarseResult);
             (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -589,9 +627,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            minSample = validationResult.ProbeMatrix.AsColumnMajorArray().Min();
-            samplePos = Array.IndexOf(validationResult.ProbeMatrix.Storage.AsColumnMajorArray(), minSample);
-            (r, c) = (samplePos % fineN, samplePos / fineN);
+            (r, c, minSample) = MinPoint(coarseResult);
             (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -617,6 +653,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     return (-1, -1, -1);
             }
 
+            // cooldown
             tmpTool = ActiveToolHead;
             ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
             SetHeaterTemp(0);
@@ -626,6 +663,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return (minX, minY, minSample);
         }
 
+        /// <summary>
+        /// Perform a calibration for small diameter hozzles (less than 0.8mm)
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate</param>
+        /// <param name="increments">pair tuple for coarse and fine probe distance increments</param>
+        /// <param name="nxn">pair of values for square grid length in the coarse and fine stages</param>
+        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1)
         {
@@ -633,12 +680,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             (double coarseInc, double fineInc) = increments;
             (int coarseN, int fineN) = nxn;
 
-            double minSample, maxSample;
-            int samplePos, r, c;
-            double minX, minY, maxX, maxY;
+            double maxSample;
+            int r, c;
+            double maxX, maxY;
 
             ToolHead currentToolhead = toolHead < 0 ? ToolHeads[ActiveToolHead] : ToolHeads[toolHead];
 
+            // heat hozzle to reference temp to account for thermal expansion
             int tmpTool = ActiveToolHead;
             ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
             SetHeaterTemp(refTemp);
@@ -654,17 +702,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(coarseResult.ProbeMatrix);
-            MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(coarseResult.ProbeMatrix);
-
-            double maxRowMean = rowMeanV.AsArray().Max();
-            int maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
-            double maxColMean = colMeanV.AsArray().Max();
-            int maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
-
-            maxSample = coarseResult.ProbeMatrix.AsColumnMajorArray().Max();
-            samplePos = Array.IndexOf(coarseResult.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
-            (r, c) = (maxRowMeanPos, maxColMeanPos);
+            (r, c, maxSample) = MaxPoint(coarseResult);
             (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -682,9 +720,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            maxSample = coarseResult.ProbeMatrix.AsColumnMajorArray().Max();
-            samplePos = Array.IndexOf(coarseResult.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
-            (r, c) = (maxRowMeanPos, maxColMeanPos);
+            (r, c, maxSample) = MaxPoint(fineResult);
             (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
             (double bcx, double bcy) = CalibrationMath.FindBarycenter(coarseResult.ProbeList, 0.2);
 
@@ -711,7 +747,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 if (!_mreEvent.WaitOne(100))
                     return (-1, -1, -1);
             }
-
+            
+            // cool down hozzle
             tmpTool = ActiveToolHead;
             ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
             SetHeaterTemp(0);
@@ -721,6 +758,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             return (bcx, bcy, maxSample);
         }
 
+
+        /// <summary>
+        /// Perform total machine hozzle calibration and return offsets
+        /// </summary>
+        /// <returns>(x, y,z) offsets</returns>
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
             // Load X starts for limits
