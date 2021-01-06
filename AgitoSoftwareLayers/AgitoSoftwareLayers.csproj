@@ -35,8 +35,8 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="AAComm, Version=4.5.1.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Agito.AAComm.4.5.1\lib\net46\AAComm.dll</HintPath>
+    <Reference Include="AAComm, Version=4.7.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Agito.AAComm.4.7.2\lib\net46\AAComm.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -80,11 +80,11 @@
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <Import Project="..\packages\Agito.AAComm.4.5.1\build\Agito.AAComm.targets" Condition="Exists('..\packages\Agito.AAComm.4.5.1\build\Agito.AAComm.targets')" />
+  <Import Project="..\packages\Agito.AAComm.4.7.2\build\Agito.AAComm.targets" Condition="Exists('..\packages\Agito.AAComm.4.7.2\build\Agito.AAComm.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
     </PropertyGroup>
-    <Error Condition="!Exists('..\packages\Agito.AAComm.4.5.1\build\Agito.AAComm.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Agito.AAComm.4.5.1\build\Agito.AAComm.targets'))" />
+    <Error Condition="!Exists('..\packages\Agito.AAComm.4.7.2\build\Agito.AAComm.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Agito.AAComm.4.7.2\build\Agito.AAComm.targets'))" />
   </Target>
 </Project>
