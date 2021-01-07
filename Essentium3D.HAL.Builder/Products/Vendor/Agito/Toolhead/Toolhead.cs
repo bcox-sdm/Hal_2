@@ -38,6 +38,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkYPosition { get; set; }
         public double ParkZDistance { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(X.Velocity, 2) + Math.Pow(Y.Velocity, 2));
+        public double[] WipeStation { get; set; }
 
 
         public InitialValuesToolHeadConfiguration DefaultConfiguration { get; set; }
@@ -61,6 +62,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum); 
             HozzleSafetyRelay = new DigitalOutput(Heater, toolHeadConfig.HozzleSafetyOutputNum); 
             HozzleSafetyStatus = new DigitalInput(Heater, toolHeadConfig.HozzleSafetyInputNum);
+            WipeStation = new double[] { toolHeadConfig.Wipe_X, toolHeadConfig.Wipe_Y };
         }
 
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)

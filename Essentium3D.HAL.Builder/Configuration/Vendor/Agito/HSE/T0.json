@@ -19,5 +19,7 @@
   "HozzleKp": 250,
   "HozzleKi": 1000,
   "HozzleKd": 4,
-  "HozzleFFW": 214
+  "HozzleFFW": 214,
+  "Wipe_X": 10,
+  "Wipe_Y": 10
 }
