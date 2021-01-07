@@ -36,12 +36,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 case 140:
                 case 141:
                 case 142:
-                case 143:
                     return Parse_M14x(_Node, ToolHeads);
                 case 190:
                 case 191:
                 case 192:
-                case 193:
                     return Parse_M19x(_Node, ToolHeads);
                 case 255:
                     return Parse_M255(_Node, ToolHeads);
@@ -139,10 +137,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     reqIndex = 609;
                     setIndex = 610;
                     break;
-                case 143:
-                    reqIndex = 611;
-                    setIndex = 612;
-                    break;
             }
 
             T9WriteToArray setHeater = new T9WriteToArray(ArrayType.GenData, setIndex, (int)node.Arguments['S']);
@@ -172,10 +166,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 case 192:
                     reqIndex = 609;
                     setIndex = 610;
-                    break;
-                case 193:
-                    reqIndex = 611;
-                    setIndex = 612;
                     break;
             }
 
