@@ -466,6 +466,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void OpenSafetyRelay();
 
+        void ToggleVacuumBed();
+
         bool MCodeBedRequest { get; set; }
         int MCodeBedSetpoint { get; }
 
@@ -474,6 +476,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         bool MCodeIR2Request { get; set; }
         int MCodeIR2Setpoint { get; }
+
 
         #region CNC Commands
         /// <summary>

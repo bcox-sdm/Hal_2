@@ -780,5 +780,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             controller.DataLogger.UploadRefreshPeriod = controller.DefaultConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
+
+        private static void ToggleVacuumBed(bool Enable)
+        {
+
+        }
     }
 }

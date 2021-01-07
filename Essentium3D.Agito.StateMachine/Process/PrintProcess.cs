@@ -878,7 +878,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Vacuum(bool Enable)
         {
-            throw new NotImplementedException();
+            _product.ToggleVacuumBed();
         }
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
