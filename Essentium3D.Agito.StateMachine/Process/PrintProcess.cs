@@ -170,6 +170,8 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Ir1Target = RunningStateConfiguration.ThalesIR1Target;
                     im.Ir2Request = RunningStateConfiguration.ThalesIR2RequestToggle;
                     im.Ir2Target = RunningStateConfiguration.ThalesIR2Target;
+                    //im.FFRequest = RunningStateConfiguration.ThalesFFRequestToggle; // todo: skolaut
+                    //im.FFTarget = RunningStateConfiguration.ThalesFFTarget; // todo: skolaut
                     break;
                 case MainState.HOMING:
                     im.Status = StateEnum.ST_HOMING;

@@ -475,6 +475,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool MCodeIR2Request { get; set; }
         int MCodeIR2Setpoint { get; }
 
+        bool MCodeFFRequest { get; set; }
+        int MCodeFFSetpoint { get; }
+
         #region CNC Commands
         /// <summary>
         /// Stats the printing form CNC

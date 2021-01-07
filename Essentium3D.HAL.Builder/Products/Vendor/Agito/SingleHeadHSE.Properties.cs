@@ -255,6 +255,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
         public int MCodeIR2Setpoint { get => StatusHandler.MiscStatus.MCodeIR2SetPoint.Value; }
 
+        public bool MCodeFFRequest
+        {
+            get => StatusHandler.MiscStatus.MCodeFFRequest.Value;
+            set => Controller0.SetRegister<bool>(Controller0_Registers.MCODE_REQUEST_FF, value);
+        }
+        public int MCodeFFSetpoint { get => StatusHandler.MiscStatus.MCodeFFSetPoint.Value; }
+
         public double CalibrationMinZ
         {
             get => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.MIN_Z_CAL));

@@ -96,7 +96,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     }
 
                     // Logic for IOBoard MCodes
-                    if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
+                    if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request || _product.MCodeFFRequest)
                     {
                         try
                         {
@@ -168,6 +168,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                                     _product.MCodeIR2Request = false;
                                     ThalesIR2RequestToggleLatch = false;
                                 }
+                            }
+
+                            if (_product.MCodeFFRequest)
+                            {
+                                
                             }
                         }
                         catch (Exception ex)
