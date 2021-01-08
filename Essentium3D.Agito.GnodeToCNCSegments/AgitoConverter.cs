@@ -276,8 +276,8 @@ namespace Essentium3D.Agito.GnodeToCNCSegments
                             {
                                 if (window.Count > 0)
                                 {
-                                    //Set end velocity to 0 of last motion
-                                    CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); //Get current motion segment (if exists)
+                                    //Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
+                                    CNCSegment currentMotion = list.LastOrDefault(s => s.isMotion); //Get current motion segment (if exists)
                                                                                                      // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
                                     if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null && !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
                                     {
