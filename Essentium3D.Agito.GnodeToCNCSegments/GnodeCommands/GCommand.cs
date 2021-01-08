@@ -241,7 +241,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AxisMove> axis = new List<AxisMove>();
+            List<AxisMove> axisMotions = new List<AxisMove>();
 
             IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
 
@@ -251,8 +251,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             IAxisConvertable zAxis = toolHead.getZ();
 
             int feedRate = xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
-        
-            T1LinearMove newSegment = new T1LinearMove(axis, feedRate, 0);
+
+
+            axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X) });
+            axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
+
+            T1LinearMove newSegment = new T1LinearMove(axisMotions, feedRate, 0);
             result.Add(newSegment.GetSegment());
         
             return result;
