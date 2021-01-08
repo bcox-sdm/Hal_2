@@ -11,6 +11,11 @@
     <PackageProjectUrl>https://essentiumhse.visualstudio.com/Essentium3D.Agito</PackageProjectUrl>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
   </ItemGroup>

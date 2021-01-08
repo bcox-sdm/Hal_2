@@ -12,6 +12,8 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
     <DefineConstants>DEBUG</DefineConstants>
     <DocumentationFile>Essentium3D.Agito.StateMachine.xml</DocumentationFile>
   </PropertyGroup>

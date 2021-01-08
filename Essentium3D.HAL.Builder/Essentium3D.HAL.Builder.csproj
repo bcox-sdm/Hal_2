@@ -11,6 +11,11 @@
     <PackageProjectUrl>https://essentiumhse.visualstudio.com/Essentium3D.Agito</PackageProjectUrl>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.1.41" />
     <PackageReference Include="MathNet.Numerics" Version="4.14.0" />
