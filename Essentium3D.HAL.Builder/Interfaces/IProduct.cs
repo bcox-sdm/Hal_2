@@ -466,7 +466,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void OpenSafetyRelay();
 
-        void ToggleVacuumBed();
+        /// <summary>
+        /// Used for toggling the vacuum bed on and off
+        /// </summary>
+        void ToggleVacuumBed(bool Enable);
 
         bool MCodeBedRequest { get; set; }
         int MCodeBedSetpoint { get; }

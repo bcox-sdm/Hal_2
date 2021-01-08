@@ -781,9 +781,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
 
-        private static void ToggleVacuumBed(bool Enable)
+        public void ToggleVacuumBed(bool Enable)
         {
-
+            throw new NotImplementedException();
         }
     }
 }
