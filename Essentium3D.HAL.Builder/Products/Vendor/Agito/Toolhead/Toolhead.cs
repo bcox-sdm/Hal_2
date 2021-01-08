@@ -38,6 +38,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkYPosition { get; set; }
         public double ParkZDistance { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(X.Velocity, 2) + Math.Pow(Y.Velocity, 2));
+        public double[] WipePosition    { get; set; }
+        public double WipeFeedrate { get; set; }
+        public List<double[]> WipeMoves { get; set; }
 
 
         public InitialValuesToolHeadConfiguration DefaultConfiguration { get; set; }
@@ -61,6 +64,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum); 
             HozzleSafetyRelay = new DigitalOutput(Heater, toolHeadConfig.HozzleSafetyOutputNum); 
             HozzleSafetyStatus = new DigitalInput(Heater, toolHeadConfig.HozzleSafetyInputNum);
+            WipePosition = toolHeadConfig.WipePosition;
+            WipeFeedrate = toolHeadConfig.WipeFeedrate;
+            WipeMoves = toolHeadConfig.WipeMoves;
         }
 
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)

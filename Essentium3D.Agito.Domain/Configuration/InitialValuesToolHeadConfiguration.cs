@@ -25,6 +25,9 @@ namespace Essentium3D.Agito.Domain.Configuration
         public int HozzleKi { get; set; }
         public int HozzleKd { get; set; }
         public int HozzleFFW { get; set; }
+        public double[] WipePosition { get; set; }
+        public double WipeFeedrate { get; set; }
+        public List<double[]> WipeMoves { get; set; }
 
     }
 }

@@ -7,6 +7,7 @@ using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
 using System;
 using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Domain.Enums;
+using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {
@@ -27,6 +28,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 case 0:
                 case 1:
                     return Parse_G0_1(_Node, ToolHeads);
+                case 12:
+                    return Parse_G12(_Node, ToolHeads);
                 case 28:
                     return Parse_G28(_Node, ToolHeads);
                 case 4:
@@ -37,6 +40,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             }
             return null;
         }
+
 
         private List<CNCSegment> Parse_G4(Gnode.Gnode node)
         {
@@ -171,11 +175,73 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             return result;
         }
 
+        /// <summary>
+        /// Cleaning Routine: 
+        /// G12: Both heads perform cleaning routine
+        /// G12 T[0-9]: Selected T[0-9] performs cleaning routine
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <returns></returns>
+        private List<CNCSegment> Parse_G12(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            if(node.Arguments.ContainsKey('T')) // Specific head is selected
+            {
+                IToolHeadConvertable toolHead = toolHeads[(int)node.Arguments['T']];
+                
+                IAxisConvertable xAxis = toolHead.getX();
+                IAxisConvertable yAxis = toolHead.getY();
+                double[] wipePosition = toolHead.WipePosition;
+                int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+                List<double[]> wipeMoves = toolHead.WipeMoves;
+
+                foreach (double[] move in wipeMoves)
+                {
+
+                    List<AxisMove> axisMotions = new List<AxisMove>();
+                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + move[0] ) });
+                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + move[1] ) });
+                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
+                    result.Add(newSegment.GetSegment());
+                }
+            }
+            else // All Heads move
+            {
+                List<IToolHeadConvertable> tools = (from toolhead in toolHeads
+                                                    select toolhead as IToolHeadConvertable).ToList();
+
+                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate);
+
+                for (int i = 0; i < tools[0].WipeMoves.Count; ++i)
+                {
+                    List<AxisMove> axisMotions = new List<AxisMove>();
+
+                    foreach (IToolHeadConvertable toolHead in tools)
+                    {
+                        IAxisConvertable xAxis = toolHead.getX();
+                        IAxisConvertable yAxis = toolHead.getY();
+                        double[] wipePosition = toolHead.WipePosition;
+                        double[] wipeMove = toolHead.WipeMoves[i];
+
+                        axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
+                        axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
+                    }
+
+                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
+                    result.Add(newSegment.GetSegment());
+                }
+            }
+
+            return result;
+        }
+
         private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AxisMove> axis = new List<AxisMove>();
+            List<AxisMove> axisMotions = new List<AxisMove>();
 
             IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
 
@@ -185,8 +251,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             IAxisConvertable zAxis = toolHead.getZ();
 
             int feedRate = xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
-        
-            T1LinearMove newSegment = new T1LinearMove(axis, feedRate, 0);
+
+
+            axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X) });
+            axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
+
+            T1LinearMove newSegment = new T1LinearMove(axisMotions, feedRate, 0);
             result.Add(newSegment.GetSegment());
         
             return result;
