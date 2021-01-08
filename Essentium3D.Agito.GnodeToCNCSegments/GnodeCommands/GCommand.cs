@@ -196,10 +196,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 double[] wipePosition = toolHead.WipePosition;
                 int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
                 List<double[]> wipeMoves = toolHead.WipeMoves;
-                List<AxisMove> axisMotions = new List<AxisMove>();
 
                 foreach (double[] move in wipeMoves)
                 {
+
+                    List<AxisMove> axisMotions = new List<AxisMove>();
                     axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + move[0] ) });
                     axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + move[1] ) });
                     T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
