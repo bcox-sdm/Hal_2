@@ -475,6 +475,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool MCodeIR2Request { get; set; }
         int MCodeIR2Setpoint { get; }
 
+        void ToggleBuildVolumeLights(bool Enable);
+
         #region CNC Commands
         /// <summary>
         /// Stats the printing form CNC

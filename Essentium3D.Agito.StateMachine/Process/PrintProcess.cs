@@ -873,7 +873,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Lights(bool Enable)
         {
-            throw new NotImplementedException();
+            _product.ToggleBuildVolumeLights(Enable);
         }
 
         public void Vacuum(bool Enable)

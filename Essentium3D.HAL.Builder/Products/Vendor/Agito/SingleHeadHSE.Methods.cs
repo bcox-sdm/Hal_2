@@ -772,6 +772,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
+        public void ToggleBuildVolumeLights()
+        {
+            throw new NotImplementedException();
+        }
 
         private static void ConfigureLogger(Controller controller)
         {
@@ -780,5 +784,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             controller.DataLogger.UploadRefreshPeriod = controller.DefaultConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
+
     }
 }
