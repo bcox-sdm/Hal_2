@@ -16,7 +16,9 @@ namespace Essentium3D.Agito.Domain.Interfaces
         IHeaterConvertable getHeater();
         int getId();
         double[] Offsets { get; set; }
-        double[] WipeStation { get; set; }
+        double[] WipePosition { get; set; }
+        double WipeFeedrate { get; set; }
+        List<double[]> WipeMoves { get; set; }
 
         IPWM_Convertable getPartFan();
     }

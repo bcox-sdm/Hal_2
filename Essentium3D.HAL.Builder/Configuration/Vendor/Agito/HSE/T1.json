@@ -20,6 +20,14 @@
   "HozzleKi": 1000,
   "HozzleKd": 4,
   "HozzleFFW": 214,
-  "Wipe_X": 870,
-  "Wipe_Y": 10
+  "WipePosition": [ 870, 10 ],
+  "WipeFeedrate": 200,
+  "WipeMoves": [
+    [ -5, 0 ],
+    [ 5, 0 ],
+    [ -5, 0 ],
+    [ 0, 10 ],
+    [ 0, -10 ],
+    [ 0, 10 ]
+  ]
 }
