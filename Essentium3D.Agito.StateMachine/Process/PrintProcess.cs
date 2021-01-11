@@ -28,7 +28,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Fields
 
         protected StateMachine<MainState, MainTrigger> Machine;
-        protected MainState PreviousState;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
         protected IIOBoardHandler _IOBoardHandler;
@@ -126,8 +125,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Properties
 
         public MainState CurrentState { get; set; }
-        public IEnumerable<MainTrigger> PermittedTriggers => Machine.PermittedTriggers;
-        public bool EnableDebug { get; set; }
 
         #endregion Properties
 
@@ -138,9 +135,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
         #endregion State Machine Methods
-
-        #region Get Values
-        
 
         public IPrinterStatus GetStatus()
         {
@@ -189,10 +183,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
             return im;
         }
-
-        #endregion Get Values
-
-        #region Set Values
 
         /// <summary>
         ///
@@ -798,31 +788,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SetHozzleStatus(bool value)
-        {
-            if (value)
-                _product.ToolHeads[_product.ActiveToolHead].Heater.Enable();
-            else
-                _product.ToolHeads[_product.ActiveToolHead].Heater.Disable();
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void Stop(HSE_AxisID axisId)
-        {
-            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
-            {
-                _product.StopAxis(axisId);
-            }
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
         public void Stop()
         {
-            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
+            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING))
             {
                 _product.StopAll();
             }
@@ -928,7 +896,5 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _IOBoardHandler.Disconnect();
         }
-
-        #endregion Set Values
     }
 }
