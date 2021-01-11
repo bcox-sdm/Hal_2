@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.AgitoController.States
+﻿namespace Essentium3D.Agito.StateMachine.States
 {
     public enum MainState
     {

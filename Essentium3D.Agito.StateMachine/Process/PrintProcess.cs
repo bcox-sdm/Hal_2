@@ -4,15 +4,13 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.Enums;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.StatesConfiguration;
-using Essentium3D.AgitoController.Triggers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -20,6 +18,7 @@ using Essentium3D.ModelLibrary;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
+using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.Agito.StateMachine.Process

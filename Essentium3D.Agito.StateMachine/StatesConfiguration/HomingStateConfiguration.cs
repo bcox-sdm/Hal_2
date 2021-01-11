@@ -1,15 +1,14 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
-using Stateless;
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.ModelLibrary.Printer;
+using Stateless;
 
-namespace Essentium3D.AgitoController.StatesConfiguration
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class HomingStateConfiguration : IStateConfiguration
     {
