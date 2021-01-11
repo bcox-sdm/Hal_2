@@ -12,5 +12,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         HSE_HeaterID HeaterID { get; }
         void Enable();
         void Disable();
+        void SetTemp(double temp);
+        double GetTemp();
     }
 }
