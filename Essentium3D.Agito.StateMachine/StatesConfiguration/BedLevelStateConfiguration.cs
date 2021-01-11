@@ -25,10 +25,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.BED_LEVELING)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
-                .Permit(MainTrigger.GoToReady, MainState.READY)
-                .Permit(MainTrigger.Halt, MainState.READY)
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
+                .Permit(MainTrigger.Halt, MainState.STANDBY)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }
@@ -63,7 +63,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            _machine.Fire(MainTrigger.GoToReady);
+            _machine.Fire(MainTrigger.GoToStandby);
         }
 
         private static void OnExit()

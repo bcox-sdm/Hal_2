@@ -13,6 +13,7 @@
         DOOR_OPENING,
         JOGGING_DIST,
         PARKING,
-        MOTION_product
+        MOTION_product,
+        STANDBY
     }
 }

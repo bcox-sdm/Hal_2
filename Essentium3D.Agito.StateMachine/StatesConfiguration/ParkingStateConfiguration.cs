@@ -20,8 +20,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.PARKING)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.GoToReady, MainState.READY)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
@@ -45,7 +45,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     Thread.Sleep(100);
                 }
 
-                _machine.Fire(MainTrigger.GoToReady);
+                _machine.Fire(MainTrigger.GoToStandby);
 
             }
             catch (System.Exception)

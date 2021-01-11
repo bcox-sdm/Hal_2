@@ -22,10 +22,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.HOMING)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
-                .Permit(MainTrigger.GoToReady, MainState.READY)
-                .Permit(MainTrigger.Halt, MainState.READY)
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
+                .Permit(MainTrigger.Halt, MainState.STANDBY)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }
@@ -57,8 +57,14 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 }
 
                 _product.SetHomePositions();
+                bool stat = _product.CheckAxesErrors();
                 _product.ResetAxes();
 
+                if (stat)
+                {
+                    _machine.Fire(MainTrigger.NonCriticalError);
+                    Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                }
             }
             catch (Exception e)
             {
@@ -67,7 +73,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            _machine.Fire(MainTrigger.GoToReady);
+            _machine.Fire(MainTrigger.GoToStandby);
         }
 
         private static void OnExit()

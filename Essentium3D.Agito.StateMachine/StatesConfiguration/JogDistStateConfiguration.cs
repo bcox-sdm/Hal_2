@@ -27,8 +27,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.JOGGING_DIST)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.GoToReady, MainState.READY) // User HME, Software limits and end routine.
-                .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogDistTrigger, OnEntry)
                 .OnExit(OnExit);
@@ -57,7 +57,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     Thread.Sleep(5);
                 }
 
-                _machine.Fire(MainTrigger.GoToReady);
+                _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
             {

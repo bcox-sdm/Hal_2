@@ -15,25 +15,15 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
-        // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
-
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
 
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.READY)
-                //.SubstateOf(MainState.READY)
-                .Permit(MainTrigger.Home, MainState.HOMING)
-                .PermitIf(MainTrigger.Park, MainState.PARKING, () => _product.PermitPark())
-                .PermitIf(MainTrigger.Run, MainState.RUNNING, () => true)
-                .PermitIf(MainTrigger.BedLevel, MainState.BED_LEVELING)
-                //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
-                .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
-                .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
                 .InternalTransition(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntry(OnEntry)
@@ -48,12 +38,13 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             
             try
             {
-                // We've been doing this during the connect stage, ask Jorge
                 _product.RecoverMachine();
                 _product.CheckSystem();
+                _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
             {
+                Logger.WriteLine($"{ex} {ex.StackTrace}");
                 _machine.Fire(MainTrigger.CriticalError);
             }
         }
@@ -64,9 +55,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             
             try
             {
-                // We've been doing this during the connect stage, ask Jorge
                 _product.PrepareMachine();
                 _product.CheckSystem();
+                _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
+                _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+                _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
             {

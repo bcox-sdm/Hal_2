@@ -89,6 +89,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
+            StandbyStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);

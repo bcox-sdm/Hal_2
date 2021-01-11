@@ -49,8 +49,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine.Configure(MainState.RUNNING)
                 .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY)
-                .Permit(MainTrigger.PrintDone, MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY)
+                .Permit(MainTrigger.PrintDone, MainState.STANDBY)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }

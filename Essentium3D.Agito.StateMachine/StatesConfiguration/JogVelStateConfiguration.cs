@@ -27,8 +27,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.JOGGING_VEL)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.Halt, MainState.READY)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.Halt, MainState.STANDBY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogVelTrigger, OnEntry)
                 .OnExit(OnExit);
