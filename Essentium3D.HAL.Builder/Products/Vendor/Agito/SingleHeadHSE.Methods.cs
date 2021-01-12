@@ -320,7 +320,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     ParkPositionY = ToolHeads[ActiveToolHead].ParkYPosition,
                     ParkPositionZ = ToolHeads[ActiveToolHead].ParkZDistance,
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = UserParameters.StanbyTemp_H0,
+                    StandByTempetureH1 = ActiveToolHead == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
                     UtilityPositionX = ToolHeads[ActiveToolHead].ParkXPosition,
