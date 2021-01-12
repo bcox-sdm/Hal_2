@@ -34,8 +34,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         private readonly IProduct _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
-        protected Int64 PrintStartTicks = 0;
-
         public event EventHandler PrinterStateChanged;
 
         #endregion Fields
@@ -157,7 +155,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;
-                    //im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
                     im.Ir1Request = RunningStateConfiguration.ThalesIR1RequestToggle;
@@ -206,7 +203,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void AutoBedLevel()
         {
-            if (CurrentState == MainState.READY)
+            if (Machine.IsInState(MainState.READY))
             {
                 BedLevel();
             }
@@ -244,8 +241,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void CloseDoor(bool Polarity)
         {
-            //Part of the IOBoard functionality
-            throw new NotImplementedException();
+            _IOBoardHandler.CloseDoor(Polarity);
         }
 
         /// <summary>
@@ -362,7 +358,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetComponents()
         {
-            if (CurrentState == MainState.RECOVER)
+            if (Machine.IsInState(MainState.RECOVER))
             {
                 Fire(MainTrigger.GoToReady);
             }
@@ -395,8 +391,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false) {
-            if (CurrentState == MainState.READY)
+        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false)
+        {
+            if (Machine.IsInState(MainState.READY))
             {
                 _product.FileName = fileName;
                 _product.FileDirectory = fileDirectory;
@@ -720,7 +717,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureBed(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureBed");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetBedTemperature(Temp);
         }
 
         /// <summary>
@@ -729,7 +726,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureH1(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureH1");
-            throw new NotImplementedException();
+            _product.SetStandbyTemp(Temp);
+            _product.SetHeaterTemp(Temp);
         }
 
         /// <summary>
@@ -738,7 +736,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureIR1(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureIR1");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR1Temperature(Temp);
         }
 
         /// <summary>
@@ -747,7 +745,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureIR2(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureIR2");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR2Temperature(Temp);
         }
 
         /// <summary>
@@ -851,7 +849,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
         {
-            PrintStartTicks = DateTime.Now.Ticks;
             Start();
         }
 
