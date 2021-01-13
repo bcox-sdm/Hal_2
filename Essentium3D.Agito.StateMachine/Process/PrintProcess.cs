@@ -263,6 +263,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void EndUtilityMode()
         {
+            if (Machine.IsInState(MainState.DOOR_OPEN))
             Fire(MainTrigger.GoToReady);
         }
 
@@ -372,7 +373,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetComponents()
         {
-            if (CurrentState == MainState.RECOVER)
+            if (Machine.IsInState(MainState.RECOVER))
             {
                 Fire(MainTrigger.GoToReady);
             }

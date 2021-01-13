@@ -24,12 +24,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.READY)
-                //.SubstateOf(MainState.READY)
                 .Permit(MainTrigger.Home, MainState.HOMING)
                 .PermitIf(MainTrigger.Park, MainState.PARKING, () => _product.PermitPark())
                 .PermitIf(MainTrigger.Run, MainState.RUNNING, () => true)
                 .PermitIf(MainTrigger.BedLevel, MainState.BED_LEVELING)
-                //.Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
                 .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
                 .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)

@@ -10,7 +10,7 @@
         CONNECTING,
         JOGGING_VEL,
         HOMING,
-        DOOR_OPENING,
+        DOOR_OPEN,
         JOGGING_DIST,
         PARKING,
         MOTION_product
