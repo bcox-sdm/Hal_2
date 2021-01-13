@@ -72,8 +72,8 @@
     <SignManifests>true</SignManifests>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.41.0, Culture=neutral, processorArchitecture=x86">
-      <HintPath>..\..\packages\Essentium3D.Framework.ModelLibrary.0.1.41\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
+    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.47.0, Culture=neutral, processorArchitecture=x86">
+      <HintPath>..\..\packages\Essentium3D.Framework.ModelLibrary.0.1.47\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\..\packages\Essentium3D.IOBoard.IOBoardLib.1.4.0\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>
