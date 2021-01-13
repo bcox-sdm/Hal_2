@@ -99,7 +99,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                     }
 
                     // Logic for IOBoard MCodes
-                    if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request || _product.MCodeFFRequest)
+                    if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
                     {
                         try
                         {
@@ -172,24 +172,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                                     ThalesIR2RequestToggleLatch = false;
                                 }
                             }
-
-                            if (_product.MCodeFFRequest)
-                            {
-                                if (ThalesFFTarget != _product.MCodeFFSetpoint)
-                                {
-                                    ThalesFFRequestToggleLatch = false;
-                                }
-
-                                ThalesFFTarget = _product.MCodeFFSetpoint;
-
-                                if (!ThalesFFRequestToggleLatch)
-                                {
-                                    ThalesFFRequestToggle = !ThalesFFRequestToggle;
-                                    ThalesFFRequestToggleLatch = true;
-                                }
-
-                                _product.MCodeFFRequest = false;
-                            }
                         }
                         catch (Exception ex)
                         {
@@ -201,6 +183,31 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                         ThalesBedRequestToggleLatch = false;
                         ThalesIR1RequestToggleLatch = false;
                         ThalesIR2RequestToggleLatch = false;
+                    }
+
+                    if (_product.MCodeFFRequest)
+                    {
+                        if (_product.MCodeFFRequest)
+                        {
+                            if (Math.Abs(ThalesFFTarget - _product.MCodeFFSetpoint) > Double.Epsilon)
+                            {
+                                ThalesFFRequestToggleLatch = false;
+                            }
+
+                            ThalesFFTarget = _product.MCodeFFSetpoint;
+
+                            if (!ThalesFFRequestToggleLatch)
+                            {
+                                ThalesFFRequestToggle = !ThalesFFRequestToggle;
+                                ThalesFFRequestToggleLatch = true;
+                            }
+
+                            _product.MCodeFFRequest = false;
+                        }
+                    }
+                    else
+                    {
+                        ThalesFFRequestToggleLatch = false;
                     }
                 }
 
