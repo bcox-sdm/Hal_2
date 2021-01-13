@@ -629,7 +629,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            (r, c, minSample) = MinPoint(coarseResult);
+            (r, c, minSample) = MinPoint(fineResult);
             (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -647,7 +647,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
-            (r, c, minSample) = MinPoint(coarseResult);
+            (r, c, minSample) = MinPoint(validationResult);
             (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
             Console.WriteLine("Result Matrix");
