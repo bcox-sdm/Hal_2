@@ -32,17 +32,17 @@ namespace Essentium3D.AgitoController.StatesConfiguration
         private static bool ThalesBedRequestToggleLatch = false;
         private static bool ThalesIR1RequestToggleLatch = false;
         private static bool ThalesIR2RequestToggleLatch = false;
-        //private static bool ThalesFFRequestToggleLatch = false;
+        private static bool ThalesFFRequestToggleLatch = false;
 
         public static bool ThalesBedRequestToggle = false;
         public static bool ThalesIR1RequestToggle = false;
         public static bool ThalesIR2RequestToggle = false;
-        //public static bool ThalesFFRequestToggle = false;
+        public static bool ThalesFFRequestToggle = false;
 
         public static double ThalesBedTarget = 0.0;
         public static double ThalesIR1Target = 0.0;
         public static double ThalesIR2Target = 0.0;
-        //public static double ThalesFFTarget = 0.0;
+        public static double ThalesFFTarget = 0.0;
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
@@ -175,10 +175,6 @@ namespace Essentium3D.AgitoController.StatesConfiguration
 
                             if (_product.MCodeFFRequest)
                             {
-                                /*
-                                 * I assume the plan is to have code similar to the abolve if statements
-                                 * if not my comments are easy enough to delete
-                                 * 
                                 if (ThalesFFTarget != _product.MCodeFFSetpoint)
                                 {
                                     ThalesFFRequestToggleLatch = false;
@@ -191,14 +187,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                                     ThalesFFRequestToggle = !ThalesFFRequestToggle;
                                     ThalesFFRequestToggleLatch = true;
                                 }
-                                
-                                if ((_product.MCodeFFSetpoint - status.FFTemperature) <= 1.0)
-                                {
-                                    _product.MCodeFFRequest = false;
-                                    ThalesFFRequestToggleLatch = false;
-                                }
-                                */
-                                int temp = _product.MCodeFFSetpoint;
+
+                                _product.MCodeFFRequest = false;
                             }
                         }
                         catch (Exception ex)
