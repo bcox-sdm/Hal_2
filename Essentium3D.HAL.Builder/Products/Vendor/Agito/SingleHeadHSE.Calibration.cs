@@ -321,6 +321,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                     }
 
+                    // calculated coordinates to avoid noise from servo system
+                    double xc = startX + incX * x;
+                    double yc = startY + incY * y;
+
                     double cumsum = 0.0;
                     // multi-sample point
                     for (int s = 0; s < nSamples; s++)
@@ -352,13 +356,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                         double sample = GetCalibrationTouchSample();
 
-                        Logger.WriteLine($"Sample @ ({startX + incX * x:F3} {startY + incY * y:F3}): {sample:F3}");
+                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3}");
 
                         // add to cumulative sum
                         cumsum += sample;
 
                         // add to sample list
-                        rawSamples.Add((startX + incX * x, startY + incY * y, sample));
+                        rawSamples.Add((xc, yc, sample));
 
                         if (x % 2 == 0)
                         {
@@ -386,7 +390,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         }
                     }
 
-                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples));
+                    avgSamples.Add((xc, yc, cumsum / nSamples));
 
                     // Don't shift on last point
                     if (y < (numY - 1))
@@ -426,7 +430,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             if (dumpToCsv)
             {
-                string logPath = Path.Combine(@"C:\Essentium\LoggingData\", $"{filenamePrefix}{DateTime.Now:yyyy-MM-dd_HH-mm-ss-fff}{numX}x{numY}.csv");
+                Directory.CreateDirectory(@"C:\Essentium\LoggingData\");
+                string logPath = Path.Combine(@"C:\Essentium\LoggingData\", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
 
                 using (StreamWriter outputFile = new StreamWriter(logPath, true))
                 {
@@ -607,7 +612,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // T0 Coarse Probe
             _currentCalibrationStage = 0;
 
-            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
+            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "LC");
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
@@ -625,7 +630,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startX = maxX - fineInc * ((fineN - 1) / 2.0);
             startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
-            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
+            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LF");
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
@@ -643,7 +648,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startX = minX - fineInc * ((fineN - 1) / 2.0);
             startY = minY - fineInc * ((fineN - 1) / 2.0);
 
-            GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
+            GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LV");
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
@@ -718,7 +723,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // T0 Coarse Probe
             _currentCalibrationStage = 0;
 
-            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
+            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "SC");
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
@@ -736,7 +741,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startX = maxX - fineInc * ((fineN - 1) / 2.0);
             startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
-            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
+            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "SF");
             if (!_mreEvent.WaitOne(1))
                 return (-1, -1, -1);
 
