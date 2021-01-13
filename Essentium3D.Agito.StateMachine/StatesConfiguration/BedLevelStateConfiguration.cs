@@ -19,6 +19,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Task _bedLevelTask;
 
+        public static bool ABLDone = false;
+
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
@@ -62,6 +64,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
+
+            ABLDone = true;
 
             _machine.Fire(MainTrigger.GoToReady);
         }

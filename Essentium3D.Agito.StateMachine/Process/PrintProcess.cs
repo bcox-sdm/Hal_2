@@ -142,7 +142,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         #region Get Values
         
-
         public IPrinterStatus GetStatus()
         {
             PrinterStatus im = (PrinterStatus)_product.GetStatus();
@@ -151,6 +150,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AutoBedLevelPoints = ((SingleHeadHSE) _product).ABLPoints.Clone();
             im.AutoBedLevelIterations = ((SingleHeadHSE)_product).ABLIterations.Clone();
             im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
+            im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
 
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
             im.BedPlanarizationResult = new FileWatcherList<Point3D>();
