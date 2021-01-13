@@ -45,7 +45,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
-                _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                _product.ToolHeads[0].Z.SetPositionLimits(_product.MachineParameters.ZMinLimit, _product.MachineParameters.ZMaxLimit);
                 _product.ToolHeads[0].Extruder.Disable();
                 _bedLevelTask = Task.Run(() => _product.StartABL());
 
