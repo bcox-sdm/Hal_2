@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.Agito.StateMachine.ConsoleTeser.Tests
+namespace Essentium3D.Agito.StateMachine.ConsoleTester.Tests
 {
     public static class PrintProcessBasicTests
     {

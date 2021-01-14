@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.AgitoController.States
+﻿namespace Essentium3D.Agito.StateMachine.States
 {
     public enum MainState
     {
@@ -13,6 +13,7 @@
         DOOR_OPENING,
         JOGGING_DIST,
         PARKING,
-        MOTION_product
+        MOTION_product,
+        STANDBY
     }
 }

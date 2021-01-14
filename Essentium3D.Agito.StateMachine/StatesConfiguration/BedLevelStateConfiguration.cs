@@ -1,7 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
 using System;
@@ -10,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -25,10 +25,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.BED_LEVELING)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
-                .Permit(MainTrigger.GoToReady, MainState.READY)
-                .Permit(MainTrigger.Halt, MainState.READY)
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
+                .Permit(MainTrigger.Halt, MainState.STANDBY)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }
@@ -63,7 +63,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            _machine.Fire(MainTrigger.GoToReady);
+            _machine.Fire(MainTrigger.GoToStandby);
         }
 
         private static void OnExit()

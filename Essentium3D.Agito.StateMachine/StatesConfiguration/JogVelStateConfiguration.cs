@@ -1,16 +1,14 @@
 ﻿using System;
 using System.Threading;
-using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
-using Stateless;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
-using Essentium3D.Agito.Domain.Utilities;
+using Stateless;
 
-namespace Essentium3D.AgitoController.StatesConfiguration
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     class JogVelStateConfiguration
     {
@@ -27,8 +25,8 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.JOGGING_VEL)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.Halt, MainState.READY)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY) // User HME, Software limits and end routine.
+                .Permit(MainTrigger.Halt, MainState.STANDBY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
                 .OnEntryFrom(jogVelTrigger, OnEntry)
                 .OnExit(OnExit);

@@ -1,12 +1,11 @@
-﻿using System;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
+﻿using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
-using Essentium3D.HAL.Builder.Interfaces;
 
-namespace Essentium3D.AgitoController.StatesConfiguration
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class OffStateConfiguration : IStateConfiguration
     {
