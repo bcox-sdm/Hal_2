@@ -20,6 +20,8 @@ using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.ModelLibrary.Printer.Enums;
+using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -137,12 +139,18 @@ namespace Essentium3D.Agito.StateMachine.Process
         public IPrinterStatus GetStatus()
         {
             PrinterStatus im = (PrinterStatus)_product.GetStatus();
-            im.AutoBedLevelPoints = new FileWatcherList<GoToPoint>();
-            im.AutoBedLevelIterations = new FileWatcherList<Iteration>();
+
+            im.AbIndex = ((ABLPoints)((SingleHeadHSE) _product).ABLIndex);
+            im.AutoBedLevelPoints = ((SingleHeadHSE) _product).ABLPoints.Clone();
+            im.AutoBedLevelIterations = ((SingleHeadHSE)_product).ABLIterations.Clone();
+            im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
+            im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
+
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
             im.BedPlanarizationResult = new FileWatcherList<Point3D>();
-            im.AxeZ2Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
-            im.AxeZ3Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
+
+            im.AxeZ2Status = AxesStatus.Synchronized_motion;
+            im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
             im.Progress = _product.PrintProgress;
             im.IR2Valid = true;
@@ -249,6 +257,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void EndUtilityMode()
         {
+            if (Machine.IsInState(MainState.DOOR_OPEN))
             Fire(MainTrigger.GoToReady);
         }
 

@@ -19,6 +19,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Task _bedLevelTask;
 
+        public static bool ABLDone = false;
+
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
@@ -45,7 +47,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
-                _product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                _product.ToolHeads[0].Z.SetPositionLimits(_product.MachineParameters.ZMinLimit, _product.MachineParameters.ZMaxLimit);
                 _product.ToolHeads[0].Extruder.Disable();
                 _bedLevelTask = Task.Run(() => _product.StartABL());
 
@@ -62,6 +64,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.Halt();
                 _machine.Fire(MainTrigger.CriticalError);
             }
+
+            ABLDone = true;
 
             _machine.Fire(MainTrigger.GoToStandby);
         }
