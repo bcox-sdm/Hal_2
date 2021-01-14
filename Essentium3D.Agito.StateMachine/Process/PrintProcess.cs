@@ -40,6 +40,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public event EventHandler PrinterStateChanged;
 
+        private int intialNulls = 15;
+
         #endregion Fields
 
         /// <summary>
@@ -141,10 +143,22 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         #region Get Values
         
-
         public IPrinterStatus GetStatus()
         {
-            PrinterStatus im = (PrinterStatus)_product.GetStatus();
+            PrinterStatus im = new PrinterStatus();
+
+            // kludge to latch HMI methods to display nicely
+            if (intialNulls > 0)
+            {
+                intialNulls -= 1;
+                return null;
+            }
+
+            if (!(IsInState(MainState.OFF) || IsInState(MainState.CONNECTING)))
+            {
+                im = (PrinterStatus)_product.GetStatus();
+            }
+            
             im.AutoBedLevelPoints = new FileWatcherList<GoToPoint>();
             im.AutoBedLevelIterations = new FileWatcherList<Iteration>();
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
@@ -180,6 +194,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.BED_LEVELING:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
+                    break;
+                case MainState.OFF:
+                    im.Status = StateEnum.ST_OFF;
+                    break;
+                case MainState.CONNECTING:
+                    im.Status = StateEnum.ST_STARTING;
                     break;
                 default:
                     im.Status = StateEnum.ST_READY;
