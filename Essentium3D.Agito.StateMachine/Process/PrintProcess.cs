@@ -3,15 +3,14 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.StatesConfiguration;
-using Essentium3D.AgitoController.Triggers;
+using Essentium3D.Agito.StateMachine.Enums;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -19,6 +18,7 @@ using Essentium3D.ModelLibrary;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
+using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
@@ -30,14 +30,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Fields
 
         protected StateMachine<MainState, MainTrigger> Machine;
-        protected MainState PreviousState;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
         protected IIOBoardHandler _IOBoardHandler;
         private readonly IProduct _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
-
-        protected Int64 PrintStartTicks = 0;
 
         public event EventHandler PrinterStateChanged;
 
@@ -90,6 +87,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
+            StandbyStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
@@ -127,8 +125,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Properties
 
         public MainState CurrentState { get; set; }
-        public IEnumerable<MainTrigger> PermittedTriggers => Machine.PermittedTriggers;
-        public bool EnableDebug { get; set; }
 
         #endregion Properties
 
@@ -140,8 +136,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         #endregion State Machine Methods
 
-        #region Get Values
-        
         public IPrinterStatus GetStatus()
         {
             PrinterStatus im = (PrinterStatus)_product.GetStatus();
@@ -169,7 +163,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;
-                    //im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
                     im.Ir1Request = RunningStateConfiguration.ThalesIR1RequestToggle;
@@ -196,10 +189,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             return im;
         }
 
-        #endregion Get Values
-
-        #region Set Values
-
         /// <summary>
         ///
         /// </summary>
@@ -222,7 +211,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void AutoBedLevel()
         {
-            if (CurrentState == MainState.READY)
+            if (Machine.IsInState(MainState.READY))
             {
                 BedLevel();
             }
@@ -260,8 +249,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void CloseDoor(bool Polarity)
         {
-            //Part of the IOBoard functionality
-            throw new NotImplementedException();
+            _IOBoardHandler.CloseDoor(Polarity);
         }
 
         /// <summary>
@@ -412,8 +400,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false) {
-            if (CurrentState == MainState.READY)
+        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false)
+        {
+            if (Machine.IsInState(MainState.READY))
             {
                 _product.FileName = fileName;
                 _product.FileDirectory = fileDirectory;
@@ -737,7 +726,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureBed(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureBed");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetBedTemperature(Temp);
         }
 
         /// <summary>
@@ -746,7 +735,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureH1(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureH1");
-            throw new NotImplementedException();
+            _product.SetStandbyTemp(Temp);
+            _product.SetHeaterTemp(Temp);
         }
 
         /// <summary>
@@ -755,7 +745,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureIR1(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureIR1");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR1Temperature(Temp);
         }
 
         /// <summary>
@@ -764,7 +754,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureIR2(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureIR2");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR2Temperature(Temp);
         }
 
         /// <summary>
@@ -805,31 +795,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SetHozzleStatus(bool value)
-        {
-            if (value)
-                _product.ToolHeads[_product.ActiveToolHead].Heater.Enable();
-            else
-                _product.ToolHeads[_product.ActiveToolHead].Heater.Disable();
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void Stop(HSE_AxisID axisId)
-        {
-            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
-            {
-                _product.StopAxis(axisId);
-            }
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
         public void Stop()
         {
-            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
+            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING))
             {
                 _product.StopAll();
             }
@@ -890,7 +858,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
         {
-            PrintStartTicks = DateTime.Now.Ticks;
             Start();
         }
 
@@ -935,7 +902,5 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _IOBoardHandler.Disconnect();
         }
-
-        #endregion Set Values
     }
 }

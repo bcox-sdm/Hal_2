@@ -1,22 +1,19 @@
 ﻿//using Essentium3D.Agito.PrintControllers;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
-using Stateless;
-using System;
-using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Interfaces;
-using System.Threading;
-using Essentium3D.Agito.Domain.Utilities;
 
-namespace Essentium3D.AgitoController.StatesConfiguration { 
+using System;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Interfaces;
+using Stateless;
+
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
     public class ReadyStateConfiguration : IStateConfiguration
     {
 
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
-
-        // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
-        // private static StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<>> _startJOGVEL; we need know the axesid
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
@@ -24,14 +21,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.READY)
-                .Permit(MainTrigger.Home, MainState.HOMING)
-                .PermitIf(MainTrigger.Park, MainState.PARKING, () => _product.PermitPark())
-                .PermitIf(MainTrigger.Run, MainState.RUNNING, () => true)
-                .PermitIf(MainTrigger.BedLevel, MainState.BED_LEVELING)
-                .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
-                .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
                 .InternalTransition(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntry(OnEntry)
@@ -46,12 +38,13 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             
             try
             {
-                // We've been doing this during the connect stage, ask Jorge
                 _product.RecoverMachine();
                 _product.CheckSystem();
+                _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
             {
+                Logger.WriteLine($"{ex} {ex.StackTrace}");
                 _machine.Fire(MainTrigger.CriticalError);
             }
         }
@@ -62,9 +55,11 @@ namespace Essentium3D.AgitoController.StatesConfiguration {
             
             try
             {
-                // We've been doing this during the connect stage, ask Jorge
                 _product.PrepareMachine();
                 _product.CheckSystem();
+                _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
+                _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+                _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
             {

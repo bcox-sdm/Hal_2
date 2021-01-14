@@ -34,7 +34,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             throw new NotImplementedException();
             /*
-            _currentToolhead.HozzleSafetyRelay.Set(true);
+            _currentToolhead.HozzleSafetyRelay.Set(true);      
             Thread.Sleep(100);
             _currentToolhead.HozzleSafetyRelay.Set(false);
             */
@@ -77,6 +77,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void Connect()
         {
             Controllers.ForEach(ctrl => ctrl.Connect());
+            Logger.WriteLine("Connecting2");
         }
 
         /// <summary>
@@ -319,7 +320,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     ParkPositionY = ToolHeads[ActiveToolHead].ParkYPosition,
                     ParkPositionZ = ToolHeads[ActiveToolHead].ParkZDistance,
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = UserParameters.StanbyTemp_H0,
+                    StandByTempetureH1 = ActiveToolHead == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
                     UtilityPositionX = ToolHeads[ActiveToolHead].ParkXPosition,
@@ -587,8 +588,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void SetHeaterTemp(double temp)
         {
-            Heater heater = ToolHeads[ActiveToolHead].Heater;
-            Controller0.SetRegister<int>(heater.Reg_TemperatureReference.ToString(), (int)(temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+            ToolHeads[ActiveToolHead].Heater.SetTemp(temp);
         }
 
         public double GetHeaterTemp(int toolHead)

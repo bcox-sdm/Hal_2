@@ -1,10 +1,10 @@
 ﻿using System;
 using Essentium3D.Agito.StateMachine;
 using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.AgitoController.States;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.StateMachine.States;
 
 namespace AgitoSoftwareLayers
 {
