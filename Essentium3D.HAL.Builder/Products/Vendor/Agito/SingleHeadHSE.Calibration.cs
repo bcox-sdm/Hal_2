@@ -326,6 +326,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     double xc = startX + incX * x;
                     double yc = startY + incY * y;
 
+                    if (x % 2 != 0 && y < numY)
+                    {
+                        yc = startY + incY * (numY - y - 1);
+                    }
+
                     double cumsum = 0.0;
                     // multi-sample point
                     for (int s = 0; s < nSamples; s++)
