@@ -26,6 +26,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void AbortABL()
         {
             _mreABL.Reset();
+            _mreEvent.Reset();
         }
 
         public void StartTouchRoutine()
