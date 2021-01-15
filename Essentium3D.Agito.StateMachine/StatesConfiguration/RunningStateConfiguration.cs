@@ -30,14 +30,17 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static bool ThalesBedRequestToggleLatch = false;
         private static bool ThalesIR1RequestToggleLatch = false;
         private static bool ThalesIR2RequestToggleLatch = false;
+        private static bool ThalesFFRequestToggleLatch = false;
 
         public static bool ThalesBedRequestToggle = false;
         public static bool ThalesIR1RequestToggle = false;
         public static bool ThalesIR2RequestToggle = false;
+        public static bool ThalesFFRequestToggle = false;
 
         public static double ThalesBedTarget = 0.0;
         public static double ThalesIR1Target = 0.0;
         public static double ThalesIR2Target = 0.0;
+        public static double ThalesFFTarget = 0.0;
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
@@ -178,6 +181,31 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         ThalesBedRequestToggleLatch = false;
                         ThalesIR1RequestToggleLatch = false;
                         ThalesIR2RequestToggleLatch = false;
+                    }
+
+                    if (_product.MCodeFFRequest)
+                    {
+                        if (_product.MCodeFFRequest)
+                        {
+                            if (Math.Abs(ThalesFFTarget - _product.MCodeFFSetpoint) > Double.Epsilon)
+                            {
+                                ThalesFFRequestToggleLatch = false;
+                            }
+
+                            ThalesFFTarget = _product.MCodeFFSetpoint;
+
+                            if (!ThalesFFRequestToggleLatch)
+                            {
+                                ThalesFFRequestToggle = !ThalesFFRequestToggle;
+                                ThalesFFRequestToggleLatch = true;
+                            }
+
+                            _product.MCodeFFRequest = false;
+                        }
+                    }
+                    else
+                    {
+                        ThalesFFRequestToggleLatch = false;
                     }
                 }
 
