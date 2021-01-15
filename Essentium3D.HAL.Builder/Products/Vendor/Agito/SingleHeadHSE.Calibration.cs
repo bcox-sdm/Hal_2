@@ -752,11 +752,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 return (-1, -1, -1);
 
             (r, c, maxSample) = MaxPoint(fineResult);
-            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
-            (double bcx, double bcy) = CalibrationMath.FindBarycenter(coarseResult.ProbeList, 0.2);
+            (maxX, maxY) = (startX + fineInc * c, startY + fineInc * r);
+            (double bcx, double bcy) = CalibrationMath.FindBarycenter(fineResult.ProbeList, 0.2);
 
             Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{coarseResult.ProbeMatrix.ToMatrixString()}");
+            Console.WriteLine($"{fineResult.ProbeMatrix.ToMatrixString()}");
             Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
             Console.WriteLine($"Barycenter: {bcx} {bcy}");
 
