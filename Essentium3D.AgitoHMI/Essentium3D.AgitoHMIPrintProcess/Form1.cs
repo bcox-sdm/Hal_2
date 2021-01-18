@@ -1,11 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.Enums;
 using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.AgitoHMIPrintProcess.Properties;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 //using Newtonsoft.Json;
 using System;
@@ -15,6 +12,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Essentium3D.Agito.StateMachine.States;
 
 namespace Essentium3D.AgitoHMIPrintProcess
 {
@@ -260,7 +258,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
             await Task.Run(() =>
             {
-                while (_process.CurrentState == AgitoController.States.MainState.RUNNING)
+                while (_process.CurrentState == MainState.RUNNING)
                 {
                     Thread.Sleep(100);
                 }

@@ -21,7 +21,7 @@
             </summary>
             <param name="product"></param>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.AgitoController.Triggers.MainTrigger)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.Agito.StateMachine.Triggers.MainTrigger)">
             <summary>
             Execute Trigger to change state machine
             </summary>
@@ -289,16 +289,6 @@
              </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionZ(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetHozzleStatus(System.Boolean)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Stop(Essentium3D.HAL.Builder.Products.HSE_Components.HSE_AxisID)">
              <summary>
             
              </summary>

@@ -20,7 +20,6 @@
   <ItemGroup>
     <PackageReference Include="Agito.AAComm" Version="4.7.2" />
     <PackageReference Include="MathNet.Numerics" Version="4.12.0" />
-    <PackageReference Include="System.Numerics.Vectors" Version="4.5.0" />
     <PackageReference Include="Vsxmd" Version="1.4.5">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -130,7 +130,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     {
                         feedRate = eAxis.ConvertToCounts(AuxiliaryConstants.G28_FEEDRATE_E_TEMPORARY_MM_S);  // [um/s] TODO: Use CNCInit default Home Speed
                     }
-                    var wait = new T18MultipleWriteToUserArrayAndWait(
+                    var eOnlyMotion = new T18MultipleWriteToUserArrayAndWait(
                                 registerExtTarget.ArrayType,
                                 registerExtTarget.Index,
                                 new int[] { targetPosition, feedRate, 1, (int)ExtruderMotionModeType.PTP },
@@ -140,6 +140,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                                 cncAxisId: registerExtTarget.PortId);
 
                     SetERatio(result, registerExtRatio, 0);
+                    result.Add(eOnlyMotion.GetSegment());
                     ConversionState.Instance.IsLastZMotion = false;
                 }
                 else
@@ -187,7 +188,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            if(node.Arguments.ContainsKey('T')) // Specific head is selected
+            if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
                 IToolHeadConvertable toolHead = toolHeads[(int)node.Arguments['T']];
                 
@@ -196,6 +197,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 double[] wipePosition = toolHead.WipePosition;
                 int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
                 List<double[]> wipeMoves = toolHead.WipeMoves;
+
+                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Register registerExtRatio = eAxis.CncRatio;
+                SetERatio(result, registerExtRatio, 0);
 
                 foreach (double[] move in wipeMoves)
                 {
@@ -220,6 +225,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
                     foreach (IToolHeadConvertable toolHead in tools)
                     {
+
+                        IExtruderConvertable eAxis = toolHead.getExtruder();
+                        Register registerExtRatio = eAxis.CncRatio;
+                        SetERatio(result, registerExtRatio, 0);
                         IAxisConvertable xAxis = toolHead.getX();
                         IAxisConvertable yAxis = toolHead.getY();
                         double[] wipePosition = toolHead.WipePosition;

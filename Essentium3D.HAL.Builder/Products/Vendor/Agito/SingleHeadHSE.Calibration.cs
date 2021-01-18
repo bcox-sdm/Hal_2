@@ -10,8 +10,10 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using Essentium3D.Agito.Domain;
+using Essentium3D.ModelLibrary.Printer.Client;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
+using Essentium3D.ModelLibrary;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -55,12 +57,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller0.GetRegister<int>(Controller0_Registers.PROBE_SOURCE_CAL);
 
+        public int ABLIndex;
+
+        public double ABLLastSample;
+
+        public FileWatcherList<GoToPoint> ABLPoints = new FileWatcherList<GoToPoint>();
+
+        public FileWatcherList<Iteration> ABLIterations = new FileWatcherList<Iteration>();
+
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
         public virtual void StartABL()
         {
-
             IsABLActive = true;
             ActiveToolHead = 0;
             _mreABL.Set();
@@ -68,7 +77,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y0.Enable();
             Z1.Enable();
             E0.Disable();
-            
+
+            // Notify HMI to update view
+            ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
+            ABLPoints.Edited = true;
+
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             //TODO: Replace to read from file
@@ -78,8 +91,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             List<Vector3> points = new List<Vector3> { point1, point2, point3 };
 
+            ABLPoints.Values.Clear();
+
+            // Construct ABLPoints
+            foreach (Vector3 point in points)
+            {
+                ABLPoints.Values.Add(
+                    new GoToPoint()
+                    {
+                        X = (int) point.X,
+                        Y = (int) point.Y,
+                        Z_Safe = (int) point.Z,
+                        Measure = 0,
+                        Sample = false,
+                        Sampling = false
+                    });
+            }
+
             double[] error = new double[] { 1000, 1000, 1000 };
             double error_limit = MachineParameters.BedLevelingErrorLimit;
+
+            int iteration = 0;
 
             //TODO: Change While for For Loop based on max iterations
             //TODO: Change Error Criteria to Phase and offset Convegency
@@ -91,9 +123,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                 List<Vector3> results = new List<Vector3>();
 
+
                 foreach (Vector3 point in points)
                 {
-
                     if (_mreABL.WaitOne(1) == false)
                         break;
 
@@ -108,6 +140,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     Thread.Sleep(100); // Extra sleep for safety
 
+
                     Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
                     _currentToolhead.X.MoveAbsolute(position: point.X, speed: MachineParameters.BedLevelingXYSpeed);
                     _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: MachineParameters.BedLevelingXYSpeed);
@@ -120,7 +153,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     if (_mreABL.WaitOne(1) == false)
                         break;
 
+
                     Thread.Sleep(100); // Extra sleep for safety
+
 
                     if (_currentToolhead.TouchSensor.Get())
                     {
@@ -147,6 +182,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     double sample = GetTouchSample();
                     results.Add(new Vector3(point.X, point.Y, (float)sample));
+
+                    ABLLastSample = sample;
+                    ABLPoints.Values[ABLIndex].Measure = sample;
+                    ABLPoints.Values[ABLIndex].Sample = true;
+
+                    ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
                 }
 
                 Thread.Sleep(100); // Extra sleep for safety
@@ -215,7 +256,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
                 Logger.WriteLine($"Z Home Changed to : {MachineParameters.ZHomePosition}");
+
+                ABLIterations.Values.Add(new Iteration()
+                {
+                    Num = iteration,
+                    Points = results.Select(v => (double)v.Z).ToList()
+                });
+
+                iteration += 1;
             }
+
+            ABLPoints.Edited = false;
+            ABLIterations.Edited = false;
             IsABLActive = false;
         }
 
