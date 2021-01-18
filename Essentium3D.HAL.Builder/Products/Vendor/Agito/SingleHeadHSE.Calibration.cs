@@ -880,6 +880,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // restore limits
             ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
 
+            if (!_mreEvent.WaitOne(1))
+            {
+                Logger.WriteLine("Aborting");
+                return (-1, -1, -1);
+            }
 
             // setup limits to allow free movement to button
             ToolHeads[1].X.SetPositionLimits(startX1 - 50, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
@@ -898,6 +903,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             // restore limits
             ToolHeads[1].X.SetPositionLimits(ToolHeads[1].X.InitialConfiguration.MinPositionLimit, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+
+            if (!_mreEvent.WaitOne(1))
+            {
+                Logger.WriteLine("Aborting");
+                return (-1, -1, -1);
+            }
 
             sw.Stop();
 
