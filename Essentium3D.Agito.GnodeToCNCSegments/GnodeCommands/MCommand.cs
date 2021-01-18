@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
+using Essentium3D.Agito.GnodeToCNCSegments;
 using Essentium3D.Agito.Domain.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
@@ -41,6 +42,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 case 191:
                 case 192:
                     return Parse_M19x(_Node, ToolHeads);
+                case 205:
+                    return Parse_M205(_Node, ToolHeads);
                 case 255:
                     return Parse_M255(_Node, ToolHeads);
                 case 900:
@@ -177,6 +180,70 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             result.Add(heaterWait.GetSegment());
             return result;
         }
+
+        /// <summary>
+        /// Set Advance Settings as defined in MarlinFW: https://marlinfw.org/docs/gcode/M205.html
+        /// M205 [B<µs>] [E<jerk>] [J<deviation>] [S<units/s>] [T<units/s>] [X<jerk>] [Y<jerk>] [Z<jerk>]
+        ///         Parameters
+        ///         [B<µs>] Minimum segment time(µs)  (Not Implemented)
+        /// 
+        ///         [E<jumpVelocity>] E max jumpVelocity(units/s)
+        /// 
+        ///         [J<deviation>]   Junction deviation(requires JUNCTION_DEVIATION) (Not Implemented)
+        /// 
+        ///         [S<units/s>] Minimum feedrate for print moves(units/s) (Not Implemented)
+        /// 
+        ///         [T<units/s>]  Minimum feedrate for travel moves(units/s) (Not Implemented)
+        /// 
+        ///         [X<jumpVelocity>]  X max jumpVelocity(units/s)
+        /// 
+        ///         [Y<jumpVelocity>] Y max jumpVelocity(units/s)
+        /// 
+        ///         [Z<jumpVelocity>]  Z max jumpVelocity(units/s)
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <returns></returns>
+        private List<CNCSegment> Parse_M205(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
+
+            IAxisConvertable xAxis = toolHead.getX();
+            IAxisConvertable yAxis = toolHead.getY();
+            IAxisConvertable zAxis = toolHead.getZ();
+            IExtruderConvertable eAxis = toolHead.getExtruder();
+
+            if (ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
+            {
+                List<AxisMove> auxMoves = new List<AxisMove>();
+                if (node.Arguments.ContainsKey('X'))
+                {
+                    auxMoves.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.JumpVelocity) });
+                }
+                if (node.Arguments.ContainsKey('Y'))
+                {
+                    auxMoves.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.JumpVelocity) });
+                }
+                if (node.Arguments.ContainsKey('Z'))
+                {
+                    auxMoves.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(zAxis.JumpVelocity) });
+                }
+                if (node.Arguments.ContainsKey('E'))
+                {
+                    auxMoves.Add(new AxisMove() { Port = eAxis.PortId, TargetPosition = eAxis.ConvertToCounts(eAxis.JumpVelocity) });
+                }
+
+                T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+                result.Add(maximalVelocityConfiguration.GetSegment());
+
+                auxMoves.Clear();
+            }
+
+            return result;
+        }
+
 
         private List<CNCSegment> Parse_M255(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
