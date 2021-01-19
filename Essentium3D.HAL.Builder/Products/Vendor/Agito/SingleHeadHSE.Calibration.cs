@@ -119,7 +119,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             while (_mreABL.WaitOne(1) && (error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
             {
                 if (_mreABL.WaitOne(1) == false)
-                    break;
+                    return;
 
                 List<Vector3> results = new List<Vector3>();
 
@@ -127,16 +127,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 foreach (Vector3 point in points)
                 {
                     if (_mreABL.WaitOne(1) == false)
-                        break;
+                        return;
 
                     Logger.WriteLine($"Moving to Z:{point.Z}");
                     Z1.MoveAbsolute(position: point.Z, speed: MachineParameters.BedLevelingZSpeed);
                     while (Z1.IsInMotion)
                     {
                         if (_mreABL.WaitOne(1) == false)
-                            break;
-                        Thread.Sleep(500);
+                            return;
+                        Thread.Sleep(100);
                     }
+
+                    if (_mreABL.WaitOne(1) == false)
+                        return;
 
                     Thread.Sleep(100); // Extra sleep for safety
 
@@ -147,11 +150,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                     {
                         if (_mreABL.WaitOne(1) == false)
-                            break;
+                            return;
                         Thread.Sleep(500);
                     }
                     if (_mreABL.WaitOne(1) == false)
-                        break;
+                        return;
 
 
                     Thread.Sleep(100); // Extra sleep for safety
@@ -161,7 +164,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     {
                         Logger.WriteLine("Sensor is already pressed please check the system");
                         AbortABL();
-                        break;
+                        return;
                     }
 
 
@@ -172,13 +175,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
                     {
                         if (_mreABL.WaitOne(1) == false)
-                            break;
+                            return;
                         Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
                         Thread.Sleep(500);
                     }
 
                     if (_mreABL.WaitOne(1) == false)
-                        break;
+                        return;
 
                     double sample = GetTouchSample();
                     results.Add(new Vector3(point.X, point.Y, (float)sample));
@@ -197,11 +200,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 while (Z1.IsInMotion)
                 {
                     if (_mreABL.WaitOne(1) == false)
-                        break;
+                        return;
                     Thread.Sleep(500);
                 }
                 if (_mreABL.WaitOne(1) == false)
-                    break;
+                    return;
 
                 Thread.Sleep(100); // Extra sleep for safety
 
@@ -213,11 +216,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                 {
                     if (_mreABL.WaitOne(1) == false)
-                        break;
+                        return;
                     Thread.Sleep(500);
                 }
                 if (_mreABL.WaitOne(1) == false)
-                    break;
+                    return;
 
                 Thread.Sleep(100); // Extra sleep for safety
 
@@ -228,13 +231,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 foreach (Vector3 result in results)
                 {
                     if (_mreABL.WaitOne(1) == false)
-                        break;
+                        return;
                     Logger.WriteLine($"{result.Z}");
                     error[i++] = Math.Abs(result.Z);
                 }
 
                 if (_mreABL.WaitOne(1) == false)
-                    break;
+                    return;
 
                 BedLeveler bedLeveler = new BedLeveler();
                 double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]);
@@ -245,7 +248,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
                     AbortABL();
-                    break;
+                    return;
                 }
 
                 Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
@@ -743,7 +746,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             DisableHeater();
             ActiveToolHead = tmpTool;
 
-            return (minX, minY, minSample);
+            return (minX, minY, maxSample);
         }
 
         /// <summary>
@@ -916,12 +919,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Console.WriteLine("Offsets:");
             Console.WriteLine($"x: {xT1 - xT0}");
             Console.WriteLine($"y: {yT1 - yT0}");
-            Console.WriteLine($"z: {zT0 - zT1}");
+            Console.WriteLine($"z: {zT1 - zT0}");
             Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
 
             // return offsets
             // TODO: skolaut: save offsets into config file once we have a user flow determined
-            return (xT1 - xT0, yT1 - yT0, zT0 - zT1);
+            return (xT1 - xT0, yT1 - yT0, zT1 - zT0);
         }
 
         /// <summary>
