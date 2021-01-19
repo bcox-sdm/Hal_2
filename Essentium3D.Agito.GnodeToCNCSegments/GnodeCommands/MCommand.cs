@@ -220,19 +220,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 List<AxisMove> auxMoves = new List<AxisMove>();
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    auxMoves.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.JumpVelocity) });
+                    auxMoves.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.Arguments['X']?? 0) });
                 }
                 if (node.Arguments.ContainsKey('Y'))
                 {
-                    auxMoves.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.JumpVelocity) });
+                    auxMoves.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Arguments['Y'] ?? 0) });
                 }
                 if (node.Arguments.ContainsKey('Z'))
                 {
-                    auxMoves.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(zAxis.JumpVelocity) });
+                    auxMoves.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Arguments['Z'] ?? 0) });
                 }
                 if (node.Arguments.ContainsKey('E'))
                 {
-                    auxMoves.Add(new AxisMove() { Port = eAxis.PortId, TargetPosition = eAxis.ConvertToCounts(eAxis.JumpVelocity) });
+                    auxMoves.Add(new AxisMove() { Port = eAxis.PortId, TargetPosition = eAxis.ConvertToCounts(node.Arguments['E'] ?? 0) });
                 }
 
                 T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
