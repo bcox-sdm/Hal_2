@@ -1,17 +1,5 @@
-﻿using AAComm;
-using AAComm.Services;
-using Essentium3D.Agito.Domain.Keywords;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler;
+﻿using Essentium3D.Agito.Domain;
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Http.Headers;
-using System.Runtime.CompilerServices;
-using System.Security.AccessControl;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core.Features
 {
@@ -38,14 +26,8 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public int Gap
         {
-            get
-            {
-                return _messenger.GetParameter<int>($"LoggerGap");
-            }
-            set
-            {
-                _messenger.SetParameter<int>($"LoggerGap", value);
-            }
+            get => _messenger.GetParameter<int>($"LoggerGap");
+            set => _messenger.SetParameter<int>($"LoggerGap", value);
         }
 
         /// <summary>

@@ -1,11 +1,4 @@
-﻿using Essentium3D.Agito.Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.Agito.Core.Features
+﻿namespace Essentium3D.Agito.Core.Features
 {
     /// <summary>
     /// Slow logger class controls the data logger of Agito Controllers and provides properties to configure and methods to start and collect data
