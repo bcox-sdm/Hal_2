@@ -52,7 +52,7 @@ namespace Essentium3D.Agito.Core.Features
         /// Specifies the log file name to dump data.
         /// Default is Environment.CurrentDirectory + "\\Logfile.txt"
         /// </summary>
-        public string LogFileName { get; set; } = Environment.CurrentDirectory + "\\Logfile.txt";
+        public string LogFileName { get; set; } = Environment.CurrentDirectory + "\\Logfile.csv";
 
         /// <summary>
         /// 0: FULL_PAUSE Logger halts(paused) when the Logger FIFO is too full.
