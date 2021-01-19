@@ -15,5 +15,9 @@
         IStatusItem<bool> MCodeIR2Request { get; }
 
         IStatusItem<int> MCodeIR2SetPoint { get; }
+
+        IStatusItem<bool> MCodeFFRequest { get; }
+
+        IStatusItem<int> MCodeFFSetPoint { get; }
     }
 }

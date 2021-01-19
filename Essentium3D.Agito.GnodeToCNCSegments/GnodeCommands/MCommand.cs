@@ -36,13 +36,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                 case 140:
                 case 141:
                 case 142:
-                case 143:
                     return Parse_M14x(_Node, ToolHeads);
                 case 190:
                 case 191:
                 case 192:
-                case 193:
                     return Parse_M19x(_Node, ToolHeads);
+                case 255:
+                    return Parse_M255(_Node, ToolHeads);
                 case 900:
                     return Parse_M900(_Node, ToolHeads);
             }
@@ -137,10 +137,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     reqIndex = 609;
                     setIndex = 610;
                     break;
-                case 143:
-                    reqIndex = 611;
-                    setIndex = 612;
-                    break;
             }
 
             T9WriteToArray setHeater = new T9WriteToArray(ArrayType.GenData, setIndex, (int)node.Arguments['S']);
@@ -171,10 +167,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     reqIndex = 609;
                     setIndex = 610;
                     break;
-                case 193:
-                    reqIndex = 611;
-                    setIndex = 612;
-                    break;
             }
 
             T9WriteToArray setHeater = new T9WriteToArray(ArrayType.GenData, setIndex, (int)node.Arguments['S']);
@@ -183,6 +175,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
             result.Add(setHeater.GetSegment());
             result.Add(heaterRequest.GetSegment());
             result.Add(heaterWait.GetSegment());
+            return result;
+        }
+
+        private List<CNCSegment> Parse_M255(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            int reqIndex = 611;
+            int setIndex = 612;
+
+            T9WriteToArray setFF = new T9WriteToArray(ArrayType.GenData, setIndex, (int)node.Arguments['S']);
+            T9WriteToArray FFRequest = new T9WriteToArray(ArrayType.GenData, reqIndex, 1);
+            result.Add(setFF.GetSegment());
+            result.Add(FFRequest.GetSegment());
             return result;
         }
 

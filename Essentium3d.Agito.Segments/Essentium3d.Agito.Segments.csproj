@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Essentium3D.Gnode" Version="0.5.0" />
+    <PackageReference Include="Essentium3D.Gnode" Version="0.5.1" />
   </ItemGroup>
 
   <Import Project="..\packages\Vsxmd.1.4.5\build\Vsxmd.targets" Condition="Exists('..\packages\Vsxmd.1.4.5\build\Vsxmd.targets')" />

@@ -57,8 +57,8 @@ namespace Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Register
         public const string MCODE_SETPOINT_IR1                  = "AGenData[608]";
         public const string MCODE_REQUEST_IR2                   = "AGenData[609]";
         public const string MCODE_SETPOINT_IR2                  = "AGenData[610]";
-        public const string MCODE_REQUEST_                      = "AGenData[611]";
-        public const string MCODE_SETPOINT_                     = "AGenData[612]";
+        public const string MCODE_REQUEST_FF                    = "AGenData[611]";
+        public const string MCODE_SETPOINT_FF                   = "AGenData[612]";
 
         public const string EXTRUDER_KVALUE_E0			        = "DUserParam[6]";	//From file: controller0.cnc_extruder.pup2
         public const string EXTRUDER_KVALUE_E1			        = "GUserParam[6]";	//From file: controller0.cnc_extruder.pup2

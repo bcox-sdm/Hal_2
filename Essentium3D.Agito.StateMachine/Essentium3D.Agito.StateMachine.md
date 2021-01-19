@@ -13,7 +13,7 @@
   - [CalculateBedPlanarizationPoints()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-CalculateBedPlanarizationPoints 'Essentium3D.Agito.StateMachine.Process.PrintProcess.CalculateBedPlanarizationPoints')
   - [CloseDoor()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-CloseDoor-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.CloseDoor(System.Boolean)')
   - [EndUtilityMode()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-EndUtilityMode 'Essentium3D.Agito.StateMachine.Process.PrintProcess.EndUtilityMode')
-  - [Fire(trigger)](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Fire-Essentium3D-AgitoController-Triggers-MainTrigger- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.AgitoController.Triggers.MainTrigger)')
+  - [Fire(trigger)](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Fire-Essentium3D-Agito-StateMachine-Triggers-MainTrigger- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.Agito.StateMachine.Triggers.MainTrigger)')
   - [GoToOpenDoor()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-GoToOpenDoor 'Essentium3D.Agito.StateMachine.Process.PrintProcess.GoToOpenDoor')
   - [Hozzle(Enable)](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Hozzle-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Hozzle(System.Boolean)')
   - [InitialExecution()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-InitialExecution 'Essentium3D.Agito.StateMachine.Process.PrintProcess.InitialExecution')
@@ -37,7 +37,6 @@
   - [SetExtrucionCompensation()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetExtrucionCompensation-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetExtrucionCompensation(System.Double)')
   - [SetExtrucionMultiplier()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetExtrucionMultiplier-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetExtrucionMultiplier(System.Double)')
   - [SetHozzleRefTemp()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetHozzleRefTemp-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetHozzleRefTemp(System.Double)')
-  - [SetHozzleStatus()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetHozzleStatus-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetHozzleStatus(System.Boolean)')
   - [SetHozzleTargetTemp()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetHozzleTargetTemp-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetHozzleTargetTemp(System.Double)')
   - [SetIR1Output()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetIR1Output-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetIR1Output(System.Boolean)')
   - [SetIR1Temperature()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetIR1Temperature-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetIR1Temperature(System.Double)')
@@ -65,7 +64,6 @@
   - [SetUtilityPositionY()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetUtilityPositionY-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionY(System.Double)')
   - [SetUtilityPositionZ()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetUtilityPositionZ-System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionZ(System.Double)')
   - [SetXPositionLimits()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetXPositionLimits-System-Int32,System-Int32,System-Int32- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.SetXPositionLimits(System.Int32,System.Int32,System.Int32)')
-  - [Stop()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Stop-Essentium3D-HAL-Builder-Products-HSE_Components-HSE_AxisID- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Stop(Essentium3D.HAL.Builder.Products.HSE_Components.HSE_AxisID)')
   - [Stop()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Stop 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Stop')
   - [Utility()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Utility-System-Double,System-Double- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Utility(System.Double,System.Double)')
   - [ZHomeCalibration()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-ZHomeCalibration 'Essentium3D.Agito.StateMachine.Process.PrintProcess.ZHomeCalibration')
@@ -180,7 +178,7 @@ This method has no parameters.
 
 This method has no parameters.
 
-<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Fire-Essentium3D-AgitoController-Triggers-MainTrigger-'></a>
+<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Fire-Essentium3D-Agito-StateMachine-Triggers-MainTrigger-'></a>
 ### Fire(trigger) `method`
 
 ##### Summary
@@ -191,7 +189,7 @@ Execute Trigger to change state machine
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| trigger | [Essentium3D.AgitoController.Triggers.MainTrigger](#T-Essentium3D-AgitoController-Triggers-MainTrigger 'Essentium3D.AgitoController.Triggers.MainTrigger') |  |
+| trigger | [Essentium3D.Agito.StateMachine.Triggers.MainTrigger](#T-Essentium3D-Agito-StateMachine-Triggers-MainTrigger 'Essentium3D.Agito.StateMachine.Triggers.MainTrigger') |  |
 
 <a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-GoToOpenDoor'></a>
 ### GoToOpenDoor() `method`
@@ -439,17 +437,6 @@ This method has no parameters.
 
 <a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetHozzleRefTemp-System-Double-'></a>
 ### SetHozzleRefTemp() `method`
-
-##### Summary
-
-
-
-##### Parameters
-
-This method has no parameters.
-
-<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetHozzleStatus-System-Boolean-'></a>
-### SetHozzleStatus() `method`
 
 ##### Summary
 
@@ -747,17 +734,6 @@ This method has no parameters.
 
 <a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-SetXPositionLimits-System-Int32,System-Int32,System-Int32-'></a>
 ### SetXPositionLimits() `method`
-
-##### Summary
-
-
-
-##### Parameters
-
-This method has no parameters.
-
-<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Stop-Essentium3D-HAL-Builder-Products-HSE_Components-HSE_AxisID-'></a>
-### Stop() `method`
 
 ##### Summary
 

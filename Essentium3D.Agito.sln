@@ -14,13 +14,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.StateMach
 		{46EAEE6B-3F1F-4599-A473-BE49814FB030} = {46EAEE6B-3F1F-4599-A473-BE49814FB030}
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core", "Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj", "{6323F103-2B31-4515-BEE2-A13A28BF70B3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.Core", "Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj", "{6323F103-2B31-4515-BEE2-A13A28BF70B3}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "StateMachine", "StateMachine", "{790C4737-47D3-4F61-A0AB-F70682701B08}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Segments", "Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj", "{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.Segments", "Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj", "{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.ConfigurationReader", "Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj", "{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.ConfigurationReader", "Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj", "{2E0E6D6B-2C10-4F9D-822E-7CEB73EC6CF3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.GnodeToCNCSegments.Tests", "Essentium3D.HAL.Builder.Tests\Essentium3D.Agito.GnodeToCNCSegments.Tests.csproj", "{FAA25DB7-B252-4C3B-A004-ABFDB6C3F593}"
 EndProject
@@ -30,7 +30,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core.Test
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "HAL.Builder", "HAL.Builder", "{BBB0CB5F-EA4C-4570-8E2C-828E7F4E71B3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder", "Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.HAL.Builder", "Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.Core.ConsoleTester", "Agito.Core.Tester\Essentium3D.Agito.Core.ConsoleTester.csproj", "{5DB34690-5039-4C6D-BA67-A890EC6B13E7}"
 EndProject
@@ -44,7 +44,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Algorithms.BedL
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder.ConsoleTester", "Essentium3D.HAL.Builder.ConsoleTester\Essentium3D.HAL.Builder.ConsoleTester.csproj", "{AA044C6B-3460-402D-8DB8-A9DC96FA5CBE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.GnodeToCNCSegments", "Essentium3D.Agito.GnodeToCNCSegments\Essentium3D.Agito.GnodeToCNCSegments.csproj", "{97A31E2E-E27D-44B8-8850-6690669CA89D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.GnodeToCNCSegments", "Essentium3D.Agito.GnodeToCNCSegments\Essentium3D.Agito.GnodeToCNCSegments.csproj", "{97A31E2E-E27D-44B8-8850-6690669CA89D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgitoSoftwareLayers", "AgitoSoftwareLayers\AgitoSoftwareLayers.csproj", "{D73536A9-032B-45B1-B369-7A46E772A3B7}"
 EndProject
@@ -56,7 +56,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.AgitoHMI", "Ess
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.AgitoHMIPrintProcess", "Essentium3D.AgitoHMI\Essentium3D.AgitoHMIPrintProcess\Essentium3D.AgitoHMIPrintProcess.csproj", "{D1E6D3FC-1DB3-4790-B363-8B68DCBB605F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMachine.ConsoleTeser", "Essentium3D.Agito.StateMachine.ConsoleTeser\Essentium3D.Agito.StateMachine.ConsoleTeser.csproj", "{90D09455-305F-4AA2-B7C7-1591CD0B9C4B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMachine.ConsoleTester", "Essentium3D.Agito.StateMachine.ConsoleTester\Essentium3D.Agito.StateMachine.ConsoleTester.csproj", "{90D09455-305F-4AA2-B7C7-1591CD0B9C4B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder.JSONBuilder", "Essentium3D.HAL.Builder.JSONBuilder\Essentium3D.HAL.Builder.JSONBuilder.csproj", "{65A70806-3554-4AE4-B626-4B2C790DF325}"
 EndProject

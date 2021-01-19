@@ -15,6 +15,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public IStatusItem<int> MCodeIR1SetPoint { get; private set; }
         public IStatusItem<bool> MCodeIR2Request { get; private set; }
         public IStatusItem<int> MCodeIR2SetPoint { get; private set; }
+        public IStatusItem<bool> MCodeFFRequest { get; private set; }
+        public IStatusItem<int> MCodeFFSetPoint { get; private set; }
 
         private List<Messenger> _messengers;
         private readonly IProduct _product;
@@ -37,6 +39,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             MCodeIR1SetPoint = new AgitoStatusItem<int>(_messengers[0], Controller0_Registers.MCODE_SETPOINT_IR1, x => x);
             MCodeIR2Request = new AgitoStatusItem<bool>(_messengers[0], Controller0_Registers.MCODE_REQUEST_IR2, x => x != 0);
             MCodeIR2SetPoint = new AgitoStatusItem<int>(_messengers[0], Controller0_Registers.MCODE_SETPOINT_IR2, x => x);
+            MCodeFFRequest = new AgitoStatusItem<bool>(_messengers[0], Controller0_Registers.MCODE_REQUEST_FF, x => x != 0);
+            MCodeFFSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller0_Registers.MCODE_SETPOINT_FF, x => x);
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
@@ -46,7 +50,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                 MCodeIR1Request,
                 MCodeIR1SetPoint,
                 MCodeIR2Request,
-                MCodeIR2SetPoint
+                MCodeIR2SetPoint,
+                MCodeFFRequest,
+                MCodeFFSetPoint
             };
 
             return statusItems;

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Essentium3D.AgitoController.Triggers
+﻿namespace Essentium3D.Agito.StateMachine.Triggers
 {
     public enum MainTrigger
     {
@@ -33,6 +29,7 @@ namespace Essentium3D.AgitoController.Triggers
         PrintDone,
         CriticalError,
         NonCriticalError,
-        Resume
+        Resume,
+        GoToStandby
     }
 }
