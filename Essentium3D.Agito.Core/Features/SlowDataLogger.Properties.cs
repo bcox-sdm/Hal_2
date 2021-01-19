@@ -97,7 +97,5 @@ namespace Essentium3D.Agito.Core.Features
         /// Number of packets that were lost (overwritten or skipped, depending on LoggerFullMod)
         /// </summary>
         public int LostPackages => _messenger.GetParameter<int>($"LoggerStatus[5]");
-
-        
     }   
 }
