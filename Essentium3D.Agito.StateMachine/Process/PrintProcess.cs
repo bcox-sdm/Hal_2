@@ -13,6 +13,7 @@ using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -394,7 +395,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             if (CurrentState == MainState.RECOVER)
             {
-                Fire(MainTrigger.GoToReady);
+                Task.Run(() => Fire(MainTrigger.GoToReady));
             }
         }
 
