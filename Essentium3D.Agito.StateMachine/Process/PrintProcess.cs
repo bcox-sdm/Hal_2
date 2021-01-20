@@ -125,21 +125,11 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #endif
 
-        #region Properties
-
         public MainState CurrentState { get; set; }
-
-        #endregion Properties
-
-        #region State Machine Methods
 
         public bool IsInState(MainState state) => Machine.IsInState(state);
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
-
-        #endregion State Machine Methods
-
-        #region Get Values
         
         public IPrinterStatus GetStatus()
         {
