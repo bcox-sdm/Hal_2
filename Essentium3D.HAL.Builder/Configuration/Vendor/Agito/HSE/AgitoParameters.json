@@ -1,5 +1,5 @@
 {
   "DisableBulkSegments": false,
   "CalibrationSensorPort": "C",
-  "CalibrationSensorInput": 6
+  "CalibrationSensorInput": 5
 }
