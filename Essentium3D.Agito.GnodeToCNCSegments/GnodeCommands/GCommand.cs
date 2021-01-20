@@ -242,6 +242,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     result.Add(newSegment.GetSegment());
                 }
             }
+            if(result.Count > 0)
+            {
+                result.Last().EndVelocity = 0;
+            }
 
             return result;
         }
