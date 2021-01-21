@@ -141,7 +141,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
                     SetERatio(result, registerExtRatio, 0);
                     result.Add(eOnlyMotion.GetSegment());
-                    ConversionState.Instance.IsLastZMotion = false;
                 }
                 else
                 {
