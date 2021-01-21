@@ -164,7 +164,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     }
 
 
-                    Logger.WriteLine($"Starting Touch Routine");
+                    // DELETE, Logger.WriteLine($"Starting Touch Routine"); - Alexi
+
+                    // Sets the fast and slow speeds on the controller registers.
                     StartTouchRoutine();
 
 
@@ -182,16 +184,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     double sample = GetTouchSample();
                     results.Add(new Vector3(point.X, point.Y, (float)sample));
 
-                    ABLLastSample = sample;
+                    ABLLastSample = sample; // Why do we need this?  - Alexi
                     ABLPoints.Values[ABLIndex].Measure = sample;
                     ABLPoints.Values[ABLIndex].Sample = true;
 
+                    // Take a look at what this is and consider moved this out of loop and got rid of modulus - Alexi
                     ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
                 }
 
+
                 Thread.Sleep(100); // Extra sleep for safety
 
-                Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed);
+                // - Alexi
+                // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); 
+                Z1.MoveAbsolute(points[0].Z, MachineParameters.BedLevelingZSpeed);
 
                 while (Z1.IsInMotion)
                 {
@@ -204,6 +210,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                 Thread.Sleep(100); // Extra sleep for safety
 
+
+                // Consider getting rid of this move back home and only do it if its the last iteration - Alexi
                 double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
                 double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
                 Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
