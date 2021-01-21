@@ -188,6 +188,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
+            if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
+            {
+                //Recover Path Vector Parameters
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                toolHeads[0].getX().ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                toolHeads[0].getX().ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+
+                ConversionState.Instance.IsLastZMotion = false;
+            }
+
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
                 IToolHeadConvertable toolHead = toolHeads[(int)node.Arguments['T']];
