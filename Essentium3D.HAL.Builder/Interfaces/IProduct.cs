@@ -28,6 +28,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains the Calibration parameters
         /// </summary>
         CalibrationParametersType CalibrationParameters { get; set; }
+        /// <summary>
+        /// Contains the BedFind parameters
+        /// </summary>
+        BedFindParametersType BedFindParameters { get; set; }
 
         /// <summary>
         /// Contatins all the status variables used for HMI

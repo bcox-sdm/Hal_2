@@ -30,14 +30,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y1.Enable();
             Z1.Enable();
 
-            Logger.WriteLine($"Moving Z down:{MachineParameters.BedLevelingZSafeDistance}");
+            Logger.WriteLine($"Moving Z down:{BedFindParameters.BedLevelingZSafeDistance}");
 
             ActiveToolHead = 1;
-            ZSpeed = MachineParameters.BedLevelingZSpeed;
+            ZSpeed = BedFindParameters.BedLevelingZSpeed;
             MoveToPoint(
                 ToolHeads[ActiveToolHead].X.InitialConfiguration.HomePosition,
                 ToolHeads[ActiveToolHead].Y.InitialConfiguration.HomePosition,
-                MachineParameters.BedLevelingZSafeDistance, false);
+                BedFindParameters.BedLevelingZSafeDistance, false);
 
             await Task.Run(() =>
             {
