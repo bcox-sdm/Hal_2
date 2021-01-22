@@ -10,10 +10,13 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.ModelLibrary.Printer.Client;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using Essentium3D.ModelLibrary;
+using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -296,8 +299,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MachineParameters.ZHomePosition += z_offsets[0];
             MachineParameters.PhaseZ2 += z_offsets[1];
             MachineParameters.PhaseZ3 += z_offsets[2];
-            //TODO: Write to JsonFile MachineParameters
             
+            // serialize JSON directly to a file
+            using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}"))
+            {
+                JsonSerializer serializer = new JsonSerializer();
+                serializer.Formatting = Formatting.Indented;
+                serializer.Serialize(file, MachineParameters);
+            }
         }
 
         private double _totalProbeSamples = 1;
@@ -307,6 +316,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
 
+        /// <summary>
+        /// Probe space in a n*
+        /// </summary>
+        /// <param name="startCord">Initial coordinates for probe</param>
+        /// <param name="increments">Tuple for x and y increment distance</param>
+        /// <param name="nxn">Tuple for the number of probes in x and y</param>
+        /// <param name="nSamples">integer for how many sample probes to take at each location and average</param>
+        /// <param name="minZ">distance to end probe and return min height</param>
+        /// <param name="toolHead">toolhead to perform probe on</param>
+        /// <param name="dumpToCsv">if specified, a csv will be output to the LoggingData folder with the formatted data</param>
+        /// <param name="filenamePrefix">a string which will be prepended to csv filename</param>
+        /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
         public GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
             bool dumpToCsv = false, string filenamePrefix = "")
@@ -492,7 +513,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
         }
-
 
         /// <summary>
         /// Returns the current progress of 
@@ -914,6 +934,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             // Event will be null if there are no subscribers
             raiseEvent?.Invoke(this, CalibrationProgress);
+        }
+
+        /// <summary>
+        /// Reloads the CalibrationParameters settings from JSON file
+        /// </summary>
+        private void ReloadCalibrationConfig()
+        {
+            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
+        }
+
+        /// <summary>
+        /// Reloads the MachineParameters settings from JSON file
+        /// </summary>
+        private void ReloadMachineParameters()
+        {
+            MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
         }
     }
 }
