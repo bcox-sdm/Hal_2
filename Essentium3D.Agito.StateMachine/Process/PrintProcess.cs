@@ -10,6 +10,7 @@ using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
@@ -37,6 +38,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         public event EventHandler PrinterStateChanged;
+
+        private int intialNulls = 15;
 
         #endregion Fields
 
@@ -122,23 +125,27 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #endif
 
-        #region Properties
-
         public MainState CurrentState { get; set; }
-
-        #endregion Properties
-
-        #region State Machine Methods
 
         public bool IsInState(MainState state) => Machine.IsInState(state);
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
-
-        #endregion State Machine Methods
-
+        
         public IPrinterStatus GetStatus()
         {
-            PrinterStatus im = (PrinterStatus)_product.GetStatus();
+            PrinterStatus im = new PrinterStatus();
+
+            // kludge to latch HMI methods to display nicely
+            if (intialNulls > 0)
+            {
+                intialNulls -= 1;
+                return null;
+            }
+
+            if (!(IsInState(MainState.OFF) || IsInState(MainState.CONNECTING)))
+            {
+                im = (PrinterStatus)_product.GetStatus();
+            }
 
             im.AbIndex = ((ABLPoints)((SingleHeadHSE) _product).ABLIndex);
             im.AutoBedLevelPoints = ((SingleHeadHSE) _product).ABLPoints.Clone();
@@ -181,6 +188,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.BED_LEVELING:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
+                    break;
+                case MainState.OFF:
+                    im.Status = StateEnum.ST_OFF;
+                    break;
+                case MainState.CONNECTING:
+                    im.Status = StateEnum.ST_STARTING;
                     break;
                 default:
                     im.Status = StateEnum.ST_READY;
@@ -371,7 +384,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             if (Machine.IsInState(MainState.RECOVER))
             {
-                Fire(MainTrigger.GoToReady);
+                Task.Run(() => Fire(MainTrigger.GoToReady));
             }
         }
 

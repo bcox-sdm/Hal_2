@@ -141,7 +141,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
 
                     SetERatio(result, registerExtRatio, 0);
                     result.Add(eOnlyMotion.GetSegment());
-                    ConversionState.Instance.IsLastZMotion = false;
                 }
                 else
                 {
@@ -187,6 +186,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
         private List<CNCSegment> Parse_G12(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
+
+            if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
+            {
+                //Recover Path Vector Parameters
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                toolHeads[0].getX().ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                toolHeads[0].getX().ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+
+                ConversionState.Instance.IsLastZMotion = false;
+            }
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
@@ -241,6 +251,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCom
                     T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
                     result.Add(newSegment.GetSegment());
                 }
+            }
+            if(result.Count > 0)
+            {
+                result.Last().EndVelocity = 0;
             }
 
             return result;
