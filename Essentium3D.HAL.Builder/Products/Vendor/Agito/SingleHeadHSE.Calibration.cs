@@ -714,6 +714,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 return (-1, -1, -1);
 
             (r, c, minSample) = MinPoint(validationResult);
+            (_, _, maxSample) = MaxPoint(validationResult); // update max for z offset
             (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -901,7 +902,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             else
             {
-                (xT1, yT1, zT1) = ToolHeadAutoCalibration( 1);
+                (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
             }
 
             // restore limits
