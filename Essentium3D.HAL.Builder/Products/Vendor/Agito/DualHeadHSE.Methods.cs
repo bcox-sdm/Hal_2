@@ -36,6 +36,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                                  X1.InitialConfiguration.MaxPositionLimit);
 
             Logger.WriteLine($"Parking T1");
+
+            Logger.WriteLine($"Moving Z down");
+            Z1.MoveRelative(Directions.POSITIVE, MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(1) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(1) == false)
+                return;
+
+            Logger.WriteLine($"Parking T1 X and Y");
             ToolHeads[1].X.MoveAbsolute(position: ToolHeads[1].X.InitialConfiguration.HomePosition, speed: MachineParameters.BedLevelingXYSpeed);
             ToolHeads[1].Y.MoveAbsolute(position: ToolHeads[1].Y.InitialConfiguration.HomePosition, speed: MachineParameters.BedLevelingXYSpeed);
             while (ToolHeads[1].X.IsInMotion || ToolHeads[1].Y.IsInMotion)
