@@ -17,9 +17,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
     {
 
         double triggerDist0, triggerDist1;
-        public async override void StartABL()
+        public override void StartABL()
         {
             IsABLActive = true;
+            _mreCalibration.Set();
 
             LoadTriggerDist();
             ToolHeads[0].TriggerDistance = triggerDist0;
@@ -30,26 +31,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y1.Enable();
             Z1.Enable();
 
-            Logger.WriteLine($"Moving Z down:{MachineParameters.BedLevelingZSafeDistance}");
-
-            ActiveToolHead = 1;
-            ZSpeed = MachineParameters.BedLevelingZSpeed;
-            MoveToPoint(
-                ToolHeads[ActiveToolHead].X.InitialConfiguration.HomePosition,
-                ToolHeads[ActiveToolHead].Y.InitialConfiguration.HomePosition,
-                MachineParameters.BedLevelingZSafeDistance, false);
-
-            await Task.Run(() =>
-            {
-                while (Z1.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion)
-                {
-                    Thread.Sleep(500);
-                }
-            });
-
             X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
             X1.SetPositionLimits(MachineParameters.FullBedMaxLimit_X0 + MachineParameters.ToolHeadSafeDistance,
                                  X1.InitialConfiguration.MaxPositionLimit);
+
+            Logger.WriteLine($"Parking T1");
+            ToolHeads[1].X.MoveAbsolute(position: ToolHeads[1].X.InitialConfiguration.HomePosition, speed: MachineParameters.BedLevelingXYSpeed);
+            ToolHeads[1].Y.MoveAbsolute(position: ToolHeads[1].Y.InitialConfiguration.HomePosition, speed: MachineParameters.BedLevelingXYSpeed);
+            while (ToolHeads[1].X.IsInMotion || ToolHeads[1].Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
             ActiveToolHead = 0;
             base.StartABL();
