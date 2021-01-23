@@ -14,6 +14,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
+using System.Drawing;
 using Essentium3D.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Configuration;
 using Newtonsoft.Json;
@@ -395,6 +396,7 @@ namespace Essentium3D.AgitoHMI
             heaterEnabled[1] = false;
             btnEnableHeater.Text = "Enable";
             btnSetHeaterTemp.Enabled = false;
+            ToolheadDropdown.Enabled = true;
         }
 
         private void EnableUIButtons(bool enableDisable)
@@ -429,10 +431,25 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
-            product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-            product.ToolHeads[0].Extruder.Disable();
-            Task.Run(() => product.StartABL());
-            //product.StartTouchRoutine(mre);
+            if (product.ActiveToolHead == 0)
+            {
+                product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                product.ToolHeads[0].Extruder.Disable();
+                Task.Run(() =>
+                {
+                    ToolheadDropdown.Invoke((MethodInvoker)delegate {
+                        ToolheadDropdown.Enabled = false;
+                    });
+                    product.StartABL();
+                    ToolheadDropdown.Invoke((MethodInvoker)delegate {
+                        ToolheadDropdown.Enabled = true;
+                    });
+                });
+            }
+            else
+            {
+                Logger.WriteLine("ABL not supported on toolheads other than T0, please select T0");
+            }
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
@@ -704,6 +721,9 @@ namespace Essentium3D.AgitoHMI
                     lbSyncStatus.Invoke((MethodInvoker)delegate ()
                     {
                         lbSyncStatus.Text = $"{statusBed.IsSynchronized.Value}";
+                        lbSyncStatus.ForeColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.Black;
+                        jogPointZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
+                        jogRelativeZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
                     });
                     
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
