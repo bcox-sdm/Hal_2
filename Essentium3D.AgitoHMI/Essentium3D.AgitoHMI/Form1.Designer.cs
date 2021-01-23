@@ -190,6 +190,7 @@
             this.label34 = new System.Windows.Forms.Label();
             this.tbCSVPrefix = new System.Windows.Forms.TextBox();
             this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
+            this.label35 = new System.Windows.Forms.Label();
             this.tabPage2 = new System.Windows.Forms.TabPage();
             this.cbT1Cal04 = new System.Windows.Forms.CheckBox();
             this.cbT0Cal04 = new System.Windows.Forms.CheckBox();
@@ -217,7 +218,8 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
-            this.label35 = new System.Windows.Forms.Label();
+            this.lbTotalAdjustment = new System.Windows.Forms.Label();
+            this.label37 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1274,6 +1276,8 @@
             // 
             // groupBox3
             // 
+            this.groupBox3.Controls.Add(this.lbTotalAdjustment);
+            this.groupBox3.Controls.Add(this.label37);
             this.groupBox3.Controls.Add(this.label7);
             this.groupBox3.Controls.Add(this.label6);
             this.groupBox3.Controls.Add(this.numUDfirstLayer);
@@ -1710,15 +1714,6 @@
             this.labelGridStartZ.TabIndex = 55;
             this.labelGridStartZ.Text = "Start Z";
             // 
-            // label35
-            // 
-            this.label35.AutoSize = true;
-            this.label35.Location = new System.Drawing.Point(7, 35);
-            this.label35.Name = "label15";
-            this.label35.Size = new System.Drawing.Size(39, 13);
-            this.label35.TabIndex = 54;
-            this.label35.Text = "Start Y";
-            // 
             // label16
             // 
             this.label16.AutoSize = true;
@@ -1821,6 +1816,15 @@
             this.cbSaveGridCSV.TabIndex = 70;
             this.cbSaveGridCSV.Text = "Save Grid CSV";
             this.cbSaveGridCSV.UseVisualStyleBackColor = true;
+            // 
+            // label35
+            // 
+            this.label35.AutoSize = true;
+            this.label35.Location = new System.Drawing.Point(7, 35);
+            this.label35.Name = "label35";
+            this.label35.Size = new System.Drawing.Size(39, 13);
+            this.label35.TabIndex = 54;
+            this.label35.Text = "Start Y";
             // 
             // tabPage2
             // 
@@ -2082,6 +2086,24 @@
             this.label25.Size = new System.Drawing.Size(39, 13);
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
+            // 
+            // lbTotalAdjustment
+            // 
+            this.lbTotalAdjustment.AutoSize = true;
+            this.lbTotalAdjustment.Location = new System.Drawing.Point(110, 79);
+            this.lbTotalAdjustment.Name = "lbTotalAdjustment";
+            this.lbTotalAdjustment.Size = new System.Drawing.Size(13, 13);
+            this.lbTotalAdjustment.TabIndex = 84;
+            this.lbTotalAdjustment.Text = "0";
+            // 
+            // label37
+            // 
+            this.label37.AutoSize = true;
+            this.label37.Location = new System.Drawing.Point(38, 79);
+            this.label37.Name = "label37";
+            this.label37.Size = new System.Drawing.Size(66, 13);
+            this.label37.TabIndex = 83;
+            this.label37.Text = "Total Adjust:";
             // 
             // Form1
             // 
@@ -2361,6 +2383,8 @@
         private System.Windows.Forms.TextBox tbCSVPrefix;
         private System.Windows.Forms.CheckBox cbSaveGridCSV;
         private System.Windows.Forms.Label label35;
+        private System.Windows.Forms.Label lbTotalAdjustment;
+        private System.Windows.Forms.Label label37;
     }
 }
 
