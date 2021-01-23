@@ -253,9 +253,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void StartABL();
         /// <summary>
-        /// Aborts the Auto Bed Level Routine
+        /// Aborts ABL and Offset Calibration Routines
         /// </summary>
-        void AbortABL();
+        void AbortCalibrationRoutine();
         /// <summary>
         /// Enable Synchronized Axes
         /// </summary>
