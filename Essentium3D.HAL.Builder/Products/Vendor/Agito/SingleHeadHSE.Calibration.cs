@@ -340,14 +340,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
 
-        // - Alexi
-        //public double[] Planarization((double, double, double) startCord,
-        //    (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1)
-        //{
-        //    GridProbeResult gpResults GridProbe();
-        //    double[] gidPoints;
-        //    return gidPoints;
-        //}
+        public double[] Planarization((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+            (double coarseInc, double fineInc) = increments;
+            (int coarseN, int fineN) = nxn;
+
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, toolHead);
+
+
+            double[] gidPoints;
+            return gidPoints;
+        }
         public GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
             bool dumpToCsv = false, string filenamePrefix = "")
