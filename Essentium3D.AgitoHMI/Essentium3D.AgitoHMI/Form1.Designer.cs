@@ -192,6 +192,25 @@
             this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
             this.label35 = new System.Windows.Forms.Label();
             this.tabPage2 = new System.Windows.Forms.TabPage();
+            this.tcCalSettings = new System.Windows.Forms.TabControl();
+            this.tabPage3 = new System.Windows.Forms.TabPage();
+            this.label30 = new System.Windows.Forms.Label();
+            this.label31 = new System.Windows.Forms.Label();
+            this.label38 = new System.Windows.Forms.Label();
+            this.tbACSmallIncFine = new System.Windows.Forms.TextBox();
+            this.tbACSmallGridNFine = new System.Windows.Forms.TextBox();
+            this.label39 = new System.Windows.Forms.Label();
+            this.tbACSmallIncCoarse = new System.Windows.Forms.TextBox();
+            this.tbACSmallGridNCoarse = new System.Windows.Forms.TextBox();
+            this.tabPage4 = new System.Windows.Forms.TabPage();
+            this.label28 = new System.Windows.Forms.Label();
+            this.label29 = new System.Windows.Forms.Label();
+            this.label36 = new System.Windows.Forms.Label();
+            this.tbACIncFine = new System.Windows.Forms.TextBox();
+            this.tbACGridNFine = new System.Windows.Forms.TextBox();
+            this.label40 = new System.Windows.Forms.Label();
+            this.tbACIncCoarse = new System.Windows.Forms.TextBox();
+            this.tbACGridNCoarse = new System.Windows.Forms.TextBox();
             this.cbT1Cal04 = new System.Windows.Forms.CheckBox();
             this.cbT0Cal04 = new System.Windows.Forms.CheckBox();
             this.btnAutoCal = new System.Windows.Forms.Button();
@@ -210,25 +229,6 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
-            this.tcCalSettings = new System.Windows.Forms.TabControl();
-            this.tabPage3 = new System.Windows.Forms.TabPage();
-            this.tabPage4 = new System.Windows.Forms.TabPage();
-            this.label36 = new System.Windows.Forms.Label();
-            this.tbACIncFine = new System.Windows.Forms.TextBox();
-            this.tbACGridNFine = new System.Windows.Forms.TextBox();
-            this.label37 = new System.Windows.Forms.Label();
-            this.tbACIncCoarse = new System.Windows.Forms.TextBox();
-            this.tbACGridNCoarse = new System.Windows.Forms.TextBox();
-            this.label38 = new System.Windows.Forms.Label();
-            this.tbACSmallIncFine = new System.Windows.Forms.TextBox();
-            this.tbACSmallGridNFine = new System.Windows.Forms.TextBox();
-            this.label39 = new System.Windows.Forms.Label();
-            this.tbACSmallIncCoarse = new System.Windows.Forms.TextBox();
-            this.tbACSmallGridNCoarse = new System.Windows.Forms.TextBox();
-            this.label30 = new System.Windows.Forms.Label();
-            this.label31 = new System.Windows.Forms.Label();
-            this.label28 = new System.Windows.Forms.Label();
-            this.label29 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1795,7 +1795,7 @@
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(346, 147);
+            this.tabPage1.Size = new System.Drawing.Size(346, 166);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
             this.tabPage1.UseVisualStyleBackColor = true;
@@ -1864,6 +1864,188 @@
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Auto Calibration";
             this.tabPage2.UseVisualStyleBackColor = true;
+            // 
+            // tcCalSettings
+            // 
+            this.tcCalSettings.Controls.Add(this.tabPage3);
+            this.tcCalSettings.Controls.Add(this.tabPage4);
+            this.tcCalSettings.Location = new System.Drawing.Point(168, 3);
+            this.tcCalSettings.Name = "tcCalSettings";
+            this.tcCalSettings.SelectedIndex = 0;
+            this.tcCalSettings.Size = new System.Drawing.Size(172, 96);
+            this.tcCalSettings.TabIndex = 93;
+            // 
+            // tabPage3
+            // 
+            this.tabPage3.Controls.Add(this.label30);
+            this.tabPage3.Controls.Add(this.label31);
+            this.tabPage3.Controls.Add(this.label38);
+            this.tabPage3.Controls.Add(this.tbACSmallIncFine);
+            this.tabPage3.Controls.Add(this.tbACSmallGridNFine);
+            this.tabPage3.Controls.Add(this.label39);
+            this.tabPage3.Controls.Add(this.tbACSmallIncCoarse);
+            this.tabPage3.Controls.Add(this.tbACSmallGridNCoarse);
+            this.tabPage3.Location = new System.Drawing.Point(4, 22);
+            this.tabPage3.Name = "tabPage3";
+            this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage3.Size = new System.Drawing.Size(164, 70);
+            this.tabPage3.TabIndex = 0;
+            this.tabPage3.Text = "0.4";
+            this.tabPage3.UseVisualStyleBackColor = true;
+            // 
+            // label30
+            // 
+            this.label30.AutoSize = true;
+            this.label30.Location = new System.Drawing.Point(14, 23);
+            this.label30.Name = "label30";
+            this.label30.Size = new System.Drawing.Size(22, 13);
+            this.label30.TabIndex = 92;
+            this.label30.Text = "Inc";
+            // 
+            // label31
+            // 
+            this.label31.AutoSize = true;
+            this.label31.Location = new System.Drawing.Point(-1, 49);
+            this.label31.Name = "label31";
+            this.label31.Size = new System.Drawing.Size(37, 13);
+            this.label31.TabIndex = 93;
+            this.label31.Text = "Grid N";
+            // 
+            // label38
+            // 
+            this.label38.AutoSize = true;
+            this.label38.Location = new System.Drawing.Point(99, 4);
+            this.label38.Name = "label38";
+            this.label38.Size = new System.Drawing.Size(27, 13);
+            this.label38.TabIndex = 91;
+            this.label38.Text = "Fine";
+            // 
+            // tbACSmallIncFine
+            // 
+            this.tbACSmallIncFine.Location = new System.Drawing.Point(102, 20);
+            this.tbACSmallIncFine.Name = "tbACSmallIncFine";
+            this.tbACSmallIncFine.Size = new System.Drawing.Size(54, 20);
+            this.tbACSmallIncFine.TabIndex = 89;
+            this.tbACSmallIncFine.Text = "0.1";
+            // 
+            // tbACSmallGridNFine
+            // 
+            this.tbACSmallGridNFine.Location = new System.Drawing.Point(102, 46);
+            this.tbACSmallGridNFine.Name = "tbACSmallGridNFine";
+            this.tbACSmallGridNFine.Size = new System.Drawing.Size(54, 20);
+            this.tbACSmallGridNFine.TabIndex = 90;
+            this.tbACSmallGridNFine.Text = "11";
+            // 
+            // label39
+            // 
+            this.label39.AutoSize = true;
+            this.label39.Location = new System.Drawing.Point(39, 4);
+            this.label39.Name = "label39";
+            this.label39.Size = new System.Drawing.Size(40, 13);
+            this.label39.TabIndex = 88;
+            this.label39.Text = "Coarse";
+            // 
+            // tbACSmallIncCoarse
+            // 
+            this.tbACSmallIncCoarse.Location = new System.Drawing.Point(42, 20);
+            this.tbACSmallIncCoarse.Name = "tbACSmallIncCoarse";
+            this.tbACSmallIncCoarse.Size = new System.Drawing.Size(54, 20);
+            this.tbACSmallIncCoarse.TabIndex = 86;
+            this.tbACSmallIncCoarse.Text = "1";
+            // 
+            // tbACSmallGridNCoarse
+            // 
+            this.tbACSmallGridNCoarse.Location = new System.Drawing.Point(42, 46);
+            this.tbACSmallGridNCoarse.Name = "tbACSmallGridNCoarse";
+            this.tbACSmallGridNCoarse.Size = new System.Drawing.Size(54, 20);
+            this.tbACSmallGridNCoarse.TabIndex = 87;
+            this.tbACSmallGridNCoarse.Text = "5";
+            // 
+            // tabPage4
+            // 
+            this.tabPage4.Controls.Add(this.label28);
+            this.tabPage4.Controls.Add(this.label29);
+            this.tabPage4.Controls.Add(this.label36);
+            this.tabPage4.Controls.Add(this.tbACIncFine);
+            this.tabPage4.Controls.Add(this.tbACGridNFine);
+            this.tabPage4.Controls.Add(this.label40);
+            this.tabPage4.Controls.Add(this.tbACIncCoarse);
+            this.tabPage4.Controls.Add(this.tbACGridNCoarse);
+            this.tabPage4.Location = new System.Drawing.Point(4, 22);
+            this.tabPage4.Name = "tabPage4";
+            this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage4.Size = new System.Drawing.Size(164, 70);
+            this.tabPage4.TabIndex = 1;
+            this.tabPage4.Text = "0.8+";
+            this.tabPage4.UseVisualStyleBackColor = true;
+            // 
+            // label28
+            // 
+            this.label28.AutoSize = true;
+            this.label28.Location = new System.Drawing.Point(14, 23);
+            this.label28.Name = "label28";
+            this.label28.Size = new System.Drawing.Size(22, 13);
+            this.label28.TabIndex = 86;
+            this.label28.Text = "Inc";
+            // 
+            // label29
+            // 
+            this.label29.AutoSize = true;
+            this.label29.Location = new System.Drawing.Point(-1, 49);
+            this.label29.Name = "label29";
+            this.label29.Size = new System.Drawing.Size(37, 13);
+            this.label29.TabIndex = 87;
+            this.label29.Text = "Grid N";
+            // 
+            // label36
+            // 
+            this.label36.AutoSize = true;
+            this.label36.Location = new System.Drawing.Point(99, 4);
+            this.label36.Name = "label36";
+            this.label36.Size = new System.Drawing.Size(27, 13);
+            this.label36.TabIndex = 85;
+            this.label36.Text = "Fine";
+            // 
+            // tbACIncFine
+            // 
+            this.tbACIncFine.Location = new System.Drawing.Point(102, 20);
+            this.tbACIncFine.Name = "tbACIncFine";
+            this.tbACIncFine.Size = new System.Drawing.Size(54, 20);
+            this.tbACIncFine.TabIndex = 83;
+            this.tbACIncFine.Text = "0.1";
+            // 
+            // tbACGridNFine
+            // 
+            this.tbACGridNFine.Location = new System.Drawing.Point(102, 46);
+            this.tbACGridNFine.Name = "tbACGridNFine";
+            this.tbACGridNFine.Size = new System.Drawing.Size(54, 20);
+            this.tbACGridNFine.TabIndex = 84;
+            this.tbACGridNFine.Text = "11";
+            // 
+            // label40
+            // 
+            this.label40.AutoSize = true;
+            this.label40.Location = new System.Drawing.Point(39, 4);
+            this.label40.Name = "label40";
+            this.label40.Size = new System.Drawing.Size(40, 13);
+            this.label40.TabIndex = 82;
+            this.label40.Text = "Coarse";
+            // 
+            // tbACIncCoarse
+            // 
+            this.tbACIncCoarse.Location = new System.Drawing.Point(42, 20);
+            this.tbACIncCoarse.Name = "tbACIncCoarse";
+            this.tbACIncCoarse.Size = new System.Drawing.Size(54, 20);
+            this.tbACIncCoarse.TabIndex = 78;
+            this.tbACIncCoarse.Text = "1";
+            // 
+            // tbACGridNCoarse
+            // 
+            this.tbACGridNCoarse.Location = new System.Drawing.Point(42, 46);
+            this.tbACGridNCoarse.Name = "tbACGridNCoarse";
+            this.tbACGridNCoarse.Size = new System.Drawing.Size(54, 20);
+            this.tbACGridNCoarse.TabIndex = 79;
+            this.tbACGridNCoarse.Text = "5";
             // 
             // cbT1Cal04
             // 
@@ -2021,188 +2203,6 @@
             this.label25.Size = new System.Drawing.Size(39, 13);
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
-            // 
-            // tcCalSettings
-            // 
-            this.tcCalSettings.Controls.Add(this.tabPage3);
-            this.tcCalSettings.Controls.Add(this.tabPage4);
-            this.tcCalSettings.Location = new System.Drawing.Point(168, 3);
-            this.tcCalSettings.Name = "tcCalSettings";
-            this.tcCalSettings.SelectedIndex = 0;
-            this.tcCalSettings.Size = new System.Drawing.Size(172, 96);
-            this.tcCalSettings.TabIndex = 93;
-            // 
-            // tabPage3
-            // 
-            this.tabPage3.Controls.Add(this.label30);
-            this.tabPage3.Controls.Add(this.label31);
-            this.tabPage3.Controls.Add(this.label38);
-            this.tabPage3.Controls.Add(this.tbACSmallIncFine);
-            this.tabPage3.Controls.Add(this.tbACSmallGridNFine);
-            this.tabPage3.Controls.Add(this.label39);
-            this.tabPage3.Controls.Add(this.tbACSmallIncCoarse);
-            this.tabPage3.Controls.Add(this.tbACSmallGridNCoarse);
-            this.tabPage3.Location = new System.Drawing.Point(4, 22);
-            this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage3.Size = new System.Drawing.Size(164, 70);
-            this.tabPage3.TabIndex = 0;
-            this.tabPage3.Text = "0.4";
-            this.tabPage3.UseVisualStyleBackColor = true;
-            // 
-            // tabPage4
-            // 
-            this.tabPage4.Controls.Add(this.label28);
-            this.tabPage4.Controls.Add(this.label29);
-            this.tabPage4.Controls.Add(this.label36);
-            this.tabPage4.Controls.Add(this.tbACIncFine);
-            this.tabPage4.Controls.Add(this.tbACGridNFine);
-            this.tabPage4.Controls.Add(this.label37);
-            this.tabPage4.Controls.Add(this.tbACIncCoarse);
-            this.tabPage4.Controls.Add(this.tbACGridNCoarse);
-            this.tabPage4.Location = new System.Drawing.Point(4, 22);
-            this.tabPage4.Name = "tabPage4";
-            this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage4.Size = new System.Drawing.Size(164, 70);
-            this.tabPage4.TabIndex = 1;
-            this.tabPage4.Text = "0.8+";
-            this.tabPage4.UseVisualStyleBackColor = true;
-            // 
-            // label36
-            // 
-            this.label36.AutoSize = true;
-            this.label36.Location = new System.Drawing.Point(99, 4);
-            this.label36.Name = "label36";
-            this.label36.Size = new System.Drawing.Size(27, 13);
-            this.label36.TabIndex = 85;
-            this.label36.Text = "Fine";
-            // 
-            // tbACIncFine
-            // 
-            this.tbACIncFine.Location = new System.Drawing.Point(102, 20);
-            this.tbACIncFine.Name = "tbACIncFine";
-            this.tbACIncFine.Size = new System.Drawing.Size(54, 20);
-            this.tbACIncFine.TabIndex = 83;
-            this.tbACIncFine.Text = "0.1";
-            // 
-            // tbACGridNFine
-            // 
-            this.tbACGridNFine.Location = new System.Drawing.Point(102, 46);
-            this.tbACGridNFine.Name = "tbACGridNFine";
-            this.tbACGridNFine.Size = new System.Drawing.Size(54, 20);
-            this.tbACGridNFine.TabIndex = 84;
-            this.tbACGridNFine.Text = "11";
-            // 
-            // label37
-            // 
-            this.label37.AutoSize = true;
-            this.label37.Location = new System.Drawing.Point(39, 4);
-            this.label37.Name = "label37";
-            this.label37.Size = new System.Drawing.Size(40, 13);
-            this.label37.TabIndex = 82;
-            this.label37.Text = "Coarse";
-            // 
-            // tbACIncCoarse
-            // 
-            this.tbACIncCoarse.Location = new System.Drawing.Point(42, 20);
-            this.tbACIncCoarse.Name = "tbACIncCoarse";
-            this.tbACIncCoarse.Size = new System.Drawing.Size(54, 20);
-            this.tbACIncCoarse.TabIndex = 78;
-            this.tbACIncCoarse.Text = "1";
-            // 
-            // tbACGridNCoarse
-            // 
-            this.tbACGridNCoarse.Location = new System.Drawing.Point(42, 46);
-            this.tbACGridNCoarse.Name = "tbACGridNCoarse";
-            this.tbACGridNCoarse.Size = new System.Drawing.Size(54, 20);
-            this.tbACGridNCoarse.TabIndex = 79;
-            this.tbACGridNCoarse.Text = "5";
-            // 
-            // label38
-            // 
-            this.label38.AutoSize = true;
-            this.label38.Location = new System.Drawing.Point(99, 4);
-            this.label38.Name = "label38";
-            this.label38.Size = new System.Drawing.Size(27, 13);
-            this.label38.TabIndex = 91;
-            this.label38.Text = "Fine";
-            // 
-            // tbACSmallIncFine
-            // 
-            this.tbACSmallIncFine.Location = new System.Drawing.Point(102, 20);
-            this.tbACSmallIncFine.Name = "tbACSmallIncFine";
-            this.tbACSmallIncFine.Size = new System.Drawing.Size(54, 20);
-            this.tbACSmallIncFine.TabIndex = 89;
-            this.tbACSmallIncFine.Text = "0.1";
-            // 
-            // tbACSmallGridNFine
-            // 
-            this.tbACSmallGridNFine.Location = new System.Drawing.Point(102, 46);
-            this.tbACSmallGridNFine.Name = "tbACSmallGridNFine";
-            this.tbACSmallGridNFine.Size = new System.Drawing.Size(54, 20);
-            this.tbACSmallGridNFine.TabIndex = 90;
-            this.tbACSmallGridNFine.Text = "11";
-            // 
-            // label39
-            // 
-            this.label39.AutoSize = true;
-            this.label39.Location = new System.Drawing.Point(39, 4);
-            this.label39.Name = "label39";
-            this.label39.Size = new System.Drawing.Size(40, 13);
-            this.label39.TabIndex = 88;
-            this.label39.Text = "Coarse";
-            // 
-            // tbACSmallIncCoarse
-            // 
-            this.tbACSmallIncCoarse.Location = new System.Drawing.Point(42, 20);
-            this.tbACSmallIncCoarse.Name = "tbACSmallIncCoarse";
-            this.tbACSmallIncCoarse.Size = new System.Drawing.Size(54, 20);
-            this.tbACSmallIncCoarse.TabIndex = 86;
-            this.tbACSmallIncCoarse.Text = "1";
-            // 
-            // tbACSmallGridNCoarse
-            // 
-            this.tbACSmallGridNCoarse.Location = new System.Drawing.Point(42, 46);
-            this.tbACSmallGridNCoarse.Name = "tbACSmallGridNCoarse";
-            this.tbACSmallGridNCoarse.Size = new System.Drawing.Size(54, 20);
-            this.tbACSmallGridNCoarse.TabIndex = 87;
-            this.tbACSmallGridNCoarse.Text = "5";
-            // 
-            // label30
-            // 
-            this.label30.AutoSize = true;
-            this.label30.Location = new System.Drawing.Point(14, 23);
-            this.label30.Name = "label30";
-            this.label30.Size = new System.Drawing.Size(22, 13);
-            this.label30.TabIndex = 92;
-            this.label30.Text = "Inc";
-            // 
-            // label31
-            // 
-            this.label31.AutoSize = true;
-            this.label31.Location = new System.Drawing.Point(-1, 49);
-            this.label31.Name = "label31";
-            this.label31.Size = new System.Drawing.Size(37, 13);
-            this.label31.TabIndex = 93;
-            this.label31.Text = "Grid N";
-            // 
-            // label28
-            // 
-            this.label28.AutoSize = true;
-            this.label28.Location = new System.Drawing.Point(14, 23);
-            this.label28.Name = "label28";
-            this.label28.Size = new System.Drawing.Size(22, 13);
-            this.label28.TabIndex = 86;
-            this.label28.Text = "Inc";
-            // 
-            // label29
-            // 
-            this.label29.AutoSize = true;
-            this.label29.Location = new System.Drawing.Point(-1, 49);
-            this.label29.Name = "label29";
-            this.label29.Size = new System.Drawing.Size(37, 13);
-            this.label29.TabIndex = 87;
-            this.label29.Text = "Grid N";
             // 
             // Form1
             // 
@@ -2495,7 +2495,7 @@
         private System.Windows.Forms.Label label36;
         private System.Windows.Forms.TextBox tbACIncFine;
         private System.Windows.Forms.TextBox tbACGridNFine;
-        private System.Windows.Forms.Label label37;
+        private System.Windows.Forms.Label label40;
         private System.Windows.Forms.TextBox tbACIncCoarse;
         private System.Windows.Forms.TextBox tbACGridNCoarse;
     }
