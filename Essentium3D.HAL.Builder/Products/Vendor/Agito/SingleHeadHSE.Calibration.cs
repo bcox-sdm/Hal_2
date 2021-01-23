@@ -299,14 +299,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MachineParameters.ZHomePosition += z_offsets[0];
             MachineParameters.PhaseZ2 += z_offsets[1];
             MachineParameters.PhaseZ3 += z_offsets[2];
-            
+
             // serialize JSON directly to a file
-            using (StreamWriter file = File.CreateText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}"))
-            {
-                JsonSerializer serializer = new JsonSerializer();
-                serializer.Formatting = Formatting.Indented;
-                serializer.Serialize(file, MachineParameters);
-            }
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
         }
 
         private double _totalProbeSamples = 1;
