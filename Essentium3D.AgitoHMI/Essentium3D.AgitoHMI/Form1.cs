@@ -257,6 +257,9 @@ namespace Essentium3D.AgitoHMI
             product.ToolHeads[0].X.SetPositionLimits(-5, 750);
             product.ToolHeads[1].X.SetPositionLimits(150, 905);
 
+            // reset adjustments
+            lbTotalAdjustment.Text = "0";
+
             product.EnableAll();
             DisableAllHozzles();
 
@@ -313,6 +316,9 @@ namespace Essentium3D.AgitoHMI
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
             ((SingleHeadHSE)product).Z1.Enable();
+
+            // reset adjustments
+            lbTotalAdjustment.Text = "0";
         }
 
         private void btnSelectFile_Click(object sender, EventArgs e)
@@ -450,6 +456,9 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine("ABL not supported on toolheads other than T0, please select T0");
             }
+            
+            // reset adjustments
+            lbTotalAdjustment.Text = "0";
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
@@ -523,6 +532,8 @@ namespace Essentium3D.AgitoHMI
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
             ((SingleHeadHSE)product).Z1.Enable();
+            double adj = double.Parse(lbTotalAdjustment.Text);
+            lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
         }
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
@@ -534,6 +545,8 @@ namespace Essentium3D.AgitoHMI
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
             ((SingleHeadHSE)product).Z1.Enable();
+            double adj = double.Parse(lbTotalAdjustment.Text);
+            lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
         }
 
         private void btnSynceEnable_Click(object sender, EventArgs e)

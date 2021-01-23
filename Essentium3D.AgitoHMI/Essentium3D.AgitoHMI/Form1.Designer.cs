@@ -229,6 +229,8 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
+            this.lbTotalAdjustment = new System.Windows.Forms.Label();
+            this.label37 = new System.Windows.Forms.Label();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1288,6 +1290,8 @@
             // 
             // groupBox3
             // 
+            this.groupBox3.Controls.Add(this.lbTotalAdjustment);
+            this.groupBox3.Controls.Add(this.label37);
             this.groupBox3.Controls.Add(this.label7);
             this.groupBox3.Controls.Add(this.label6);
             this.groupBox3.Controls.Add(this.numUDfirstLayer);
@@ -2204,6 +2208,24 @@
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
             // 
+            // lbTotalAdjustment
+            // 
+            this.lbTotalAdjustment.AutoSize = true;
+            this.lbTotalAdjustment.Location = new System.Drawing.Point(110, 79);
+            this.lbTotalAdjustment.Name = "lbTotalAdjustment";
+            this.lbTotalAdjustment.Size = new System.Drawing.Size(13, 13);
+            this.lbTotalAdjustment.TabIndex = 84;
+            this.lbTotalAdjustment.Text = "0";
+            // 
+            // label37
+            // 
+            this.label37.AutoSize = true;
+            this.label37.Location = new System.Drawing.Point(38, 79);
+            this.label37.Name = "label37";
+            this.label37.Size = new System.Drawing.Size(66, 13);
+            this.label37.TabIndex = 83;
+            this.label37.Text = "Total Adjust:";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2479,6 +2501,8 @@
         private System.Windows.Forms.TextBox tbCSVPrefix;
         private System.Windows.Forms.CheckBox cbSaveGridCSV;
         private System.Windows.Forms.Label label35;
+        private System.Windows.Forms.Label lbTotalAdjustment;
+        private System.Windows.Forms.Label label37;
         private System.Windows.Forms.TabControl tcCalSettings;
         private System.Windows.Forms.TabPage tabPage3;
         private System.Windows.Forms.Label label30;
