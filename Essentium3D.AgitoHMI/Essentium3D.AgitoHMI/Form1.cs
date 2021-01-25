@@ -414,7 +414,15 @@ namespace Essentium3D.AgitoHMI
             // reset adjustments
             lbTotalAdjustment.Text = "0";
         }
+        private void btnPlanarization_Click(object sender, EventArgs e)
+        {
+            (double, double, double) startCrnd = (50, 50, 25);
+            (double, double) increments = (50,50);
+            (int, int) nxn = (12,8);
 
+            product.ToolHeads[0].Extruder.Disable();
+            Task.Run(() => product.Planarization(startCrnd,increments,nxn,1,-2,0));
+        }
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
             product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);

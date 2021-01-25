@@ -139,6 +139,8 @@
             this.label15 = new System.Windows.Forms.Label();
             this.tbHoffsetT1 = new System.Windows.Forms.TextBox();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.lbTotalAdjustment = new System.Windows.Forms.Label();
+            this.label37 = new System.Windows.Forms.Label();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
             this.btnCheckSystem = new System.Windows.Forms.Button();
@@ -218,8 +220,7 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
-            this.lbTotalAdjustment = new System.Windows.Forms.Label();
-            this.label37 = new System.Windows.Forms.Label();
+            this.btnPlanarization = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -406,7 +407,7 @@
             // btnZero
             // 
             this.btnZero.Enabled = false;
-            this.btnZero.Location = new System.Drawing.Point(12, 63);
+            this.btnZero.Location = new System.Drawing.Point(12, 60);
             this.btnZero.Name = "btnZero";
             this.btnZero.Size = new System.Drawing.Size(128, 45);
             this.btnZero.TabIndex = 4;
@@ -416,7 +417,7 @@
             // 
             // btnSelectFile
             // 
-            this.btnSelectFile.Location = new System.Drawing.Point(146, 63);
+            this.btnSelectFile.Location = new System.Drawing.Point(146, 60);
             this.btnSelectFile.Name = "btnSelectFile";
             this.btnSelectFile.Size = new System.Drawing.Size(128, 45);
             this.btnSelectFile.TabIndex = 5;
@@ -427,7 +428,7 @@
             // btnPrint
             // 
             this.btnPrint.Enabled = false;
-            this.btnPrint.Location = new System.Drawing.Point(146, 114);
+            this.btnPrint.Location = new System.Drawing.Point(146, 108);
             this.btnPrint.Name = "btnPrint";
             this.btnPrint.Size = new System.Drawing.Size(128, 45);
             this.btnPrint.TabIndex = 6;
@@ -830,7 +831,7 @@
             // btnAbort
             // 
             this.btnAbort.BackColor = System.Drawing.Color.Red;
-            this.btnAbort.Location = new System.Drawing.Point(12, 165);
+            this.btnAbort.Location = new System.Drawing.Point(12, 205);
             this.btnAbort.Name = "btnAbort";
             this.btnAbort.Size = new System.Drawing.Size(262, 45);
             this.btnAbort.TabIndex = 36;
@@ -840,7 +841,7 @@
             // 
             // btnAutoBedLevel
             // 
-            this.btnAutoBedLevel.Location = new System.Drawing.Point(12, 114);
+            this.btnAutoBedLevel.Location = new System.Drawing.Point(12, 108);
             this.btnAutoBedLevel.Name = "btnAutoBedLevel";
             this.btnAutoBedLevel.Size = new System.Drawing.Size(128, 45);
             this.btnAutoBedLevel.TabIndex = 37;
@@ -1289,6 +1290,24 @@
             this.groupBox3.TabIndex = 75;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Bed Adjustment";
+            // 
+            // lbTotalAdjustment
+            // 
+            this.lbTotalAdjustment.AutoSize = true;
+            this.lbTotalAdjustment.Location = new System.Drawing.Point(110, 79);
+            this.lbTotalAdjustment.Name = "lbTotalAdjustment";
+            this.lbTotalAdjustment.Size = new System.Drawing.Size(13, 13);
+            this.lbTotalAdjustment.TabIndex = 84;
+            this.lbTotalAdjustment.Text = "0";
+            // 
+            // label37
+            // 
+            this.label37.AutoSize = true;
+            this.label37.Location = new System.Drawing.Point(38, 79);
+            this.label37.Name = "label37";
+            this.label37.Size = new System.Drawing.Size(66, 13);
+            this.label37.TabIndex = 83;
+            this.label37.Text = "Total Adjust:";
             // 
             // groupBox4
             // 
@@ -2087,29 +2106,22 @@
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
             // 
-            // lbTotalAdjustment
+            // btnPlanarization
             // 
-            this.lbTotalAdjustment.AutoSize = true;
-            this.lbTotalAdjustment.Location = new System.Drawing.Point(110, 79);
-            this.lbTotalAdjustment.Name = "lbTotalAdjustment";
-            this.lbTotalAdjustment.Size = new System.Drawing.Size(13, 13);
-            this.lbTotalAdjustment.TabIndex = 84;
-            this.lbTotalAdjustment.Text = "0";
-            // 
-            // label37
-            // 
-            this.label37.AutoSize = true;
-            this.label37.Location = new System.Drawing.Point(38, 79);
-            this.label37.Name = "label37";
-            this.label37.Size = new System.Drawing.Size(66, 13);
-            this.label37.TabIndex = 83;
-            this.label37.Text = "Total Adjust:";
+            this.btnPlanarization.Location = new System.Drawing.Point(12, 157);
+            this.btnPlanarization.Name = "btnPlanarization";
+            this.btnPlanarization.Size = new System.Drawing.Size(128, 45);
+            this.btnPlanarization.TabIndex = 93;
+            this.btnPlanarization.Text = "Planarization";
+            this.btnPlanarization.UseVisualStyleBackColor = true;
+            this.btnPlanarization.Click += new System.EventHandler(this.btnPlanarization_Click);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1347, 603);
+            this.Controls.Add(this.btnPlanarization);
             this.Controls.Add(this.tabControl1);
             this.Controls.Add(this.btnSetPartFan);
             this.Controls.Add(this.label12);
@@ -2385,6 +2397,7 @@
         private System.Windows.Forms.Label label35;
         private System.Windows.Forms.Label lbTotalAdjustment;
         private System.Windows.Forms.Label label37;
+        private System.Windows.Forms.Button btnPlanarization;
     }
 }
 

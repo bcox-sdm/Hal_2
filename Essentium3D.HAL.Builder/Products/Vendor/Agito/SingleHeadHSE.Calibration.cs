@@ -84,9 +84,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             //TODO: Replace to read from file
-            Vector3 point1 = new Vector3(90, 30, 25);
-            Vector3 point2 = new Vector3(370, 480, 25);
-            Vector3 point3 = new Vector3(650, 30, 25);
+            //Vector3 point1 = new Vector3(90, 30, 25);
+            //Vector3 point2 = new Vector3(370, 480, 25);
+            //Vector3 point3 = new Vector3(650, 30, 25);
+            Vector3 point1 = new Vector3(100, 30, 25);
+            Vector3 point2 = new Vector3(650, 30, 25);
+            Vector3 point3 = new Vector3(350, 250, 25);
+            Vector3 point4 = new Vector3(650, 480, 25);
+            Vector3 point5 = new Vector3(100, 30, 25);
+
 
             List<Vector3> points = new List<Vector3> { point1, point2, point3 };
 
