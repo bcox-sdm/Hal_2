@@ -145,7 +145,8 @@ namespace Essentium3D.Algorithms.BedLeveling
             float A1 = barA1;
             float B0 = barH - barA0 * barX - barA1 * barY;
 
-            Vector3 planeNorm = new Vector3(A0, A1, -1);
+            Vector3 planeNorm = new Vector3(-A0, -A1, 1);
+            planeNorm = Vector3.Normalize(planeNorm);
 
             Vector3 z1Crdnts = screwCrdnts[0];
             Vector3 z2Crdnts = screwCrdnts[1];

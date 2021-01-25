@@ -264,7 +264,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 screwCrdnts.Add(zOCrntsV);
 
                 //double[] z_offsets = bedLeveler.ThreePointBedLevel(results[0], results[1], results[2]); - old 3pointleveling, delete line Alexi
-                double[] z_offsets = bedLeveler.NPointBedLevel(results, results);
+                double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
 
                 // Check if any of the calculated phase (or Z1) change is greater than error limit. 
                 isZPhaseChangeGTErr = z_offsets[0] > BedFindParameters.BedLevelingErrorLimit &&
