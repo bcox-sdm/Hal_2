@@ -15,6 +15,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
+        private ManualResetEvent _mreDualHead = new ManualResetEvent(true);
 
         double triggerDist0, triggerDist1;
         public async override void StartABL()
@@ -41,7 +42,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             await Task.Run(() =>
             {
-                while (Z1.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion)
+                while (Z1.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion | ToolHeads[ActiveToolHead].Y.IsInMotion)
                 {
                     Thread.Sleep(500);
                 }
@@ -57,6 +58,44 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             //TODO: Calibration process
         }
 
+        public override void Planarization((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+            (double coarseInc, double fineInc) = increments;
+            (int coarseN, int fineN) = nxn;
+
+            LoadTriggerDist(); // Why use this? Why not just set trig distance directly with machineParameters.TriggerDistance_T0 and T1;
+            ToolHeads[0].TriggerDistance = triggerDist0;
+            ToolHeads[1].TriggerDistance = triggerDist1;
+
+            Logger.WriteLine($"Starting DualHead Homing");
+            X1.Enable();
+            Y1.Enable();
+            Z1.Enable();
+
+            Logger.WriteLine($"Moving Z down:{BedFindParameters.BedLevelingZSafeDistance}");
+
+            _mreDualHead.Set();
+
+            ActiveToolHead = 1;
+            ZSpeed = BedFindParameters.BedLevelingZSpeed;
+            MoveToPoint(
+                ToolHeads[ActiveToolHead].X.InitialConfiguration.HomePosition,
+                ToolHeads[ActiveToolHead].Y.InitialConfiguration.HomePosition,
+                BedFindParameters.BedLevelingZSafeDistance, false);
+
+            while (Z1.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion | ToolHeads[ActiveToolHead].Y.IsInMotion)
+            {
+                if (_mreDualHead.WaitOne(1) == false)
+                    break; // Do we need some message here?
+                Thread.Sleep(500);
+            }
+
+            base.Planarization((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, toolHead);
+            
+            _mreDualHead.Reset(); //Do we need this?
+        }
 
         private void LoadTriggerDist()
         {   

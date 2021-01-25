@@ -340,22 +340,56 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
 
-        public double[] Planarization((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1)
+        public virtual void Planarization((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = 0)
         {
+
+            GridProbeInputs sco = new GridProbeInputs(); // Do you want to change to inputing a class into GridPoints? you ALREAD HAVE IT IN DOMAIN NOW!!!!!!
+
+
             (double startX, double startY, double startZ) = startCord;
             (double coarseInc, double fineInc) = increments;
             (int coarseN, int fineN) = nxn;
 
-            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, toolHead);
+            ToolHead currentToolhead = ToolHeads[ActiveToolHead];
+
+            currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
 
-            double[] gidPoints;
-            return gidPoints;
+            // NEED TO FIGURE OUT WHAT COURSE AND FINE ARE AND MAKE A CHOICE!!!!!!!!!!
+
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, toolHead, false,"",true);
+
+            string fp = "C:\\Essentium\\BedPlaneResults.csv";
+
+            using (StreamWriter outputFile = new StreamWriter(fp, false))
+            {
+                outputFile.WriteLine("x|y|z");
+                double xVal = startX;
+                double yVal = startY;
+
+                for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
+                {
+                    for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
+                    {
+                        string xVal2S = xVal.ToString();
+                        string yVal2S = yVal.ToString();
+                        string zVal2S = gpResults.ProbeMatrix[i,j].ToString();
+                        outputFile.WriteLine(xVal2S + "|" + yVal2S + "|" + zVal2S);
+
+                        xVal += coarseInc * (i);
+                        yVal += coarseInc * (j+1);
+                    }
+                }
+            }
+
+            //Still need to write the matrix of Z points to the controller some how. 
         }
+
+        //public GridProbeResult GridProbe(GridProbeInputs gpInputs)
         public GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
-            bool dumpToCsv = false, string filenamePrefix = "")
+            bool dumpToCsv = false, string filenamePrefix = "", bool inPlanarization = false)
         {
             (double startX, double startY, double startZ) = startCord;
             (double incX, double incY) = increments;
@@ -373,14 +407,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // Set safe minimum z to bottom trigger
             CalibrationMinZ = minZ;
 
-            // Move away in Z
-            currentToolhead.Z.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance,
+            // If not called from planarization, move away in Z
+            if (!inPlanarization)
+            {
+                currentToolhead.Z.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance,
                 BedFindParameters.BedLevelingZSpeed);
 
-            while (currentToolhead.Z.IsInMotion)
-            {
-                if (!_mreEvent.WaitOne(100))
-                    return new GridProbeResult {ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true};
+                while (currentToolhead.Z.IsInMotion)
+                {
+                    if (!_mreEvent.WaitOne(100))
+                        return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                }
             }
 
             Logger.WriteLine($"Starting At: {startX} {startY}");
