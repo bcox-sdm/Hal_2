@@ -1,26 +1,31 @@
 {
-  // All Wrong Edit this - Alexi
-  "T0StartX": 315,
-  "T0StartY": 0,
-  "T0StartZ": 7,
+  "BedLevelingErrorLimit": 0.5,
+  "MaxBedLevelingIterations": 8,
+  "BedLevelingZSpeed": 10,
+  "BedLevelingXYSpeed": 100,
+  "BedLevelingZSafeDistance": 25,
+  "MaxZOffsetLimit": 25,
+  "MaxPhaseLimit": 8,
+  "z1ScrewCrdnts": [ 0, 0, 0 ],
 
-  "T1StartX": 320,
-  "T1StartY": 0,
-  "T1StartZ": 7,
+  "z2ScrewCrdnts": [ 719.2, 902.3, 0 ],
 
-  "T0IsSmallToolhead": "false",
-  "T1IsSmallToolhead": "false",
+  "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
 
-  "CoarseIncrement": 1,
-  "FineIncrement": 0.1,
-  "CoastGridN": 7,
-  "FineGridN": 11,
+  "h0inScrewCrdnts": [ 280.9, 59.1, 0 ],
 
-  "CoarseIncrementSmall": 0.6,
-  "FineIncrementSmall": 0.3,
-  "CoastGridNSmall": 7,
-  "FineGridNSmall": 11,
+  "h1inScrewCrdnts": [ 720, 59.1, 0 ],
 
-  "minZ": -1,
-  "refTemp": 20
+  "T0StartX":  50,
+  "T0StartY": 50,
+  "T0StartZ": 25,
+
+  "T1StartX": 950,
+  "T1StartY": 50,
+  "T1StartZ": 25,
+  "IncrementX": 50,
+  "IncrementY": 50,
+  "GridN": [ 12, 8 ],
+
+  "minZ": -2
 }
