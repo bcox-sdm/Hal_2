@@ -1,7 +1,7 @@
 {
-  "BedLevelPointsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.txt",
-  "BedLevelResultsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.txt",
-  "BedPlaneResultsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.txt",
+  "BedLevelPointsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.xdb",
+  "BedLevelResultsFilePath": "C:\\Essentium\\BedLevelResults\\BedLevelResults.txt",
+  "BedPlaneResultsFilePath": "C:\\Essentium\\BedPlaneResults\\BedPlaneResults.txt",
 
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8,

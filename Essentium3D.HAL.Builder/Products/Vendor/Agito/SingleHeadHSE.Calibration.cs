@@ -83,19 +83,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
-            //TODO: Replace to read from file
-            //Vector3 point1 = new Vector3(90, 30, 25);
-            //Vector3 point2 = new Vector3(370, 480, 25);
-            //Vector3 point3 = new Vector3(650, 30, 25);
-            Vector3 point1 = new Vector3(100, 30, 25);
-            Vector3 point2 = new Vector3(650, 30, 25);
-            Vector3 point3 = new Vector3(350, 250, 25);
-            Vector3 point4 = new Vector3(650, 480, 25);
-            Vector3 point5 = new Vector3(100, 30, 25);
+            List<Vector3> points = new List<Vector3>();
 
-            List<Vector3> points = new List<Vector3>();// { point1, point2, point3 };
-
-            string fp = BedFindParameters.BedLevelPointsFilePath;// "C:\\Essentium\\BedLevelPoints\\TestPoints.txt"; // How do we want to input this? String in BedFindParameters.json?
+            string fp = BedFindParameters.BedLevelPointsFilePath;
 
             using (StreamReader inputFile = new StreamReader(fp))
             {
@@ -285,9 +275,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 // This needs to change to be read from a config file - Alexi
                 // Also needs to consider reading different parameters from different heads - Alexi
                 float[] z1Crnts = BedFindParameters.z1ScrewCrdnts;
-                float[] z2Crnts = BedFindParameters.z1ScrewCrdnts;
-                float[] z3Crnts = BedFindParameters.z1ScrewCrdnts;
-                float[] zOCrnts = BedFindParameters.z1ScrewCrdnts;
+                float[] z2Crnts = BedFindParameters.z2ScrewCrdnts;
+                float[] z3Crnts = BedFindParameters.z3ScrewCrdnts;
+                float[] zOCrnts = BedFindParameters.h0inScrewCrdnts;
                 Vector3 z1CrntsV = new Vector3(z1Crnts[0], z1Crnts[1], z1Crnts[2]);//(0, 0, 0);
                 Vector3 z2CrntsV = new Vector3(z2Crnts[0], z2Crnts[1], z2Crnts[2]);//(719.2f, 902.3f, 0);
                 Vector3 z3CrntsV = new Vector3(z3Crnts[0], z3Crnts[1], z3Crnts[2]);//(1438.5f, 0, 0);
@@ -303,9 +293,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
 
                 // Check if any of the calculated phase (or Z1) change is greater than error limit. 
-                isZPhaseChangeGTErr = z_offsets[0] > BedFindParameters.BedLevelingErrorLimit &&
-                                      z_offsets[1] > BedFindParameters.BedLevelingErrorLimit &&
-                                      z_offsets[2] > BedFindParameters.BedLevelingErrorLimit;
+                isZPhaseChangeGTErr = Math.Abs(z_offsets[0]) > BedFindParameters.BedLevelingErrorLimit ||
+                                      Math.Abs(z_offsets[1]) > BedFindParameters.BedLevelingErrorLimit ||
+                                      Math.Abs(z_offsets[2]) > BedFindParameters.BedLevelingErrorLimit;
 
                 if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit || 
                     Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit || 
