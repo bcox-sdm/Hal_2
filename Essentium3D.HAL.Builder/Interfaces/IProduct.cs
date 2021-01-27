@@ -259,8 +259,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts Planarization Routine
         /// </summary>
-        void Planarization((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = 0);
+        /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
+        void Planarization(int toolHead = 0);
         /// <summary>
         /// Aborts the Auto Bed Level Routine
         /// </summary>

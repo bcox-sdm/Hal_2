@@ -368,24 +368,51 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
 
-        public virtual void Planarization((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = 0)
+        //public virtual void Planarization((double, double, double) startCord,
+        //    (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = 0)
+        public virtual void Planarization(int toolHead = 0)
         {
 
             GridProbeInputs sco = new GridProbeInputs(); // Do you want to change to inputing a class into GridPoints? you ALREAD HAVE IT IN DOMAIN NOW!!!!!!
 
 
-            (double startX, double startY, double startZ) = startCord;
-            (double xInc, double yInc) = increments;
-            (int xN, int yN) = nxn;
+            //(double startX, double startY, double startZ) = startCord;
+            //(double xInc, double yInc) = increments;
+            //(int xN, int yN) = nxn;
+            
+            double startX = 0;
+            double startY = 0;
+            double startZ = 25;
+
+            if (toolHead == 0)
+            {
+                startX = BedFindParameters.T0StartX;
+                startY = BedFindParameters.T0StartY;
+                startZ = BedFindParameters.T0StartZ;
+            }
+            else if(toolHead == 1)
+            {
+                startX = BedFindParameters.T1StartX;
+                startY = BedFindParameters.T1StartY;
+                startZ = BedFindParameters.T1StartZ;
+            }
+
+            double minZ = BedFindParameters.minZ;
+
+            double xInc = BedFindParameters.IncrementX;
+            double yInc = BedFindParameters.IncrementY;
+
+            int xN = BedFindParameters.GridN[0];
+            int yN = BedFindParameters.GridN[1];
+
 
             ToolHead currentToolhead = ToolHeads[ActiveToolHead];
 
             currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
-            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), nSamples, minZ, toolHead, false,"",true);
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
 
-            string fp = BedFindParameters.BedPlaneResultsFilePath; ; // How do we want to input this? String in BedFindParameters.json?
+            string fp = BedFindParameters.BedPlaneResultsFilePath; ;
 
             using (StreamWriter outputFile = new StreamWriter(fp, false))
             {
@@ -564,14 +591,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     }
                 }
 
-                // Move to next X row
-                currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,
-                    BedFindParameters.BedLevelingXYSpeed);
-
-                while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+                bool skipLastXMove = inPlanarization && ((numX - x) <= 1);
+                if (!skipLastXMove)
                 {
-                    if (!_mreEvent.WaitOne(100))
-                        return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    // Move to next X row
+                    currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,
+                        BedFindParameters.BedLevelingXYSpeed);
+
+                    while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+                    {
+                        if (!_mreEvent.WaitOne(100))
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
                 }
             }
 

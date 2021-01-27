@@ -58,12 +58,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             //TODO: Calibration process
         }
 
-        public override void Planarization((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1)
+        public override void Planarization(int toolHead = 0)
         {
-            (double startX, double startY, double startZ) = startCord;
-            (double coarseInc, double fineInc) = increments;
-            (int coarseN, int fineN) = nxn;
+            //(double startX, double startY, double startZ) = startCord;
+            //(double coarseInc, double fineInc) = increments;
+            //(int coarseN, int fineN) = nxn;
 
             LoadTriggerDist(); // Why use this? Why not just set trig distance directly with machineParameters.TriggerDistance_T0 and T1;
             ToolHeads[0].TriggerDistance = triggerDist0;
@@ -92,8 +91,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Thread.Sleep(500);
             }
 
-            base.Planarization((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, toolHead);
-            
+            base.Planarization(toolHead);
+            //(startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, 
+
             _mreDualHead.Reset(); //Do we need this?
         }
 

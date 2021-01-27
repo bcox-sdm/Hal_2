@@ -416,12 +416,12 @@ namespace Essentium3D.AgitoHMI
         }
         private void btnPlanarization_Click(object sender, EventArgs e)
         {
-            (double, double, double) startCrnd = (50, 50, 25);
-            (double, double) increments = (50,50);
-            (int, int) nxn = (12,8);
+            (double, double, double) startCrnd = (100, 100, 10);
+            (double, double) increments = (100,100);
+            (int, int) nxn = (2,2);
 
             product.ToolHeads[0].Extruder.Disable();
-            Task.Run(() => product.Planarization(startCrnd,increments,nxn,1,-2,0));
+            Task.Run(() => product.Planarization(0));
         }
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
