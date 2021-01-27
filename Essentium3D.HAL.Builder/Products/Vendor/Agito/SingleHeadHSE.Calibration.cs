@@ -302,6 +302,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private double _currentCalibrationStage = 0;
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
+        private string resultsDir = "";
 
         public GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
@@ -483,8 +484,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             if (dumpToCsv)
             {
-                Directory.CreateDirectory(@"C:\Essentium\LoggingData\");
-                string logPath = Path.Combine(@"C:\Essentium\LoggingData\", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
+                Directory.CreateDirectory($@"C:\Essentium\LoggingData\{resultsDir}");
+                string logPath = Path.Combine($@"C:\Essentium\LoggingData\{resultsDir}", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
 
                 using (StreamWriter outputFile = new StreamWriter(logPath, true))
                 {
@@ -854,6 +855,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Stopwatch sw = new Stopwatch();
             sw.Start();
 
+            resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
+
             // setup limits to allow free movement to button
             ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
 
@@ -914,6 +917,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Console.WriteLine($"y: {yT1 - yT0}");
             Console.WriteLine($"z: {zT1 - zT0}");
             Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
+
+            resultsDir = "";
 
             // return offsets
             // TODO: skolaut: save offsets into config file once we have a user flow determined
