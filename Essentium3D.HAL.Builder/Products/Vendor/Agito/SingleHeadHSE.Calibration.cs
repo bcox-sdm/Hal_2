@@ -93,8 +93,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Vector3 point4 = new Vector3(650, 480, 25);
             Vector3 point5 = new Vector3(100, 30, 25);
 
+            List<Vector3> points = new List<Vector3>();// { point1, point2, point3 };
 
-            List<Vector3> points = new List<Vector3> { point1, point2, point3 };
+            string fp = BedFindParameters.BedLevelPointsFilePath;// "C:\\Essentium\\BedLevelPoints\\TestPoints.txt"; // How do we want to input this? String in BedFindParameters.json?
+
+            using (StreamReader inputFile = new StreamReader(fp))
+            {
+                string header = inputFile.ReadLine();
+                string line;
+
+                while ((line = inputFile.ReadLine()) != null)
+                {
+                    string[] pos = line.Split('|');
+                    if (pos.Length >= 3)
+                        Logger.WriteLine("Auto Bed Level Points file formating issue");
+
+                    Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(pos[2]));
+                    points.Add(tempPnt);
+                }
+            }
+
 
             ABLPoints.Values.Clear();
 
@@ -119,9 +137,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             int iteration = 0;
 
-            //TODO: Change While for For Loop based on max iterations
-            //TODO: Change Error Criteria to Phase and offset Convegency
-            //TODO: Change to NPoint Bed Level
             while (_mreABL.WaitOne(1) && (iteration < BedFindParameters.MaxBedLevelingIterations) && isZPhaseChangeGTErr)//(error[0] > error_limit | error[1] > error_limit | error[2] > error_limit))
             {
                 if (_mreABL.WaitOne(1) == false)
@@ -197,6 +212,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     // Take a look at what this is and consider moved this out of loop and got rid of modulus - Alexi
                     ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
+
+                    string fpRes = BedFindParameters.BedLevelResultsFilePath; ; // How do we want to input this? String in BedFindParameters.json?
+
+                    using (StreamWriter outputFile = new StreamWriter(fpRes, false))
+                    {
+                        outputFile.WriteLine("x|y|z");
+
+                        for (int k = 0; k < ABLPoints.Values.Count; k++)
+                        {
+                            string xVal2S = ABLPoints.Values[k].X.ToString();
+                            string yVal2S = ABLPoints.Values[k].Y.ToString();
+                            string zVal2S = ABLPoints.Values[k].Measure.ToString();
+                            outputFile.WriteLine(xVal2S + "|" + yVal2S + "|" + zVal2S);
+                        }
+                    }
                 }
 
 
@@ -304,6 +334,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 iteration += 1;
             }
 
+
+
             ABLPoints.Edited = false;
             ABLIterations.Edited = false;
             IsABLActive = false;
@@ -354,19 +386,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
 
             (double startX, double startY, double startZ) = startCord;
-            (double coarseInc, double fineInc) = increments;
-            (int coarseN, int fineN) = nxn;
+            (double xInc, double yInc) = increments;
+            (int xN, int yN) = nxn;
 
             ToolHead currentToolhead = ToolHeads[ActiveToolHead];
 
             currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), nSamples, minZ, toolHead, false,"",true);
 
-            // NEED TO FIGURE OUT WHAT COURSE AND FINE ARE AND MAKE A CHOICE!!!!!!!!!!
-
-            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, toolHead, false,"",true);
-
-            string fp = "C:\\Essentium\\BedPlaneResults.csv";
+            string fp = BedFindParameters.BedPlaneResultsFilePath; ; // How do we want to input this? String in BedFindParameters.json?
 
             using (StreamWriter outputFile = new StreamWriter(fp, false))
             {
@@ -374,18 +403,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 double xVal = startX;
                 double yVal = startY;
 
-                for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
+                for (int i = 0; i < gpResults.ProbeMatrix.ColumnCount; i++)
                 {
-                    for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
+                    yVal = startY;
+                    for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
                     {
                         string xVal2S = xVal.ToString();
                         string yVal2S = yVal.ToString();
-                        string zVal2S = gpResults.ProbeMatrix[i,j].ToString();
+                        string zVal2S = gpResults.ProbeMatrix[j, i].ToString();
                         outputFile.WriteLine(xVal2S + "|" + yVal2S + "|" + zVal2S);
 
-                        xVal += coarseInc * (i);
-                        yVal += coarseInc * (j+1);
+                        yVal += yInc;
                     }
+                    xVal += xInc;
                 }
             }
 

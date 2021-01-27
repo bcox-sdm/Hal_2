@@ -1,4 +1,8 @@
 {
+  "BedLevelPointsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.txt",
+  "BedLevelResultsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.txt",
+  "BedPlaneResultsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.txt",
+
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8,
   "BedLevelingZSpeed": 10,
@@ -16,7 +20,7 @@
 
   "h1inScrewCrdnts": [ 720, 59.1, 0 ],
 
-  "T0StartX":  50,
+  "T0StartX": 50,
   "T0StartY": 50,
   "T0StartZ": 25,
 
