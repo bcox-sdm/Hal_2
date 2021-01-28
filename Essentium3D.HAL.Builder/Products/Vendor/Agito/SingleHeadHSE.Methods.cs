@@ -49,7 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public void AbortAll()
         {
             IsAborted = true;
-            AbortABL();
+            AbortCalibrationRoutine();
             MainAxes.ForEach(a => a.Abort());
             MainAxes.ForEach(a => a.Disable());
             Extruders.ForEach(e => e.Abort());
@@ -392,6 +392,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z2.Disable();
             Z3.Disable();
 
+            // Set limits
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+
             //Set home positions
             Z1.SetPosition(MachineParameters.ZHomePosition);
             Z2.SetPosition(MachineParameters.ZHomePosition);
@@ -402,10 +407,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z2.Enable();
             Z3.Enable();
 
-            // Set limits
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
 
             //  TODO: Change to configuration file
             SyncAxes_Reset();

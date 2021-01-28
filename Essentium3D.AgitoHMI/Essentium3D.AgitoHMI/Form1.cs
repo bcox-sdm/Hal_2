@@ -14,6 +14,10 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
+using System.Drawing;
+using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Configuration;
+using Newtonsoft.Json;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -105,6 +109,31 @@ namespace Essentium3D.AgitoHMI
             tbHoffsetT1.Text = $"{product.ToolHeads[1].Offsets[3]}";
             extruderUpDown.Value = (decimal)product.UserParameters.ESpeed;
 
+            tbAutoT0X.Text = $"{product.CalibrationParameters.T0StartX:F2}";
+            tbAutoT0Y.Text = $"{product.CalibrationParameters.T0StartY:F2}";
+            tbAutoT0Z.Text = $"{product.CalibrationParameters.T0StartZ:F2}";
+
+            tbAutoT1X.Text = $"{product.CalibrationParameters.T1StartX:F2}";
+            tbAutoT1Y.Text = $"{product.CalibrationParameters.T1StartY:F2}";
+            tbAutoT1Z.Text = $"{product.CalibrationParameters.T1StartZ:F2}";
+
+            tbACIncCoarse.Text = $"{product.CalibrationParameters.CoarseIncrement}";
+            tbACIncFine.Text = $"{product.CalibrationParameters.FineIncrement}";
+
+            tbACGridNCoarse.Text = $"{product.CalibrationParameters.CoastGridN}";
+            tbACGridNFine.Text = $"{product.CalibrationParameters.FineGridN}";
+
+            tbACSmallIncCoarse.Text = $"{product.CalibrationParameters.CoarseIncrementSmall}";
+            tbACSmallIncFine.Text = $"{product.CalibrationParameters.FineIncrementSmall}";
+
+            tbACSmallGridNCoarse.Text = $"{product.CalibrationParameters.CoastGridNSmall}";
+            tbACSmallGridNFine.Text = $"{product.CalibrationParameters.FineGridNSmall}";
+
+            tbAutoMinZ.Text = $"{product.CalibrationParameters.minZ:F3}";
+            tbAutoRefTemp.Text = $"{product.CalibrationParameters.refTemp:F3}";
+
+            cbT0Cal04.Checked = product.CalibrationParameters.T0IsSmallToolhead;
+            cbT1Cal04.Checked = product.CalibrationParameters.T1IsSmallToolhead;
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -373,6 +402,7 @@ namespace Essentium3D.AgitoHMI
             heaterEnabled[1] = false;
             btnEnableHeater.Text = "Enable";
             btnSetHeaterTemp.Enabled = false;
+            ToolheadDropdown.Enabled = true;
         }
 
         private void EnableUIButtons(bool enableDisable)
@@ -407,10 +437,26 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
-            product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-            product.ToolHeads[0].Extruder.Disable();
-            Task.Run(() => product.StartABL());
-
+            if (product.ActiveToolHead == 0)
+            {
+                product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                product.ToolHeads[0].Extruder.Disable();
+                Task.Run(() =>
+                {
+                    ToolheadDropdown.Invoke((MethodInvoker)delegate {
+                        ToolheadDropdown.Enabled = false;
+                    });
+                    product.StartABL();
+                    ToolheadDropdown.Invoke((MethodInvoker)delegate {
+                        ToolheadDropdown.Enabled = true;
+                    });
+                });
+            }
+            else
+            {
+                Logger.WriteLine("ABL not supported on toolheads other than T0, please select T0");
+            }
+            
             // reset adjustments
             lbTotalAdjustment.Text = "0";
         }
@@ -688,6 +734,9 @@ namespace Essentium3D.AgitoHMI
                     lbSyncStatus.Invoke((MethodInvoker)delegate ()
                     {
                         lbSyncStatus.Text = $"{statusBed.IsSynchronized.Value}";
+                        lbSyncStatus.ForeColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.Black;
+                        jogPointZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
+                        jogRelativeZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
                     });
                     
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
@@ -896,66 +945,33 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    double startX0 = double.Parse(tbAutoT0X.Text);
-                    double startY0 = double.Parse(tbAutoT0Y.Text);
-                    double startZ0 = double.Parse(tbAutoT0Z.Text);
+                    product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
+                    product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
+                    product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
 
-                    double startX1 = double.Parse(tbAutoT1X.Text);
-                    double startY1 = double.Parse(tbAutoT1Y.Text);
-                    double startZ1 = double.Parse(tbAutoT1Z.Text);
+                    product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
+                    product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
+                    product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
 
-                    double coarseInc = double.Parse(tbAutoCoarseInc.Text);
-                    double fineInc = double.Parse(tbFineInc.Text);
+                    product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                    product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                    int coarseN = int.Parse(tbAutoCoarseN.Text);
-                    int fineN = int.Parse(tbFineN.Text);
+                    product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                    product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                    double minZ = double.Parse(tbAutoMinZ.Text);
-                    double refTemp = double.Parse(tbAutoRefTemp.Text);
+                    product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                    product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
-                    double xT0, yT0, zT0;
-                    double xT1, yT1, zT1;
+                    product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                    product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                    Stopwatch sw = new Stopwatch();
-                    sw.Start();
+                    product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                    product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
 
-                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
+                    product.CalibrationParameters.T0IsSmallToolhead = cbT0Cal04.Checked;
+                    product.CalibrationParameters.T1IsSmallToolhead = cbT1Cal04.Checked;
 
-                    if (cbT0Cal04.Checked)
-                    {
-                        (xT0, yT0, zT0) = product.ToolHeadSmallAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 0);
-                    }
-                    else
-                    {
-                        (xT0, yT0, zT0) = product.ToolHeadAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 0);
-                    }
-
-                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
-
-                    product.ToolHeads[1].X.SetPositionLimits(startX1 - 50, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
-
-                    if (cbT1Cal04.Checked)
-                    {
-                        (xT1, yT1, zT1) = product.ToolHeadSmallAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 1);
-                    }
-                    else
-                    {
-                        (xT1, yT1, zT1) = product.ToolHeadAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 1);
-                    }
-
-                    product.ToolHeads[1].X.SetPositionLimits(product.ToolHeads[1].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
-
-                    sw.Stop();
-
-                    Console.WriteLine("Offsets:");
-                    Console.WriteLine($"x: {xT1 - xT0}");
-                    Console.WriteLine($"y: {yT1 - yT0}");
-                    Console.WriteLine($"z: {zT0 - zT1}");
-                    Console.WriteLine($"Time to calibrate: {sw.Elapsed.ToString("g")}");
+                    product.OffsetsAutoCalibrationRoutine();
                 }
                 catch
                 {
