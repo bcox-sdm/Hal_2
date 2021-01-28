@@ -612,12 +612,16 @@ namespace Essentium3D.Agito.StateMachine.Process
                     break;
             }
 
-            if (IsStay)
+            if (IsStay && !ContinueMovement)
             {
-                if (ContinueMovement)
-                    Jog(axisId, jogType, direction);
-                else
+                if (IsInState(MainState.JOGGING_VEL) || IsInState(MainState.JOGGING_VEL))
+                {
                     Halt();
+                }
+                else
+                {
+                    _product.Halt();
+                }
             }
             else
             {
@@ -632,8 +636,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
             _product.ToolHeads[_product.ActiveToolHead].Extruder.Enable();
         }
-
-        //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
 
         /// <summary>
         ///
