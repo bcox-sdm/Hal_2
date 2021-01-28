@@ -68,9 +68,9 @@
              </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.EndUtilityMode">
-             <summary>
-            
-             </summary>
+            <summary>
+            Is meant to end utility mode AND exit recovery
+            </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.GoToOpenDoor">
              <summary>
