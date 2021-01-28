@@ -71,7 +71,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
            // new Task(OnCycleEnded).Start();
         }
 
-        public void Build()
+        private void Build()
         {
             InitializeLists();
             CreateAgitoStatusItems();
