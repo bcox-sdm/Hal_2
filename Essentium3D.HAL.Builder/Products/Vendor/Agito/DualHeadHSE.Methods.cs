@@ -60,11 +60,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public override void Planarization(int toolHead = 0)
         {
-            //(double startX, double startY, double startZ) = startCord;
-            //(double coarseInc, double fineInc) = increments;
-            //(int coarseN, int fineN) = nxn;
-
-            LoadTriggerDist(); // Why use this? Why not just set trig distance directly with machineParameters.TriggerDistance_T0 and T1;
+            // Set trig distance.
+            LoadTriggerDist();
             ToolHeads[0].TriggerDistance = triggerDist0;
             ToolHeads[1].TriggerDistance = triggerDist1;
 
@@ -77,7 +74,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             _mreDualHead.Set();
 
-            ActiveToolHead = 1;
+            // Move unused head out of way.
+            ActiveToolHead = toolHead == 0 ? 1 : 0;
             ZSpeed = BedFindParameters.BedLevelingZSpeed;
             MoveToPoint(
                 ToolHeads[ActiveToolHead].X.InitialConfiguration.HomePosition,
@@ -92,9 +90,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
 
             base.Planarization(toolHead);
-            //(startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN), nSamples, minZ, 
 
-            _mreDualHead.Reset(); //Do we need this?
+            _mreDualHead.Reset();
         }
 
         private void LoadTriggerDist()
