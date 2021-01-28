@@ -309,13 +309,14 @@ namespace Essentium3D.AgitoHMI
 
         private void btnZero_Click(object sender, EventArgs e)
         {
-            ((SingleHeadHSE)product).Z1.Disable();
+            var z = product.ToolHeads[product.ActiveToolHead].Z;
+            z.Disable();
             //((SingleHeadHSE)product).Z2.Disable();
             //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(0);
+            z.SetPosition(0);
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
-            ((SingleHeadHSE)product).Z1.Enable();
+            z.Enable();
 
             // reset adjustments
             lbTotalAdjustment.Text = "0";
@@ -529,26 +530,29 @@ namespace Essentium3D.AgitoHMI
 
         private void btnUpFirstLayer_Click(object sender, EventArgs e)
         {
-            ((SingleHeadHSE)product).Z1.Disable();
+            var z = product.ToolHeads[product.ActiveToolHead].Z;
+            z.Disable();
             //((SingleHeadHSE)product).Z2.Disable();
             //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position + (double)numUDfirstLayer.Value);
+            z.SetPosition(z.Position + (double)numUDfirstLayer.Value);
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
-            ((SingleHeadHSE)product).Z1.Enable();
+            z.Enable();
             double adj = double.Parse(lbTotalAdjustment.Text);
             lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
         }
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
-            ((SingleHeadHSE)product).Z1.Disable();
+
+            var z = product.ToolHeads[product.ActiveToolHead].Z;
+            z.Disable();
             //((SingleHeadHSE)product).Z2.Disable();
             //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position - (double)numUDfirstLayer.Value);
+            product.ToolHeads[0].Z.SetPosition(z.Position - (double)numUDfirstLayer.Value);
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
-            ((SingleHeadHSE)product).Z1.Enable();
+            z.Enable();
             double adj = double.Parse(lbTotalAdjustment.Text);
             lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
         }

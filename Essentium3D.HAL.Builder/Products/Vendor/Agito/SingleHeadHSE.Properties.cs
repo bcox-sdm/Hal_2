@@ -23,7 +23,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private AgitoParametersType AgitoParameters { get; set; }
 
         public IStatusHandler StatusHandler { get; set; }
-
         public double XYDistance { get => UserParameters.XYDistance;  set => UserParameters.XYDistance = value;  }
 
         public double ZDistance { get => UserParameters.ZDistance; set => UserParameters.ZDistance = value; }
@@ -94,35 +93,41 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public List<ToolHead> ToolHeads { get; set; } = new List<ToolHead>();
 
+        #region Internal Single Heead Properties
+
         /// <summary>
         /// Main Axes
         /// </summary>
-        public List<MainAxis> MainAxes { get; set; }
+        internal List<MainAxis> MainAxes { get; set; }
 
         /// <summary>
         /// Heaters
         /// </summary>
-        public List<Heater> Heaters { get; set; }
+        internal List<Heater> Heaters { get; set; }
 
         /// <summary>
         /// Extruders
         /// </summary>
-        public List<Extruder> Extruders { get; set; }
+        internal List<Extruder> Extruders { get; set; }
 
         /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
-        public MainAxis X0, Y0, Z1;
+        internal MainAxis X0, Y0, Z1;
         /// <summary>
         /// Bed Axes
         /// </summary>
-        public Axis Z2, Z3;
+        internal Axis Z2, Z3;
 
         /// <summary>
-        /// T0 Extruder and Heater
+        /// T0 Extruder
         /// </summary>
-        public Extruder E0;
-        public Heater H0;
+        internal Extruder E0;
+
+        /// <summary>
+        /// T0 Heater
+        /// </summary>
+        internal Heater H0;
 
         /// <summary>
         /// Controller #0 contains the main axes of T0 and the lead Z axis
@@ -137,7 +142,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Synchronized Z axes: Z2, Z3
         /// </summary>
-        public List<Axis> SynchronizedAxes { get; set; }
+        internal List<Axis> SynchronizedAxes { get; set; }
 
         /// <summary>
         /// Agito controllers used for single head product
@@ -164,15 +169,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         internal Messenger Messenger2 { get; set; }
 
-        /// <summary>
-        /// List of registers used on the User Programs of Controller #0
-        /// </summary>
-        internal List<Register> Controller0Registers { get; set; }
-
-        /// <summary>
-        /// List of registers used on the User Programs of Controller #2
-        /// </summary>
-        internal List<Register> Controller2Registers { get; set; }
+        #endregion
+        internal AgitoParametersType AgitoParameters { get; set; }
 
         public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
 

@@ -142,12 +142,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsCalibrationTouchActive { get; }
 
         /// <summary>
-        /// Constains a list of the synchronized axes of the product
-        /// </summary>
-        List<Axis> SynchronizedAxes { get; }
-
-
-        /// <summary>
         /// Get the current percentage progress through a print
         /// </summary>
         double PrintProgress { get; }

@@ -928,9 +928,10 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void ForceNewZPosition(double value)
         {
-            ((SingleHeadHSE)_product).Z1.Disable();
-            ((SingleHeadHSE)_product).Z1.SetPosition(value);
-            ((SingleHeadHSE)_product).Z1.Enable();
+            var z = _product.ToolHeads[_product.ActiveToolHead].Z;
+            z.Disable();
+            z.SetPosition(value);
+            z.Enable();
         }
 
         public void TurnHeatersOff()
