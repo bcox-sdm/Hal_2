@@ -1,7 +1,8 @@
 {
   "BedLevelPointsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.xdb",
   "BedLevelResultsFilePath": "C:\\Essentium\\BedLevelResults\\BedLevelResults.txt",
-  "BedPlaneResultsFilePath": "C:\\Essentium\\BedPlaneResults\\BedPlaneResults.txt",
+  "BedPlaneResultsFilePathH0": "C:\\Essentium\\BedPlaneResults\\BedPlaneResultsH0.txt",
+  "BedPlaneResultsFilePathH1": "C:\\Essentium\\BedPlaneResults\\BedPlaneResultsH1.txt",
 
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8,
@@ -10,15 +11,11 @@
   "BedLevelingZSafeDistance": 25,
   "MaxZOffsetLimit": 25,
   "MaxPhaseLimit": 8,
+
   "z1ScrewCrdnts": [ 0, 0, 0 ],
-
   "z2ScrewCrdnts": [ 719.2, 902.3, 0 ],
-
   "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
-
   "h0inScrewCrdnts": [ 280.9, 59.1, 0 ],
-
-  "h1inScrewCrdnts": [ 720, 59.1, 0 ],
 
   "T0StartX": 50,
   "T0StartY": 50,

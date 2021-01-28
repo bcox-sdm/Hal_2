@@ -399,7 +399,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // Start grid point aquisition. 
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
 
-            string fp = BedFindParameters.BedPlaneResultsFilePath; ;
+            string fp = null;
+            if (toolHead == 0)
+                fp = BedFindParameters.BedPlaneResultsFilePathH0;
+            else if (toolHead == 1)
+                fp = BedFindParameters.BedPlaneResultsFilePathH1;
+            else
+            {
+                Logger.WriteLine("Invalid toolhead input for selecting output file path. Contact Essentium");
+                return;
+            }
 
             // Write results to external file. 
             using (StreamWriter outputFile = new StreamWriter(fp, false))

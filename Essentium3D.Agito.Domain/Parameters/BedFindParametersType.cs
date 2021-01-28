@@ -10,7 +10,8 @@ namespace Essentium3D.Agito.Domain.Parameters
     {
         public string BedLevelPointsFilePath {get; set;}
         public string BedLevelResultsFilePath { get; set; }
-        public string BedPlaneResultsFilePath { get; set; }
+        public string BedPlaneResultsFilePathH0 { get; set; }
+        public string BedPlaneResultsFilePathH1 { get; set; }
 
         public double BedLevelingErrorLimit { get; set; }
         public double MaxBedLevelingIterations { get; set; }
@@ -24,7 +25,6 @@ namespace Essentium3D.Agito.Domain.Parameters
         public float[] z2ScrewCrdnts { get; set; }
         public float[] z3ScrewCrdnts { get; set; }
         public float[] h0inScrewCrdnts { get; set; }
-        public float[] h1inScrewCrdnts { get; set; }
 
         public double T0StartX { get; set; }
         public double T0StartY { get; set; }
