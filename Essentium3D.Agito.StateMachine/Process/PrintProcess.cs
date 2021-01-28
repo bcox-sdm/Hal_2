@@ -268,12 +268,14 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        ///
+        /// Is meant to end utility mode AND exit recovery
         /// </summary>
         public void EndUtilityMode()
         {
-            if (Machine.IsInState(MainState.DOOR_OPEN))
-            Fire(MainTrigger.GoToReady);
+            if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
+            {
+                Fire(MainTrigger.GoToReady);
+            }
         }
 
         /// <summary>
