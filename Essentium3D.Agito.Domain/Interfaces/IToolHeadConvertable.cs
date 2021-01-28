@@ -19,6 +19,10 @@ namespace Essentium3D.Agito.Domain.Interfaces
         double[] WipePosition { get; set; }
         double WipeFeedrate { get; set; }
         List<double[]> WipeMoves { get; set; }
+        double ParkEDistance { get; set; }
+        double ParkXPosition { get; set; }
+        double ParkYPosition { get; set; }
+        double ParkZDistance { get; set; }
 
         IPWM_Convertable getPartFan();
     }
