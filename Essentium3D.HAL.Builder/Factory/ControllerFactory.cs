@@ -38,11 +38,11 @@ namespace Essentium3D.HAL.Builder.Factory
         #endregion
 
 
-        public Controller Create(string configurationPropertiesFile,  List<Axis> axesList, List<Register> registersList, Messenger messenger)
+        public Controller Create(string configurationPropertiesFile,  List<Axis> axesList, Messenger messenger)
         {
             ControllerConfiguration configuration = JsonConvert.DeserializeObject<ControllerConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
-            return new Controller(configuration, messenger, axesList, registersList);
+            return new Controller(configuration, messenger, axesList);
         }
     }
 }

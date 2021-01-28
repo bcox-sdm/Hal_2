@@ -129,18 +129,6 @@ namespace Essentium3D.Agito.Core
         /// <param name="register"></param>
         public T GetRegister<T>(string register) => Messenger.GetRegister<T>(register);
 
-        /// <summary>
-        /// Returns register by using the Register name
-        /// </summary>
-        /// <param name="registerName"></param>
-        /// <returns></returns>
-        public string GetRegisterCodeByName(string registerName)
-        {
-            var register = RegistersList.Where(x => x.Name == registerName).FirstOrDefault();
-            if (register == null)
-               throw new RegisterException(REGISTER_ERRORS.NOT_FOUND);
-            return register.ToString();
-        }
 
         
     }

@@ -50,7 +50,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             CreateCommunicationPorts();
             CreateAxes();
             CreateAxesList();
-            CreateRegisters();
             CreateControllers();
             CreateCncAxes();
             CreatePeripherals();
@@ -123,25 +122,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         /// <summary>
-        /// Load registers from configuration files
-        /// </summary>
-        public virtual void CreateRegisters()
-        {
-            Controller0Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller0_Registers));
-            Controller2Registers = RegisterFactory.Instance.CreateListFromObject(typeof(Controller2_Registers));
-        }
-
-
-
-        /// <summary>
         /// Create controllers using the axes lists, registers and messenger components
         /// </summary>
         public virtual void CreateControllers()
         {
-            Controller0 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller0Axes, Controller0Registers, Messenger0);
+            Controller0 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller0Axes, Messenger0);
             Controller0.AllStatErrorEvent -= Controller0_AllStatErrorEvent;
             Controller0.AllStatErrorEvent += Controller0_AllStatErrorEvent;
-            Controller2 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller2Axes, Controller2Registers, Messenger2);
+            Controller2 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller2Axes, Messenger2);
             Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
             Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
             Controllers = new List<Controller> { Controller0, Controller2 };

@@ -54,24 +54,13 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
-        /// Full Constructor with calls to registers 
-        /// </summary>
-        /// <param name="messenger"></param>
-        /// <param name="axesList"></param>
-        /// <param name="registersList"></param>
-        public Controller(Messenger messenger, List<Axis> axesList, List<Register> registersList) : this(messenger, axesList)
-        {
-            RegistersList = registersList;
-        }
-
-        /// <summary>
         /// Full constructor used for Controller Factory, use configuration to preload parameters on controller
         /// </summary>
         /// <param name="configuration"> Used to preload parameters on controller </param>
         /// <param name="messenger"></param>
         /// <param name="axesList"></param>
         /// <param name="registersList"></param>
-        public Controller(ControllerConfiguration configuration, Messenger messenger, List<Axis> axesList, List<Register> registersList) : this(messenger, axesList, registersList)
+        public Controller(ControllerConfiguration configuration, Messenger messenger, List<Axis> axesList) : this(messenger, axesList)
         {
             this.DefaultConfiguration = configuration;
         }
