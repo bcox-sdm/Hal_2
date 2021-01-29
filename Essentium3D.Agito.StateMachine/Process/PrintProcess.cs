@@ -268,12 +268,14 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        ///
+        /// Is meant to end utility mode AND exit recovery
         /// </summary>
         public void EndUtilityMode()
         {
-            if (Machine.IsInState(MainState.DOOR_OPEN))
-            Fire(MainTrigger.GoToReady);
+            if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
+            {
+                Fire(MainTrigger.GoToReady);
+            }
         }
 
         /// <summary>
@@ -610,12 +612,16 @@ namespace Essentium3D.Agito.StateMachine.Process
                     break;
             }
 
-            if (IsStay)
+            if (IsStay && !ContinueMovement)
             {
-                if (ContinueMovement)
-                    Jog(axisId, jogType, direction);
-                else
+                if (IsInState(MainState.JOGGING_VEL) || IsInState(MainState.JOGGING_VEL))
+                {
                     Halt();
+                }
+                else
+                {
+                    _product.Halt();
+                }
             }
             else
             {
@@ -630,8 +636,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
             _product.ToolHeads[_product.ActiveToolHead].Extruder.Enable();
         }
-
-        //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
 
         /// <summary>
         ///

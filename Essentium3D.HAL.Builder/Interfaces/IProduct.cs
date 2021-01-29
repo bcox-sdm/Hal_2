@@ -262,9 +262,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
         void Planarization(int toolHead = 0);
         /// <summary>
-        /// Aborts the Auto Bed Level Routine
+        /// Aborts ABL and Offset Calibration Routines
         /// </summary>
-        void AbortABL();
+        void AbortCalibrationRoutine();
         /// <summary>
         /// Enable Synchronized Axes
         /// </summary>

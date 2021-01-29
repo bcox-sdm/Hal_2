@@ -172,7 +172,7 @@ This method has no parameters.
 
 ##### Summary
 
-
+Is meant to end utility mode AND exit recovery
 
 ##### Parameters
 

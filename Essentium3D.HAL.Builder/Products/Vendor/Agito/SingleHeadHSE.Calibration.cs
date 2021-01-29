@@ -19,15 +19,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE : IProduct
     {
-
-        private ManualResetEvent _mreABL = new ManualResetEvent(true);
-        private ManualResetEvent _mreEvent = new ManualResetEvent(true);
+        
+        protected ManualResetEvent _mreCalibration = new ManualResetEvent(true);
 
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
 
-        public void AbortABL()
+        public void AbortCalibrationRoutine()
         {
-            _mreABL.Reset();
+            _mreCalibration.Reset();
+
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0, false);
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T1, false);
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_CAL, false);
         }
 
         public void StartTouchRoutine()
@@ -71,7 +74,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             IsABLActive = true;
             ActiveToolHead = 0;
-            _mreABL.Set();
+            _mreCalibration.Set();
             X0.Enable();
             Y0.Enable();
             Z1.Enable();
@@ -139,27 +142,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (_mreABL.WaitOne(1) && (!isIterLimitExceeded) && isZPhaseGTErr)
             {
-                if (_mreABL.WaitOne(1) == false)
-                    break;
+                if (_mreCalibration.WaitOne(1) == false)
+                    return;
 
                 List<Vector3> results = new List<Vector3>();
 
 
                 foreach (Vector3 point in points)
                 {
-                    if (_mreABL.WaitOne(1) == false)
-                        break;
+                    if (_mreCalibration.WaitOne(1) == false)
+                        return;
 
                     Logger.WriteLine($"Moving to Z:{point.Z}");
                     Z1.MoveAbsolute(position: point.Z, speed: BedFindParameters.BedLevelingZSpeed);
                     while (Z1.IsInMotion)
                     {
-                        if (_mreABL.WaitOne(1) == false)
-                            break;
-                        Thread.Sleep(500);
+                        if (_mreCalibration.WaitOne(1) == false)
+                            return;
                     }
-
-                    Thread.Sleep(100); // Extra sleep for safety
+                    if (_mreCalibration.WaitOne(1) == false)
+                        return;
 
 
                     Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
@@ -167,22 +169,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: BedFindParameters.BedLevelingXYSpeed);
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                     {
-                        if (_mreABL.WaitOne(1) == false)
-                            break;
-                        Thread.Sleep(500);
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
                     }
-                    if (_mreABL.WaitOne(1) == false)
-                        break;
-
-
-                    Thread.Sleep(100); // Extra sleep for safety
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
 
 
                     if (_currentToolhead.TouchSensor.Get())
                     {
                         Logger.WriteLine("Sensor is already pressed please check the system");
-                        AbortABL();
-                        break;
+                        return;
                     }
 
 
@@ -194,14 +191,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
                     {
-                        if (_mreABL.WaitOne(1) == false)
-                            break;
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
                         Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
-                        Thread.Sleep(500);
                     }
 
-                    if (_mreABL.WaitOne(1) == false)
-                        break;
+                    if (_mreCalibration.WaitOne(1) == false)
+                        return;
 
                     double sample = GetTouchSample();
                     results.Add(new Vector3(point.X, point.Y, (float)sample));
@@ -237,17 +233,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                 while (Z1.IsInMotion)
                 {
-                    if (_mreABL.WaitOne(1) == false)
-                        break;
+                    if (_mreCalibration.WaitOne(1) == false)
+                        return;
                     Thread.Sleep(500);
                 }
-                if (_mreABL.WaitOne(1) == false)
-                    break;
+                if (_mreCalibration.WaitOne(1) == false)
+                    return;
 
                 Logger.WriteLine("RESULTS = ");
 
-                if (_mreABL.WaitOne(1) == false)
-                    break;
+                if (_mreCalibration.WaitOne(1) == false)
+                    return;
 
                 BedLeveler bedLeveler = new BedLeveler();
 
@@ -267,8 +263,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
                 {
                     Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
-                    AbortABL();
-                    break;
+                    AbortCalibrationRoutine();
+                    return;
                 }
 
                 // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out. 
@@ -356,6 +352,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private double _currentCalibrationStage = 0;
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
+        private string resultsDir = "";
 
         public virtual void Planarization(int toolHead = 0)
         {            
@@ -445,7 +442,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             ToolHead currentToolhead = toolHead < 0 ? ToolHeads[ActiveToolHead] : ToolHeads[toolHead];
 
-            _mreEvent.Set();
+            _mreCalibration.Set();
 
             // Set safe minimum z to bottom trigger
             CalibrationMinZ = minZ;
@@ -458,11 +455,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                 while (currentToolhead.Z.IsInMotion)
                 {
-                    if (!_mreEvent.WaitOne(100))
+                    if (!_mreCalibration.WaitOne(100))
                         return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                 }
             }
-
             Logger.WriteLine($"Starting At: {startX} {startY}");
 
             // Move to first X Y position
@@ -471,7 +467,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
             {
-                if (!_mreEvent.WaitOne(100))
+                if (!_mreCalibration.WaitOne(100))
                     return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
 
@@ -495,8 +491,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     while (currentToolhead.Z.IsInMotion)
                     {
-                        if (!_mreEvent.WaitOne(100))
+                        if (!_mreCalibration.WaitOne(100))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+
+                    // calculated coordinates to avoid noise from servo system
+                    double xc = startX + incX * x;
+                    double yc = startY + incY * y;
+
+                    if (x % 2 != 0 && y < numY)
+                    {
+                        yc = startY + incY * (numY - y - 1);
                     }
 
                     double cumsum = 0.0;
@@ -515,14 +520,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         // Wait for routine
                         while (!IsCalibrationTouchActive)
                         {
-                            if (!_mreEvent.WaitOne(100))
+                            if (!_mreCalibration.WaitOne(100))
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                             //Console.Write(".");
                         }
 
                         while (currentToolhead.Z.IsInMotion)
                         {
-                            if (!_mreEvent.WaitOne(100))
+                            if (!_mreCalibration.WaitOne(100))
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
 
@@ -530,13 +535,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                         double sample = GetCalibrationTouchSample();
 
-                        Logger.WriteLine($"Sample @ ({startX + incX * x:F3} {startY + incY * y:F3}): {sample:F3}");
+                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3}");
 
                         // add to cumulative sum
                         cumsum += sample;
 
                         // add to sample list
-                        rawSamples.Add((startX + incX * x, startY + incY * y, sample));
+                        rawSamples.Add((xc, yc, sample));
 
                         if (x % 2 == 0)
                         {
@@ -550,7 +555,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                         while (currentToolhead.Z.IsInMotion)
                         {
-                            if (!_mreEvent.WaitOne(100))
+                            if (!_mreCalibration.WaitOne(100))
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
 
@@ -559,12 +564,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                         while (currentToolhead.Z.IsInMotion)
                         {
-                            if (!_mreEvent.WaitOne(100))
+                            if (!_mreCalibration.WaitOne(100))
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
                     }
 
-                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples));
+                    avgSamples.Add((xc, yc, cumsum / nSamples));
 
                     // Don't shift on last point
                     if (y < (numY - 1))
@@ -576,7 +581,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
                     {
-                        if (!_mreEvent.WaitOne(100))
+                        if (!_mreCalibration.WaitOne(100))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                     }
                 }
@@ -590,7 +595,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                     while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
                     {
-                        if (!_mreEvent.WaitOne(100))
+                        if (!_mreCalibration.WaitOne(100))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                     }
                 }
@@ -608,7 +613,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             if (dumpToCsv)
             {
-                string logPath = Path.Combine(@"C:\Essentium\LoggingData\", $"{filenamePrefix}{DateTime.Now:yyyy-MM-dd_HH-mm-ss-fff}{numX}x{numY}.csv");
+                Directory.CreateDirectory($@"C:\Essentium\LoggingData\{resultsDir}");
+                string logPath = Path.Combine($@"C:\Essentium\LoggingData\{resultsDir}", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
 
                 using (StreamWriter outputFile = new StreamWriter(logPath, true))
                 {
@@ -789,8 +795,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // T0 Coarse Probe
             _currentCalibrationStage = 0;
 
-            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
+            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "LC");
+            if (!_mreCalibration.WaitOne(1))
                 return (-1, -1, -1);
 
             (r, c, maxSample) = MaxPoint(coarseResult, true); // for initial max use mean to account for noise
@@ -807,11 +813,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startX = maxX - fineInc * ((fineN - 1) / 2.0);
             startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
-            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
+            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LF");
+            if (!_mreCalibration.WaitOne(1))
                 return (-1, -1, -1);
 
-            (r, c, minSample) = MinPoint(coarseResult);
+            (r, c, minSample) = MinPoint(fineResult);
             (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -825,11 +831,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startX = minX - fineInc * ((fineN - 1) / 2.0);
             startY = minY - fineInc * ((fineN - 1) / 2.0);
 
-            GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
+            GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LV");
+            if (!_mreCalibration.WaitOne(1))
                 return (-1, -1, -1);
 
-            (r, c, minSample) = MinPoint(coarseResult);
+            (r, c, minSample) = MinPoint(validationResult);
+            (_, _, maxSample) = MaxPoint(validationResult); // update max for z offset
             (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
 
             Console.WriteLine("Result Matrix");
@@ -842,7 +849,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (currentToolhead.Z.IsInMotion)
             {
-                if (!_mreEvent.WaitOne(100))
+                if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -851,7 +858,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
             {
-                if (!_mreEvent.WaitOne(100))
+                if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -862,7 +869,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             DisableHeater();
             ActiveToolHead = tmpTool;
 
-            return (minX, minY, minSample);
+            return (minX, minY, maxSample);
         }
 
         /// <summary>
@@ -900,8 +907,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // T0 Coarse Probe
             _currentCalibrationStage = 0;
 
-            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
+            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "SC");
+            if (!_mreCalibration.WaitOne(1))
                 return (-1, -1, -1);
 
             (r, c, maxSample) = MaxPoint(coarseResult);
@@ -918,16 +925,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startX = maxX - fineInc * ((fineN - 1) / 2.0);
             startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
-            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true);
-            if (!_mreEvent.WaitOne(1))
+            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "SF");
+            if (!_mreCalibration.WaitOne(1))
                 return (-1, -1, -1);
 
             (r, c, maxSample) = MaxPoint(fineResult);
-            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
-            (double bcx, double bcy) = CalibrationMath.FindBarycenter(coarseResult.ProbeList, 0.2);
+            (maxX, maxY) = (startX + fineInc * c, startY + fineInc * r);
+            (double bcx, double bcy) = CalibrationMath.FindBarycenter(fineResult.ProbeList, 0.2);
 
             Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{coarseResult.ProbeMatrix.ToMatrixString()}");
+            Console.WriteLine($"{fineResult.ProbeMatrix.ToMatrixString()}");
             Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
             Console.WriteLine($"Barycenter: {bcx} {bcy}");
 
@@ -937,7 +944,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (currentToolhead.Z.IsInMotion)
             {
-                if (!_mreEvent.WaitOne(100))
+                if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -946,7 +953,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
             {
-                if (!_mreEvent.WaitOne(100))
+                if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
             
@@ -977,6 +984,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Stopwatch sw = new Stopwatch();
             sw.Start();
 
+            resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
+
             // setup limits to allow free movement to button
             ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
 
@@ -999,6 +1008,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // restore limits
             ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
 
+            if (!_mreCalibration.WaitOne(1))
+            {
+                Logger.WriteLine("Aborting");
+                return (-1, -1, -1);
+            }
 
             // setup limits to allow free movement to button
             ToolHeads[1].X.SetPositionLimits(startX1 - 50, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
@@ -1012,11 +1026,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             else
             {
-                (xT1, yT1, zT1) = ToolHeadAutoCalibration( 1);
+                (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
             }
 
             // restore limits
             ToolHeads[1].X.SetPositionLimits(ToolHeads[1].X.InitialConfiguration.MinPositionLimit, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+
+            if (!_mreCalibration.WaitOne(1))
+            {
+                Logger.WriteLine("Aborting");
+                return (-1, -1, -1);
+            }
 
             sw.Stop();
 
@@ -1024,12 +1044,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Console.WriteLine("Offsets:");
             Console.WriteLine($"x: {xT1 - xT0}");
             Console.WriteLine($"y: {yT1 - yT0}");
-            Console.WriteLine($"z: {zT0 - zT1}");
+            Console.WriteLine($"z: {zT1 - zT0}");
             Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
+
+            resultsDir = "";
 
             // return offsets
             // TODO: skolaut: save offsets into config file once we have a user flow determined
-            return (xT1 - xT0, yT1 - yT0, zT0 - zT1);
+            return (xT1 - xT0, yT1 - yT0, zT1 - zT0);
         }
 
         /// <summary>
