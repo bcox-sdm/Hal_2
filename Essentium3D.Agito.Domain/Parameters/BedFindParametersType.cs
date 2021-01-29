@@ -26,13 +26,9 @@ namespace Essentium3D.Agito.Domain.Parameters
         public float[] z3ScrewCrdnts { get; set; }
         public float[] h0inScrewCrdnts { get; set; }
 
-        public double T0StartX { get; set; }
-        public double T0StartY { get; set; }
-        public double T0StartZ { get; set; }
+        public double planarGridStartY { get; set; }
+        public double planarGridStartZ { get; set; }
 
-        public double T1StartX { get; set; }
-        public double T1StartY { get; set; }
-        public double T1StartZ { get; set; }
         public double IncrementX { get; set; }
         public double IncrementY { get; set; }
         public int[] GridN { get; set; }

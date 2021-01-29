@@ -359,28 +359,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public virtual void Planarization(int toolHead = 0)
         {            
-            double startX = 0;
-            double startY = 0;
-            double startZ = 25;
+            ToolHead currentToolhead = ToolHeads[toolHead];
 
-            // Set grid parameters based on head
-            if (toolHead == 0)
-            {
-                startX = BedFindParameters.T0StartX;
-                startY = BedFindParameters.T0StartY;
-                startZ = BedFindParameters.T0StartZ;
-            }
-            else if(toolHead == 1)
-            {
-                startX = BedFindParameters.T1StartX;
-                startY = BedFindParameters.T1StartY;
-                startZ = BedFindParameters.T1StartZ;
-            }
-            else
-            {
-                Logger.WriteLine("Invalid Tool head input for planarization method. Contact Essentium.");
-                return;
-            }
+            // Set X grid start parameter based on head
+            double startX = currentToolhead.planariztionXStart;
+
+            double startY = BedFindParameters.planarGridStartY;
+            double startZ = BedFindParameters.planarGridStartZ;
 
             double minZ = BedFindParameters.minZ;
 
@@ -390,16 +375,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             int xN = BedFindParameters.GridN[0];
             int yN = BedFindParameters.GridN[1];
 
-
-            ToolHead currentToolhead = ToolHeads[ActiveToolHead];
-
             // Move Z to safe position.
             currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             // Start grid point aquisition. 
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
 
-            string fp = null;
+            string fp;
             if (toolHead == 0)
                 fp = BedFindParameters.BedPlaneResultsFilePathH0;
             else if (toolHead == 1)
@@ -409,6 +391,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Logger.WriteLine("Invalid toolhead input for selecting output file path. Contact Essentium");
                 return;
             }
+
+            // Move back to home position before exiting.
+            double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
+            double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
+            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreABL.WaitOne(1) == false)
+                    break;
+                Thread.Sleep(500);
+            }
+
+            Thread.Sleep(100); // Extra sleep for safety
 
             // Write results to external file. 
             using (StreamWriter outputFile = new StreamWriter(fp, false))
@@ -422,10 +419,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     yVal = startY;
                     for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
                     {
-                        string xVal2S = xVal.ToString();
-                        string yVal2S = yVal.ToString();
-                        string zVal2S = gpResults.ProbeMatrix[j, i].ToString();
-                        outputFile.WriteLine(xVal2S + "|" + yVal2S + "|" + zVal2S);
+                        outputFile.WriteLine($"{xVal} | {yVal} | { gpResults.ProbeMatrix[j, i]}");
 
                         yVal += yInc;
                     }

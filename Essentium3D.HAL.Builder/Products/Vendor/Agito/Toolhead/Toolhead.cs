@@ -14,20 +14,20 @@ using Essentium3D.Agito.Core.Features;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class ToolHead : IToolHeadHSE , IToolHeadConvertable
+    public class ToolHead : IToolHeadHSE, IToolHeadConvertable
     {
-        public HSE_ToolHeadID ID { get;}
+        public HSE_ToolHeadID ID { get; }
         public Heater Heater { get; }
         public Extruder Extruder { get; }
         public MainAxis X { get; }
         public MainAxis Y { get; }
         public MainAxis Z { get; }
-        public double[] Offsets { get; set; } = new double[] { 0, 0, 0, 0};
+        public double[] Offsets { get; set; } = new double[] { 0, 0, 0, 0 };
         public double TriggerDistance { get; set; }
         public SlowPWM PartFan { get; internal set; }
         public IDigitalInput TouchSensor { get; }
         public IDigitalInput HozzleSafetyStatus { get; }
-        public IDigitalOutput HozzleSafetyRelay { get; set ; }
+        public IDigitalOutput HozzleSafetyRelay { get; set; }
         private IAnalogInput RTD_101 { get; set; }
         private IAnalogInput RTD_103 { get; set; }
         public Register Reg_TouchSample { get; internal set; }
@@ -38,9 +38,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkYPosition { get; set; }
         public double ParkZDistance { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(X.Velocity, 2) + Math.Pow(Y.Velocity, 2));
-        public double[] WipePosition    { get; set; }
+        public double[] WipePosition { get; set; }
         public double WipeFeedrate { get; set; }
         public List<double[]> WipeMoves { get; set; }
+        public double planariztionXStart {get; set;}
 
 
         public InitialValuesToolHeadConfiguration DefaultConfiguration { get; set; }
@@ -67,6 +68,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             WipePosition = toolHeadConfig.WipePosition;
             WipeFeedrate = toolHeadConfig.WipeFeedrate;
             WipeMoves = toolHeadConfig.WipeMoves;
+            planariztionXStart = toolHeadConfig.planarizationXStart;
         }
 
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)

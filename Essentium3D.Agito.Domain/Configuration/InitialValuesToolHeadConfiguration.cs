@@ -28,6 +28,7 @@ namespace Essentium3D.Agito.Domain.Configuration
         public double[] WipePosition { get; set; }
         public double WipeFeedrate { get; set; }
         public List<double[]> WipeMoves { get; set; }
+        public double planarizationXStart { get; set; }
 
     }
 }

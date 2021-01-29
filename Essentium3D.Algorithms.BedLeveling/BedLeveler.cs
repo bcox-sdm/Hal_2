@@ -152,9 +152,11 @@ namespace Essentium3D.Algorithms.BedLeveling
             Vector3 z2Crdnts = screwCrdnts[1];
             Vector3 z3Crdnts = screwCrdnts[2];
             Vector3 zOCrdnts = screwCrdnts[3];
-            double z1_Offset = (B0 + (planeNorm.X * (z1Crdnts.X + zOCrdnts.X) + planeNorm.Y * (z1Crdnts.Y + zOCrdnts.Y)) / planeNorm.Z)*-1;
-            double z2_Offset = ((-planeNorm.X * z2Crdnts.X - planeNorm.Y * z2Crdnts.Y)/planeNorm.Z)*-1;
-            double z3_Offset = ((-planeNorm.X * z3Crdnts.X - planeNorm.Y * z3Crdnts.Y) / planeNorm.Z)*-1;
+
+            double z1_Offset = B0 + (-planeNorm.X * (z1Crdnts.X - zOCrdnts.X) - planeNorm.Y * (z1Crdnts.Y - zOCrdnts.Y)) / planeNorm.Z;
+
+            double z2_Offset = (-planeNorm.X * z2Crdnts.X - planeNorm.Y * z2Crdnts.Y)/planeNorm.Z;
+            double z3_Offset = (-planeNorm.X * z3Crdnts.X - planeNorm.Y * z3Crdnts.Y) / planeNorm.Z;
 
             return new double[] { z1_Offset, z2_Offset, z3_Offset };
         }

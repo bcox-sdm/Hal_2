@@ -17,13 +17,9 @@
   "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
   "h0inScrewCrdnts": [ 280.9, 59.1, 0 ],
 
-  "T0StartX": 50,
-  "T0StartY": 50,
-  "T0StartZ": 25,
+  "planarGridStartY": 50,
+  "planarGridStartZ": 25,
 
-  "T1StartX": 950,
-  "T1StartY": 50,
-  "T1StartZ": 25,
   "IncrementX": 50,
   "IncrementY": 50,
   "GridN": [ 12, 8 ],
