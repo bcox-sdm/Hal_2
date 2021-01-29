@@ -15,15 +15,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class SingleHeadHSE : IProduct
     {
+        #region Parameters
+
         public ProductParametersType ProductParameters { get; set; }
         public MachineParametersType MachineParameters { get; set; }
         public UserParametersType UserParameters { get; set; }
         public CalibrationParametersType CalibrationParameters { get; set; }
+        internal AgitoParametersType AgitoParameters { get; set; }
         public BedFindParametersType BedFindParameters { get; set; }
-        private AgitoParametersType AgitoParameters { get; set; }
+        #endregion
 
-        public IStatusHandler StatusHandler { get; set; }
-        public double XYDistance { get => UserParameters.XYDistance;  set => UserParameters.XYDistance = value;  }
+        #region UserProperties
+
+        public double XYDistance { get => UserParameters.XYDistance; set => UserParameters.XYDistance = value; }
 
         public double ZDistance { get => UserParameters.ZDistance; set => UserParameters.ZDistance = value; }
 
@@ -40,6 +44,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public string FileDirectory { get; set; }
 
         public string FileName { get; set; }
+
+        public int ActiveToolHead { get; set; } = 0;
+
+
+        #endregion
+
+        #region Status Properties
+
+        public IStatusHandler StatusHandler { get; set; }
 
         public bool IsMoving
         {
@@ -76,7 +89,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
-
         public bool IsHomeSuccessful
         {
             get
@@ -88,12 +100,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
-
         public bool IsAborted { get; set; }
 
-        public List<ToolHead> ToolHeads { get; set; } = new List<ToolHead>();
+        public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
 
-        #region Internal Single Heead Properties
+        public bool IsABLActive { get; internal set; }
+
+        public bool IsTouchActive => Messenger0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
+
+        public bool IsCalibrationTouchActive => Messenger0.GetRegister<bool>(Controller0_Registers.TOUCH_DONE_CAL);
+
+        public double PrintProgress
+        {
+            get
+            {
+                if (_segmentTotal == 0)
+                {
+                    return 0.0;
+                }
+                return StatusHandler.CNCStatus.InMotionId.Value / (double)_segmentTotal * 100.0;
+            }
+        }
+        #endregion
+
+        #region Internal Properties
 
         /// <summary>
         /// Main Axes
@@ -170,68 +200,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         internal Messenger Messenger2 { get; set; }
 
         #endregion
-        internal AgitoParametersType AgitoParameters { get; set; }
 
-        public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller2_Registers.AXES_SYNCHRONIZE_Z);
-
-        public int ActiveToolHead { get; set; } = 0;
-
-        public IDigitalInput CalibrationSensor { get; internal set; }
+        #region Private Properties
 
         private List<CNCSegment> _segmentList = new List<CNCSegment>();
 
-        private int SegmentTotal { get; set; } = 0;
+        private int _segmentTotal { get; set; } = 0;
 
         private ToolHead _currentToolhead => ToolHeads[ActiveToolHead];
 
-        public bool IsABLActive { get; internal set; }
+        #endregion
 
-        public bool IsTouchActive => Messenger0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
+        public List<ToolHead> ToolHeads { get; set; } = new List<ToolHead>();
 
-        public bool IsCalibrationTouchActive => Messenger0.GetRegister<bool>(Controller0_Registers.TOUCH_DONE_CAL);
+        #region Peripheral properties
 
-        public double PrintProgress
-        {
-            get
-            {
-                if (SegmentTotal == 0)
-                {
-                    return 0.0;
-                }
-                return StatusHandler.CNCStatus.InMotionId.Value / (double)SegmentTotal * 100.0;
-            }
-        }
+        public IDigitalInput CalibrationSensor { get; internal set; }
 
-        public ON_OFF StepMode { 
-            get { return Controller0.CNCA.StepMode; }
-            set { Controller0.CNCA.StepMode = value; }
-
-        }
-        public int FeedrateOverride
-        {
-            get { return Controller0.CNCA.Percents; }
-            set { Controller0.CNCA.Percents = value; }
-
-        }
-
-
-        public double Feedrate
-        {
-            get {
-                if (IsPrinting)
-                {
-                    double speed;
-                    
-                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
-                        speed = 0;
-                    else
-                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
-                    return speed;
-                }
-                else
-                    return _currentToolhead.Speed;
-            }
-        }
 
         public bool MCodeBedRequest
         {
@@ -267,9 +252,50 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             set => Controller0.SetRegister(Controller0_Registers.MIN_Z_CAL, Z1.ConvertToCounts(value));
         }
 
+        /// <summary>
+        /// Returns which sensor was activades\d
+        /// </summary>
         public double CalibrationProbeSource
         {
             get => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller0_Registers.PROBE_SOURCE_CAL));
         }
+        #endregion
+
+        #region CNC properties
+
+        public ON_OFF StepMode
+        {
+            get { return Controller0.CNCA.StepMode; }
+            set { Controller0.CNCA.StepMode = value; }
+
+        }
+
+        public int FeedrateOverride
+        {
+            get { return Controller0.CNCA.Percents; }
+            set { Controller0.CNCA.Percents = value; }
+
+        }
+
+        public double Feedrate
+        {
+            get
+            {
+                if (IsPrinting)
+                {
+                    double speed;
+
+                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
+                        speed = 0;
+                    else
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
+                    return speed;
+                }
+                else
+                    return _currentToolhead.Speed;
+            }
+        }
+        #endregion
+
     }
 }

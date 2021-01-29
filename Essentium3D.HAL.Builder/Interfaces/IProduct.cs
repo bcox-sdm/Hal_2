@@ -12,6 +12,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProduct
     {
+        #region Parameters
+
         /// <summary>
         /// Contains the product parameters 
         /// </summary>
@@ -33,11 +35,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         BedFindParametersType BedFindParameters { get; set; }
 
-        /// <summary>
-        /// Contatins all the status variables used for HMI
-        /// </summary>
-        IStatusHandler StatusHandler { get; set; }
+        #endregion
 
+        #region User Properties
         /// <summary>
         /// Stores the default distance to move on a relative motion of X and Y
         /// </summary>
@@ -80,11 +80,20 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Stores the current ID of the Active Tool Head
         /// </summary>
-        int ActiveToolHead { get; set; }
+        #endregion
+
+
+        #region Status Properties
         /// <summary>
-        /// List that contains all the toolheads of the product
+        /// Contatins all the status variables used for HMI
         /// </summary>
-        List<ToolHead> ToolHeads { get; }
+        IStatusHandler StatusHandler { get; set; }
+
+        /// <summary>
+        /// Returns the index of the current active toolhead
+        /// </summary>
+        int ActiveToolHead { get; set; }
+
         /// <summary>
         /// Returns true if any of the axis is in motion
         /// </summary>
@@ -102,10 +111,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         bool IsHomeSuccessful { get; }
         /// <summary>
-        /// Returns the Free space on the CNC buffer
-        /// </summary>
-        int CNCFreeSpace { get; }
-        /// <summary>
         /// Returns true if all controllers are connected
         /// </summary>
         bool IsConnected { get; }
@@ -121,10 +126,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Return the feedrate of the machine
         /// </summary>
         double Feedrate { get; }
-        /// <summary>
-        /// Sensor used to calibrate X,Y,Z Toolhead offset
-        /// </summary>
-        IDigitalInput CalibrationSensor { get;}
 
         /// <summary>
         /// Returns true if the machine is performing AutoBedLevel
@@ -145,6 +146,31 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Get the current percentage progress through a print
         /// </summary>
         double PrintProgress { get; }
+        #endregion
+
+        /// <summary>
+        /// List that contains all the toolheads of the product
+        /// </summary>
+        List<ToolHead> ToolHeads { get; }
+
+        #region Peripherals
+        /// <summary>
+        /// Sensor used to calibrate X,Y,Z Toolhead offset
+        /// </summary>
+        IDigitalInput CalibrationSensor { get; }
+
+        bool MCodeBedRequest { get; set; }
+        int MCodeBedSetpoint { get; }
+
+        bool MCodeIR1Request { get; set; }
+        int MCodeIR1Setpoint { get; }
+
+        bool MCodeIR2Request { get; set; }
+        int MCodeIR2Setpoint { get; }
+
+        bool MCodeFFRequest { get; set; }
+        int MCodeFFSetpoint { get; }
+        #endregion
 
         /// <summary>
         /// Performs a system validation and throws an exception in the case of an error
@@ -469,19 +495,26 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void OpenSafetyRelay();
 
-        bool MCodeBedRequest { get; set; }
-        int MCodeBedSetpoint { get; }
-
-        bool MCodeIR1Request { get; set; }
-        int MCodeIR1Setpoint { get; }
-
-        bool MCodeIR2Request { get; set; }
-        int MCodeIR2Setpoint { get; }
-
-        bool MCodeFFRequest { get; set; }
-        int MCodeFFSetpoint { get; }
 
         #region CNC Commands
+
+        /// <summary>
+        /// Enables or disables the step mode on the CNC
+        /// </summary>
+        ON_OFF StepMode { get; set; }
+
+        /// <summary>
+        ///  Used by the user to scale the CNC speed (and acceleration/deceleration) along the CNC path. 
+        ///  By affecting the speed and acceleration/deceleration, the feedrate override actually affects the duration of time that will be needed to perform the CNC motion.
+        /// A value of 100 (%) means that the motion will be according to the values defined in the CNC FIFO segments.
+        /// A value of 50 (%), for example, means that the CNC will be performed at twice the time that was needed to perform the nominal CNC motion as defined in the CNC FIFO.
+        /// </summary>
+        int FeedrateOverride { get; set; }
+
+        /// <summary>
+        /// Returns the Free space on the CNC buffer
+        /// </summary>
+        int CNCFreeSpace { get; }
         /// <summary>
         /// Stats the printing form CNC
         /// </summary>
@@ -507,19 +540,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void DoStepCNC();
 
-        /// <summary>
-        /// Enables or disables the step mode on the CNC
-        /// </summary>
-        ON_OFF StepMode { get; set; }
-
-        /// <summary>
-        ///  Used by the user to scale the CNC speed (and acceleration/deceleration) along the CNC path. 
-        ///  By affecting the speed and acceleration/deceleration, the feedrate override actually affects the duration of time that will be needed to perform the CNC motion.
-        /// A value of 100 (%) means that the motion will be according to the values defined in the CNC FIFO segments.
-        /// A value of 50 (%), for example, means that the CNC will be performed at twice the time that was needed to perform the nominal CNC motion as defined in the CNC FIFO.
-        /// </summary>
-        int FeedrateOverride { get; set; }
-
+        
         #endregion
     }
 }

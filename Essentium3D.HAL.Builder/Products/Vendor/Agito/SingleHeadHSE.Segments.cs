@@ -29,7 +29,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0.CNCA.Clear();
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of Segments = {_segmentList.Count}");
-            SegmentTotal = _segmentList.Count;
+            _segmentTotal = _segmentList.Count;
 
 
             Logger.WriteLine("Writing Debug File...");
