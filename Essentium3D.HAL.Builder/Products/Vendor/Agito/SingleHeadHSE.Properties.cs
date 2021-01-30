@@ -60,7 +60,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             get
             {
                 bool flag = false;
-                MainAxes.ForEach(a => flag |= a.IsInMotion);
+                _toolHeads.ForEach(t => flag |= t.IsInMotion);
                 return flag;
             }
         }
@@ -84,7 +84,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             get
             {
                 bool isHoming = false;
-                MainAxes.ForEach(a => isHoming |= a.IsHomeInProgress);
+                _toolHeads.ForEach(t => isHoming |= t.IsHoming);
                 SynchronizedAxes.ForEach(a => isHoming |= a.IsHomeInProgress);
                 return isHoming;
             }
@@ -94,10 +94,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             get
             {
-                bool isHomeSuccesful = true;
-                MainAxes.ForEach(a => isHomeSuccesful &= a.IsHomeSuccesful);
-                SynchronizedAxes.ForEach(a => isHomeSuccesful &= a.IsHomeSuccesful);
-                return isHomeSuccesful;
+                bool isHomeSuccessful = true;
+                _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
+                SynchronizedAxes.ForEach(a => isHomeSuccessful &= a.IsHomeSuccesful);
+                return isHomeSuccessful;
             }
         }
 
