@@ -25,5 +25,5 @@
   "GridN": [ 12, 8 ],
 
   "MappingMinZ": -2,
-  "BedLevelMinZ": -2
+  "BedLevelMinZ": -15
 }
