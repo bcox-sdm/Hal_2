@@ -102,7 +102,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     if (pos.Length < 3)
                     {
                         Logger.WriteLine("Auto Bed Level Points file must have 3 numbers per line.");
-                        AbortABL();
+                        AbortCalibrationRoutine();
                         return;
                     }
                     try
@@ -113,7 +113,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     catch
                     {
                         Logger.WriteLine("Auto Bed Level Points file parsing issue");
-                        AbortABL();
+                        AbortCalibrationRoutine();
                     }
                 }
             }
@@ -136,13 +136,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     });
             }
 
-            bool isZPhaseGTErr = true;
+            bool isZPhaseGTErrLimit = true;
             int iteration = 0;
             bool isIterLimitExceeded = false;
 
-            while (_mreABL.WaitOne(1) && (!isIterLimitExceeded) && isZPhaseGTErr)
+            while (_mreCalibration.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
             {
-                if (_mreCalibration.WaitOne(1) == false)
+                if (_mreCalibration.WaitOne(100) == false)
                     return;
 
                 List<Vector3> results = new List<Vector3>();
@@ -150,17 +150,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                 foreach (Vector3 point in points)
                 {
-                    if (_mreCalibration.WaitOne(1) == false)
+                    if (_mreCalibration.WaitOne(100) == false)
                         return;
 
                     Logger.WriteLine($"Moving to Z:{point.Z}");
                     Z1.MoveAbsolute(position: point.Z, speed: BedFindParameters.BedLevelingZSpeed);
                     while (Z1.IsInMotion)
                     {
-                        if (_mreCalibration.WaitOne(1) == false)
+                        if (_mreCalibration.WaitOne(100) == false)
                             return;
                     }
-                    if (_mreCalibration.WaitOne(1) == false)
+                    if (_mreCalibration.WaitOne(100) == false)
                         return;
 
 
@@ -196,7 +196,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
                     }
 
-                    if (_mreCalibration.WaitOne(1) == false)
+                    if (_mreCalibration.WaitOne(100) == false)
                         return;
 
                     double sample = GetTouchSample();
@@ -230,20 +230,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
                 // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); - Alexi
                 Z1.MoveAbsolute(points[0].Z, BedFindParameters.BedLevelingZSpeed);
-
                 while (Z1.IsInMotion)
                 {
-                    if (_mreCalibration.WaitOne(1) == false)
+                    if (_mreCalibration.WaitOne(100) == false)
                         return;
-                    Thread.Sleep(500);
                 }
-                if (_mreCalibration.WaitOne(1) == false)
+                if (_mreCalibration.WaitOne(100) == false)
                     return;
 
                 Logger.WriteLine("RESULTS = ");
-
-                if (_mreCalibration.WaitOne(1) == false)
-                    return;
 
                 BedLeveler bedLeveler = new BedLeveler();
 
@@ -268,7 +263,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 }
 
                 // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out. 
-                isZPhaseGTErr = Math.Abs(z_offsets[0]) > BedFindParameters.BedLevelingErrorLimit ||
+                isZPhaseGTErrLimit = Math.Abs(z_offsets[0]) > BedFindParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[1]) > BedFindParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[2]) > BedFindParameters.BedLevelingErrorLimit;
 
@@ -304,12 +299,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
-                if (_mreABL.WaitOne(1) == false)
-                    break;
-                Thread.Sleep(500);
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
             }
-
-            Thread.Sleep(100); // Extra sleep for safety
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
             ABLPoints.Edited = false;
             ABLIterations.Edited = false;
@@ -355,7 +349,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private string resultsDir = "";
 
         public virtual void Planarization(int toolHead = 0)
-        {            
+        {
+            _mreCalibration.Set();
+
             ToolHead currentToolhead = ToolHeads[toolHead];
 
             // Set X grid start parameter based on head
@@ -374,6 +370,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             // Move Z to safe position.
             currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
             // Start grid point aquisition. 
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
@@ -397,12 +400,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
-                if (_mreABL.WaitOne(1) == false)
-                    break;
-                Thread.Sleep(500);
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
             }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
-            Thread.Sleep(100); // Extra sleep for safety
 
             // Write results to external file. 
             using (StreamWriter outputFile = new StreamWriter(fp, false))
@@ -796,7 +799,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _currentCalibrationStage = 0;
 
             GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "LC");
-            if (!_mreCalibration.WaitOne(1))
+            if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             (r, c, maxSample) = MaxPoint(coarseResult, true); // for initial max use mean to account for noise
@@ -814,7 +817,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
             GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LF");
-            if (!_mreCalibration.WaitOne(1))
+            if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             (r, c, minSample) = MinPoint(fineResult);
@@ -832,7 +835,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startY = minY - fineInc * ((fineN - 1) / 2.0);
 
             GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LV");
-            if (!_mreCalibration.WaitOne(1))
+            if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             (r, c, minSample) = MinPoint(validationResult);
@@ -908,7 +911,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _currentCalibrationStage = 0;
 
             GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "SC");
-            if (!_mreCalibration.WaitOne(1))
+            if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             (r, c, maxSample) = MaxPoint(coarseResult);
@@ -926,7 +929,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             startY = maxY - fineInc * ((fineN - 1) / 2.0);
 
             GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "SF");
-            if (!_mreCalibration.WaitOne(1))
+            if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             (r, c, maxSample) = MaxPoint(fineResult);
@@ -1008,7 +1011,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // restore limits
             ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
 
-            if (!_mreCalibration.WaitOne(1))
+            if (!_mreCalibration.WaitOne(100))
             {
                 Logger.WriteLine("Aborting");
                 return (-1, -1, -1);
@@ -1032,7 +1035,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             // restore limits
             ToolHeads[1].X.SetPositionLimits(ToolHeads[1].X.InitialConfiguration.MinPositionLimit, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
 
-            if (!_mreCalibration.WaitOne(1))
+            if (!_mreCalibration.WaitOne(100))
             {
                 Logger.WriteLine("Aborting");
                 return (-1, -1, -1);

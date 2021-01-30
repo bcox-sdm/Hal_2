@@ -15,8 +15,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        private ManualResetEvent _mreDualHead = new ManualResetEvent(true);
-
         double triggerDist0, triggerDist1;
         public override void StartABL()
         {
@@ -39,18 +37,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Logger.WriteLine($"Parking T1");
 
             Logger.WriteLine($"Moving Z down");
-            Z1.MoveRelative(Directions.POSITIVE, MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed);
+            Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
             while (Z1.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(1) == false)
+                if (_mreCalibration.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(1) == false)
+            if (_mreCalibration.WaitOne(100) == false)
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
-            ToolHeads[1].X.MoveAbsolute(position: ToolHeads[1].X.InitialConfiguration.HomePosition, speed: MachineParameters.BedLevelingXYSpeed);
-            ToolHeads[1].Y.MoveAbsolute(position: ToolHeads[1].Y.InitialConfiguration.HomePosition, speed: MachineParameters.BedLevelingXYSpeed);
+            ToolHeads[1].X.MoveAbsolute(position: ToolHeads[1].X.InitialConfiguration.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            ToolHeads[1].Y.MoveAbsolute(position: ToolHeads[1].Y.InitialConfiguration.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
             while (ToolHeads[1].X.IsInMotion || ToolHeads[1].Y.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -67,6 +65,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public override void Planarization(int toolHead = 0)
         {
+            _mreCalibration.Set();
+
             // Set trig distance.
             LoadTriggerDist();
             ToolHeads[0].TriggerDistance = triggerDist0;
@@ -79,8 +79,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             Logger.WriteLine($"Moving Z down:{BedFindParameters.BedLevelingZSafeDistance}");
 
-            _mreDualHead.Set();
-
             // Move unused head out of way.
             ActiveToolHead = toolHead == 0 ? 1 : 0;
             ZSpeed = BedFindParameters.BedLevelingZSpeed;
@@ -91,14 +89,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             while (Z1.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion | ToolHeads[ActiveToolHead].Y.IsInMotion)
             {
-                if (_mreDualHead.WaitOne(1) == false)
-                    break; // Do we need some message here?
-                Thread.Sleep(500);
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
             }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
             base.Planarization(toolHead);
-
-            _mreDualHead.Reset();
         }
 
         private void LoadTriggerDist()
