@@ -231,11 +231,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void Park();
 
-        //TODO: REMOVE Permits
-        bool PermitABL();
-        bool PermitPark();
-        bool PermitRunning();
-
         /// <summary>
         /// Routine to initialize the machine
         /// </summary>

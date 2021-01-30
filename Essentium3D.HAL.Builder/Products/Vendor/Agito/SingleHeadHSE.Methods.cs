@@ -524,23 +524,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MoveToPoint(X, Y, Z, true);
         }
 
-        public bool PermitABL()
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool PermitPark()
-        {
-            return true;
-            throw new NotImplementedException();
-        }
-
-        public bool PermitRunning()
-        {
-            return true;
-            throw new NotImplementedException();
-        }
-
         public void RecoverMachine()
         {
             MainAxes.ForEach(a => a.Reset());
