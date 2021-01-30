@@ -1,0 +1,16 @@
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Interfaces
+{
+    public interface IExtruderHSE : IAxisHSE
+    {
+         // For future Exturder only functions
+    }
+}
+

@@ -92,7 +92,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Returns the index of the current active toolhead
         /// </summary>
-        int ActiveToolHead { get; set; }
+        int ActiveToolHeadId { get; set; }
 
         /// <summary>
         /// Returns true if any of the axis is in motion
@@ -151,7 +151,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// List that contains all the toolheads of the product
         /// </summary>
-        List<ToolHead> ToolHeads { get; }
+        List<IToolHeadHSE> ToolHeads { get; }
+
+        /// <summary>
+        /// Returns current activated ToolHead
+        /// </summary>
+        IToolHeadHSE CurrentToolHead { get; }
 
         #region Peripherals
         /// <summary>
@@ -325,14 +330,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="temp"></param>
         void SetStandbyTemp(double temp);
-
-        /// <summary>
-        /// Returns the specified Axis
-        /// </summary>
-        /// <param name="axis"></param>
-        /// <param name="toolId"></param>
-        /// <returns></returns>
-        Axis GetToolHeadAxis(string axis, int toolId);
 
         //TODO: Move Print Progress to printer image
         /// <summary>

@@ -60,10 +60,10 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 //Configure and Prepare CNC
                 product.StepMode = ON_OFF.OFF;
                 product.FeedrateOverride = 100;
-                product.ActiveToolHead = 0;
+                product.ActiveToolHeadId = 0;
                 product.EnableHeater();
                 product.SetHeaterTemp(220);
-                product.ActiveToolHead = 1;
+                product.ActiveToolHeadId = 1;
                 product.EnableHeater();
                 product.SetHeaterTemp(220);
                 product.FileDirectory = "Gcodes\\";
@@ -88,9 +88,9 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
 
                 }
 
-                product.ActiveToolHead = 0;
+                product.ActiveToolHeadId = 0;
                 product.DisableHeater();
-                product.ActiveToolHead = 1;
+                product.ActiveToolHeadId = 1;
                 product.DisableHeater();
 
                 Logger.WriteLine($" X0 Pos:{product.ToolHeads[0].X.Position:00.00} Vel:{product.ToolHeads[0].X.Velocity:00.00}," +

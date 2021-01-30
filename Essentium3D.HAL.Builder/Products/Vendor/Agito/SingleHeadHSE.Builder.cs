@@ -114,11 +114,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Controller0Axes = new List<Axis> { X0, Y0, Z1, E0 };
             Controller2Axes = new List<Axis> { Z2, Z3, H0 };
 
-            MainAxes = new List<MainAxis> { X0, Y0, Z1};
+            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z1};
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
 
-            Heaters = new List<Heater> { H0 };
-            Extruders = new List<Extruder> { E0 };
+            Heaters = new List<AgitoHeater> { H0 };
+            Extruders = new List<AgitoExtruder> { E0 };
         }
 
         /// <summary>
@@ -180,16 +180,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public virtual void CreateToolHead()
         {
-
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X0, Y0, Z1 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}"));
-             
-            ToolHeads[0].PartFan = new SlowPWM(Messenger0,
+            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z1 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            _toolHeads.Add(T0);
+            T0._partFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T0_ENABLE),
                                 new Register(Controller0_Registers.PART_FAN_T0_DUTY));
-            ToolHeads[0].Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T0);
-            ToolHeads[0].Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T0);
-            ToolHeads[0].Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T0);
-            ToolHeads[0].TriggerDistance = MachineParameters.TriggerDistance_T0;
+            T0.Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T0);
+            T0.Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T0);
+            T0.Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T0);
+            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
 
         }
 
@@ -228,7 +227,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public virtual void CreateStatus()
         {
-            StatusHandler = new AgitoStatusHandler(Controllers, ToolHeads, new List<Messenger> { Messenger0, Messenger2}, SynchronizedAxes, this);
+            StatusHandler = new AgitoStatusHandler(Controllers, _toolHeads, new List<Messenger> { Messenger0, Messenger2}, SynchronizedAxes, this);
         }
     }
 }

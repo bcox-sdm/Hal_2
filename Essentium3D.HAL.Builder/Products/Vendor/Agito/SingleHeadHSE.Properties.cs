@@ -10,6 +10,7 @@ using MathNet.Numerics;
 using System;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
+using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
@@ -45,9 +46,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public string FileName { get; set; }
 
-        public int ActiveToolHead { get; set; } = 0;
+        public int ActiveToolHeadId { get; set; } = 0;
 
-
+        public IToolHeadHSE CurrentToolHead => _currentToolhead;
         #endregion
 
         #region Status Properties
@@ -128,22 +129,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Main Axes
         /// </summary>
-        internal List<MainAxis> MainAxes { get; set; }
+        internal List<AgitoMainAxis> MainAxes { get; set; }
 
         /// <summary>
         /// Heaters
         /// </summary>
-        internal List<Heater> Heaters { get; set; }
+        internal List<AgitoHeater> Heaters { get; set; }
 
         /// <summary>
         /// Extruders
         /// </summary>
-        internal List<Extruder> Extruders { get; set; }
+        internal List<AgitoExtruder> Extruders { get; set; }
 
         /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
-        internal MainAxis X0, Y0, Z1;
+        internal AgitoMainAxis X0, Y0, Z1;
         /// <summary>
         /// Bed Axes
         /// </summary>
@@ -152,12 +153,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// T0 Extruder
         /// </summary>
-        internal Extruder E0;
+        internal AgitoExtruder E0;
 
         /// <summary>
         /// T0 Heater
         /// </summary>
-        internal Heater H0;
+        internal AgitoHeater H0;
+
+        internal AgitoToolhead T0;
 
         /// <summary>
         /// Controller #0 contains the main axes of T0 and the lead Z axis
@@ -207,12 +210,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         private int _segmentTotal { get; set; } = 0;
 
-        private ToolHead _currentToolhead => ToolHeads[ActiveToolHead];
+        internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
 
         #endregion
 
-        public List<ToolHead> ToolHeads { get; set; } = new List<ToolHead>();
+        public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
 
+        internal List<AgitoToolhead> _toolHeads = new List<AgitoToolhead>();
         #region Peripheral properties
 
         public IDigitalInput CalibrationSensor { get; internal set; }

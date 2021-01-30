@@ -12,17 +12,28 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class MainAxis : Axis, IAxisHSE
+    public class AgitoMainAxis : Axis, IMainAxisHSE
     {
         public HSE_AxisID ID { get; }
         public IDigitalInput HomeSensor { get; }
+        public double HomePosition { get; set; }
 
-        public MainAxis(AxisConfiguration configuration, Messenger axisMessenger, HSE_AxisID axisId) : base(configuration, axisMessenger)
+        public double MaxPositionLimit { get; }
+
+        public double MinPositionLimit { get; }
+
+        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, HSE_AxisID axisId) : base(configuration, axisMessenger)
         {
             HomeSensor = new DigitalInput(this, configuration.HomeSensorInput);
+            HomePosition = configuration.HomePosition;
+            MaxPositionLimit = configuration.MaxPositionLimit;
+            MinPositionLimit = configuration.MinPositionLimit;
             ID = axisId;
         }
 
-        
+        public void SetPosition(double position)
+        {
+            base.SetPosition(position);
+        }
     }
 }

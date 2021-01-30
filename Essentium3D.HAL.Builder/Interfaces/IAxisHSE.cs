@@ -1,4 +1,5 @@
-﻿using Essentium3D.HAL.Builder.Products.HSE_Components;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Products.HSE_Components;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,8 +8,23 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IAxisHSE
+    public interface IAxisHSE 
     {
         HSE_AxisID ID { get; }
+        bool IsInMotion { get; }
+        double Position { get; }
+        double Velocity { get; }
+
+        void MoveAbsolute(double position, double speed);
+        void MoveRelative(Directions directions, double distance, double speed);
+        void SetPositionLimits(double revLim, double fwdLim);
+        void SetPosition(double homePosition);
+        void Disable();
+        void Enable();
+        void JogVelocity(Directions direction, double speed);
+        void Stop();
+        void Abort();
+
+        void Reset();
     }
 }

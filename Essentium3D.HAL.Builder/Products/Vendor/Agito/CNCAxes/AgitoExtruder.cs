@@ -12,7 +12,7 @@ using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Extruder : Axis, IAxisHSE, IExtruderConvertable
+    public class AgitoExtruder : Axis, IExtruderHSE, IExtruderConvertable
     {
 
         public List<Register> Registers { get; set; }
@@ -40,10 +40,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             }
         }
 
-        public Extruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID axisId) : base(configuration, messenger)
+        public AgitoExtruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID extruderID) : base(configuration, messenger)
         {
             Registers = new List<Register>();
-            ID = axisId;
+            ID = extruderID;
+        }
+
+
+        public void SetPosition(double position)
+        {
+            base.SetPosition(position, useEncoder: false);
         }
     }
 }

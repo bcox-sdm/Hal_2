@@ -172,6 +172,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     if (_mreCalibration.WaitOne(100) == false)
                         return;
 
+                    Thread.Sleep(100); // Extra sleep for safety
 
                     Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
                     _currentToolhead.X.MoveAbsolute(position: point.X, speed: BedFindParameters.BedLevelingXYSpeed);
@@ -469,7 +470,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             Matrix<double> samples = new DenseMatrix(numY, numX);
 
-            ToolHead currentToolhead = toolHead < 0 ? ToolHeads[ActiveToolHead] : ToolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _mreCalibration.Set();
 
@@ -494,7 +495,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
 
-            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+            while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -518,7 +519,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     // Move to safe Z
                     currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
-                    while (currentToolhead.Z.IsInMotion)
+                    while (currentToolhead._z.IsInMotion)
                     {
                         if (!_mreCalibration.WaitOne(100))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -554,7 +555,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             //Console.Write(".");
                         }
 
-                        while (currentToolhead.Z.IsInMotion)
+                        while (currentToolhead._z.IsInMotion)
                         {
                             if (!_mreCalibration.WaitOne(100))
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -582,7 +583,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             samples[numY - y - 1, x] = sample;
                         }
 
-                        while (currentToolhead.Z.IsInMotion)
+                        while (currentToolhead._z.IsInMotion)
                         {
                             if (!_mreCalibration.WaitOne(100))
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -591,14 +592,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                         // Move to safe Z
                         currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
-                        while (currentToolhead.Z.IsInMotion)
+                        while (currentToolhead._z.IsInMotion)
                         {
                             if (!_mreCalibration.WaitOne(100))
                                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                         }
                     }
 
-                    avgSamples.Add((xc, yc, cumsum / nSamples));
+                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples));
 
                     // Don't shift on last point
                     if (y < (numY - 1))
@@ -608,7 +609,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             incY, BedFindParameters.BedLevelingXYSpeed);
                     }
 
-                    while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+                    while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
                     {
                         if (!_mreCalibration.WaitOne(100))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -670,7 +671,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadAutoCalibration(int toolHead = -1)
         {
-            int useToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
             double startX;
             double startY;
@@ -709,7 +710,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1)
         {
-            int useToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
             double startX;
             double startY;
@@ -809,14 +810,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             int r, c;
             double minX, minY, maxX, maxY;
 
-            ToolHead currentToolhead = toolHead < 0 ? ToolHeads[ActiveToolHead] : ToolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead: _toolHeads[toolHead];
 
             // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHead;
-            ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
+            int tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
             SetHeaterTemp(refTemp);
             EnableHeater();
-            ActiveToolHead = tmpTool;
+            ActiveToolHeadId = tmpTool;
             
             _totalCalibrationStages = 3;
 
@@ -875,7 +876,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
-            while (currentToolhead.Z.IsInMotion)
+            while (currentToolhead._z.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
@@ -884,18 +885,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
 
-            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+            while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
 
             // cooldown
-            tmpTool = ActiveToolHead;
-            ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
+            tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
             SetHeaterTemp(0);
             DisableHeater();
-            ActiveToolHead = tmpTool;
+            ActiveToolHeadId = tmpTool;
 
             return (minX, minY, maxSample);
         }
@@ -921,14 +922,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             int r, c;
             double maxX, maxY;
 
-            ToolHead currentToolhead = toolHead < 0 ? ToolHeads[ActiveToolHead] : ToolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHead;
-            ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
+            int tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
             SetHeaterTemp(refTemp);
             EnableHeater();
-            ActiveToolHead = tmpTool;
+            ActiveToolHeadId = tmpTool;
 
             _totalCalibrationStages = 2;
 
@@ -970,7 +971,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
-            while (currentToolhead.Z.IsInMotion)
+            while (currentToolhead._z.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
@@ -979,18 +980,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
 
-            while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+            while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
             
             // cool down hozzle
-            tmpTool = ActiveToolHead;
-            ActiveToolHead = toolHead < 0 ? ActiveToolHead : toolHead;
+            tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
             SetHeaterTemp(0);
             DisableHeater();
-            ActiveToolHead = tmpTool;
+            ActiveToolHeadId = tmpTool;
 
             return (bcx, bcy, maxSample);
         }
@@ -1015,7 +1016,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
 
             // setup limits to allow free movement to button
-            ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
+            T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
 
             _totalHeadsCalibrating = 2;
             _currentProbeSample = 0;
@@ -1034,7 +1035,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
 
             // restore limits
-            ToolHeads[0].X.SetPositionLimits(ToolHeads[0].X.InitialConfiguration.MinPositionLimit, ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
+            T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
 
             if (!_mreCalibration.WaitOne(100))
             {
@@ -1043,7 +1044,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
 
             // setup limits to allow free movement to button
-            ToolHeads[1].X.SetPositionLimits(startX1 - 50, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+            _toolHeads[1]._x.SetPositionLimits(startX1 - 50, _toolHeads[1]._x.MaxPositionLimit);
 
             _currentHeadCalibrating = 1;
 
@@ -1058,7 +1059,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
 
             // restore limits
-            ToolHeads[1].X.SetPositionLimits(ToolHeads[1].X.InitialConfiguration.MinPositionLimit, ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+            _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
 
             if (!_mreCalibration.WaitOne(100))
             {

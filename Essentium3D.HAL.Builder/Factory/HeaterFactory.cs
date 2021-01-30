@@ -16,7 +16,7 @@ using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
-    public sealed class HeaterFactory : IFactory<Heater>
+    public sealed class HeaterFactory : IFactory<AgitoHeater>
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}";
         #region Singleton
@@ -38,18 +38,18 @@ namespace Essentium3D.HAL.Builder.Factory
 
         }
         #endregion
-        public Heater Create(string propertiesConfigurationFile, Messenger messenger)
+        public AgitoHeater Create(string propertiesConfigurationFile, Messenger messenger)
         {
             throw new NotImplementedException();
         }
 
-        public Heater Create(string configurationPropertiesFile, Messenger axisMessenger, Messenger cncMessenger)
+        public AgitoHeater Create(string configurationPropertiesFile, Messenger axisMessenger, Messenger cncMessenger)
         {
             AxisConfiguration configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
             Enum.TryParse(configuration.CNCName, out HSE_HeaterID id);
 
-            return new Heater(configuration, axisMessenger, cncMessenger, id);
+            return new AgitoHeater(configuration, axisMessenger, cncMessenger, id);
         }
     }
 }

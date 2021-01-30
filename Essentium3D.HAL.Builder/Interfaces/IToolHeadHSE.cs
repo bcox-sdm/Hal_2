@@ -14,26 +14,21 @@ namespace Essentium3D.HAL.Builder.Interfaces
     public interface IToolHeadHSE
     {
         HSE_ToolHeadID ID { get; }
-        Heater Heater { get; }
-        Extruder Extruder { get; }
-        MainAxis X { get; }
-        MainAxis Y { get; }
-        MainAxis Z { get; }
-        SlowPWM PartFan { get; }
+        IHeaterHSE Heater { get; }
+        IExtruderHSE Extruder { get; }
+        IMainAxisHSE X { get; }
+        IMainAxisHSE Y { get; }
+        IMainAxisHSE Z { get; }
+        IPulseWidthModulation PartFan { get; }
         double Speed { get; }
         double TriggerDistance { get; set; }
         double ParkEDistance { get; set; }
         double ParkXPosition { get; set; }
         double ParkYPosition { get; set; }
         double ParkZDistance { get; set; }
-        Axis GetAxisByKey(char cncKey);
         IDigitalInput TouchSensor { get; }
         IDigitalInput HozzleSafetyStatus { get; }
         IDigitalOutput HozzleSafetyRelay { get; set; }
-
-
-        
-
-        
+        double[] Offsets { get; set; }
     }
 }

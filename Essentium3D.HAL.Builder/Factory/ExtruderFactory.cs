@@ -16,7 +16,7 @@ using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
-    public sealed class ExtruderFactory : IFactory<Extruder>
+    public sealed class ExtruderFactory : IFactory<AgitoExtruder>
     {
         #region Singleton
         private static ExtruderFactory instance = new ExtruderFactory();
@@ -43,14 +43,14 @@ namespace Essentium3D.HAL.Builder.Factory
             throw new NotImplementedException();
         }
         */
-        public Extruder Create(string configurationPropertiesFile, Messenger messenger)
+        public AgitoExtruder Create(string configurationPropertiesFile, Messenger messenger)
         {
             AxisConfiguration configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
 
             Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
 
-            return new Extruder(configuration, messenger, id);
+            return new AgitoExtruder(configuration, messenger, id);
         }
     }
 }

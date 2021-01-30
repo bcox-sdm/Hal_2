@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Agito.Domain.Configuration
 {
-    public class InitialValuesToolHeadConfiguration
+    public class ToolHeadConfiguration
     {
         public int Id { get; set; }
         public double Offset_X { get; set; }

@@ -1,7 +1,9 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Parameters;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -57,9 +59,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            ActiveToolHead = 0;
+            ActiveToolHeadId = 0;
             base.StartABL();
 
+            
             //TODO: Calibration process
         }
 
@@ -107,6 +110,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             
             triggerDist0 = machineParameters.TriggerDistance_T0;
             triggerDist1 = machineParameters.TriggerDistance_T1;
+
         }
 
     }

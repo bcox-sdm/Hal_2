@@ -1,4 +1,5 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        
+
+        public AgitoMainAxis X1, Y1; // gantry and head 
+        public AgitoExtruder E1;
+        public AgitoHeater H1;
+        public AgitoToolhead T1;
+
     }
 }

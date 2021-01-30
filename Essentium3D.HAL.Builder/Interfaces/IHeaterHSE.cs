@@ -14,5 +14,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void Disable();
         void SetTemp(double temp);
         double GetTemp();
+        double GetSetPoint();
     }
 }

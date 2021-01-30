@@ -20,7 +20,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public IBedStatus BedStatus { get; private set; }
         public IMiscStatus MiscStatus { get; private set; }
 
-        private readonly List<ToolHead> _toolHeads;
+        private readonly List<AgitoToolhead> _toolHeads;
         private readonly List<Axis> _syncAxes;
         private readonly List<Messenger> _messengers;
         private CNC _cnc;
@@ -33,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         List<string> _BulkMessageList = new List<string>();
 
 
-        public AgitoStatusHandler(List<Controller> controllers, List<ToolHead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product)
+        public AgitoStatusHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product)
         {
             _toolHeads = toolheads;
             _messengers = messengers;
@@ -90,7 +90,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         private void CreateAgitoStatusItems()
         {
             //ToolHead Status
-            foreach (ToolHead toolHead in _toolHeads)
+            foreach (AgitoToolhead toolHead in _toolHeads)
             {
                 AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
 

@@ -17,7 +17,7 @@ using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Factory
 {
-    public sealed class MainAxisFactory : IFactory<MainAxis>
+    public sealed class MainAxisFactory : IFactory<AgitoMainAxis>
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}"; //TODO: remove once tested
         #region Singleton
@@ -39,13 +39,13 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public MainAxis Create(string configurationPropertiesFile, Messenger messenger)
+        public AgitoMainAxis Create(string configurationPropertiesFile, Messenger messenger)
         {
             AxisConfiguration configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
             Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
 
-            return new MainAxis(configuration, messenger, id);
+            return new AgitoMainAxis(configuration, messenger, id);
         }
 
     }

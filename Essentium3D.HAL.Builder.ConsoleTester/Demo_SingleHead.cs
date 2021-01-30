@@ -60,7 +60,7 @@ namespace Essentium3D.HAL.Builder.ConsoleTester
                 product.StepMode = ON_OFF.OFF;
                 product.FeedrateOverride = 100;
 
-                product.ActiveToolHead = 0;
+                product.ActiveToolHeadId = 0;
                 product.EnableHeater();
                 product.SetHeaterTemp(220);
                 product.FileDirectory = "Gcodes\\";

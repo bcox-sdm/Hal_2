@@ -17,9 +17,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
 
 
-        public MainAxis X1, Y1; // gantry and head 
-        public Extruder E1;
-        public Heater H1;
 
         public override void CreateAxes()
         {
@@ -35,7 +32,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             base.CreateAxesList();
             Controller0Axes.AddRange(new List<Axis> { X1, Y1, E1});
             Controller2Axes.AddRange(new List<Axis> { H1 });
-            MainAxes.AddRange(new List<MainAxis> { X1, Y1 });
+            MainAxes.AddRange(new List<AgitoMainAxis> { X1, Y1 });
             Heaters.Add(H1);
             Extruders.Add(E1);
         }
@@ -79,14 +76,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreateToolHead()
         {
             base.CreateToolHead();
-            ToolHeads.Add(ToolheadFactory.Instance.Create(new List<MainAxis> { X1, Y1, Z1 }, E1, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}"));
-            ToolHeads[1].PartFan = new SlowPWM(Messenger0,
+            T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X1, Y1, Z1 }, E1, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            _toolHeads.Add(T1);
+            T1._partFan = new SlowPWM(Messenger0,
                                 new Register(Controller0_Registers.PART_FAN_T1_ENABLE),
                                 new Register(Controller0_Registers.PART_FAN_T1_DUTY));
-            ToolHeads[1].Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T1);
-            ToolHeads[1].Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T1);
-            ToolHeads[1].Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T1);
-            ToolHeads[1].TriggerDistance = MachineParameters.TriggerDistance_T1;
+            T1.Reg_StartTouchRoutine = new Register(Controller0_Registers.START_TOUCH_ROUTINE_T1);
+            T1.Reg_TouchDone = new Register(Controller0_Registers.TOUCH_DONE_T1);
+            T1.Reg_TouchSample = new Register(Controller0_Registers.SAMPLE_T1);
+            T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
         }
 
     }

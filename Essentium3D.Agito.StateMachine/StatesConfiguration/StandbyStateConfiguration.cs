@@ -71,7 +71,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             Logger.WriteLine("In Standby OnPrintDone");
             try
             {
-                foreach (ToolHead toolHead in _product.ToolHeads)
+                foreach (IToolHeadHSE toolHead in _product.ToolHeads)
                 {
                     _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
                     _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);

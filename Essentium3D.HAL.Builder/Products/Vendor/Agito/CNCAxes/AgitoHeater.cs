@@ -12,7 +12,7 @@ using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class Heater : Axis, IHeaterHSE, IHeaterConvertable
+    public class AgitoHeater : Axis, IHeaterHSE, IHeaterConvertable
     {
         public List<Register> Registers { get;  set; }
         public Messenger CncMessenger { get; set; }
@@ -50,14 +50,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             }
         }
 
-        public Heater(AxisConfiguration configuration, Messenger axisMessenger, HSE_HeaterID heaterID) : base(configuration, axisMessenger)
+        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, HSE_HeaterID heaterID) : base(configuration, axisMessenger)
         {
             Registers = new List<Register>();
             HeaterID = heaterID;
             this.ConFltMaskList = new List<ConFlt> { ConFlt.POS_ERROR_LIMIT, ConFlt.VEL_ERROR_LIMIT };
         }
 
-        public Heater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger, HSE_HeaterID heaterID) : this(configuration, axisMessenger, heaterID)
+        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger, HSE_HeaterID heaterID) : this(configuration, axisMessenger, heaterID)
         {
             this.CncMessenger = cncMessenger;
         }
@@ -71,6 +71,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public double GetTemp()
         {
             return CncMessenger.GetRegister<int>(Reg_Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+        }
+
+        public double GetSetPoint()
+        {
+            return CncMessenger.GetRegister<int>(Reg_TemperatureReference.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
         }
     }
 }

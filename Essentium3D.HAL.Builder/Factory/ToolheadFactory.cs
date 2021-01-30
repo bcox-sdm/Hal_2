@@ -45,10 +45,10 @@ namespace Essentium3D.HAL.Builder.Factory
         }
         #endregion
 
-        public ToolHead Create(List<MainAxis> axes, Extruder extruder, Heater heater, string configurationPropertiesFile)
+        public AgitoToolhead Create(List<AgitoMainAxis> axes, AgitoExtruder extruder, AgitoHeater heater, string configurationPropertiesFile)
         {
-            InitialValuesToolHeadConfiguration toolheadConfig = JsonConvert.DeserializeObject<InitialValuesToolHeadConfiguration>(File.ReadAllText(configurationPropertiesFile));
-            return new ToolHead(axes, extruder, heater, toolheadConfig);
+            ToolHeadConfiguration toolheadConfig = JsonConvert.DeserializeObject<ToolHeadConfiguration>(File.ReadAllText(configurationPropertiesFile));
+            return new AgitoToolhead(axes, extruder, heater, toolheadConfig);
         }
 
     }

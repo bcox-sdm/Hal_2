@@ -206,7 +206,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
 
             IStatusHandler status = StatusHandler;
-            IToolHeadStatus statusToolHead = StatusHandler.ToolHeadStatusList[ActiveToolHead];
+            IToolHeadStatus statusToolHead = StatusHandler.ToolHeadStatusList[ActiveToolHeadId];
             ICNCStatus statusCNC = StatusHandler.CNCStatus;
             IBedStatus statusBed = StatusHandler.BedStatus;
 
@@ -277,7 +277,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 JogVelocityZ = ZSpeed,
                 MidasVersion = "Agito",
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
-                OffSet = ToolHeads[ActiveToolHead].TriggerDistance,
+                OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
                 PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
                 Pause = false,
@@ -285,24 +285,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 PositionLimits = new List<LimitValues>( new LimitValues[] {
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
-                        MaxMeasuredValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MaxPositionLimit,
-                        MinMeasuredValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MinPositionLimit,
-                        MaxTargetValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MaxPositionLimit,
-                        MinTargetValue = ToolHeads[ActiveToolHead].X.InitialConfiguration.MinPositionLimit
+                        MaxMeasuredValue = _currentToolhead.X.MaxPositionLimit,
+                        MinMeasuredValue = _currentToolhead.X.MinPositionLimit,
+                        MaxTargetValue = _currentToolhead.X.MaxPositionLimit,
+                        MinTargetValue = _currentToolhead.X.MinPositionLimit
                     },
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
-                        MaxMeasuredValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MaxPositionLimit,
-                        MinMeasuredValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MinPositionLimit,
-                        MaxTargetValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MaxPositionLimit,
-                        MinTargetValue = ToolHeads[ActiveToolHead].Y.InitialConfiguration.MinPositionLimit
+                        MaxMeasuredValue = _currentToolhead.Y.MaxPositionLimit,
+                        MinMeasuredValue = _currentToolhead.Y.MinPositionLimit,
+                        MaxTargetValue = _currentToolhead.Y.MaxPositionLimit,
+                        MinTargetValue = _currentToolhead.Y.MinPositionLimit
                     },
                     new LimitValues {
                         Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
-                        MaxMeasuredValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MaxPositionLimit,
-                        MinMeasuredValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MinPositionLimit,
-                        MaxTargetValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MaxPositionLimit,
-                        MinTargetValue = ToolHeads[ActiveToolHead].Z.InitialConfiguration.MinPositionLimit
+                        MaxMeasuredValue = _currentToolhead.Z.MaxPositionLimit,
+                        MinMeasuredValue = _currentToolhead.Z.MinPositionLimit,
+                        MaxTargetValue = _currentToolhead.Z.MaxPositionLimit,
+                        MinTargetValue = _currentToolhead.Z.MinPositionLimit
                     }
                 } ),
                 PositionX = statusToolHead.PositionX.Value,
@@ -312,16 +312,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 {
                     ExtrucionCompensation = 1,
                     LayerCorrectionAmount = 0,
-                    ParkPositionE = ToolHeads[ActiveToolHead].ParkEDistance,
-                    ParkPositionX = ToolHeads[ActiveToolHead].ParkXPosition,
-                    ParkPositionY = ToolHeads[ActiveToolHead].ParkYPosition,
-                    ParkPositionZ = ToolHeads[ActiveToolHead].ParkZDistance,
+                    ParkPositionE = _currentToolhead.ParkEDistance,
+                    ParkPositionX = _currentToolhead.ParkXPosition,
+                    ParkPositionY = _currentToolhead.ParkYPosition,
+                    ParkPositionZ = _currentToolhead.ParkZDistance,
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = ActiveToolHead == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
+                    StandByTempetureH1 = ActiveToolHeadId == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
-                    UtilityPositionX = ToolHeads[ActiveToolHead].ParkXPosition,
-                    UtilityPositionY = ToolHeads[ActiveToolHead].ParkYPosition,
+                    UtilityPositionX = _currentToolhead.ParkXPosition,
+                    UtilityPositionY = _currentToolhead.ParkYPosition,
                     UtilityPositionZ = 50
                 },
                 PrintFile = "",
@@ -360,7 +360,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             SyncAxes_Home();
             Z1.Home();
             Thread.Sleep(ProductParameters.HomeWaitZ); 
-            foreach(MainAxis axis in MainAxes)
+            foreach(AgitoMainAxis axis in MainAxes)
             {
                 if (axis == Z1)
                     continue;
@@ -379,12 +379,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ReloadMachineParameters();
 
             //Set Limits,
-            foreach (ToolHead th in ToolHeads)
+            foreach (AgitoToolhead th in _toolHeads)
             {
-                th.X.SetPositionLimits(th.X.InitialConfiguration.MinPositionLimit, th.X.InitialConfiguration.MaxPositionLimit);
-                th.Y.SetPositionLimits(th.Y.InitialConfiguration.MinPositionLimit, th.Y.InitialConfiguration.MaxPositionLimit);
-                th.X.SetPosition(th.X.InitialConfiguration.HomePosition);
-                th.Y.SetPosition(th.Y.InitialConfiguration.HomePosition);
+                th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
+                th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
+                th._x.SetPosition(th.X.HomePosition);
+                th.Y.SetPosition(th.Y.HomePosition);
                 
             }
 
@@ -405,7 +405,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z2.Enable();
             Z3.Enable();
 
-            // Set limits
+            // Set limits_currentToolhead
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
@@ -429,23 +429,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
         {
-            ToolHeads[ActiveToolHead].Z.MoveAbsolute(z, ZSpeed);
-            while (safeZFirst & ToolHeads[ActiveToolHead].Z.IsInMotion)
+            _currentToolhead.Z.MoveAbsolute(z, ZSpeed);
+            while (safeZFirst & _currentToolhead.Z.IsInMotion)
             {
                 //TODO: Remove while loop
                 Thread.Sleep(500);
             }
-            if (ToolHeads[ActiveToolHead].Z.ConFlt != ConFlt.NO_FAULT)
+            if (_currentToolhead._z.ConFlt != ConFlt.NO_FAULT)
                 return;
-            ToolHeads[ActiveToolHead].X.MoveAbsolute(x, XYSpeed);
-            ToolHeads[ActiveToolHead].Y.MoveAbsolute(y, XYSpeed);
+            _currentToolhead.X.MoveAbsolute(x, XYSpeed);
+            _currentToolhead.Y.MoveAbsolute(y, XYSpeed);
         }
 
         public void MoveRelative(MoveRelativeCommand distances)
         {
-            ToolHeads[ActiveToolHead].X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
-            ToolHeads[ActiveToolHead].Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
-            ToolHeads[ActiveToolHead].Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? this.ZSpeed : distances.ZSpeed);
+            _currentToolhead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
+            _currentToolhead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
+            _currentToolhead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? this.ZSpeed : distances.ZSpeed);
         }
 
         public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
@@ -516,10 +516,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void Park()
         {
-            double E = ToolHeads[ActiveToolHead].ParkEDistance;
-            double X = ToolHeads[ActiveToolHead].ParkXPosition;
-            double Y = ToolHeads[ActiveToolHead].ParkYPosition;
-            double Z = ToolHeads[ActiveToolHead].ParkZDistance;
+            double E = _currentToolhead.ParkEDistance;
+            double X = _currentToolhead.ParkXPosition;
+            double Y = _currentToolhead.ParkYPosition;
+            double Z = _currentToolhead.ParkZDistance;
 
             MoveToPoint(X, Y, Z, true);
         }
@@ -564,7 +564,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 if (counter++ > 3)
                     throw new Exception("Not possible to Abort Sync Axes");
             }
-            ToolHeads.ForEach(th => th.ConfigureRTD());
+            _toolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Disable();
             //Z1.SetPosition(0);
@@ -575,7 +575,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
 
             // Close all relays
-            ToolHeads.ForEach(t =>
+            _toolHeads.ForEach(t =>
             {
                 t.HozzleSafetyRelay.Set(true);
                 Thread.Sleep(100);
@@ -587,15 +587,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void SetHeaterTemp(double temp)
         {
-            ToolHeads[ActiveToolHead].Heater.SetTemp(temp);
+            _currentToolhead.Heater.SetTemp(temp);
         }
 
         public double GetHeaterTemp(int toolHead)
         {
-            if (ToolHeads.Count > toolHead)
+            if (_toolHeads.Count > toolHead)
             {
-                Heater heater = ToolHeads[toolHead].Heater;
-                return Controller0.GetRegister<int>(heater.Reg_Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+                return _toolHeads[toolHead].Heater.GetTemp();
             }
             return 0.0;
         }
@@ -617,7 +616,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public Axis GetToolHeadAxis(string axis, int toolId)
         {
-            return ToolHeads[toolId].GetAxisByKey(axis[0]);
+            return _toolHeads[toolId].GetAxisByKey(axis[0]);
         }
 
         public string ReportHomeError()
@@ -712,12 +711,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void DisableHeater()
         {
-            ToolHeads[ActiveToolHead].Heater.Disable();
+            _currentToolhead.Heater.Disable();
         }
 
         public void EnableHeater()
         {
-            ToolHeads[ActiveToolHead].Heater.Enable();
+            _currentToolhead.Heater.Enable();
         }
 
 
@@ -731,10 +730,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public double GetHeaterSetPoint(int toolHead)
         {
-            if (ToolHeads.Count > toolHead)
+            if (_toolHeads.Count > toolHead)
             {
-                Heater heater = ToolHeads[toolHead].Heater;
-                return Controller0.GetRegister<int>(heater.Reg_TemperatureReference.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+                return _toolHeads[toolHead].Heater.GetSetPoint();
+               
             }
             return 0.0;
         }

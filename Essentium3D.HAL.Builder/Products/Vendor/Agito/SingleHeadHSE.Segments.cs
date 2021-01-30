@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
-            AgitoConverter converter = new AgitoConverter(ToolHeads.ToList<IToolHeadConvertable>(),CNCParameters);
+            AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(),CNCParameters);
             string FileToProcess = string.Empty;
             FileToProcess =Path.Combine(FileDirectory, FileName);
             _segmentList = converter.CreateInitialConfigurations();
