@@ -28,6 +28,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             _mreCalibration.Reset();
 
+            // Reset Z position limits if aborted.
+            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+
             Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0, false);
             Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T1, false);
             Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_CAL, false);
@@ -79,6 +82,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Y0.Enable();
             Z1.Enable();
             E0.Disable();
+
+            // Open up negative position limit on Z axis during ABL. 
+            Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
 
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
@@ -304,6 +310,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             if (_mreCalibration.WaitOne(100) == false)
                 return;
+            
+            // Reset Z position limits after succesful ABl.
+            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
 
             ABLPoints.Edited = false;
             ABLIterations.Edited = false;
@@ -348,19 +357,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
-        public virtual void Planarization(int toolHead = 0)
+        public virtual void BedMapping(int toolHead = 0)
         {
             _mreCalibration.Set();
 
-            ToolHead currentToolhead = ToolHeads[toolHead];
-
             // Set X grid start parameter based on head
-            double startX = currentToolhead.planariztionXStart;
+            double startX = ToolHeads[toolHead].MappingXStart;
 
-            double startY = BedFindParameters.planarGridStartY;
-            double startZ = BedFindParameters.planarGridStartZ;
+            double startY = BedFindParameters.MappingGridStartY;
+            double startZ = BedFindParameters.MappingGridStartZ;
 
-            double minZ = BedFindParameters.minZ;
+            double minZ = BedFindParameters.MappingMinZ;
 
             double xInc = BedFindParameters.IncrementX;
             double yInc = BedFindParameters.IncrementY;
@@ -369,7 +376,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             int yN = BedFindParameters.GridN[1];
 
             // Move Z to safe position.
-            currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -406,6 +413,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
+            // Resest Z position limits.
+            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
 
             // Write results to external file. 
             using (StreamWriter outputFile = new StreamWriter(fp, false))

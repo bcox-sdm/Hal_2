@@ -17,12 +17,13 @@
   "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
   "h0inScrewCrdnts": [ 280.9, 59.1, 0 ],
 
-  "planarGridStartY": 50,
-  "planarGridStartZ": 25,
+  "MappingGridStartY": 50,
+  "MappingGridStartZ": 25,
 
   "IncrementX": 50,
   "IncrementY": 50,
   "GridN": [ 12, 8 ],
 
-  "minZ": -2
+  "MappingMinZ": -2,
+  "BedLevelMinZ": -2
 }

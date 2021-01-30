@@ -31,13 +31,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Z1.Enable();
 
             X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
-            X1.SetPositionLimits(MachineParameters.FullBedMaxLimit_X0 + MachineParameters.ToolHeadSafeDistance,
+            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1 + MachineParameters.ToolHeadSafeDistance,
                                  X1.InitialConfiguration.MaxPositionLimit);
 
             Logger.WriteLine($"Parking T1");
 
             Logger.WriteLine($"Moving Z down");
-            Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -63,7 +63,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             //TODO: Calibration process
         }
 
-        public override void Planarization(int toolHead = 0)
+        public override void BedMapping(int toolHead = 0)
         {
             _mreCalibration.Set();
 
@@ -95,7 +95,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            base.Planarization(toolHead);
+            base.BedMapping(toolHead);
         }
 
         private void LoadTriggerDist()

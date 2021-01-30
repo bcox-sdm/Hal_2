@@ -158,6 +158,9 @@ namespace Essentium3D.Algorithms.BedLeveling
             double z2_Offset = (-planeNorm.X * z2Crdnts.X - planeNorm.Y * z2Crdnts.Y)/planeNorm.Z;
             double z3_Offset = (-planeNorm.X * z3Crdnts.X - planeNorm.Y * z3Crdnts.Y) / planeNorm.Z;
 
+            // Set Z1_offset to opposite direction to properly compensate. 
+            z1_Offset *= -1;
+
             return new double[] { z1_Offset, z2_Offset, z3_Offset };
         }
 

@@ -41,7 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double[] WipePosition { get; set; }
         public double WipeFeedrate { get; set; }
         public List<double[]> WipeMoves { get; set; }
-        public double planariztionXStart {get; set;}
+        public double MappingXStart {get; set;}
 
 
         public InitialValuesToolHeadConfiguration DefaultConfiguration { get; set; }
@@ -68,7 +68,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             WipePosition = toolHeadConfig.WipePosition;
             WipeFeedrate = toolHeadConfig.WipeFeedrate;
             WipeMoves = toolHeadConfig.WipeMoves;
-            planariztionXStart = toolHeadConfig.planarizationXStart;
+            MappingXStart = toolHeadConfig.MappingXStart;
         }
 
         public ToolHead(List<MainAxis> mainAxes, Extruder extruder, Heater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)

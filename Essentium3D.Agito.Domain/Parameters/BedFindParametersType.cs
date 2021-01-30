@@ -26,13 +26,14 @@ namespace Essentium3D.Agito.Domain.Parameters
         public float[] z3ScrewCrdnts { get; set; }
         public float[] h0inScrewCrdnts { get; set; }
 
-        public double planarGridStartY { get; set; }
-        public double planarGridStartZ { get; set; }
+        public double MappingGridStartY { get; set; }
+        public double MappingGridStartZ { get; set; }
 
         public double IncrementX { get; set; }
         public double IncrementY { get; set; }
         public int[] GridN { get; set; }
 
-        public double minZ { get; set; }
+        public double MappingMinZ { get; set; }
+        public double BedLevelMinZ { get; set; }
     }
 }
