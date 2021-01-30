@@ -94,6 +94,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
             if (_mreCalibration.WaitOne(100) == false)
                 return;
+            
+            // Set active toolhead back to the one being used for bed mapping.
+            ActiveToolHead = toolHead;
 
             base.BedMapping(toolHead);
         }
