@@ -91,6 +91,9 @@ namespace Essentium3D.Agito.StateMachine.Process
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
             StandbyStateConfiguration.Configure(_product, Machine);
+            DoorOpenStateConfiguration.Configure(_product, Machine);
+            StartedStateConfiguration.Configure(_product, Machine);
+            StartedHomingStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
@@ -166,6 +169,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
+            im.SubStatus = null;
+
             switch (CurrentState)
             {
                 case MainState.RUNNING:
@@ -179,7 +184,24 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.FlashFuseRequest = RunningStateConfiguration.ThalesFFRequestToggle;
                     im.FlashFuseTarget = RunningStateConfiguration.ThalesFFTarget;
                     break;
+                case MainState.STARTED:
+                    im.Status = StateEnum.ST_STARTED;
+                    break;
+                case MainState.DOOR_OPEN:
+                    im.Status = StateEnum.ST_OPENED_DOOR;
+                    if (_product.ToolHeads[0].X.IsInMotion || _product.ToolHeads[0].Y.IsInMotion ||
+                        _product.ToolHeads[1].X.IsInMotion || _product.ToolHeads[1].Y.IsInMotion ||
+                        _product.ToolHeads[0].Z.IsInMotion)
+                    {
+                        im.SubStatus = (ushort)ReadyStatusEnum.ST_PARK;
+                    }
+                    else
+                    {
+                        im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
+                    }
+                    break;
                 case MainState.HOMING:
+                case MainState.STARTED_HOMING:
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
@@ -283,7 +305,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void GoToOpenDoor()
         {
-            throw new NotImplementedException();
+            Fire(MainTrigger.DoorOpen);
         }
 
         /// <summary>
@@ -341,7 +363,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void OpenDoor(bool Polarity)
         {
-            throw new NotImplementedException();
+            _IOBoardHandler.OpenDoor(Polarity);
         }
 
         /// <summary>
@@ -827,8 +849,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Utility(double ParkX, double ParkY)
         {
-            //Need to ask iTexico about this
-            throw new NotImplementedException();
+            Fire(MainTrigger.GoToReady);
         }
 
         /// <summary>
