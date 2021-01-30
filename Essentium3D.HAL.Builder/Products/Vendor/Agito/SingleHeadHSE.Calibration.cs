@@ -495,7 +495,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
 
-            while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
+            while (currentToolhead.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -609,7 +609,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                             incY, BedFindParameters.BedLevelingXYSpeed);
                     }
 
-                    while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
+                    while (currentToolhead.IsInMotion)
                     {
                         if (!_mreCalibration.WaitOne(100))
                             return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
@@ -885,7 +885,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
 
-            while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
+            while (currentToolhead.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
@@ -980,7 +980,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
 
-            while (currentToolhead._x.IsInMotion || currentToolhead._y.IsInMotion)
+            while (currentToolhead.IsInMotion)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);

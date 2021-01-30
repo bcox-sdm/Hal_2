@@ -33,6 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double ParkYPosition { get; set; }
         public double ParkZDistance { get; set; }
         public double Speed => Math.Sqrt(Math.Pow(_x.Velocity, 2) + Math.Pow(_y.Velocity, 2));
+        public bool IsInMotion => _x.IsInMotion || _y.IsInMotion || _z.IsInMotion;
 
         internal AgitoHeater _heater;
         internal AgitoExtruder _extruder;
