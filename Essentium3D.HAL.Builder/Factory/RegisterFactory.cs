@@ -1,13 +1,7 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 using System.Xml;
 using Essentium3D.Agito.Domain;
-using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Configuration;
 namespace Essentium3D.HAL.Builder.Factory
 {
@@ -56,24 +50,6 @@ namespace Essentium3D.HAL.Builder.Factory
         public Register Create(string name, PortId controllerPort, ArrayType arrayType, int index)
         {
             return new Register(name, controllerPort, arrayType, index);
-        }
-
-        public List<Register>CreateList(string registersListFile)
-        {
-            List<Register> registers = new List<Register>();
-            string registerName = string.Empty;
-            string registerCode = string.Empty;
-            XmlDocument registersDocument = ConfigurationFileReader.Instance.ReadXMLFileFromDLL(XMLConfigurationParameters.CONFIGURATION_DEFAULT_DLL, $"{XMLConfigurationParameters.CONFIGURATION_ROOT_FOLDER}.{registersListFile}");
-            XmlNodeList nodeList = ConfigurationFileReader.Instance.GetValuesListFromXPath(registersDocument, defaultXmlFileNamespace);
-            foreach(XmlNode node in nodeList)
-            {
-                registerName = ConfigurationFileReader.Instance.GetValueFromXPath(node, "Name");
-                registerCode = ConfigurationFileReader.Instance.GetValueFromXPath(node, "Code");
-                Register register = new Register(registerName, registerCode);
-                registers.Add(register);
-            }
-
-            return registers;
         }
 
         public List<Register> CreateListFromObject(System.Type type)

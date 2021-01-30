@@ -1,14 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain.Corner;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.ConfigurationReader;
-using Essentium3D.HAL.Builder.Configuration;
 using System.IO;
 using Newtonsoft.Json;
 

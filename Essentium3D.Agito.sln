@@ -38,8 +38,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Algorithms.BedL
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.GnodeToCNCSegments", "Essentium3D.Agito.GnodeToCNCSegments\Essentium3D.Agito.GnodeToCNCSegments.csproj", "{97A31E2E-E27D-44B8-8850-6690669CA89D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgitoSoftwareLayers", "AgitoSoftwareLayers\AgitoSoftwareLayers.csproj", "{D73536A9-032B-45B1-B369-7A46E772A3B7}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Agito.Segments", "Agito.Segments", "{329EAA6C-3281-437A-86FB-9FF0998809E8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.GnodeToSegments.ConsoleApp", "Essentium3D.GnodeToSegments.ConsoleApp\Essentium3D.GnodeToSegments.ConsoleApp.csproj", "{3373AA84-03A2-490C-AD80-01F0883F9E1D}"
@@ -109,10 +107,6 @@ Global
 		{97A31E2E-E27D-44B8-8850-6690669CA89D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{97A31E2E-E27D-44B8-8850-6690669CA89D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{97A31E2E-E27D-44B8-8850-6690669CA89D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D73536A9-032B-45B1-B369-7A46E772A3B7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D73536A9-032B-45B1-B369-7A46E772A3B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D73536A9-032B-45B1-B369-7A46E772A3B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D73536A9-032B-45B1-B369-7A46E772A3B7}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3373AA84-03A2-490C-AD80-01F0883F9E1D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3373AA84-03A2-490C-AD80-01F0883F9E1D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3373AA84-03A2-490C-AD80-01F0883F9E1D}.Release|Any CPU.ActiveCfg = Release|Any CPU

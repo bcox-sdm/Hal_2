@@ -4,6 +4,7 @@ using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.Agito.StateMachine.GraphGenerator
+{
     class Program
     {
         static void Main(string[] args)

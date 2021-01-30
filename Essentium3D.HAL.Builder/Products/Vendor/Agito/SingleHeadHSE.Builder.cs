@@ -1,24 +1,18 @@
 ﻿using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Factory;
-using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
-using System.Xml;
-using Essentium3D.ConfigurationReader;
 using System.Linq;
 using Newtonsoft.Json;
 using System.IO;
 using System;
 using Essentium3D.Agito.Domain.Parameters;
-using Essentium3D.Agito.Core.Features;
-using System.ComponentModel;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito

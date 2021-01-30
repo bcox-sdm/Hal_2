@@ -1,18 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml;
-using Essentium3D.Agito.Domain;
+﻿using System.Collections.Generic;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Configuration;
-using Essentium3D.ConfigurationReader;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using System.IO;
 using Newtonsoft.Json;
 
@@ -20,7 +9,6 @@ namespace Essentium3D.HAL.Builder.Factory
 {
     public sealed class ToolheadFactory
     {
-        private const string defaultXmlFileNamespace = "/Toolhead/{0}";
         #region Singleton
         private static ToolheadFactory instance = null;
         private static object padlock = new object();
