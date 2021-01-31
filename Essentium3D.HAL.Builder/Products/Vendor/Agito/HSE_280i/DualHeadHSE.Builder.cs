@@ -12,7 +12,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        private string dualheadNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.DUAL_HEAD}";
         private string configFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}";
         private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
 

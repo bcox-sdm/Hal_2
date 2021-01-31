@@ -7,7 +7,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {
     public class RegisterFactory
     {
-        private string defaultXmlFileNamespace = $"/{XMLFileNamespaces.REGISTERS}/{XMLFileNamespaces.REGISTER}"; //left like this for readability purposes
         #region Singleton
         private static RegisterFactory instance = null;
         private static object padlock = new object();
