@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Runtime.Remoting.Channels;
 using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.Agito.Segments
+namespace Essentium3D.Agito.Core.Segments
 {
     public static class Utils
     {
@@ -82,22 +80,6 @@ namespace Essentium3D.Agito.Segments
             return Type;
         }
 
-
-#if SUPPORT_GNODE
-     
-        /// <summary>
-        /// Extracts the involved axis on the Gcode Line using <paramref name="gnode"/>.
-        /// </summary>
-        /// <param name="gnode"></param>
-        /// <returns></returns>
-        public static InvolvedAxes GetInvolvedAxes(Gnode.Gnode gnode)
-        {
-            InvolvedAxes involvedAxes = InvolvedAxes.None;
-            for (int i = Constants.X_AXIS; i <= Constants.Z_AXIS; i++)
-                involvedAxes |= gnode.Arguments.ContainsKey(Constants.axisCodes[i]) ? (InvolvedAxes)(2 ^ i) : InvolvedAxes.None;
-        return involvedAxes;
-        }   
-#endif
 
 
         /// <summary>

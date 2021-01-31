@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.Agito.Segments
+namespace Essentium3D.Agito.Core.Segments
 {
     public class CNCSegment
     {

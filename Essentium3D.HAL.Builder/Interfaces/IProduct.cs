@@ -5,7 +5,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System.Threading;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Domain;
 using MathNet.Numerics.LinearAlgebra;
 
 namespace Essentium3D.HAL.Builder.Interfaces

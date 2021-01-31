@@ -1,6 +1,6 @@
 ﻿using AAComm.Services;
 using AAComm.Shared;
-using Essentium3D.Agito.Segments;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;

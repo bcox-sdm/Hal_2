@@ -27,7 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj" />
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Core.Segments.csproj" />
   </ItemGroup>
 
   <Import Project="..\packages\Vsxmd.1.4.5\build\Vsxmd.targets" Condition="Exists('..\packages\Vsxmd.1.4.5\build\Vsxmd.targets')" />

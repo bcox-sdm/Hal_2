@@ -5,7 +5,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.Enums;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Domain;
 using Stateless;
 using Stateless.Graph;
 using System;
@@ -20,7 +20,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 

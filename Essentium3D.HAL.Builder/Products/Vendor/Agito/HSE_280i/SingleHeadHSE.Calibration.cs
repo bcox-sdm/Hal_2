@@ -1,0 +1,1116 @@
+﻿using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using System.Threading;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.ModelLibrary.Printer.Client;
+using MathNet.Numerics.LinearAlgebra;
+using MathNet.Numerics.LinearAlgebra.Double;
+using Essentium3D.ModelLibrary;
+using Newtonsoft.Json;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+{
+    public partial class SingleHeadHSE : IProduct
+    {
+        
+        protected ManualResetEvent _mreCalibration = new ManualResetEvent(true);
+
+        public event EventHandler<double> RaiseCalibrationProgressUpdate;
+
+        public void AbortCalibrationRoutine()
+        {
+            _mreCalibration.Reset();
+
+            // Reset Z position limits if aborted.
+            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0, false);
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T1, false);
+            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_CAL, false);
+        }
+
+        public void StartTouchRoutine()
+        {
+            Logger.WriteLine($"Starting Touch Routine");
+            Z1.Enable();
+            Controller0.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller0.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller0.SetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        public double GetTouchSample() => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(_currentToolhead.Reg_TouchSample.ToString())) + _currentToolhead.TriggerDistance;
+
+        public void StartCalibrationTouchRoutine()
+        {
+            Logger.WriteLine($"Starting Touch Routine");
+            Z1.Enable();
+            Controller0.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller0.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        public double GetCalibrationTouchSample() => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
+
+        public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller0.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL);
+
+        public int ABLIndex;
+
+        public double ABLLastSample;
+
+        public FileWatcherList<GoToPoint> ABLPoints = new FileWatcherList<GoToPoint>();
+
+        public FileWatcherList<Iteration> ABLIterations = new FileWatcherList<Iteration>();
+
+        /// <summary>
+        /// Triggers the Auto Bed Level routine
+        /// </summary>
+        public virtual void StartABL()
+        {
+            IsABLActive = true;
+            ActiveToolHead = 0;
+            _mreCalibration.Set();
+            X0.Enable();
+            Y0.Enable();
+            Z1.Enable();
+            E0.Disable();
+
+            // Open up negative position limit on Z axis during ABL. 
+            Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
+
+            // Notify HMI to update view
+            ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
+            ABLPoints.Edited = true;
+
+            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
+
+            List<Vector3> points = new List<Vector3>();
+
+            string fp = BedFindParameters.BedLevelPointsFilePath;
+
+            // Read in n points for bed level from external file.
+            using (StreamReader inputFile = new StreamReader(fp))
+            {
+                string header = inputFile.ReadLine();
+                string line;
+
+                while ((line = inputFile.ReadLine()) != null)
+                {
+                    string[] pos = line.Split('|');
+                    if (pos.Length < 3)
+                    {
+                        Logger.WriteLine("Auto Bed Level Points file must have 3 numbers per line.");
+                        AbortCalibrationRoutine();
+                        return;
+                    }
+                    try
+                    {
+                        Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(pos[2]));
+                        points.Add(tempPnt);
+                    }
+                    catch
+                    {
+                        Logger.WriteLine("Auto Bed Level Points file parsing issue");
+                        AbortCalibrationRoutine();
+                    }
+                }
+            }
+
+
+            ABLPoints.Values.Clear();
+
+            // Construct ABLPoints
+            foreach (Vector3 point in points)
+            {
+                ABLPoints.Values.Add(
+                    new GoToPoint()
+                    {
+                        X = (int) point.X,
+                        Y = (int) point.Y,
+                        Z_Safe = (int) point.Z,
+                        Measure = 0,
+                        Sample = false,
+                        Sampling = false
+                    });
+            }
+
+            bool isZPhaseGTErrLimit = true;
+            int iteration = 0;
+            bool isIterLimitExceeded = false;
+
+            while (_mreCalibration.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+
+                List<Vector3> results = new List<Vector3>();
+
+
+                foreach (Vector3 point in points)
+                {
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    Logger.WriteLine($"Moving to Z:{point.Z}");
+                    Z1.MoveAbsolute(position: point.Z, speed: BedFindParameters.BedLevelingZSpeed);
+                    while (Z1.IsInMotion)
+                    {
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                    }
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    Thread.Sleep(100); // Extra sleep for safety
+
+                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: BedFindParameters.BedLevelingXYSpeed);
+                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: BedFindParameters.BedLevelingXYSpeed);
+                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    {
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                    }
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+
+                    if (_currentToolhead.TouchSensor.Get())
+                    {
+                        Logger.WriteLine("Sensor is already pressed please check the system");
+                        return;
+                    }
+
+
+                    Logger.WriteLine($"Starting Touch Routine");
+
+                    // Sets the fast and slow speeds on the controller registers.
+                    StartTouchRoutine();
+
+
+                    while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+                    {
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+                    }
+
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    double sample = GetTouchSample();
+                    results.Add(new Vector3(point.X, point.Y, (float)sample));
+
+                    ABLLastSample = sample;
+                    ABLPoints.Values[ABLIndex].Measure = sample;
+                    ABLPoints.Values[ABLIndex].Sample = true;
+
+                    ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
+
+                    string fpRes = BedFindParameters.BedLevelResultsFilePath; ;
+
+                    // Write ABL results to external file.
+                    using (StreamWriter outputFile = new StreamWriter(fpRes, false))
+                    {
+                        outputFile.WriteLine("x|y|z");
+
+                        for (int k = 0; k < ABLPoints.Values.Count; k++)
+                        {
+                            string xVal2S = ABLPoints.Values[k].X.ToString();
+                            string yVal2S = ABLPoints.Values[k].Y.ToString();
+                            string zVal2S = ABLPoints.Values[k].Measure.ToString();
+                            outputFile.WriteLine(xVal2S + "|" + yVal2S + "|" + zVal2S);
+                        }
+                    }
+                }
+
+
+                Thread.Sleep(100); // Extra sleep for safety
+
+                // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); - Alexi
+                Z1.MoveAbsolute(points[0].Z, BedFindParameters.BedLevelingZSpeed);
+                while (Z1.IsInMotion)
+                {
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+                }
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+
+                Logger.WriteLine("RESULTS = ");
+
+                BedLeveler bedLeveler = new BedLeveler();
+
+                // Read in Z screw coordinates, used for Z offset calculation. 
+                List<Vector3> screwCrdnts = new List<Vector3>();
+                screwCrdnts.Add(new Vector3(BedFindParameters.z1ScrewCrdnts[0], BedFindParameters.z1ScrewCrdnts[1], BedFindParameters.z1ScrewCrdnts[2]));
+                screwCrdnts.Add(new Vector3(BedFindParameters.z2ScrewCrdnts[0], BedFindParameters.z2ScrewCrdnts[1], BedFindParameters.z2ScrewCrdnts[2]));
+                screwCrdnts.Add(new Vector3(BedFindParameters.z3ScrewCrdnts[0], BedFindParameters.z3ScrewCrdnts[1], BedFindParameters.z3ScrewCrdnts[2]));
+                screwCrdnts.Add(new Vector3(BedFindParameters.h0inScrewCrdnts[0], BedFindParameters.h0inScrewCrdnts[1], BedFindParameters.h0inScrewCrdnts[2]));
+
+                // Perform Z offset calculation and store results in array.
+                double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
+
+                // Check that something did not go wrong and the offsets are within a reasonable threshold. 
+                if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit || 
+                    Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit || 
+                    Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
+                {
+                    Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
+                    AbortCalibrationRoutine();
+                    return;
+                }
+
+                // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out. 
+                isZPhaseGTErrLimit = Math.Abs(z_offsets[0]) > BedFindParameters.BedLevelingErrorLimit ||
+                                Math.Abs(z_offsets[1]) > BedFindParameters.BedLevelingErrorLimit ||
+                                Math.Abs(z_offsets[2]) > BedFindParameters.BedLevelingErrorLimit;
+
+                Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
+                this.ReportZOffsets();
+
+                ApplyZOffsets(z_offsets);
+
+                Logger.WriteLine($"VALUES AFTER COMPENSATION:");
+                this.ReportZOffsets();
+                Logger.WriteLine($"Z Home Changed to : {MachineParameters.ZHomePosition}");
+
+                ABLIterations.Values.Add(new Iteration()
+                {
+                    Num = iteration,
+                    Points = results.Select(v => (double)v.Z).ToList()
+                });
+
+                iteration += 1;
+                // If iteration limit is exceeded, log and exit.
+                isIterLimitExceeded = iteration > BedFindParameters.MaxBedLevelingIterations;
+                if (isIterLimitExceeded)
+                {
+                    Logger.WriteLine("Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium");
+                }
+            }
+
+            // Move back to home position before exiting.
+            double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
+            double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
+            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+            
+            // Reset Z position limits after succesful ABl.
+            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+
+            ABLPoints.Edited = false;
+            ABLIterations.Edited = false;
+            IsABLActive = false;
+        }
+
+        /// <summary>
+        /// Reports to the logger the values of Z1 positions and Sync Axes Offsets
+        /// </summary>
+        private void ReportZOffsets()
+        {
+            Logger.WriteLine($"Z1 Position: {Z1.Position }");
+            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z2))}");
+            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z3))}");
+        }
+
+        public void ApplyZOffsets(double[] z_offsets)
+        {
+            double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z2));
+            double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z3));
+
+            Z1.Disable();
+            Z1.SetPosition(Z1.Position + z_offsets[0]);
+            Z1.Enable();
+            double newZ2offset = currentZ2offset + z_offsets[1];
+            double newZ3offset = currentZ3offset + z_offsets[2];
+            SyncAxes_SetOffsets(newZ2offset, newZ3offset);
+
+            //Update Machine Parameters
+            MachineParameters.ZHomePosition += z_offsets[0];
+            MachineParameters.PhaseZ2 += z_offsets[1];
+            MachineParameters.PhaseZ3 += z_offsets[2];
+
+            // serialize JSON directly to a file
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+        }
+
+        private double _totalProbeSamples = 1;
+        private double _currentProbeSample = 0;
+        private double _totalCalibrationStages = 1;
+        private double _currentCalibrationStage = 0;
+        private double _totalHeadsCalibrating = 1;
+        private double _currentHeadCalibrating = 0;
+        private string resultsDir = "";
+
+        public virtual void BedMapping(int toolHead = 0)
+        {
+            _mreCalibration.Set();
+
+            // Set X grid start parameter based on head
+            double startX = ToolHeads[toolHead].MappingXStart;
+
+            double startY = BedFindParameters.MappingGridStartY;
+            double startZ = BedFindParameters.MappingGridStartZ;
+
+            double minZ = BedFindParameters.MappingMinZ;
+
+            double xInc = BedFindParameters.IncrementX;
+            double yInc = BedFindParameters.IncrementY;
+
+            int xN = BedFindParameters.GridN[0];
+            int yN = BedFindParameters.GridN[1];
+
+            // Move Z to safe position.
+            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            // Start grid point aquisition. 
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
+
+            string fp;
+            if (toolHead == 0)
+                fp = BedFindParameters.BedPlaneResultsFilePathH0;
+            else if (toolHead == 1)
+                fp = BedFindParameters.BedPlaneResultsFilePathH1;
+            else
+            {
+                Logger.WriteLine("Invalid toolhead input for selecting output file path. Contact Essentium");
+                return;
+            }
+
+            // Move back to home position before exiting.
+            double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
+            double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
+            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            // Resest Z position limits.
+            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+
+            // Write results to external file. 
+            using (StreamWriter outputFile = new StreamWriter(fp, false))
+            {
+                outputFile.WriteLine("x|y|z");
+                double xVal = startX;
+                double yVal = startY;
+
+                for (int i = 0; i < gpResults.ProbeMatrix.ColumnCount; i++)
+                {
+                    yVal = startY;
+                    for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
+                    {
+                        outputFile.WriteLine($"{xVal} | {yVal} | { gpResults.ProbeMatrix[j, i]}");
+
+                        yVal += yInc;
+                    }
+                    xVal += xInc;
+                }
+            }
+
+            //Still need to write the matrix of Z points to the controller some how. 
+        }
+
+        /// <summary>
+        /// Probe space in a n*
+        /// </summary>
+        /// <param name="startCord">Initial coordinates for probe</param>
+        /// <param name="increments">Tuple for x and y increment distance</param>
+        /// <param name="nxn">Tuple for the number of probes in x and y</param>
+        /// <param name="nSamples">integer for how many sample probes to take at each location and average</param>
+        /// <param name="minZ">distance to end probe and return min height</param>
+        /// <param name="toolHead">toolhead to perform probe on</param>
+        /// <param name="dumpToCsv">if specified, a csv will be output to the LoggingData folder with the formatted data</param>
+        /// <param name="filenamePrefix">a string which will be prepended to csv filename</param>
+        /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
+        public GridProbeResult GridProbe((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
+            bool dumpToCsv = false, string filenamePrefix = "", bool inPlanarization = false)
+        {
+            (double startX, double startY, double startZ) = startCord;
+            (double incX, double incY) = increments;
+            (int numX, int numY) = nxn;
+
+            List<(double, double, double)> rawSamples = new List<(double, double, double)>();
+            List<(double, double, double)> avgSamples = new List<(double, double, double)>();
+
+            Matrix<double> samples = new DenseMatrix(numY, numX);
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            _mreCalibration.Set();
+
+            // Set safe minimum z to bottom trigger
+            CalibrationMinZ = minZ;
+
+            // If not called from planarization, move away in Z
+            if (!inPlanarization)
+            {
+                currentToolhead.Z.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance,
+                BedFindParameters.BedLevelingZSpeed);
+
+                while (currentToolhead.Z.IsInMotion)
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                }
+            }
+            Logger.WriteLine($"Starting At: {startX} {startY}");
+
+            // Move to first X Y position
+            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+            }
+
+            Thread.Sleep(500);
+
+            // point count
+            int n = 0;
+
+            _currentProbeSample = 0;
+            _totalProbeSamples = numX * numY * nSamples;
+            OnRaiseCalibrationProgressUpdate();
+
+            // Do X points slow
+            for (int x = 0; x < numX; x++)
+            {
+                // Do Y points fast
+                for (int y = 0; y < numY; y++)
+                {
+                    // Move to safe Z
+                    currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+                    while (currentToolhead._z.IsInMotion)
+                    {
+                        if (!_mreCalibration.WaitOne(100))
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+
+                    // calculated coordinates to avoid noise from servo system
+                    double xc = startX + incX * x;
+                    double yc = startY + incY * y;
+
+                    if (x % 2 != 0 && y < numY)
+                    {
+                        yc = startY + incY * (numY - y - 1);
+                    }
+
+                    double cumsum = 0.0;
+                    // multi-sample point
+                    for (int s = 0; s < nSamples; s++)
+                    {
+                        n += 1;
+                        _currentProbeSample = n;
+                        OnRaiseCalibrationProgressUpdate();
+
+                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
+                        // Start routine
+                        StartCalibrationTouchRoutine();
+                        Console.Write("Probing");
+
+                        // Wait for routine
+                        while (!IsCalibrationTouchActive)
+                        {
+                            if (!_mreCalibration.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                            //Console.Write(".");
+                        }
+
+                        while (currentToolhead._z.IsInMotion)
+                        {
+                            if (!_mreCalibration.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+
+                        Console.WriteLine("Done");
+
+                        double sample = GetCalibrationTouchSample();
+
+                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3}");
+
+                        // add to cumulative sum
+                        cumsum += sample;
+
+                        // add to sample list
+                        rawSamples.Add((xc, yc, sample));
+
+                        if (x % 2 == 0)
+                        {
+
+                            samples[y, x] = sample;
+                        }
+                        else
+                        {
+                            samples[numY - y - 1, x] = sample;
+                        }
+
+                        while (currentToolhead._z.IsInMotion)
+                        {
+                            if (!_mreCalibration.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+
+                        // Move to safe Z
+                        currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+                        while (currentToolhead._z.IsInMotion)
+                        {
+                            if (!_mreCalibration.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+                    }
+
+                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples));
+
+                    // Don't shift on last point
+                    if (y < (numY - 1))
+                    {
+                        // Zigzag for minimal horizontal movement between points
+                        currentToolhead.Y.MoveRelative(x % 2 == 0 ? Directions.POSITIVE : Directions.NEGATIVE,
+                            incY, BedFindParameters.BedLevelingXYSpeed);
+                    }
+
+                    while (currentToolhead.IsInMotion)
+                    {
+                        if (!_mreCalibration.WaitOne(100))
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+                }
+
+                bool skipLastXMove = inPlanarization && ((numX - x) <= 1);
+                if (!skipLastXMove)
+                {
+                    // Move to next X row
+                    currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,
+                        BedFindParameters.BedLevelingXYSpeed);
+
+                    while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+                    {
+                        if (!_mreCalibration.WaitOne(100))
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+                }
+            }
+
+            StringWriter results = new StringWriter();
+
+            results.WriteLine("Results:");
+            foreach ((double px, double py, double pz) in avgSamples)
+            {
+                results.WriteLine($"{px:F3},{py:F3},{pz:F3}");
+            }
+
+            Logger.WriteLine(results.ToString());
+
+            if (dumpToCsv)
+            {
+                Directory.CreateDirectory($@"C:\Essentium\LoggingData\{resultsDir}");
+                string logPath = Path.Combine($@"C:\Essentium\LoggingData\{resultsDir}", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
+
+                using (StreamWriter outputFile = new StreamWriter(logPath, true))
+                {
+                    outputFile.WriteLine("x,y,z");
+                    foreach ((double px, double py, double pz) in avgSamples)
+                    {
+                        outputFile.WriteLine($"{px:F3},{py:F3},{pz:F3}");
+                    }
+                }
+            }
+
+            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
+        }
+
+        /// <summary>
+        /// Returns the current progress of 
+        /// </summary>
+        public double CalibrationProgress => ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
+
+        /// <summary>
+        /// Perform a calibration for hozzles with diameters greater than equal to 0.8mm from values in calibration settings
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadAutoCalibration(int toolHead = -1)
+        {
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
+
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+
+            double coarseInc = CalibrationParameters.CoarseIncrement;
+            double fineInc = CalibrationParameters.FineIncrement;
+
+            int coarseN = CalibrationParameters.CoastGridN;
+            int fineN = CalibrationParameters.FineGridN;
+
+            double minZ = CalibrationParameters.minZ;
+            double refTemp = CalibrationParameters.refTemp;
+
+            return ToolHeadAutoCalibration((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN),
+                refTemp, minZ, toolHead);
+        }
+
+        /// <summary>
+        /// Perform a calibration for small diameter hozzles (less than 0.8mm) from values in calibration settings
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1)
+        {
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
+
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+
+            double coarseInc = CalibrationParameters.CoarseIncrementSmall;
+            double fineInc = CalibrationParameters.FineIncrementSmall;
+
+            int coarseN = CalibrationParameters.CoastGridNSmall;
+            int fineN = CalibrationParameters.FineGridNSmall;
+
+            double minZ = CalibrationParameters.minZ;
+            double refTemp = CalibrationParameters.refTemp;
+
+            return ToolHeadSmallAutoCalibration((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN),
+                refTemp, minZ, toolHead);
+        }
+
+        /// <summary>
+        /// Get the row, column, and value of the max sample in GridPointResult
+        /// </summary>
+        /// <param name="data">result of a grid probe</param>
+        /// <param name="UseMean">instead of true max, take a mean of the rows and columns and use the intersection of the maxes</param>
+        /// <returns>(row, column, max sample value)</returns>
+        private (int, int, double) MaxPoint(GridProbeResult data, bool UseMean=false)
+        {
+            double maxSample = data.ProbeMatrix.AsColumnMajorArray().Max();
+            if (UseMean)
+            {
+                MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
+                MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
+
+                double maxRowMean = rowMeanV.AsArray().Max();
+                int maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
+                double maxColMean = colMeanV.AsArray().Max();
+                int maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
+
+                return (maxRowMeanPos, maxColMeanPos, maxSample);
+            }
+            else
+            {
+                int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
+                (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
+
+                return (r, c, maxSample);
+            }
+        }
+
+        /// <summary>
+        /// Get the row, column, and value of the min sample in GridPointResult
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns>(row, column, min sample value)</returns>
+        private (int, int, double) MinPoint(GridProbeResult data)
+        {
+            MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
+            MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
+
+            double minSample = data.ProbeMatrix.AsColumnMajorArray().Min();
+            int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), minSample);
+            (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
+
+            return (r, c, minSample);
+        }
+
+        /// <summary>
+        /// Perform a calibration for hozzles with diameters greater than equal to 0.8mm from values in calibration settings
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate</param>
+        /// <param name="increments">pair tuple for coarse and fine probe distance increments</param>
+        /// <param name="nxn">pair of values for square grid length in the coarse and fine stages</param>
+        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+            (double coarseInc, double fineInc) = increments;
+            (int coarseN, int fineN) = nxn;
+
+            double minSample, maxSample;
+            int r, c;
+            double minX, minY, maxX, maxY;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead: _toolHeads[toolHead];
+
+            // heat hozzle to reference temp to account for thermal expansion
+            int tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
+            SetHeaterTemp(refTemp);
+            EnableHeater();
+            ActiveToolHeadId = tmpTool;
+            
+            _totalCalibrationStages = 3;
+
+            // T0 Coarse Probe
+            _currentCalibrationStage = 0;
+
+            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "LC");
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            (r, c, maxSample) = MaxPoint(coarseResult, true); // for initial max use mean to account for noise
+            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
+
+            Console.WriteLine("Result Matrix");
+            Console.WriteLine($"{coarseResult.ProbeMatrix.ToMatrixString()}");
+            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
+
+            // T0 Fine Probe
+            _currentCalibrationStage = 1;
+
+            // calculate new probe point from prior results
+            startX = maxX - fineInc * ((fineN - 1) / 2.0);
+            startY = maxY - fineInc * ((fineN - 1) / 2.0);
+
+            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LF");
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            (r, c, minSample) = MinPoint(fineResult);
+            (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
+
+            Console.WriteLine("Result Matrix");
+            Console.WriteLine($"{fineResult.ProbeMatrix.ToMatrixString()}");
+            Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
+
+            // T0 Validation Probe
+            _currentCalibrationStage = 2;
+
+            // calculate new probe point from prior results
+            startX = minX - fineInc * ((fineN - 1) / 2.0);
+            startY = minY - fineInc * ((fineN - 1) / 2.0);
+
+            GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LV");
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            (r, c, minSample) = MinPoint(validationResult);
+            (_, _, maxSample) = MaxPoint(validationResult); // update max for z offset
+            (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
+
+            Console.WriteLine("Result Matrix");
+            Console.WriteLine($"{validationResult.ProbeMatrix.ToMatrixString()}");
+            Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
+
+            // Move Everything Back
+
+            currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            // cooldown
+            tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
+            SetHeaterTemp(0);
+            DisableHeater();
+            ActiveToolHeadId = tmpTool;
+
+            return (minX, minY, maxSample);
+        }
+
+        /// <summary>
+        /// Perform a calibration for small diameter hozzles (less than 0.8mm)
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate</param>
+        /// <param name="increments">pair tuple for coarse and fine probe distance increments</param>
+        /// <param name="nxn">pair of values for square grid length in the coarse and fine stages</param>
+        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+            (double coarseInc, double fineInc) = increments;
+            (int coarseN, int fineN) = nxn;
+
+            double maxSample;
+            int r, c;
+            double maxX, maxY;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            // heat hozzle to reference temp to account for thermal expansion
+            int tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
+            SetHeaterTemp(refTemp);
+            EnableHeater();
+            ActiveToolHeadId = tmpTool;
+
+            _totalCalibrationStages = 2;
+
+            // T0 Coarse Probe
+            _currentCalibrationStage = 0;
+
+            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "SC");
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            (r, c, maxSample) = MaxPoint(coarseResult);
+            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
+
+            Console.WriteLine("Result Matrix");
+            Console.WriteLine($"{coarseResult.ProbeMatrix.ToMatrixString()}");
+            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
+
+            // T0 Fine Probe
+            _currentCalibrationStage = 1;
+
+            // calculate new probe point from prior results
+            startX = maxX - fineInc * ((fineN - 1) / 2.0);
+            startY = maxY - fineInc * ((fineN - 1) / 2.0);
+
+            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "SF");
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            (r, c, maxSample) = MaxPoint(fineResult);
+            (maxX, maxY) = (startX + fineInc * c, startY + fineInc * r);
+            (double bcx, double bcy) = CalibrationMath.FindBarycenter(fineResult.ProbeList, 0.2);
+
+            Console.WriteLine("Result Matrix");
+            Console.WriteLine($"{fineResult.ProbeMatrix.ToMatrixString()}");
+            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
+            Console.WriteLine($"Barycenter: {bcx} {bcy}");
+
+            // Move Everything Back
+
+            currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+            
+            // cool down hozzle
+            tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
+            SetHeaterTemp(0);
+            DisableHeater();
+            ActiveToolHeadId = tmpTool;
+
+            return (bcx, bcy, maxSample);
+        }
+
+        /// <summary>
+        /// Perform total machine hozzle calibration and return offsets
+        /// </summary>
+        /// <returns>(x, y,z) offsets</returns>
+        public (double, double, double) OffsetsAutoCalibrationRoutine()
+        {
+            // Load X starts for limits
+            double startX0 = CalibrationParameters.T0StartX;
+            double startX1 = CalibrationParameters.T0StartX;
+
+            double xT0, yT0, zT0;
+            double xT1, yT1, zT1;
+
+            // time calibration routine
+            Stopwatch sw = new Stopwatch();
+            sw.Start();
+
+            resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
+
+            // setup limits to allow free movement to button
+            T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
+
+            _totalHeadsCalibrating = 2;
+            _currentProbeSample = 0;
+            _currentCalibrationStage = 0;
+            _currentHeadCalibrating = 0;
+            OnRaiseCalibrationProgressUpdate();
+
+            // Do calibration based on toolhead diameter
+            if (CalibrationParameters.T0IsSmallToolhead)
+            {
+                (xT0, yT0, zT0) = ToolHeadSmallAutoCalibration(0);
+            }
+            else
+            {
+                (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
+            }
+
+            // restore limits
+            T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
+
+            if (!_mreCalibration.WaitOne(100))
+            {
+                Logger.WriteLine("Aborting");
+                return (-1, -1, -1);
+            }
+
+            // setup limits to allow free movement to button
+            _toolHeads[1]._x.SetPositionLimits(startX1 - 50, _toolHeads[1]._x.MaxPositionLimit);
+
+            _currentHeadCalibrating = 1;
+
+            // Do calibration based on toolhead diameter
+            if (CalibrationParameters.T1IsSmallToolhead)
+            {
+                (xT1, yT1, zT1) = ToolHeadSmallAutoCalibration(1);
+            }
+            else
+            {
+                (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
+            }
+
+            // restore limits
+            _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
+
+            if (!_mreCalibration.WaitOne(100))
+            {
+                Logger.WriteLine("Aborting");
+                return (-1, -1, -1);
+            }
+
+            sw.Stop();
+
+            // print info
+            Console.WriteLine("Offsets:");
+            Console.WriteLine($"x: {xT1 - xT0}");
+            Console.WriteLine($"y: {yT1 - yT0}");
+            Console.WriteLine($"z: {zT1 - zT0}");
+            Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
+
+            resultsDir = "";
+
+            // return offsets
+            // TODO: skolaut: save offsets into config file once we have a user flow determined
+            return (xT1 - xT0, yT1 - yT0, zT1 - zT0);
+        }
+
+        /// <summary>
+        /// Event wrapper for progress updates during calibration
+        /// </summary>
+        protected virtual void OnRaiseCalibrationProgressUpdate()
+        {
+            // Make a temporary copy of the event to avoid possibility of
+            // a race condition if the last subscriber unsubscribes
+            // immediately after the null check and before the event is raised.
+            EventHandler<double> raiseEvent = RaiseCalibrationProgressUpdate;
+
+            // Event will be null if there are no subscribers
+            raiseEvent?.Invoke(this, CalibrationProgress);
+        }
+
+        /// <summary>
+        /// Reloads the CalibrationParameters settings from JSON file
+        /// </summary>
+        private void ReloadCalibrationConfig()
+        {
+            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
+        }
+
+        /// <summary>
+        /// Reloads the MachineParameters settings from JSON file
+        /// </summary>
+        private void ReloadMachineParameters()
+        {
+            MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
+        }
+    }
+}

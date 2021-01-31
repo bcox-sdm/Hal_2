@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
@@ -33,14 +33,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
             CalibrationSensor = new AgitoStatusItem<bool>(calibrationSensor.Axis, "DInPort", x => (x & (1 << calibrationSensor.InputNum - 1)) != 0);
 
-            MCodeBedRequest = new AgitoStatusItem<bool>(_messengers[0], Controller0_Registers.MCODE_REQUEST_BED, x => x != 0);
-            MCodeBedSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller0_Registers.MCODE_SETPOINT_BED, x => x);
-            MCodeIR1Request = new AgitoStatusItem<bool>(_messengers[0], Controller0_Registers.MCODE_REQUEST_IR1, x => x != 0);
-            MCodeIR1SetPoint = new AgitoStatusItem<int>(_messengers[0], Controller0_Registers.MCODE_SETPOINT_IR1, x => x);
-            MCodeIR2Request = new AgitoStatusItem<bool>(_messengers[0], Controller0_Registers.MCODE_REQUEST_IR2, x => x != 0);
-            MCodeIR2SetPoint = new AgitoStatusItem<int>(_messengers[0], Controller0_Registers.MCODE_SETPOINT_IR2, x => x);
-            MCodeFFRequest = new AgitoStatusItem<bool>(_messengers[0], Controller0_Registers.MCODE_REQUEST_FF, x => x != 0);
-            MCodeFFSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller0_Registers.MCODE_SETPOINT_FF, x => x);
+            MCodeBedRequest = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_BED, x => x != 0);
+            MCodeBedSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_BED, x => x);
+            MCodeIR1Request = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_IR1, x => x != 0);
+            MCodeIR1SetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_IR1, x => x);
+            MCodeIR2Request = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_IR2, x => x != 0);
+            MCodeIR2SetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_IR2, x => x);
+            MCodeFFRequest = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_FF, x => x != 0);
+            MCodeFFSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_FF, x => x);
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {

@@ -3,7 +3,7 @@ using System.IO;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Newtonsoft.Json;
 

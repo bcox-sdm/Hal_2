@@ -1,21 +1,19 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.GnodeToCNCSegments.Factory;
-using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
-using Essentium3D.Agito.Segments;
-using Essentium3D.Agito.Segments.GnodeToSegments.Segment;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Factory;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Gnode;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 using Essentium3D.Agito.Domain.Parameters;
 
-namespace Essentium3D.Agito.GnodeToCNCSegments
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
     public class AgitoConverter
     {
