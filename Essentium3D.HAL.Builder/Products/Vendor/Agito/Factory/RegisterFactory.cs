@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Xml;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Configuration;
-namespace Essentium3D.HAL.Builder.Factory
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {
     public class RegisterFactory
     {

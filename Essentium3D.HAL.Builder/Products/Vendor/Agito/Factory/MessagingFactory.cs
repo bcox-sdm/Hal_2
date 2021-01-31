@@ -3,7 +3,7 @@ using Essentium3D.Agito.Domain.Configuration;
 using System.IO;
 using Newtonsoft.Json;
 
-namespace Essentium3D.HAL.Builder.Factory
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {
     public class MessagingFactory
     {

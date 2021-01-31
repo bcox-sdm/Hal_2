@@ -2,12 +2,12 @@
 using System.IO;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Factory.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory.Interfaces;
 using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Newtonsoft.Json;
 
-namespace Essentium3D.HAL.Builder.Factory
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {
     public sealed class ExtruderFactory : IFactory<AgitoExtruder>
     {
