@@ -234,6 +234,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
             UserParameters = JsonConvert.DeserializeObject<UserParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
             CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
+            BedFindParameters = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
         }
 
 

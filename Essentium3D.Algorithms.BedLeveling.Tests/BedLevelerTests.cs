@@ -1,4 +1,6 @@
 using NUnit.Framework;
+using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace Essentium3D.Algorithms.BedLeveling.Tests
@@ -40,6 +42,63 @@ namespace Essentium3D.Algorithms.BedLeveling.Tests
             expected = 2.58;
             Assert.IsTrue((expected - results[2]) < double.Epsilon, $"Expected:{expected} But Was:{results[0]}");
 
+        }
+
+        [Test]
+        public void NPoint_Test()
+        {
+            var bedLeveler = new BedLeveler();
+            //Vector3 z1CrntsV = new Vector3(0, 0, 0);
+            //Vector3 z2CrntsV = new Vector3(719.2f, 902.3f, 0);
+            //Vector3 z3CrntsV = new Vector3(1438.5f, 0, 0);
+            //Vector3 zOCrntsV = new Vector3(280.9f, 59.1f, 0);
+            Vector3 z1CrntsV = new Vector3(0, 0, 0);
+            Vector3 z2CrntsV = new Vector3(65, 65, 0);
+            Vector3 z3CrntsV = new Vector3(130, 0, 0);
+            Vector3 zOCrntsV = new Vector3(3, 0, 0);
+
+            List<Vector3> screwCrdnts = new List<Vector3>();
+            screwCrdnts.Add(z1CrntsV);
+            screwCrdnts.Add(z2CrntsV);
+            screwCrdnts.Add(z3CrntsV);
+            screwCrdnts.Add(zOCrntsV);
+
+            Vector3 p1V = new Vector3(3, 0, 0);
+            Vector3 p2V = new Vector3(3, 0, -2);
+            Vector3 p3V = new Vector3(6, 0, -1);
+            Vector3 p4V = new Vector3(6, 0, -3);
+            Vector3 p5V = new Vector3(9, 0, -2);
+            Vector3 p6V = new Vector3(9, 0, -4);
+            Vector3 p7V = new Vector3(3, 10, 0);
+            Vector3 p8V = new Vector3(3, 10, -2);
+            Vector3 p9V = new Vector3(6, 10, -1);
+            Vector3 p10V = new Vector3(6, 10, -3);
+            Vector3 p11V = new Vector3(9, 10, -2);
+            Vector3 p12V = new Vector3(9, 10, -4);
+
+            List<Vector3> points = new List<Vector3>();
+            points.Add(p1V);
+            points.Add(p2V);
+            points.Add(p3V);
+            points.Add(p4V);
+            points.Add(p5V);
+            points.Add(p6V);
+            points.Add(p7V);
+            points.Add(p8V);
+            points.Add(p9V);
+            points.Add(p10V);
+            points.Add(p11V);
+            points.Add(p12V);
+
+
+            double[] zOffsets = bedLeveler.NPointBedLevel(points, screwCrdnts);
+
+            double delta = .001;
+            double check = Math.Abs(zOffsets[0] - (.999));
+
+            Assert.IsTrue(Math.Abs(zOffsets[0] - (.999999)) < delta);
+            Assert.IsTrue(Math.Abs(zOffsets[1] - (-21.666666)) < delta);
+            Assert.IsTrue(Math.Abs(zOffsets[2] - (-43.333333)) < delta);          
         }
     }
 }

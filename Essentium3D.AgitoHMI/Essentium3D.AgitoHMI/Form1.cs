@@ -422,6 +422,7 @@ namespace Essentium3D.AgitoHMI
             btnRetract.Enabled = enableDisable;
             ToolheadXLimit.Enabled = enableDisable;
             btnResetLimit.Enabled = enableDisable;
+            btnBedMapping.Enabled = enableDisable;
         }
 
 
@@ -439,7 +440,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (product.ActiveToolHead == 0)
             {
-                product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                //product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
                 product.ToolHeads[0].Extruder.Disable();
                 Task.Run(() =>
                 {
@@ -460,7 +461,10 @@ namespace Essentium3D.AgitoHMI
             // reset adjustments
             lbTotalAdjustment.Text = "0";
         }
-
+        private void btnBedMapping_Click(object sender, EventArgs e)
+        {
+                Task.Run(() => product.BedMapping(product.ActiveToolHead));
+        }
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
             product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);
@@ -987,6 +991,5 @@ namespace Essentium3D.AgitoHMI
                 product.ToolHeads[product.ActiveToolHead].PartFan.DutyCycle = fanSpeed;
             }
         }
-
     }
 }

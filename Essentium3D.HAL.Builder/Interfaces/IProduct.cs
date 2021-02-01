@@ -28,6 +28,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains the Calibration parameters
         /// </summary>
         CalibrationParametersType CalibrationParameters { get; set; }
+        /// <summary>
+        /// Contains the BedFind parameters
+        /// </summary>
+        BedFindParametersType BedFindParameters { get; set; }
 
         /// <summary>
         /// Contatins all the status variables used for HMI
@@ -253,6 +257,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void StartABL();
         /// <summary>
+        /// Starts Planarization Routine
+        /// </summary>
+        /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
+        void BedMapping(int toolHead = 0);
+        /// <summary>
         /// Aborts ABL and Offset Calibration Routines
         /// </summary>
         void AbortCalibrationRoutine();
@@ -422,7 +431,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
         GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
-            bool dumpToCsv = false, string filenamePrefix = "");
+            bool dumpToCsv = false, string filenamePrefix = "", bool inPlanarization = false);
 
         (double, double, double) ToolHeadAutoCalibration(int toolHead = -1);
 
