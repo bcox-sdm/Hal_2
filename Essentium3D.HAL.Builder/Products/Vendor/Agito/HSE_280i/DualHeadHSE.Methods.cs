@@ -49,8 +49,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
-            ToolHeads[1].X.MoveAbsolute(position: ToolHeads[1].X.InitialConfiguration.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[1].Y.MoveAbsolute(position: ToolHeads[1].Y.InitialConfiguration.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            ToolHeads[1].X.MoveAbsolute(position: ToolHeads[1].X.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            ToolHeads[1].Y.MoveAbsolute(position: ToolHeads[1].Y.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
             while (ToolHeads[1].X.IsInMotion || ToolHeads[1].Y.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -83,14 +83,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Moving Z down:{BedFindParameters.BedLevelingZSafeDistance}");
 
             // Move unused head out of way.
-            ActiveToolHead = toolHead == 0 ? 1 : 0;
+            ActiveToolHeadId = toolHead == 0 ? 1 : 0;
             ZSpeed = BedFindParameters.BedLevelingZSpeed;
             MoveToPoint(
-                ToolHeads[ActiveToolHead].X.InitialConfiguration.HomePosition,
-                ToolHeads[ActiveToolHead].Y.InitialConfiguration.HomePosition,
+                _currentToolhead._x.HomePosition,
+                _currentToolhead._y.HomePosition,
                 BedFindParameters.BedLevelingZSafeDistance, false);
 
-            while (Z1.IsInMotion | ToolHeads[ActiveToolHead].X.IsInMotion | ToolHeads[ActiveToolHead].Y.IsInMotion)
+            while (_currentToolhead.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
@@ -99,7 +99,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             
             // Set active toolhead back to the one being used for bed mapping.
-            ActiveToolHead = toolHead;
+            ActiveToolHeadId = toolHead;
 
             base.BedMapping(toolHead);
         }

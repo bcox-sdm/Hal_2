@@ -33,5 +33,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsInMotion { get; }
         bool IsHoming { get; }
         bool IsHomeSuccessful { get; }
+        double MappingXStart { get; set; }
     }
 }

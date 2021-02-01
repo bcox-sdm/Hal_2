@@ -302,8 +302,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move back to home position before exiting.
-            double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
-            double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
+            double xPos = _currentToolhead._x.HomePosition;
+            double yPos = _currentToolhead._y.HomePosition;
             Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
             _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
             _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
@@ -406,8 +406,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move back to home position before exiting.
-            double xPos = _currentToolhead.X.InitialConfiguration.HomePosition;
-            double yPos = _currentToolhead.Y.InitialConfiguration.HomePosition;
+            double xPos = _currentToolhead._x.HomePosition;
+            double yPos = _currentToolhead._y.HomePosition;
             Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
             _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
             _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
