@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using Essentium3D.Agito.Core.Segments;
@@ -11,7 +11,8 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
-using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {

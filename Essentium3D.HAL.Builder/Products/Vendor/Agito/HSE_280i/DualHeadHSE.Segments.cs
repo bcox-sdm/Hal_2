@@ -10,8 +10,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     {
         public override void StartCNC()
         {
-            X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
-            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.InitialConfiguration.MaxPositionLimit);
+            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
+            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.MaxPositionLimit);
             base.StartCNC();
         }
     }

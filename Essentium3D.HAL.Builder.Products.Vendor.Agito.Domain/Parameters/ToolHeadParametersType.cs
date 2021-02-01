@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 
-namespace Essentium3D.Agito.Domain.Configuration
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
-    public class ToolHeadConfiguration
+    public class ToolHeadParametersType
     {
         public int Id { get; set; }
         public double Offset_X { get; set; }

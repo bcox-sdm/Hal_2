@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler.Connection;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;

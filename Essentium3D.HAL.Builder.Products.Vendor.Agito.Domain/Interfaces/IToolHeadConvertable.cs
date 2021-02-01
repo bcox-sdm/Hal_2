@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
-namespace Essentium3D.Agito.Domain.Interfaces
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces
 {
     public interface IToolHeadConvertable
     {

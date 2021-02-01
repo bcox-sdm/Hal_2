@@ -1,4 +1,4 @@
-﻿using Essentium3D.Agito.Domain.Parameters;
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {

@@ -33,6 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Core.Segments.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.csproj" />
   </ItemGroup>
   
 </Project>

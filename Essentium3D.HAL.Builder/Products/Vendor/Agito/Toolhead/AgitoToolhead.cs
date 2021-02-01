@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.IOs;
 using Essentium3D.Agito.Core.Features;
 
@@ -52,10 +52,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double[] WipePosition    { get; set; }
         public double WipeFeedrate { get; set; }
         public List<double[]> WipeMoves { get; set; }
-        internal ToolHeadConfiguration DefaultConfiguration { get; set; }
         public double MappingXStart {get; set;}
+        internal ToolHeadParametersType DefaultConfiguration { get; set; }
 
-        public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadConfiguration toolHeadConfig)
+        public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
         {
             DefaultConfiguration = toolHeadConfig;
             _x = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);

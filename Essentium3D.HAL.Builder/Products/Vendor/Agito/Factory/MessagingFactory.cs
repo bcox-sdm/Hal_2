@@ -1,7 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain.Configuration;
 using System.IO;
 using Newtonsoft.Json;
+using Essentium3D.Agito.Domain.Configuration;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {

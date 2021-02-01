@@ -12,7 +12,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using System.IO;
 using System;
-using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
