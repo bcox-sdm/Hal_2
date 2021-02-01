@@ -374,7 +374,7 @@ namespace Essentium3D.AgitoHMI
                         {
                             break;
                         }
-                        Logger.WriteLine($"{product.ReportPrintProgress()}");
+                        Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
                         isprinting = product.IsPrinting;
                         Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
                     }
@@ -523,7 +523,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnResetUP_Click(object sender, EventArgs e)
         {
-            product.ResetControllerPrograms();
+            (product as IAgitoProduct).ResetControllerPrograms();
             Logger.WriteLine("Reseting User Programs");
 
         }

@@ -235,16 +235,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Routine to initialize the machine
         /// </summary>
         void PrepareMachine();
-        /// <summary>
-        /// Returns a string with the cause of the home error
-        /// </summary>
-        /// <returns></returns>
-        string ReportHomeError();
-        /// <summary>
-        /// Returns a string with the cause of the axis error
-        /// </summary>
-        /// <returns></returns>
-        string ReportAxisError();
+        
         /// <summary>
         /// Load the default home positions
         /// </summary>
@@ -325,21 +316,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="temp"></param>
         void SetStandbyTemp(double temp);
-
-        //TODO: Move Print Progress to printer image
-        /// <summary>
-        /// Returns String with the report of the print progress (In Agito Segments)
-        /// </summary>
-        /// <returns></returns>
-        string ReportPrintProgress();
-
-        //TODO: Remove when troubleshoot is completed
-        /// <summary>
-        /// Returns string reporting the extruder registers needed to troubleshoot Essentium Function on Agito Controllers
-        /// </summary>
-        /// <param name="extruderId"></param>
-        /// <returns></returns>
-        string ReportExtruderRegisters(int extruderId = 0);
         /// <summary>
         /// Disable current active heater
         /// </summary>
@@ -387,10 +363,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="v"></param>
         /// <returns></returns>
         double GetHeaterSetPoint(int toolHead);
-        /// <summary>
-        /// Reset the programs running inside the controllers
-        /// </summary>
-        void ResetControllerPrograms();
         /// <summary>
         /// Get initial IPrinterImage to pass to IPrinterMethods
         /// for completion
@@ -532,7 +504,23 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void DoStepCNC();
 
-        
+        /// <summary>
+        /// Returns a string with the cause of the home error
+        /// </summary>
+        /// <returns></returns>
+        string ReportHomeError();
+        /// <summary>
+        /// Returns a string with the cause of the axis error
+        /// </summary>
+        /// <returns></returns>
+        string ReportAxisError();
+
+        /// <summary>
+        /// Returns String with the report of the print progress (In Agito Segments)
+        /// </summary>
+        /// <returns></returns>
+        string ReportPrintProgress();
+
         #endregion
     }
 }

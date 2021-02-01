@@ -14,7 +14,7 @@ using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class SingleHeadHSE : IProduct
+    public partial class SingleHeadHSE : IAgitoProduct
     {
         #region Parameters
 
@@ -22,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public MachineParametersType MachineParameters { get; set; }
         public UserParametersType UserParameters { get; set; }
         public CalibrationParametersType CalibrationParameters { get; set; }
-        internal AgitoParametersType AgitoParameters { get; set; }
+        public AgitoParametersType AgitoParameters { get; internal set; }
         public BedFindParametersType BedFindParameters { get; set; }
         #endregion
 
@@ -257,7 +257,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
-        /// Returns which sensor was activades\d
+        /// Returns which sensor was activaded
         /// </summary>
         public double CalibrationProbeSource
         {

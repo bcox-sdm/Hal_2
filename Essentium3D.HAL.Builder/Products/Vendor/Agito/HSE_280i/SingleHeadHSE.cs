@@ -23,7 +23,7 @@ using System.Diagnostics;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class SingleHeadHSE : IProduct
+    public partial class SingleHeadHSE : IAgitoProduct
     {
 
         /// <summary>
