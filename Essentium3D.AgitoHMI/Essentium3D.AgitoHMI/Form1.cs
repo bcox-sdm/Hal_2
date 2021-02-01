@@ -15,7 +15,7 @@ using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
-using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Configuration;
 using Newtonsoft.Json;
 
@@ -439,7 +439,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
-            if (product.ActiveToolHead == 0)
+            if (product.ActiveToolHeadId == 0)
             {
                 //product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
                 product.ToolHeads[0].Extruder.Disable();
@@ -957,38 +957,24 @@ namespace Essentium3D.AgitoHMI
                     product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
                     product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
 
-                    double startX1 = double.Parse(tbAutoT1X.Text);
-                    double startY1 = double.Parse(tbAutoT1Y.Text);
-                    double startZ1 = double.Parse(tbAutoT1Z.Text);
-
-                    double coarseInc = double.Parse(tbAutoCoarseInc.Text);
-                    double fineInc = double.Parse(tbFineInc.Text);
-
-                    int coarseN = int.Parse(tbAutoCoarseN.Text);
-                    int fineN = int.Parse(tbFineN.Text);
-
-                    double minZ = double.Parse(tbAutoMinZ.Text);
-                    double refTemp = double.Parse(tbAutoRefTemp.Text);
-
-                    double xT0, yT0, zT0;
-                    double xT1, yT1, zT1;
-
-                    Stopwatch sw = new Stopwatch();
-                    sw.Start();
-
-                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
+                    product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
+                    product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
+                    product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
 
                     product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
                     product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
+                    product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                    product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                    product.ToolHeads[1].X.SetPositionLimits(startX1 - 50, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+                    product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                    product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
                     product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
                     product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                    product.ToolHeads[1].X.SetPositionLimits(product.ToolHeads[1].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
+                    product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                    product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
 
                     product.CalibrationParameters.T0IsSmallToolhead = cbT0Cal04.Checked;
                     product.CalibrationParameters.T1IsSmallToolhead = cbT1Cal04.Checked;

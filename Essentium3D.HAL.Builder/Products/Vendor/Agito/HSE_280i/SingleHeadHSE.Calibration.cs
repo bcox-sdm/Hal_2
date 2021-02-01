@@ -10,7 +10,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.ModelLibrary.Printer.Client;
 using MathNet.Numerics.LinearAlgebra;
@@ -34,9 +34,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Reset Z position limits if aborted.
             Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
 
-            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T0, false);
-            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_T1, false);
-            Controller0.SetRegister<bool>(Controller0_Registers.START_TOUCH_ROUTINE_CAL, false);
+            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T0, false);
+            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T1, false);
+            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, false);
         }
 
         public void StartTouchRoutine()
@@ -79,7 +79,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public virtual void StartABL()
         {
             IsABLActive = true;
-            ActiveToolHead = 0;
+            ActiveToolHeadId = 0;
             _mreCalibration.Set();
             X0.Enable();
             Y0.Enable();
