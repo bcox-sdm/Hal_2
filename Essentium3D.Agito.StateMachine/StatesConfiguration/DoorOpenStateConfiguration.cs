@@ -43,11 +43,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             try
             {
                 IMainAxisHSE zAxisHSE = _product.ToolHeads[0].Z;
-                if (zAxisHSE.Position + _product.MachineParameters.BedLevelingZSafeDistance <
+                if (zAxisHSE.Position + _product.BedFindParameters.BedLevelingZSafeDistance <
                     zAxisHSE.MaxPositionLimit)
                 {
 
-                    zAxisHSE.MoveRelative(Directions.POSITIVE, _product.MachineParameters.BedLevelingZSafeDistance, _product.MachineParameters.BedLevelingZSpeed);
+                    zAxisHSE.MoveRelative(Directions.POSITIVE, _product.BedFindParameters.BedLevelingZSafeDistance, _product.BedFindParameters.BedLevelingZSpeed);
 
                     while (zAxisHSE.IsInMotion)
                     {
@@ -55,10 +55,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     }
                 }
 
-                _product.ToolHeads[0].X.MoveAbsolute(_product.ToolHeads[0].ParkXPosition, _product.MachineParameters.BedLevelingXYSpeed);
-                _product.ToolHeads[0].Y.MoveAbsolute(_product.ToolHeads[0].ParkYPosition, _product.MachineParameters.BedLevelingXYSpeed);
-                _product.ToolHeads[1].X.MoveAbsolute(_product.ToolHeads[1].ParkXPosition, _product.MachineParameters.BedLevelingXYSpeed);
-                _product.ToolHeads[1].Y.MoveAbsolute(_product.ToolHeads[1].ParkYPosition, _product.MachineParameters.BedLevelingXYSpeed);
+                _product.ToolHeads[0].X.MoveAbsolute(_product.ToolHeads[0].ParkXPosition, _product.BedFindParameters.BedLevelingXYSpeed);
+                _product.ToolHeads[0].Y.MoveAbsolute(_product.ToolHeads[0].ParkYPosition, _product.BedFindParameters.BedLevelingXYSpeed);
+                _product.ToolHeads[1].X.MoveAbsolute(_product.ToolHeads[1].ParkXPosition, _product.BedFindParameters.BedLevelingXYSpeed);
+                _product.ToolHeads[1].Y.MoveAbsolute(_product.ToolHeads[1].ParkYPosition, _product.BedFindParameters.BedLevelingXYSpeed);
 
                 while (_product.ToolHeads[0].X.IsInMotion || _product.ToolHeads[0].Y.IsInMotion || _product.ToolHeads[1].X.IsInMotion || _product.ToolHeads[1].Y.IsInMotion)
                 {
