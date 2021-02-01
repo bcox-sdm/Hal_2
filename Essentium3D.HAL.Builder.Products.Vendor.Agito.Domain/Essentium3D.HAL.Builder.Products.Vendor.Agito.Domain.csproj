@@ -47,6 +47,7 @@
     <Compile Include="Interfaces\IPWM_Convertable.cs" />
     <Compile Include="Interfaces\IToolHeadConvertable.cs" />
     <Compile Include="Parameters\AgitoParametersType.cs" />
+    <Compile Include="Parameters\BedFindParametersType.cs" />
     <Compile Include="Parameters\CalibrationParametersType.cs" />
     <Compile Include="Parameters\CNCParametersType.cs" />
     <Compile Include="Parameters\MachineParametersType.cs" />
