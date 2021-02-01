@@ -14,6 +14,8 @@
         JOGGING_DIST,
         PARKING,
         MOTION_product,
-        STANDBY
+        STANDBY,
+        STARTED,
+        STARTED_HOMING
     }
 }

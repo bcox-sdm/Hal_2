@@ -19,6 +19,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.CONNECTING)
+                .Permit(MainTrigger.Start, MainState.STARTED)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .OnEntry(OnEntry)
@@ -71,7 +72,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 //}
 
                 Logger.WriteLine("Connected");
-                _machine.Fire(MainTrigger.GoToReady);
+                _machine.Fire(MainTrigger.Start);
 
             }
             catch (Exception ex)

@@ -30,6 +30,7 @@
         CriticalError,
         NonCriticalError,
         Resume,
-        GoToStandby
+        GoToStandby,
+        InitialHome
     }
 }
