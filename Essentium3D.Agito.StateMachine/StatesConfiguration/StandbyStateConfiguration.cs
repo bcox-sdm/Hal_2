@@ -26,6 +26,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 .PermitIf(MainTrigger.BedLevel, MainState.BED_LEVELING)
                 .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
                 .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
+                .Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
                 .OnEntry(OnEntry)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.PrintDone, OnPrintDone)
