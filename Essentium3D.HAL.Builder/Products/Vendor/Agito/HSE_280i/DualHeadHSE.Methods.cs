@@ -24,15 +24,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _mreCalibration.Set();
 
             LoadTriggerDist();
-            ToolHeads[0].TriggerDistance = triggerDist0;
-            ToolHeads[1].TriggerDistance = triggerDist1;
+            T0.TriggerDistance = triggerDist0;
+            T1.TriggerDistance = triggerDist1;
 
             Logger.WriteLine($"Starting DualHead Homing");
             X1.Enable();
             Y1.Enable();
             Z1.Enable();
 
-            X0.SetPositionLimits(X0.InitialConfiguration.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
+            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
             X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1 + MachineParameters.ToolHeadSafeDistance,
                                  X1.InitialConfiguration.MaxPositionLimit);
 
@@ -49,9 +49,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
-            ToolHeads[1].X.MoveAbsolute(position: ToolHeads[1].X.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[1].Y.MoveAbsolute(position: ToolHeads[1].Y.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
-            while (ToolHeads[1].X.IsInMotion || ToolHeads[1].Y.IsInMotion)
+            T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (T1.IsInMotion || T1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
@@ -72,8 +72,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Set trig distance.
             LoadTriggerDist();
-            ToolHeads[0].TriggerDistance = triggerDist0;
-            ToolHeads[1].TriggerDistance = triggerDist1;
+            T0.TriggerDistance = triggerDist0;
+            T1.TriggerDistance = triggerDist1;
 
             Logger.WriteLine($"Starting DualHead Homing");
             X1.Enable();
