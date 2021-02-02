@@ -29,8 +29,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
-    <ProjectReference Include="..\Essentium3D.Agito.GnodeToCNCSegments\Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.csproj" />
     <ProjectReference Include="..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter\Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.csproj" />
   </ItemGroup>
 
 </Project>
