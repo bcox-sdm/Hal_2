@@ -23,12 +23,15 @@
   <ItemGroup>
     <PackageReference Include="Agito.AAComm" Version="4.7.2" />
     <PackageReference Include="Enums.NET" Version="3.0.3" />
+    <PackageReference Include="Vsxmd" Version="1.4.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj" />
-    <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj" />
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Core.Segments.csproj" />
   </ItemGroup>
 
   <Import Project="..\packages\Vsxmd.1.4.5\build\Vsxmd.targets" Condition="Exists('..\packages\Vsxmd.1.4.5\build\Vsxmd.targets')" />

@@ -1,7 +1,7 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.GnodeToCNCSegments;
-using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
-using Essentium3D.Agito.Segments;
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.AMC;
 using System;
 using System.Collections.Generic;

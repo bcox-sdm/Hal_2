@@ -1,16 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Configuration;
-using System.IO;
-using Newtonsoft.Json;
-using Essentium3D.Agito.Domain.Parameters;
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 
-namespace Essentium3D.Agito.GnodeToCNCSegments
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
     public sealed class ConversionState
     {

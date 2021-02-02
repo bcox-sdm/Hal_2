@@ -245,7 +245,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _product.StepMode = ON_OFF.OFF;
             _product.FeedrateOverride = 100;
 
-            int currentActiveToolhead = _product.ActiveToolHead;
+            int currentActiveToolhead = _product.ActiveToolHeadId;
             _process.SetActiveToolHead(0);
             _process.Hozzle(true);
             _process.SetActiveToolHead(1);
@@ -270,7 +270,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void DisableAllHozzles()
         {
-            int currentActiveToolhead = _product.ActiveToolHead;
+            int currentActiveToolhead = _product.ActiveToolHeadId;
             _process.SetActiveToolHead(0);
             _process.Hozzle(false);
             _process.SetActiveToolHead(1);
@@ -377,6 +377,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             IProduct p = _product as IProduct;
             debugText.Text = stringBuilder.ToString();
             debugText.SelectionStart = debugText.Text.Length;
+
             if (debugText.Text.Length != oldLength)
             {
                 debugText.ScrollToCaret();
@@ -384,7 +385,9 @@ namespace Essentium3D.AgitoHMIPrintProcess
             oldLength = debugText.Text.Length;
             try
             {
+
                 lblState.Text = $"STATE: {_process.CurrentState}";
+                
                 if (_product?.ToolHeads?.Count >= 2)
                 {
                     X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";

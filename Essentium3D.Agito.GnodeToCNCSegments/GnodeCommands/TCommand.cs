@@ -1,11 +1,7 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.GnodeToCNCSegments.Interfaces;
-using Essentium3D.Agito.Segments;
-using System;
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using Essentium3D.Agito.Core.Segments;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GnodeToSegments.GNodeCommand
 {

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Corner;
 
-namespace Essentium3D.Agito.Segments
+namespace Essentium3D.Agito.Core.Segments
 {
 
     public static class CNCSegmentTypes

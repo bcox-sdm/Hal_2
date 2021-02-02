@@ -5,7 +5,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.Enums;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Domain;
 using Stateless;
 using Stateless.Graph;
 using System;
@@ -20,7 +20,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
@@ -232,7 +232,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetActiveToolHead(int toolheadIndex)
         {
             if (toolheadIndex < _product.ToolHeads.Count)
-                _product.ActiveToolHead = toolheadIndex;
+                _product.ActiveToolHeadId = toolheadIndex;
         }
 
         /// <summary>
@@ -345,16 +345,16 @@ namespace Essentium3D.Agito.StateMachine.Process
             //Is this supposed to be active toolhead dependent
             double correctionAmount = 0.05;
             double currentZPosition = _product.ToolHeads[0].Z.Position;
-            _product.ToolHeads[_product.ActiveToolHead].Z.Disable();
+            _product.CurrentToolHead.Z.Disable();
             if (positive)
             {
-                _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition + correctionAmount);
+                _product.CurrentToolHead.Z.SetPosition(currentZPosition + correctionAmount);
             }
             else
             {
-                _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition - correctionAmount);
+                _product.CurrentToolHead.Z.SetPosition(currentZPosition - correctionAmount);
             }
-            _product.ToolHeads[_product.ActiveToolHead].Z.Enable();
+            _product.CurrentToolHead.Z.Enable();
         }
 
         //Part of the IOBoard functionality
@@ -514,9 +514,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Jog(int jog, bool ContinueMovement)
         {
-            HSE_AxisID axisIdX = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-            HSE_AxisID axisIdY = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-            HSE_AxisID axisIdE = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+            HSE_AxisID axisIdX = _product.ActiveToolHeadId == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+            HSE_AxisID axisIdY = _product.ActiveToolHeadId == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+            HSE_AxisID axisIdE = _product.ActiveToolHeadId == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
             HSE_AxisID axisIdZ = HSE_AxisID.Z1;
 
             HSE_AxisID axisId = axisIdX;
@@ -654,9 +654,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         // small helper method to turn off, set postion to 0, then turn it back on the active extruder to avoid build up of postion error
         private void JogExtruderHelper()
         {
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.Disable();
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.Enable();
+            _product.CurrentToolHead.Extruder.Disable();
+            _product.CurrentToolHead.Extruder.SetPosition(0);
+            _product.CurrentToolHead.Extruder.Enable();
         }
 
         /// <summary>
@@ -709,7 +709,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionE(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position;
+            _product.CurrentToolHead.ParkEDistance = Position;
         }
 
         /// <summary>
@@ -717,7 +717,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionX(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position;
+            _product.CurrentToolHead.ParkXPosition = Position;
         }
 
         /// <summary>
@@ -725,7 +725,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionY(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position;
+            _product.CurrentToolHead.ParkYPosition = Position;
         }
 
         /// <summary>
@@ -733,7 +733,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionZ(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position;
+            _product.CurrentToolHead.ParkZDistance = Position;
         }
 
         /// <summary>
@@ -741,7 +741,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFan(bool enable)
         {
-            _product.ToolHeads[_product.ActiveToolHead].PartFan.Enable = enable;
+            _product.CurrentToolHead.PartFan.Enable = enable;
         }
 
         /// <summary>
@@ -749,7 +749,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFanDuty(double percentage)
         {
-            _product.ToolHeads[_product.ActiveToolHead].PartFan.DutyCycle = (int)Math.Round(percentage);
+            _product.CurrentToolHead.PartFan.DutyCycle = (int)Math.Round(percentage);
         }
 
         //Unsure if needed for this achitecture
@@ -803,7 +803,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetTriggerDistance(double Distance)
         {
-            _product.ToolHeads[_product.ActiveToolHead].TriggerDistance = Distance;
+            _product.CurrentToolHead.TriggerDistance = Distance;
         }
 
         /// <summary>
@@ -928,9 +928,10 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void ForceNewZPosition(double value)
         {
-            ((SingleHeadHSE)_product).Z1.Disable();
-            ((SingleHeadHSE)_product).Z1.SetPosition(value);
-            ((SingleHeadHSE)_product).Z1.Enable();
+            var z = _product.CurrentToolHead.Z;
+            z.Disable();
+            z.SetPosition(value);
+            z.Enable();
         }
 
         public void TurnHeatersOff()

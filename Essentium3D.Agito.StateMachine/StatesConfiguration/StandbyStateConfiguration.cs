@@ -21,7 +21,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             _machine.Configure(MainState.STANDBY)
                 .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.Home, MainState.HOMING)
-                .PermitIf(MainTrigger.Park, MainState.PARKING, () => _product.PermitPark())
+                .PermitIf(MainTrigger.Park, MainState.PARKING, () =>true)
                 .PermitIf(MainTrigger.Run, MainState.RUNNING, () => true)
                 .PermitIf(MainTrigger.BedLevel, MainState.BED_LEVELING)
                 .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
@@ -71,7 +71,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             Logger.WriteLine("In Standby OnPrintDone");
             try
             {
-                foreach (ToolHead toolHead in _product.ToolHeads)
+                foreach (IToolHeadHSE toolHead in _product.ToolHeads)
                 {
                     _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
                     _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);

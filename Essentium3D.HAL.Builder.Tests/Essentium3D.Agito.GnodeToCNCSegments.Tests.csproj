@@ -94,9 +94,9 @@
       <Project>{97a31e2e-e27d-44b8-8850-6690669ca89d}</Project>
       <Name>Essentium3D.Agito.GnodeToCNCSegments</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj">
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Core.Segments.csproj">
       <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
-      <Name>Essentium3D.Agito.Segments</Name>
+      <Name>Essentium3D.Agito.Core.Segments</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets" Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />

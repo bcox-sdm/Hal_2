@@ -58,9 +58,9 @@
       <Project>{97a31e2e-e27d-44b8-8850-6690669ca89d}</Project>
       <Name>Essentium3D.Agito.GnodeToCNCSegments</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj">
+    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Core.Segments.csproj">
       <Project>{0dacdc3c-660d-47b2-b511-0ba0bfc08afd}</Project>
-      <Name>Essentium3D.Agito.Segments</Name>
+      <Name>Essentium3D.Agito.Core.Segments</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

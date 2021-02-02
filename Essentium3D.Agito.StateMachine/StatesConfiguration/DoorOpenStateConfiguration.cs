@@ -42,9 +42,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
-                MainAxis zAxisHSE = _product.ToolHeads[0].Z;
+                IMainAxisHSE zAxisHSE = _product.ToolHeads[0].Z;
                 if (zAxisHSE.Position + _product.BedFindParameters.BedLevelingZSafeDistance <
-                    zAxisHSE.InitialConfiguration.MaxPositionLimit)
+                    zAxisHSE.MaxPositionLimit)
                 {
 
                     zAxisHSE.MoveRelative(Directions.POSITIVE, _product.BedFindParameters.BedLevelingZSafeDistance, _product.BedFindParameters.BedLevelingZSpeed);

@@ -1,10 +1,9 @@
 ﻿using System;
 using System.IO;
-using Essentium3D.Agito.StateMachine.ConsoleTester.Tests;
 using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
-namespace Essentium3D.Agito.StateMachine.ConsoleTester
+namespace Essentium3D.Agito.StateMachine.GraphGenerator
 {
     class Program
     {
