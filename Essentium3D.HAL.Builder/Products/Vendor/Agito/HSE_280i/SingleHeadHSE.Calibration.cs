@@ -810,13 +810,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int r, c;
             double minX, minY, maxX, maxY;
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead: _toolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // heat hozzle to reference temp to account for thermal expansion
             int tmpTool = ActiveToolHeadId;
             ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
             SetHeaterTemp(refTemp);
             EnableHeater();
+
+            // wait for hozzle heat up
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
             ActiveToolHeadId = tmpTool;
             
             _totalCalibrationStages = 3;
@@ -929,6 +937,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
             SetHeaterTemp(refTemp);
             EnableHeater();
+
+            // wait for hozzle heat up
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
             ActiveToolHeadId = tmpTool;
 
             _totalCalibrationStages = 2;
@@ -1014,6 +1030,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             sw.Start();
 
             resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
+
+
+            // Move Everything Back
+
+            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+                t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+            }
+
+            while (_toolHeads.All(t => t.IsInMotion))
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
 
             // setup limits to allow free movement to button
             T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
