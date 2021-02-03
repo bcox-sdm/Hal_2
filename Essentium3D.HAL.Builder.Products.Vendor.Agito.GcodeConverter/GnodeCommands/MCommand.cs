@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeCommand
 {
@@ -42,6 +43,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
                     return Parse_M205(_Node, ToolHeads);
                 case 255:
                     return Parse_M255(_Node, ToolHeads);
+                case 605:
+                    return Parse_M605(_Node, ToolHeads);
                 case 900:
                     return Parse_M900(_Node, ToolHeads);
             }
@@ -264,6 +267,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
             T9WriteToArray setRatio = new T9WriteToArray(kValue.ArrayType, kValue.Index, (int)(node.Machine.KValue * AuxiliaryConstants.K_VALUE_MULTIPLIER), kValue.PortId);
             result.Add(setRatio.GetSegment());
+
+            return result;
+        }
+
+        private List<CNCSegment> Parse_M605(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            if(node.Arguments.ContainsKey('S'))
+            {
+                PrintMode mode = (PrintMode)(node.Arguments['S'] ?? 0);
+                switch (mode)
+                {
+                    case PrintMode.SEQUENTIAL_MODE:
+                    case PrintMode.COPY_MODE:
+                    case PrintMode.INDEPENDENT_MODE:
+                        ConversionState.Instance.PrintMode = mode;
+                        break;
+                    default:
+                        //Ignore command
+                        break;
+                }
+                
+            }
+
+            if (node.Arguments.ContainsKey('X'))
+            {
+                ConversionState.Instance.CopyModeXOffset = node.Arguments['X'] ?? 0;
+            }
 
             return result;
         }

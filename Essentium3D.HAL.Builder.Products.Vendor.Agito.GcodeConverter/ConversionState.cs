@@ -1,4 +1,5 @@
 ﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -33,6 +34,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public bool IsLastMotionBlocking { get; set; } = true;
         public bool IsLastZMotion { get; set; } = false;
         public double LastEratio { get; set; } = 0;
+        public PrintMode PrintMode { get; set; } = PrintMode.SEQUENTIAL_MODE;
+        public double CopyModeXOffset { get; set; }
+
 
         public void InitializeParameters(CNCParametersType cncParameters)
         {
@@ -46,9 +50,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 VerticalDeceleration = cncParameters.VerticalDeceleration,
                 VerticalJerk = cncParameters.VerticalJerk,
                 HomingXYSpeed = cncParameters.HomingXYSpeed,
-                ApplyJumpVelocity = cncParameters.ApplyJumpVelocity
+                ApplyJumpVelocity = cncParameters.ApplyJumpVelocity,
+                CopyModeXOffset = cncParameters.CopyModeXOffset
             };
 
+            CopyModeXOffset = CNCParameters.CopyModeXOffset;
             LastEratio = 0;
             IsLastMotionBlocking = true;
             IsLastZMotion = false;
