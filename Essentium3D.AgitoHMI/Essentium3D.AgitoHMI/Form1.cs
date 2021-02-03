@@ -1,23 +1,20 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Text;
 using System.ComponentModel;
-using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Configuration;
-using Newtonsoft.Json;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {

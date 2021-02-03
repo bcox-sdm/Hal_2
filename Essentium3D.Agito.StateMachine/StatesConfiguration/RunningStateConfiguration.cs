@@ -1,7 +1,4 @@
-﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
@@ -11,6 +8,9 @@ using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
