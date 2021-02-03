@@ -383,6 +383,7 @@ namespace Essentium3D.AgitoHMI
                         Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                     }
                 }
+                ((SingleHeadHSE)product).CloseGCodeStream();
             });
 
 

@@ -1,0 +1,147 @@
+﻿using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Gnode;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
+{
+    public class GcodeSegmentStreamer
+    {
+        public int TotalGcodeLines { get; }
+        public string FileName { get; }
+        public int CurrentGcodeLine { get; private set; }
+        public double Progress => TotalGcodeLines == 0 ? 0.0 : (double) CurrentGcodeLine / TotalGcodeLines;
+
+        private readonly AgitoConverter _converter;
+        private readonly StreamReader _fileStream;
+        private readonly StreamWriter _debugStream;
+        private readonly List<CNCSegment> _segmentBuffer;
+        private readonly GnodeFactory _gnodeFactory;
+        private readonly int _bufSize;
+        private int _currentSegment; 
+
+        public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, int bufferSize = 40)
+        {
+            FileName = gcodeFileName;
+            _converter = new AgitoConverter(toolheads, cncParameters);
+            _bufSize = bufferSize;
+            CurrentGcodeLine = 0;
+
+            _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
+            _gnodeFactory.InitializeMachineState();
+
+            _segmentBuffer = _converter.CreateInitialConfigurations();
+            _segmentBuffer.AddRange(_converter.GetInitialESync());
+
+
+            // count lines since we won't be able to estimate progress via segments
+            using (StreamReader reader = new StreamReader(FileName))
+            {
+                TotalGcodeLines = 0;
+                while (reader.ReadLine() != null)
+                {
+                    TotalGcodeLines++;
+                }
+            }
+
+            _fileStream = new StreamReader(FileName);
+
+            _currentSegment += _segmentBuffer.Count;
+
+            string fullFileName = gcodeFileName + "_DEBUG.txt";
+            File.Delete(fullFileName);
+            _debugStream = File.AppendText(fullFileName);
+            _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(_segmentBuffer), 0);
+        }
+
+        public CNCSegment GetSegment()
+        {
+            while (_segmentBuffer.Count < _bufSize)
+            {
+                string line = _fileStream.ReadLine();
+                if (line == null)
+                {
+                    _debugStream.Close();
+                    break;
+                }
+
+                CurrentGcodeLine++;
+
+                List<CNCSegment> segmentList = ConvertFileLine(line, CurrentGcodeLine);
+                if (segmentList != null && segmentList.Count > 0)
+                {
+                    _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(segmentList, _currentSegment), 0);
+                    _currentSegment += segmentList.Count;
+                    _segmentBuffer.AddRange(segmentList);
+                }
+            }
+
+            if (_segmentBuffer.Count > 0)
+            {
+                CNCSegment seg = _segmentBuffer.First();
+                _segmentBuffer.RemoveAt(0);
+                return seg;
+            }
+
+            return null;
+        }
+
+        public CNCSegment PeekBuffer()
+        {
+            return _segmentBuffer.Count > 0 ? _segmentBuffer.First() : null;
+        }
+
+        public bool SegmentAvailable()
+        {
+            return _segmentBuffer.Count > 0;
+        }
+
+        public void Close()
+        {
+            _fileStream.Close();
+            _debugStream.Close();
+        }
+
+        private List<CNCSegment> ConvertFileLine(string line, int lineNo)
+        {
+            try
+            {
+                if ((line.Length == 0 || line[0] == ';'))
+                    return new List<CNCSegment>(); 
+                Gnode.Gnode gnode = _gnodeFactory.CreateGnode(line);
+                if (gnode.Code != -1)
+                {
+                    List<CNCSegment> list = _converter.ParseGnodeToSegment(gnode);
+
+                    if (list != null)
+                    {
+                        // Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
+                        CNCSegment currentMotion = list.LastOrDefault(s => s.isMotion); // Get current motion segment (if exists)
+                        CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
+
+                        // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
+                        if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null &&
+                            !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
+                        {
+                            lastMotion.EndVelocity = 0;
+                        }
+                        list.ForEach(s =>
+                            s.GcodeSource = $"line {lineNo}: {gnode}"); //Tag segment with current gcode line
+
+                        return list;
+                    }
+                }
+
+                return new List<CNCSegment>();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
+            }
+        }
+    }
+}

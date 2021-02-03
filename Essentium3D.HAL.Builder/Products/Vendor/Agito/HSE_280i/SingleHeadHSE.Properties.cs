@@ -205,9 +205,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion
 
         #region Private Properties
-
-        private List<CNCSegment> _segmentList = new List<CNCSegment>();
-
+        
         private int _segmentTotal { get; set; } = 0;
 
         internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];

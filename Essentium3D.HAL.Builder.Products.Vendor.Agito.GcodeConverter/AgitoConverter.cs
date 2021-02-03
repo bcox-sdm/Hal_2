@@ -144,7 +144,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         /// </summary>
         /// <param name="nodes"> Gnode list</param>
         /// <returns></returns>
-        private List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes, List<IToolHeadConvertable> toolHeads)
+        public List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             foreach (Gnode.Gnode node in nodes)
@@ -165,7 +165,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         /// </summary>
         /// <param name="node"> Gnode, Essentium structure that represents a line of gcode </param>
         /// <returns></returns>
-        private List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
+        public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
             IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this.ToolHeads);
             return converter != null ? converter.Parse() : null;
@@ -277,7 +277,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                 {
                                     //Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
                                     CNCSegment currentMotion = list.LastOrDefault(s => s.isMotion); //Get current motion segment (if exists)
-                                                                                                     // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
+                                    // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
                                     if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null && !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
                                     {
                                         lastMotion.EndVelocity = 0;
@@ -307,5 +307,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             }
             return window;
         }
+
     }
 }
