@@ -54,66 +54,89 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         private List<CNCSegment> Parse_M107(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = toolHeads[node.Machine.ActiveTool];
-            var partFan = toolHead.getPartFan();
-            Register regEnable = partFan.getRegEnable();
+            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
 
-            T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.OFF, regEnable.PortId);
-            result.Add(enableFan.GetSegment());
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            {
+                IPWM_Convertable partFan = toolHead.getPartFan();
+                Register regEnable = partFan.getRegEnable();
+
+                T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.OFF, regEnable.PortId);
+                result.Add(enableFan.GetSegment());
+            }
             return result;
         }
 
         private List<CNCSegment> Parse_M106(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
+
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = toolHeads[node.Machine.ActiveTool];
-            var partFan = toolHead.getPartFan();
-            Register regEnable = partFan.getRegEnable();
-            Register refDutyCycle = partFan.getRegDutyCycle();
+            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
 
-            T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.ON, regEnable.PortId);
-            result.Add(enableFan.GetSegment());
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            {
+                IPWM_Convertable partFan = toolHead.getPartFan();
+                Register regEnable = partFan.getRegEnable();
+                Register refDutyCycle = partFan.getRegDutyCycle();
 
-            int normDuty = (int)(node.Machine.FanSpeed*100/255);
-            T9WriteToArray setDuty = new T9WriteToArray(refDutyCycle.ArrayType, refDutyCycle.Index, normDuty, refDutyCycle.PortId);
-            result.Add(setDuty.GetSegment());
+                T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.ON, regEnable.PortId);
+                result.Add(enableFan.GetSegment());
+
+                int normDuty = (int)(node.Machine.FanSpeed * 100 / 255);
+                T9WriteToArray setDuty = new T9WriteToArray(refDutyCycle.ArrayType, refDutyCycle.Index, normDuty, refDutyCycle.PortId);
+                result.Add(setDuty.GetSegment());
+            }
+
             return result;
         }
+
+        
 
         private List<CNCSegment> Parse_M104(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = toolHeads[node.Machine.ActiveTool];
-            var heaterAxis = toolHead.getHeater(); 
-            Register registerTempRef = heaterAxis.Reg_TemperatureReference;
-            double[] offsets = toolHead.Offsets;
+            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
 
-            T9WriteToArray setRatio = new T9WriteToArray( registerTempRef.ArrayType, registerTempRef.Index, 
-                (int)((node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
-            result.Add(setRatio.GetSegment());
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            {
+                IHeaterConvertable heaterAxis = toolHead.getHeater();
+                Register registerTempRef = heaterAxis.Reg_TemperatureReference;
+                double[] offsets = toolHead.Offsets;
+
+                T9WriteToArray setTemp = new T9WriteToArray(registerTempRef.ArrayType, registerTempRef.Index,
+                    (int)((node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
+                result.Add(setTemp.GetSegment());
+                    
+            }
+            
 
             return result;
         }
 
         private List<CNCSegment> Parse_M109(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
-            List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = toolHeads[node.Machine.ActiveTool];
-            var heaterAxis = toolHead.getHeater();
-            Register registerTempRef = heaterAxis.Reg_TemperatureReference;
-            Register registerTemp = heaterAxis.Reg_Temperature;
-            Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
-            double[] offsets = toolHead.Offsets;
+            List<CNCSegment> result = new List<CNCSegment>(); 
+            
+            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
 
-            T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
-                registerTempRef.ArrayType,
-                registerTempRef.Index-1,   
-                new int[] {0 , (int)(node.Machine.ExtruderTemp + offsets[3]) *AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG}, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
-                registerAboveTemp.Index,
-                TriggerType.EqualTo,
-                AuxiliaryConstants.ABOVE_TEMP_FLAG,
-                registerTempRef.PortId);
-            result.Add(wait.GetSegment());
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            {
+                var heaterAxis = toolHead.getHeater();
+                Register registerTempRef = heaterAxis.Reg_TemperatureReference;
+                Register registerTemp = heaterAxis.Reg_Temperature;
+                Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
+                double[] offsets = toolHead.Offsets;
+
+                T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
+                    registerTempRef.ArrayType,
+                    registerTempRef.Index - 1,
+                    new int[] { 0, (int)(node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG }, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
+                    registerAboveTemp.Index,
+                    TriggerType.EqualTo,
+                    AuxiliaryConstants.ABOVE_TEMP_FLAG,
+                    registerTempRef.PortId);
+                result.Add(wait.GetSegment());
+            }
 
             return result;
         }
@@ -207,37 +230,41 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
+            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
 
-            IAxisConvertable xAxis = toolHead.getX();
-            IAxisConvertable yAxis = toolHead.getY();
-            IAxisConvertable zAxis = toolHead.getZ();
-            IExtruderConvertable eAxis = toolHead.getExtruder();
-
-            if (ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
-                List<AxisMove> auxMoves = new List<AxisMove>();
-                if (node.Arguments.ContainsKey('X'))
-                {
-                    auxMoves.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.Arguments['X']?? 0) });
-                }
-                if (node.Arguments.ContainsKey('Y'))
-                {
-                    auxMoves.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Arguments['Y'] ?? 0) });
-                }
-                if (node.Arguments.ContainsKey('Z'))
-                {
-                    auxMoves.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Arguments['Z'] ?? 0) });
-                }
-                if (node.Arguments.ContainsKey('E'))
-                {
-                    auxMoves.Add(new AxisMove() { Port = eAxis.PortId, TargetPosition = eAxis.ConvertToCounts(node.Arguments['E'] ?? 0) });
-                }
 
-                T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
-                result.Add(maximalVelocityConfiguration.GetSegment());
+                IAxisConvertable xAxis = toolHead.getX();
+                IAxisConvertable yAxis = toolHead.getY();
+                IAxisConvertable zAxis = toolHead.getZ();
+                IExtruderConvertable eAxis = toolHead.getExtruder();
 
-                auxMoves.Clear();
+                if (ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
+                {
+                    List<AxisMove> auxMoves = new List<AxisMove>();
+                    if (node.Arguments.ContainsKey('X'))
+                    {
+                        auxMoves.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.Arguments['X'] ?? 0) });
+                    }
+                    if (node.Arguments.ContainsKey('Y'))
+                    {
+                        auxMoves.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Arguments['Y'] ?? 0) });
+                    }
+                    if (node.Arguments.ContainsKey('Z'))
+                    {
+                        auxMoves.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Arguments['Z'] ?? 0) });
+                    }
+                    if (node.Arguments.ContainsKey('E'))
+                    {
+                        auxMoves.Add(new AxisMove() { Port = eAxis.PortId, TargetPosition = eAxis.ConvertToCounts(node.Arguments['E'] ?? 0) });
+                    }
+
+                    T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
+                    result.Add(maximalVelocityConfiguration.GetSegment());
+
+                    auxMoves.Clear();
+                }
             }
 
             return result;
@@ -260,13 +287,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
         private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
-            List<CNCSegment> result = new List<CNCSegment>();
-            var toolHead = toolHeads[node.Machine.ActiveTool];
-            var extruder = toolHead.getExtruder();
-            Register kValue = extruder.CncKValue;
+            List<CNCSegment> result = new List<CNCSegment>(); 
+            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
 
-            T9WriteToArray setRatio = new T9WriteToArray(kValue.ArrayType, kValue.Index, (int)(node.Machine.KValue * AuxiliaryConstants.K_VALUE_MULTIPLIER), kValue.PortId);
-            result.Add(setRatio.GetSegment());
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            {
+                IExtruderConvertable extruder = toolHead.getExtruder();
+                Register kValue = extruder.CncKValue;
+
+                T9WriteToArray setKFactor = new T9WriteToArray(kValue.ArrayType, kValue.Index, (int)(node.Machine.KValue * AuxiliaryConstants.K_VALUE_MULTIPLIER), kValue.PortId);
+                result.Add(setKFactor.GetSegment());
+            }
 
             return result;
         }
@@ -299,6 +330,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
             return result;
         }
+        private static List<IToolHeadConvertable> GetInvolvedToolHeads(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<IToolHeadConvertable> involvedToolHeads = new List<IToolHeadConvertable>();
+            switch (ConversionState.Instance.PrintMode)
+            {
+                case PrintMode.SEQUENTIAL_MODE:
+                case PrintMode.INDEPENDENT_MODE:
+                    involvedToolHeads.Add(toolHeads[node.Machine.ActiveTool]);
+                    break;
+                case PrintMode.COPY_MODE:
+                    toolHeads.ForEach(th => involvedToolHeads.Add(th));
+                    break;
+                default:
+                    break;
+            }
 
+            return involvedToolHeads;
+        }
     }
 }
