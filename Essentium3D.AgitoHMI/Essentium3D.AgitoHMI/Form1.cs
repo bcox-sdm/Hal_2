@@ -15,6 +15,7 @@ using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
+using System.Linq;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Configuration;
 using Newtonsoft.Json;
@@ -28,6 +29,8 @@ namespace Essentium3D.AgitoHMI
         private bool[] heaterEnabled = { false, false };
         private int[] heaterTemps = { 220, 220 };
         private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
+        private string[] calTypes = {"Small", "Large", "Flat"};
+        private CalibrationType[] calTypesEnum = {CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor};
         private int oldLength = 0;
 
         private ManualResetEvent _mreEvent = new ManualResetEvent(true);
@@ -94,6 +97,8 @@ namespace Essentium3D.AgitoHMI
             product = new DualHeadHSE();
 
             ToolheadDropdown.DataSource = toolheads;
+            T0CalType.DataSource = calTypes;
+            T1CalType.DataSource = calTypes;
 
             this.Text = VersionLabel;
             InitializeScreen();
@@ -132,8 +137,11 @@ namespace Essentium3D.AgitoHMI
             tbAutoMinZ.Text = $"{product.CalibrationParameters.minZ:F3}";
             tbAutoRefTemp.Text = $"{product.CalibrationParameters.refTemp:F3}";
 
-            cbT0Cal04.Checked = product.CalibrationParameters.T0IsSmallToolhead;
-            cbT1Cal04.Checked = product.CalibrationParameters.T1IsSmallToolhead;
+            T0CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == product.CalibrationParameters.T0CalibrationMethod);
+            T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == product.CalibrationParameters.T1CalibrationMethod);
+
+            tbACFlatInc.Text = $"{product.CalibrationParameters.FlatIncrement:F3}";
+            tbACFlatN.Text = $"{product.CalibrationParameters.FlatN}";
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -976,8 +984,8 @@ namespace Essentium3D.AgitoHMI
                     product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
                     product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
 
-                    product.CalibrationParameters.T0IsSmallToolhead = cbT0Cal04.Checked;
-                    product.CalibrationParameters.T1IsSmallToolhead = cbT1Cal04.Checked;
+                    product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                    product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                     product.OffsetsAutoCalibrationRoutine();
                 }
@@ -994,6 +1002,12 @@ namespace Essentium3D.AgitoHMI
                 product.CurrentToolHead.PartFan.Enable = (fanSpeed > 0); // enable fan when set over 0
                 product.CurrentToolHead.PartFan.DutyCycle = fanSpeed;
             }
+        }
+
+        private void btnSaveCalConfig_Click(object sender, EventArgs e)
+        {
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CALIBRATION_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(product.CalibrationParameters, Formatting.Indented));
         }
     }
 }
