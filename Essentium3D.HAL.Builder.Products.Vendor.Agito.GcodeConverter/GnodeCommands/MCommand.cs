@@ -323,11 +323,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 
             }
 
-            if (node.Arguments.ContainsKey('X'))
-            {
-                ConversionState.Instance.CopyModeXOffset = node.Arguments['X'] ?? 0;
-            }
-
             return result;
         }
         
