@@ -28,9 +28,9 @@ namespace Essentium3D.Agito.Core
         private bool _getingUsrUnits;
         private ON_OFF _motorStat;
         */
-		/// <summary>
-		/// Need to write summary here - Alexi
-		/// </summary>
+        /// <summary>
+        /// Error map compensates this axis based on other axes encoder positions. Can be 1D, 2D or 3D error compensation. 
+        /// </summary>
         public Features.ErrorMapping ErrorMap { get; set; }
 
         /// <summary>

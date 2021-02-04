@@ -434,7 +434,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     yVal = startY;
                     for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
                     {
-                        outputFile.WriteLine($"{xVal} | {yVal} | { gpResults.ProbeMatrix[j, i]}");
+                        outputFile.WriteLine($"{xVal} | {yVal} | { gpResults.ProbeMatrix[j, i] + _currentToolhead.TriggerDistance}"); // Manually add in the trigger distance to the output file.
 
                         yVal += yInc;
                     }
@@ -444,24 +444,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
 
-            ErrMapInptsXAxis.PortID = PortId.B;
-            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = 5000;
-            ErrMapInptsXAxis.NumberOfRows = 2;
-            ErrMapInptsXAxis.Increment = 10000;
+            ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;//PortId.A;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main; 
+            ErrMapInptsXAxis.StartPos = (int)startX;
+            ErrMapInptsXAxis.NumberOfRows = xN;
+            ErrMapInptsXAxis.Increment = (int)xInc;
 
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
 
-            ErrMapInptsYAxis.PortID = PortId.B;
+            ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = 5000;
-            ErrMapInptsYAxis.NumberOfRows = 2;
-            ErrMapInptsYAxis.Increment = 10000;
+            ErrMapInptsYAxis.StartPos = (int)startY;
+            ErrMapInptsYAxis.NumberOfRows = yN;
+            ErrMapInptsYAxis.Increment = (int)yInc;
 
             // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
-            double[] planarGrid = gpResults.ToPlanarizationArray();
+            double[] planarGrid = gpResults.ToPlanarizationArray(_currentToolhead.TriggerDistance);
 
-            X0.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            // Send the grid values to the controller. 
+            Z1.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            
+            Z1.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
 
             //Still need to write the matrix of Z points to the controller some how. 
         }
