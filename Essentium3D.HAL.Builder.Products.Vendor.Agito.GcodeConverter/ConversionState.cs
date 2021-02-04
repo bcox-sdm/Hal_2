@@ -35,8 +35,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public bool IsLastZMotion { get; set; } = false;
         public double[] LastEratio { get; set; } = new double[] {0, 0};
         public PrintMode PrintMode { get; set; } = PrintMode.SEQUENTIAL_MODE;
-        public double CopyModeXOffset { get; set; }
-
+        public double[] CopyModeXOffset { get; set; } = new double[] { 0, 0 };
 
         public void InitializeParameters(CNCParametersType cncParameters)
         {
