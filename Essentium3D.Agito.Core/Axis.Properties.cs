@@ -7,6 +7,7 @@ using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Configuration;
 using System.Security.Policy;
 using System.Collections.Generic;
+// using Essentium3D.Agito.Core.Features; - Alexi delete or use
 
 namespace Essentium3D.Agito.Core
 {
@@ -27,6 +28,10 @@ namespace Essentium3D.Agito.Core
         private bool _getingUsrUnits;
         private ON_OFF _motorStat;
         */
+		/// <summary>
+		/// Need to write summary here - Alexi
+		/// </summary>
+        public Features.ErrorMapping ErrorMap { get; set; }
 
         /// <summary>
         /// Used to define the user units for this axis

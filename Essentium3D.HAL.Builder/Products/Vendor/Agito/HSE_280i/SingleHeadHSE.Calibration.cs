@@ -442,6 +442,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             }
 
+            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
+
+            ErrMapInptsXAxis.PortID = PortId.B;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = 5000;
+            ErrMapInptsXAxis.NumberOfRows = 2;
+            ErrMapInptsXAxis.Increment = 10000;
+
+            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
+
+            ErrMapInptsYAxis.PortID = PortId.B;
+            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsYAxis.StartPos = 5000;
+            ErrMapInptsYAxis.NumberOfRows = 2;
+            ErrMapInptsYAxis.Increment = 10000;
+
+            // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
+            double[] planarGrid = gpResults.ToPlanarizationArray();
+
+            X0.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+
             //Still need to write the matrix of Z points to the controller some how. 
         }
 
