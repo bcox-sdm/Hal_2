@@ -123,7 +123,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
                 {
                     //Conversion to Micrometers
                     int feedRate = eAxis.ConvertToCounts(node.Machine.Feedrate);
-                    int targetPosition = eAxis.ConvertToCounts(node.E_delta);  // [um] 
+                    int distance = eAxis.ConvertToCounts(node.E_delta);  // [um] 
+                    if (distance == 0)
+                        distance = 1;
                     if (node.Code == 28)
                     {
                         feedRate = eAxis.ConvertToCounts(AuxiliaryConstants.G28_FEEDRATE_E_TEMPORARY_MM_S);  // [um/s] TODO: Use CNCInit default Home Speed
@@ -131,7 +133,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
                     var eOnlyMotion = new T18MultipleWriteToUserArrayAndWait(
                                 registerExtTarget.ArrayType,
                                 registerExtTarget.Index,
-                                new int[] { targetPosition, feedRate, 1, (int)ExtruderMotionModeType.PTP },
+                                new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                 registerMotionMode.Index,
                                 TriggerType.EqualTo,
                                 (int)ExtruderMotionModeType.STANDBY,
