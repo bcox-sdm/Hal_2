@@ -358,43 +358,66 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         private List<CNCSegment> Parse_G92(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-
             List<AxisMove> axis = new List<AxisMove>();
-            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
+            List<CNCSegment> postCommands = new List<CNCSegment>();
 
-            IAxisConvertable xAxis = toolHead.getX();
-            IAxisConvertable yAxis = toolHead.getY();
-            IAxisConvertable zAxis = toolHead.getZ();
-            IExtruderConvertable eAxis = toolHead.getExtruder();
-            Register registerExtRatio = eAxis.CncRatio;
-            Register registerExtTarget = eAxis.CncTarget;
-            Register registerMotionMode = eAxis.CncMotionMode;
-            Register registerExtSpeed = eAxis.CncSpeed;
+            bool isZadded = false;
 
-            if (node.Arguments.ContainsKey('X'))
+            // Get involved Tool Heads depending of Print Mode
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+
+            // Buffer Motions
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
-                axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X) });
+
+                IAxisConvertable xAxis = toolHead.getX();
+                IAxisConvertable yAxis = toolHead.getY();
+                IAxisConvertable zAxis = toolHead.getZ();
+                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Register registerExtRatio = eAxis.CncRatio;
+                Register registerExtTarget = eAxis.CncTarget;
+                Register registerMotionMode = eAxis.CncMotionMode;
+                Register registerExtSpeed = eAxis.CncSpeed;
+
+                if (node.Arguments.ContainsKey('X'))
+                {
+                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[toolHead.getId()] : 0;
+                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
+                }
+                if (node.Arguments.ContainsKey('Y'))
+                {
+                    axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
+                }
+                if (node.Arguments.ContainsKey('Z'))
+                {
+                    if(isZadded)
+                        axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z) });
+                }
+                if (node.Arguments.ContainsKey('E'))
+                {
+                    int targetPosition = eAxis.ConvertToCounts(node.E);
+
+
+                    CNCSegment setEPosition = CNCSegmentTypes.Get_T17_MultipleWriteToArray (
+                        registerExtTarget.ArrayType, registerExtTarget.Index,
+                        new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, // 0 is for extruderSpeed, 1 is for extruderSynchronizationEnabled
+                        cncAxisId: registerExtTarget.PortId);
+                        result.Add(setEPosition);
+
+
+                    // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                    CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,
+                                registerMotionMode.Index,
+                                TriggerType.EqualTo,
+                                (int)ExtruderMotionModeType.STANDBY,
+                                cncAxisId: registerExtTarget.PortId);
+                    postCommands.Add(waitExtruder);
+                }
             }
-            if (node.Arguments.ContainsKey('Y'))
-            {
-                axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
-            }
-            if (node.Arguments.ContainsKey('Z'))
-            {
-                axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z) });
-            }
-            if (node.Arguments.ContainsKey('E'))
-            {
-                int targetPosition = eAxis.ConvertToCounts(node.E);  
-                var wait = new T18MultipleWriteToUserArrayAndWait(
-                    registerExtTarget.ArrayType, registerExtTarget.Index,
-                    new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, // 0 is for extruderSpeed, 1 is for extruderSynchronizationEnabled
-                    registerMotionMode.Index,
-                    TriggerType.EqualTo,
-                    (int)ExtruderMotionModeType.STANDBY,
-                    cncAxisId: registerExtTarget.PortId);
-                result.Add(wait.GetSegment());
-            }
+
+            // Add post commands (E only motion waits, others)
+            result.AddRange(postCommands);
+
             if (axis.Count > 0)
             {
                 T13SetPositions newSegment = new T13SetPositions(axis);
