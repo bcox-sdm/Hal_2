@@ -197,7 +197,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 }
                 if (node.Length < double.Epsilon)
                     return result;
-                int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate);
+                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / involvedToolHeads.Count);
+                int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate * feedrateMultiplier);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
                 result.Add(newSegment.GetSegment());
             }
@@ -257,7 +258,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 List<IToolHeadConvertable> tools = (from toolhead in toolHeads
                                                     select toolhead as IToolHeadConvertable).ToList();
 
-                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate);
+                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
+                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate * feedrateMultiplier);
 
                 for (int i = 0; i < tools[0].WipeMoves.Count; ++i)
                 {
@@ -324,7 +326,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                                                             (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
 
             // Combine buffered motions into single Linear Motion Command
-            int feedRate = pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
+
+            double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / involvedToolHeads.Count);
+            int feedRate = pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed * feedrateMultiplier);
             T1LinearMove newSegment = new T1LinearMove(axisMotions, feedRate, 0);
             result.Add(newSegment.GetSegment());
 
