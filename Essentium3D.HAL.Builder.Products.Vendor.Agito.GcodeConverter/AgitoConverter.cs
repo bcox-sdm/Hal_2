@@ -149,7 +149,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             List<CNCSegment> result = new List<CNCSegment>();
             foreach (Gnode.Gnode node in nodes)
             {
-                IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, toolHeads);
+                IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, toolHeads);
                 List<CNCSegment> segment = converter != null ? converter.Parse() : null;
                 if (segment != null)
                 {
@@ -167,7 +167,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         /// <returns></returns>
         private List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
-            IGnodeConverter converter = GNodeCommandConverterFactory.Instance.Create(node, this.ToolHeads);
+            IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, this.ToolHeads);
             return converter != null ? converter.Parse() : null;
         }
 

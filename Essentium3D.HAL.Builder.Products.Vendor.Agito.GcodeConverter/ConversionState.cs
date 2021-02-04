@@ -33,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
         public bool IsLastMotionBlocking { get; set; } = true;
         public bool IsLastZMotion { get; set; } = false;
-        public double LastEratio { get; set; } = 0;
+        public double[] LastEratio { get; set; } = new double[] {0, 0};
         public PrintMode PrintMode { get; set; } = PrintMode.SEQUENTIAL_MODE;
         public double CopyModeXOffset { get; set; }
 
@@ -55,7 +55,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             };
 
             CopyModeXOffset = CNCParameters.CopyModeXOffset;
-            LastEratio = 0;
+            LastEratio = new double[] { 0, 0 };
             IsLastMotionBlocking = true;
             IsLastZMotion = false;
         }

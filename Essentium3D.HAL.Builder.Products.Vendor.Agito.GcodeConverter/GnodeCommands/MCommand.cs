@@ -7,7 +7,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeCommand
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
     public class MCommand : IGnodeConverter
     {
@@ -54,7 +54,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         private List<CNCSegment> Parse_M107(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
@@ -71,7 +71,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
-            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
@@ -95,7 +95,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         private List<CNCSegment> Parse_M104(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
@@ -117,7 +117,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         {
             List<CNCSegment> result = new List<CNCSegment>(); 
             
-            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
@@ -230,7 +230,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
@@ -288,7 +288,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
         private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>(); 
-            List<IToolHeadConvertable> involvedToolHeads = GetInvolvedToolHeads(node, toolHeads);
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
@@ -330,23 +330,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
             return result;
         }
-        private static List<IToolHeadConvertable> GetInvolvedToolHeads(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
-        {
-            List<IToolHeadConvertable> involvedToolHeads = new List<IToolHeadConvertable>();
-            switch (ConversionState.Instance.PrintMode)
-            {
-                case PrintMode.SEQUENTIAL_MODE:
-                case PrintMode.INDEPENDENT_MODE:
-                    involvedToolHeads.Add(toolHeads[node.Machine.ActiveTool]);
-                    break;
-                case PrintMode.COPY_MODE:
-                    toolHeads.ForEach(th => involvedToolHeads.Add(th));
-                    break;
-                default:
-                    break;
-            }
-
-            return involvedToolHeads;
-        }
+        
     }
 }

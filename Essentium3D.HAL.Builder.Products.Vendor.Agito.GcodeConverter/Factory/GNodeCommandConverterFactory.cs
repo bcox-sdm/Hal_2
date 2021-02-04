@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeCommand;
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,19 +10,19 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Factory
 {
-    public sealed class GNodeCommandConverterFactory
+    public sealed class GnodeCommandsConverterFactory
     {
 
         #region Singleton
-        private static GNodeCommandConverterFactory instance = new GNodeCommandConverterFactory();
-        static GNodeCommandConverterFactory()
+        private static GnodeCommandsConverterFactory instance = new GnodeCommandsConverterFactory();
+        static GnodeCommandsConverterFactory()
         {
         }
-        private GNodeCommandConverterFactory()
+        private GnodeCommandsConverterFactory()
         {
         }
 
-        public static GNodeCommandConverterFactory Instance
+        public static GnodeCommandsConverterFactory Instance
         {
             get
             {
