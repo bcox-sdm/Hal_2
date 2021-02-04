@@ -77,6 +77,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             // Get involved Tool Heads depending of Print Mode
             List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            double feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
@@ -164,7 +165,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     }
                     else
                     {
-                        double eRatio = node.ERatio;
+                        
+                        double eRatio = node.ERatio * feedRateFactor;
                         SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), toolHead.getId());
                     }
                 }
@@ -197,8 +199,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 }
                 if (node.Length < double.Epsilon)
                     return result;
-                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / involvedToolHeads.Count);
-                int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate * feedrateMultiplier);
+                int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
                 result.Add(newSegment.GetSegment());
             }

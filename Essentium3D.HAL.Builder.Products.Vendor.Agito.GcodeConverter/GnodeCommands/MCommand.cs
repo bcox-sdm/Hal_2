@@ -51,6 +51,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return null;
         }
 
+        /// <summary>
+        /// Turn off one of the fans. If no fan index is given, the print cooling fan.
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <returns></returns>
         private List<CNCSegment> Parse_M107(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
@@ -67,6 +73,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
+        /// <summary>
+        /// Turn on one of the fans and set its speed.
+        /// M106 [S<speed>]
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <returns></returns>
         private List<CNCSegment> Parse_M106(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
 
@@ -115,8 +128,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         private List<CNCSegment> Parse_M109(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
-            List<CNCSegment> result = new List<CNCSegment>(); 
-            
+            List<CNCSegment> result = new List<CNCSegment>();
+            List<CNCSegment> postCommands = new List<CNCSegment>();
+
             List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             foreach (IToolHeadConvertable toolHead in involvedToolHeads)
@@ -127,17 +141,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
                 double[] offsets = toolHead.Offsets;
 
-                T18MultipleWriteToUserArrayAndWait wait = new T18MultipleWriteToUserArrayAndWait(
-                    registerTempRef.ArrayType,
+                CNCSegment setTemp = CNCSegmentTypes.Get_T17_MultipleWriteToArray(
+                     registerTempRef.ArrayType,
                     registerTempRef.Index - 1,
                     new int[] { 0, (int)(node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER, 0, AuxiliaryConstants.RESET_TEMP_FLAG }, // 0: is due reserved for cncCommands, last 1 is to reset above temperature
-                    registerAboveTemp.Index,
-                    TriggerType.EqualTo,
-                    AuxiliaryConstants.ABOVE_TEMP_FLAG,
                     registerTempRef.PortId);
-                result.Add(wait.GetSegment());
-            }
+                result.Add(setTemp);
 
+                // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                CNCSegment waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(
+                            registerTempRef.ArrayType,
+                            registerAboveTemp.Index,
+                            TriggerType.EqualTo,
+                            AuxiliaryConstants.ABOVE_TEMP_FLAG,
+                            registerTempRef.PortId);
+
+                postCommands.Add(waitTemp);
+            }
+        
+            // Add post commands (E only motion waits, others)
+            result.AddRange(postCommands);
+            
             return result;
         }
 
