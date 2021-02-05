@@ -110,11 +110,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
-                if (_segmentTotal == 0)
+                if (_gcodeTotal == 0)
                 {
                     return 0.0;
                 }
-                return StatusHandler.CNCStatus.InMotionId.Value / (double)_segmentTotal * 100.0;
+                return _gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0;
             }
         }
         #endregion
@@ -201,7 +201,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Private Properties
         
-        private int _segmentTotal { get; set; } = 0;
+        private int _gcodeTotal { get; set; } = 0;
 
         internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
 

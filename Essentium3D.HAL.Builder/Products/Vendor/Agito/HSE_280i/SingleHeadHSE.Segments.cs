@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -25,11 +26,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller0.CNCA.Clear();
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
-            _segmentTotal = _gcodeSegmentStreamer.TotalGcodeLines;
+            _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
             
             Logger.WriteLine($"Downloading Segments...");
-            FillBuffer();
-            Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.CurrentGcodeLine}");
+            InitialFillBuffer();
+            Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             Controller0.CNCA.Start();
         }
 
@@ -56,11 +57,76 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>
+        public bool InitialFillBuffer(int initial_load = 20000)
+        {
+            if (_gcodeSegmentStreamer.SegmentAvailable())
+            {
+                //StopRefreshData();
+                try
+                {
+                    int counter = 0;
+                    //TODO: Move Constants to AgitoParameters
+                    List<CNCSegment> subSegments = new List<CNCSegment>();
+                    int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                    int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                    int initialFreeMemory = freeMemory;
+                    while (freeMemory > (initialFreeMemory - initial_load + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
+                    {
+                        if (IsAborted)
+                            break;
+                        int usedMemory = 0;
+                        while (usedMemory < (freeMemory - nextMemory) &&
+                               ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
+                               _gcodeSegmentStreamer.SegmentAvailable())
+                        {
+                            CNCSegment seg = _gcodeSegmentStreamer.GetSegment();
+                            subSegments.Add(seg);
+                            usedMemory += seg.Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                            if (_gcodeSegmentStreamer.SegmentAvailable())
+                                nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
+                                             AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                        }
+
+                        if (subSegments.Count > 0)
+                        {
+                            Controller0.CNCA.PushMultipleSegments(subSegments, AgitoParameters.DisableBulkSegments);
+                            subSegments.Clear();
+                        }
+
+                        if (_gcodeSegmentStreamer.SegmentAvailable())
+                            nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
+                                         AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                        freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                        if (counter++ > 100)
+                        {
+                            counter = 0;
+                            Logger.WriteLine(
+                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+                        }
+                        Thread.Sleep(5);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"Error downloading segments: \n{ex.Message}");
+                }
+                finally
+                {
+                    //StartRefreshData();
+                }
+            }
+
+            return _gcodeSegmentStreamer.SegmentAvailable();
+        }
+
+        /// <summary>
+        /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
+        /// </summary>
         public bool FillBuffer()
         {
             if (_gcodeSegmentStreamer.SegmentAvailable())
             {
-                StopRefreshData();
+                //StopRefreshData();
                 try
                 {
                     int counter = 0;
@@ -99,7 +165,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         {
                             counter = 0;
                             Logger.WriteLine(
-                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.CurrentGcodeLine}");
+                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
                         }
                     }
                 }
@@ -109,7 +175,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 finally
                 {
-                    StartRefreshData();
+                    //StartRefreshData();
                 }
             }
 
