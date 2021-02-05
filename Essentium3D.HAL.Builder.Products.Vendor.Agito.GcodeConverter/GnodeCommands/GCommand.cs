@@ -8,6 +8,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using System.Linq;
 using System;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
+using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -104,6 +105,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                 if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
                 {
+                    SetERatio(result, registerExtRatio, 0, toolHead.getId());
                     if (!isZadded)
                     {   
                         // local function for unit conversion
@@ -112,7 +114,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         // Add Vertical Vector Params if needed
                         if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
                         {
-                            result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                            postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
                                                                            verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
                                                                            verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
                                                                            (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
@@ -120,15 +122,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                         // Add Z Motion
                         int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
-                        if (node.Code == 28)
-                        {
-                            feedRate = AuxiliaryConstants.G28_FEEDRATE_Z_TEMPORARY_MM_S;
-                        }
-                        result.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0));
+                        postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0));
                         ConversionState.Instance.IsLastZMotion = true;
                         isZadded = true;
                     }
-                    SetERatio(result, registerExtRatio, 0, toolHead.getId());
                 }
 
                 if (node.Arguments.ContainsKey('E'))
@@ -141,10 +138,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         // Add Motion Command
                         int feedRate = extruderUnitsToCounts(node.Machine.Feedrate);
                         int targetPosition = extruderUnitsToCounts(node.E_delta); 
-                        if (node.Code == 28)
-                        {
-                            feedRate = extruderUnitsToCounts(AuxiliaryConstants.G28_FEEDRATE_E_TEMPORARY_MM_S);  // [um/s] TODO: Use CNCInit default Home Speed
-                        }
                         CNCSegment eOnlyMotion = CNCSegmentTypes.Get_T17_MultipleWriteToArray(
                                     registerExtTarget.ArrayType,
                                     registerExtTarget.Index,
@@ -177,7 +170,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             }
 
-            // Add post commands (E only motion waits, others)
+            // Add post commands (Z Motion, E only motion waits, others)
             result.AddRange(postCommands);
 
             // Add Path Vector Parameters and combine all axis motions in a single Linear Motion Command
