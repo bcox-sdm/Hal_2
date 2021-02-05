@@ -86,6 +86,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Enable();
             E0.Disable();
 
+            // Make sure mapping isnt applied while sampling
+            _currentToolhead._z.ErrorMap.Disable();
+
             // Open up negative position limit on Z axis during ABL. 
             Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
 
@@ -367,6 +370,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _mreCalibration.Set();
 
+            // Make sure mapping isnt applied while sampling
+            _currentToolhead._z.ErrorMap.Disable();
+            
+
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
 
@@ -442,6 +449,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             }
 
+            // Disable Z axis to allow for writing controller parameters. 
+            _currentToolhead._z.Disable();
+
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
 
             ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;//PortId.A;
@@ -458,13 +468,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsYAxis.NumberOfRows = yN;
             ErrMapInptsYAxis.Increment = (int)yInc;
 
+            
+
             // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
-            double[] planarGrid = gpResults.ToPlanarizationArray(_currentToolhead.TriggerDistance);
+            int[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
 
             // Send the grid values to the controller. 
-            Z1.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+
+            _currentToolhead._z.ErrorMap.Enable();
+
+            //_currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
             
-            Z1.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
+            // Disable Z axis to allow for writing controller parameters. 
+            _currentToolhead._z.Enable();
         }
 
         public void TopoTest()
@@ -482,18 +499,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsYAxis.StartPos = 25000;
-            ErrMapInptsYAxis.NumberOfRows = 50000;
-            ErrMapInptsYAxis.Increment = 2;
+            ErrMapInptsYAxis.NumberOfRows = 2;
+            ErrMapInptsYAxis.Increment = 50000;
+
+            _currentToolhead._z.Disable();
 
             // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
             // Its column of values at second encoder pos (const) and incrementing first encoder pos,
             // followed by next second encoder pos (const) incrementing first encoder pose, etc.   
-            double[] planarGrid = { 5000, 10000, 15000, 20000, 5000, 10000, 15000, 20000};//gpResults.ToPlanarizationArray(_currentToolhead.TriggerDistance);
+            int[] planarGrid = { 5000, 10000, 15000, 20000, 5000, 10000, 15000, 20000};//gpResults.ToPlanarizationArray(_currentToolhead.TriggerDistance);
 
             // Send the grid values to the controller. 
-            Z1.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            // _currentToolhead._z.ErrorMap.Enable();
 
-            Z1.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
+            _currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
+
+            _currentToolhead._z.Enable();
         }
 
         /// <summary>

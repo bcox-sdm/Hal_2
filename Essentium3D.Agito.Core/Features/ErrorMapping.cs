@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
 
 namespace Essentium3D.Agito.Core.Features
 {
@@ -200,6 +200,31 @@ namespace Essentium3D.Agito.Core.Features
                 _messenger.SetParameter<int>($"MapPosGap[3]", (int)value, _axis.PortIdChar);
             }
         }
+        /// <summary>
+        /// Populates the Error map table.
+        /// </summary>
+        int[] SetMapTable
+        {
+            //get
+            //{
+            //    for (int i = 0; i < value.Length; i++)
+            //    {
+            //        double tableVal = value[i];
+            //        int tableIndex = i + 1;
+            //        _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", (int)tableVal, _axis.PortIdChar);
+            //    }
+            //    return
+            //}
+            set
+            {
+                for (int i = 0; i < value.Length; i++)
+                {
+                    int tableVal = value[i];
+                    int tableIndex = i + 1;
+                    _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", tableVal, _axis.PortIdChar);
+                }
+            }
+        }
         #endregion
 
         public ErrorMapping(Axis axis)
@@ -222,12 +247,13 @@ namespace Essentium3D.Agito.Core.Features
             return (EncoderFeedback)((int)PortId * 2 + MainOrAux);
 
         }
+
         public void NoErrorMap()
         {
             _desiredMapType = MapType.NoMapping;
 
         }
-        public int OneD(ErrorMapInputs ErrMapEncoder1, double[] RowMajorArr)
+        public int OneD(ErrorMapInputs ErrMapEncoder1, int[] RowMajorArr)
         {
             if (RowMajorArr.Length != ErrMapEncoder1.NumberOfRows)
                 return 0;
@@ -240,11 +266,13 @@ namespace Essentium3D.Agito.Core.Features
                 StartPosition_1 = ErrMapEncoder1.StartPos;
                 NumberOfRows_1 = ErrMapEncoder1.NumberOfRows;
                 Increment_1 = ErrMapEncoder1.Increment;
+
+                SetMapTable = RowMajorArr;
                 return 2;
             }
         }
 
-        public int TwoD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, double[] RowMajorArr)
+        public int TwoD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, int[] RowMajorArr)
         {
             if (RowMajorArr.Length != (ErrMapEncoder1.NumberOfRows*ErrMapEncoder2.NumberOfRows))
                 return 0;
@@ -262,10 +290,12 @@ namespace Essentium3D.Agito.Core.Features
                 StartPosition_2 = ErrMapEncoder2.StartPos;
                 NumberOfRows_2 = ErrMapEncoder2.NumberOfRows;
                 Increment_2 = ErrMapEncoder2.Increment;
+
+                SetMapTable = RowMajorArr;
                 return 2;
             }
         }
-        public int ThreeD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, ErrorMapInputs ErrMapEncoder3, double[] RowMajorArr)
+        public int ThreeD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, ErrorMapInputs ErrMapEncoder3, int[] RowMajorArr)
         {
             if (RowMajorArr.Length != (ErrMapEncoder1.NumberOfRows * ErrMapEncoder2.NumberOfRows * ErrMapEncoder3.NumberOfRows))
                 return 0;
@@ -288,18 +318,29 @@ namespace Essentium3D.Agito.Core.Features
                 StartPosition_3 = ErrMapEncoder3.StartPos;
                 NumberOfRows_3 = ErrMapEncoder3.NumberOfRows;
                 Increment_3 = ErrMapEncoder3.Increment;
+
+                SetMapTable = RowMajorArr;
+
                 return 2;
             }
         }
 
         public void Enable()
         {
+            _axis.Disable();
+            Thread.Sleep(500);
             Type = _desiredMapType;
+            _axis.Enable();
+            Thread.Sleep(500);
         }
 
         public void Disable()
         {
+            _axis.Disable();
+            Thread.Sleep(500);
             Type = MapType.NoMapping;
+            _axis.Enable();
+            Thread.Sleep(500);
         }
 
         #endregion
