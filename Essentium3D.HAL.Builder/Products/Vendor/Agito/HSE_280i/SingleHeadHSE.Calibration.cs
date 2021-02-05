@@ -465,8 +465,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
             
             Z1.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
+        }
 
-            //Still need to write the matrix of Z points to the controller some how. 
+        public void TopoTest()
+        {
+            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
+
+            ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;//PortId.A;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = 25000;
+            ErrMapInptsXAxis.NumberOfRows = 4;
+            ErrMapInptsXAxis.Increment = 50000;
+
+            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
+
+            ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
+            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsYAxis.StartPos = 25000;
+            ErrMapInptsYAxis.NumberOfRows = 50000;
+            ErrMapInptsYAxis.Increment = 2;
+
+            // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
+            // Its column of values at second encoder pos (const) and incrementing first encoder pos,
+            // followed by next second encoder pos (const) incrementing first encoder pose, etc.   
+            double[] planarGrid = { 5000, 10000, 15000, 20000, 5000, 10000, 15000, 20000};//gpResults.ToPlanarizationArray(_currentToolhead.TriggerDistance);
+
+            // Send the grid values to the controller. 
+            Z1.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+
+            Z1.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
         }
 
         /// <summary>

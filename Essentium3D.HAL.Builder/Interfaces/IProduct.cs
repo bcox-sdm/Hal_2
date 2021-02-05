@@ -270,6 +270,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Starts Planarization Routine
         /// </summary>
         /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
+        
+        /// <summary>
+        /// DELELELETTTTTTTTTEEEEE
+        /// </summary> 
+        void TopoTest();
+
         void BedMapping(int toolHead = 0);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines

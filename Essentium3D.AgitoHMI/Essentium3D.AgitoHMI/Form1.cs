@@ -995,5 +995,11 @@ namespace Essentium3D.AgitoHMI
                 product.CurrentToolHead.PartFan.DutyCycle = fanSpeed;
             }
         }
+
+        // DELETE THIS!!!
+        private void btnTopoTest_Click(object sender, EventArgs e)
+        {
+            product.TopoTest();
+        }
     }
 }
