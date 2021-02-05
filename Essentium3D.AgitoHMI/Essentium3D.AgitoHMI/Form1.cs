@@ -333,7 +333,7 @@ namespace Essentium3D.AgitoHMI
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private async void btnPrint_Click(object sender, EventArgs e)
+        private void btnPrint_Click(object sender, EventArgs e)
         {
            
             EnableUIButtons(false);
@@ -357,7 +357,7 @@ namespace Essentium3D.AgitoHMI
             product.EnableHeater();
             product.ActiveToolHeadId = currentActiveToolhead;
 
-            await Task.Run(() =>
+            Task.Run(() =>
             {
 
                 product.StartCNC();
@@ -385,7 +385,7 @@ namespace Essentium3D.AgitoHMI
 
 
             //DisableAllHozzles();
-            EnableUIButtons(true);
+            //EnableUIButtons(true);
         }
 
         private void DisableAllHozzles()
