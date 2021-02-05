@@ -1097,12 +1097,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // calculate results
 
             double xMaxZ = xResult.ProbeList.Select(p => p.Item3).Max();
-            List<double> xPlateau = xResult.ProbeList.Where(p => p.Item3 > (xMaxZ - 1.0)).Select(p => p.Item1).ToList();
+            List<double> xPlateau = xResult.ProbeList.Where(p => p.Item3 > (xMaxZ - 0.5)).Select(p => p.Item1).ToList();
             double xWidth = xPlateau.Max() - xPlateau.Min();
             double xc = xPlateau.Min() + xWidth / 2;
 
             double yMaxZ = yResult.ProbeList.Select(p => p.Item3).Max();
-            List<double> yPlateau = yResult.ProbeList.Where(p => p.Item3 > (yMaxZ - 1.0)).Select(p => p.Item2).ToList();
+            List<double> yPlateau = yResult.ProbeList.Where(p => p.Item3 > (yMaxZ - 0.5)).Select(p => p.Item2).ToList();
             double yWidth = yPlateau.Max() - yPlateau.Min();
             double yc = yPlateau.Min() + yWidth / 2;
 

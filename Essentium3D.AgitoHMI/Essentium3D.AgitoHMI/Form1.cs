@@ -97,8 +97,8 @@ namespace Essentium3D.AgitoHMI
             product = new DualHeadHSE();
 
             ToolheadDropdown.DataSource = toolheads;
-            T0CalType.DataSource = calTypes;
-            T1CalType.DataSource = calTypes;
+            T0CalType.DataSource = calTypes.Clone();
+            T1CalType.DataSource = calTypes.Clone();
 
             this.Text = VersionLabel;
             InitializeScreen();
@@ -957,43 +957,40 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAutoCal_Click(object sender, EventArgs e)
         {
-            Task t = Task.Run(() =>
+            try
             {
-                try
-                {
-                    product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
-                    product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
-                    product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
+                product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
+                product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
+                product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
 
-                    product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
-                    product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
-                    product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
+                product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
+                product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
+                product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
 
-                    product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
-                    product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
+                product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                    product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
-                    product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
+                product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                    product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
-                    product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
+                product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
-                    product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
-                    product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
+                product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                    product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
-                    product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
+                product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
 
-                    product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
-                    product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+                product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex}");
+            }
 
-                    product.OffsetsAutoCalibrationRoutine();
-                }
-                catch
-                {
-
-                }
-            });
+            Task t = Task.Run(product.OffsetsAutoCalibrationRoutine);
         }
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
@@ -1006,8 +1003,51 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSaveCalConfig_Click(object sender, EventArgs e)
         {
+            try
+            {
+                product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
+                product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
+                product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
+
+                product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
+                product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
+                product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
+
+                product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
+
+                product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
+
+                product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
+
+                product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
+
+                product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
+
+                product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex}");
+            }
+
             string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CALIBRATION_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(product.CalibrationParameters, Formatting.Indented));
+        }
+
+        private void T0CalType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void T1CalType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }
