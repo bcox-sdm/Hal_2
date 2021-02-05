@@ -13,8 +13,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
     {
         public int TotalGcodeLines { get; }
         public string FileName { get; }
-        public int CurrentGcodeLine { get; private set; }
-        public double Progress => TotalGcodeLines == 0 ? 0.0 : (double) CurrentGcodeLine / TotalGcodeLines;
+        public int LastProcessedGcodeLine { get; private set; }
+        public double Progress => TotalGcodeLines == 0 ? 0.0 : (double) LastProcessedGcodeLine / TotalGcodeLines;
 
         private readonly AgitoConverter _converter;
         private readonly StreamReader _fileStream;
@@ -22,14 +22,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private readonly List<CNCSegment> _segmentBuffer;
         private readonly GnodeFactory _gnodeFactory;
         private readonly int _bufSize;
-        private int _currentSegment; 
+        private int _currentSegment;
+        private List<int> _segmentToGcodeLine = new List<int>();
 
         public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, int bufferSize = 40)
         {
             FileName = gcodeFileName;
             _converter = new AgitoConverter(toolheads, cncParameters);
             _bufSize = bufferSize;
-            CurrentGcodeLine = 0;
+            LastProcessedGcodeLine = 0;
+
+            _segmentToGcodeLine.Clear();
+            _segmentToGcodeLine.Add(0);
 
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
             _gnodeFactory.InitializeMachineState();
@@ -39,18 +43,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
 
             // count lines since we won't be able to estimate progress via segments
+            int tempLines = 0;
             using (StreamReader reader = new StreamReader(FileName))
             {
                 TotalGcodeLines = 0;
-                while (reader.ReadLine() != null)
+                string line;
+                while ((line = reader.ReadLine()) != null)
                 {
-                    TotalGcodeLines++;
+                    tempLines++;
+                    if (line.Length > 0 && !line.StartsWith(";"))
+                    {
+                        TotalGcodeLines = tempLines;
+                    }
                 }
             }
 
             _fileStream = new StreamReader(FileName);
 
             _currentSegment += _segmentBuffer.Count;
+            
+            foreach (CNCSegment cs in _segmentBuffer)
+            {
+                _segmentToGcodeLine.Add(0);
+            }
+
+            LastProcessedGcodeLine = 1;
 
             string fullFileName = gcodeFileName + "_DEBUG.txt";
             File.Delete(fullFileName);
@@ -69,12 +86,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     break;
                 }
 
-                CurrentGcodeLine++;
+                LastProcessedGcodeLine++;
 
-                List<CNCSegment> segmentList = ConvertFileLine(line, CurrentGcodeLine);
+                List<CNCSegment> segmentList = ConvertFileLine(line, LastProcessedGcodeLine);
                 if (segmentList != null && segmentList.Count > 0)
                 {
-                    _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(segmentList, _currentSegment), 0);
+                    _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(segmentList, _currentSegment - 1), 0);
+                    foreach (CNCSegment cs in segmentList)
+                    {
+                        _segmentToGcodeLine.Add(LastProcessedGcodeLine);
+                    }
                     _currentSegment += segmentList.Count;
                     _segmentBuffer.AddRange(segmentList);
                 }
@@ -98,6 +119,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public bool SegmentAvailable()
         {
             return _segmentBuffer.Count > 0;
+        }
+
+        public int SegmentToGcodeLine(int segmentId)
+        {
+            return _segmentToGcodeLine[segmentId];
         }
 
         public void Close()
