@@ -137,11 +137,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                         // Add Motion Command
                         int feedRate = extruderUnitsToCounts(node.Machine.Feedrate);
-                        int targetPosition = extruderUnitsToCounts(node.E_delta); 
+                        int distance = extruderUnitsToCounts(node.E_delta);  // [um] 
+                        if (distance == 0)
+                            distance = 1;
                         CNCSegment eOnlyMotion = CNCSegmentTypes.Get_T17_MultipleWriteToArray(
                                     registerExtTarget.ArrayType,
                                     registerExtTarget.Index,
-                                    new int[] { targetPosition, feedRate, 1, (int)ExtruderMotionModeType.PTP },
+                                    new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
                         SetERatio(result, registerExtRatio, 0, toolHead.getId());
