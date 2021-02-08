@@ -984,6 +984,9 @@ namespace Essentium3D.AgitoHMI
 
                 product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
                 product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+
+                product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                product.CalibrationParameters.FlatN = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1030,6 +1033,9 @@ namespace Essentium3D.AgitoHMI
 
                 product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
                 product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+
+                product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                product.CalibrationParameters.FlatN = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
