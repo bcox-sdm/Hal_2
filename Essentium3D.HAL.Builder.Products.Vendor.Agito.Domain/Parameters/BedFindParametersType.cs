@@ -13,6 +13,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public string BedPlaneResultsFilePathH0 { get; set; }
         public string BedPlaneResultsFilePathH1 { get; set; }
 
+        public List<float[]> BedLevelPoints { get; set; }
+        public List<float[]> BedLevelResults { get; set; }
+
         public double BedLevelingErrorLimit { get; set; }
         public double MaxBedLevelingIterations { get; set; }
         public double BedLevelingZSpeed { get; set; }
@@ -35,5 +38,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         public double MappingMinZ { get; set; }
         public double BedLevelMinZ { get; set; }
+
+        public List<float[]> BedMapResultsH0 { get; set; }
+        public List<float[]> BedMapResultsH1 { get; set; }
     }
 }
