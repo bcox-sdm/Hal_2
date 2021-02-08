@@ -892,6 +892,19 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void btnOpenRelay_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Logger.WriteLine($"Opening Relay {product.CurrentToolHead.Heater.HeaterID}");
+                product.OpenSafetyRelay();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
         private void btnStartCalTouch_Click(object sender, EventArgs e)
         {
 

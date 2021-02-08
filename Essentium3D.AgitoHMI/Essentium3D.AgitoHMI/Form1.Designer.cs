@@ -232,6 +232,7 @@
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
             this.btnBedMapping = new System.Windows.Forms.Button();
+            this.btnOpenRelay = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -375,7 +376,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 17);
+            this.lblT1.Size = new System.Drawing.Size(16, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -387,7 +388,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -809,7 +810,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 17);
+            this.lblT0.Size = new System.Drawing.Size(16, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -821,7 +822,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -1152,7 +1153,7 @@
             // 
             // btnSyncDisable
             // 
-            this.btnSyncDisable.Location = new System.Drawing.Point(107, 23);
+            this.btnSyncDisable.Location = new System.Drawing.Point(109, 22);
             this.btnSyncDisable.Name = "btnSyncDisable";
             this.btnSyncDisable.Size = new System.Drawing.Size(95, 23);
             this.btnSyncDisable.TabIndex = 69;
@@ -1561,12 +1562,13 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.btnOpenRelay);
             this.groupBox8.Controls.Add(this.label14);
             this.groupBox8.Controls.Add(this.lbRelay);
             this.groupBox8.Controls.Add(this.btnCloseRelay);
             this.groupBox8.Location = new System.Drawing.Point(765, 460);
             this.groupBox8.Name = "groupBox8";
-            this.groupBox8.Size = new System.Drawing.Size(168, 93);
+            this.groupBox8.Size = new System.Drawing.Size(210, 93);
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Hozzle Safety";
@@ -1574,16 +1576,16 @@
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(23, 63);
+            this.label14.Location = new System.Drawing.Point(51, 63);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(37, 13);
+            this.label14.Size = new System.Drawing.Size(40, 13);
             this.label14.TabIndex = 79;
-            this.label14.Text = "Status";
+            this.label14.Text = "Status:";
             // 
             // lbRelay
             // 
             this.lbRelay.AutoSize = true;
-            this.lbRelay.Location = new System.Drawing.Point(91, 63);
+            this.lbRelay.Location = new System.Drawing.Point(119, 63);
             this.lbRelay.Name = "lbRelay";
             this.lbRelay.Size = new System.Drawing.Size(22, 13);
             this.lbRelay.TabIndex = 79;
@@ -1591,7 +1593,7 @@
             // 
             // btnCloseRelay
             // 
-            this.btnCloseRelay.Location = new System.Drawing.Point(36, 23);
+            this.btnCloseRelay.Location = new System.Drawing.Point(6, 27);
             this.btnCloseRelay.Name = "btnCloseRelay";
             this.btnCloseRelay.Size = new System.Drawing.Size(95, 23);
             this.btnCloseRelay.TabIndex = 51;
@@ -2237,6 +2239,16 @@
             this.btnBedMapping.UseVisualStyleBackColor = true;
             this.btnBedMapping.Click += new System.EventHandler(this.btnBedMapping_Click);
             // 
+            // btnOpenRelay
+            // 
+            this.btnOpenRelay.Location = new System.Drawing.Point(109, 27);
+            this.btnOpenRelay.Name = "btnOpenRelay";
+            this.btnOpenRelay.Size = new System.Drawing.Size(95, 23);
+            this.btnOpenRelay.TabIndex = 80;
+            this.btnOpenRelay.Text = "Open Relay";
+            this.btnOpenRelay.UseVisualStyleBackColor = true;
+            this.btnOpenRelay.Click += new System.EventHandler(this.btnOpenRelay_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2535,6 +2547,7 @@
         private System.Windows.Forms.TextBox tbACIncCoarse;
         private System.Windows.Forms.TextBox tbACGridNCoarse;
         private System.Windows.Forms.Button btnBedMapping;
+        private System.Windows.Forms.Button btnOpenRelay;
     }
 }
 
