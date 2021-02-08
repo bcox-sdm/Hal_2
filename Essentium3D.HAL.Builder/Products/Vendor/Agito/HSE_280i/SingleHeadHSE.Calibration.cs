@@ -1185,25 +1185,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double hozzleTipDiameter = 2;
             double psuedoDiameter = sensorDiameter + hozzleTipDiameter;
             double psuedoRadius = psuedoDiameter / 2.0;
-            double diffCutoff = 1.0;
+            double diffCutoff = 0.15;
 
             double xMaxZ = xResult.Select(p => p.Item3).Max();
 
-            int risingIdx = 0;
-            int fallingIdx = 0;
+            int risingIdx = -1;
+            int fallingIdx = -1;
             double prev = xResult.First().Item3;
             for (int i = 0; i < xResult.Count; i++)
             {
                 double current = xResult[i].Item3;
 
                 // rising edge
-                if ((current - prev) > diffCutoff)
+                if ((current - prev) > diffCutoff && risingIdx == -1)
                 {
                     risingIdx = i;
                 }
 
                 // falling edge
-                if ((prev - current) > diffCutoff)
+                if ((prev - current) > diffCutoff && fallingIdx == -1)
                 {
                     fallingIdx = i;
                 }
