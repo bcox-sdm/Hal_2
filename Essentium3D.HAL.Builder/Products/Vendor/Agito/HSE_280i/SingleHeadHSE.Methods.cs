@@ -22,19 +22,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelay.Set(true);
+            _currentToolhead.HozzleSafetyRelayClose.Set(true);
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelay.Set(false);
+            _currentToolhead.HozzleSafetyRelayClose.Set(false);
         }
 
         public void OpenSafetyRelay()
         {
-            throw new NotImplementedException();
-            /*
-            _currentToolhead.HozzleSafetyRelay.Set(true);      
+            _currentToolhead.HozzleSafetyRelayOpen.Set(true);      
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelay.Set(false);
-            */
+            _currentToolhead.HozzleSafetyRelayOpen.Set(false);
         }
 
         /// <summary>
@@ -560,9 +557,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Close all relays
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelay.Set(true);
+                t.HozzleSafetyRelayClose.Set(true);
                 Thread.Sleep(100);
-                t.HozzleSafetyRelay.Set(false);
+                t.HozzleSafetyRelayClose.Set(false);
             });
 
             RecoverMachine();

@@ -17,6 +17,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int TouchSensorInputNum { get; set; }
         public int HozzleSafetyInputNum { get; set; }
         public int HozzleSafetyOutputNum { get; set; }
+        public int HozzleSafetyOpenOutputNum { get; set; }
         public int OffsetRTD_101 { get; set; }
         public double GainRTD_101 { get; set; }
         public int OffsetRTD_103 { get; set; }
