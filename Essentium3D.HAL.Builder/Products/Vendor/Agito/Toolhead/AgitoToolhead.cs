@@ -25,7 +25,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public IPulseWidthModulation PartFan => _partFan;
         public IDigitalInput TouchSensor { get; }
         public IDigitalInput HozzleSafetyStatus { get; }
-        public IDigitalOutput HozzleSafetyRelay { get; set; }
+        public IDigitalOutput HozzleSafetyRelayClose { get; set; }
+        public IDigitalOutput HozzleSafetyRelayOpen { get; set; }
         public double[] Offsets { get; set; } = new double[] { 0, 0, 0, 0 };
         public double TriggerDistance { get; set; }
         public double ParkEDistance { get; set; }
@@ -72,7 +73,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             RTD_103 = new AnalogInput(_heater, 1);
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;
             TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum); 
-            HozzleSafetyRelay = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOutputNum); 
+            HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOutputNum);
+            HozzleSafetyRelayOpen = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, toolHeadConfig.HozzleSafetyInputNum);
             WipePosition = toolHeadConfig.WipePosition;
             WipeFeedrate = toolHeadConfig.WipeFeedrate;
@@ -80,7 +82,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MappingXStart = toolHeadConfig.MappingXStart;
         }
 
-        public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelay)
+        public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelayClose, IDigitalOutput hSafetyRelayOpen)
         {
             _x = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             _y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
@@ -90,7 +92,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             ID = id;
             _partFan = partFan;
             TouchSensor = touchSensor;
-            HozzleSafetyRelay = hSafetyRelay;
+            HozzleSafetyRelayClose = hSafetyRelayClose;
+            HozzleSafetyRelayOpen = hSafetyRelayOpen;
             HozzleSafetyStatus = hSafetyStatus;
         }
 
