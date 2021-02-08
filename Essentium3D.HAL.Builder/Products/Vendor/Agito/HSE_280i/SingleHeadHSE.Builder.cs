@@ -189,6 +189,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, AgitoParameters.CalibrationSensorInput);
+
+            Axis vacuumBedPort = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.VaccumBedPort);
+            VacuumBed = new DigitalOutput(vacuumBedPort, AgitoParameters.VaccumBedOutput);
+
+            Axis pressureSensor = Controller2Axes.First(a => a.PortIdChar == AgitoParameters.PressureSensorPort);
+            PressureAlarm = new DigitalInput(vacuumBedPort, AgitoParameters.PressureSensorInput);
         }
 
         /// <summary>
