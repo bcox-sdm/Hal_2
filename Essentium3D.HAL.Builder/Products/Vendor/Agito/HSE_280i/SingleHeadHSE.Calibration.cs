@@ -773,7 +773,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double minZ = CalibrationParameters.minZ;
             double refTemp = CalibrationParameters.refTemp;
 
-            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, refTemp, minZ, toolHead);
+            return ToolHeadFlatAutoCalibrationAlt((startX, startY, startZ), inc, n, refTemp, minZ, toolHead);
         }
 
         /// <summary>
@@ -1107,6 +1107,113 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double yc = yPlateau.Min() + yWidth / 2;
 
             double maxSample = Math.Max(xMaxZ, yMaxZ);
+
+            // Move Everything Back
+
+            currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            // cool down hozzle
+            tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
+            SetHeaterTemp(0);
+            DisableHeater();
+            ActiveToolHeadId = tmpTool;
+
+            return (xc, yc, maxSample);
+        }
+
+        /// <summary>
+        /// Perform a calibration for small diameter hozzles (less than 0.8mm)
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate</param>
+        /// <param name="increment">distance between probes</param>
+        /// <param name="n">number of points to probe</param>
+        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibrationAlt((double, double, double) startCord,
+            double increment, int n, double refTemp, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            // heat hozzle to reference temp to account for thermal expansion
+            int tmpTool = ActiveToolHeadId;
+            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
+            SetHeaterTemp(refTemp);
+            EnableHeater();
+
+            // wait for hozzle heat up
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            ActiveToolHeadId = tmpTool;
+
+            _totalCalibrationStages = 2;
+
+            // X linear probe
+            _currentCalibrationStage = 0;
+
+            var xResult = GridProbe((startX, startY - 0.25, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            // calculate results
+            _currentCalibrationStage = 1;
+
+            double sensorDiameter = 7;
+            double hozzleTipDiameter = 2;
+            double psuedoDiameter = sensorDiameter + hozzleTipDiameter;
+            double psuedoRadius = psuedoDiameter / 2.0;
+            double diffCutoff = 1.0;
+
+            double xMaxZ = xResult.Select(p => p.Item3).Max();
+
+            int risingIdx = 0;
+            int fallingIdx = 0;
+            double prev = xResult.First().Item3;
+            for (int i = 0; i < xResult.Count; i++)
+            {
+                double current = xResult[i].Item3;
+
+                // rising edge
+                if ((current - prev) > diffCutoff)
+                {
+                    risingIdx = i;
+                }
+
+                // falling edge
+                if ((prev - current) > diffCutoff)
+                {
+                    fallingIdx = i;
+                }
+            }
+
+            double xWidth = xResult[fallingIdx].Item1 - xResult[risingIdx].Item1;
+            double xc = xResult[fallingIdx].Item1 + xWidth / 2.0;
+            double yc = startY + Math.Sqrt(Math.Pow(psuedoRadius, 2) - Math.Pow(xWidth / 2, 2));
+
+            double maxSample = xMaxZ;
 
             // Move Everything Back
 
