@@ -1039,15 +1039,5 @@ namespace Essentium3D.AgitoHMI
             string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CALIBRATION_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(product.CalibrationParameters, Formatting.Indented));
         }
-
-        private void T0CalType_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void T1CalType_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
     }
 }
