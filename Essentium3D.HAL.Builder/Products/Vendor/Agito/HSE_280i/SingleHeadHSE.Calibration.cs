@@ -1207,6 +1207,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     fallingIdx = i;
                 }
+
+                prev = current;
             }
 
             double xWidth = xResult[fallingIdx].Item1 - xResult[risingIdx].Item1;
@@ -1250,118 +1252,135 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <returns>(x, y,z) offsets</returns>
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
-            // Load X starts for limits
-            double startX0 = CalibrationParameters.T0StartX;
-            double startX1 = CalibrationParameters.T0StartX;
-
-            double xT0, yT0, zT0;
-            double xT1, yT1, zT1;
-
-            // time calibration routine
-            Stopwatch sw = new Stopwatch();
-            sw.Start();
-
-            resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
-
-
-            // Move Everything Back
-
-            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
-
-            while (Z1.IsInMotion)
+            try
             {
+                // Load X starts for limits
+                double startX0 = CalibrationParameters.T0StartX;
+                double startX1 = CalibrationParameters.T0StartX;
+
+                double xT0, yT0, zT0;
+                double xT1, yT1, zT1;
+
+                // time calibration routine
+                Stopwatch sw = new Stopwatch();
+                sw.Start();
+
+                resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
+
+
+                // Move Everything Back
+
+                Console.WriteLine("Moving Z Down");
+                Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+                while (Z1.IsInMotion)
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                Console.WriteLine("Parking Heads");
+                foreach (AgitoToolhead t in _toolHeads)
+                {
+                    t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+                    t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+                }
+
+                while (_toolHeads.All(t => t.IsInMotion))
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                Console.WriteLine("Setting Position Limits");
+                // setup limits to allow free movement to button
+                T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
+
+                _totalHeadsCalibrating = 2;
+                _currentProbeSample = 0;
+                _currentCalibrationStage = 0;
+                _currentHeadCalibrating = 0;
+                OnRaiseCalibrationProgressUpdate();
+
+                Console.WriteLine("Calibrating T0");
+                switch (CalibrationParameters.T0CalibrationMethod)
+                {
+                    case CalibrationType.SmallToolhead:
+                        (xT0, yT0, zT0) = ToolHeadSmallAutoCalibration(0);
+                        break;
+                    case CalibrationType.LargeToolhead:
+                        (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
+                        break;
+                    case CalibrationType.FlatSensor:
+                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+
+                Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
+
+                Console.WriteLine("Setting Position Limits 2");
+                // restore limits
+                T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
+
                 if (!_mreCalibration.WaitOne(100))
+                {
+                    Logger.WriteLine("Aborting");
                     return (-1, -1, -1);
-            }
+                }
 
-            foreach (AgitoToolhead t in _toolHeads)
-            {
-                t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
-                t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
-            }
+                Console.WriteLine("Setting Position Limits 3");
+                // setup limits to allow free movement to button
+                _toolHeads[1]._x.SetPositionLimits(startX1 - 50, _toolHeads[1]._x.MaxPositionLimit);
 
-            while (_toolHeads.All(t => t.IsInMotion))
-            {
+                _currentHeadCalibrating = 1;
+
+                switch (CalibrationParameters.T1CalibrationMethod)
+                {
+                    case CalibrationType.SmallToolhead:
+                        (xT1, yT1, zT1) = ToolHeadSmallAutoCalibration(1);
+                        break;
+                    case CalibrationType.LargeToolhead:
+                        (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
+                        break;
+                    case CalibrationType.FlatSensor:
+                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+
+                // restore limits
+                _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
+
                 if (!_mreCalibration.WaitOne(100))
+                {
+                    Logger.WriteLine("Aborting");
                     return (-1, -1, -1);
+                }
+
+                sw.Stop();
+
+                // print info
+                Console.WriteLine("Offsets:");
+                Console.WriteLine($"x: {xT1 - xT0}");
+                Console.WriteLine($"y: {yT1 - yT0}");
+                Console.WriteLine($"z: {zT1 - zT0}");
+                Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
+
+                resultsDir = "";
+
+                // return offsets
+                // TODO: skolaut: save offsets into config file once we have a user flow determined
+                return (xT1 - xT0, yT1 - yT0, zT1 - zT0);
             }
-
-            // setup limits to allow free movement to button
-            T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
-
-            _totalHeadsCalibrating = 2;
-            _currentProbeSample = 0;
-            _currentCalibrationStage = 0;
-            _currentHeadCalibrating = 0;
-            OnRaiseCalibrationProgressUpdate();
-
-            switch (CalibrationParameters.T0CalibrationMethod)
+            catch (Exception ex)
             {
-                case CalibrationType.SmallToolhead:
-                    (xT0, yT0, zT0) = ToolHeadSmallAutoCalibration(0);
-                    break;
-                case CalibrationType.LargeToolhead:
-                    (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
-                    break;
-                case CalibrationType.FlatSensor:
-                    (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-
-            // restore limits
-            T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
-
-            if (!_mreCalibration.WaitOne(100))
-            {
-                Logger.WriteLine("Aborting");
+                Logger.WriteLine($"{ex}");
+                Logger.WriteLine("Error");
                 return (-1, -1, -1);
             }
-
-            // setup limits to allow free movement to button
-            _toolHeads[1]._x.SetPositionLimits(startX1 - 50, _toolHeads[1]._x.MaxPositionLimit);
-
-            _currentHeadCalibrating = 1;
-
-            switch (CalibrationParameters.T1CalibrationMethod)
-            {
-                case CalibrationType.SmallToolhead:
-                    (xT1, yT1, zT1) = ToolHeadSmallAutoCalibration(1);
-                    break;
-                case CalibrationType.LargeToolhead:
-                    (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
-                    break;
-                case CalibrationType.FlatSensor:
-                    (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-
-            // restore limits
-            _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
-
-            if (!_mreCalibration.WaitOne(100))
-            {
-                Logger.WriteLine("Aborting");
-                return (-1, -1, -1);
-            }
-
-            sw.Stop();
-
-            // print info
-            Console.WriteLine("Offsets:");
-            Console.WriteLine($"x: {xT1 - xT0}");
-            Console.WriteLine($"y: {yT1 - yT0}");
-            Console.WriteLine($"z: {zT1 - zT0}");
-            Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
-
-            resultsDir = "";
-
-            // return offsets
-            // TODO: skolaut: save offsets into config file once we have a user flow determined
-            return (xT1 - xT0, yT1 - yT0, zT1 - zT0);
         }
 
         /// <summary>
