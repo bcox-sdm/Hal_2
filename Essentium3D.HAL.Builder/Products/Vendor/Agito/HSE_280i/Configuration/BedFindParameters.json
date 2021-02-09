@@ -35,6 +35,7 @@
   "IncrementX": 50,
   "IncrementY": 50,
   "GridN": [ 2, 2 ],
+  "ZTopoDisipationPos":  10,
   "MappingMinZ": -2,
   "BedLevelMinZ": -15,
 

@@ -30,6 +30,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double IncrementX { get; set; }
         public double IncrementY { get; set; }
         public int[] GridN { get; set; }
+        public double ZTopoDisipationPos { get; set; }
 
         public double MappingMinZ { get; set; }
         public double BedLevelMinZ { get; set; }
