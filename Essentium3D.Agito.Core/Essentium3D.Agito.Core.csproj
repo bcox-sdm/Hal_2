@@ -1,169 +1,41 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{6323F103-2B31-4515-BEE2-A13A28BF70B3}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Essentium3D.Agito.Core</RootNamespace>
-    <AssemblyName>Essentium3D.Agito.Core</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>true</Deterministic>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
+    <TargetFramework>net472</TargetFramework>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <Version>1.0.1</Version>
+    <Authors>Essentium Inc.</Authors>
+    <Company>Essentium Inc.</Company>
+    <RepositoryUrl>https://essentiumhse.visualstudio.com/_git/Essentium3D.Agito</RepositoryUrl>
+    <RepositoryType>Git</RepositoryType>
+    <PackageProjectUrl>https://essentiumhse.visualstudio.com/Essentium3D.Agito</PackageProjectUrl>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <DocumentationFile>bin\Debug\Essentium3D.Agito.Core.xml</DocumentationFile>
+    <DebugSymbols>true</DebugSymbols>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <DocumentationFile>bin\Release\Essentium3D.Agito.Core.xml</DocumentationFile>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="AAComm, Version=3.0.3.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Agito.AAComm.3.0.3.103\lib\net46\AAComm.dll</HintPath>
-    </Reference>
-    <Reference Include="Enums.NET, Version=3.0.0.0, Culture=neutral, PublicKeyToken=7ea1c1650d506225, processorArchitecture=MSIL">
-      <HintPath>..\packages\Enums.NET.3.0.3\lib\net45\Enums.NET.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Management" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Xml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Axis.cs" />
-    <Compile Include="Axis.Configuration.cs">
-      <DependentUpon>Axis.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Axis.EventHandlers.cs">
-      <DependentUpon>Axis.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Axis.Methods.cs">
-      <DependentUpon>Axis.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Axis.Properties.cs">
-      <DependentUpon>Axis.cs</DependentUpon>
-    </Compile>
-    <Compile Include="CNC.cs" />
-    <Compile Include="CNC.EventHandlers.cs">
-      <DependentUpon>CNC.cs</DependentUpon>
-    </Compile>
-    <Compile Include="CNC.Methods.cs">
-      <DependentUpon>CNC.cs</DependentUpon>
-    </Compile>
-    <Compile Include="CNC.Properties.cs">
-      <DependentUpon>CNC.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Controller.AllStat.cs">
-      <DependentUpon>Controller.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Controller.EventHandlers.cs">
-      <DependentUpon>Controller.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Controller.cs" />
-    <Compile Include="Controller.FIFO.cs">
-      <DependentUpon>Controller.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Controller.Methods.cs">
-      <DependentUpon>Controller.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Controller.Properties.cs">
-      <DependentUpon>Controller.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Features\UPManager.cs" />
-    <Compile Include="Interfaces\IMessenger.cs" />
-    <Compile Include="Keywords\CNCParameters.cs" />
-    <Compile Include="Keywords\CurrentParameters.cs" />
-    <Compile Include="Keywords\ForceParameters.cs" />
-    <Compile Include="Axis.IO.cs">
-      <DependentUpon>Axis.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Keywords\Keyword.cs" />
-    <Compile Include="Keywords\PositionParameters.cs" />
-    <Compile Include="Keywords\StatusParameters.cs" />
-    <Compile Include="Keywords\VelocityParameters.cs" />
-    <Compile Include="Keywords\VoltageParameters.cs" />
-    <Compile Include="Messenger.SendMessage.cs">
-      <DependentUpon>Messenger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Messenger.Configuration.cs">
-      <DependentUpon>Messenger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Messenger.cs" />
-    <Compile Include="Messenger.Events.cs">
-      <DependentUpon>Messenger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Messenger.Methods.cs">
-      <DependentUpon>Messenger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Messenger.Properties.cs">
-      <DependentUpon>Messenger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Features\SlowDataLogger.cs" />
-    <Compile Include="Features\SlowDataLogger.Events.cs">
-      <DependentUpon>SlowDataLogger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Features\SlowDataLogger.Methods.cs">
-      <DependentUpon>SlowDataLogger.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Features\SlowDataLogger.Properties.cs">
-      <DependentUpon>SlowDataLogger.cs</DependentUpon>
-    </Compile>
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
-      <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
-      <Name>Essentium3D.Agito.Domain</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj">
-      <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
-      <Name>Essentium3D.Agito.ErrorHandler</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3d.Agito.Segments\Essentium3D.Agito.Segments.csproj">
-      <Project>{0DACDC3C-660D-47B2-B511-0BA0BFC08AFD}</Project>
-      <Name>Essentium3D.Agito.Segments</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Essentium3D.ConfigurationReader\Essentium3D.ConfigurationReader.csproj">
-      <Project>{2e0e6d6b-2c10-4f9d-822e-7ceb73ec6cf3}</Project>
-      <Name>Essentium3D.ConfigurationReader</Name>
-    </ProjectReference>
-  </ItemGroup>
+  
   <ItemGroup>
     <None Include="AAComm_Documentation.chm" />
-    <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+
+  <ItemGroup>
+    <PackageReference Include="Agito.AAComm" Version="4.7.2" />
+    <PackageReference Include="Enums.NET" Version="3.0.3" />
+    <PackageReference Include="Vsxmd" Version="1.4.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj" />
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
+  </ItemGroup>
+
   <Import Project="..\packages\Vsxmd.1.4.5\build\Vsxmd.targets" Condition="Exists('..\packages\Vsxmd.1.4.5\build\Vsxmd.targets')" />
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('..\packages\Vsxmd.1.4.5\build\Vsxmd.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Vsxmd.1.4.5\build\Vsxmd.targets'))" />
-    <Error Condition="!Exists('..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets'))" />
-  </Target>
-  <Import Project="..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets" Condition="Exists('..\packages\Agito.AAComm.3.0.3.103\build\Agito.AAComm.targets')" />
+
+  <Import Project="..\packages\Agito.AAComm.4.5.1\build\Agito.AAComm.targets" Condition="Exists('..\packages\Agito.AAComm.4.5.1\build\Agito.AAComm.targets')" />
+
 </Project>

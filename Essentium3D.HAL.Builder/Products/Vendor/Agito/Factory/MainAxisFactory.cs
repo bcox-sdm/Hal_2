@@ -1,0 +1,45 @@
+﻿using System;
+using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Domain;
+using System.IO;
+using Newtonsoft.Json;
+using Essentium3D.Agito.Domain.Configuration;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
+{
+    public sealed class MainAxisFactory : IFactory<AgitoMainAxis>
+    {
+        private const string defaultXmlFileNamespace = "/Axis/{0}"; //TODO: remove once tested
+        #region Singleton
+        private static MainAxisFactory instance = new MainAxisFactory();
+        static MainAxisFactory()
+        {
+        }
+        private MainAxisFactory()
+        {
+        }
+
+        public static MainAxisFactory Instance
+        {
+            get
+            {
+                return instance;
+            }
+            
+        }
+        #endregion
+
+        public AgitoMainAxis Create(string configurationPropertiesFile, Messenger messenger)
+        {
+            AxisConfiguration configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
+
+            Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
+
+            return new AgitoMainAxis(configuration, messenger, id);
+        }
+
+    }
+}

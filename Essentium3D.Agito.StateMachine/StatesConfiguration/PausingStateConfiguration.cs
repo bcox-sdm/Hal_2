@@ -1,18 +1,14 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
-using Stateless;
-using System;
-using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Interfaces;
+﻿using System.Linq;
 using System.Threading;
-using System.IO;
-using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using System.Linq;
+using System.Threading.Tasks;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Interfaces;
+using Stateless;
 
-namespace Essentium3D.AgitoController.StatesConfiguration
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class PausingStateConfiguration : IStateConfiguration
     {
@@ -42,7 +38,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _product.StopCNC();
             Task.Run(() =>
             {
-                return SpinWait.SpinUntil(() => !_product.ToolHeads.Select(t => (t.X.IsInMotion || t.Y.IsInMotion || t.Z.IsInMotion)).Where(b => b).Any(), 5 * 1000);
+                return SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 5 * 1000);
             }).ContinueWith(timedOut =>
             {
                 if (!timedOut.Result)
@@ -51,12 +47,9 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 }
                 _product.PushPrintState();
                 Logger.WriteLine("State Saved");
-                var ActiveToolHead = _product.ActiveToolHead;
-                _product.ActiveToolHead = 0;
-                _product.SetHeaterTemp(_product.UserParameters.StanbyTemp_H0);
-                _product.ActiveToolHead = 1;
-                _product.SetHeaterTemp(_product.UserParameters.StanbyTemp_H1);
-                _product.ActiveToolHead = ActiveToolHead;
+
+                _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
+                _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
 
                 _product.StopAll();
 

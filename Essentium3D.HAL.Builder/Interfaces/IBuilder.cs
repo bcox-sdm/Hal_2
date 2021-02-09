@@ -13,8 +13,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void CreateAxes();
         void CreateAxesList();
         void CreateControllers();
-        void CreateRegisters();
-        void CreateInitialConfigurations();
+        void CreateConfigurations();
         void CreateCncAxes();
         void CreateToolHead();
         void CreatePeripherals();

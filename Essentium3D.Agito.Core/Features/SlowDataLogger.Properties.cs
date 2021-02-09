@@ -1,17 +1,5 @@
-﻿using AAComm;
-using AAComm.Services;
-using Essentium3D.Agito.Domain.Keywords;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler;
+﻿using Essentium3D.Agito.Domain;
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Http.Headers;
-using System.Runtime.CompilerServices;
-using System.Security.AccessControl;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core.Features
 {
@@ -38,21 +26,15 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public int Gap
         {
-            get
-            {
-                return _messenger.GetParameter<int>($"LoggerGap");
-            }
-            set
-            {
-                _messenger.SetParameter<int>($"LoggerGap", value);
-            }
+            get => _messenger.GetParameter<int>($"LoggerGap");
+            set => _messenger.SetParameter<int>($"LoggerGap", value);
         }
 
         /// <summary>
         /// Specifies the log file name to dump data.
         /// Default is Environment.CurrentDirectory + "\\Logfile.txt"
         /// </summary>
-        public string LogFileName { get; set; } = Environment.CurrentDirectory + "\\Logfile.txt";
+        public string LogFileName { get; set; } = Environment.CurrentDirectory + "\\Logfile.csv";
 
         /// <summary>
         /// 0: FULL_PAUSE Logger halts(paused) when the Logger FIFO is too full.
@@ -97,7 +79,5 @@ namespace Essentium3D.Agito.Core.Features
         /// Number of packets that were lost (overwritten or skipped, depending on LoggerFullMod)
         /// </summary>
         public int LostPackages => _messenger.GetParameter<int>($"LoggerStatus[5]");
-
-        
     }   
 }

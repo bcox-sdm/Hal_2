@@ -1,0 +1,25 @@
+﻿{
+  "T0StartX": 315,
+  "T0StartY": 0,
+  "T0StartZ": 7,
+
+  "T1StartX": 320,
+  "T1StartY": 0,
+  "T1StartZ": 7,
+
+  "T0IsSmallToolhead": "false",
+  "T1IsSmallToolhead": "false",
+
+  "CoarseIncrement": 1,
+  "FineIncrement": 0.1,
+  "CoastGridN": 7,
+  "FineGridN": 11,
+
+  "CoarseIncrementSmall": 0.6,
+  "FineIncrementSmall": 0.3,
+  "CoastGridNSmall": 7,
+  "FineGridNSmall": 11,
+
+  "minZ": -1,
+  "refTemp": 20
+}

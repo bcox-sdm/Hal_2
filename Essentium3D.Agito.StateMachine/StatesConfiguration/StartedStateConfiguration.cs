@@ -1,0 +1,53 @@
+﻿using System;
+using System.Threading.Tasks;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Interfaces;
+using Stateless;
+
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
+{
+    public class StartedStateConfiguration : IStateConfiguration
+    {
+        private static IProduct _product;
+        private static StateMachine<MainState, MainTrigger> _machine;
+
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        {
+            _product = routines;
+            _machine = machine;
+            _machine.Configure(MainState.STARTED)
+                .Permit(MainTrigger.GoToReady, MainState.READY)
+                .Permit(MainTrigger.Home, MainState.STARTED_HOMING)
+                .Permit(MainTrigger.CriticalError, MainState.RECOVER)
+                .Permit(MainTrigger.TurnOff, MainState.OFF)
+                .OnEntry(OnEntry)
+                .OnExit(OnExit);
+        }
+
+        private static void OnEntry()
+        {
+            Logger.WriteLine("In Started OnEntry");
+
+            try
+            {
+                _product.RecoverMachine();
+                _product.CheckSystem();
+                _machine.Fire(MainTrigger.GoToStandby);
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex} {ex.StackTrace}");
+                _machine.Fire(MainTrigger.CriticalError);
+            }
+        }
+
+        private static void OnExit()
+        {
+            Logger.WriteLine("In Connect OnExit");
+        }
+
+    }
+}

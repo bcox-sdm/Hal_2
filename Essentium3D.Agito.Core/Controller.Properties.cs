@@ -116,7 +116,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Aggregated object which is used to communicated with the Agito Controller
         /// </summary>
-        private Messenger Messenger { get; }
+        public Messenger Messenger { get; }
 
         #endregion
 
@@ -150,10 +150,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public List<Axis> AxesList { get; set; }
 
-        /// <summary>
-        /// Contains all the named Registers to the controller
-        /// </summary>
-        List<Register> RegistersList { get; set; }
         #endregion
         
     }
