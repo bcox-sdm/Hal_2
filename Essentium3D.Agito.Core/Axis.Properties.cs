@@ -12,22 +12,6 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-        /*
-        private int _speed;
-        private HomingStat _homingStat;
-        private MotionStat _motionStat;
-        private MotionReason _motionReason;
-        private CNCMotionStat _cncMotionStat;
-        private OperationModeType _operationMode;
-        private JerkType _jerkType;
-        private int _position;
-        private double _userUnits;
-        private int _decel;
-        private int _accel;
-        private bool _getingUsrUnits;
-        private ON_OFF _motorStat;
-        */
-
         /// <summary>
         /// Used to define the user units for this axis
         /// </summary>

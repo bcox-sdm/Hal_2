@@ -85,17 +85,6 @@ namespace Essentium3D.Agito.Core
             this.Disconnect();
         }
 
-        /*
-        /// <summary>
-        /// Callback handler for Register Call
-        /// </summary>
-        /// <param name="arg1"></param>
-        /// <param name="arg2"></param>
-        private void OnSendRegisterIsCalled(object arg1, AACommEventArgs arg2)
-        {
-            _sendRegisterInProgress = false;
-        }
-        */
         #endregion
     }
 }
