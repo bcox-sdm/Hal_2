@@ -41,7 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             _product = product;
             _syncAxes = syncAxes;
             _cnc = controllers[0].CNCA;
-            _Timer = new Timer(controllers[0].DefaultConfiguration.AllStatRefreshPeriod);
+            _Timer = new Timer(product.ProductParameters.StatusRefreshTime);
             _Timer.Elapsed += Timer_Elapsed;
             Build();
         }

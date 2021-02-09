@@ -120,23 +120,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public virtual void CreateControllers()
         {
             Controller0 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller0Axes, Messenger0);
-            Controller0.AllStatErrorEvent -= Controller0_AllStatErrorEvent;
-            Controller0.AllStatErrorEvent += Controller0_AllStatErrorEvent;
             Controller2 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller2Axes, Messenger2);
-            Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
-            Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
             Controllers = new List<Controller> { Controller0, Controller2 };
-        }
-
-        private void Controller2_AllStatErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"AllStatErrorEvent on {Messenger2.IpAddress}: \n {error} \n ------------------------------");
-        }
-
-        private void Controller0_AllStatErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"AllStatErrorEvent on {Messenger0.IpAddress}: \n {error} \n ------------------------------");
-            
         }
 
         /// <summary>

@@ -73,7 +73,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void Connect()
         {
-            Controllers.ForEach(ctrl => ctrl.Connect());
+            Controllers.ForEach(ctrl => ctrl.Connect(false));
             Logger.WriteLine("Connecting2");
         }
 
@@ -85,8 +85,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             StatusHandler.Stop();
             foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
             {
-
-                controller.StopAllStatTimer();
                 controller.Disconnect();
             }
         }
@@ -105,7 +103,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     axis.StartCommutation();
                     Thread.Sleep(1000);
                 }
-                //TODO: Replace Exception with Event
                 if (!axis.IsCommutated)
                     throw new Exception($"{axis.CNCName} is not commutated");
 
@@ -637,19 +634,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="refreshRate"> In milliseconds </param>
         public void StartRefreshData(int refreshRate= 0)
         {
-            if (refreshRate == 0)
-            {
-                Controller0.AllStatRefreshPeriod = Controller0.DefaultConfiguration.AllStatRefreshPeriod;
-                Controller2.AllStatRefreshPeriod = Controller2.DefaultConfiguration.AllStatRefreshPeriod;
-            }
-            else
-            {
-                Controller0.AllStatRefreshPeriod = refreshRate;
-                Controller2.AllStatRefreshPeriod = refreshRate;
-            }
-            Controller0.StartAllStatTimer();
-            Controller2.StartAllStatTimer();
-
             StatusHandler.Start();
         }
 
@@ -658,8 +642,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void StopRefreshData()
         {
-            Controller0.StopAllStatTimer();
-            Controller2.StopAllStatTimer();
             StatusHandler.Stop();
         }
 

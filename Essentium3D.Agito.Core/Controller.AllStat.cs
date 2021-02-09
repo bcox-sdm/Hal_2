@@ -103,17 +103,6 @@ namespace Essentium3D.Agito.Core
                         DefragmentAllStat();
                     }
 
-                    /*
-                    if (!CheckAxesConnected() & !AxesError & this.IsConnected)
-                    {
-                        AxesError = true;
-                        StringBuilder sb = new StringBuilder();
-                        AxesList.FindAll(a => a.ConnectionStatus != CiStatus_1.CONNECTED).ForEach(a => sb.Append(a.CNCName + ", "));
-                        OnAxesErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{sb}"));
-                        throw new AgitoException(AgitoWrapperErrorCodes.AXES_CONNECTION_ERROR, $"{ sb }");
-                    }
-                    */
-
                     if (CheckAxesErrors() & !AxesError & this.IsConnected)
                     {
                         AxesError = true;
@@ -123,8 +112,6 @@ namespace Essentium3D.Agito.Core
                     }
 
                     IsAllStatValid = true;
-
-                    // TODO: check Axis Limits
                 }
                 else
                 {
