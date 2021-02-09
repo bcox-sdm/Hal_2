@@ -160,12 +160,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             Controller2.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_RESET_Z}", ON_OFF.ON);
             //TODO: Remove while loop
-            //Logger.WriteLine($"Reseting Sync Axes...");
+            Logger.WriteLine($"Resetting Sync Axes...");
             int counter = 0;
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller2.GetRegister<bool>($"{Controller102_Registers.AXES_RESET_Z}"))
             {
                 counter++;
-                if (counter++ > 3)
+                if (counter++ > 6)
                     throw new Exception("Reset Sync Axes  not successful");
                 Thread.Sleep(300);
             }
@@ -540,8 +540,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int counter = 0;
             while (IsSynchronized)
             {
-                Thread.Sleep(100);
-                if (counter++ > 3)
+                Thread.Sleep(300);
+                if (counter++ > 6)
                     throw new Exception("Not possible to Abort Sync Axes");
             }
             _toolHeads.ForEach(th => th.ConfigureRTD());
