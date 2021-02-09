@@ -85,7 +85,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Y0.Enable();
             Z1.Enable();
             E0.Disable();
-
+            
             // Make sure mapping isnt applied while sampling
             _currentToolhead._z.ErrorMap.Disable();
 
@@ -99,36 +99,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             List<Vector3> points = new List<Vector3>();
-
-            //string fp = BedFindParameters.BedLevelPointsFilePath;
-
-            // Read in n points for bed level from external file.
-            //using (StreamReader inputFile = new StreamReader(fp))
-            //{
-            //    string header = inputFile.ReadLine();
-            //    string line;
-
-            //    while ((line = inputFile.ReadLine()) != null)
-            //    {
-            //        string[] pos = line.Split('|');
-            //        if (pos.Length < 3)
-            //        {
-            //            Logger.WriteLine("Auto Bed Level Points file must have 3 numbers per line.");
-            //            AbortCalibrationRoutine();
-            //            return;
-            //        }
-            //        try
-            //        {
-            //            Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(pos[2]));
-            //            points.Add(tempPnt);
-            //        }
-            //        catch
-            //        {
-            //            Logger.WriteLine("Auto Bed Level Points file parsing issue");
-            //            AbortCalibrationRoutine();
-            //        }
-            //    }
-            //}
 
             List<float[]> blPoints = BedFindParameters.BedLevelPoints;
             foreach (float[] pos in blPoints)
@@ -241,22 +211,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     ABLPoints.Values[ABLIndex].Sample = true;
 
                     ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
-
-                    //string fpRes = BedFindParameters.BedLevelResultsFilePath; ;
-
-                    // Write ABL results to external file.
-                    //using (StreamWriter outputFile = new StreamWriter(fpRes, false))
-                    //{
-                    //    outputFile.WriteLine("x|y|z");
-
-                    //    for (int k = 0; k < ABLPoints.Values.Count; k++)
-                    //    {
-                    //        string xVal2S = ABLPoints.Values[k].X.ToString();
-                    //        string yVal2S = ABLPoints.Values[k].Y.ToString();
-                    //        string zVal2S = ABLPoints.Values[k].Measure.ToString();
-                    //        outputFile.WriteLine(xVal2S + "|" + yVal2S + "|" + zVal2S);
-                    //    }
-                    //}
                 }
 
 
@@ -434,16 +388,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Start grid point aquisition. 
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
 
-            //string fp;
-            //if (toolHead == 0)
-            //    fp = BedFindParameters.BedPlaneResultsFilePathH0;
-            //else if (toolHead == 1)
-            //    fp = BedFindParameters.BedPlaneResultsFilePathH1;
-            //else
-            //{
-            //    Logger.WriteLine("Invalid toolhead input for selecting output file path. Contact Essentium");
-            //    return;
-            //}
 
             // Move back to home position before exiting.
             double xPos = _currentToolhead._x.HomePosition;
@@ -465,15 +409,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Write out Bed Map results to json object
             List<float[]> bmResults = new List<float[]>();
             double xVal = startX;
-            double yVal = startY;
+            double yVal;
 
             for (int i = 0; i < gpResults.ProbeMatrix.ColumnCount; i++)
             {
                 yVal = startY;
                 for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
-                {
-                    //outputFile.WriteLine($"{xVal} | {yVal} | { gpResults.ProbeMatrix[j, i] + _currentToolhead.TriggerDistance}"); // Manually add in the trigger distance to the output file.
-                    
+                {                    
                     float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[j, i] + _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
@@ -496,52 +438,43 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            // Write results to external file. 
-            //using (StreamWriter outputFile = new StreamWriter(fp, false))
-            //{
-            //    outputFile.WriteLine("x|y|z");
-            //    double xVal = startX;
-            //    double yVal = startY;
-
-            //    for (int i = 0; i < gpResults.ProbeMatrix.ColumnCount; i++)
-            //    {
-            //        yVal = startY;
-            //        for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
-            //        {
-            //            outputFile.WriteLine($"{xVal} | {yVal} | { gpResults.ProbeMatrix[j, i] + _currentToolhead.TriggerDistance}"); // Manually add in the trigger distance to the output file.
-
-            //            yVal += yInc;
-            //        }
-            //        xVal += xInc;
-            //    }
-            //}
-
             // Disable Z axis to allow for writing controller parameters. 
             _currentToolhead._z.Disable();
+
+            int mm2cnts = 1000;
 
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
 
             ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;//PortId.A;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main; 
-            ErrMapInptsXAxis.StartPos = (int)startX;
+            ErrMapInptsXAxis.StartPos = (int)startX* mm2cnts;
             ErrMapInptsXAxis.NumberOfRows = xN;
-            ErrMapInptsXAxis.Increment = (int)xInc;
+            ErrMapInptsXAxis.Increment = (int)xInc* mm2cnts;
 
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
 
             ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = (int)startY;
+            ErrMapInptsYAxis.StartPos = (int)startY* mm2cnts;
             ErrMapInptsYAxis.NumberOfRows = yN;
-            ErrMapInptsYAxis.Increment = (int)yInc;
+            ErrMapInptsYAxis.Increment = (int)yInc* mm2cnts;
 
-            
+            ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
+
+            ErrMapInptsZAxis.PortID = _currentToolhead._z.PortId;
+            ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsZAxis.StartPos = 0;
+            ErrMapInptsZAxis.NumberOfRows = 2;
+            ErrMapInptsZAxis.Increment = (int)BedFindParameters.ZTopoDisipationPos* mm2cnts;
+
+
 
             // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
             int[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
 
             // Send the grid values to the controller. 
-            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            //_currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
 
             //_currentToolhead._z.ErrorMap.Enable();
 
