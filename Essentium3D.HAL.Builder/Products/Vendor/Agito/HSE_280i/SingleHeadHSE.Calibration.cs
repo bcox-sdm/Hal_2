@@ -1199,7 +1199,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // rising edge
                 if ((current - prev) > diffCutoff && risingIdx == -1)
                 {
-                    risingIdx = i;
+                    risingIdx = i - 1;
                 }
 
                 // falling edge
@@ -1212,7 +1212,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             double xWidth = xResult[fallingIdx].Item1 - xResult[risingIdx].Item1;
-            double xc = xResult[fallingIdx].Item1 + xWidth / 2.0;
+            double xc = xResult[risingIdx].Item1 + xWidth / 2.0;
             double yc = startY + Math.Sqrt(Math.Pow(psuedoRadius, 2) - Math.Pow(xWidth / 2, 2));
 
             double maxSample = xMaxZ;
