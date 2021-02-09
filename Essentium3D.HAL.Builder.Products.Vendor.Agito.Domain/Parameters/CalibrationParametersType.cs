@@ -37,5 +37,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         public int FlatN { get; set; }
         public double FlatIncrement { get; set; }
+
+        public double FlatButtonDiameter { get; set; }
+        public double HozzleTipDiameter { get; set; }
     }
 }

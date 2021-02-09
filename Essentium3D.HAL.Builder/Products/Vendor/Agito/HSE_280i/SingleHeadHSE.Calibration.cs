@@ -1181,8 +1181,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // calculate results
             _currentCalibrationStage = 1;
 
-            double sensorDiameter = 7;
-            double hozzleTipDiameter = 2;
+            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
+            double hozzleTipDiameter = CalibrationParameters.HozzleTipDiameter;
             double psuedoDiameter = sensorDiameter + hozzleTipDiameter;
             double psuedoRadius = psuedoDiameter / 2.0;
             double diffCutoff = 0.15;
