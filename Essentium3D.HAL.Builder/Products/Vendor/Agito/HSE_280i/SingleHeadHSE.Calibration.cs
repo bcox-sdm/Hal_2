@@ -242,7 +242,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                     ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
 
-                    string fpRes = BedFindParameters.BedLevelResultsFilePath; ;
+                    //string fpRes = BedFindParameters.BedLevelResultsFilePath; ;
 
                     // Write ABL results to external file.
                     //using (StreamWriter outputFile = new StreamWriter(fpRes, false))
@@ -334,8 +334,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             BedFindParameters.BedLevelResults = blResults;
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
             // Move back to home position before exiting.
             double xPos = _currentToolhead._x.HomePosition;
@@ -493,8 +493,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
             // Write results to external file. 
             //using (StreamWriter outputFile = new StreamWriter(fp, false))
@@ -543,9 +543,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Send the grid values to the controller. 
             _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
 
-            _currentToolhead._z.ErrorMap.Enable();
+            //_currentToolhead._z.ErrorMap.Enable();
 
-            //_currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
+            _currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
             
             // Disable Z axis to allow for writing controller parameters. 
             _currentToolhead._z.Enable();

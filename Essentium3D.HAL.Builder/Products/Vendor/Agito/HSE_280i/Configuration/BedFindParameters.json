@@ -1,9 +1,4 @@
 {
-  "BedLevelPointsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.xdb",
-  "BedLevelResultsFilePath": "C:\\Essentium\\BedLevelResults\\BedLevelResults.txt",
-  "BedPlaneResultsFilePathH0": "C:\\Essentium\\BedPlaneResults\\BedPlaneResultsH0.txt",
-  "BedPlaneResultsFilePathH1": "C:\\Essentium\\BedPlaneResults\\BedPlaneResultsH1.txt",
-
   "BedLevelPoints": [
     [ 60, 30, 25 ],
     [ 690, 30, 25 ],
@@ -57,5 +52,4 @@
     [ 200, 100, 0 ],
     [ 200, 100, 0 ]
   ]
-
 }
