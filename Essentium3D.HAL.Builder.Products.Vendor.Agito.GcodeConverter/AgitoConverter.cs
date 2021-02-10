@@ -285,7 +285,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                         notSameInvolvedAxes = !(currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains)) || (currentMotion.InvolvedAxes.Count != lastMotion.InvolvedAxes.Count);
                                     }
                                     //Check if end velocity = 0 is needed
-                                    if (notSameInvolvedAxes || list.Any(s => s.isMotionBlocking))
+                                    if (lastMotion != null && (notSameInvolvedAxes || list.Any(s => s.isMotionBlocking)))
                                     {
                                         lastMotion.EndVelocity = 0;
                                     }
