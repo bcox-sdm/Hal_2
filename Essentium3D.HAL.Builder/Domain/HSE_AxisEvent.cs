@@ -8,7 +8,6 @@ namespace Essentium3D.HAL.Builder.Domain
 {
     public class HSE_AxisEvent
     {
-
         /// <summary>
         /// Contains the ID of axis reporting the event
         /// </summary>
@@ -17,6 +16,9 @@ namespace Essentium3D.HAL.Builder.Domain
         /// Contains the reported events by the Axis
         /// </summary>
         public HSE_AxisCodes EventCode { get; internal set; }
+        /// <summary>
+        /// Vendor Code
+        /// </summary>
         public int VendorError { get; internal set; }
     }
 }

@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Domain
     [Flags]
     public enum HSE_AxisCodes
     {
-        NO_EVENT = 0,
+        NO_ERROR = 0,
         OVER_VOLTAGE = 1 << 0,
         UNDER_VOLTAGE = 1 << 1,
         OVER_CURRENT = 1 << 2,
