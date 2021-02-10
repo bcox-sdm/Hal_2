@@ -10,7 +10,7 @@ namespace Essentium3D.Agito.Core
     /// Class <c>Axis</c> models a Port on an Agito Controller of the Centralized series. The class is a wrapper for all the agito CAN commands that are port related. 
     /// This class needs to aggregate a Messenger to be able to communicate.
     /// </summary>
-    public partial class Axis : IAxisConvertable
+    public partial class Axis
     {
         /// <summary>
         /// Initialize Axis with Axis ID and Messenger without initialize parameters

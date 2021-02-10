@@ -3,6 +3,8 @@
     public interface IMiscStatus : IStatus
     {
         IStatusItem<bool> CalibrationSensor { get; }
+        IStatusItem<bool> PressureSensor { get; }
+        IStatusItem<bool> VacuumBed { get; }
 
         IStatusItem<bool> MCodeBedRequest { get; }
 
@@ -15,5 +17,9 @@
         IStatusItem<bool> MCodeIR2Request { get; }
 
         IStatusItem<int> MCodeIR2SetPoint { get; }
+
+        IStatusItem<bool> MCodeFFRequest { get; }
+
+        IStatusItem<int> MCodeFFSetPoint { get; }
     }
 }

@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Essentium Inc.</Authors>
     <Company>Essentium Inc.</Company>
     <RepositoryUrl>https://essentiumhse.visualstudio.com/_git/Essentium3D.Agito</RepositoryUrl>
@@ -11,17 +11,27 @@
     <PackageProjectUrl>https://essentiumhse.visualstudio.com/Essentium3D.Agito</PackageProjectUrl>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.1.41" />
+    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.1.47" />
     <PackageReference Include="MathNet.Numerics" Version="4.14.0" />
     <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+    <PackageReference Include="Vsxmd" Version="1.4.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
-    <ProjectReference Include="..\Essentium3D.Agito.GnodeToCNCSegments\Essentium3D.Agito.GnodeToCNCSegments.csproj" />
     <ProjectReference Include="..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter\Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,8 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.AgitoController.Triggers;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Domain;
 using System;
-using System.Threading.Tasks;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -12,7 +12,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CriticalError() => Fire(MainTrigger.CriticalError);
         public void Abort()
         {
-            if (this.CurrentState == AgitoController.States.MainState.RECOVER)
+            if (Machine.IsInState(MainState.RECOVER))
                 Fire(MainTrigger.TurnOff);
             else
                 Fire(MainTrigger.CriticalError);

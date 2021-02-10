@@ -1,11 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.Enums;
 using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.AgitoHMIPrintProcess.Properties;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 //using Newtonsoft.Json;
 using System;
@@ -15,6 +12,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Essentium3D.Agito.StateMachine.States;
 
 namespace Essentium3D.AgitoHMIPrintProcess
 {
@@ -247,7 +245,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _product.StepMode = ON_OFF.OFF;
             _product.FeedrateOverride = 100;
 
-            int currentActiveToolhead = _product.ActiveToolHead;
+            int currentActiveToolhead = _product.ActiveToolHeadId;
             _process.SetActiveToolHead(0);
             _process.Hozzle(true);
             _process.SetActiveToolHead(1);
@@ -260,7 +258,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
             await Task.Run(() =>
             {
-                while (_process.CurrentState == AgitoController.States.MainState.RUNNING)
+                while (_process.CurrentState == MainState.RUNNING)
                 {
                     Thread.Sleep(100);
                 }
@@ -272,7 +270,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void DisableAllHozzles()
         {
-            int currentActiveToolhead = _product.ActiveToolHead;
+            int currentActiveToolhead = _product.ActiveToolHeadId;
             _process.SetActiveToolHead(0);
             _process.Hozzle(false);
             _process.SetActiveToolHead(1);
@@ -379,6 +377,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
             IProduct p = _product as IProduct;
             debugText.Text = stringBuilder.ToString();
             debugText.SelectionStart = debugText.Text.Length;
+
             if (debugText.Text.Length != oldLength)
             {
                 debugText.ScrollToCaret();
@@ -386,7 +385,9 @@ namespace Essentium3D.AgitoHMIPrintProcess
             oldLength = debugText.Text.Length;
             try
             {
+
                 lblState.Text = $"STATE: {_process.CurrentState}";
+                
                 if (_product?.ToolHeads?.Count >= 2)
                 {
                     X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";

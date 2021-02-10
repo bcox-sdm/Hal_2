@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.ConfigurationReader;
 using System.Xml;
 using System;
 

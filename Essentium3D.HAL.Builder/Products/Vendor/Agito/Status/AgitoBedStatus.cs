@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Configuration.Vendor.Agito.HSE.Common.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using System.Collections.Generic;
 
@@ -27,7 +27,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public List<IStatusItemBase> CreateStatusList()
         {
 
-            IsSynchronized = new AgitoStatusItem<bool>(_messenger, Controller2_Registers.AXES_SYNCHRONIZE_Z, x=> (x == 1 ? true : false));
+            IsSynchronized = new AgitoStatusItem<bool>(_messenger, Controller102_Registers.AXES_SYNCHRONIZE_Z, x=> (x == 1 ? true : false));
             HomingStatZ2 = new AgitoStatusItem<HomingStatType>(_syncAxes[0], "HomingStat", x=> (HomingStatType)x);
             HomingStatZ3 = new AgitoStatusItem<HomingStatType>(_syncAxes[1], "HomingStat", x=> (HomingStatType)x);
             PositionZ2 = new AgitoStatusItem<double>(_syncAxes[0], "Pos", x=> _syncAxes[0].ConvertToUserUnits(x));
