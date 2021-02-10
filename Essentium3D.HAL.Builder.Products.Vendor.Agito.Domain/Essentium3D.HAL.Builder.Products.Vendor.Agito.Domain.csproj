@@ -55,6 +55,7 @@
     <Compile Include="Parameters\MachineParametersType.cs" />
     <Compile Include="Parameters\ProductParametersType.cs" />
     <Compile Include="Parameters\ToolHeadParametersType.cs" />
+    <Compile Include="Parameters\EventParametersType.cs" />
     <Compile Include="Parameters\UserParametersType.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
