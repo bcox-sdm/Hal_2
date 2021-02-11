@@ -529,6 +529,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <returns></returns>
         string ReportPrintProgress();
+        void ToggleVacuumBed(bool enable);
 
         #endregion
     }

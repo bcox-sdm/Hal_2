@@ -893,7 +893,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Vacuum(bool Enable)
         {
-            _product.ToggleVacuumBed();
+            _product.ToggleVacuumBed(Enable);
         }
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
