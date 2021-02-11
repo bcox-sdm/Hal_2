@@ -392,6 +392,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z2.Disable();
             Z3.Disable();
 
+            // Set limits_currentToolhead
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+
             //Set home positions
             Z1.SetPosition(MachineParameters.ZHomePosition);
             Z2.SetPosition(MachineParameters.ZHomePosition);
@@ -401,11 +406,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Enable();
             Z2.Enable();
             Z3.Enable();
-
-            // Set limits_currentToolhead
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
             
             SyncAxes_Reset();
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
