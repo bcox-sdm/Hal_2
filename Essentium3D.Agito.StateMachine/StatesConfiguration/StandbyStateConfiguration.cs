@@ -15,7 +15,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.STANDBY)
@@ -27,6 +26,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
                 .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
                 .Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
+                .Permit(MainTrigger.Resume, MainState.RUNNING)
                 .OnEntry(OnEntry)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.PrintDone, OnPrintDone)

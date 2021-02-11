@@ -32,7 +32,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnEntry()
         {
-            Logger.WriteLine("In Homing OnEntry");
+            Logger.WriteLine("In DoorOpen OnEntry");
 
             // Start homing thread
             Task.Run(() => Home());
