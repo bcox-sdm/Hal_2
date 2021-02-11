@@ -20,6 +20,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
@@ -175,6 +176,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             switch (CurrentState)
             {
                 case MainState.RUNNING:
+                    TimeTrackerSingleton.Instance.RunningPrinting();
                     im.Status = StateEnum.ST_RUNNING;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
@@ -375,6 +377,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Pause()
         {
+            TimeTrackerSingleton.Instance.Pause();
             Fire(MainTrigger.Pause);
         }
 
@@ -435,6 +438,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Resume()
         {
+            TimeTrackerSingleton.Instance.Resume();
             Fire(MainTrigger.Resume);
         }
 
@@ -891,6 +895,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
         {
+            TimeTrackerSingleton.Instance.Start();
             Start();
         }
 
