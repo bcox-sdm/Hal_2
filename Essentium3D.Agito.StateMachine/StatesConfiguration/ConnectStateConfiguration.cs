@@ -1,15 +1,13 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
-using Stateless;
-using System;
-using System.Diagnostics;
-using Essentium3D.HAL.Builder.Interfaces;
-using System.Threading;
+﻿using System;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Interfaces;
+using Stateless;
 
-namespace Essentium3D.AgitoController.StatesConfiguration
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class ConnectStateConfiguration : IStateConfiguration
     {
@@ -21,6 +19,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.CONNECTING)
+                .Permit(MainTrigger.Start, MainState.STARTED)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .OnEntry(OnEntry)
@@ -73,7 +72,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 //}
 
                 Logger.WriteLine("Connected");
-                _machine.Fire(MainTrigger.GoToReady);
+                _machine.Fire(MainTrigger.Start);
 
             }
             catch (Exception ex)

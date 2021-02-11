@@ -24,5 +24,14 @@ namespace Essentium3D.Agito.Domain
             ProbeMatrix += triggerDistance;
             return ProbeMatrix.ToRowMajorArray();
         }
+
+        public void SendErrMapToController()
+        {
+            if((ProbeMatrix.RowCount*ProbeMatrix.ColumnCount) > 2000)
+            {
+                // Message: Grid must not have more than 2000 points.
+            }
+
+        }
     }
 }

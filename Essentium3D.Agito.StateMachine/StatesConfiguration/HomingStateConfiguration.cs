@@ -1,15 +1,14 @@
-﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.Triggers;
-using Stateless;
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.ModelLibrary.Printer;
+using Stateless;
 
-namespace Essentium3D.AgitoController.StatesConfiguration
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class HomingStateConfiguration : IStateConfiguration
     {
@@ -22,10 +21,10 @@ namespace Essentium3D.AgitoController.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.HOMING)
                 .SubstateOf(MainState.READY)
-                .Permit(MainTrigger.NonCriticalError, MainState.READY)
+                .Permit(MainTrigger.NonCriticalError, MainState.STANDBY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
-                .Permit(MainTrigger.GoToReady, MainState.READY)
-                .Permit(MainTrigger.Halt, MainState.READY)
+                .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
+                .Permit(MainTrigger.Halt, MainState.STANDBY)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }
@@ -57,8 +56,14 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 }
 
                 _product.SetHomePositions();
+                bool stat = _product.CheckAxesErrors();
                 _product.ResetAxes();
 
+                if (stat)
+                {
+                    _machine.Fire(MainTrigger.NonCriticalError);
+                    Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                }
             }
             catch (Exception e)
             {
@@ -67,7 +72,7 @@ namespace Essentium3D.AgitoController.StatesConfiguration
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            _machine.Fire(MainTrigger.GoToReady);
+            _machine.Fire(MainTrigger.GoToStandby);
         }
 
         private static void OnExit()

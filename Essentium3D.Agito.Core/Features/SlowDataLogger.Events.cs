@@ -1,10 +1,5 @@
-﻿using Essentium3D.Agito.Domain.Utilities;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Timers;
 
 namespace Essentium3D.Agito.Core.Features
@@ -20,9 +15,22 @@ namespace Essentium3D.Agito.Core.Features
         {
             lock(lockMe)
             {
-                using (StreamWriter w = File.AppendText($"{this.LogFilePath}{this.LogFileName}"))
+                using (StreamWriter w = File.AppendText($"{LogFilePath}{LogFileName}"))
                 {
-                    w.WriteLine(this.Upload());
+                    string rawMessage = Upload(); List<string> message_split = new List<string>(rawMessage.Split(','));
+                    int nMessages = int.Parse(message_split[0]);
+                    message_split.RemoveAt(0);
+
+                    List<List<string>> messageList = new List<List<string>>();
+                    for (int i = 0; i < nMessages; i++)
+                    {
+                        messageList.Add(message_split.GetRange(i * 36 + 1, 35));
+                    }
+
+                    foreach (List<string> msg in messageList)
+                    {
+                        w.WriteLine(string.Join(",", msg));
+                    }
                 }
             }
             

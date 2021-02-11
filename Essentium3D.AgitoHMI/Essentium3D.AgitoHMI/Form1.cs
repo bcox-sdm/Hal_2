@@ -2,8 +2,8 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using System;
 using System.IO;
 using System.Threading;
@@ -14,6 +14,10 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
+using System.Drawing;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Configuration;
+using Newtonsoft.Json;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -105,11 +109,36 @@ namespace Essentium3D.AgitoHMI
             tbHoffsetT1.Text = $"{product.ToolHeads[1].Offsets[3]}";
             extruderUpDown.Value = (decimal)product.UserParameters.ESpeed;
 
+            tbAutoT0X.Text = $"{product.CalibrationParameters.T0StartX:F2}";
+            tbAutoT0Y.Text = $"{product.CalibrationParameters.T0StartY:F2}";
+            tbAutoT0Z.Text = $"{product.CalibrationParameters.T0StartZ:F2}";
+
+            tbAutoT1X.Text = $"{product.CalibrationParameters.T1StartX:F2}";
+            tbAutoT1Y.Text = $"{product.CalibrationParameters.T1StartY:F2}";
+            tbAutoT1Z.Text = $"{product.CalibrationParameters.T1StartZ:F2}";
+
+            tbACIncCoarse.Text = $"{product.CalibrationParameters.CoarseIncrement}";
+            tbACIncFine.Text = $"{product.CalibrationParameters.FineIncrement}";
+
+            tbACGridNCoarse.Text = $"{product.CalibrationParameters.CoastGridN}";
+            tbACGridNFine.Text = $"{product.CalibrationParameters.FineGridN}";
+
+            tbACSmallIncCoarse.Text = $"{product.CalibrationParameters.CoarseIncrementSmall}";
+            tbACSmallIncFine.Text = $"{product.CalibrationParameters.FineIncrementSmall}";
+
+            tbACSmallGridNCoarse.Text = $"{product.CalibrationParameters.CoastGridNSmall}";
+            tbACSmallGridNFine.Text = $"{product.CalibrationParameters.FineGridNSmall}";
+
+            tbAutoMinZ.Text = $"{product.CalibrationParameters.minZ:F3}";
+            tbAutoRefTemp.Text = $"{product.CalibrationParameters.refTemp:F3}";
+
+            cbT0Cal04.Checked = product.CalibrationParameters.T0IsSmallToolhead;
+            cbT1Cal04.Checked = product.CalibrationParameters.T1IsSmallToolhead;
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
         {
-            product.ActiveToolHead = ToolheadDropdown.SelectedIndex;
+            product.ActiveToolHeadId = ToolheadDropdown.SelectedIndex;
             HozzleSetTemp.Value = heaterTemps[ToolheadDropdown.SelectedIndex];
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
             btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
@@ -228,6 +257,9 @@ namespace Essentium3D.AgitoHMI
             product.ToolHeads[0].X.SetPositionLimits(-5, 750);
             product.ToolHeads[1].X.SetPositionLimits(150, 905);
 
+            // reset adjustments
+            lbTotalAdjustment.Text = "0";
+
             product.EnableAll();
             DisableAllHozzles();
 
@@ -277,13 +309,17 @@ namespace Essentium3D.AgitoHMI
 
         private void btnZero_Click(object sender, EventArgs e)
         {
-            ((SingleHeadHSE)product).Z1.Disable();
+            var z = product.CurrentToolHead.Z;
+            z.Disable();
             //((SingleHeadHSE)product).Z2.Disable();
             //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(0);
+            z.SetPosition(0);
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
-            ((SingleHeadHSE)product).Z1.Enable();
+            z.Enable();
+
+            // reset adjustments
+            lbTotalAdjustment.Text = "0";
         }
 
         private void btnSelectFile_Click(object sender, EventArgs e)
@@ -317,12 +353,12 @@ namespace Essentium3D.AgitoHMI
             product.StepMode = ON_OFF.OFF;
             product.FeedrateOverride = 100;
 
-            int currentActiveToolhead = product.ActiveToolHead;
-            product.ActiveToolHead = 0;
+            int currentActiveToolhead = product.ActiveToolHeadId;
+            product.ActiveToolHeadId = 0;
             product.EnableHeater();
-            product.ActiveToolHead = 1;
+            product.ActiveToolHeadId = 1;
             product.EnableHeater();
-            product.ActiveToolHead = currentActiveToolhead;
+            product.ActiveToolHeadId = currentActiveToolhead;
 
             await Task.Run(() =>
             {
@@ -338,7 +374,7 @@ namespace Essentium3D.AgitoHMI
                         {
                             break;
                         }
-                        Logger.WriteLine($"{product.ReportPrintProgress()}");
+                        Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
                         isprinting = product.IsPrinting;
                         Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
                     }
@@ -356,17 +392,18 @@ namespace Essentium3D.AgitoHMI
 
         private void DisableAllHozzles()
         {
-            int currentActiveToolhead = product.ActiveToolHead;
-            product.ActiveToolHead = 0;
+            int currentActiveToolhead = product.ActiveToolHeadId;
+            product.ActiveToolHeadId = 0;
             product.DisableHeater();
-            product.ActiveToolHead = 1;
+            product.ActiveToolHeadId = 1;
             product.DisableHeater();
-            product.ActiveToolHead = currentActiveToolhead;
+            product.ActiveToolHeadId = currentActiveToolhead;
 
             heaterEnabled[0] = false;
             heaterEnabled[1] = false;
             btnEnableHeater.Text = "Enable";
             btnSetHeaterTemp.Enabled = false;
+            ToolheadDropdown.Enabled = true;
         }
 
         private void EnableUIButtons(bool enableDisable)
@@ -386,6 +423,7 @@ namespace Essentium3D.AgitoHMI
             btnRetract.Enabled = enableDisable;
             ToolheadXLimit.Enabled = enableDisable;
             btnResetLimit.Enabled = enableDisable;
+            btnBedMapping.Enabled = enableDisable;
         }
 
 
@@ -401,32 +439,53 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAutoBedLevel_Click(object sender, EventArgs e)
         {
-            product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
-            product.ToolHeads[0].Extruder.Disable();
-            Task.Run(() => product.StartABL());
-            //product.StartTouchRoutine(mre);
+            if (product.ActiveToolHeadId == 0)
+            {
+                //product.ToolHeads[0].Z.SetPositionLimits(-15, 605);
+                product.ToolHeads[0].Extruder.Disable();
+                Task.Run(() =>
+                {
+                    ToolheadDropdown.Invoke((MethodInvoker)delegate {
+                        ToolheadDropdown.Enabled = false;
+                    });
+                    product.StartABL();
+                    ToolheadDropdown.Invoke((MethodInvoker)delegate {
+                        ToolheadDropdown.Enabled = true;
+                    });
+                });
+            }
+            else
+            {
+                Logger.WriteLine("ABL not supported on toolheads other than T0, please select T0");
+            }
+            
+            // reset adjustments
+            lbTotalAdjustment.Text = "0";
         }
-
+        private void btnBedMapping_Click(object sender, EventArgs e)
+        {
+                Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
+        }
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);
-            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
+            product.CurrentToolHead.Extruder.SetPosition(0);
+            product.CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
         }
 
         private void btnRetract_MouseUp(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.Stop();
+            product.CurrentToolHead.Extruder.Stop();
         }
 
         private void btnExtrude_MouseDown(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.SetPosition(0);
-            product.ToolHeads[product.ActiveToolHead].Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+            product.CurrentToolHead.Extruder.SetPosition(0);
+            product.CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
         }
 
         private void btnExtrude_MouseUp(object sender, MouseEventArgs e)
         {
-            product.ToolHeads[product.ActiveToolHead].Extruder.Stop();
+            product.CurrentToolHead.Extruder.Stop();
         }
 
         private void Form1_MouseDoubleClick(object sender, MouseEventArgs e)
@@ -449,13 +508,13 @@ namespace Essentium3D.AgitoHMI
         {
             _mreEvent.Set();
             product.StartTouchRoutine();
-            Logger.WriteLine($"Touch Routine on T{product.ActiveToolHead} started");
+            Logger.WriteLine($"Touch Routine on T{product.ActiveToolHeadId} started");
             Task t = Task.Run(() => {
                 while(product.IsTouchActive)
                 {
                     if (!_mreEvent.WaitOne(300))
                         return;
-                    Logger.WriteLine($"Sensor: {product.ToolHeads[product.ActiveToolHead].TouchSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {product.CurrentToolHead.TouchSensor.Get()}");
                 }
                 Logger.WriteLine($"Sample: {product.GetTouchSample()}");
             });
@@ -464,31 +523,38 @@ namespace Essentium3D.AgitoHMI
 
         private void btnResetUP_Click(object sender, EventArgs e)
         {
-            product.ResetControllerPrograms();
+            (product as IAgitoProduct).ResetControllerPrograms();
             Logger.WriteLine("Reseting User Programs");
 
         }
 
         private void btnUpFirstLayer_Click(object sender, EventArgs e)
         {
-            ((SingleHeadHSE)product).Z1.Disable();
+            var z = product.CurrentToolHead.Z;
+            z.Disable();
             //((SingleHeadHSE)product).Z2.Disable();
             //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position + (double)numUDfirstLayer.Value);
+            z.SetPosition(z.Position + (double)numUDfirstLayer.Value);
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
-            ((SingleHeadHSE)product).Z1.Enable();
+            z.Enable();
+            double adj = double.Parse(lbTotalAdjustment.Text);
+            lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
         }
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
-            ((SingleHeadHSE)product).Z1.Disable();
+
+            var z = product.CurrentToolHead.Z;
+            z.Disable();
             //((SingleHeadHSE)product).Z2.Disable();
             //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(product.ToolHeads[0].Z.Position - (double)numUDfirstLayer.Value);
+            product.ToolHeads[0].Z.SetPosition(z.Position - (double)numUDfirstLayer.Value);
             //((SingleHeadHSE)product).Z3.Enable();
             //((SingleHeadHSE)product).Z2.Enable();
-            ((SingleHeadHSE)product).Z1.Enable();
+            z.Enable();
+            double adj = double.Parse(lbTotalAdjustment.Text);
+            lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
         }
 
         private void btnSynceEnable_Click(object sender, EventArgs e)
@@ -676,6 +742,9 @@ namespace Essentium3D.AgitoHMI
                     lbSyncStatus.Invoke((MethodInvoker)delegate ()
                     {
                         lbSyncStatus.Text = $"{statusBed.IsSynchronized.Value}";
+                        lbSyncStatus.ForeColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.Black;
+                        jogPointZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
+                        jogRelativeZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
                     });
                     
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
@@ -692,7 +761,7 @@ namespace Essentium3D.AgitoHMI
                         }
                         else
 
-                            lbFeedrate.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHead].Speed.Value}";
+                            lbFeedrate.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHeadId].Speed.Value}";
                         
                     });
 
@@ -703,13 +772,15 @@ namespace Essentium3D.AgitoHMI
 
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHead].HozzleSafety.Value}";
+                        lbRelay.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHeadId].HozzleSafety.Value}";
                     });
 
                     //Sensors
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
+                    lbPressureVal.Text = $@"{miscStatus.PressureSensor.Value}";
+                    lbVacuumVal.Text = $@"{miscStatus.VacuumBed.Value}";
                 }
             }
             catch (AgitoException ex)
@@ -814,8 +885,21 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                Logger.WriteLine($"Closing Relay {product.ToolHeads[product.ActiveToolHead].Heater.HeaterID}");
+                Logger.WriteLine($"Closing Relay {product.CurrentToolHead.Heater.HeaterID}");
                 product.CloseSafetyRelay();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnOpenRelay_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Logger.WriteLine($"Opening Relay {product.CurrentToolHead.Heater.HeaterID}");
+                product.OpenSafetyRelay();
             }
             catch (Exception ex)
             {
@@ -884,66 +968,33 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    double startX0 = double.Parse(tbAutoT0X.Text);
-                    double startY0 = double.Parse(tbAutoT0Y.Text);
-                    double startZ0 = double.Parse(tbAutoT0Z.Text);
+                    product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
+                    product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
+                    product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
 
-                    double startX1 = double.Parse(tbAutoT1X.Text);
-                    double startY1 = double.Parse(tbAutoT1Y.Text);
-                    double startZ1 = double.Parse(tbAutoT1Z.Text);
+                    product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
+                    product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
+                    product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
 
-                    double coarseInc = double.Parse(tbAutoCoarseInc.Text);
-                    double fineInc = double.Parse(tbFineInc.Text);
+                    product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                    product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                    int coarseN = int.Parse(tbAutoCoarseN.Text);
-                    int fineN = int.Parse(tbFineN.Text);
+                    product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                    product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                    double minZ = double.Parse(tbAutoMinZ.Text);
-                    double refTemp = double.Parse(tbAutoRefTemp.Text);
+                    product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                    product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
-                    double xT0, yT0, zT0;
-                    double xT1, yT1, zT1;
+                    product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                    product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                    Stopwatch sw = new Stopwatch();
-                    sw.Start();
+                    product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                    product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
 
-                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, startX0 + 50);
+                    product.CalibrationParameters.T0IsSmallToolhead = cbT0Cal04.Checked;
+                    product.CalibrationParameters.T1IsSmallToolhead = cbT1Cal04.Checked;
 
-                    if (cbT0Cal04.Checked)
-                    {
-                        (xT0, yT0, zT0) = product.ToolHeadSmallAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 0);
-                    }
-                    else
-                    {
-                        (xT0, yT0, zT0) = product.ToolHeadAutoCalibration((startX0, startY0, startZ0), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 0);
-                    }
-
-                    product.ToolHeads[0].X.SetPositionLimits(product.ToolHeads[0].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[0].X.InitialConfiguration.MaxPositionLimit);
-
-                    product.ToolHeads[1].X.SetPositionLimits(startX1 - 50, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
-
-                    if (cbT1Cal04.Checked)
-                    {
-                        (xT1, yT1, zT1) = product.ToolHeadSmallAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 1);
-                    }
-                    else
-                    {
-                        (xT1, yT1, zT1) = product.ToolHeadAutoCalibration((startX1, startY1, startZ1), (coarseInc, fineInc), (coarseN, fineN),
-                            refTemp, minZ, 1);
-                    }
-
-                    product.ToolHeads[1].X.SetPositionLimits(product.ToolHeads[1].X.InitialConfiguration.MinPositionLimit, product.ToolHeads[1].X.InitialConfiguration.MaxPositionLimit);
-
-                    sw.Stop();
-
-                    Console.WriteLine("Offsets:");
-                    Console.WriteLine($"x: {xT1 - xT0}");
-                    Console.WriteLine($"y: {yT1 - yT0}");
-                    Console.WriteLine($"z: {zT0 - zT1}");
-                    Console.WriteLine($"Time to calibrate: {sw.Elapsed.ToString("g")}");
+                    product.OffsetsAutoCalibrationRoutine();
                 }
                 catch
                 {
@@ -955,10 +1006,23 @@ namespace Essentium3D.AgitoHMI
         {
             if (int.TryParse(tbPartFan.Text, out int fanSpeed))
             {
-                product.ToolHeads[product.ActiveToolHead].PartFan.Enable = (fanSpeed > 0); // enable fan when set over 0
-                product.ToolHeads[product.ActiveToolHead].PartFan.DutyCycle = fanSpeed;
+                product.CurrentToolHead.PartFan.Enable = (fanSpeed > 0); // enable fan when set over 0
+                product.CurrentToolHead.PartFan.DutyCycle = fanSpeed;
             }
         }
 
+        private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                product.VacuumBed.Set(cbVacuumBed.Checked);
+                string state = cbVacuumBed.Checked ? "Enabled" : "Disabled";
+                Logger.WriteLine($"Vacuum Bed {state}");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }

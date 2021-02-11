@@ -73,6 +73,98 @@ namespace Essentium3D.Algorithms.BedLeveling
         }
 
         /// <summary>
+        /// Returns double array [z1_offset, z2_offset, z3_offset] based on N samples. 
+        /// Conditions are that the three points form a triangle 
+        ///         p2       pN
+        ///     p1      p3
+        /// Y↑
+        ///   X→
+        /// </summary>
+        /// <param name="points"> Sample points</param>
+        /// <returns></returns>
+        public double[] NPointBedLevel(List<Vector3> points, List<Vector3> screwCrdnts)
+        {
+            if(points.Count < 2)
+            {
+                // Need a message and return out of function. - Alexi
+            }
+
+            float xAve = 0;
+            float yAve = 0;
+            float zAve = 0;
+            
+            foreach (Vector3 point in points)
+            {
+                xAve += point.X;
+                yAve += point.Y;
+                zAve += point.Z;
+            }
+            xAve /= points.Count;
+            yAve /= points.Count;
+            zAve /= points.Count;
+            
+            float xxSum = 0;
+            float xySum = 0;
+            float xhSum = 0;
+            float yySum = 0;
+            float yhSum = 0;
+            float diffX = 0;
+            float diffY = 0;
+            float diffZ = 0;
+            foreach (Vector3 point in points)
+            {
+                diffX = point.X - xAve;
+                diffY = point.Y - yAve;
+                diffZ = point.Z - zAve;
+                xxSum += diffX * diffX;
+                xySum += diffX * diffY;
+                xhSum += diffX * diffZ;
+                yySum += diffY * diffY;
+                yhSum += diffY * diffZ;
+            }
+            float det = xxSum * yySum - xySum * xySum;
+            float barX = 0;
+            float barY = 0;
+            float barH = 0;
+            float barA0 = 0;
+            float barA1 = 0;
+            if (det != 0)
+            {
+                barX = xAve;
+                barY = yAve;
+                barH = zAve;
+                barA0 = (yySum * xhSum - xySum * yhSum) / det;
+                barA1 = (xxSum * yhSum - xySum * xhSum) / det;
+            }
+            else
+            {
+                // Need a message and return out of function. - Alexi
+            }
+
+            float A0 = barA0;
+            float A1 = barA1;
+            float B0 = barH - barA0 * barX - barA1 * barY;
+
+            Vector3 planeNorm = new Vector3(-A0, -A1, 1);
+            planeNorm = Vector3.Normalize(planeNorm);
+
+            Vector3 z1Crdnts = screwCrdnts[0];
+            Vector3 z2Crdnts = screwCrdnts[1];
+            Vector3 z3Crdnts = screwCrdnts[2];
+            Vector3 zOCrdnts = screwCrdnts[3];
+
+            double z1_Offset = B0 + (-planeNorm.X * (z1Crdnts.X - zOCrdnts.X) - planeNorm.Y * (z1Crdnts.Y - zOCrdnts.Y)) / planeNorm.Z;
+
+            double z2_Offset = (-planeNorm.X * z2Crdnts.X - planeNorm.Y * z2Crdnts.Y)/planeNorm.Z;
+            double z3_Offset = (-planeNorm.X * z3Crdnts.X - planeNorm.Y * z3Crdnts.Y) / planeNorm.Z;
+
+            // Set Z1_offset to opposite direction to properly compensate. 
+            z1_Offset *= -1;
+
+            return new double[] { z1_Offset, z2_Offset, z3_Offset };
+        }
+
+        /// <summary>
         /// Initialize the Machine State variables from <paramref name="jsonFile"/>
         /// </summary>
         /// <param name="jsonFile"></param>

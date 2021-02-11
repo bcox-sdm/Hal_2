@@ -1,12 +1,9 @@
 ﻿using AAComm.Services;
-using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Core;
 
 namespace Essentium3D.Agito.Core.Features
 {
@@ -35,16 +32,34 @@ namespace Essentium3D.Agito.Core.Features
 
         /// <summary>
         /// Restarts the Logging Process:
-        /// 1) Clear all history
-        /// 2) Use definitions of LoggerGap and LogggerParams[] as they are now
-        /// 3) Clear statuses 
-        /// 4) Start logging.
+        /// 1) Create log header
+        /// 2) Clear all history
+        /// 3) Use definitions of LoggerGap and LogggerParams[] as they are now
+        /// 4) Clear statuses 
+        /// 5) Start logging.
         /// Also copy into LoggerAbout all the logging definitions as being used for this logging session.
         /// </summary>
         public void Restart()
         {
-            this.Disable();
-            this.Enable();
+            List<string> header = new List<string>(); // new header
+            int[] data = GetAbout().Skip(3).ToArray(); // skip extra info
+            CanDescriptionBuilder cdb = new CanDescriptionBuilder(); // use this to parse the can messages
+
+            foreach (int code in data)
+            {
+                if (code != 0)
+                {
+                    header.Add(cdb.GetParameterFromCanDescription(code, _messenger.CommAPI.MessagesContainer));
+                }
+            }
+
+            using (StreamWriter w = File.CreateText($"{LogFilePath}{LogFileName}"))
+            {
+                w.WriteLine(string.Join(",", header));
+            }
+
+            Disable();
+            Enable();
         }
 
         /// <summary>
@@ -52,9 +67,9 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public void StartUploadTimer()
         {
-            this.Restart(); //Starts the logger on the controller
-            this.UploadTimer.Interval = this.UploadRefreshPeriod;
-            this.UploadTimer.Start(); //Starts the uploader event
+            Restart(); //Starts the logger on the controller
+            UploadTimer.Interval = UploadRefreshPeriod;
+            UploadTimer.Start(); //Starts the uploader event
         }
 
         /// <summary>
@@ -62,8 +77,8 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public void StopUploadTimer()
         {
-            this.Disable(); //Stops the data logger on the controller
-            this.UploadTimer.Stop(); //Stops the uploader event
+            Disable(); //Stops the data logger on the controller
+            UploadTimer.Stop(); //Stops the uploader event
         }
 
         /// <summary>
@@ -77,11 +92,11 @@ namespace Essentium3D.Agito.Core.Features
         {
             for (int i = 1; i <= activeAxis.Count; i++)
             {
-                this.ConfigureLogDataEntry(activeAxis[i - 1], "PosRef", false, 0, group: i, entryNum: 1);
-                this.ConfigureLogDataEntry(activeAxis[i - 1], "Pos", false, 0, group: i, entryNum: 2);
-                this.ConfigureLogDataEntry(activeAxis[i - 1], "dPosRef", false, 0, group: i, entryNum: 3);
-                this.ConfigureLogDataEntry(activeAxis[i - 1], "Vel", true, 3, group: i, entryNum: 4);
-                this.ConfigureLogDataEntry(activeAxis[i - 1], "MotorCurr", false, 0, group: i, entryNum: 5);
+                ConfigureLogDataEntry(activeAxis[i - 1], "PosRef", false, 0, group: i, entryNum: 1);
+                ConfigureLogDataEntry(activeAxis[i - 1], "Pos", false, 0, group: i, entryNum: 2);
+                ConfigureLogDataEntry(activeAxis[i - 1], "dPosRef", false, 0, group: i, entryNum: 3);
+                ConfigureLogDataEntry(activeAxis[i - 1], "Vel", true, 3, group: i, entryNum: 4);
+                ConfigureLogDataEntry(activeAxis[i - 1], "MotorCurr", false, 0, group: i, entryNum: 5);
             }
         }
 
@@ -139,18 +154,19 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public int[] GetAbout()
         {
-            var response = _messenger.SendMessage(new AACommMessage("ALoggerAbout[*]"));
-            if (response.IsError)
-                throw new AgitoException(AgitoWrapperErrorCodes.UNKNOWN, "Error on test fr LoggerAbout[*]");
-            string[] dataArray = response.MsgReceived.Split(',');
-            int length = dataArray.Length;
-            int[] aboutData = new int[length];
-            for (int i = 0; i < length; i++)
+            int[] aboutData = new int[43];
+            try
             {
-                bool parseOk = int.TryParse(dataArray[i], out aboutData[i]);
-                if (!parseOk)
-                    throw new AgitoException(AgitoWrapperErrorCodes.LOGGER_ABOUT_PARSE_ERROR, $"Error in parsiong {dataArray[i]}");
+                for (int i = 1; i <= 43; i++)
+                {
+                    aboutData[i - 1] = _messenger.GetParameter<int>($"LoggerAbout[{i}]");
+                }
             }
+            catch (Exception)
+            {
+                throw new AgitoException(AgitoWrapperErrorCodes.UNKNOWN, "Error on LoggerAbout");
+            }
+
             return aboutData;
         }
 

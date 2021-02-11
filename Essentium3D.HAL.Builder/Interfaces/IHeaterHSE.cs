@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Products.HSE_Components;
+﻿using Essentium3D.HAL.Builder.Domain;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,5 +12,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         HSE_HeaterID HeaterID { get; }
         void Enable();
         void Disable();
+        void SetTemp(double temp);
+        double GetTemp();
+        double GetSetPoint();
     }
 }

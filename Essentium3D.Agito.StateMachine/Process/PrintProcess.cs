@@ -4,15 +4,14 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.Enums;
-using Essentium3D.AgitoController.States;
-using Essentium3D.AgitoController.StatesConfiguration;
-using Essentium3D.AgitoController.Triggers;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.HSE_Components;
+using Essentium3D.HAL.Builder.Domain;
 using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -20,7 +19,10 @@ using Essentium3D.ModelLibrary;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.ModelLibrary.Printer.Enums;
+using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -29,16 +31,15 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Fields
 
         protected StateMachine<MainState, MainTrigger> Machine;
-        protected MainState PreviousState;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
         protected IIOBoardHandler _IOBoardHandler;
         private readonly IProduct _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
-        protected Int64 PrintStartTicks = 0;
-
         public event EventHandler PrinterStateChanged;
+
+        private int intialNulls = 15;
 
         #endregion Fields
 
@@ -89,6 +90,10 @@ namespace Essentium3D.Agito.StateMachine.Process
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
+            StandbyStateConfiguration.Configure(_product, Machine);
+            DoorOpenStateConfiguration.Configure(_product, Machine);
+            StartedStateConfiguration.Configure(_product, Machine);
+            StartedHomingStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
@@ -123,34 +128,39 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #endif
 
-        #region Properties
-
         public MainState CurrentState { get; set; }
-        public IEnumerable<MainTrigger> PermittedTriggers => Machine.PermittedTriggers;
-        public bool EnableDebug { get; set; }
-
-        #endregion Properties
-
-        #region State Machine Methods
 
         public bool IsInState(MainState state) => Machine.IsInState(state);
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
-
-        #endregion State Machine Methods
-
-        #region Get Values
         
-
         public IPrinterStatus GetStatus()
         {
-            PrinterStatus im = (PrinterStatus)_product.GetStatus();
-            im.AutoBedLevelPoints = new FileWatcherList<GoToPoint>();
-            im.AutoBedLevelIterations = new FileWatcherList<Iteration>();
+            PrinterStatus im = new PrinterStatus();
+
+            // kludge to latch HMI methods to display nicely
+            if (intialNulls > 0)
+            {
+                intialNulls -= 1;
+                return null;
+            }
+
+            if (!(IsInState(MainState.OFF) || IsInState(MainState.CONNECTING)))
+            {
+                im = (PrinterStatus)_product.GetStatus();
+            }
+
+            im.AbIndex = ((ABLPoints)((SingleHeadHSE) _product).ABLIndex);
+            im.AutoBedLevelPoints = ((SingleHeadHSE) _product).ABLPoints.Clone();
+            im.AutoBedLevelIterations = ((SingleHeadHSE)_product).ABLIterations.Clone();
+            im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
+            im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
+
             im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
             im.BedPlanarizationResult = new FileWatcherList<Point3D>();
-            im.AxeZ2Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
-            im.AxeZ3Status = ModelLibrary.Printer.Enums.AxesStatus.Synchronized_motion;
+
+            im.AxeZ2Status = AxesStatus.Synchronized_motion;
+            im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
             im.Progress = _product.PrintProgress;
             im.IR2Valid = true;
@@ -159,19 +169,39 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
+            im.SubStatus = null;
+
             switch (CurrentState)
             {
                 case MainState.RUNNING:
                     im.Status = StateEnum.ST_RUNNING;
-                    //im.ElapsedPrintingTime = DateTime.Now.Ticks - PrintStartTicks;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
                     im.Ir1Request = RunningStateConfiguration.ThalesIR1RequestToggle;
                     im.Ir1Target = RunningStateConfiguration.ThalesIR1Target;
                     im.Ir2Request = RunningStateConfiguration.ThalesIR2RequestToggle;
                     im.Ir2Target = RunningStateConfiguration.ThalesIR2Target;
+                    im.FlashFuseRequest = RunningStateConfiguration.ThalesFFRequestToggle;
+                    im.FlashFuseTarget = RunningStateConfiguration.ThalesFFTarget;
+                    break;
+                case MainState.STARTED:
+                    im.Status = StateEnum.ST_STARTED;
+                    break;
+                case MainState.DOOR_OPEN:
+                    im.Status = StateEnum.ST_OPENED_DOOR;
+                    if (_product.ToolHeads[0].X.IsInMotion || _product.ToolHeads[0].Y.IsInMotion ||
+                        _product.ToolHeads[1].X.IsInMotion || _product.ToolHeads[1].Y.IsInMotion ||
+                        _product.ToolHeads[0].Z.IsInMotion)
+                    {
+                        im.SubStatus = (ushort)ReadyStatusEnum.ST_PARK;
+                    }
+                    else
+                    {
+                        im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
+                    }
                     break;
                 case MainState.HOMING:
+                case MainState.STARTED_HOMING:
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
@@ -180,6 +210,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.BED_LEVELING:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
+                    break;
+                case MainState.OFF:
+                    im.Status = StateEnum.ST_OFF;
+                    break;
+                case MainState.CONNECTING:
+                    im.Status = StateEnum.ST_STARTING;
                     break;
                 default:
                     im.Status = StateEnum.ST_READY;
@@ -190,17 +226,13 @@ namespace Essentium3D.Agito.StateMachine.Process
             return im;
         }
 
-        #endregion Get Values
-
-        #region Set Values
-
         /// <summary>
         ///
         /// </summary>
         public void SetActiveToolHead(int toolheadIndex)
         {
             if (toolheadIndex < _product.ToolHeads.Count)
-                _product.ActiveToolHead = toolheadIndex;
+                _product.ActiveToolHeadId = toolheadIndex;
         }
 
         /// <summary>
@@ -216,7 +248,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void AutoBedLevel()
         {
-            if (CurrentState == MainState.READY)
+            if (Machine.IsInState(MainState.READY))
             {
                 BedLevel();
             }
@@ -254,16 +286,18 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void CloseDoor(bool Polarity)
         {
-            //Part of the IOBoard functionality
-            throw new NotImplementedException();
+            _IOBoardHandler.CloseDoor(Polarity);
         }
 
         /// <summary>
-        ///
+        /// Is meant to end utility mode AND exit recovery
         /// </summary>
         public void EndUtilityMode()
         {
-            Fire(MainTrigger.GoToReady);
+            if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
+            {
+                Fire(MainTrigger.GoToReady);
+            }
         }
 
         /// <summary>
@@ -271,7 +305,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void GoToOpenDoor()
         {
-            throw new NotImplementedException();
+            Fire(MainTrigger.DoorOpen);
         }
 
         /// <summary>
@@ -311,16 +345,16 @@ namespace Essentium3D.Agito.StateMachine.Process
             //Is this supposed to be active toolhead dependent
             double correctionAmount = 0.05;
             double currentZPosition = _product.ToolHeads[0].Z.Position;
-            _product.ToolHeads[_product.ActiveToolHead].Z.Disable();
+            _product.CurrentToolHead.Z.Disable();
             if (positive)
             {
-                _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition + correctionAmount);
+                _product.CurrentToolHead.Z.SetPosition(currentZPosition + correctionAmount);
             }
             else
             {
-                _product.ToolHeads[_product.ActiveToolHead].Z.SetPosition(currentZPosition - correctionAmount);
+                _product.CurrentToolHead.Z.SetPosition(currentZPosition - correctionAmount);
             }
-            _product.ToolHeads[_product.ActiveToolHead].Z.Enable();
+            _product.CurrentToolHead.Z.Enable();
         }
 
         //Part of the IOBoard functionality
@@ -329,7 +363,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void OpenDoor(bool Polarity)
         {
-            throw new NotImplementedException();
+            _IOBoardHandler.OpenDoor(Polarity);
         }
 
         /// <summary>
@@ -372,9 +406,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void ResetComponents()
         {
-            if (CurrentState == MainState.RECOVER)
+            if (Machine.IsInState(MainState.RECOVER))
             {
-                Fire(MainTrigger.GoToReady);
+                Task.Run(() => Fire(MainTrigger.GoToReady));
             }
         }
 
@@ -405,8 +439,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false) {
-            if (CurrentState == MainState.READY)
+        public void SelectFile(string fileName, string fileDirectory, bool Optimize = false)
+        {
+            if (Machine.IsInState(MainState.READY))
             {
                 _product.FileName = fileName;
                 _product.FileDirectory = fileDirectory;
@@ -479,9 +514,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Jog(int jog, bool ContinueMovement)
         {
-            HSE_AxisID axisIdX = _product.ActiveToolHead == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-            HSE_AxisID axisIdY = _product.ActiveToolHead == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-            HSE_AxisID axisIdE = _product.ActiveToolHead == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
+            HSE_AxisID axisIdX = _product.ActiveToolHeadId == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
+            HSE_AxisID axisIdY = _product.ActiveToolHeadId == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
+            HSE_AxisID axisIdE = _product.ActiveToolHeadId == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
             HSE_AxisID axisIdZ = HSE_AxisID.Z1;
 
             HSE_AxisID axisId = axisIdX;
@@ -599,12 +634,16 @@ namespace Essentium3D.Agito.StateMachine.Process
                     break;
             }
 
-            if (IsStay)
+            if (IsStay && !ContinueMovement)
             {
-                if (ContinueMovement)
-                    Jog(axisId, jogType, direction);
-                else
+                if (IsInState(MainState.JOGGING_VEL) || IsInState(MainState.JOGGING_VEL))
+                {
                     Halt();
+                }
+                else
+                {
+                    _product.Halt();
+                }
             }
             else
             {
@@ -615,12 +654,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         // small helper method to turn off, set postion to 0, then turn it back on the active extruder to avoid build up of postion error
         private void JogExtruderHelper()
         {
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.Disable();
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.SetPosition(0);
-            _product.ToolHeads[_product.ActiveToolHead].Extruder.Enable();
+            _product.CurrentToolHead.Extruder.Disable();
+            _product.CurrentToolHead.Extruder.SetPosition(0);
+            _product.CurrentToolHead.Extruder.Enable();
         }
-
-        //public void Jog(char axisId, JogType jogType, Directions directions) => _products.Jog(axisId, jogType, directions);
 
         /// <summary>
         ///
@@ -672,7 +709,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionE(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkEDistance = Position;
+            _product.CurrentToolHead.ParkEDistance = Position;
         }
 
         /// <summary>
@@ -680,7 +717,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionX(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position;
+            _product.CurrentToolHead.ParkXPosition = Position;
         }
 
         /// <summary>
@@ -688,7 +725,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionY(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position;
+            _product.CurrentToolHead.ParkYPosition = Position;
         }
 
         /// <summary>
@@ -696,7 +733,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionZ(double Position)
         {
-            _product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position;
+            _product.CurrentToolHead.ParkZDistance = Position;
         }
 
         /// <summary>
@@ -704,7 +741,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFan(bool enable)
         {
-            _product.ToolHeads[_product.ActiveToolHead].PartFan.Enable = enable;
+            _product.CurrentToolHead.PartFan.Enable = enable;
         }
 
         /// <summary>
@@ -712,7 +749,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetPartFanDuty(double percentage)
         {
-            _product.ToolHeads[_product.ActiveToolHead].PartFan.DutyCycle = (int)Math.Round(percentage);
+            _product.CurrentToolHead.PartFan.DutyCycle = (int)Math.Round(percentage);
         }
 
         //Unsure if needed for this achitecture
@@ -730,7 +767,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureBed(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureBed");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetBedTemperature(Temp);
         }
 
         /// <summary>
@@ -739,7 +776,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureH1(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureH1");
-            throw new NotImplementedException();
+            _product.SetStandbyTemp(Temp);
+            _product.SetHeaterTemp(Temp);
         }
 
         /// <summary>
@@ -748,7 +786,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureIR1(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureIR1");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR1Temperature(Temp);
         }
 
         /// <summary>
@@ -757,7 +795,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureIR2(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureIR2");
-            throw new NotImplementedException();
+            _IOBoardHandler.SetIR2Temperature(Temp);
         }
 
         /// <summary>
@@ -765,7 +803,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetTriggerDistance(double Distance)
         {
-            _product.ToolHeads[_product.ActiveToolHead].TriggerDistance = Distance;
+            _product.CurrentToolHead.TriggerDistance = Distance;
         }
 
         /// <summary>
@@ -798,31 +836,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SetHozzleStatus(bool value)
-        {
-            if (value)
-                _product.ToolHeads[_product.ActiveToolHead].Heater.Enable();
-            else
-                _product.ToolHeads[_product.ActiveToolHead].Heater.Disable();
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void Stop(HSE_AxisID axisId)
-        {
-            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
-            {
-                _product.StopAxis(axisId);
-            }
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
         public void Stop()
         {
-            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING || CurrentState == MainState.READY))
+            if (!(CurrentState == MainState.OFF || CurrentState == MainState.RECOVER || CurrentState == MainState.CONNECTING))
             {
                 _product.StopAll();
             }
@@ -833,8 +849,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Utility(double ParkX, double ParkY)
         {
-            //Need to ask iTexico about this
-            throw new NotImplementedException();
+            Fire(MainTrigger.GoToReady);
         }
 
         /// <summary>
@@ -883,7 +898,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
         {
-            PrintStartTicks = DateTime.Now.Ticks;
             Start();
         }
 
@@ -914,9 +928,10 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void ForceNewZPosition(double value)
         {
-            ((SingleHeadHSE)_product).Z1.Disable();
-            ((SingleHeadHSE)_product).Z1.SetPosition(value);
-            ((SingleHeadHSE)_product).Z1.Enable();
+            var z = _product.CurrentToolHead.Z;
+            z.Disable();
+            z.SetPosition(value);
+            z.Enable();
         }
 
         public void TurnHeatersOff()
@@ -928,7 +943,5 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _IOBoardHandler.Disconnect();
         }
-
-        #endregion Set Values
     }
 }
