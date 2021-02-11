@@ -846,21 +846,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(refTemp);
-            EnableHeater();
-
-            // wait for hozzle heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            ActiveToolHeadId = tmpTool;
-            
             _totalCalibrationStages = 3;
 
             // T0 Coarse Probe
@@ -966,21 +951,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(refTemp);
-            EnableHeater();
-
-            // wait for hozzle heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            ActiveToolHeadId = tmpTool;
-
             _totalCalibrationStages = 2;
 
             // T0 Coarse Probe
@@ -1063,21 +1033,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(refTemp);
-            EnableHeater();
-
-            // wait for hozzle heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            ActiveToolHeadId = tmpTool;
-
             _totalCalibrationStages = 2;
 
             // X linear probe
@@ -1153,21 +1108,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             (double startX, double startY, double startZ) = startCord;
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-
-            // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(refTemp);
-            EnableHeater();
-
-            // wait for hozzle heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) > 10.0)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            ActiveToolHeadId = tmpTool;
 
             _totalCalibrationStages = 2;
 
@@ -1303,6 +1243,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _currentHeadCalibrating = 0;
                 OnRaiseCalibrationProgressUpdate();
 
+                Console.WriteLine("Heating T0");
+
+                // heat hozzle to reference temp to account for thermal expansion
+                _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[0]._heater.Enable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
                 Console.WriteLine("Calibrating T0");
                 switch (CalibrationParameters.T0CalibrationMethod)
                 {
@@ -1318,6 +1271,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     default:
                         throw new ArgumentOutOfRangeException();
                 }
+                
+                _toolHeads[0]._heater.Disable();
 
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
@@ -1337,6 +1292,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 _currentHeadCalibrating = 1;
 
+                Console.WriteLine("Heating T1");
+
+                // heat hozzle to reference temp to account for thermal expansion
+                _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[1]._heater.Enable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1]._heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                Console.WriteLine("Calibrating T1");
+
                 switch (CalibrationParameters.T1CalibrationMethod)
                 {
                     case CalibrationType.SmallToolhead:
@@ -1351,6 +1321,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     default:
                         throw new ArgumentOutOfRangeException();
                 }
+
+                _toolHeads[1]._heater.Disable();
 
                 // restore limits
                 _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
