@@ -831,7 +831,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                product.ResumeCNC();
+                product.UnpauseCNC();
                 Logger.WriteLine("Resume CNC");
             }
             catch (Exception ex)
