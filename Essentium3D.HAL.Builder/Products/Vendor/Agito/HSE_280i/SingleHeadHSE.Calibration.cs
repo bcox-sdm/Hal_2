@@ -1161,7 +1161,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             EnableHeater();
 
             // wait for hozzle heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) > 10.0)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
@@ -1252,6 +1252,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <returns>(x, y,z) offsets</returns>
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
+            _mreCalibration.Set();
             try
             {
                 // Load X starts for limits
