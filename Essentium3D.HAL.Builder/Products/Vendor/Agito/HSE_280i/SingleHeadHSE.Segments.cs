@@ -234,5 +234,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.MoveAbsolute(AxesPrintPositions.Dequeue(), ZSpeed);
             SpinWait.SpinUntil(() => !Z1.IsInMotion, 60 * 1000);
         }
+
+        public void ResetProgress()
+        {
+            _segmentTotal = 0;
+        }
     }
 }
