@@ -107,6 +107,7 @@
             this.btnPausePrint = new System.Windows.Forms.Button();
             this.btnResumePrint = new System.Windows.Forms.Button();
             this.btnCancelPrint = new System.Windows.Forms.Button();
+            this.btnGoToReady = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -897,11 +898,24 @@
             this.btnCancelPrint.UseVisualStyleBackColor = true;
             this.btnCancelPrint.Click += new System.EventHandler(this.btn_CancelPrint_Click);
             // 
+            // btnGoToReady
+            // 
+            this.btnGoToReady.Location = new System.Drawing.Point(1515, 362);
+            this.btnGoToReady.Margin = new System.Windows.Forms.Padding(6);
+            this.btnGoToReady.Name = "btnGoToReady";
+            this.btnGoToReady.Size = new System.Drawing.Size(256, 87);
+            this.btnGoToReady.TabIndex = 52;
+            this.btnGoToReady.Text = "Go To Ready";
+            this.btnGoToReady.UseMnemonic = false;
+            this.btnGoToReady.UseVisualStyleBackColor = true;
+            this.btnGoToReady.Click += new System.EventHandler(this.btnGoToReady_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1994, 979);
+            this.Controls.Add(this.btnGoToReady);
             this.Controls.Add(this.btnCancelPrint);
             this.Controls.Add(this.btnResumePrint);
             this.Controls.Add(this.btnPausePrint);
@@ -1050,6 +1064,7 @@
         private System.Windows.Forms.Button btnPausePrint;
         private System.Windows.Forms.Button btnResumePrint;
         private System.Windows.Forms.Button btnCancelPrint;
+        private System.Windows.Forms.Button btnGoToReady;
     }
 }
 
