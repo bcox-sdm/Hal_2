@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
@@ -23,7 +24,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
-                .Permit(MainTrigger.PauseDone, MainState.READY)
+                .Permit(MainTrigger.PauseDone, MainState.STANDBY)
                 .OnEntryFrom(MainTrigger.Pause, OnEntry)
                 .OnExit(OnExit);
         }
@@ -32,29 +33,48 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Pausing OnEntry");
 
-            //Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(0)}");
-            //Logger.WriteLine($"Paused: {_product.ReportExtruderRegisters(1)}");
             _product.IsPrintPaused = true;
             _product.StopCNC();
-            Task.Run(() =>
+
+            Task.Run(Pause);
+        }
+
+        private static void Pause()
+        {
+            bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 5 * 1000);
+            if (!timedOut)
             {
-                return SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 5 * 1000);
-            }).ContinueWith(timedOut =>
+                Logger.WriteLine("Motion Wait TimedOut");
+            }
+
+            _product.PushPrintState();
+            Logger.WriteLine("State Saved");
+            
+            _product.StopAll();
+            
+            // Park everything after pausing print
+            double parkXYSpeed = _product.BedFindParameters.BedLevelingXYSpeed;
+            double parkZSpeed = _product.BedFindParameters.BedLevelingXYSpeed;
+
+            _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkZDistance, parkZSpeed);
+
+            SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
+
+            foreach (IToolHeadHSE t in _product.ToolHeads)
             {
-                if (!timedOut.Result)
-                {
-                    Logger.WriteLine("Motion Wait TimedOut");
-                }
-                _product.PushPrintState();
-                Logger.WriteLine("State Saved");
+                t.X.MoveAbsolute(t.ParkXPosition, parkXYSpeed);
+                t.Y.MoveAbsolute(t.ParkYPosition, parkXYSpeed);
+                t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkEDistance, 5);
+            }
 
-                _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
-                _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+            SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
 
-                _product.StopAll();
 
-                _machine.Fire(MainTrigger.PauseDone);
-            });
+            // Lower temps last so we don't cool down then drag the print with a stuck hozzle
+            _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
+            _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+
+            _machine.Fire(MainTrigger.PauseDone);
         }
 
         private static void OnExit()
