@@ -117,81 +117,80 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     // Logic for IOBoard MCodes
                     if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
                     {
+                        IOBoardStatus status = new IOBoardStatus();
                         try
                         {
-
-                            IOBoardStatus status = new IOBoardStatus();
                             _ioboard.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
-
-                            if (_product.MCodeBedRequest)
-                            {
-                                if (ThalesBedTarget != _product.MCodeBedSetpoint)
-                                {
-                                    ThalesBedRequestToggleLatch = false;
-                                }
-
-                                ThalesBedTarget = _product.MCodeBedSetpoint;
-
-                                if (!ThalesBedRequestToggleLatch)
-                                {
-                                    ThalesBedRequestToggle = !ThalesBedRequestToggle;
-                                    ThalesBedRequestToggleLatch = true;
-                                }
-
-                                if ((_product.MCodeBedSetpoint - status.BedInTemperature) <= 1.0)
-                                {
-                                    _product.MCodeBedRequest = false;
-                                    ThalesBedRequestToggleLatch = false;
-                                }
-                            }
-
-                            if (_product.MCodeIR1Request)
-                            {
-                                if (ThalesIR1Target != _product.MCodeIR1Setpoint)
-                                {
-                                    ThalesIR1RequestToggleLatch = false;
-                                }
-
-                                ThalesIR1Target = _product.MCodeIR1Setpoint;
-
-                                if (!ThalesIR1RequestToggleLatch)
-                                {
-                                    ThalesIR1RequestToggle = !ThalesIR1RequestToggle;
-                                    ThalesIR1RequestToggleLatch = true;
-                                }
-
-                                if ((_product.MCodeIR1Setpoint - status.IR1Temperature) <= 1.0)
-                                {
-                                    _product.MCodeIR1Request = false;
-                                    ThalesIR1RequestToggleLatch = false;
-                                }
-                            }
-
-                            if (_product.MCodeIR2Request)
-                            {
-                                if (ThalesIR2Target != _product.MCodeIR2Setpoint)
-                                {
-                                    ThalesIR2RequestToggleLatch = false;
-                                }
-
-                                ThalesIR2Target = _product.MCodeIR2Setpoint;
-
-                                if (!ThalesIR2RequestToggleLatch)
-                                {
-                                    ThalesIR2RequestToggle = !ThalesIR2RequestToggle;
-                                    ThalesIR2RequestToggleLatch = true;
-                                }
-
-                                if ((_product.MCodeIR2Setpoint - status.IR2Temperature) <= 1.0)
-                                {
-                                    _product.MCodeIR2Request = false;
-                                    ThalesIR2RequestToggleLatch = false;
-                                }
-                            }
                         }
                         catch (Exception ex)
                         {
-                            Logger.WriteLine($"Exception in IOBoard MCode Handler in Print Loop: {ex.Message} {ex.StackTrace}");
+                            //Logger.WriteLine($"Exception in IOBoard MCode Handler in Print Loop: {ex.Message} {ex.StackTrace}");
+                        }
+
+                        if (_product.MCodeBedRequest)
+                        {
+                            if (ThalesBedTarget != _product.MCodeBedSetpoint)
+                            {
+                                ThalesBedRequestToggleLatch = false;
+                            }
+
+                            ThalesBedTarget = _product.MCodeBedSetpoint;
+
+                            if (!ThalesBedRequestToggleLatch)
+                            {
+                                ThalesBedRequestToggle = !ThalesBedRequestToggle;
+                                ThalesBedRequestToggleLatch = true;
+                            }
+
+                            if ((_product.MCodeBedSetpoint - status.BedInTemperature) <= 1.0)
+                            {
+                                _product.MCodeBedRequest = false;
+                                ThalesBedRequestToggleLatch = false;
+                            }
+                        }
+
+                        if (_product.MCodeIR1Request)
+                        {
+                            if (ThalesIR1Target != _product.MCodeIR1Setpoint)
+                            {
+                                ThalesIR1RequestToggleLatch = false;
+                            }
+
+                            ThalesIR1Target = _product.MCodeIR1Setpoint;
+
+                            if (!ThalesIR1RequestToggleLatch)
+                            {
+                                ThalesIR1RequestToggle = !ThalesIR1RequestToggle;
+                                ThalesIR1RequestToggleLatch = true;
+                            }
+
+                            if ((_product.MCodeIR1Setpoint - status.IR1Temperature) <= 1.0)
+                            {
+                                _product.MCodeIR1Request = false;
+                                ThalesIR1RequestToggleLatch = false;
+                            }
+                        }
+
+                        if (_product.MCodeIR2Request)
+                        {
+                            if (ThalesIR2Target != _product.MCodeIR2Setpoint)
+                            {
+                                ThalesIR2RequestToggleLatch = false;
+                            }
+
+                            ThalesIR2Target = _product.MCodeIR2Setpoint;
+
+                            if (!ThalesIR2RequestToggleLatch)
+                            {
+                                ThalesIR2RequestToggle = !ThalesIR2RequestToggle;
+                                ThalesIR2RequestToggleLatch = true;
+                            }
+
+                            if ((_product.MCodeIR2Setpoint - status.IR2Temperature) <= 1.0)
+                            {
+                                _product.MCodeIR2Request = false;
+                                ThalesIR2RequestToggleLatch = false;
+                            }
                         }
                     }
                     else
