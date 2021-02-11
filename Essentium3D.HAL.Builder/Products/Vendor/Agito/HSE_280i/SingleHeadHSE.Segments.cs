@@ -88,12 +88,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             foreach (AgitoToolhead t in _toolHeads)
             {
-                if (lastMovingSegment.Type == SegmentType.T1_LinearMotion ||
+                if ((lastMovingSegment.InvolvedAxes.Contains(t._x.PortId) ||
+                    lastMovingSegment.InvolvedAxes.Contains(t._y.PortId) ||
+                    lastMovingSegment.InvolvedAxes.Contains(t._extruder.PortId))
+                    &&
+                    (lastMovingSegment.Type == SegmentType.T1_LinearMotion ||
                     lastMovingSegment.Type == SegmentType.T2_ArcMotion ||
                     lastMovingSegment.Type == SegmentType.T3_HelixMotion ||
-                    lastMovingSegment.Type == SegmentType.T9_WriteToArray)
+                    lastMovingSegment.Type == SegmentType.T9_WriteToArray))
                 {
-                    t._extruder.PopRegisters(true);
+                    t._extruder.PopRegisters();
                 }
                 else
                 {
