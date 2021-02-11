@@ -3,6 +3,7 @@ using Essentium3D.HAL.Builder.Domain;
 using System;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -12,14 +13,12 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CriticalError() => Fire(MainTrigger.CriticalError);
         public void Abort()
         {
-            if (Machine.IsInState(MainState.RECOVER))
-                Fire(MainTrigger.TurnOff);
-            else
-                Fire(MainTrigger.CriticalError);
+            Fire(Machine.IsInState(MainState.RECOVER) ? MainTrigger.TurnOff : MainTrigger.CriticalError);
         }
         public void Cancel()
         {
             _product.IsPrintPaused = false;
+            (_product as SingleHeadHSE)?.ResetProgress();
             _product.StopCNC();
             Stop();
             _product.CheckSystem();
