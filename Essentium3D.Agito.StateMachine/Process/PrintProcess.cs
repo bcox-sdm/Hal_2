@@ -171,7 +171,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
-            im.lightOnOff = miscStatus.BuildVolumeLights.Value;
+            im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
             im.SubStatus = null;
 
@@ -892,7 +892,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Lights(bool Enable)
         {
-            _product.BuildVolumeLights.Set(Enable);
+            _product.BuildVolumeLights1.Set(Enable);
+            _product.BuildVolumeLights2.Set(Enable);
         }
 
         public void Vacuum(bool Enable)

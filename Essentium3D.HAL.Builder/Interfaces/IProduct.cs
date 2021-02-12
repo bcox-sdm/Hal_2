@@ -167,7 +167,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Controls the Build Volume Lights
         /// </summary>
-        IDigitalOutput BuildVolumeLights { get; set; }
+        IDigitalOutput BuildVolumeLights1 { get; set; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights
+        /// </summary>
+        IDigitalOutput BuildVolumeLights2 { get; set; }
 
         /// <summary>
         /// Controls the Vacuum Bed Pump 

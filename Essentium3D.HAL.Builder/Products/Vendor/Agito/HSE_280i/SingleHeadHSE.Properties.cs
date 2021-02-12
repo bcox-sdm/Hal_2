@@ -224,7 +224,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Controls the Build Volume Lights 
         /// </summary>
-        public IDigitalOutput BuildVolumeLights { get; set; }
+        public IDigitalOutput BuildVolumeLights1 { get; set; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights 
+        /// </summary>
+        public IDigitalOutput BuildVolumeLights2 { get; set; }
 
         /// <summary>
         /// Controls the Vacuum Bed Pump 
