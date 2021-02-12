@@ -6,8 +6,11 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using System.Linq;
+using System;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
+using Essentium3D.Agito.Domain.Utilities;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeCommand
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
     public class GCommand : IGnodeConverter
     {
@@ -61,111 +64,137 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
             return result;
         }
 
+
         private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
-            
+            // Local list to collect all commands
             List<CNCSegment> result = new List<CNCSegment>();
-
             List<AxisMove> axis = new List<AxisMove>();
-            List<AxisMove> axisZ = new List<AxisMove>();
+            List<CNCSegment> postCommands = new List<CNCSegment>();
 
-            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
+            //For Shared Z Axis
+            IAxisConvertable zAxis = zAxis = toolHeads[0].getZ();
+            bool isZadded = false;
 
-            double[] offsets = toolHead.Offsets;
-            IAxisConvertable xAxis = toolHead.getX();
-            IAxisConvertable yAxis = toolHead.getY();
-            IAxisConvertable zAxis = toolHead.getZ();
-            IExtruderConvertable eAxis = toolHead.getExtruder();
-            Register registerExtRatio = eAxis.CncRatio;
-            Register registerExtTarget = eAxis.CncTarget;
-            Register registerMotionMode = eAxis.CncMotionMode;
-            Register registerExtSpeed = eAxis.CncSpeed;
-             
-            //TODO: Change to Enum (Probably on Gnode library)
-            if (node.Arguments.ContainsKey('X'))
+            // Get involved Tool Heads depending of Print Mode
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            double feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
+
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
-                axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + offsets[0]) });
-            }
-            if (node.Arguments.ContainsKey('Y'))
-            {
-                axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
-            }
+                double[] offsets = toolHead.Offsets;
+                IAxisConvertable xAxis = toolHead.getX();
+                IAxisConvertable yAxis = toolHead.getY();
+                // For Independent Z Axis
+                // IAxisConvertable zAxis = zAxis = toolHead.getZ();
+                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Register registerExtRatio = eAxis.CncRatio;
+                Register registerExtTarget = eAxis.CncTarget;
+                Register registerMotionMode = eAxis.CncMotionMode;
+                Register registerExtSpeed = eAxis.CncSpeed;
 
-
-            if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
-            {
-                //Prepare Z Motion Segments
-                int feedRate = zAxis.ConvertToCounts(node.Machine.Feedrate);
-                if (node.Code == 28)
+                if (node.Arguments.ContainsKey('X'))
                 {
-                    feedRate = AuxiliaryConstants.G28_FEEDRATE_Z_TEMPORARY_MM_S;
+                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[toolHead.getId()] : offsets[0];
+                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
                 }
-                axisZ.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z + offsets[2]) });
-                var newSegmentZ = new T1LinearMove(axisZ, feedRate, endSpeed: 0);
-
-                
-                if(!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+                if (node.Arguments.ContainsKey('Y'))
                 {
-                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                   zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
-                                                                   zAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
-                                                                   (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+                    axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
                 }
 
-                SetERatio(result, registerExtRatio, 0);
-                result.Add(newSegmentZ.GetSegment());
-                ConversionState.Instance.IsLastZMotion = true;
-            }
-
-            if (node.Arguments.ContainsKey('E'))
-            {
-                if (node.IsOnlyEMove)  //Only E motion || node.IsOnlyEMove
+                if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
                 {
-                    //Conversion to Micrometers
-                    int feedRate = eAxis.ConvertToCounts(node.Machine.Feedrate);
-                    int targetPosition = eAxis.ConvertToCounts(node.E_delta);  // [um] 
-                    if (node.Code == 28)
-                    {
-                        feedRate = eAxis.ConvertToCounts(AuxiliaryConstants.G28_FEEDRATE_E_TEMPORARY_MM_S);  // [um/s] TODO: Use CNCInit default Home Speed
+                    SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                    if (!isZadded)
+                    {   
+                        // local function for unit conversion
+                        int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
+
+                        // Add Vertical Vector Params if needed
+                        if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+                        {
+                            postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                           verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
+                                                                           verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
+                                                                           (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+                        }
+
+                        // Add Z Motion
+                        int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
+                        postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0));
+                        ConversionState.Instance.IsLastZMotion = true;
+                        isZadded = true;
                     }
-                    var eOnlyMotion = new T18MultipleWriteToUserArrayAndWait(
-                                registerExtTarget.ArrayType,
-                                registerExtTarget.Index,
-                                new int[] { targetPosition, feedRate, 1, (int)ExtruderMotionModeType.PTP },
-                                registerMotionMode.Index,
-                                TriggerType.EqualTo,
-                                (int)ExtruderMotionModeType.STANDBY,
-                                cncAxisId: registerExtTarget.PortId);
+                }
 
-                    SetERatio(result, registerExtRatio, 0);
-                    result.Add(eOnlyMotion.GetSegment());
+                if (node.Arguments.ContainsKey('E'))
+                {
+                    if (node.IsOnlyEMove)  //Only E motion || node.IsOnlyEMove
+                    {
+                        // local function for unit conversion
+                        int extruderUnitsToCounts(double x) => eAxis.ConvertToCounts(x);
+
+                        // Add Motion Command
+                        int feedRate = extruderUnitsToCounts(node.Machine.Feedrate);
+                        int distance = extruderUnitsToCounts(node.E_delta);  // [um] 
+                        if (distance == 0)
+                            distance = 1;
+                        CNCSegment eOnlyMotion = CNCSegmentTypes.Get_T17_MultipleWriteToArray(
+                                    registerExtTarget.ArrayType,
+                                    registerExtTarget.Index,
+                                    new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
+                                    cncAxisId: registerExtTarget.PortId);
+
+                        SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                        result.Add(eOnlyMotion);
+
+
+                        // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                        CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray( registerExtTarget.ArrayType,
+                                    registerMotionMode.Index,
+                                    TriggerType.EqualTo,
+                                    (int)ExtruderMotionModeType.STANDBY,
+                                    cncAxisId: registerExtTarget.PortId);
+                        postCommands.Add(waitExtruder);
+                    }
+                    else
+                    {
+                        
+                        double eRatio = node.ERatio * feedRateFactor;
+                        SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), toolHead.getId());
+                    }
                 }
                 else
                 {
-                    double eRatio = node.ERatio;
-                    SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio));
+                    SetERatio(result, registerExtRatio, 0, toolHead.getId());
                 }
-            }
-            else
-            {
-                SetERatio(result, registerExtRatio, 0);
+
             }
 
+            // Add post commands (Z Motion, E only motion waits, others)
+            result.AddRange(postCommands);
+
+            // Add Path Vector Parameters and combine all axis motions in a single Linear Motion Command
             if (axis.Count > 0)
             {
+
+                //For XY Vector Parameters Conversions
+                int pathVectorUnitsToCounts(double x) => toolHeads[0].getX().ConvertToCounts(x);
+
                 if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
                 {
                     //Recover Path Vector Parameters
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                    xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
                                                                     (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
 
                     ConversionState.Instance.IsLastZMotion = false;
                 }
                 if (node.Length < double.Epsilon)
                     return result;
-                int feedRate = xAxis.ConvertToCounts(node.Machine.Feedrate);
+                int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
                 result.Add(newSegment.GetSegment());
             }
@@ -208,7 +237,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
                 IExtruderConvertable eAxis = toolHead.getExtruder();
                 Register registerExtRatio = eAxis.CncRatio;
-                SetERatio(result, registerExtRatio, 0);
+                SetERatio(result, registerExtRatio, 0, toolHead.getId());
 
                 foreach (double[] move in wipeMoves)
                 {
@@ -225,7 +254,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
                 List<IToolHeadConvertable> tools = (from toolhead in toolHeads
                                                     select toolhead as IToolHeadConvertable).ToList();
 
-                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate);
+                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
+                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate * feedrateMultiplier);
 
                 for (int i = 0; i < tools[0].WipeMoves.Count; ++i)
                 {
@@ -236,7 +266,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
                         IExtruderConvertable eAxis = toolHead.getExtruder();
                         Register registerExtRatio = eAxis.CncRatio;
-                        SetERatio(result, registerExtRatio, 0);
+                        SetERatio(result, registerExtRatio, 0, toolHead.getId());
                         IAxisConvertable xAxis = toolHead.getX();
                         IAxisConvertable yAxis = toolHead.getY();
                         double[] wipePosition = toolHead.WipePosition;
@@ -260,32 +290,59 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
         private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
-
+            // Local list to buffer motions
             List<CNCSegment> result = new List<CNCSegment>();
             List<AxisMove> axisMotions = new List<AxisMove>();
 
-            IToolHeadConvertable toolHead = toolHeads[node.Machine.ActiveTool];
+            // Get involved Tool Heads depending of Print Mode
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
-            double[] offsets = toolHead.Offsets;
-            IAxisConvertable xAxis = toolHead.getX();
-            IAxisConvertable yAxis = toolHead.getY();
-            IAxisConvertable zAxis = toolHead.getZ();
+            // Buffer Motions
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            {
+                double[] offsets = toolHead.Offsets;
+                IAxisConvertable xAxis = toolHead.getX();
+                IAxisConvertable yAxis = toolHead.getY();
+                IAxisConvertable zAxis = toolHead.getZ();
+                IExtruderConvertable eAxis = toolHead.getExtruder();
 
-            int feedRate = xAxis.ConvertToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed);
+                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X) });
+                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
 
+                SetERatio(result, eAxis.CncRatio, 0, toolHead.getId());
+            }
 
-            axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X) });
-            axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
+            
+            int pathVectorUnitsToCounts(double x) => toolHeads[0].getX().ConvertToCounts(x);
 
+            //Set Path Vector Parameters
+            result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                            pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                            pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                            (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+
+            // Combine buffered motions into single Linear Motion Command
+
+            double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / involvedToolHeads.Count);
+            int feedRate = pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed * feedrateMultiplier);
             T1LinearMove newSegment = new T1LinearMove(axisMotions, feedRate, 0);
             result.Add(newSegment.GetSegment());
-        
+
+            // Update Conversion State
+            ConversionState.Instance.IsLastZMotion = false;
             return result;
         }
 
-        private void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio)
+        /// <summary>
+        /// Handles E ratio on Segments and internal ConversionState
+        /// </summary>
+        /// <param name="result"></param>
+        /// <param name="registerExtRatio"></param>
+        /// <param name="eRatio"></param>
+        /// <param name="toolHeadId"></param>
+        private void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId)
         {
-            if (ConversionState.Instance.LastEratio != eRatio) //Check if E ratio is different from 0
+            if (ConversionState.Instance.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
             {
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                        registerExtRatio.ArrayType,
@@ -294,50 +351,73 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
                        registerExtRatio.PortId));
 
             }
-            ConversionState.Instance.LastEratio = eRatio;
+            ConversionState.Instance.LastEratio[toolHeadId] = eRatio;
         }
 
 
         private List<CNCSegment> Parse_G92(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-
             List<AxisMove> axis = new List<AxisMove>();
-            var toolHead = toolHeads[node.Machine.ActiveTool];
+            List<CNCSegment> postCommands = new List<CNCSegment>();
 
-            IAxisConvertable xAxis = toolHead.getX();
-            IAxisConvertable yAxis = toolHead.getY();
-            IAxisConvertable zAxis = toolHead.getZ();
-            IExtruderConvertable eAxis = toolHead.getExtruder();
-            Register registerExtRatio = eAxis.CncRatio;
-            Register registerExtTarget = eAxis.CncTarget;
-            Register registerMotionMode = eAxis.CncMotionMode;
-            Register registerExtSpeed = eAxis.CncSpeed;
+            bool isZadded = false;
 
-            if (node.Arguments.ContainsKey('X'))
+            // Get involved Tool Heads depending of Print Mode
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+
+            // Buffer Motions
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
             {
-                axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X) });
+
+                IAxisConvertable xAxis = toolHead.getX();
+                IAxisConvertable yAxis = toolHead.getY();
+                IAxisConvertable zAxis = toolHead.getZ();
+                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Register registerExtRatio = eAxis.CncRatio;
+                Register registerExtTarget = eAxis.CncTarget;
+                Register registerMotionMode = eAxis.CncMotionMode;
+                Register registerExtSpeed = eAxis.CncSpeed;
+
+                if (node.Arguments.ContainsKey('X'))
+                {
+                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[toolHead.getId()] : 0;
+                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
+                }
+                if (node.Arguments.ContainsKey('Y'))
+                {
+                    axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
+                }
+                if (node.Arguments.ContainsKey('Z'))
+                {
+                    if(isZadded)
+                        axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z) });
+                }
+                if (node.Arguments.ContainsKey('E'))
+                {
+                    int targetPosition = eAxis.ConvertToCounts(node.E);
+
+
+                    CNCSegment setEPosition = CNCSegmentTypes.Get_T17_MultipleWriteToArray (
+                        registerExtTarget.ArrayType, registerExtTarget.Index,
+                        new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, // 0 is for extruderSpeed, 1 is for extruderSynchronizationEnabled
+                        cncAxisId: registerExtTarget.PortId);
+                        result.Add(setEPosition);
+
+
+                    // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                    CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,
+                                registerMotionMode.Index,
+                                TriggerType.EqualTo,
+                                (int)ExtruderMotionModeType.STANDBY,
+                                cncAxisId: registerExtTarget.PortId);
+                    postCommands.Add(waitExtruder);
+                }
             }
-            if (node.Arguments.ContainsKey('Y'))
-            {
-                axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
-            }
-            if (node.Arguments.ContainsKey('Z'))
-            {
-                axis.Add(new AxisMove() { Port = zAxis.PortId, TargetPosition = zAxis.ConvertToCounts(node.Z) });
-            }
-            if (node.Arguments.ContainsKey('E'))
-            {
-                int targetPosition = eAxis.ConvertToCounts(node.E);  
-                var wait = new T18MultipleWriteToUserArrayAndWait(
-                    registerExtTarget.ArrayType, registerExtTarget.Index,
-                    new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, // 0 is for extruderSpeed, 1 is for extruderSynchronizationEnabled
-                    registerMotionMode.Index,
-                    TriggerType.EqualTo,
-                    (int)ExtruderMotionModeType.STANDBY,
-                    cncAxisId: registerExtTarget.PortId);
-                result.Add(wait.GetSegment());
-            }
+
+            // Add post commands (E only motion waits, others)
+            result.AddRange(postCommands);
+
             if (axis.Count > 0)
             {
                 T13SetPositions newSegment = new T13SetPositions(axis);

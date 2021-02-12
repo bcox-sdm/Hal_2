@@ -45,6 +45,10 @@
             this.T1Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.lbTouch1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.Touch1Val = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbPressure = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbPressureVal = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbVacuum = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbVacuumVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnHome = new System.Windows.Forms.Button();
             this.btnJogRelative = new System.Windows.Forms.Button();
             this.btnZero = new System.Windows.Forms.Button();
@@ -238,6 +242,7 @@
             this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
             this.label35 = new System.Windows.Forms.Label();
             this.btnBedMapping = new System.Windows.Forms.Button();
+            this.cbVacuumBed = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -289,7 +294,11 @@
             this.lblT1,
             this.T1Val,
             this.lbTouch1,
-            this.Touch1Val});
+            this.Touch1Val,
+            this.lbPressure,
+            this.lbPressureVal,
+            this.lbVacuum,
+            this.lbVacuumVal});
             this.statusStrip.Location = new System.Drawing.Point(0, 581);
             this.statusStrip.Name = "statusStrip";
             this.statusStrip.Size = new System.Drawing.Size(1347, 22);
@@ -402,6 +411,30 @@
             this.Touch1Val.AutoSize = false;
             this.Touch1Val.Name = "Touch1Val";
             this.Touch1Val.Size = new System.Drawing.Size(80, 17);
+            // 
+            // lbPressure
+            // 
+            this.lbPressure.Name = "lbPressure";
+            this.lbPressure.Size = new System.Drawing.Size(51, 17);
+            this.lbPressure.Text = "Pressure";
+            // 
+            // lbPressureVal
+            // 
+            this.lbPressureVal.AutoSize = false;
+            this.lbPressureVal.Name = "lbPressureVal";
+            this.lbPressureVal.Size = new System.Drawing.Size(80, 17);
+            // 
+            // lbVacuum
+            // 
+            this.lbVacuum.Name = "lbVacuum";
+            this.lbVacuum.Size = new System.Drawing.Size(50, 17);
+            this.lbVacuum.Text = "Vacuum";
+            // 
+            // lbVacuumVal
+            // 
+            this.lbVacuumVal.AutoSize = false;
+            this.lbVacuumVal.Name = "lbVacuumVal";
+            this.lbVacuumVal.Size = new System.Drawing.Size(80, 17);
             // 
             // btnHome
             // 
@@ -1568,29 +1601,30 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.cbVacuumBed);
             this.groupBox8.Controls.Add(this.label14);
             this.groupBox8.Controls.Add(this.lbRelay);
             this.groupBox8.Controls.Add(this.btnCloseRelay);
             this.groupBox8.Location = new System.Drawing.Point(765, 460);
             this.groupBox8.Name = "groupBox8";
-            this.groupBox8.Size = new System.Drawing.Size(168, 93);
+            this.groupBox8.Size = new System.Drawing.Size(210, 93);
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
-            this.groupBox8.Text = "Hozzle Safety";
+            this.groupBox8.Text = "Peripherals";
             // 
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(23, 63);
+            this.label14.Location = new System.Drawing.Point(104, 32);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(37, 13);
+            this.label14.Size = new System.Drawing.Size(70, 13);
             this.label14.TabIndex = 79;
-            this.label14.Text = "Status";
+            this.label14.Text = "Safety Status";
             // 
             // lbRelay
             // 
             this.lbRelay.AutoSize = true;
-            this.lbRelay.Location = new System.Drawing.Point(91, 63);
+            this.lbRelay.Location = new System.Drawing.Point(180, 32);
             this.lbRelay.Name = "lbRelay";
             this.lbRelay.Size = new System.Drawing.Size(22, 13);
             this.lbRelay.TabIndex = 79;
@@ -1598,7 +1632,7 @@
             // 
             // btnCloseRelay
             // 
-            this.btnCloseRelay.Location = new System.Drawing.Point(36, 23);
+            this.btnCloseRelay.Location = new System.Drawing.Point(6, 27);
             this.btnCloseRelay.Name = "btnCloseRelay";
             this.btnCloseRelay.Size = new System.Drawing.Size(95, 23);
             this.btnCloseRelay.TabIndex = 51;
@@ -2308,6 +2342,17 @@
             this.btnBedMapping.UseVisualStyleBackColor = true;
             this.btnBedMapping.Click += new System.EventHandler(this.btnBedMapping_Click);
             // 
+            // cbVacuumBed
+            // 
+            this.cbVacuumBed.AutoSize = true;
+            this.cbVacuumBed.Location = new System.Drawing.Point(15, 62);
+            this.cbVacuumBed.Name = "cbVacuumBed";
+            this.cbVacuumBed.Size = new System.Drawing.Size(87, 17);
+            this.cbVacuumBed.TabIndex = 88;
+            this.cbVacuumBed.Text = "Vacuum Bed";
+            this.cbVacuumBed.UseVisualStyleBackColor = true;
+            this.cbVacuumBed.CheckedChanged += new System.EventHandler(this.cbVacuumBed_CheckedChanged);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2509,8 +2554,6 @@
         private System.Windows.Forms.Label lbZ2Home;
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.ToolStripStatusLabel lbTouch0;
-        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
-        private System.Windows.Forms.ToolStripStatusLabel lbCalVal;
         private System.Windows.Forms.Button btnCheckSystem;
         private System.Windows.Forms.Button btnPrepareMachine;
         private System.Windows.Forms.Button btnOpenDataBack;
@@ -2614,6 +2657,13 @@
         private System.Windows.Forms.TextBox tbACFlatInc;
         private System.Windows.Forms.TextBox tbACFlatN;
         private System.Windows.Forms.Button btnSaveCalConfig;
+        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
+        private System.Windows.Forms.ToolStripStatusLabel lbCalVal;
+        private System.Windows.Forms.ToolStripStatusLabel lbPressure;
+        private System.Windows.Forms.ToolStripStatusLabel lbPressureVal;
+        private System.Windows.Forms.ToolStripStatusLabel lbVacuum;
+        private System.Windows.Forms.ToolStripStatusLabel lbVacuumVal;
+        private System.Windows.Forms.CheckBox cbVacuumBed;
     }
 }
 

@@ -14,8 +14,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
     /// </summary>
     public class DigitalOutput : IDigitalOutput
     {
-        private Axis _axis;
-        private int _outputNum;
+        internal Axis Axis;
+        internal int OutputNum;
 
         /// <summary>
         /// Ctor for Digital Output requires an Axis and an output number
@@ -24,8 +24,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
         /// <param name="outputNum"></param>
         public DigitalOutput(Axis axis, int outputNum)
         {
-            _axis = axis;
-            _outputNum = outputNum;
+            Axis = axis;
+            OutputNum = outputNum;
         }
 
         /// <summary>
@@ -34,12 +34,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals
         /// <param name="state"></param>
         public void Set(bool state)
         {
-            _axis.SetDigitalOutput(_outputNum, state);
+            Axis.SetDigitalOutput(OutputNum, state);
         }
 
         public void Toggle()
         {
-            _axis.ToggleDigitalOutput(_outputNum);
+            Axis.ToggleDigitalOutput(OutputNum);
         }
     }
 }
