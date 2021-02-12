@@ -1,4 +1,8 @@
-﻿namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
+﻿using Essentium3D.Agito.Domain;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
     public class CalibrationParametersType
     {
@@ -10,8 +14,11 @@
         public double T1StartY { get; set; }
         public double T1StartZ { get; set; }
 
-        public bool T0IsSmallToolhead { get; set; }
-        public bool T1IsSmallToolhead { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public CalibrationType T0CalibrationMethod { get; set; }
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public CalibrationType T1CalibrationMethod { get; set; }
 
         public double CoarseIncrement { get; set; }
         public double FineIncrement { get; set; }
@@ -27,5 +34,11 @@
 
         public double minZ { get; set; }
         public double refTemp { get; set; }
+
+        public int FlatN { get; set; }
+        public double FlatIncrement { get; set; }
+
+        public double FlatButtonDiameter { get; set; }
+        public double HozzleTipDiameter { get; set; }
     }
 }
