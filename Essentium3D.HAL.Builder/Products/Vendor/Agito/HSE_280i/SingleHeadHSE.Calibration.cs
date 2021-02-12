@@ -353,6 +353,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
+        /// <summary>
+        /// Bed map for given tool head in a grid based on config parameters. 
+        /// </summary>
+        /// <param name="toolHead"></param>
         public virtual void BedMapping(int toolHead = 0)
         {
             _mreCalibration.Set();
@@ -360,7 +364,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Make sure mapping isnt applied while sampling
             _currentToolhead._z.ErrorMap.Disable();
             
-
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
 
@@ -376,7 +379,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int yN = BedFindParameters.GridN[1];
 
             // Move Z to safe position.
-            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -438,6 +441,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
+
             // Disable Z axis to allow for writing controller parameters. 
             _currentToolhead._z.Disable();
 
@@ -446,18 +450,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
 
             ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;//PortId.A;
-            ErrMapInptsXAxis.MainorAux = MainOrAux.Main; 
-            ErrMapInptsXAxis.StartPos = (int)startX* mm2cnts;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = (int)startX * mm2cnts;
             ErrMapInptsXAxis.NumberOfRows = xN;
-            ErrMapInptsXAxis.Increment = (int)xInc* mm2cnts;
+            ErrMapInptsXAxis.Increment = (int)xInc * mm2cnts;
 
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
 
             ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = (int)startY* mm2cnts;
+            ErrMapInptsYAxis.StartPos = (int)startY * mm2cnts;
             ErrMapInptsYAxis.NumberOfRows = yN;
-            ErrMapInptsYAxis.Increment = (int)yInc* mm2cnts;
+            ErrMapInptsYAxis.Increment = (int)yInc * mm2cnts;
 
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
@@ -465,56 +469,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsZAxis.StartPos = 0;
             ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = (int)BedFindParameters.ZTopoDisipationPos* mm2cnts;
+            ErrMapInptsZAxis.Increment = (int)BedFindParameters.ZTopoDisipationPos * mm2cnts;
 
-
-
-            // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
             int[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
 
             // Send the grid values to the controller. 
-            //_currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
-            _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
+            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
 
-            //_currentToolhead._z.ErrorMap.Enable();
+            _currentToolhead._z.ErrorMap.Enable();
 
-            _currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
+            //_currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
             
             // Disable Z axis to allow for writing controller parameters. 
-            _currentToolhead._z.Enable();
-        }
-
-        public void TopoTest()
-        {
-            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
-
-            ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;//PortId.A;
-            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = 25000;
-            ErrMapInptsXAxis.NumberOfRows = 4;
-            ErrMapInptsXAxis.Increment = 50000;
-
-            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
-
-            ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
-            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = 25000;
-            ErrMapInptsYAxis.NumberOfRows = 2;
-            ErrMapInptsYAxis.Increment = 50000;
-
-            _currentToolhead._z.Disable();
-
-            // Need to put trig distance in ToPlanarizationArray, maybe do or talk with matt about having it auto output values with that?
-            // Its column of values at second encoder pos (const) and incrementing first encoder pos,
-            // followed by next second encoder pos (const) incrementing first encoder pose, etc.   
-            int[] planarGrid = { 5000, 10000, 15000, 20000, 5000, 10000, 15000, 20000};//gpResults.ToPlanarizationArray(_currentToolhead.TriggerDistance);
-
-            // Send the grid values to the controller. 
-            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
-            // _currentToolhead._z.ErrorMap.Enable();
-
-            _currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
-
             _currentToolhead._z.Enable();
         }
 

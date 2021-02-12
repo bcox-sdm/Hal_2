@@ -232,7 +232,6 @@
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
             this.btnBedMapping = new System.Windows.Forms.Button();
-            this.btnTopoTest = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -2238,22 +2237,11 @@
             this.btnBedMapping.UseVisualStyleBackColor = true;
             this.btnBedMapping.Click += new System.EventHandler(this.btnBedMapping_Click);
             // 
-            // btnTopoTest
-            // 
-            this.btnTopoTest.Location = new System.Drawing.Point(146, 154);
-            this.btnTopoTest.Name = "btnTopoTest";
-            this.btnTopoTest.Size = new System.Drawing.Size(128, 45);
-            this.btnTopoTest.TabIndex = 94;
-            this.btnTopoTest.Text = "TopoTest";
-            this.btnTopoTest.UseVisualStyleBackColor = true;
-            this.btnTopoTest.Click += new System.EventHandler(this.btnTopoTest_Click);
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1347, 603);
-            this.Controls.Add(this.btnTopoTest);
             this.Controls.Add(this.btnBedMapping);
             this.Controls.Add(this.tabControl1);
             this.Controls.Add(this.btnSetPartFan);
@@ -2547,7 +2535,6 @@
         private System.Windows.Forms.TextBox tbACIncCoarse;
         private System.Windows.Forms.TextBox tbACGridNCoarse;
         private System.Windows.Forms.Button btnBedMapping;
-        private System.Windows.Forms.Button btnTopoTest;
     }
 }
 

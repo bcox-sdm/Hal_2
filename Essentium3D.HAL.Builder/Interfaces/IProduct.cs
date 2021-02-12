@@ -263,19 +263,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
         /// <summary>
-        /// Starts Auto Bed Level Routine
+        /// Starts Auto Bed Level Routine 
         /// </summary>
         void StartABL();
         /// <summary>
-        /// Starts Planarization Routine
+        /// Starts Bed Mapping Routine in grid based on config file.
         /// </summary>
-        /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
-        
-        /// <summary>
-        /// DELELELETTTTTTTTTEEEEE
-        /// </summary> 
-        void TopoTest();
-
         void BedMapping(int toolHead = 0);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
