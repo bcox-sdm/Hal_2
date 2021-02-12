@@ -742,7 +742,42 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
-        /// Perform a calibration for small diameter hozzles (less than 0.8mm)
+        /// Perform a calibration using a flat calibration sensor deriving the Y value from a single X measurement
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibrationDeriveY(int toolHead = -1)
+        {
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
+
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+
+            double inc = CalibrationParameters.FlatIncrement;
+            int n = CalibrationParameters.FlatN;
+
+            double minZ = CalibrationParameters.minZ;
+            double refTemp = CalibrationParameters.refTemp;
+
+            return ToolHeadFlatAutoCalibrationDeriveY((startX, startY, startZ), inc, n, refTemp, minZ, toolHead);
+        }
+
+        /// <summary>
+        /// Perform a calibration using a flat calibration sensor
         /// </summary>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
@@ -771,9 +806,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int n = CalibrationParameters.FlatN;
 
             double minZ = CalibrationParameters.minZ;
-            double refTemp = CalibrationParameters.refTemp;
+            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
 
-            return ToolHeadFlatAutoCalibrationAlt((startX, startY, startZ), inc, n, refTemp, minZ, toolHead);
+            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
         }
 
         /// <summary>
@@ -918,13 +953,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return (-1, -1, -1);
             }
 
-            // cooldown
-            tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(0);
-            DisableHeater();
-            ActiveToolHeadId = tmpTool;
-
             return (minX, minY, maxSample);
         }
 
@@ -1005,29 +1033,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
-            
-            // cool down hozzle
-            tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(0);
-            DisableHeater();
-            ActiveToolHeadId = tmpTool;
 
             return (bcx, bcy, maxSample);
         }
 
         /// <summary>
-        /// Perform a calibration for small diameter hozzles (less than 0.8mm)
+        /// Perform a calibration using a flat calibration sensor
         /// </summary>
-        /// <param name="startCord">triplet tuple for starting point coordinate</param>
+        /// <param name="startCord">triplet tuple for starting point coordinate (center button)</param>
         /// <param name="increment">distance between probes</param>
         /// <param name="n">number of points to probe</param>
-        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
+        /// <param name="sensorDiameter">temperature to set hozzle to during calibration</param>
         /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord,
-            double increment, int n, double refTemp, double minZ = -1, int toolHead = -1)
+            double increment, int n, double sensorDiameter, double minZ = -1, int toolHead = -1)
         {
             (double startX, double startY, double startZ) = startCord;
 
@@ -1038,28 +1059,66 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // X linear probe
             _currentCalibrationStage = 0;
 
-            GridProbeResult xResult = GridProbe((startX, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X");
+            List<(double, double, double)> xResult = GridProbe((startX - sensorDiameter / 2, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
             
             // Y linear probe
             _currentCalibrationStage = 1;
 
-            GridProbeResult yResult = GridProbe((startX, startY, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y");
+            List<(double, double, double)> yResult = GridProbe((startX, startY - sensorDiameter / 2, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
-            
+
             // calculate results
+            
+            double diffCutoff = 0.15;
 
-            double xMaxZ = xResult.ProbeList.Select(p => p.Item3).Max();
-            List<double> xPlateau = xResult.ProbeList.Where(p => p.Item3 > (xMaxZ - 0.5)).Select(p => p.Item1).ToList();
-            double xWidth = xPlateau.Max() - xPlateau.Min();
-            double xc = xPlateau.Min() + xWidth / 2;
+            double xMaxZ = xResult.Select(p => p.Item3).Max();
+            double yMaxZ = yResult.Select(p => p.Item3).Max();
 
-            double yMaxZ = yResult.ProbeList.Select(p => p.Item3).Max();
-            List<double> yPlateau = yResult.ProbeList.Where(p => p.Item3 > (yMaxZ - 0.5)).Select(p => p.Item2).ToList();
-            double yWidth = yPlateau.Max() - yPlateau.Min();
-            double yc = yPlateau.Min() + yWidth / 2;
+            int xRisingIdx = -1;
+            int xFallingIdx = -1;
+            int yRisingIdx = -1;
+            int yFallingIdx = -1;
+            double prevX = xResult.First().Item3;
+            double prevY = yResult.First().Item3;
+
+            // search for edges
+            for (int i = 0; i < xResult.Count; i++)
+            {
+                double currentX = xResult[i].Item3;
+                double currentY = yResult[i].Item3;
+
+                // rising edge
+                if ((currentX - prevX) > diffCutoff && xRisingIdx == -1)
+                {
+                    xRisingIdx = i - 1;
+                }
+                if ((currentY - prevY) > diffCutoff && yRisingIdx == -1)
+                {
+                    yRisingIdx = i - 1;
+                }
+
+                // falling edge
+                if ((prevX - currentX) > diffCutoff && xFallingIdx == -1)
+                {
+                    xFallingIdx = i;
+                }
+                if ((prevY - currentY) > diffCutoff && yFallingIdx == -1)
+                {
+                    yFallingIdx = i;
+                }
+
+                prevX = currentX;
+                prevY = currentY;
+            }
+
+            double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
+            double xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
+            double yWidth = yResult[yFallingIdx].Item1 - yResult[yRisingIdx].Item1;
+            double yc = yResult[yRisingIdx].Item1 + yWidth / 2.0;
+
 
             double maxSample = Math.Max(xMaxZ, yMaxZ);
 
@@ -1082,18 +1141,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return (-1, -1, -1);
             }
 
-            // cool down hozzle
-            tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(0);
-            DisableHeater();
-            ActiveToolHeadId = tmpTool;
-
             return (xc, yc, maxSample);
         }
 
         /// <summary>
-        /// Perform a calibration for small diameter hozzles (less than 0.8mm)
+        /// Perform a calibration using a flat calibration sensor deriving the Y value from a single X measurement
         /// </summary>
         /// <param name="startCord">triplet tuple for starting point coordinate</param>
         /// <param name="increment">distance between probes</param>
@@ -1102,7 +1154,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibrationAlt((double, double, double) startCord,
+        public (double, double, double) ToolHeadFlatAutoCalibrationDeriveY((double, double, double) startCord,
             double increment, int n, double refTemp, double minZ = -1, int toolHead = -1)
         {
             (double startX, double startY, double startZ) = startCord;
@@ -1114,7 +1166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // X linear probe
             _currentCalibrationStage = 0;
 
-            var xResult = GridProbe((startX, startY - 0.25, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            List<(double, double, double)> xResult = GridProbe((startX, startY - 0.25, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
@@ -1175,13 +1227,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
-
-            // cool down hozzle
-            tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(0);
-            DisableHeater();
-            ActiveToolHeadId = tmpTool;
 
             return (xc, yc, maxSample);
         }
@@ -1266,7 +1311,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
                         break;
                     case CalibrationType.FlatSensor:
-                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
+                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                        break;
+                    case CalibrationType.FlatSensorCalcY:
+                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibrationDeriveY(1);
                         break;
                     default:
                         throw new ArgumentOutOfRangeException();
@@ -1317,6 +1365,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         break;
                     case CalibrationType.FlatSensor:
                         (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                        break;
+                    case CalibrationType.FlatSensorCalcY:
+                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibrationDeriveY(1);
                         break;
                     default:
                         throw new ArgumentOutOfRangeException();

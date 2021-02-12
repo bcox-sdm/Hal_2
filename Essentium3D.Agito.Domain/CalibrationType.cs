@@ -4,6 +4,7 @@
     {
         SmallToolhead,
         LargeToolhead,
-        FlatSensor
+        FlatSensor,
+        FlatSensorCalcY
     }
 }

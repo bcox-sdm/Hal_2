@@ -25,16 +25,16 @@ namespace Essentium3D.AgitoHMI
     public partial class Form1 : Form
     {
         private string filePath = string.Empty;
-        private bool connected = false;
-        private bool[] heaterEnabled = { false, false };
-        private int[] heaterTemps = { 220, 220 };
-        private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
-        private string[] calTypes = {"Small", "Large", "Flat"};
-        private CalibrationType[] calTypesEnum = {CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor};
-        private int oldLength = 0;
+        private bool connected;
+        private readonly IProduct product;
+        private readonly bool[] heaterEnabled = { false, false };
+        private readonly int[] heaterTemps = { 220, 220 };
+        private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
+        private readonly string[] calTypes = {"Small", "Large", "Flat", "FlatCalcY"};
+        private readonly CalibrationType[] calTypesEnum = {CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY};
 
-        private ManualResetEvent _mreEvent = new ManualResetEvent(true);
-        StringBuilder stringBuilder = new StringBuilder();
+        private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
+        readonly StringBuilder stringBuilder = new StringBuilder();
 
         public class FormTextWriter : TextWriter
         {
@@ -84,9 +84,7 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
-
-
-
+        
         public Form1()
         {
             InitializeComponent();
@@ -434,12 +432,10 @@ namespace Essentium3D.AgitoHMI
             btnBedMapping.Enabled = enableDisable;
         }
 
-
-        private readonly IProduct product;
-
         private void btnAbort_Click(object sender, EventArgs e)
         {
             product.AbortAll();
+            _mreEvent.Reset();
             DisableAllHozzles();
             EnableUIButtons(true);
             Logger.WriteLine("Aborted");
@@ -470,10 +466,12 @@ namespace Essentium3D.AgitoHMI
             // reset adjustments
             lbTotalAdjustment.Text = "0";
         }
+
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
                 Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
         }
+
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
             product.CurrentToolHead.Extruder.SetPosition(0);
@@ -995,6 +993,7 @@ namespace Essentium3D.AgitoHMI
 
             Task t = Task.Run(product.OffsetsAutoCalibrationRoutine);
         }
+
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
             if (int.TryParse(tbPartFan.Text, out int fanSpeed))
