@@ -758,10 +758,5 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.UploadRefreshPeriod = controller.DefaultConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
-
-        public void ToggleVacuumBed(bool Enable)
-        {
-            throw new NotImplementedException();
-        }
     }
 }
