@@ -41,8 +41,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private int intialNulls = 15;
 
-        private bool vacuumEnabled = false;
-
         #endregion Fields
 
         /// <summary>
@@ -899,7 +897,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Vacuum(bool Enable)
         {
-            vacuumEnabled = Enable;
             _product.VacuumBed.Set(Enable);
         }
 
