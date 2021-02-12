@@ -9,6 +9,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     public class AgitoMiscStatus : IMiscStatus
     {
         public IStatusItem<bool> CalibrationSensor { get; private set; }
+        public IStatusItem<bool> PressureSensor { get; private set; }
+        public IStatusItem<bool> VacuumBed { get; private set; }
         public IStatusItem<bool> MCodeBedRequest { get; private set; }
         public IStatusItem<int> MCodeBedSetPoint { get; private set; }
         public IStatusItem<bool> MCodeIR1Request { get; private set; }
@@ -33,6 +35,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
             CalibrationSensor = new AgitoStatusItem<bool>(calibrationSensor.Axis, "DInPort", x => (x & (1 << calibrationSensor.InputNum - 1)) != 0);
 
+
+            DigitalInput pressureSensor = _product.PressureAlarm as DigitalInput;
+
+            PressureSensor = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
+
+
+            DigitalOutput vacuumBed = _product.VacuumBed as DigitalOutput;
+
+            VacuumBed = new AgitoStatusItem<bool>(vacuumBed.Axis, "DOutPort", x => (x & (1 << vacuumBed.OutputNum - 1)) != 0);
+
             MCodeBedRequest = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_BED, x => x != 0);
             MCodeBedSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_BED, x => x);
             MCodeIR1Request = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_IR1, x => x != 0);
@@ -45,6 +57,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
                 CalibrationSensor,
+                PressureSensor,
+                VacuumBed,
                 MCodeBedRequest,
                 MCodeBedSetPoint,
                 MCodeIR1Request,

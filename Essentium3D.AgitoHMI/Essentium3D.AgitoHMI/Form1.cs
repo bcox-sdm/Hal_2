@@ -777,6 +777,8 @@ namespace Essentium3D.AgitoHMI
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
+                    lbPressureVal.Text = $@"{miscStatus.PressureSensor.Value}";
+                    lbVacuumVal.Text = $@"{miscStatus.VacuumBed.Value}";
                 }
             }
             catch (AgitoException ex)
@@ -890,6 +892,19 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void btnOpenRelay_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Logger.WriteLine($"Opening Relay {product.CurrentToolHead.Heater.HeaterID}");
+                product.OpenSafetyRelay();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
         private void btnStartCalTouch_Click(object sender, EventArgs e)
         {
 
@@ -991,6 +1006,20 @@ namespace Essentium3D.AgitoHMI
             {
                 product.CurrentToolHead.PartFan.Enable = (fanSpeed > 0); // enable fan when set over 0
                 product.CurrentToolHead.PartFan.DutyCycle = fanSpeed;
+            }
+        }
+
+        private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                product.VacuumBed.Set(cbVacuumBed.Checked);
+                string state = cbVacuumBed.Checked ? "Enabled" : "Disabled";
+                Logger.WriteLine($"Vacuum Bed {state}");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
             }
         }
     }

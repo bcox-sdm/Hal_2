@@ -213,6 +213,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #region Peripheral properties
 
         public IDigitalInput CalibrationSensor { get; internal set; }
+        /// <summary>
+        /// Controls the Vacuum Bed Pump 
+        /// </summary>
+        public IDigitalOutput VacuumBed { get; set; }
+
+        /// <summary>
+        /// Sensor for pressure issues
+        /// </summary>
+        public IDigitalInput PressureAlarm { get; internal set; }
 
 
         public bool MCodeBedRequest

@@ -7,5 +7,6 @@
   "VerticalJerk": 6.0,
   "AgitoInternalFeedRateOverride": 100,
   "ApplyJumpVelocity": true,
-  "HomingXYSpeed": 100
+  "HomingXYSpeed": 100,
+  "CopyModeXOffset": [ 0, 400 ]
 }

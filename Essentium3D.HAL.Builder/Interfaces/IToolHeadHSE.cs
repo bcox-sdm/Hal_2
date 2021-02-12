@@ -28,7 +28,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double ParkZDistance { get; set; }
         IDigitalInput TouchSensor { get; }
         IDigitalInput HozzleSafetyStatus { get; }
-        IDigitalOutput HozzleSafetyRelay { get; set; }
+        IDigitalOutput HozzleSafetyRelayClose { get; set; }
+        IDigitalOutput HozzleSafetyRelayOpen { get; set; }
         double[] Offsets { get; set; }
         bool IsInMotion { get; }
         bool IsHoming { get; }
