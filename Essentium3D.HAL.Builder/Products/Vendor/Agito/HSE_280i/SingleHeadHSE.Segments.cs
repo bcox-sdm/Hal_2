@@ -20,7 +20,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string FileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(FileToProcess, _toolHeads.ToList<IToolHeadConvertable>(), CNCParameters);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(FileToProcess, _toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, ProductParameters.StreamBufferSize ?? 50);
 
             // Buffer Preparation
             Controller0.CNCA.Clear();
