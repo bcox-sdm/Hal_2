@@ -41,6 +41,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private int intialNulls = 15;
 
+        private bool vacuumEnabled = false;
+
         #endregion Fields
 
         /// <summary>
@@ -168,6 +170,9 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.BedTarget = 60;
             im.Ir1Target = 20;
             im.Ir2Target = 20;
+
+            im.VacuumError = _product.StatusHandler.MiscStatus.PressureSensor.Value ? _product.PressureAlarm.Get() : false;
+            im.VacuumOnOff = _product.StatusHandler.MiscStatus.PressureSensor.Value;
 
             im.SubStatus = null;
 
@@ -893,10 +898,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Vacuum(bool Enable)
         {
+            vacuumEnabled = Enable;
             _product.VacuumBed.Set(Enable);
-            var status = GetStatus();
-            status.VacuumError = Enable ? status.Enable : false;
-            status.VacuumOnOff = Enable;
         }
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
