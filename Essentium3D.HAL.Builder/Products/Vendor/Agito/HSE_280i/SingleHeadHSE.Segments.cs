@@ -29,7 +29,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
             
             Logger.WriteLine($"Downloading Segments...");
-            InitialFillBuffer();
+            InitialFillBuffer(ProductParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             Controller0.CNCA.Start();
         }

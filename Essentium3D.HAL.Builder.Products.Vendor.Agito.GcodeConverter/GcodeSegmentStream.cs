@@ -23,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private readonly GnodeFactory _gnodeFactory;
         private readonly int _bufSize;
         private int _currentSegment;
-        private List<int> _segmentToGcodeLine = new List<int>();
+        private readonly List<int> _segmentToGcodeLine = new List<int>();
 
         public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, int bufferSize = 40)
         {
@@ -146,15 +146,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     if (list != null)
                     {
                         // Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
-                        CNCSegment currentMotion = list.LastOrDefault(s => s.isMotion); // Get current motion segment (if exists)
+                        CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); // Get current motion segment (if exists)
                         CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
-
-                        // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
-                        if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null &&
-                            !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
+                        
+                        // Involved Axis conditions
+                        bool notSameInvolvedAxes = false;
+                        if (currentMotion != null && lastMotion != null)
+                        {
+                            notSameInvolvedAxes = !(currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains)) || (currentMotion.InvolvedAxes.Count != lastMotion.InvolvedAxes.Count);
+                        }
+                        //Check if end velocity = 0 is needed
+                        if (lastMotion != null && (notSameInvolvedAxes || list.Any(s => s.isMotionBlocking)))
                         {
                             lastMotion.EndVelocity = 0;
                         }
+
+
                         list.ForEach(s =>
                             s.GcodeSource = $"line {lineNo}: {gnode}"); //Tag segment with current gcode line
 
