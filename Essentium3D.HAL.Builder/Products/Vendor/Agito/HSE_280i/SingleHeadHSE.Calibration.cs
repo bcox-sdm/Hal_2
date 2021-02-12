@@ -1311,10 +1311,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
                         break;
                     case CalibrationType.FlatSensor:
-                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
                         break;
                     case CalibrationType.FlatSensorCalcY:
-                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibrationDeriveY(1);
+                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibrationDeriveY(0);
                         break;
                     default:
                         throw new ArgumentOutOfRangeException();
