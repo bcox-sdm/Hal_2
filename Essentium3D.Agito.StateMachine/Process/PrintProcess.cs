@@ -41,8 +41,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private int intialNulls = 15;
 
-        private bool lightsEnabled = false;
-
         #endregion Fields
 
         /// <summary>
@@ -138,6 +136,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         
         public IPrinterStatus GetStatus()
         {
+            IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
+
             PrinterStatus im = new PrinterStatus();
 
             // kludge to latch HMI methods to display nicely
@@ -171,7 +171,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
-            im.lightOnOff = lightsEnabled;
+            im.lightOnOff = miscStatus.BuildVolumeLights.Value;
 
             im.SubStatus = null;
 
@@ -892,7 +892,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Lights(bool Enable)
         {
-            lightsEnabled = true;
             _product.BuildVolumeLights.Set(Enable);
         }
 
