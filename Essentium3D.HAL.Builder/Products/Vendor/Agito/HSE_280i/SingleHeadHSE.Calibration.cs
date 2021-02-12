@@ -487,9 +487,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
             // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
 
-            _currentToolhead._z.ErrorMap.Enable();
+            //_currentToolhead._z.ErrorMap.Enable();
 
-            //_currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
+            _currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
             
             // Disable Z axis to allow for writing controller parameters. 
             _currentToolhead._z.Enable();
