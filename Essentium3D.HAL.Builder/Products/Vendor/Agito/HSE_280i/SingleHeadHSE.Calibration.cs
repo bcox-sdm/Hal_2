@@ -1147,7 +1147,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Perform a calibration using a flat calibration sensor deriving the Y value from a single X measurement
         /// </summary>
-        /// <param name="startCord">triplet tuple for starting point coordinate</param>
+        /// <param name="startCord">triplet tuple for starting point coordinate (left to button)</param>
         /// <param name="increment">distance between probes</param>
         /// <param name="n">number of points to probe</param>
         /// <param name="refTemp">temperature to set hozzle to during calibration</param>
