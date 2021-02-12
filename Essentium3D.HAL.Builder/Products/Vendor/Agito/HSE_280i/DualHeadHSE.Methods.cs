@@ -84,7 +84,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move unused head out of way.
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
-            ZSpeed = BedFindParameters.BedLevelingZSpeed;
+            ZSpeed = UserParameters.ZSpeed;
             MoveToPoint(
                 _currentToolhead._x.HomePosition,
                 _currentToolhead._y.HomePosition,

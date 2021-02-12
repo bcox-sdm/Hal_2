@@ -361,6 +361,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _mreCalibration.Set();
 
+            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
+
             // Make sure mapping isnt applied while sampling
             _currentToolhead._z.ErrorMap.Disable();
             
@@ -391,6 +393,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Start grid point aquisition. 
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
 
+            // Move Z down to avoid collision with calibration sensor. 
+            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
             // Move back to home position before exiting.
             double xPos = _currentToolhead._x.HomePosition;
