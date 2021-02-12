@@ -1,5 +1,9 @@
 {
   "DisableBulkSegments": false,
   "CalibrationSensorPort": "C",
-  "CalibrationSensorInput": 5
+  "CalibrationSensorInput": 5,
+  "VaccumBedPort": "C",
+  "VaccumBedOutput": 2,
+  "PressureSensorPort": "A",
+  "PressureSensorInput": 5
 }

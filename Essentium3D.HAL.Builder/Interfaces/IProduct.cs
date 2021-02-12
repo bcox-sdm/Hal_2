@@ -157,11 +157,21 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         IToolHeadHSE CurrentToolHead { get; }
 
+
         #region Peripherals
         /// <summary>
         /// Sensor used to calibrate X,Y,Z Toolhead offset
         /// </summary>
         IDigitalInput CalibrationSensor { get; }
+        /// <summary>
+        /// Controls the Vacuum Bed Pump 
+        /// </summary>
+        IDigitalOutput VacuumBed { get; set; }
+
+        /// <summary>
+        /// Sensor for pressure issues
+        /// </summary>
+        IDigitalInput PressureAlarm { get; }
 
         bool MCodeBedRequest { get; set; }
         int MCodeBedSetpoint { get; }

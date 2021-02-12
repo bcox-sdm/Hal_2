@@ -3,7 +3,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using Essentium3D.Agito.Core.Segments;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeCommand
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
     public class TCommand : IGnodeConverter
     {
@@ -17,9 +17,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GNodeComm
 
         public List<CNCSegment> Parse()
         {
-            //TODO: Check which is the active tool
-            //TODO: If different load tool change routine
-            //TOOD: Change ToolHead on MachineState
+            //TODO: Write Active toolHead to Register
             return null;
         }
     }
