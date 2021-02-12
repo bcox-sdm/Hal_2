@@ -220,6 +220,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #region Peripheral properties
 
         public IDigitalInput CalibrationSensor { get; internal set; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights 
+        /// </summary>
+        public IDigitalOutput BuildVolumeLights { get; set; }
+
         /// <summary>
         /// Controls the Vacuum Bed Pump 
         /// </summary>

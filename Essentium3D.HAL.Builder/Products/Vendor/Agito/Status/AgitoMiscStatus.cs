@@ -10,6 +10,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     {
         public IStatusItem<bool> CalibrationSensor { get; private set; }
         public IStatusItem<bool> PressureSensor { get; private set; }
+        public IStatusItem<bool> BuildVolumeLights { get; private set; }
         public IStatusItem<bool> VacuumBed { get; private set; }
         public IStatusItem<bool> MCodeBedRequest { get; private set; }
         public IStatusItem<int> MCodeBedSetPoint { get; private set; }
@@ -41,6 +42,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             PressureSensor = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
 
 
+            DigitalOutput buildVolumeLights = _product.BuildVolumeLights as DigitalOutput;
+
+            BuildVolumeLights = new AgitoStatusItem<bool>(buildVolumeLights.Axis, "DOutPort", x => (x & (1 << buildVolumeLights.OutputNum - 1)) != 0);
+
+
             DigitalOutput vacuumBed = _product.VacuumBed as DigitalOutput;
 
             VacuumBed = new AgitoStatusItem<bool>(vacuumBed.Axis, "DOutPort", x => (x & (1 << vacuumBed.OutputNum - 1)) != 0);
@@ -58,6 +64,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             {
                 CalibrationSensor,
                 PressureSensor,
+                BuildVolumeLights,
                 VacuumBed,
                 MCodeBedRequest,
                 MCodeBedSetPoint,

@@ -3,7 +3,11 @@
     public interface IMiscStatus : IStatus
     {
         IStatusItem<bool> CalibrationSensor { get; }
+
         IStatusItem<bool> PressureSensor { get; }
+
+        IStatusItem<bool> BuildVolumeLights { get; }
+
         IStatusItem<bool> VacuumBed { get; }
 
         IStatusItem<bool> MCodeBedRequest { get; }

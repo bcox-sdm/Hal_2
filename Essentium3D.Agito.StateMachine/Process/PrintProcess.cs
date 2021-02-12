@@ -41,6 +41,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private int intialNulls = 15;
 
+        private bool lightsEnabled = false;
+
         #endregion Fields
 
         /// <summary>
@@ -168,6 +170,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.BedTarget = 60;
             im.Ir1Target = 20;
             im.Ir2Target = 20;
+
+            im.lightOnOff = lightsEnabled;
 
             im.SubStatus = null;
 
@@ -888,7 +892,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Lights(bool Enable)
         {
-            _product.ToggleBuildVolumeLights(Enable);
+            lightsEnabled = true;
+            _product.BuildVolumeLights.Set(Enable);
         }
 
         public void Vacuum(bool Enable)
