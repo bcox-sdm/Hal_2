@@ -384,7 +384,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>
-        bool FillBuffer();
+        /// <param name="initialLoadCount">Number of segments to initially load before exiting to allow print to start</param>
+        bool FillBuffer(int initialLoadCount = 0);
 
         /// <summary>
         /// Returns the last sample value from the active toolhead
@@ -496,8 +497,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts the printing from CNC at last segment or segment specified
         /// </summary>
-        /// <param name="segment">optional explicit segment to resume at</param>
-        void RestartCNC(int segment= -1);
+        void RestartCNC();
 
         /// <summary>
         /// Stops CNC motion at the end of current motion.
@@ -505,14 +505,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StopCNC();
 
         /// <summary>
-        /// Decrease speed to 0 along the trayectory of the CNC motion
+        /// Decrease speed to 0 along the trajectory of the CNC motion
         /// </summary>
         void PauseCNC();
 
         /// <summary>
         /// Resumes paused CNC motion
         /// </summary>
-        void UnpauseCNC();
+        void UnPauseCNC();
 
         /// <summary>
         /// Executes a single buffered command on CNC motion

@@ -25,6 +25,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private int _currentSegment;
         private readonly List<int> _segmentToGcodeLine = new List<int>();
 
+        public CNCSegment LastMovingSegment { get => _segmentBuffer.LastOrDefault(s => s.isMotion); }
+
         public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, int bufferSize = 40)
         {
             FileName = gcodeFileName;
@@ -44,7 +46,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
             // count lines since we won't be able to estimate progress via segments
             int tempLines = 0;
-            using (StreamReader reader = new StreamReader(FileName))
+            using (StreamReader reader = new StreamReader(File.Open(FileName, FileMode.Open, FileAccess.Read, FileShare.Read)))
             {
                 TotalGcodeLines = 0;
                 string line;
@@ -123,6 +125,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
         public int SegmentToGcodeLine(int segmentId)
         {
+            if (segmentId < 0 || segmentId >= _segmentToGcodeLine.Count)
+                return 0;
             return _segmentToGcodeLine[segmentId];
         }
 

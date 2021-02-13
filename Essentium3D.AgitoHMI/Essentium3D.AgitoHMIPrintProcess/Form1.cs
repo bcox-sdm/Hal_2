@@ -256,19 +256,8 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _process.Hozzle(true);
             _process.SetActiveToolHead(currentActiveToolhead);
 
-            //await Task.Run(() => _process.Start());
-
             _process.Start();
-
-            await Task.Run(() =>
-            {
-                while (_process.CurrentState == MainState.RUNNING)
-                {
-                    Thread.Sleep(100);
-                }
-            });
-
-            //DisableAllHozzles();
+            
             EnableUIButtons(true);
         }
 

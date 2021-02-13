@@ -5,6 +5,7 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
@@ -69,6 +70,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
         private static void OnPrintDone()
         {
             Logger.WriteLine("In Standby OnPrintDone");
+            ((SingleHeadHSE)_product).CloseGCodeStream();
             try
             {
                 foreach (IToolHeadHSE toolHead in _product.ToolHeads)
