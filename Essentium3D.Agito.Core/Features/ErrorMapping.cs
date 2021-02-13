@@ -208,7 +208,7 @@ namespace Essentium3D.Agito.Core.Features
         /// <summary>
         /// Populates the Error map table.
         /// </summary>
-        int[] SetMapTable
+        double[] SetMapTable
         {
             //get
             //{
@@ -224,7 +224,7 @@ namespace Essentium3D.Agito.Core.Features
             {
                 for (int i = 0; i < value.Length; i++)
                 {
-                    int tableVal = value[i];
+                    int tableVal = _axis.ConvertToCounts(value[i]);
                     int tableIndex = i + 1;
                     _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", tableVal, _axis.PortIdChar);
                 }
@@ -258,7 +258,7 @@ namespace Essentium3D.Agito.Core.Features
             _desiredMapType = MapType.NoMapping;
 
         }
-        public int OneD(ErrorMapInputs ErrMapEncoder1, int[] RowMajorArr)
+        public int OneD(ErrorMapInputs ErrMapEncoder1, double[] RowMajorArr)
         {
             if (RowMajorArr.Length != ErrMapEncoder1.NumberOfRows)
                 return 0;
@@ -277,9 +277,9 @@ namespace Essentium3D.Agito.Core.Features
             }
         }
 
-        public int TwoD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, int[] RowMajorArr)
+        public int TwoD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, double[] RowMajorArr)
         {
-            if (RowMajorArr.Length != (ErrMapEncoder1.NumberOfRows*ErrMapEncoder2.NumberOfRows))
+            if (RowMajorArr.Length != (ErrMapEncoder1.NumberOfRows * ErrMapEncoder2.NumberOfRows))
                 return 0;
             else if (!ErrMapEncoder1.allValuesSet && !ErrMapEncoder2.allValuesSet)
                 return 1;
@@ -310,7 +310,7 @@ namespace Essentium3D.Agito.Core.Features
         /// <param name="ErrMapEncoder3"></param>
         /// <param name="RowMajorArr"></param>
         /// <returns></returns>
-        public int ThreeD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, ErrorMapInputs ErrMapEncoder3, int[] RowMajorArr, bool decayThirdDim = true)
+        public int ThreeD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, ErrorMapInputs ErrMapEncoder3, double[] RowMajorArr, bool decayThirdDim = true)
         {
             int enc3RowNum = 1;
             // Take into account if we are recieving the entire 3D error map or just the 2D protion of it. 
@@ -345,7 +345,7 @@ namespace Essentium3D.Agito.Core.Features
                     //  - First layer is the main 2D map.
                     //  - Second layer is all zeros.
                     //  - Any layer more than that will also be initialized t zeros.
-                    int[] concatMapTableArr = new int[RowMajorArr.Length * NumberOfRows_3];
+                    double[] concatMapTableArr = new double[RowMajorArr.Length * NumberOfRows_3];
                     RowMajorArr.CopyTo(concatMapTableArr, 0);
 
                     SetMapTable = concatMapTableArr;

@@ -378,7 +378,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             int xN = BedFindParameters.GridN[0];
             int yN = BedFindParameters.GridN[1];
-
+            
             // Move Z to safe position.
             ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
             while (Z1.IsInMotion)
@@ -424,12 +424,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double xVal = startX;
             double yVal;
 
+            gpResults.ProbeMatrix *= -1;
+
             for (int i = 0; i < gpResults.ProbeMatrix.ColumnCount; i++)
             {
                 yVal = startY;
                 for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
                 {                    
-                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[j, i] + _currentToolhead.TriggerDistance) };
+                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[j, i] - _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
                     yVal += yInc;
@@ -451,28 +453,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-
             // Disable Z axis to allow for writing controller parameters. 
             _currentToolhead._z.Disable();
 
-            int mm2cnts = 1000;
             TopoDisipationDistance = BedFindParameters.ZTopoDisipationPos;
-
+            
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
 
             ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = (int)startX * mm2cnts;
+            ErrMapInptsXAxis.StartPos = _currentToolhead._x.ConvertToCounts(startX);
             ErrMapInptsXAxis.NumberOfRows = xN;
-            ErrMapInptsXAxis.Increment = (int)xInc * mm2cnts;
+            ErrMapInptsXAxis.Increment = _currentToolhead._x.ConvertToCounts(xInc);
 
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
 
             ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = (int)startY * mm2cnts;
+            ErrMapInptsYAxis.StartPos = _currentToolhead._y.ConvertToCounts(startY);
             ErrMapInptsYAxis.NumberOfRows = yN;
-            ErrMapInptsYAxis.Increment = (int)yInc * mm2cnts;
+            ErrMapInptsYAxis.Increment = _currentToolhead._y.ConvertToCounts(yInc);
 
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
@@ -480,9 +480,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsZAxis.StartPos = 0;
             ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = (int)TopoDisipationDistance * mm2cnts;
+            ErrMapInptsZAxis.Increment = _currentToolhead._z.ConvertToCounts(TopoDisipationDistance);
 
-            int[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
+            double[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
 
             // Send the grid values to the controller. 
             _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);

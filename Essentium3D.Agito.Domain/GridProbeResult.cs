@@ -21,13 +21,12 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         /// <param name="triggerDistance"></param>
         /// <returns></returns>
-        public int[] ToErrorMapTableArray(double triggerDistance = 0.0)
+        public double[] ToErrorMapTableArray(double triggerDistance = 0.0)
         {
-            ProbeMatrix += triggerDistance;
-            ProbeMatrix *= 1000; // Puts the values in counts
+            ProbeMatrix -= triggerDistance;
             double[] rowMajor = ProbeMatrix.ToRowMajorArray();
             //int[] ProbeMatCnts =
-            return rowMajor.Select(d => (int)d).ToArray();
+            return rowMajor;//.Select(d => (int)d).ToArray();
             //return ProbeMatrix.ToRowMajorArray();
         }
 
