@@ -84,9 +84,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Y0.Enable();
             Z1.Enable();
             E0.Disable();
-            
+
             // Make sure mapping isnt applied while sampling
-            _currentToolhead._z.ErrorMap.Disable();
+            TopoEnable = false;
 
             // Open up negative position limit on Z axis during ABL. 
             Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
@@ -363,8 +363,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             // Make sure mapping isnt applied while sampling
-            _currentToolhead._z.ErrorMap.Disable();
-            
+            TopoEnable = false;
+
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
 
@@ -456,10 +456,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead._z.Disable();
 
             int mm2cnts = 1000;
+            TopoDisipationDistance = BedFindParameters.ZTopoDisipationPos;
 
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
 
-            ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;//PortId.A;
+            ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsXAxis.StartPos = (int)startX * mm2cnts;
             ErrMapInptsXAxis.NumberOfRows = xN;
@@ -479,7 +480,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsZAxis.StartPos = 0;
             ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = (int)BedFindParameters.ZTopoDisipationPos * mm2cnts;
+            ErrMapInptsZAxis.Increment = (int)TopoDisipationDistance * mm2cnts;
 
             int[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
 
@@ -487,13 +488,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
             // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
 
-            //_currentToolhead._z.ErrorMap.Enable();
+            // Disable topo after writing parameters to controller.
+            TopoEnable = false;
 
-            _currentToolhead._z.ErrorMap.Disable(); // Disable so Z axis compensation does not affect other process, enable later in state machine.  
-            
             // Disable Z axis to allow for writing controller parameters. 
             _currentToolhead._z.Enable();
         }
+
 
         /// <summary>
         /// Probe space in a n*

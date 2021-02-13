@@ -15,6 +15,11 @@ namespace Essentium3D.Agito.Core.Features
 
         #region Properties
         /// <summary>
+        /// Stores if Topo is enabled so we dont have to query the CNC every time. 
+        /// </summary>
+        public bool IsTopoEnabled { get; private set; }
+
+        /// <summary>
         /// Enable/Disable the error correction/mapping defines its mode (1D, 2D or 3D).
         /// </summary>
         MapType Type
@@ -353,7 +358,7 @@ namespace Essentium3D.Agito.Core.Features
                 return 2;
             }
         }
-
+        
         public void Enable()
         {
             _axis.Disable();
@@ -361,6 +366,7 @@ namespace Essentium3D.Agito.Core.Features
             Type = _desiredMapType;
             _axis.Enable();
             Thread.Sleep(500);
+            IsTopoEnabled = true;
         }
 
         public void Disable()
@@ -370,6 +376,7 @@ namespace Essentium3D.Agito.Core.Features
             Type = MapType.NoMapping;
             _axis.Enable();
             Thread.Sleep(500);
+            IsTopoEnabled = false;
         }
 
         #endregion

@@ -277,6 +277,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void StartABL();
         /// <summary>
+        /// Enables or disables topo
+        /// </summary>
+        bool TopoEnable { get; set; }
+        /// <summary>
+        /// Set the topo disipation distance.
+        /// </summary>
+        double TopoDisipationDistance { get; set; }
+        /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file.
         /// </summary>
         void BedMapping(int toolHead = 0);

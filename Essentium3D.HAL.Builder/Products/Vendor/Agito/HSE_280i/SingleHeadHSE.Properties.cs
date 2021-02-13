@@ -49,6 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public int ActiveToolHeadId { get; set; } = 0;
 
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
+        public double TopoDisipationDistance { get => BedFindParameters.ZTopoDisipationPos; set => BedFindParameters.ZTopoDisipationPos = value; }
         #endregion
 
         #region Status Properties
@@ -306,6 +307,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 else
                     return _currentToolhead.Speed;
+            }
+        }
+
+        public bool TopoEnable
+        {
+            get
+            {
+                return _currentToolhead._z.ErrorMap.IsTopoEnabled;
+            }
+            set
+            {
+                if (value)
+                    _currentToolhead._z.ErrorMap.Enable();
+                else
+                    _currentToolhead._z.ErrorMap.Disable();
             }
         }
         #endregion
