@@ -587,7 +587,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
 
-            return Math.Abs((setpoint - temp) / setpoint) < percentThreshold / 100.0;
+            return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
         }
 
         public void StopAxis(HSE_AxisID axisId)
