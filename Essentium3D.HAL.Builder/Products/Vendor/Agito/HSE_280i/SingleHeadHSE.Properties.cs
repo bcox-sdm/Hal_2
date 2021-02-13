@@ -1,15 +1,10 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.Agito.Core.Segments;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using MathNet.Numerics;
-using System;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using System.Collections.Generic;
-using Essentium3D.HAL.Builder.Domain;
 using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
@@ -117,11 +112,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
-                if (_segmentTotal == 0)
+                if (_gcodeTotal == 0)
                 {
                     return 0.0;
                 }
-                return StatusHandler.CNCStatus.InMotionId.Value / (double)_segmentTotal * 100.0;
+                return _gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0;
             }
         }
         #endregion
@@ -207,10 +202,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion
 
         #region Private Properties
-
-        private List<CNCSegment> _segmentList = new List<CNCSegment>();
-
-        private int _segmentTotal { get; set; } = 0;
+        
+        private int _gcodeTotal { get; set; } = 0;
 
         internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
 

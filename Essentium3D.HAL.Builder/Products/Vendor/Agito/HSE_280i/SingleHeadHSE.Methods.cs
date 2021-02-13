@@ -2,10 +2,10 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
@@ -160,12 +160,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             Controller2.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_RESET_Z}", ON_OFF.ON);
             //TODO: Remove while loop
-            //Logger.WriteLine($"Reseting Sync Axes...");
+            Logger.WriteLine($"Resetting Sync Axes...");
             int counter = 0;
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller2.GetRegister<bool>($"{Controller102_Registers.AXES_RESET_Z}"))
             {
                 counter++;
-                if (counter++ > 3)
+                if (counter++ > 6)
                     throw new Exception("Reset Sync Axes  not successful");
                 Thread.Sleep(300);
             }
@@ -540,8 +540,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int counter = 0;
             while (IsSynchronized)
             {
-                Thread.Sleep(100);
-                if (counter++ > 3)
+                Thread.Sleep(300);
+                if (counter++ > 6)
                     throw new Exception("Not possible to Abort Sync Axes");
             }
             _toolHeads.ForEach(th => th.ConfigureRTD());
@@ -678,8 +678,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool CheckAxesErrors() => Controller0.AxesError | Controller2.AxesError;
 
         public string ReportPrintProgress()
-        {
-            return $"{StatusHandler.CNCStatus.InMotionId.RawValue}/{StatusHandler.CNCStatus.LastInBufferId.RawValue}/{_segmentTotal}";
+        { return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / Last Loaded Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / Total Gcode {_gcodeTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)
