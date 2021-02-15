@@ -750,7 +750,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
-
         private static void ConfigureLogger(Controller controller)
         {
             controller.DataLogger.Gap = controller.DefaultConfiguration.DataLoggerGap;
@@ -758,5 +757,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.UploadRefreshPeriod = controller.DefaultConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
+
     }
 }

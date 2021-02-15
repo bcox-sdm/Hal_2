@@ -172,6 +172,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.VacuumError = miscStatus.VacuumBed.Value ? miscStatus.PressureSensor.Value : false;
             im.VacuumOnOff = miscStatus.VacuumBed.Value;
+            im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
             im.SubStatus = null;
 
@@ -891,7 +892,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Lights(bool Enable)
         {
-            throw new NotImplementedException();
+            _product.BuildVolumeLights1.Set(Enable);
+            _product.BuildVolumeLights2.Set(Enable);
         }
 
         public void Vacuum(bool Enable)
