@@ -136,6 +136,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         
         public IPrinterStatus GetStatus()
         {
+            IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
             PrinterStatus im = new PrinterStatus();
 
             // kludge to latch HMI methods to display nicely
@@ -168,6 +169,9 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.BedTarget = 60;
             im.Ir1Target = 20;
             im.Ir2Target = 20;
+
+            im.VacuumError = miscStatus.VacuumBed.Value ? miscStatus.PressureSensor.Value : false;
+            im.VacuumOnOff = miscStatus.VacuumBed.Value;
 
             im.SubStatus = null;
 
@@ -892,7 +896,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Vacuum(bool Enable)
         {
-            throw new NotImplementedException();
+            _product.VacuumBed.Set(Enable);
         }
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
