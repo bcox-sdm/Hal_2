@@ -35,7 +35,8 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Indicates if CNC motion is Paused.
         /// </summary>
-        public bool IsPaused { get; internal set; } = false;
+        //public bool IsPaused { get; internal set; } = false;
+        public bool IsPaused => _messenger.GetParameter<bool>($"CNC{this.Id}Pause");
 
 
         /// <summary>

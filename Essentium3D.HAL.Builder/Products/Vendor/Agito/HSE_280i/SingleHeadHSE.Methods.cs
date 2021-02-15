@@ -2,10 +2,10 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
@@ -277,7 +277,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
                 PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
-                Pause = false,
+                Pause = IsPrintPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>( new LimitValues[] {
                     new LimitValues {
@@ -392,6 +392,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z2.Disable();
             Z3.Disable();
 
+            // Set limits_currentToolhead
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+
             //Set home positions
             Z1.SetPosition(MachineParameters.ZHomePosition);
             Z2.SetPosition(MachineParameters.ZHomePosition);
@@ -401,11 +406,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Enable();
             Z2.Enable();
             Z3.Enable();
-
-            // Set limits_currentToolhead
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
             
             SyncAxes_Reset();
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
@@ -579,6 +579,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return 0.0;
         }
 
+        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1)
+        {
+            // default to active toolhead
+            toolhead = toolhead == -1 ? _currentToolhead.getId() : toolhead;
+
+            double temp = ToolHeads[toolhead].Heater.GetTemp();
+            double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
+
+            return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
+        }
+
         public void StopAxis(HSE_AxisID axisId)
         {
             Axis axis = GetAxisByAxisId(axisId);
@@ -667,8 +678,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool CheckAxesErrors() => Controller0.AxesError | Controller2.AxesError;
 
         public string ReportPrintProgress()
-        {
-            return $"{StatusHandler.CNCStatus.InMotionId.RawValue}/{StatusHandler.CNCStatus.LastInBufferId.RawValue}/{_segmentTotal}";
+        { return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / Last Loaded Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / Total Gcode {_gcodeTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)

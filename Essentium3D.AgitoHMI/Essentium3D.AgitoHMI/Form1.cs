@@ -1,24 +1,22 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Newtonsoft.Json;
 using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Text;
 using System.ComponentModel;
-using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
-using System.Linq;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Configuration;
-using Newtonsoft.Json;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -342,7 +340,7 @@ namespace Essentium3D.AgitoHMI
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private async void btnPrint_Click(object sender, EventArgs e)
+        private void btnPrint_Click(object sender, EventArgs e)
         {
            
             EnableUIButtons(false);
@@ -366,7 +364,7 @@ namespace Essentium3D.AgitoHMI
             product.EnableHeater();
             product.ActiveToolHeadId = currentActiveToolhead;
 
-            await Task.Run(() =>
+            Task.Run(() =>
             {
 
                 product.StartCNC();
@@ -389,11 +387,12 @@ namespace Essentium3D.AgitoHMI
                         Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                     }
                 }
+                ((SingleHeadHSE)product).CloseGCodeStream();
             });
 
 
             //DisableAllHozzles();
-            EnableUIButtons(true);
+            //EnableUIButtons(true);
         }
 
         private void DisableAllHozzles()
@@ -837,7 +836,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                product.ResumeCNC();
+                product.UnPauseCNC();
                 Logger.WriteLine("Resume CNC");
             }
             catch (Exception ex)

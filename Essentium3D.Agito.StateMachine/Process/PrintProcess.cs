@@ -20,6 +20,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
@@ -94,6 +95,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             DoorOpenStateConfiguration.Configure(_product, Machine);
             StartedStateConfiguration.Configure(_product, Machine);
             StartedHomingStateConfiguration.Configure(_product, Machine);
+            PausingStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
@@ -179,6 +181,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             switch (CurrentState)
             {
                 case MainState.RUNNING:
+                    TimeTrackerSingleton.Instance.RunningPrinting();
                     im.Status = StateEnum.ST_RUNNING;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
@@ -210,6 +213,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
+                    im.Error.Description = _product.ReportAxisError();
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
                 case MainState.BED_LEVELING:
@@ -222,10 +226,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.CONNECTING:
                     im.Status = StateEnum.ST_STARTING;
                     break;
+                case MainState.PAUSING:
+                    im.Status = StateEnum.ST_STOPPING;
+                    break;
                 default:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
-                    //im.ElapsedPrintingTime = 0;
                     break;
             }
             return im;
@@ -376,8 +382,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Pause()
         {
-            //_product.PauseCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            TimeTrackerSingleton.Instance.Pause();
+            Fire(MainTrigger.Pause);
         }
 
         /// <summary>
@@ -437,8 +443,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Resume()
         {
-            //_product.ResumeCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            TimeTrackerSingleton.Instance.Resume();
+            Fire(MainTrigger.Resume);
         }
 
         /// <summary>
@@ -495,8 +501,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             throw new NotImplementedException();
         }
-
-        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
 
         /// <summary>
         ///
@@ -702,13 +706,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.FeedrateOverride = (int)percentage; //need to do some testing to figure out how to handle this cast properly
         }
 
-        /* 
-        public void Park()
-        {
-            Park();
-        }
-        */
-
         /// <summary>
         ///
         /// </summary>
@@ -904,6 +901,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
         {
+            TimeTrackerSingleton.Instance.Start();
             Start();
         }
 

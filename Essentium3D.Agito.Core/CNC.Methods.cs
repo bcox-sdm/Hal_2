@@ -41,17 +41,15 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void Pause()
         {
-            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 1, InvolvedAxes[0].PortIdChar))
-                IsPaused = true;
+            _messenger.SetParameter<int>($"CNC{ this.Id}Pause", 1, InvolvedAxes[0].PortIdChar);
         }
 
         /// <summary>
         /// If it was paused, it accelerates back to the desired vector speed of the active segment.
         /// </summary>
-        public void Resume()
+        public void Unpause()
         {
-            if (_messenger.SetParameter<int>($"CNC{ this.Id}Pause", 0, InvolvedAxes[0].PortIdChar))
-                IsPaused = false;
+            _messenger.SetParameter<int>($"CNC{ this.Id}Pause", 0, InvolvedAxes[0].PortIdChar);
         }
 
         /// <summary>
