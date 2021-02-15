@@ -163,6 +163,17 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Sensor used to calibrate X,Y,Z Toolhead offset
         /// </summary>
         IDigitalInput CalibrationSensor { get; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights
+        /// </summary>
+        IDigitalOutput BuildVolumeLights1 { get; set; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights
+        /// </summary>
+        IDigitalOutput BuildVolumeLights2 { get; set; }
+
         /// <summary>
         /// Controls the Vacuum Bed Pump 
         /// </summary>
