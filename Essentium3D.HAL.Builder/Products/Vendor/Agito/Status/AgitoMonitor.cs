@@ -12,16 +12,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
     public abstract class AgitoMonitor : IMonitor
     {
+        // IMonitor Properties
         public int RefreshCycle { get; set; }
         public Action OnCycleEnded { get; set; }
 
+        // Monitor variables
         private readonly Timer _Timer;
         private bool _Stopped;
 
+        // Bulk Message variables
         internal readonly List<Messenger> _messengers;
         internal List<IStatusItemBase> agitoStatusItems;
         List<List<IStatusItemBase>> _messengersItemsList = new List<List<IStatusItemBase>>();
         List<string> _BulkMessageList = new List<string>();
+
 
         public AgitoMonitor(List<Messenger> messengers, int refreshTime)
         {

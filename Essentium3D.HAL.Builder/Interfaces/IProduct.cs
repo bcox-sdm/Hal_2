@@ -33,7 +33,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains the BedFind parameters
         /// </summary>
         BedFindParametersType BedFindParameters { get; set; }
-
         #endregion
 
         #region User Properties
@@ -87,6 +86,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contatins all the status variables used for HMI
         /// </summary>
         IStatusHandler StatusHandler { get; set; }
+
+        /// <summary>
+        /// Manages all events and errors of the HAL layer and below
+        /// </summary>
+        IHAL_EventHandler EventHandler { get; set; }
 
         /// <summary>
         /// Returns the index of the current active toolhead

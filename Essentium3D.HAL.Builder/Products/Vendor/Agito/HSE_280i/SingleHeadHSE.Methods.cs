@@ -738,9 +738,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         private static void ConfigureLogger(Controller controller)
         {
-            controller.DataLogger.Gap = controller.DefaultConfiguration.DataLoggerGap;
-            controller.DataLogger.LogMode = controller.DefaultConfiguration.DataLoggerMode;
-            controller.DataLogger.UploadRefreshPeriod = controller.DefaultConfiguration.UploadRefreshPeriod;
+            controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
+            controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
+            controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
     }

@@ -15,6 +15,49 @@ namespace Essentium3D.Agito.Core.Features
     {
         private Messenger _messenger;
 
+        internal ThreadState ProgStat_1 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[1]");
+        internal ThreadState ProgStat_2 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[2]");
+        internal ThreadState ProgStat_3 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[3]");
+        internal ThreadState ProgStat_4 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[4]");
+        internal ThreadState ProgStat_5 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[5]");
+        internal ThreadState ProgStat_6 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[6]");
+        internal ThreadState ProgStat_7 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[7]");
+        internal ThreadState ProgStat_8 => (ThreadState)_messenger.GetParameter<int>($"ProgStat[8]");
+        /// <summary>
+        /// Return an array with all the User Program Status
+        /// </summary>
+        public ThreadState[] ProgStat => new ThreadState[] { ProgStat_1, ProgStat_2, ProgStat_3, ProgStat_4, ProgStat_5, ProgStat_6, ProgStat_7, ProgStat_8 };
+
+
+        internal AgitoErrors ProgError_1 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[1]");
+        internal AgitoErrors ProgError_2 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[2]");
+        internal AgitoErrors ProgError_3 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[3]");
+        internal AgitoErrors ProgError_4 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[4]");
+        internal AgitoErrors ProgError_5 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[5]");
+        internal AgitoErrors ProgError_6 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[6]");
+        internal AgitoErrors ProgError_7 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[7]");
+        internal AgitoErrors ProgError_8 => (AgitoErrors)_messenger.GetParameter<int>($"ProgError[8]");
+        /// <summary>
+        /// Return an array with all the User Program Errors
+        /// </summary>
+        public AgitoErrors[] ProgError => new AgitoErrors[] { ProgError_1, ProgError_2, ProgError_3, ProgError_4, ProgError_5, ProgError_6, ProgError_7, ProgError_8 };
+
+        /// <summary>
+        /// Returns the program information
+        /// </summary>
+        public string ProgInfo {
+            get
+            {
+                var response = _messenger.SendMessage(new AAComm.Services.AACommMessage("AProgInfo"));
+                if(!response.IsError)
+                {
+                    return response.MsgReceived.Split('\n')[7];
+                }
+                return "Error reading UP version";
+            }
+        }
+
+
         /// <summary>
         /// Constructor to initialize UPManager
         /// </summary>
@@ -70,6 +113,8 @@ namespace Essentium3D.Agito.Core.Features
             ResetAll();
             RunMainTask();
         }
+
+        
         #endregion
     }
 }

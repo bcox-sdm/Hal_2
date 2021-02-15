@@ -15,7 +15,7 @@ namespace Essentium3D.HAL.Builder.Domain
         /// <summary>
         /// Contains the reported events by the Axis
         /// </summary>
-        public HSE_AxisCodes EventCode { get; internal set; }
+        public HSE_AxisErrorCodes EventCode { get; internal set; }
         /// <summary>
         /// Vendor Code
         /// </summary>

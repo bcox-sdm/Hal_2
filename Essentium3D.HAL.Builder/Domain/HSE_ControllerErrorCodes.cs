@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Domain
 {
-    public enum HSE_ControllerEvents
+    public enum HSE_ControllerErrorCodes
     {
-        NO_EVENT,
+        NO_ERROR,
         DISCONNECTION,
         USER_PROGRAM_ERROR,
     }

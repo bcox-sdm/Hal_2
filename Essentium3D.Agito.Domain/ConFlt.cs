@@ -114,8 +114,37 @@ namespace Essentium3D.Agito.Domain
 		AMP_TYPE_NOT_SUPPORTED = 1053,
 		[Description(" At least one required phase of the AC Power inputs was cut off")]
 		AC_POWER_PHASE_CUTOFF = 1054,
+		[Description(" Position error exceeds limit in open-loop")]
+		HIGH_POS_ERR_OL = 1055,
+		[Description(" Velocity error exceeds limit in open-loop")]
+		HIGH_VEL_ERR_OL = 1056,
+		[Description(" Force error exceeds limit in open-loop")]
+		HIGH_FORCE_ERR_OL = 1057,
+		[Description(" Undervoltage detected on 10.5v supply (8v threshold)")]
+		UNDERVOLTAGE = 1058,
+		[Description(" Over current detected on motor C")]
+		OVERCURR_C = 1059,
+		[Description(" Product temperature (BoardTemp) too high")]
+		HIGH_BOARD_TEMP = 1060,
+		[Description(" Objet: Bus voltage emergency by FPGA")]
+		BUS_VOLTAGE_FAULT = 1080,
+		[Description(" Objet: Sticky bits detected by FPGA")]
+		STICKY_PULSES = 1081,
+		[Description(" SPARK: Kill input switch was detected")]
+		KILL_INPUT = 1180,
+		[Description(" User1: Gear tracking error too high")]
+		GEAR_TRACKING_ERROR = 1300,
+		[Description(" Phase A current too high, detected by FPGA")]
+		PHASE_A_CURRENT_FW = 1301,
+		[Description(" Phase B current too high, detected by FPGA")]
+		PHASE_B_CURRENT_FW = 1302,
+		[Description(" Phase C current too high, detected by FPGA")]
+		PHASE_C_CURRENT_FW = 1303,
+		[Description(" Allegro fault output was activated")]
+		ALEGRO_FAULT = 1304,
+		[Description(" FPGA shut down the 28v")]
+		V28_NO_REASON = 1305,
 
 
-
-    }
+	}
 }

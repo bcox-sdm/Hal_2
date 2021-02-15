@@ -8,20 +8,23 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    interface IEventHandler : IMonitor
+    public interface IHAL_EventHandler : IMonitor
     {
         /// <summary>
         /// Contains the Initial Parameters loaded and Build time
         /// </summary>
         EventParametersType Configuration { get; set; }
-
-        List<HSE_AxisEvent> AxesEvents { get; }
         HSE_Events Events { get; }
-        HSE_HALEvents SoftwareEvent { get; }
+        List<IToolHeadAlarms> ToolHeadAlarmsList { get; } 
+        List<IControllerAlarm> ControllerAlarmList { get; }
+        ISyncAxesAlarms SyncAxesAlarms { get; }
+        IPeripheralsAlarms PeripheralsAlarms { get;}
 
+        // Trigger Events
         event EventHandler<string> NonCriticalEvent;
         event EventHandler<string> CriticalEvent;
 
+        // TODO: Check if needed
         string ReportVendorSpecificError();
         void ClearLatchedErrors();
 

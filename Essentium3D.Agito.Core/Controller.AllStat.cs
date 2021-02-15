@@ -44,7 +44,7 @@ namespace Essentium3D.Agito.Core
             {
                 if (Messenger.MessageMode == SyncMode.SYNC & this.IsConnected)
                 {
-                    if (DefaultConfiguration.UseSingleAxesAllStat ?? false)
+                    if (InitialConfiguration.UseSingleAxesAllStat ?? false)
                     {
                         // All Axes AllStat
                         foreach (Axis axis in AxesList)

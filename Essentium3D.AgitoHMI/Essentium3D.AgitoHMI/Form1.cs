@@ -698,6 +698,15 @@ namespace Essentium3D.AgitoHMI
                 IBedStatus statusBed = product.StatusHandler.BedStatus;
                 IMiscStatus miscStatus = product.StatusHandler.MiscStatus;
 
+                //Alarms
+                IHAL_EventHandler alarms = product.EventHandler;
+                ISyncAxesAlarms alarmsSyncAxes = product.EventHandler.SyncAxesAlarms;
+                IToolHeadAlarms alarmsT0 = product.EventHandler.ToolHeadAlarmsList[0];
+                IToolHeadAlarms alarmsT1 = product.EventHandler.ToolHeadAlarmsList[1];
+                IControllerAlarm alarmsController101 = product.EventHandler.ControllerAlarmList[0];
+                IControllerAlarm alarmsController103 = product.EventHandler.ControllerAlarmList[1];
+                IPeripheralsAlarms alarmsPeripherals = product.EventHandler.PeripheralsAlarms;
+
                 string sbText = stringBuilder.ToString();
 
                 if (debugText.Text.Length != sbText.Length)
@@ -741,10 +750,10 @@ namespace Essentium3D.AgitoHMI
 
                     lbSyncStatus.Invoke((MethodInvoker)delegate ()
                     {
-                        lbSyncStatus.Text = $"{statusBed.IsSynchronized.Value}";
-                        lbSyncStatus.ForeColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.Black;
-                        jogPointZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
-                        jogRelativeZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
+                        lbSyncStatus.Text = $"{alarmsSyncAxes.IsSynchronized.Value}";
+                        lbSyncStatus.ForeColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.Black;
+                        jogPointZ.BackColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.White;
+                        jogRelativeZ.BackColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.White;
                     });
                     
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
@@ -772,14 +781,14 @@ namespace Essentium3D.AgitoHMI
 
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHeadId].HozzleSafety.Value}";
+                        lbRelay.Text = $@"{alarms.ToolHeadAlarmsList[product.ActiveToolHeadId].HozzleSafety.Value}";
                     });
 
                     //Sensors
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
-                    lbPressureVal.Text = $@"{miscStatus.PressureSensor.Value}";
+                    lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{miscStatus.VacuumBed.Value}";
                 }
             }

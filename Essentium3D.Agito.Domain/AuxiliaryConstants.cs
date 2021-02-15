@@ -24,5 +24,6 @@ namespace Essentium3D.Agito.Domain
         public const int SEGMENT_OVERHEAD_SIZE = 3;
         public const int CONTROLLER_PERIOD = 65536;
         public const double milliA_TO_A_MULTIPLIER = 0.001;
+        public const int NUM_OF_THREADS = 8;
     }
 }

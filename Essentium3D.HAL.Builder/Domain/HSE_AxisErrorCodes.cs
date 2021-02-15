@@ -10,7 +10,7 @@ namespace Essentium3D.HAL.Builder.Domain
     /// Enumeration that contains the Axis codes of the machine
     /// </summary>
     [Flags]
-    public enum HSE_AxisCodes
+    public enum HSE_AxisErrorCodes
     {
         NO_ERROR = 0,
         OVER_VOLTAGE = 1 << 0,
@@ -26,7 +26,19 @@ namespace Essentium3D.HAL.Builder.Domain
         VELOCITY_ERROR = 1 << 10,
         COMMUTATION_ERROR = 1 << 11,
         CONNECTION_ERROR = 1 << 12,
-        VENDOR_INTERNAL_ERROR = 1 << 13
+        VENDOR_INTERNAL_ERROR = 1 << 13,
+        SHORT_PHASE = 1 << 14,
+        USER_ABORT = 1 << 15,
+        PHASE_OVER_CURRENT = 1 << 16,
+        BUS_VOLTAGE_ERROR = 1 << 17,
+        AC_POWER_ERROR = 1 << 18,
+        STO_ERROR = 1 << 19,
+        EXTERNAL_FAULT = 1 << 20,
+        CNC_MOTION_ERROR = 1 << 21,
+        IO_ERROR = 1 << 22,
+        MOTOR_OVERCURRENT = 1 << 23,
+        DRIVER_OVERCURRENT = 1 << 24,
+        MOTOR_STUCK = 1 << 25
     }
     
 }

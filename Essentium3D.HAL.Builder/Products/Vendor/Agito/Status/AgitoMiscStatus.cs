@@ -9,7 +9,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     public class AgitoMiscStatus : IMiscStatus
     {
         public IStatusItem<bool> CalibrationSensor { get; private set; }
-        public IStatusItem<bool> PressureSensor { get; private set; }
         public IStatusItem<bool> VacuumBed { get; private set; }
         public IStatusItem<bool> MCodeBedRequest { get; private set; }
         public IStatusItem<int> MCodeBedSetPoint { get; private set; }
@@ -36,9 +35,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             CalibrationSensor = new AgitoStatusItem<bool>(calibrationSensor.Axis, "DInPort", x => (x & (1 << calibrationSensor.InputNum - 1)) != 0);
 
 
-            DigitalInput pressureSensor = _product.PressureAlarm as DigitalInput;
-
-            PressureSensor = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
 
 
             DigitalOutput vacuumBed = _product.VacuumBed as DigitalOutput;
@@ -57,7 +53,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
                 CalibrationSensor,
-                PressureSensor,
                 VacuumBed,
                 MCodeBedRequest,
                 MCodeBedSetPoint,

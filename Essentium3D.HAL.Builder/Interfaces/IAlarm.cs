@@ -4,12 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Domain
+namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public enum HSE_HALEvents
+    public interface IAlarm
     {
-        NO_EVENT,
-        SYNC_AXIS_ERROR,
+        string ReportVendorError();
     }
 }
-
