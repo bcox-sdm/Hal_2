@@ -495,6 +495,76 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead._z.Enable();
         }
 
+        /// <summary>
+        /// Read stored values from config and send to controller for topo
+        /// </summary>
+        public void TopoDataWrite(int toolHead = 0, bool averageMaps = false)
+        {
+            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
+
+
+            // Make toolHead an enum in agito domain. 
+            // Make MainOrAux read from config
+            if (averageMaps)
+            {
+                // Even though Y start and Z start are the same between if statements, want to keep both dedinitions because the ConvertToCounts could change.
+                ErrMapInptsXAxis.PortID = T0._x.PortId;
+                ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+                ErrMapInptsXAxis.StartPos = T0._x.ConvertToCounts(T0.MappingXStart); // Default to T0 X start. 
+                ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
+                ErrMapInptsXAxis.Increment = T0._x.ConvertToCounts(BedFindParameters.IncrementX);
+
+                ErrMapInptsYAxis.PortID = T0._y.PortId;
+                ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+                ErrMapInptsYAxis.StartPos = T0._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
+                ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];                   
+                ErrMapInptsYAxis.Increment = T0._y.ConvertToCounts(BedFindParameters.IncrementY);
+
+                ErrMapInptsZAxis.PortID = T0._z.PortId;
+                ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
+                ErrMapInptsZAxis.StartPos = 0;
+                ErrMapInptsZAxis.NumberOfRows = 2;
+                ErrMapInptsZAxis.Increment = T0._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
+            }
+            else
+            {
+                ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
+                ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+                ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+                ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
+                ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX);
+
+                ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
+                ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+                ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
+                ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];
+                ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY);
+
+                ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
+                ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
+                ErrMapInptsZAxis.StartPos = 0;
+                ErrMapInptsZAxis.NumberOfRows = 2;
+                ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
+            }
+
+            // Disable Z axis to allow for writing controller parameters. 
+            _currentToolhead._z.Disable();
+
+
+            double[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
+
+            // Send the grid values to the controller. 
+            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
+
+            // Disable topo after writing parameters to controller.
+            TopoEnable = false;
+
+            // Disable Z axis to allow for writing controller parameters. 
+            _currentToolhead._z.Enable();
+        }
 
         /// <summary>
         /// Probe space in a n*
