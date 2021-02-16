@@ -110,6 +110,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                     }
                 }
                 );
+
+
             }
             catch (Exception ex)
             {

@@ -84,12 +84,50 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         public string ReportVendorSpecificError()
         {
-            throw new NotImplementedException();
+            StringBuilder sb = new StringBuilder();
+            ToolHeadAlarmsList.ForEach(t => sb.Append(t.ReportVendorError()));
+            ControllerAlarmList.ForEach(c => sb.Append(c.ReportVendorError()));
+            sb.Append(SyncAxesAlarms.ReportVendorError());
+            sb.Append(PeripheralsAlarms.ReportVendorError());
+            return sb.ToString();
         }
 
         public void ClearLatchedErrors()
         {
-            throw new NotImplementedException();
+            Events = HSE_Events.NO_EVENT;
+            _latchNonCritialError = false;
+            _latchCritialError = false;
         }
+
+        private bool _latchNonCritialError;
+        private bool _latchCritialError;
+        
+        /// <summary>
+        /// Trigger Non Critical Event
+        /// </summary>
+        /// <param name="error"></param>
+        protected virtual void OnNonCriticalErrorEvent(string error)
+        {
+            if (!_latchNonCritialError)
+            { 
+                _latchNonCritialError = true; 
+                NonCriticalEvent?.Invoke(this, error);
+            }
+        }
+            
+
+        /// <summary>
+        /// Trigger Critical Event
+        /// </summary>
+        /// <param name="error"></param>
+        protected virtual void OnCriticalErrorEvent(string error)
+        {
+            if (!_latchCritialError)
+            {
+                _latchCritialError = true;
+                CriticalEvent?.Invoke(this, error);
+            }
+        }
+
     }
 }
