@@ -1,15 +1,10 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.Agito.Core.Segments;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using MathNet.Numerics;
-using System;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using System.Collections.Generic;
-using Essentium3D.HAL.Builder.Domain;
 using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
@@ -80,6 +75,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool IsPrinting => Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
 
+        public bool IsCNCPaused => Controller0.CNCA.IsPaused;
+
         public bool IsHoming
         {
             get
@@ -116,11 +113,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
-                if (_segmentTotal == 0)
+                if (_gcodeTotal == 0)
                 {
                     return 0.0;
                 }
-                return StatusHandler.CNCStatus.InMotionId.Value / (double)_segmentTotal * 100.0;
+                return _gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0;
             }
         }
         #endregion
@@ -206,10 +203,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion
 
         #region Private Properties
-
-        private List<CNCSegment> _segmentList = new List<CNCSegment>();
-
-        private int _segmentTotal { get; set; } = 0;
+        
+        private int _gcodeTotal { get; set; } = 0;
 
         internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
 
@@ -221,6 +216,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #region Peripheral properties
 
         public IDigitalInput CalibrationSensor { get; internal set; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights 
+        /// </summary>
+        public IDigitalOutput BuildVolumeLights1 { get; set; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights 
+        /// </summary>
+        public IDigitalOutput BuildVolumeLights2 { get; set; }
+
         /// <summary>
         /// Controls the Vacuum Bed Pump 
         /// </summary>
@@ -325,6 +331,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
         #endregion
+
+        public bool IsPrintPaused
+        {
+            get => Messenger0.GetRegister<bool>(Controller101_Registers.PRINT_PAUSED);
+            set => Messenger0.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value);
+        }
 
     }
 }

@@ -23,6 +23,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register CncRatio { get; set; }
         public Register CncKValue { get; set; }
 
+        private Queue<int> SavedRegisterValues;
+
         public HSE_AxisID ID { get; }
 
         public void SetRegisters()
@@ -43,6 +45,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public AgitoExtruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID extruderID) : base(configuration, messenger)
         {
             Registers = new List<Register>();
+            SavedRegisterValues = new Queue<int>();
             ID = extruderID;
         }
 
@@ -50,6 +53,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public void SetPosition(double position)
         {
             base.SetPosition(position, useEncoder: false);
+        }
+
+        /// <summary>
+        /// Push CNC registers so that they'll be preserved during PTP modes during
+        /// pauses and routines
+        /// </summary>
+        public void PushRegisters()
+        {
+            foreach (Register r in Registers)
+            {
+                SavedRegisterValues.Enqueue(Messenger.GetRegister<int>(r.ToString()));
+            }
+        }
+
+        /// <summary>
+        /// Pop CNC registers so we continue a CNC routine after PTP mode
+        /// </summary>
+        public void PopRegisters(bool usePTP = true)
+        {
+            foreach (Register r in Registers)
+            {
+                Messenger.SetRegister<int>(r.ToString(), SavedRegisterValues.Dequeue());
+            }
+            if (usePTP)
+            {
+                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)1);
+            }
+            else
+            {
+                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)2);
+            }
         }
     }
 }

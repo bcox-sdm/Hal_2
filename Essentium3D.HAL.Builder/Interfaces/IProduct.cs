@@ -163,6 +163,17 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Sensor used to calibrate X,Y,Z Toolhead offset
         /// </summary>
         IDigitalInput CalibrationSensor { get; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights
+        /// </summary>
+        IDigitalOutput BuildVolumeLights1 { get; set; }
+
+        /// <summary>
+        /// Controls the Build Volume Lights
+        /// </summary>
+        IDigitalOutput BuildVolumeLights2 { get; set; }
+
         /// <summary>
         /// Controls the Vacuum Bed Pump 
         /// </summary>
@@ -396,7 +407,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>
-        bool FillBuffer();
+        /// <param name="initialLoadCount">Number of segments to initially load before exiting to allow print to start</param>
+        bool FillBuffer(int initialLoadCount = 0);
 
         /// <summary>
         /// Returns the last sample value from the active toolhead
@@ -501,9 +513,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         int CNCFreeSpace { get; }
         /// <summary>
-        /// Stats the printing form CNC
+        /// Starts the printing from CNC
         /// </summary>
         void StartCNC();
+
+        /// <summary>
+        /// Starts the printing from CNC at last segment or segment specified
+        /// </summary>
+        void RestartCNC();
 
         /// <summary>
         /// Stops CNC motion at the end of current motion.
@@ -511,14 +528,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StopCNC();
 
         /// <summary>
-        /// Decrease speed to 0 along the trayectory of the CNC motion
+        /// Decrease speed to 0 along the trajectory of the CNC motion
         /// </summary>
         void PauseCNC();
 
         /// <summary>
         /// Resumes paused CNC motion
         /// </summary>
-        void ResumeCNC();
+        void UnPauseCNC();
 
         /// <summary>
         /// Executes a single buffered command on CNC motion
@@ -542,6 +559,23 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns></returns>
         string ReportPrintProgress();
 
+        /// <summary>
+        /// Is the printer paused during a print
+        /// </summary>
+        bool IsPrintPaused { get; set; }
+
+        /// <summary>
+        /// Save the print state
+        /// </summary>
+        void PushPrintState();
+
+        /// <summary>
+        /// Return the printer to the saved print state
+        /// This will move axes
+        /// </summary>
+        void PopPrintState();
+
+        bool IsHeaterAtTemp(double PercentThreshold = 5, int toolhead = -1);
         #endregion
     }
 }
