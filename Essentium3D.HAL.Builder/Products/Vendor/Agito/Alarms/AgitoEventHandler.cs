@@ -23,6 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public IPeripheralsAlarms PeripheralsAlarms { get; private set; }
         public EventParametersType Configuration { get; set; }
         public HSE_Events Events { get; private set; }
+        public HSE_Events DisableEvents { get; set; }
 
         #endregion
 
@@ -33,10 +34,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         private readonly List<Controller> _controllers;
         private readonly IProduct _product;
 
-        public event EventHandler<string> NonCriticalEvent;
-        public event EventHandler<string> CriticalEvent;
+        public event EventHandler<HAL_EventArgs> NonCriticalEvent;
+        public event EventHandler<HAL_EventArgs> CriticalEvent;
 
-        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration): base(messengers, configuration.EventRefreshPeriod)
+        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration) : base(messengers, configuration.EventRefreshPeriod)
         {
             Configuration = configuration;
             _toolHeads = toolheads;
@@ -44,6 +45,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _product = product;
             _syncAxes = syncAxes;
             _cnc = controllers[0].CNCA;
+            //Assign delegate
+            OnCycleEnded = CheckSystem;
         }
 
         internal override void InitializeLists()
@@ -51,7 +54,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             ToolHeadAlarmsList = new List<IToolHeadAlarms>();
             ControllerAlarmList = new List<IControllerAlarm>();
             base.InitializeLists();
-
         }
 
         internal override void CreateAgitoStatusItems()
@@ -59,12 +61,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             // ToolHead Alarms
             foreach (AgitoToolhead toolHead in _toolHeads)
             {
-                AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead);
-
+                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+                AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead, toolHead.ID == HSE_ToolHeadID.T0);
                 ToolHeadAlarmsList.Add(toolHeadAlarms);
                 agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-
             }
+
             // Controller Alarms
             foreach (Controller controller in _controllers)
             {
@@ -78,8 +80,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
             PeripheralsAlarms = new AgitoPeripheralsAlarms(_product);
             agitoStatusItems.AddRange((PeripheralsAlarms as AgitoPeripheralsAlarms).CreateStatusList());
-
-
         }
 
         public string ReportVendorSpecificError()
@@ -101,33 +101,273 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         private bool _latchNonCritialError;
         private bool _latchCritialError;
-        
+
         /// <summary>
         /// Trigger Non Critical Event
         /// </summary>
         /// <param name="error"></param>
-        protected virtual void OnNonCriticalErrorEvent(string error)
+        protected virtual void OnNonCriticalErrorEvent(HAL_EventArgs args)
         {
             if (!_latchNonCritialError)
-            { 
-                _latchNonCritialError = true; 
-                NonCriticalEvent?.Invoke(this, error);
+            {
+                _latchNonCritialError = true;
+                NonCriticalEvent?.Invoke(this, args);
             }
         }
-            
+
 
         /// <summary>
         /// Trigger Critical Event
         /// </summary>
         /// <param name="error"></param>
-        protected virtual void OnCriticalErrorEvent(string error)
+        protected virtual void OnCriticalErrorEvent(HAL_EventArgs args)
         {
             if (!_latchCritialError)
             {
                 _latchCritialError = true;
-                CriticalEvent?.Invoke(this, error);
+                CriticalEvent?.Invoke(this, args);
             }
         }
+
+        /// <summary>
+        /// Main function to validate system and create Alarms
+        /// </summary>
+        private void CheckSystem()
+        {
+            string Location = "";
+            StringBuilder sbMessage = new StringBuilder();
+
+            // General Axes Errors
+            foreach (IToolHeadAlarms thAlarm in ToolHeadAlarmsList)
+            {
+                if (thAlarm.AxisError)
+                {
+                    Events |= HSE_Events.AXES_ERRORS;
+                    Location = $"ToolHead {thAlarm.ID}";
+                    sbMessage.Append(thAlarm.ReportVendorError());
+                    continue;
+                }
+            }
+            // 
+            if (ToolHeadAlarmsList.Any(t => t.HozzleSafety.Value))
+            {
+                Events |= HSE_Events.HOZZLE_SAFETY_BOARD;
+                StringBuilder sb = new StringBuilder();
+                ToolHeadAlarmsList.FindAll(t => t.HozzleSafety.Value).ForEach(t => sb.Append($"Hozzle {t.ID}"));
+                Location = sb.ToString();
+                sbMessage.Append("Hozzle Temperature read is out of limits");
+            }
+            if (CheckEStop())
+            {
+                Events |= HSE_Events.E_STOP;
+                Location = "E-Stop";
+                sbMessage.Append("E-stop has been pressed");
+            }
+            if (CheckChamberBoard())
+            {
+                Events |= HSE_Events.FUSE_ERROR;
+                Location = "Chamber Board";
+                sbMessage.Append("Check High Voltage Fuse on Chamber board");
+            }
+
+            if (CheckSafetySystem() )
+            {
+                Events |= HSE_Events.SAFETY_SYSTEM;
+                Location = "Lid or Door";
+                sbMessage.Append("Lid or Door has been opened");
+            }
+
+            FuseError fuseError = CheckHighVoltageFuseError();
+            if (fuseError != FuseError.NO_FUSE_ERROR)
+            {
+                Events |= HSE_Events.FUSE_ERROR;
+                Location = $"High Voltage Fuse {fuseError}";
+                sbMessage.Append($"Check HV Fuse on {fuseError} ");
+            }
+
+            fuseError = CheckMidVoltageFuseError();
+            if (fuseError != FuseError.NO_FUSE_ERROR)
+            {
+                Events |= HSE_Events.FUSE_ERROR;
+                Location = $"Mid Voltage Fuse {fuseError}";
+                sbMessage.Append($"Check Mid Fuse on {fuseError} ");
+            }
+
+            // Filted DisabledEvents
+            Events &= ~DisableEvents;
+
+            // Trigger Critical or  Non Critical Event
+            switch (Events)
+            {
+                case HSE_Events.NO_EVENT:
+                    break;
+                case HSE_Events.E_STOP:
+                case HSE_Events.FUSE_ERROR:
+                case HSE_Events.SAFETY_SYSTEM:
+                case HSE_Events.COMMUNICATION:
+                    OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, sbMessage.ToString()));
+                    break;
+                case HSE_Events.VACUUM_BED_PRESSURE:
+                case HSE_Events.HOZZLE_SAFETY_BOARD:
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, sbMessage.ToString()));
+                    break;
+                case HSE_Events.AXES_ERRORS:
+                    //TODO Check AXES_ERRORS
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, sbMessage.ToString()));
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        #region Undervoltage Errors
+
+
+        //  NOT RELEVANT    X
+        //  UnderVoltage	1
+        //  Normal	        0
+
+
+
+        //  Errors                 X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3  
+        //  HIGH V T0 Fuse	        1	1	X   X   X   X   X   X	0	0	0   
+        //  HIGH V T1 Fuse          X   X   X   X	1	1	X   X	0	0	0   
+        //  HIGH V General Fuse	1	1	0	0	1	1	0	0	0	0	0   0
+
+        /// <summary>
+        /// Checks for High Voltage Fuse Error Logic 
+        /// </summary>
+        /// <returns></returns>
+        private FuseError CheckHighVoltageFuseError()
+        {
+            FuseError fuseError = FuseError.NO_FUSE_ERROR;
+            bool isFuseError_Zaxes = true;
+            isFuseError_Zaxes &= ((SyncAxesAlarms.Z2_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+            isFuseError_Zaxes &= ((SyncAxesAlarms.Z3_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+            if (isFuseError_Zaxes)
+            {
+                for (int i = 0; i < ToolHeadAlarmsList.Count; i++)
+                {
+                    bool isFuseError = isFuseError_Zaxes;
+                    isFuseError &= ((ToolHeadAlarmsList[i].X_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                    isFuseError &= ((ToolHeadAlarmsList[i].Y_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                    if (ToolHeadAlarmsList[i].EnableZMonitor)
+                        isFuseError &= ((ToolHeadAlarmsList[i].Z_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+                    if (isFuseError)
+                        return fuseError | (FuseError)(1 << i);
+                }
+            }
+            return fuseError;
+        }
+
+
+        //  Errors             X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        //  Chamber Fuse	    0	0	X   X	0	0	X   X	1	1	1
+
+        /// <summary>
+        /// Check for Chamber Board Fuse Error
+        /// </summary>
+        /// <returns></returns>
+        private bool CheckChamberBoard()
+        {
+            bool isChamberFuse = true;
+            foreach (IToolHeadAlarms th in ToolHeadAlarmsList)
+            {
+                isChamberFuse &= ((th.X_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+                isChamberFuse &= ((th.Y_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+                if (th.EnableZMonitor)
+                    isChamberFuse &= ((ToolHeadAlarmsList[0].Z_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+            }
+            isChamberFuse &= ((SyncAxesAlarms.Z2_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+            isChamberFuse &= ((SyncAxesAlarms.Z3_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+
+            return isChamberFuse;
+
+        }
+
+
+        //     Errors              X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        //     Safety system	    1	1	0	0	1	1	0	0	1	1	1
+
+        /// <summary>
+        /// Check for Safety System error based on Voltage Errors
+        /// </summary>
+        /// <returns></returns>
+        private bool CheckSafetySystem()
+        {
+            bool isSafetySystem = true;
+            foreach (IToolHeadAlarms th in ToolHeadAlarmsList)
+            {
+                isSafetySystem &= ((th.X_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                isSafetySystem &= ((th.Y_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                if (th.EnableZMonitor)
+                    isSafetySystem &= ((th.Z_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                isSafetySystem &= ((th.E_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+                isSafetySystem &= ((th.H_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+            }
+            isSafetySystem &= ((SyncAxesAlarms.Z2_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+            isSafetySystem &= ((SyncAxesAlarms.Z3_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+
+            return isSafetySystem;
+        }
+
+
+        //  Errors     X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        //  Estop	    1   1	1	1	1	1	1	1	1	1	1
+
+        /// <summary>
+        /// Check E Stop error based on Voltage Errors
+        /// </summary>
+        /// <returns></returns>
+        private bool CheckEStop()
+        {
+            bool isEstop = true;
+            foreach (var th in ToolHeadAlarmsList)
+            {
+                isEstop &= ((th.X_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                isEstop &= ((th.Y_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                if (th.EnableZMonitor)
+                    isEstop &= ((th.Z_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                isEstop &= ((th.E_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                isEstop &= ((th.H_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+            }
+            isEstop &= ((SyncAxesAlarms.Z2_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+            isEstop &= ((SyncAxesAlarms.Z3_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+
+            return isEstop;
+        }
+
+
+        //     Errors              X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        //     MID V T0 Fuse	    0	0	1	1	X	X	X   X   X   X   X
+        //     MID V T1 Fuse	    X	X	X   X	0	0	1	1	X   X   X
+        //     MID V General Fuse	0	0	1	1	0	0	1	1	X   X   X
+
+        /// <summary>
+        /// Checks for High Voltage Fuse Error Logic
+        /// </summary>
+        /// <returns></returns>
+        private FuseError CheckMidVoltageFuseError()
+        {
+            FuseError fuseError = FuseError.NO_FUSE_ERROR;
+            bool isFuseError_Zaxes = true;
+            if (isFuseError_Zaxes)
+            {
+                for (int i = 0; i < ToolHeadAlarmsList.Count; i++)
+                {
+                    bool isFuseError = isFuseError_Zaxes;
+                    isFuseError &= ((ToolHeadAlarmsList[i].X_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+                    isFuseError &= ((ToolHeadAlarmsList[i].Y_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
+                    isFuseError &= ((ToolHeadAlarmsList[i].E_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                    isFuseError &= ((ToolHeadAlarmsList[i].H_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
+                    if (isFuseError)
+                        return fuseError | (FuseError)(1 << i);
+                }
+            }
+            return fuseError;
+        }
+
+        #endregion
 
     }
 }

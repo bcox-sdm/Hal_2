@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Domain
         E_STOP = 1 << 1,
         SAFETY_SYSTEM = 1 << 2,
         FUSE_ERROR = 1 << 3,
-        SAFETY_BOARD = 1 << 4,
+        HOZZLE_SAFETY_BOARD = 1 << 4,
         ABL_TOUCH_SENSOR = 1 << 5,
         ABL_ITERATIONS = 1 << 6,
         COMMUNICATION = 1 << 7,

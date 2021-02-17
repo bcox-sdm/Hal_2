@@ -11,11 +11,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
     public class AgitoToolHeadAlarms : IToolHeadAlarms
     {
+        public HSE_ToolHeadID ID => _toolHead.ID;
         public HSE_AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value);
         public HSE_AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value);
         public HSE_AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value);
         public HSE_AxisErrorCodes E_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltE.Value);
         public HSE_AxisErrorCodes H_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH.Value);
+        public bool EnableZMonitor { get; }
+
+        public bool AxisError => (X_Errors != HSE_AxisErrorCodes.NO_ERROR) 
+            || (Y_Errors != HSE_AxisErrorCodes.NO_ERROR) 
+            || (Z_Errors != HSE_AxisErrorCodes.NO_ERROR)
+            || (E_Errors != HSE_AxisErrorCodes.NO_ERROR)
+            || (H_Errors != HSE_AxisErrorCodes.NO_ERROR);
 
         public IStatusItem<bool> HozzleSafety { get; private set; }
 
@@ -25,13 +33,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         internal AgitoStatusItem<ConFlt> ConFltE { get; private set; }
         internal AgitoStatusItem<ConFlt> ConFltH { get; private set; }
 
+
         private readonly AgitoToolhead _toolHead;
-        private readonly bool _enableZMonitor;
 
         public AgitoToolHeadAlarms(AgitoToolhead toolhead, bool enableZMonitor = true)
         {
             _toolHead = toolhead;
-            _enableZMonitor = enableZMonitor;
+            EnableZMonitor = enableZMonitor;
         }
 
         public List<IStatusItemBase> CreateStatusList()
@@ -54,7 +62,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 ConFltH,
                 HozzleSafety
             };
-            if (_enableZMonitor)
+            if (EnableZMonitor)
                 statusItems.Add(ConFltZ);
             return statusItems;
         }
@@ -75,7 +83,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 noError = false;
             }
 
-            if (_enableZMonitor && ConFltZ.Value != ConFlt.NO_FAULT)
+            if (EnableZMonitor && ConFltZ.Value != ConFlt.NO_FAULT)
             {
                 errorReport += "Z: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltZ.Value) + "\n";
                 noError = false;

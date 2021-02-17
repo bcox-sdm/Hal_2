@@ -15,14 +15,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         EventParametersType Configuration { get; set; }
         HSE_Events Events { get; }
+        HSE_Events DisableEvents { get; set; }
         List<IToolHeadAlarms> ToolHeadAlarmsList { get; } 
         List<IControllerAlarm> ControllerAlarmList { get; }
         ISyncAxesAlarms SyncAxesAlarms { get; }
         IPeripheralsAlarms PeripheralsAlarms { get;}
 
         // Trigger Events
-        event EventHandler<string> NonCriticalEvent;
-        event EventHandler<string> CriticalEvent;
+        event EventHandler<HAL_EventArgs> NonCriticalEvent;
+
+        event EventHandler<HAL_EventArgs> CriticalEvent;
 
         // TODO: Check if needed
         string ReportVendorSpecificError();

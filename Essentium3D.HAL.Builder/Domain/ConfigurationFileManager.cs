@@ -16,25 +16,12 @@ namespace Essentium3D.HAL.Builder.Domain
             if (File.Exists(fileName))
             {
                 //TODO: Check if is the latest, if not update to latest
-                Regex discriminator = new Regex("^Could not find member '[^']*' on object of type '[^']*'");
-                List<string> messages = new List<string>();
-
                 JsonSerializerSettings settings = new JsonSerializerSettings
                 {
-                    MissingMemberHandling = MissingMemberHandling.Error,
-                    Error = (sender, args) =>
-                    {
-                        if (discriminator.IsMatch(args.ErrorContext.Error.Message))
-                        {
-                        args.ErrorContext.Handled = true;
-                        messages.Add($"Property {args.ErrorContext.Member} " +
-                            $"({ args.ErrorContext.Path}) is not defined on objects of " +
-                            $"'{args.CurrentObject.GetType().Name}' class.");
-                        }
-                    } 
+                    MissingMemberHandling = MissingMemberHandling.Error
                 };
-                return JsonConvert.DeserializeObject<T>(File.ReadAllText(fileName), settings);
-                
+                T result = JsonConvert.DeserializeObject<T>(File.ReadAllText(fileName), settings);
+                return result;
             }
             else
             {

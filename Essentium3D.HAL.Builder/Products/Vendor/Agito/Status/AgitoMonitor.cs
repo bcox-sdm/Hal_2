@@ -14,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
     {
         // IMonitor Properties
         public int RefreshCycle { get; set; }
-        public Action OnCycleEnded { get; set; }
+        public Action OnCycleEnded { get; set; } = () => { };
 
         // Monitor variables
         private readonly Timer _Timer;
@@ -54,6 +54,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
 
             UpdateStatusItems();
+            OnCycleEnded();
 
             _Timer.Start();
 
@@ -110,8 +111,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                     }
                 }
                 );
-
-
             }
             catch (Exception ex)
             {
