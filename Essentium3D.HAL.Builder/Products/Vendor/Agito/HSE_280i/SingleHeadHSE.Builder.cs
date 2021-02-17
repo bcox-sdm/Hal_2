@@ -177,6 +177,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, AgitoParameters.CalibrationSensorInput);
 
+            Axis buildVolumeLights1Port = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.BuildVolumeLights1Port);
+            BuildVolumeLights1 = new DigitalOutput(buildVolumeLights1Port, AgitoParameters.BuildVolumeLights1Output);
+
+            Axis buildVolumeLights2Port = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.BuildVolumeLights2Port);
+            BuildVolumeLights2 = new DigitalOutput(buildVolumeLights2Port, AgitoParameters.BuildVolumeLights2Output);
+
             Axis vacuumBedPort = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.VaccumBedPort);
             VacuumBed = new DigitalOutput(vacuumBedPort, AgitoParameters.VaccumBedOutput);
 

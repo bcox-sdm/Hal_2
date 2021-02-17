@@ -20,7 +20,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _machine = machine;
             _machine.Configure(MainState.CONNECTING)
                 .Permit(MainTrigger.Start, MainState.STARTED)
-                .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);

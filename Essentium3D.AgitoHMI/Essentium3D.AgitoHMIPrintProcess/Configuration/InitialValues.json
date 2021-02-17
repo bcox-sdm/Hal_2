@@ -1,0 +1,77 @@
+{
+  "_dEndPositions": {
+    "0": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "1": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "_dStartPositions": {
+    "0": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "1": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "_dExtruderTemps": {
+    "0": 0.0,
+    "1": 0.0
+  },
+  "_dKValues": {
+    "0": 0.0,
+    "1": 0.0
+  },
+  "ActiveTool": 0,
+  "EndPosition": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "StartPosition": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "XYZrelativeMode": false,
+  "ErelativeMode": false,
+  "Feedrate": 600,
+  "ZsafeHoming": 25,
+  "CNC_XY_MaxSpeed": 1000,
+  "CNC_Z_MaxSpeed": 50,
+  "CNC_XY_accel": 10000,
+  "CNC_Z_accel": 250,
+  "CNC_XY_decel": 10000,
+  "CNC_Z_decel": 250,
+  "CNC_XY_jerk": 5500,
+  "CNC_Z_jerk": 1000,
+  "DistanceUnits": 0,
+  "ExtruderTemp": 0.0,
+  "BedTemp": 0.0,
+  "FanSpeed": 0,
+  "IRTemp": [
+    0.0,
+    0.0
+  ],
+  "KValue": 0.0,
+  "Transmode": {
+    "ModeType": 13,
+    "TransParam": 165.0,
+    "TransAccel": 100.0
+  }
+}

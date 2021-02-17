@@ -21,5 +21,14 @@
   "FineGridNSmall": 11,
 
   "minZ": -1,
-  "refTemp": 20
+  "refTemp": 20,
+
+  "T0CalibrationMethod": "FlatSensor",
+  "T1CalibrationMethod": "FlatSensor",
+
+  "FlatIncrement": 0.1,
+  "FlatN": 0.1,
+
+  "FlatButtonDiameter": 7.0,
+  "HozzleTipDiameter": 2.0
 }

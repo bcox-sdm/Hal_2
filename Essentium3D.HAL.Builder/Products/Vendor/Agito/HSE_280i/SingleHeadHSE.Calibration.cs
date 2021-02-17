@@ -22,7 +22,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class SingleHeadHSE : IProduct
     {
-        
         protected ManualResetEvent _mreCalibration = new ManualResetEvent(true);
 
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
@@ -743,6 +742,76 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
+        /// Perform a calibration using a flat calibration sensor deriving the Y value from a single X measurement
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibrationDeriveY(int toolHead = -1)
+        {
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
+
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+
+            double inc = CalibrationParameters.FlatIncrement;
+            int n = CalibrationParameters.FlatN;
+
+            double minZ = CalibrationParameters.minZ;
+            double refTemp = CalibrationParameters.refTemp;
+
+            return ToolHeadFlatAutoCalibrationDeriveY((startX, startY, startZ), inc, n, refTemp, minZ, toolHead);
+        }
+
+        /// <summary>
+        /// Perform a calibration using a flat calibration sensor
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibration(int toolHead = -1)
+        {
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
+
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+
+            double inc = CalibrationParameters.FlatIncrement;
+            int n = CalibrationParameters.FlatN;
+
+            double minZ = CalibrationParameters.minZ;
+            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
+
+            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
+        }
+
+        /// <summary>
         /// Get the row, column, and value of the max sample in GridPointResult
         /// </summary>
         /// <param name="data">result of a grid probe</param>
@@ -812,21 +881,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(refTemp);
-            EnableHeater();
-
-            // wait for hozzle heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            ActiveToolHeadId = tmpTool;
-            
             _totalCalibrationStages = 3;
 
             // T0 Coarse Probe
@@ -899,13 +953,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return (-1, -1, -1);
             }
 
-            // cooldown
-            tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(0);
-            DisableHeater();
-            ActiveToolHeadId = tmpTool;
-
             return (minX, minY, maxSample);
         }
 
@@ -931,21 +978,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double maxX, maxY;
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-
-            // heat hozzle to reference temp to account for thermal expansion
-            int tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(refTemp);
-            EnableHeater();
-
-            // wait for hozzle heat up
-            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) < 5.0)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            ActiveToolHeadId = tmpTool;
 
             _totalCalibrationStages = 2;
 
@@ -1001,15 +1033,202 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (!_mreCalibration.WaitOne(100))
                     return (-1, -1, -1);
             }
-            
-            // cool down hozzle
-            tmpTool = ActiveToolHeadId;
-            ActiveToolHeadId = toolHead < 0 ? ActiveToolHeadId : toolHead;
-            SetHeaterTemp(0);
-            DisableHeater();
-            ActiveToolHeadId = tmpTool;
 
             return (bcx, bcy, maxSample);
+        }
+
+        /// <summary>
+        /// Perform a calibration using a flat calibration sensor
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate (center button)</param>
+        /// <param name="increment">distance between probes</param>
+        /// <param name="n">number of points to probe</param>
+        /// <param name="sensorDiameter">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord,
+            double increment, int n, double sensorDiameter, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            _totalCalibrationStages = 2;
+
+            // X linear probe
+            _currentCalibrationStage = 0;
+
+            List<(double, double, double)> xResult = GridProbe((startX - sensorDiameter / 2, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+            
+            // Y linear probe
+            _currentCalibrationStage = 1;
+
+            List<(double, double, double)> yResult = GridProbe((startX, startY - sensorDiameter / 2, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            // calculate results
+            
+            double diffCutoff = 0.15;
+
+            double xMaxZ = xResult.Select(p => p.Item3).Max();
+            double yMaxZ = yResult.Select(p => p.Item3).Max();
+
+            int xRisingIdx = -1;
+            int xFallingIdx = -1;
+            int yRisingIdx = -1;
+            int yFallingIdx = -1;
+            double prevX = xResult.First().Item3;
+            double prevY = yResult.First().Item3;
+
+            // search for edges
+            for (int i = 0; i < xResult.Count; i++)
+            {
+                double currentX = xResult[i].Item3;
+                double currentY = yResult[i].Item3;
+
+                // rising edge
+                if ((currentX - prevX) > diffCutoff && xRisingIdx == -1)
+                {
+                    xRisingIdx = i - 1;
+                }
+                if ((currentY - prevY) > diffCutoff && yRisingIdx == -1)
+                {
+                    yRisingIdx = i - 1;
+                }
+
+                // falling edge
+                if ((prevX - currentX) > diffCutoff && xFallingIdx == -1)
+                {
+                    xFallingIdx = i;
+                }
+                if ((prevY - currentY) > diffCutoff && yFallingIdx == -1)
+                {
+                    yFallingIdx = i;
+                }
+
+                prevX = currentX;
+                prevY = currentY;
+            }
+
+            double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
+            double xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
+            double yWidth = yResult[yFallingIdx].Item1 - yResult[yRisingIdx].Item1;
+            double yc = yResult[yRisingIdx].Item1 + yWidth / 2.0;
+
+
+            double maxSample = Math.Max(xMaxZ, yMaxZ);
+
+            // Move Everything Back
+
+            currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            return (xc, yc, maxSample);
+        }
+
+        /// <summary>
+        /// Perform a calibration using a flat calibration sensor deriving the Y value from a single X measurement
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate (left to button)</param>
+        /// <param name="increment">distance between probes</param>
+        /// <param name="n">number of points to probe</param>
+        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibrationDeriveY((double, double, double) startCord,
+            double increment, int n, double refTemp, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            _totalCalibrationStages = 2;
+
+            // X linear probe
+            _currentCalibrationStage = 0;
+
+            List<(double, double, double)> xResult = GridProbe((startX, startY - 0.25, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            if (!_mreCalibration.WaitOne(100))
+                return (-1, -1, -1);
+
+            // calculate results
+            _currentCalibrationStage = 1;
+
+            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
+            double hozzleTipDiameter = CalibrationParameters.HozzleTipDiameter;
+            double psuedoDiameter = sensorDiameter + hozzleTipDiameter;
+            double psuedoRadius = psuedoDiameter / 2.0;
+            double diffCutoff = 0.15;
+
+            double xMaxZ = xResult.Select(p => p.Item3).Max();
+
+            int risingIdx = -1;
+            int fallingIdx = -1;
+            double prev = xResult.First().Item3;
+            for (int i = 0; i < xResult.Count; i++)
+            {
+                double current = xResult[i].Item3;
+
+                // rising edge
+                if ((current - prev) > diffCutoff && risingIdx == -1)
+                {
+                    risingIdx = i - 1;
+                }
+
+                // falling edge
+                if ((prev - current) > diffCutoff && fallingIdx == -1)
+                {
+                    fallingIdx = i;
+                }
+
+                prev = current;
+            }
+
+            double xWidth = xResult[fallingIdx].Item1 - xResult[risingIdx].Item1;
+            double xc = xResult[risingIdx].Item1 + xWidth / 2.0;
+            double yc = startY + Math.Sqrt(Math.Pow(psuedoRadius, 2) - Math.Pow(xWidth / 2, 2));
+
+            double maxSample = xMaxZ;
+
+            // Move Everything Back
+
+            currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            currentToolhead.X.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            return (xc, yc, maxSample);
         }
 
         /// <summary>
@@ -1018,108 +1237,174 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <returns>(x, y,z) offsets</returns>
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
-            // Load X starts for limits
-            double startX0 = CalibrationParameters.T0StartX;
-            double startX1 = CalibrationParameters.T0StartX;
-
-            double xT0, yT0, zT0;
-            double xT1, yT1, zT1;
-
-            // time calibration routine
-            Stopwatch sw = new Stopwatch();
-            sw.Start();
-
-            resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
-
-
-            // Move Everything Back
-
-            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
-
-            while (Z1.IsInMotion)
+            _mreCalibration.Set();
+            try
             {
+                // Load X starts for limits
+                double startX0 = CalibrationParameters.T0StartX;
+                double startX1 = CalibrationParameters.T0StartX;
+
+                double xT0, yT0, zT0;
+                double xT1, yT1, zT1;
+
+                // time calibration routine
+                Stopwatch sw = new Stopwatch();
+                sw.Start();
+
+                resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
+
+
+                // Move Everything Back
+
+                Console.WriteLine("Moving Z Down");
+                Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+                while (Z1.IsInMotion)
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                Console.WriteLine("Parking Heads");
+                foreach (AgitoToolhead t in _toolHeads)
+                {
+                    t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+                    t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+                }
+
+                while (_toolHeads.All(t => t.IsInMotion))
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                Console.WriteLine("Setting Position Limits");
+                // setup limits to allow free movement to button
+                T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
+
+                _totalHeadsCalibrating = 2;
+                _currentProbeSample = 0;
+                _currentCalibrationStage = 0;
+                _currentHeadCalibrating = 0;
+                OnRaiseCalibrationProgressUpdate();
+
+                Console.WriteLine("Heating T0");
+
+                // heat hozzle to reference temp to account for thermal expansion
+                _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[0]._heater.Enable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                Console.WriteLine("Calibrating T0");
+                switch (CalibrationParameters.T0CalibrationMethod)
+                {
+                    case CalibrationType.SmallToolhead:
+                        (xT0, yT0, zT0) = ToolHeadSmallAutoCalibration(0);
+                        break;
+                    case CalibrationType.LargeToolhead:
+                        (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
+                        break;
+                    case CalibrationType.FlatSensor:
+                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
+                        break;
+                    case CalibrationType.FlatSensorCalcY:
+                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibrationDeriveY(0);
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+                
+                _toolHeads[0]._heater.Disable();
+
+                Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
+
+                Console.WriteLine("Setting Position Limits 2");
+                // restore limits
+                T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
+
                 if (!_mreCalibration.WaitOne(100))
+                {
+                    Logger.WriteLine("Aborting");
                     return (-1, -1, -1);
-            }
+                }
 
-            foreach (AgitoToolhead t in _toolHeads)
-            {
-                t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
-                t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
-            }
+                Console.WriteLine("Setting Position Limits 3");
+                // setup limits to allow free movement to button
+                _toolHeads[1]._x.SetPositionLimits(startX1 - 50, _toolHeads[1]._x.MaxPositionLimit);
 
-            while (_toolHeads.All(t => t.IsInMotion))
-            {
+                _currentHeadCalibrating = 1;
+
+                Console.WriteLine("Heating T1");
+
+                // heat hozzle to reference temp to account for thermal expansion
+                _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[1]._heater.Enable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1]._heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mreCalibration.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                Console.WriteLine("Calibrating T1");
+
+                switch (CalibrationParameters.T1CalibrationMethod)
+                {
+                    case CalibrationType.SmallToolhead:
+                        (xT1, yT1, zT1) = ToolHeadSmallAutoCalibration(1);
+                        break;
+                    case CalibrationType.LargeToolhead:
+                        (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
+                        break;
+                    case CalibrationType.FlatSensor:
+                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                        break;
+                    case CalibrationType.FlatSensorCalcY:
+                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibrationDeriveY(1);
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+
+                _toolHeads[1]._heater.Disable();
+
+                // restore limits
+                _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
+
                 if (!_mreCalibration.WaitOne(100))
+                {
+                    Logger.WriteLine("Aborting");
                     return (-1, -1, -1);
+                }
+
+                sw.Stop();
+
+                // print info
+                Console.WriteLine("Offsets:");
+                Console.WriteLine($"x: {xT1 - xT0}");
+                Console.WriteLine($"y: {yT1 - yT0}");
+                Console.WriteLine($"z: {zT1 - zT0}");
+                Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
+
+                resultsDir = "";
+
+                // return offsets
+                // TODO: skolaut: save offsets into config file once we have a user flow determined
+                return (xT1 - xT0, yT1 - yT0, zT1 - zT0);
             }
-
-            // setup limits to allow free movement to button
-            T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
-
-            _totalHeadsCalibrating = 2;
-            _currentProbeSample = 0;
-            _currentCalibrationStage = 0;
-            _currentHeadCalibrating = 0;
-            OnRaiseCalibrationProgressUpdate();
-
-            // Do calibration based on toolhead diameter
-            if (CalibrationParameters.T0IsSmallToolhead)
+            catch (Exception ex)
             {
-                (xT0, yT0, zT0) = ToolHeadSmallAutoCalibration(0);
-            }
-            else
-            {
-                (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
-            }
-
-            // restore limits
-            T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
-
-            if (!_mreCalibration.WaitOne(100))
-            {
-                Logger.WriteLine("Aborting");
+                Logger.WriteLine($"{ex}");
+                Logger.WriteLine("Error");
                 return (-1, -1, -1);
             }
-
-            // setup limits to allow free movement to button
-            _toolHeads[1]._x.SetPositionLimits(startX1 - 50, _toolHeads[1]._x.MaxPositionLimit);
-
-            _currentHeadCalibrating = 1;
-
-            // Do calibration based on toolhead diameter
-            if (CalibrationParameters.T1IsSmallToolhead)
-            {
-                (xT1, yT1, zT1) = ToolHeadSmallAutoCalibration(1);
-            }
-            else
-            {
-                (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
-            }
-
-            // restore limits
-            _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
-
-            if (!_mreCalibration.WaitOne(100))
-            {
-                Logger.WriteLine("Aborting");
-                return (-1, -1, -1);
-            }
-
-            sw.Stop();
-
-            // print info
-            Console.WriteLine("Offsets:");
-            Console.WriteLine($"x: {xT1 - xT0}");
-            Console.WriteLine($"y: {yT1 - yT0}");
-            Console.WriteLine($"z: {zT1 - zT0}");
-            Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
-
-            resultsDir = "";
-
-            // return offsets
-            // TODO: skolaut: save offsets into config file once we have a user flow determined
-            return (xT1 - xT0, yT1 - yT0, zT1 - zT0);
         }
 
         /// <summary>

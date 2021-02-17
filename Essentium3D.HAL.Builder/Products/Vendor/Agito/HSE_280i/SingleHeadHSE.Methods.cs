@@ -2,10 +2,10 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
@@ -22,19 +22,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelay.Set(true);
+            _currentToolhead.HozzleSafetyRelayClose.Set(true);
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelay.Set(false);
+            _currentToolhead.HozzleSafetyRelayClose.Set(false);
         }
 
         public void OpenSafetyRelay()
         {
-            throw new NotImplementedException();
-            /*
-            _currentToolhead.HozzleSafetyRelay.Set(true);      
+            _currentToolhead.HozzleSafetyRelayOpen.Set(true);      
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelay.Set(false);
-            */
+            _currentToolhead.HozzleSafetyRelayOpen.Set(false);
         }
 
         /// <summary>
@@ -160,12 +157,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             Controller2.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_RESET_Z}", ON_OFF.ON);
             //TODO: Remove while loop
-            //Logger.WriteLine($"Reseting Sync Axes...");
+            Logger.WriteLine($"Resetting Sync Axes...");
             int counter = 0;
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller2.GetRegister<bool>($"{Controller102_Registers.AXES_RESET_Z}"))
             {
                 counter++;
-                if (counter++ > 3)
+                if (counter++ > 6)
                     throw new Exception("Reset Sync Axes  not successful");
                 Thread.Sleep(300);
             }
@@ -277,7 +274,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
                 PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
-                Pause = false,
+                Pause = IsPrintPaused,
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>( new LimitValues[] {
                     new LimitValues {
@@ -392,6 +389,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z2.Disable();
             Z3.Disable();
 
+            // Set limits_currentToolhead
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+
             //Set home positions
             Z1.SetPosition(MachineParameters.ZHomePosition);
             Z2.SetPosition(MachineParameters.ZHomePosition);
@@ -401,11 +403,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Enable();
             Z2.Enable();
             Z3.Enable();
-
-            // Set limits_currentToolhead
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
             
             SyncAxes_Reset();
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
@@ -540,8 +537,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int counter = 0;
             while (IsSynchronized)
             {
-                Thread.Sleep(100);
-                if (counter++ > 3)
+                Thread.Sleep(300);
+                if (counter++ > 6)
                     throw new Exception("Not possible to Abort Sync Axes");
             }
             _toolHeads.ForEach(th => th.ConfigureRTD());
@@ -557,9 +554,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Close all relays
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelay.Set(true);
+                t.HozzleSafetyRelayClose.Set(true);
                 Thread.Sleep(100);
-                t.HozzleSafetyRelay.Set(false);
+                t.HozzleSafetyRelayClose.Set(false);
             });
 
             RecoverMachine();
@@ -577,6 +574,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return _toolHeads[toolHead].Heater.GetTemp();
             }
             return 0.0;
+        }
+
+        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1)
+        {
+            // default to active toolhead
+            toolhead = toolhead == -1 ? _currentToolhead.getId() : toolhead;
+
+            double temp = ToolHeads[toolhead].Heater.GetTemp();
+            double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
+
+            return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
         }
 
         public void StopAxis(HSE_AxisID axisId)
@@ -652,8 +660,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool CheckAxesErrors() => Controller0.AxesError | Controller2.AxesError;
 
         public string ReportPrintProgress()
-        {
-            return $"{StatusHandler.CNCStatus.InMotionId.RawValue}/{StatusHandler.CNCStatus.LastInBufferId.RawValue}/{_segmentTotal}";
+        { return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / Last Loaded Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / Total Gcode {_gcodeTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)
@@ -735,7 +742,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
-
         private static void ConfigureLogger(Controller controller)
         {
             controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
@@ -743,5 +749,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
+
     }
 }

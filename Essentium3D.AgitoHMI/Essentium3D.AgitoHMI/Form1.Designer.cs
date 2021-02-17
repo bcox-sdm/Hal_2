@@ -192,12 +192,10 @@
             this.tbCalStartY = new System.Windows.Forms.TextBox();
             this.tbCalStartX = new System.Windows.Forms.TextBox();
             this.tabControl1 = new System.Windows.Forms.TabControl();
-            this.tabPage1 = new System.Windows.Forms.TabPage();
-            this.label34 = new System.Windows.Forms.Label();
-            this.tbCSVPrefix = new System.Windows.Forms.TextBox();
-            this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
-            this.label35 = new System.Windows.Forms.Label();
             this.tabPage2 = new System.Windows.Forms.TabPage();
+            this.btnSaveCalConfig = new System.Windows.Forms.Button();
+            this.T1CalType = new System.Windows.Forms.ComboBox();
+            this.T0CalType = new System.Windows.Forms.ComboBox();
             this.tcCalSettings = new System.Windows.Forms.TabControl();
             this.tabPage3 = new System.Windows.Forms.TabPage();
             this.label30 = new System.Windows.Forms.Label();
@@ -217,8 +215,11 @@
             this.label40 = new System.Windows.Forms.Label();
             this.tbACIncCoarse = new System.Windows.Forms.TextBox();
             this.tbACGridNCoarse = new System.Windows.Forms.TextBox();
-            this.cbT1Cal04 = new System.Windows.Forms.CheckBox();
-            this.cbT0Cal04 = new System.Windows.Forms.CheckBox();
+            this.tabPage5 = new System.Windows.Forms.TabPage();
+            this.label41 = new System.Windows.Forms.Label();
+            this.label42 = new System.Windows.Forms.Label();
+            this.tbACFlatInc = new System.Windows.Forms.TextBox();
+            this.tbACFlatN = new System.Windows.Forms.TextBox();
             this.btnAutoCal = new System.Windows.Forms.Button();
             this.tbAutoRefTemp = new System.Windows.Forms.TextBox();
             this.label33 = new System.Windows.Forms.Label();
@@ -235,6 +236,11 @@
             this.tbAutoT0Z = new System.Windows.Forms.TextBox();
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
+            this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.label34 = new System.Windows.Forms.Label();
+            this.tbCSVPrefix = new System.Windows.Forms.TextBox();
+            this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
+            this.label35 = new System.Windows.Forms.Label();
             this.btnBedMapping = new System.Windows.Forms.Button();
             this.cbVacuumBed = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
@@ -253,11 +259,12 @@
             this.groupBox7.SuspendLayout();
             this.groupBox8.SuspendLayout();
             this.tabControl1.SuspendLayout();
-            this.tabPage1.SuspendLayout();
             this.tabPage2.SuspendLayout();
             this.tcCalSettings.SuspendLayout();
             this.tabPage3.SuspendLayout();
             this.tabPage4.SuspendLayout();
+            this.tabPage5.SuspendLayout();
+            this.tabPage1.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -1378,7 +1385,7 @@
             this.groupBox4.Controls.Add(this.lblJogRelative);
             this.groupBox4.Controls.Add(this.btnJogToPoint);
             this.groupBox4.Controls.Add(this.btnJogRelative);
-            this.groupBox4.Location = new System.Drawing.Point(289, 150);
+            this.groupBox4.Location = new System.Drawing.Point(290, 150);
             this.groupBox4.Name = "groupBox4";
             this.groupBox4.Size = new System.Drawing.Size(686, 97);
             this.groupBox4.TabIndex = 76;
@@ -1816,88 +1823,20 @@
             // 
             // tabControl1
             // 
-            this.tabControl1.Controls.Add(this.tabPage1);
             this.tabControl1.Controls.Add(this.tabPage2);
+            this.tabControl1.Controls.Add(this.tabPage1);
             this.tabControl1.Location = new System.Drawing.Point(981, 365);
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.SelectedIndex = 0;
             this.tabControl1.Size = new System.Drawing.Size(354, 192);
             this.tabControl1.TabIndex = 91;
             // 
-            // tabPage1
-            // 
-            this.tabPage1.Controls.Add(this.label34);
-            this.tabPage1.Controls.Add(this.tbCSVPrefix);
-            this.tabPage1.Controls.Add(this.cbSaveGridCSV);
-            this.tabPage1.Controls.Add(this.label16);
-            this.tabPage1.Controls.Add(this.label22);
-            this.tabPage1.Controls.Add(this.tbCalStartX);
-            this.tabPage1.Controls.Add(this.tbCalSamples);
-            this.tabPage1.Controls.Add(this.tbCalStartY);
-            this.tabPage1.Controls.Add(this.label21);
-            this.tabPage1.Controls.Add(this.tbCalStartZ);
-            this.tabPage1.Controls.Add(this.tbCalMinZ);
-            this.tabPage1.Controls.Add(this.label35);
-            this.tabPage1.Controls.Add(this.btnStartCalTouch);
-            this.tabPage1.Controls.Add(this.labelGridStartZ);
-            this.tabPage1.Controls.Add(this.btnStartGridProbe);
-            this.tabPage1.Controls.Add(this.tbCalIncX);
-            this.tabPage1.Controls.Add(this.label17);
-            this.tabPage1.Controls.Add(this.tbCalIncY);
-            this.tabPage1.Controls.Add(this.label20);
-            this.tabPage1.Controls.Add(this.label19);
-            this.tabPage1.Controls.Add(this.tbCalGridY);
-            this.tabPage1.Controls.Add(this.label18);
-            this.tabPage1.Controls.Add(this.tbCalGridX);
-            this.tabPage1.Location = new System.Drawing.Point(4, 22);
-            this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(346, 166);
-            this.tabPage1.TabIndex = 0;
-            this.tabPage1.Text = "Manual Calibration";
-            this.tabPage1.UseVisualStyleBackColor = true;
-            // 
-            // label34
-            // 
-            this.label34.AutoSize = true;
-            this.label34.Location = new System.Drawing.Point(205, 110);
-            this.label34.Name = "label34";
-            this.label34.Size = new System.Drawing.Size(57, 13);
-            this.label34.TabIndex = 72;
-            this.label34.Text = "CSV Prefix";
-            // 
-            // tbCSVPrefix
-            // 
-            this.tbCSVPrefix.Location = new System.Drawing.Point(268, 107);
-            this.tbCSVPrefix.Name = "tbCSVPrefix";
-            this.tbCSVPrefix.Size = new System.Drawing.Size(54, 20);
-            this.tbCSVPrefix.TabIndex = 71;
-            this.tbCSVPrefix.Text = "3";
-            // 
-            // cbSaveGridCSV
-            // 
-            this.cbSaveGridCSV.AutoSize = true;
-            this.cbSaveGridCSV.Location = new System.Drawing.Point(208, 84);
-            this.cbSaveGridCSV.Name = "cbSaveGridCSV";
-            this.cbSaveGridCSV.Size = new System.Drawing.Size(97, 17);
-            this.cbSaveGridCSV.TabIndex = 70;
-            this.cbSaveGridCSV.Text = "Save Grid CSV";
-            this.cbSaveGridCSV.UseVisualStyleBackColor = true;
-            // 
-            // label35
-            // 
-            this.label35.AutoSize = true;
-            this.label35.Location = new System.Drawing.Point(7, 35);
-            this.label35.Name = "label35";
-            this.label35.Size = new System.Drawing.Size(39, 13);
-            this.label35.TabIndex = 54;
-            this.label35.Text = "Start Y";
-            // 
             // tabPage2
             // 
+            this.tabPage2.Controls.Add(this.btnSaveCalConfig);
+            this.tabPage2.Controls.Add(this.T1CalType);
+            this.tabPage2.Controls.Add(this.T0CalType);
             this.tabPage2.Controls.Add(this.tcCalSettings);
-            this.tabPage2.Controls.Add(this.cbT1Cal04);
-            this.tabPage2.Controls.Add(this.cbT0Cal04);
             this.tabPage2.Controls.Add(this.btnAutoCal);
             this.tabPage2.Controls.Add(this.tbAutoRefTemp);
             this.tabPage2.Controls.Add(this.label33);
@@ -1922,10 +1861,45 @@
             this.tabPage2.Text = "Auto Calibration";
             this.tabPage2.UseVisualStyleBackColor = true;
             // 
+            // btnSaveCalConfig
+            // 
+            this.btnSaveCalConfig.Location = new System.Drawing.Point(9, 133);
+            this.btnSaveCalConfig.Name = "btnSaveCalConfig";
+            this.btnSaveCalConfig.Size = new System.Drawing.Size(95, 23);
+            this.btnSaveCalConfig.TabIndex = 96;
+            this.btnSaveCalConfig.Text = "Save Cal Config";
+            this.btnSaveCalConfig.UseVisualStyleBackColor = true;
+            this.btnSaveCalConfig.Click += new System.EventHandler(this.btnSaveCalConfig_Click);
+            // 
+            // T1CalType
+            // 
+            this.T1CalType.FormattingEnabled = true;
+            this.T1CalType.Items.AddRange(new object[] {
+            "T0 0.4mm",
+            "T0 0.8-1.2mm",
+            "T0 Flat"});
+            this.T1CalType.Location = new System.Drawing.Point(109, 129);
+            this.T1CalType.Name = "T1CalType";
+            this.T1CalType.Size = new System.Drawing.Size(86, 21);
+            this.T1CalType.TabIndex = 95;
+            // 
+            // T0CalType
+            // 
+            this.T0CalType.FormattingEnabled = true;
+            this.T0CalType.Items.AddRange(new object[] {
+            "T0 0.4mm",
+            "T0 0.8-1.2mm",
+            "T0 Flat"});
+            this.T0CalType.Location = new System.Drawing.Point(109, 106);
+            this.T0CalType.Name = "T0CalType";
+            this.T0CalType.Size = new System.Drawing.Size(86, 21);
+            this.T0CalType.TabIndex = 94;
+            // 
             // tcCalSettings
             // 
             this.tcCalSettings.Controls.Add(this.tabPage3);
             this.tcCalSettings.Controls.Add(this.tabPage4);
+            this.tcCalSettings.Controls.Add(this.tabPage5);
             this.tcCalSettings.Location = new System.Drawing.Point(168, 3);
             this.tcCalSettings.Name = "tcCalSettings";
             this.tcCalSettings.SelectedIndex = 0;
@@ -2104,25 +2078,53 @@
             this.tbACGridNCoarse.TabIndex = 79;
             this.tbACGridNCoarse.Text = "5";
             // 
-            // cbT1Cal04
+            // tabPage5
             // 
-            this.cbT1Cal04.AutoSize = true;
-            this.cbT1Cal04.Location = new System.Drawing.Point(108, 121);
-            this.cbT1Cal04.Name = "cbT1Cal04";
-            this.cbT1Cal04.Size = new System.Drawing.Size(79, 17);
-            this.cbT1Cal04.TabIndex = 81;
-            this.cbT1Cal04.Text = "0.4mm T1?";
-            this.cbT1Cal04.UseVisualStyleBackColor = true;
+            this.tabPage5.Controls.Add(this.label41);
+            this.tabPage5.Controls.Add(this.label42);
+            this.tabPage5.Controls.Add(this.tbACFlatInc);
+            this.tabPage5.Controls.Add(this.tbACFlatN);
+            this.tabPage5.Location = new System.Drawing.Point(4, 22);
+            this.tabPage5.Margin = new System.Windows.Forms.Padding(2);
+            this.tabPage5.Name = "tabPage5";
+            this.tabPage5.Size = new System.Drawing.Size(164, 70);
+            this.tabPage5.TabIndex = 2;
+            this.tabPage5.Text = "Flat";
+            this.tabPage5.UseVisualStyleBackColor = true;
             // 
-            // cbT0Cal04
+            // label41
             // 
-            this.cbT0Cal04.AutoSize = true;
-            this.cbT0Cal04.Location = new System.Drawing.Point(108, 105);
-            this.cbT0Cal04.Name = "cbT0Cal04";
-            this.cbT0Cal04.Size = new System.Drawing.Size(71, 17);
-            this.cbT0Cal04.TabIndex = 80;
-            this.cbT0Cal04.Text = "0.4m T0?";
-            this.cbT0Cal04.UseVisualStyleBackColor = true;
+            this.label41.AutoSize = true;
+            this.label41.Location = new System.Drawing.Point(14, 23);
+            this.label41.Name = "label41";
+            this.label41.Size = new System.Drawing.Size(22, 13);
+            this.label41.TabIndex = 90;
+            this.label41.Text = "Inc";
+            // 
+            // label42
+            // 
+            this.label42.AutoSize = true;
+            this.label42.Location = new System.Drawing.Point(-1, 49);
+            this.label42.Name = "label42";
+            this.label42.Size = new System.Drawing.Size(37, 13);
+            this.label42.TabIndex = 91;
+            this.label42.Text = "Grid N";
+            // 
+            // tbACFlatInc
+            // 
+            this.tbACFlatInc.Location = new System.Drawing.Point(42, 20);
+            this.tbACFlatInc.Name = "tbACFlatInc";
+            this.tbACFlatInc.Size = new System.Drawing.Size(54, 20);
+            this.tbACFlatInc.TabIndex = 88;
+            this.tbACFlatInc.Text = "1";
+            // 
+            // tbACFlatN
+            // 
+            this.tbACFlatN.Location = new System.Drawing.Point(42, 46);
+            this.tbACFlatN.Name = "tbACFlatN";
+            this.tbACFlatN.Size = new System.Drawing.Size(54, 20);
+            this.tbACFlatN.TabIndex = 89;
+            this.tbACFlatN.Text = "5";
             // 
             // btnAutoCal
             // 
@@ -2261,6 +2263,75 @@
             this.label25.TabIndex = 61;
             this.label25.Text = "Start Z";
             // 
+            // tabPage1
+            // 
+            this.tabPage1.Controls.Add(this.label34);
+            this.tabPage1.Controls.Add(this.tbCSVPrefix);
+            this.tabPage1.Controls.Add(this.cbSaveGridCSV);
+            this.tabPage1.Controls.Add(this.label16);
+            this.tabPage1.Controls.Add(this.label22);
+            this.tabPage1.Controls.Add(this.tbCalStartX);
+            this.tabPage1.Controls.Add(this.tbCalSamples);
+            this.tabPage1.Controls.Add(this.tbCalStartY);
+            this.tabPage1.Controls.Add(this.label21);
+            this.tabPage1.Controls.Add(this.tbCalStartZ);
+            this.tabPage1.Controls.Add(this.tbCalMinZ);
+            this.tabPage1.Controls.Add(this.label35);
+            this.tabPage1.Controls.Add(this.btnStartCalTouch);
+            this.tabPage1.Controls.Add(this.labelGridStartZ);
+            this.tabPage1.Controls.Add(this.btnStartGridProbe);
+            this.tabPage1.Controls.Add(this.tbCalIncX);
+            this.tabPage1.Controls.Add(this.label17);
+            this.tabPage1.Controls.Add(this.tbCalIncY);
+            this.tabPage1.Controls.Add(this.label20);
+            this.tabPage1.Controls.Add(this.label19);
+            this.tabPage1.Controls.Add(this.tbCalGridY);
+            this.tabPage1.Controls.Add(this.label18);
+            this.tabPage1.Controls.Add(this.tbCalGridX);
+            this.tabPage1.Location = new System.Drawing.Point(4, 22);
+            this.tabPage1.Name = "tabPage1";
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage1.Size = new System.Drawing.Size(346, 166);
+            this.tabPage1.TabIndex = 0;
+            this.tabPage1.Text = "Manual Calibration";
+            this.tabPage1.UseVisualStyleBackColor = true;
+            // 
+            // label34
+            // 
+            this.label34.AutoSize = true;
+            this.label34.Location = new System.Drawing.Point(205, 110);
+            this.label34.Name = "label34";
+            this.label34.Size = new System.Drawing.Size(57, 13);
+            this.label34.TabIndex = 72;
+            this.label34.Text = "CSV Prefix";
+            // 
+            // tbCSVPrefix
+            // 
+            this.tbCSVPrefix.Location = new System.Drawing.Point(268, 107);
+            this.tbCSVPrefix.Name = "tbCSVPrefix";
+            this.tbCSVPrefix.Size = new System.Drawing.Size(54, 20);
+            this.tbCSVPrefix.TabIndex = 71;
+            this.tbCSVPrefix.Text = "3";
+            // 
+            // cbSaveGridCSV
+            // 
+            this.cbSaveGridCSV.AutoSize = true;
+            this.cbSaveGridCSV.Location = new System.Drawing.Point(208, 84);
+            this.cbSaveGridCSV.Name = "cbSaveGridCSV";
+            this.cbSaveGridCSV.Size = new System.Drawing.Size(97, 17);
+            this.cbSaveGridCSV.TabIndex = 70;
+            this.cbSaveGridCSV.Text = "Save Grid CSV";
+            this.cbSaveGridCSV.UseVisualStyleBackColor = true;
+            // 
+            // label35
+            // 
+            this.label35.AutoSize = true;
+            this.label35.Location = new System.Drawing.Point(7, 35);
+            this.label35.Name = "label35";
+            this.label35.Size = new System.Drawing.Size(39, 13);
+            this.label35.TabIndex = 54;
+            this.label35.Text = "Start Y";
+            // 
             // btnBedMapping
             // 
             this.btnBedMapping.Location = new System.Drawing.Point(13, 154);
@@ -2360,8 +2431,6 @@
             this.groupBox8.ResumeLayout(false);
             this.groupBox8.PerformLayout();
             this.tabControl1.ResumeLayout(false);
-            this.tabPage1.ResumeLayout(false);
-            this.tabPage1.PerformLayout();
             this.tabPage2.ResumeLayout(false);
             this.tabPage2.PerformLayout();
             this.tcCalSettings.ResumeLayout(false);
@@ -2369,6 +2438,10 @@
             this.tabPage3.PerformLayout();
             this.tabPage4.ResumeLayout(false);
             this.tabPage4.PerformLayout();
+            this.tabPage5.ResumeLayout(false);
+            this.tabPage5.PerformLayout();
+            this.tabPage1.ResumeLayout(false);
+            this.tabPage1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2550,8 +2623,6 @@
         private System.Windows.Forms.TextBox tbAutoT0Z;
         private System.Windows.Forms.Label label24;
         private System.Windows.Forms.Label label25;
-        private System.Windows.Forms.CheckBox cbT1Cal04;
-        private System.Windows.Forms.CheckBox cbT0Cal04;
         private System.Windows.Forms.Label label34;
         private System.Windows.Forms.TextBox tbCSVPrefix;
         private System.Windows.Forms.CheckBox cbSaveGridCSV;
@@ -2578,6 +2649,14 @@
         private System.Windows.Forms.TextBox tbACIncCoarse;
         private System.Windows.Forms.TextBox tbACGridNCoarse;
         private System.Windows.Forms.Button btnBedMapping;
+        private System.Windows.Forms.ComboBox T1CalType;
+        private System.Windows.Forms.ComboBox T0CalType;
+        private System.Windows.Forms.TabPage tabPage5;
+        private System.Windows.Forms.Label label41;
+        private System.Windows.Forms.Label label42;
+        private System.Windows.Forms.TextBox tbACFlatInc;
+        private System.Windows.Forms.TextBox tbACFlatN;
+        private System.Windows.Forms.Button btnSaveCalConfig;
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel1;
         private System.Windows.Forms.ToolStripStatusLabel lbCalVal;
         private System.Windows.Forms.ToolStripStatusLabel lbPressure;

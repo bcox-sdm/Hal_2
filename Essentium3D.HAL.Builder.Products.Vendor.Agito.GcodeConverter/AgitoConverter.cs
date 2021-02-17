@@ -1,18 +1,17 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Core.Segments.Factory;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Gnode;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
-using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Core.Segments.Factory;
-using Essentium3D.Gnode;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -144,7 +143,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         /// </summary>
         /// <param name="nodes"> Gnode list</param>
         /// <returns></returns>
-        private List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes, List<IToolHeadConvertable> toolHeads)
+        public List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             foreach (Gnode.Gnode node in nodes)
@@ -165,7 +164,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         /// </summary>
         /// <param name="node"> Gnode, Essentium structure that represents a line of gcode </param>
         /// <returns></returns>
-        private List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
+        public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
             IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, this.ToolHeads);
             return converter != null ? converter.Parse() : null;
@@ -277,8 +276,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                 {
                                     //Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
                                     CNCSegment currentMotion = list.LastOrDefault(s => s.isMotion); //Get current motion segment (if exists)
-                                                                                                     // Check first if there is a last motion, then Check if there is a motion blocking segment or if the current motion contains same involved axes as last motion
-                                    if ((lastMotion != null) && (list.Any(s => s.isMotionBlocking) || (currentMotion != null && !currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains))))
+                                    
+                                    // Involved Axis conditions
+                                    bool notSameInvolvedAxes = false;
+                                    if (currentMotion != null && lastMotion != null)
+                                    {
+                                        notSameInvolvedAxes = !(currentMotion.InvolvedAxes.All(lastMotion.InvolvedAxes.Contains)) || (currentMotion.InvolvedAxes.Count != lastMotion.InvolvedAxes.Count);
+                                    }
+                                    //Check if end velocity = 0 is needed
+                                    if (lastMotion != null && (notSameInvolvedAxes || list.Any(s => s.isMotionBlocking)))
                                     {
                                         lastMotion.EndVelocity = 0;
                                     }
@@ -307,5 +313,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             }
             return window;
         }
+
     }
 }

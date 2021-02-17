@@ -17,6 +17,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// </summary>
         public int ComputerBufferSize { get;  set; }
         public string DefaultTextEditor { get; set; }
+        public int? StreamBufferSize { get; set; }
         public int StatusRefreshTime { get; set; }
     }
 }

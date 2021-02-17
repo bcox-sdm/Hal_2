@@ -1,37 +1,38 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Configuration;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Newtonsoft.Json;
 using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Text;
 using System.ComponentModel;
-using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Configuration;
-using Newtonsoft.Json;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {
     public partial class Form1 : Form
     {
         private string filePath = string.Empty;
-        private bool connected = false;
-        private bool[] heaterEnabled = { false, false };
-        private int[] heaterTemps = { 220, 220 };
-        private string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
-        private int oldLength = 0;
+        private bool connected;
+        private readonly IProduct product;
+        private readonly bool[] heaterEnabled = { false, false };
+        private readonly int[] heaterTemps = { 220, 220 };
+        private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
+        private readonly string[] calTypes = {"Small", "Large", "Flat", "FlatCalcY"};
+        private readonly CalibrationType[] calTypesEnum = {CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY};
 
-        private ManualResetEvent _mreEvent = new ManualResetEvent(true);
-        StringBuilder stringBuilder = new StringBuilder();
+        private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
+        readonly StringBuilder stringBuilder = new StringBuilder();
 
         public class FormTextWriter : TextWriter
         {
@@ -81,9 +82,7 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
-
-
-
+        
         public Form1()
         {
             InitializeComponent();
@@ -94,6 +93,8 @@ namespace Essentium3D.AgitoHMI
             product = new DualHeadHSE();
 
             ToolheadDropdown.DataSource = toolheads;
+            T0CalType.DataSource = calTypes.Clone();
+            T1CalType.DataSource = calTypes.Clone();
 
             this.Text = VersionLabel;
             InitializeScreen();
@@ -132,8 +133,11 @@ namespace Essentium3D.AgitoHMI
             tbAutoMinZ.Text = $"{product.CalibrationParameters.minZ:F3}";
             tbAutoRefTemp.Text = $"{product.CalibrationParameters.refTemp:F3}";
 
-            cbT0Cal04.Checked = product.CalibrationParameters.T0IsSmallToolhead;
-            cbT1Cal04.Checked = product.CalibrationParameters.T1IsSmallToolhead;
+            T0CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == product.CalibrationParameters.T0CalibrationMethod);
+            T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == product.CalibrationParameters.T1CalibrationMethod);
+
+            tbACFlatInc.Text = $"{product.CalibrationParameters.FlatIncrement:F3}";
+            tbACFlatN.Text = $"{product.CalibrationParameters.FlatN}";
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -336,7 +340,7 @@ namespace Essentium3D.AgitoHMI
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private async void btnPrint_Click(object sender, EventArgs e)
+        private void btnPrint_Click(object sender, EventArgs e)
         {
            
             EnableUIButtons(false);
@@ -360,7 +364,7 @@ namespace Essentium3D.AgitoHMI
             product.EnableHeater();
             product.ActiveToolHeadId = currentActiveToolhead;
 
-            await Task.Run(() =>
+            Task.Run(() =>
             {
 
                 product.StartCNC();
@@ -383,11 +387,12 @@ namespace Essentium3D.AgitoHMI
                         Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                     }
                 }
+                ((SingleHeadHSE)product).CloseGCodeStream();
             });
 
 
             //DisableAllHozzles();
-            EnableUIButtons(true);
+            //EnableUIButtons(true);
         }
 
         private void DisableAllHozzles()
@@ -426,12 +431,10 @@ namespace Essentium3D.AgitoHMI
             btnBedMapping.Enabled = enableDisable;
         }
 
-
-        private readonly IProduct product;
-
         private void btnAbort_Click(object sender, EventArgs e)
         {
             product.AbortAll();
+            _mreEvent.Reset();
             DisableAllHozzles();
             EnableUIButtons(true);
             Logger.WriteLine("Aborted");
@@ -462,10 +465,12 @@ namespace Essentium3D.AgitoHMI
             // reset adjustments
             lbTotalAdjustment.Text = "0";
         }
+
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
                 Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
         }
+
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
         {
             product.CurrentToolHead.Extruder.SetPosition(0);
@@ -840,7 +845,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                product.ResumeCNC();
+                product.UnPauseCNC();
                 Logger.WriteLine("Resume CNC");
             }
             catch (Exception ex)
@@ -896,6 +901,19 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine($"Closing Relay {product.CurrentToolHead.Heater.HeaterID}");
                 product.CloseSafetyRelay();
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnOpenRelay_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Logger.WriteLine($"Opening Relay {product.CurrentToolHead.Heater.HeaterID}");
+                product.OpenSafetyRelay();
             }
             catch (Exception ex)
             {
@@ -960,44 +978,45 @@ namespace Essentium3D.AgitoHMI
 
         private void btnAutoCal_Click(object sender, EventArgs e)
         {
-            Task t = Task.Run(() =>
+            try
             {
-                try
-                {
-                    product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
-                    product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
-                    product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
+                product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
+                product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
+                product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
 
-                    product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
-                    product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
-                    product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
+                product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
+                product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
+                product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
 
-                    product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
-                    product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
+                product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                    product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
-                    product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
+                product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                    product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
-                    product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
+                product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
-                    product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
-                    product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
+                product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                    product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
-                    product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
+                product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
 
-                    product.CalibrationParameters.T0IsSmallToolhead = cbT0Cal04.Checked;
-                    product.CalibrationParameters.T1IsSmallToolhead = cbT1Cal04.Checked;
+                product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
-                    product.OffsetsAutoCalibrationRoutine();
-                }
-                catch
-                {
+                product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                product.CalibrationParameters.FlatN = int.Parse(tbACFlatN.Text);
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex}");
+            }
 
-                }
-            });
+            Task t = Task.Run(product.OffsetsAutoCalibrationRoutine);
         }
+
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
             if (int.TryParse(tbPartFan.Text, out int fanSpeed))
@@ -1005,6 +1024,48 @@ namespace Essentium3D.AgitoHMI
                 product.CurrentToolHead.PartFan.Enable = (fanSpeed > 0); // enable fan when set over 0
                 product.CurrentToolHead.PartFan.DutyCycle = fanSpeed;
             }
+        }
+
+        private void btnSaveCalConfig_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
+                product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
+                product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
+
+                product.CalibrationParameters.T1StartX = double.Parse(tbAutoT1X.Text);
+                product.CalibrationParameters.T1StartY = double.Parse(tbAutoT1Y.Text);
+                product.CalibrationParameters.T1StartZ = double.Parse(tbAutoT1Z.Text);
+
+                product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
+
+                product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
+
+                product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
+
+                product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
+
+                product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp.Text);
+
+                product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+
+                product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                product.CalibrationParameters.FlatN = int.Parse(tbACFlatN.Text);
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex}");
+            }
+
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CALIBRATION_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(product.CalibrationParameters, Formatting.Indented));
         }
 
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)

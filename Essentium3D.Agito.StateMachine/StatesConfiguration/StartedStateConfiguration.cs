@@ -35,7 +35,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 _product.RecoverMachine();
                 _product.CheckSystem();
-                _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
             {
