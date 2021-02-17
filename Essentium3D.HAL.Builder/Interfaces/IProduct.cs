@@ -284,13 +284,20 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
         /// <summary>
-        /// Starts Auto Bed Level Routine
+        /// Starts Auto Bed Level Routine 
         /// </summary>
         void StartABL();
         /// <summary>
-        /// Starts Planarization Routine
+        /// Enables or disables topo
         /// </summary>
-        /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
+        bool TopoEnable { get; set; }
+        /// <summary>
+        /// Set the topo disipation distance.
+        /// </summary>
+        double TopoDisipationDistance { get; set; }
+        /// <summary>
+        /// Starts Bed Mapping Routine in grid based on config file.
+        /// </summary>
         void BedMapping(int toolHead = 0);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines

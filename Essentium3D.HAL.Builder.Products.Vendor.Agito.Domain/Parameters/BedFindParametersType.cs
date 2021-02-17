@@ -8,10 +8,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
     public class BedFindParametersType
     {
-        public string BedLevelPointsFilePath {get; set;}
-        public string BedLevelResultsFilePath { get; set; }
-        public string BedPlaneResultsFilePathH0 { get; set; }
-        public string BedPlaneResultsFilePathH1 { get; set; }
+        public List<float[]> BedLevelPoints { get; set; }
+        public List<float[]> BedLevelResults { get; set; }
 
         public double BedLevelingErrorLimit { get; set; }
         public double MaxBedLevelingIterations { get; set; }
@@ -32,8 +30,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double IncrementX { get; set; }
         public double IncrementY { get; set; }
         public int[] GridN { get; set; }
+        public double ZTopoDisipationPos { get; set; }
 
         public double MappingMinZ { get; set; }
         public double BedLevelMinZ { get; set; }
+
+        public List<float[]> BedMapResultsH0 { get; set; }
+        public List<float[]> BedMapResultsH1 { get; set; }
     }
 }
