@@ -7,9 +7,6 @@
   "T1StartY": 0,
   "T1StartZ": 7,
 
-  "T0IsSmallToolhead": "false",
-  "T1IsSmallToolhead": "false",
-
   "CoarseIncrement": 1,
   "FineIncrement": 0.1,
   "CoastGridN": 7,

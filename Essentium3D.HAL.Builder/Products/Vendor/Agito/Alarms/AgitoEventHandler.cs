@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         #region Interface Properties
 
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; private set; } = new List<IToolHeadAlarms>();
-        public List<IControllerAlarm> ControllerAlarmList { get; private set; }
+        public List<IControllerAlarm> ControllerAlarmList { get; private set; } = new List<IControllerAlarm>();
         public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
         public IPeripheralsAlarms PeripheralsAlarms { get; private set; }
         public EventParametersType Configuration { get; set; }
@@ -47,13 +47,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _cnc = controllers[0].CNCA;
             //Assign delegate
             OnCycleEnded = CheckSystem;
-        }
-
-        internal override void InitializeLists()
-        {
-            ToolHeadAlarmsList = new List<IToolHeadAlarms>();
-            ControllerAlarmList = new List<IControllerAlarm>();
-            base.InitializeLists();
+            Build();
         }
 
         internal override void CreateAgitoStatusItems()
@@ -71,6 +65,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             foreach (Controller controller in _controllers)
             {
                 AgitoControllerAlarms controllerAlarm = new AgitoControllerAlarms(controller);
+                ControllerAlarmList.Add(controllerAlarm);
                 agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
             }
 

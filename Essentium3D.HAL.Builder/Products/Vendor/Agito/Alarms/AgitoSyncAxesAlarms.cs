@@ -32,14 +32,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public List<IStatusItemBase> CreateStatusList()
         {
 
-            ConFltZ2 = new AgitoStatusItem<ConFlt>(_syncAxes[1], "ConFlt", x => (ConFlt)x);
-            ConFltZ3 = new AgitoStatusItem<ConFlt>(_syncAxes[2], "ConFlt", x => (ConFlt)x);
+            ConFltZ2 = new AgitoStatusItem<ConFlt>(_syncAxes[0], "ConFlt", x => (ConFlt)x);
+            ConFltZ3 = new AgitoStatusItem<ConFlt>(_syncAxes[1], "ConFlt", x => (ConFlt)x);
             IsSynchronized = new AgitoStatusItem<bool>(_messenger, Controller102_Registers.AXES_SYNCHRONIZE_Z, x => (x == 1));
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
                 ConFltZ2,
                 ConFltZ3,
+                IsSynchronized
             };
 
             return statusItems;

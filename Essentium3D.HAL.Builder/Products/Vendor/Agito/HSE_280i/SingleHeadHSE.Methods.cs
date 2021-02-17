@@ -643,6 +643,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StartRefreshData(int refreshRate= 0)
         {
             StatusHandler.Start();
+            EventHandler.Start();
         }
 
         /// <summary>
@@ -651,6 +652,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StopRefreshData()
         {
             StatusHandler.Stop();
+            EventHandler.Stop();
         }
 
         /// <summary>

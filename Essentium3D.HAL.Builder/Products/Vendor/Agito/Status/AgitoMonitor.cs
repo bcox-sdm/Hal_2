@@ -22,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         // Bulk Message variables
         internal readonly List<Messenger> _messengers;
-        internal List<IStatusItemBase> agitoStatusItems;
+        internal List<IStatusItemBase> agitoStatusItems = new List<IStatusItemBase>();
         List<List<IStatusItemBase>> _messengersItemsList = new List<List<IStatusItemBase>>();
         List<string> _BulkMessageList = new List<string>();
 
@@ -32,7 +32,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             _messengers = messengers;
             _Timer = new Timer(refreshTime);
             _Timer.Elapsed += Timer_Elapsed;
-            Build();
         }
 
         public void Start()
@@ -61,19 +60,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             // new Task(OnCycleEnded).Start();
         }
 
-        private void Build()
+        internal void Build()
         {
-            InitializeLists();
             CreateAgitoStatusItems();
             SplitListInMessengers();
             CreateBulkMessage();
         }
 
-        internal virtual void InitializeLists()
-        {
-            agitoStatusItems = new List<IStatusItemBase>();
-            _messengersItemsList = new List<List<IStatusItemBase>>();
-        }
 
         internal abstract void CreateAgitoStatusItems();
 

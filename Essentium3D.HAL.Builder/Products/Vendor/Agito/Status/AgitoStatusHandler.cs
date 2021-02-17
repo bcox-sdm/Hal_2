@@ -24,20 +24,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         private readonly List<Controller> _controllers;
         private readonly IProduct _product;
 
-        public AgitoStatusHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product): base(messengers, product.ProductParameters.StatusRefreshTime)
+        public AgitoStatusHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product): base(messengers, product.ProductParameters.StatusRefreshPeriod)
         {
             _toolHeads = toolheads;
             _controllers = controllers;
             _product = product;
             _syncAxes = syncAxes;
             _cnc = controllers[0].CNCA;
+            Build();
         }
 
-        internal override void InitializeLists()
-        {
-            ToolHeadStatusList = new List<IToolHeadStatus>();
-            base.InitializeLists();
-        }
 
         internal override void CreateAgitoStatusItems()
         {
