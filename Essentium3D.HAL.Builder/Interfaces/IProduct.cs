@@ -285,6 +285,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         double TopoDisipationDistance { get; set; }
         /// <summary>
+        /// /// Read stored values from config and send to controller for topo
+        /// </summary>
+        /// <param name="toolHead"></param>
+        void TopoDataWrite(int toolHead = 0);
+        /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file.
         /// </summary>
         void BedMapping(int toolHead = 0);

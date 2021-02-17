@@ -421,22 +421,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Write out Bed Map results to json object
             List<float[]> bmResults = new List<float[]>();
-            double xVal = startX;
-            double yVal;
+            double xVal;
+            double yVal = startY; ;
 
             gpResults.ProbeMatrix *= -1;
 
-            for (int i = 0; i < gpResults.ProbeMatrix.ColumnCount; i++)
+            for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
             {
-                yVal = startY;
-                for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
+                xVal = startX;
+                for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {                    
                     float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[j, i] - _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
-                    yVal += yInc;
+                    xVal += xInc;
                 }
-                xVal += xInc;
+                yVal += yInc;
             }
 
             if (toolHead == 0)
@@ -453,107 +453,72 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            // Disable Z axis to allow for writing controller parameters. 
-            _currentToolhead._z.Disable();
-
-            TopoDisipationDistance = BedFindParameters.ZTopoDisipationPos;
-            
-            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
-
-            ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;
-            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = _currentToolhead._x.ConvertToCounts(startX);
-            ErrMapInptsXAxis.NumberOfRows = xN;
-            ErrMapInptsXAxis.Increment = _currentToolhead._x.ConvertToCounts(xInc);
-
-            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
-
-            ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
-            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = _currentToolhead._y.ConvertToCounts(startY);
-            ErrMapInptsYAxis.NumberOfRows = yN;
-            ErrMapInptsYAxis.Increment = _currentToolhead._y.ConvertToCounts(yInc);
-
-            ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
-
-            ErrMapInptsZAxis.PortID = _currentToolhead._z.PortId;
-            ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsZAxis.StartPos = 0;
-            ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = _currentToolhead._z.ConvertToCounts(TopoDisipationDistance);
-
-            double[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
-
-            // Send the grid values to the controller. 
-            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
-            // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
-
-            // Disable topo after writing parameters to controller.
-            TopoEnable = false;
-
-            // Disable Z axis to allow for writing controller parameters. 
-            _currentToolhead._z.Enable();
+            // Write data to controller.
+            TopoDataWrite(toolHead);
         }
 
         /// <summary>
         /// Read stored values from config and send to controller for topo
         /// </summary>
-        public void TopoDataWrite(int toolHead = 0, bool averageMaps = false)
+        public void TopoDataWrite(int toolHead = 0)
         {
+            // I think averageing method is only useful for using two heads at a time, actually why would you even want to do that. 
+            // Lets take it out. 
+
+            if (toolHead == 1)
+            {
+                //SHUT OF Z CAL offset. Or sub/add out from map.
+            }
+
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
+            // Deserialize Json to read any updated map values.
+            BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
 
             // Make toolHead an enum in agito domain. 
             // Make MainOrAux read from config
-            if (averageMaps)
+
+            ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
+            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX);
+
+            ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
+            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
+            ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];
+            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY);
+
+            ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
+            ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsZAxis.StartPos = 0;
+            ErrMapInptsZAxis.NumberOfRows = 2;
+            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
+
+            List<float[]> headMap = new List<float[]>();
+
+            // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
+            if (toolHead == 0)
+                headMap = currentBedFindParams.BedMapResultsH0;
+            else if (toolHead == 1)
+                headMap = currentBedFindParams.BedMapResultsH1;
+
+            double[] planarGrid = new double[headMap.Count];
+
+            // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
+            int ii = 0;
+            foreach (float[] point in headMap)
             {
-                // Even though Y start and Z start are the same between if statements, want to keep both dedinitions because the ConvertToCounts could change.
-                ErrMapInptsXAxis.PortID = T0._x.PortId;
-                ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-                ErrMapInptsXAxis.StartPos = T0._x.ConvertToCounts(T0.MappingXStart); // Default to T0 X start. 
-                ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
-                ErrMapInptsXAxis.Increment = T0._x.ConvertToCounts(BedFindParameters.IncrementX);
-
-                ErrMapInptsYAxis.PortID = T0._y.PortId;
-                ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-                ErrMapInptsYAxis.StartPos = T0._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
-                ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];                   
-                ErrMapInptsYAxis.Increment = T0._y.ConvertToCounts(BedFindParameters.IncrementY);
-
-                ErrMapInptsZAxis.PortID = T0._z.PortId;
-                ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-                ErrMapInptsZAxis.StartPos = 0;
-                ErrMapInptsZAxis.NumberOfRows = 2;
-                ErrMapInptsZAxis.Increment = T0._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
-            }
-            else
-            {
-                ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
-                ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-                ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
-                ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
-                ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX);
-
-                ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
-                ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-                ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
-                ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];
-                ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY);
-
-                ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
-                ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-                ErrMapInptsZAxis.StartPos = 0;
-                ErrMapInptsZAxis.NumberOfRows = 2;
-                ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
+                // Store only the Z value in the grid.
+                planarGrid[ii] = _toolHeads[toolHead]._z.ConvertToCounts(point[2]);
+                ii++;
             }
 
             // Disable Z axis to allow for writing controller parameters. 
             _currentToolhead._z.Disable();
-
-
-            double[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
 
             // Send the grid values to the controller. 
             _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
