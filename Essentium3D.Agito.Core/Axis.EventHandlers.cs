@@ -10,13 +10,13 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Subscribe to this event to receive notifications when Parameter values are out of limits.
         /// </summary>
-        public event EventHandler<AgitoWrapperEventArgs> ParameterLimitsEvent;
+        public event EventHandler<AgitoCoreEventArgs> ParameterLimitsEvent;
 
         /// <summary>
         /// Event Handler 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnParametersLimitsEvent(AgitoWrapperEventArgs args)
+        protected virtual void OnParametersLimitsEvent(AgitoCoreEventArgs args)
         {
             ParameterLimitsEvent?.Invoke(this, args);
         }

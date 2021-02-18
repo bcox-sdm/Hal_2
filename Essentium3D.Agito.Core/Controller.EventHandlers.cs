@@ -61,13 +61,13 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// This Event is used to report that a message to Agito responded with IsError or IsBoot
         /// </summary>
-        public event EventHandler<AgitoWrapperEventArgs> AxesErrorEvent;
+        public event EventHandler<AgitoCoreEventArgs> AxesErrorEvent;
 
         /// <summary>
         /// This is the trigger to invoke thge Agito Message Error Event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnAxesErrorEvent(AgitoWrapperEventArgs e)
+        protected virtual void OnAxesErrorEvent(AgitoCoreEventArgs e)
         {
             switch(e.Code)
             {
@@ -79,7 +79,7 @@ namespace Essentium3D.Agito.Core
         }
 
 
-        private void OnConnectionErrorHandler(object sender, AgitoWrapperEventArgs e)
+        private void OnConnectionErrorHandler(object sender, AgitoCoreEventArgs e)
         {
             this.AllStatTimer.Stop();
             this.Disconnect();

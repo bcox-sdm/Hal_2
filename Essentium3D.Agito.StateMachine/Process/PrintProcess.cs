@@ -122,7 +122,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #if EVENT_HANDLER
 
-        private void _OnWarning(object sender, AgitoWrapperEventArgs e)
+        private void _OnWarning(object sender, AgitoCoreEventArgs e)
         {
             Logger.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
             Machine.Fire(MainTrigger.NonCriticalError);
