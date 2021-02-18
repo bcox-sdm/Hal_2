@@ -167,6 +167,7 @@
             this.cbStepMode = new System.Windows.Forms.CheckBox();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.cbVacuumBed = new System.Windows.Forms.CheckBox();
             this.label14 = new System.Windows.Forms.Label();
             this.lbRelay = new System.Windows.Forms.Label();
             this.btnCloseRelay = new System.Windows.Forms.Button();
@@ -242,7 +243,10 @@
             this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
             this.label35 = new System.Windows.Forms.Label();
             this.btnBedMapping = new System.Windows.Forms.Button();
-            this.cbVacuumBed = new System.Windows.Forms.CheckBox();
+            this.bgTopoControls = new System.Windows.Forms.GroupBox();
+            this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
+            this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
+            this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -265,6 +269,7 @@
             this.tabPage4.SuspendLayout();
             this.tabPage5.SuspendLayout();
             this.tabPage1.SuspendLayout();
+            this.bgTopoControls.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -1026,7 +1031,7 @@
             // 
             // tbXoffsetT1
             // 
-            this.tbXoffsetT1.Location = new System.Drawing.Point(93, 13);
+            this.tbXoffsetT1.Location = new System.Drawing.Point(27, 13);
             this.tbXoffsetT1.Name = "tbXoffsetT1";
             this.tbXoffsetT1.Size = new System.Drawing.Size(54, 20);
             this.tbXoffsetT1.TabIndex = 49;
@@ -1034,7 +1039,7 @@
             // 
             // tbYoffsetT1
             // 
-            this.tbYoffsetT1.Location = new System.Drawing.Point(93, 39);
+            this.tbYoffsetT1.Location = new System.Drawing.Point(27, 39);
             this.tbYoffsetT1.Name = "tbYoffsetT1";
             this.tbYoffsetT1.Size = new System.Drawing.Size(54, 20);
             this.tbYoffsetT1.TabIndex = 50;
@@ -1042,7 +1047,7 @@
             // 
             // tbZoffsetT1
             // 
-            this.tbZoffsetT1.Location = new System.Drawing.Point(93, 65);
+            this.tbZoffsetT1.Location = new System.Drawing.Point(27, 65);
             this.tbZoffsetT1.Name = "tbZoffsetT1";
             this.tbZoffsetT1.Size = new System.Drawing.Size(54, 20);
             this.tbZoffsetT1.TabIndex = 51;
@@ -1051,7 +1056,7 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(73, 68);
+            this.label1.Location = new System.Drawing.Point(7, 68);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(14, 13);
             this.label1.TabIndex = 55;
@@ -1060,7 +1065,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(73, 42);
+            this.label2.Location = new System.Drawing.Point(7, 42);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(14, 13);
             this.label2.TabIndex = 54;
@@ -1069,7 +1074,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(73, 16);
+            this.label3.Location = new System.Drawing.Point(7, 16);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(14, 13);
             this.label3.TabIndex = 53;
@@ -1307,7 +1312,7 @@
             this.groupBox2.Controls.Add(this.tbXoffsetT1);
             this.groupBox2.Location = new System.Drawing.Point(765, 28);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(210, 118);
+            this.groupBox2.Size = new System.Drawing.Size(102, 118);
             this.groupBox2.TabIndex = 74;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "T1 Offsets";
@@ -1315,7 +1320,7 @@
             // label15
             // 
             this.label15.AutoSize = true;
-            this.label15.Location = new System.Drawing.Point(73, 94);
+            this.label15.Location = new System.Drawing.Point(7, 94);
             this.label15.Name = "label15";
             this.label15.Size = new System.Drawing.Size(15, 13);
             this.label15.TabIndex = 57;
@@ -1323,7 +1328,7 @@
             // 
             // tbHoffsetT1
             // 
-            this.tbHoffsetT1.Location = new System.Drawing.Point(93, 91);
+            this.tbHoffsetT1.Location = new System.Drawing.Point(27, 91);
             this.tbHoffsetT1.Name = "tbHoffsetT1";
             this.tbHoffsetT1.Size = new System.Drawing.Size(54, 20);
             this.tbHoffsetT1.TabIndex = 56;
@@ -1611,6 +1616,17 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // cbVacuumBed
+            // 
+            this.cbVacuumBed.AutoSize = true;
+            this.cbVacuumBed.Location = new System.Drawing.Point(15, 62);
+            this.cbVacuumBed.Name = "cbVacuumBed";
+            this.cbVacuumBed.Size = new System.Drawing.Size(87, 17);
+            this.cbVacuumBed.TabIndex = 88;
+            this.cbVacuumBed.Text = "Vacuum Bed";
+            this.cbVacuumBed.UseVisualStyleBackColor = true;
+            this.cbVacuumBed.CheckedChanged += new System.EventHandler(this.cbVacuumBed_CheckedChanged);
             // 
             // label14
             // 
@@ -2342,22 +2358,61 @@
             this.btnBedMapping.UseVisualStyleBackColor = true;
             this.btnBedMapping.Click += new System.EventHandler(this.btnBedMapping_Click);
             // 
-            // cbVacuumBed
+            // bgTopoControls
             // 
-            this.cbVacuumBed.AutoSize = true;
-            this.cbVacuumBed.Location = new System.Drawing.Point(15, 62);
-            this.cbVacuumBed.Name = "cbVacuumBed";
-            this.cbVacuumBed.Size = new System.Drawing.Size(87, 17);
-            this.cbVacuumBed.TabIndex = 88;
-            this.cbVacuumBed.Text = "Vacuum Bed";
-            this.cbVacuumBed.UseVisualStyleBackColor = true;
-            this.cbVacuumBed.CheckedChanged += new System.EventHandler(this.cbVacuumBed_CheckedChanged);
+            this.bgTopoControls.Controls.Add(this.rbtnEnableT1_Topo);
+            this.bgTopoControls.Controls.Add(this.rbtnEnableT0_Topo);
+            this.bgTopoControls.Controls.Add(this.rbtnDisableTopo);
+            this.bgTopoControls.Location = new System.Drawing.Point(872, 29);
+            this.bgTopoControls.Name = "bgTopoControls";
+            this.bgTopoControls.Size = new System.Drawing.Size(107, 117);
+            this.bgTopoControls.TabIndex = 94;
+            this.bgTopoControls.TabStop = false;
+            this.bgTopoControls.Text = "Topo Enable";
+            // 
+            // rbtnDisableTopo
+            // 
+            this.rbtnDisableTopo.AutoSize = true;
+            this.rbtnDisableTopo.Cursor = System.Windows.Forms.Cursors.Default;
+            this.rbtnDisableTopo.Location = new System.Drawing.Point(7, 23);
+            this.rbtnDisableTopo.Name = "rbtnDisableTopo";
+            this.rbtnDisableTopo.Size = new System.Drawing.Size(60, 17);
+            this.rbtnDisableTopo.TabIndex = 0;
+            this.rbtnDisableTopo.TabStop = true;
+            this.rbtnDisableTopo.Text = "Disable";
+            this.rbtnDisableTopo.UseVisualStyleBackColor = true;
+            this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
+            // 
+            // rbtnEnableT0_Topo
+            // 
+            this.rbtnEnableT0_Topo.AutoSize = true;
+            this.rbtnEnableT0_Topo.Location = new System.Drawing.Point(7, 51);
+            this.rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
+            this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(74, 17);
+            this.rbtnEnableT0_Topo.TabIndex = 1;
+            this.rbtnEnableT0_Topo.TabStop = true;
+            this.rbtnEnableT0_Topo.Text = "Enable T0";
+            this.rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
+            this.rbtnEnableT0_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT0_Topo_CheckedChanged);
+            // 
+            // rbtnEnableT1_Topo
+            // 
+            this.rbtnEnableT1_Topo.AutoSize = true;
+            this.rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 77);
+            this.rbtnEnableT1_Topo.Name = "rbtnEnableT1_Topo";
+            this.rbtnEnableT1_Topo.Size = new System.Drawing.Size(74, 17);
+            this.rbtnEnableT1_Topo.TabIndex = 2;
+            this.rbtnEnableT1_Topo.TabStop = true;
+            this.rbtnEnableT1_Topo.Text = "Enable T1";
+            this.rbtnEnableT1_Topo.UseVisualStyleBackColor = true;
+            this.rbtnEnableT1_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT1_Topo_CheckedChanged);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1347, 603);
+            this.Controls.Add(this.bgTopoControls);
             this.Controls.Add(this.btnBedMapping);
             this.Controls.Add(this.tabControl1);
             this.Controls.Add(this.btnSetPartFan);
@@ -2442,6 +2497,8 @@
             this.tabPage5.PerformLayout();
             this.tabPage1.ResumeLayout(false);
             this.tabPage1.PerformLayout();
+            this.bgTopoControls.ResumeLayout(false);
+            this.bgTopoControls.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2664,6 +2721,10 @@
         private System.Windows.Forms.ToolStripStatusLabel lbVacuum;
         private System.Windows.Forms.ToolStripStatusLabel lbVacuumVal;
         private System.Windows.Forms.CheckBox cbVacuumBed;
+        private System.Windows.Forms.GroupBox bgTopoControls;
+        private System.Windows.Forms.RadioButton rbtnEnableT1_Topo;
+        private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
+        private System.Windows.Forms.RadioButton rbtnDisableTopo;
     }
 }
 

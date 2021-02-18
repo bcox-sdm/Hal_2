@@ -17,6 +17,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using Essentium3D.ModelLibrary;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -455,30 +456,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Write data to controller.
             TopoDataWrite(toolHead);
-        }
+            
+            // Disable topo after writing parameters to controller.
+            TopoEnable = false;
+        } 
 
         /// <summary>
         /// Read stored values from config and send to controller for topo
         /// </summary>
         public void TopoDataWrite(int toolHead = 0)
         {
-            // I think averageing method is only useful for using two heads at a time, actually why would you even want to do that. 
-            // Lets take it out. 
-
-            if (toolHead == 1)
-            {
-                //SHUT OF Z CAL offset. Or sub/add out from map.
-            }
-
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
             BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
-
-            // Make toolHead an enum in agito domain. 
-            // Make MainOrAux read from config
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -498,14 +491,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
 
-            List<float[]> headMap = new List<float[]>();
+            List<float[]> headMap;
 
             // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
             if (toolHead == 0)
                 headMap = currentBedFindParams.BedMapResultsH0;
             else if (toolHead == 1)
                 headMap = currentBedFindParams.BedMapResultsH1;
-
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+                
             double[] planarGrid = new double[headMap.Count];
 
             // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
@@ -517,18 +515,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 ii++;
             }
 
-            // Disable Z axis to allow for writing controller parameters. 
-            _currentToolhead._z.Disable();
-
             // Send the grid values to the controller. 
-            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
             // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
-
-            // Disable topo after writing parameters to controller.
-            TopoEnable = false;
-
-            // Disable Z axis to allow for writing controller parameters. 
-            _currentToolhead._z.Enable();
+            if (errMapWriteState == 0)
+                Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapWriteState == 1)
+                Logger.WriteLine("All values for error map were not properly defined.");
+            if (errMapWriteState == 2)
+                Logger.WriteLine("Axis still in motion when trying to write parameters.");
         }
 
         /// <summary>
