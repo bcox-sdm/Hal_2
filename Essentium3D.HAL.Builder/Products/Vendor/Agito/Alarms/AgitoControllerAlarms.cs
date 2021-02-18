@@ -13,7 +13,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
     public class AgitoControllerAlarms : IControllerAlarm
     {
-
+        public string ID { get; }
         public IStatusItem<ProgStat> ProgramStatus { get; private set; }
 
         public HSE_ControllerErrorCodes ControllerErrorCode
@@ -37,6 +37,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public AgitoControllerAlarms(Controller controller)
         {
             _controller = controller;
+            ID = controller.Messenger.IpAddress;
             _userProgramsMask = controller.InitialConfiguration.UserProgramsEnabled;
         }
 

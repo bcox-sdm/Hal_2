@@ -60,7 +60,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (stat)
                 {
                     _machine.Fire(MainTrigger.NonCriticalError);
-                    Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                    Logger.WriteLine($"NonCriticalError: {_product.EventHandler.ReportVendorSpecificError()}");
                 }
             }
             catch (Exception e)

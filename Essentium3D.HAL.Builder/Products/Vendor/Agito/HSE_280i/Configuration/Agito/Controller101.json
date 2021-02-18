@@ -3,7 +3,6 @@
   "UploadRefreshPeriod": 200,
   "DataLoggerGap": 10,
   "DataLoggerMode": 0,
-  "UseSingleAxesAllStat": false,
   "ExpectedFirmwareVersion": "1.3.0.2.181",
   "ExpectedUserProgramVersion": "280i_UP_IP101_1.2.1",
   "UserProgramsEnabled": [ true, true, true, true, false, false, true, true ]

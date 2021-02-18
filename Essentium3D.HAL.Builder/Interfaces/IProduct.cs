@@ -533,17 +533,13 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Executes a single buffered command on CNC motion
         /// </summary>
         void DoStepCNC();
-
-        /// <summary>
-        /// Returns a string with the cause of the home error
-        /// </summary>
-        /// <returns></returns>
-        string ReportHomeError();
+        /*
         /// <summary>
         /// Returns a string with the cause of the axis error
         /// </summary>
         /// <returns></returns>
         string ReportAxisError();
+        */
 
         /// <summary>
         /// Returns String with the report of the print progress (In Agito Segments)

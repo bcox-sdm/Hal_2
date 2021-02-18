@@ -3,7 +3,9 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.ErrorHandler;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -14,6 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -91,6 +94,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void CheckSystem()
         {
+            EventHandler.ValidateVersions();
             foreach (var axis in from Controller cntrl in Controllers
                                  from Axis axis in cntrl.AxesList
                                  select axis)
@@ -101,7 +105,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(1000);
                 }
                 if (!axis.IsCommutated)
-                    throw new Exception($"{axis.CNCName} is not commutated");
+                    (EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
 
             }
 
@@ -110,9 +114,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                                  from Axis axis in cntrl.AxesList
                                  select axis)
             {
-                //TODO: Replace Exception with Event
                 if (!axis.NoFault)
-                    throw new Exception($"{axis.CNCName} has a fault: {axis.ConFlt}");
+                    (EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
             }
         }
 
@@ -426,11 +429,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead.Z.MoveAbsolute(z, ZSpeed);
             while (safeZFirst & _currentToolhead.Z.IsInMotion)
             {
-                //TODO: Remove while loop
-                Thread.Sleep(500);
+                Thread.Sleep(50);
+                if (IsAborted)
+                {
+                    return;
+                }
             }
-            if (_currentToolhead._z.ConFlt != ConFlt.NO_FAULT)
+            if (IsAborted)
+            {
                 return;
+            }
             _currentToolhead.X.MoveAbsolute(x, XYSpeed);
             _currentToolhead.Y.MoveAbsolute(y, XYSpeed);
         }
@@ -496,7 +504,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (axis == null)
                 axis = Extruders.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
-                throw new Exception($"{axisId} is not declared in product");
+                throw new HALException($"{axisId} is not declared in product");
             return axis;
         }
 
@@ -528,25 +536,39 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             IsAborted = false;
         }
 
+        /// <summary>
+        /// Returns true if Timeout error
+        /// </summary>
+        internal bool SyncAxes_WaitDeSync()
+        {
+            Task task = Task.Run(() => {
+                while (IsSynchronized)
+                {
+                    Thread.Sleep(100);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((EventHandler.Configuration.TimeOut_Desync))))
+                return false;
+            else
+            {
+                (EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                return true;
+            }
+        }
+
         public void PrepareMachine()
         {
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Abort();
-            //TODO: replace exception with return and event message
-            int counter = 0;
-            while (IsSynchronized)
+            //Wait For SyncAxes Desync
+            if(SyncAxes_WaitDeSync())
             {
-                Thread.Sleep(300);
-                if (counter++ > 6)
-                    throw new Exception("Not possible to Abort Sync Axes");
+                return;
             }
             _toolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Disable();
-            //Z1.SetPosition(0);
-            //Z2.SetPosition(0);
-            //Z3.SetPosition(0);
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
@@ -607,19 +629,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return _toolHeads[toolId].GetAxisByKey(axis[0]);
         }
 
-        public string ReportHomeError()
-        {
-            StringBuilder sb = new StringBuilder();
-            sb.AppendLine("Summary:");
-            foreach (var axis in from Axis axis in MainAxes.Concat(SynchronizedAxes).ToList()
-                                 where axis.HomingStat != HomingStatType.HomeSuccesful
-                                 select axis)
-            {
-                sb.AppendLine($"{axis.CNCName} home status: {axis.HomingStat}");
-            }
-            return sb.ToString();
-        }
-
+        /*
         public string ReportAxisError()
         {
             StringBuilder sb = new StringBuilder();
@@ -635,6 +645,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 sb.AppendLine("No Errors!");
             return sb.ToString();
         }
+        */
 
         /// <summary>
         /// Starts Timer that refresh machine data
@@ -696,10 +707,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void ResetLatchedErrors()
         {
-            foreach(Controller cntrl in Controllers)
-            {
-                cntrl.ResetLatchedErrors();
-            }
+            IsAborted = false;
+            EventHandler.ClearLatchedErrors();
         }
 
         public double GetHeaterSetPoint(int toolHead)
@@ -712,7 +721,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return 0.0;
         }
 
-
         public void ResetControllerPrograms()
         {
             foreach(Controller cntr in Controllers)
@@ -722,7 +730,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 cntr.UPManager.RunMainTask();
             }
         }
-
 
         public void StartDataBack()
         {

@@ -13,5 +13,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
     {
         public int EventRefreshPeriod { get; set; }
         public int TimeOut_ResetAxis { get; set; }
+        public double TimeOut_Desync { get; set; }
     }
 }

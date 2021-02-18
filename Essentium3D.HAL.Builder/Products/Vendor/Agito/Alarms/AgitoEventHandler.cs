@@ -24,6 +24,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public EventParametersType Configuration { get; set; }
         public HSE_Events Events { get; private set; }
         public HSE_Events DisableEvents { get; set; }
+        public string Location  { get; private set; }
+        public string EventMessage { get; private set; }
 
         #endregion
 
@@ -101,7 +103,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// Trigger Non Critical Event
         /// </summary>
         /// <param name="error"></param>
-        protected virtual void OnNonCriticalErrorEvent(HAL_EventArgs args)
+        public virtual void OnNonCriticalErrorEvent(HAL_EventArgs args)
         {
             if (!_latchNonCritialError)
             {
@@ -115,7 +117,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// Trigger Critical Event
         /// </summary>
         /// <param name="error"></param>
-        protected virtual void OnCriticalErrorEvent(HAL_EventArgs args)
+        public virtual void OnCriticalErrorEvent(HAL_EventArgs args)
         {
             if (!_latchCritialError)
             {
@@ -124,12 +126,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
+        public void ValidateVersions()
+        {
+            for (int i = 0; i< ControllerAlarmList.Count; i++)
+            {
+                if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
+                {
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
+                        $"Controller {ControllerAlarmList[i].ID}",
+                        $"Firmware needs to be upgraded to {_controllers[i].InitialConfiguration.ExpectedFirmwareVersion}"));
+                }
+                if (!ControllerAlarmList[i].CheckUserProgramVersion())
+                {
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
+                        $"Controller {ControllerAlarmList[i].ID}",
+                        $"UP version needs to be upgraded to {_controllers[i].InitialConfiguration.ExpectedUserProgramVersion}"));
+                }
+            }
+        }
+
         /// <summary>
         /// Main function to validate system and create Alarms
         /// </summary>
         private void CheckSystem()
         {
-            string Location = "";
             StringBuilder sbMessage = new StringBuilder();
 
             // General Axes Errors
@@ -188,6 +208,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 sbMessage.Append($"Check Mid Fuse on {fuseError} ");
             }
 
+            EventMessage = sbMessage.ToString();
             // Filted DisabledEvents
             Events &= ~DisableEvents;
 
@@ -200,15 +221,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 case HSE_Events.FUSE_ERROR:
                 case HSE_Events.SAFETY_SYSTEM:
                 case HSE_Events.COMMUNICATION:
-                    OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, sbMessage.ToString()));
+                    OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage));
                     break;
                 case HSE_Events.VACUUM_BED_PRESSURE:
                 case HSE_Events.HOZZLE_SAFETY_BOARD:
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, sbMessage.ToString()));
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage));
                     break;
                 case HSE_Events.AXES_ERRORS:
-                    //TODO Check AXES_ERRORS
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, sbMessage.ToString()));
+                    // TODO: Check critical axes errors
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage));
                     break;
                 default:
                     break;
@@ -361,6 +382,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
             return fuseError;
         }
+
 
         #endregion
 

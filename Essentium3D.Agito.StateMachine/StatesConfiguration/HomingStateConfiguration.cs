@@ -59,10 +59,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 bool stat = _product.CheckAxesErrors();
                 _product.ResetAxes();
 
+                // TODO: EventHandler will drive this part
                 if (stat)
                 {
                     _machine.Fire(MainTrigger.NonCriticalError);
-                    Logger.WriteLine($"NonCriticalError: {_product.ReportAxisError()}");
+                    Logger.WriteLine($"NonCriticalError: {_product.EventHandler.ReportVendorSpecificError()}");
                 }
             }
             catch (Exception e)

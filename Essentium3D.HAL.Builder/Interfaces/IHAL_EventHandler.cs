@@ -15,6 +15,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         EventParametersType Configuration { get; set; }
         HSE_Events Events { get; }
+        string Location { get; }
+        string EventMessage { get; }
         HSE_Events DisableEvents { get; set; }
         List<IToolHeadAlarms> ToolHeadAlarmsList { get; } 
         List<IControllerAlarm> ControllerAlarmList { get; }
@@ -26,7 +28,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         event EventHandler<HAL_EventArgs> CriticalEvent;
 
-        // TODO: Check if needed
+        /// <summary>
+        /// Check if expected versions match current version on controllers
+        /// </summary>
+        void ValidateVersions();
         string ReportVendorSpecificError();
         void ClearLatchedErrors();
 
