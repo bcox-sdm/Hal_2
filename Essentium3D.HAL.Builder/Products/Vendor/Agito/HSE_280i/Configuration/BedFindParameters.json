@@ -1,20 +1,4 @@
 {
-  "BedLevelPoints": [
-    [ 60, 30, 25 ],
-    [ 690, 30, 25 ],
-    [ 375, 250, 25 ],
-    [ 690, 470, 25 ],
-    [ 60, 470, 25 ]
-  ],
-
-  "BedLevelResults": [
-    [ 60, 30, 0 ],
-    [ 690, 30, 0 ],
-    [ 375, 250, 0 ],
-    [ 690, 470, 0 ],
-    [ 60, 470, 0 ]
-  ],
-
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8,
   "BedLevelingZSpeed": 10,
@@ -22,23 +6,35 @@
   "BedLevelingZSafeDistance": 25,
   "MaxZOffsetLimit": 25,
   "MaxPhaseLimit": 8,
-
-  "z1ScrewCrdnts": [ 0, 0, 0 ],
-  "z2ScrewCrdnts": [ 719.2, 902.3, 0 ],
-  "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
-  "h0inScrewCrdnts": [ 264.23, 46.63, 0 ],
-  "h1inScrewCrdnts": [ 720, 59.1, 0 ],
-
   "MappingGridStartY": 30,
   "MappingGridStartZ": 10,
-
   "IncrementX": 90,
   "IncrementY": 90,
   "GridN": [ 8, 6 ],
   "ZTopoDisipationPos":  10,
   "MappingMinZ": -2,
   "BedLevelMinZ": -15,
+  "isT0_TopoEnabled": false,
+  "isT1_TopoEnabled": false,
 
+  "z1ScrewCrdnts": [ 0, 0, 0 ],
+  "z2ScrewCrdnts": [ 719.2, 902.3, 0 ],
+  "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
+  "h0inScrewCrdnts": [ 264.23, 46.63, 0 ],
+  "BedLevelPoints": [
+    [ 60, 30, 25 ],
+    [ 690, 30, 25 ],
+    [ 375, 250, 25 ],
+    [ 690, 470, 25 ],
+    [ 60, 470, 25 ]
+  ],
+  "BedLevelResults": [
+    [ 60, 30, 0 ],
+    [ 690, 30, 0 ],
+    [ 375, 250, 0 ],
+    [ 690, 470, 0 ],
+    [ 60, 470, 0 ]
+  ],
   "BedMapResultsH0": [
     [ 100, 50, 0 ],
     [ 150, 50, 0 ],

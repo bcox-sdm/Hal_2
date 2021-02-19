@@ -23,13 +23,13 @@ namespace Essentium3D.Agito.Core.Features
         /// <summary>
         /// Enable/Disable the error correction/mapping defines its mode (1D, 2D or 3D).
         /// </summary>
-        MapType Type
+        public MapType Type
         {
             get
             {
                 return (MapType)_messenger.GetParameter<int>($"MapType", _axis.PortIdChar);
             }
-            set
+            private set
             {
                 _messenger.SetParameter<int>($"MapType", (int)value, _axis.PortIdChar);
             }
@@ -280,11 +280,21 @@ namespace Essentium3D.Agito.Core.Features
 
                 SetMapTable = RowMajorArr;
 
+                Type = _desiredMapType; // Enables the map
+
                 _axis.Enable();
                 return 3;
             }
         }
 
+        /// <summary>
+        /// Writes Error Map parameters to controller. Pparameters are expected to be in user units.
+        /// </summary>
+        /// <param name="ErrMapEncoder1"></param>
+        /// <param name="ErrMapEncoder2"></param>
+        /// <param name="RowMajorArr"></param>
+        /// <param name="convertGridtoCnts"></param>
+        /// <returns></returns>
         public int TwoD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, double[] RowMajorArr)
         {
             if (RowMajorArr.Length != (ErrMapEncoder1.NumberOfRows * ErrMapEncoder2.NumberOfRows))
@@ -310,6 +320,8 @@ namespace Essentium3D.Agito.Core.Features
                 Increment_2 = ErrMapEncoder2.Increment;
 
                 SetMapTable = RowMajorArr;
+                
+                Type = _desiredMapType; // Enables the map
 
                 _axis.Enable();
                 return 3;
@@ -374,6 +386,8 @@ namespace Essentium3D.Agito.Core.Features
                 {
                     SetMapTable = RowMajorArr;
                 }
+
+                Type = _desiredMapType; // Enables the map
 
                 _axis.Enable();
                 return 3;

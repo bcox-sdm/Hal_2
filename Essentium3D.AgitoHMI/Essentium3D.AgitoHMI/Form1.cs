@@ -233,8 +233,30 @@ namespace Essentium3D.AgitoHMI
                 //Logger.WriteLine("Connected");
             }
 
+            // Start out with disabled Topo because there is no way (without storing in a config) to
+            // Tell if current topo is for T0 or T1
+            CheckTopoState();
+
             //enable/disable buttons
             EnableUIButtons(connected);
+        }
+        void CheckTopoState()
+        {
+            TopoState currentTopo = product.TopoEnable;
+            if (currentTopo == TopoState.Disabled)
+            {
+                rbtnDisableTopo.Checked = true;
+            }
+            else if (currentTopo == TopoState.T0_Enabled)
+            {
+                rbtnEnableT0_Topo.Checked = true;
+            }
+            else if (currentTopo == TopoState.T1_Enabled)
+            {
+                rbtnEnableT1_Topo.Checked = true;
+            }
+            else
+                Logger.WriteLine("Error Reading Topo State.");
         }
 
         private async void btnHome_Click(object sender, EventArgs e)
@@ -1085,20 +1107,23 @@ namespace Essentium3D.AgitoHMI
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
         {
-            isTopoforT1Enabled = false;
-            product.TopoEnable = !rbtnDisableTopo.Checked;
+            isTopoforT1Enabled = false; // Dont need this, use the variable you already have. 
+            if(rbtnDisableTopo.Checked)
+                product.TopoEnable = TopoState.Disabled;
         }
 
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             isTopoforT1Enabled = false;
-            product.TopoDataWrite(0);
+            product.TopoEnable = TopoState.T0_Enabled;
+            //product.TopoDataWrite(0);
         }
 
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             isTopoforT1Enabled = true;
-            product.TopoDataWrite(1);
+            product.TopoEnable = TopoState.T1_Enabled;
+            //product.TopoDataWrite(1);
         }
     }
 }

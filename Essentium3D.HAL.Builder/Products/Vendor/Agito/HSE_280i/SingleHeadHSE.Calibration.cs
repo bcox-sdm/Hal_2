@@ -87,7 +87,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             E0.Disable();
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = false;
+            TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL. 
             Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
@@ -364,7 +364,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = false;
+            TopoEnable = TopoState.Disabled;
 
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
@@ -432,7 +432,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {                    
-                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[j, i] - _currentToolhead.TriggerDistance) };
+                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
                     xVal += xInc;
@@ -458,9 +458,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoDataWrite(toolHead);
             
             // Disable topo after writing parameters to controller.
-            TopoEnable = false;
+            TopoEnable = TopoState.Disabled;
         } 
 
+ 
+        void EnableTopo(int toolHead, bool enable = false)
+        {
+            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            
+            if (enable)
+            {
+                TopoDataWrite(toolHead);
+                BedFindParameters.isT0_TopoEnabled = toolHead == 0 ? true : false;
+                BedFindParameters.isT1_TopoEnabled = toolHead == 1 ? true : false;
+                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+            }
+            else
+            {
+                _currentToolhead._z.ErrorMap.Disable();
+                BedFindParameters.isT0_TopoEnabled = false;
+                BedFindParameters.isT1_TopoEnabled = false;
+                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+            }
+
+        }
         /// <summary>
         /// Read stored values from config and send to controller for topo
         /// </summary>
@@ -511,9 +532,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             foreach (float[] point in headMap)
             {
                 // Store only the Z value in the grid.
-                planarGrid[ii] = _toolHeads[toolHead]._z.ConvertToCounts(point[2]);
+                planarGrid[ii] = point[2];
                 ii++;
             }
+
 
             // Send the grid values to the controller. 
             int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);

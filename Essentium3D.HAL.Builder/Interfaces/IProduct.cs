@@ -255,7 +255,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Routine to initialize the machine
         /// </summary>
         void PrepareMachine();
-        
+
         /// <summary>
         /// Load the default home positions
         /// </summary>
@@ -277,7 +277,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="z"></param>
         /// <param name="safeZFirst"></param>
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
-        
+
         /// <summary>
         /// Stop the specified Axis
         /// </summary>
@@ -290,7 +290,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Enables or disables topo
         /// </summary>
-        bool TopoEnable { get; set; }
+        //bool TopoEnable { get; set; }
+        TopoState TopoEnable { get; set;}
         /// <summary>
         /// Set the topo disipation distance.
         /// </summary>

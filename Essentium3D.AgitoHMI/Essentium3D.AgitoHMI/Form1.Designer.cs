@@ -244,9 +244,9 @@
             this.label35 = new System.Windows.Forms.Label();
             this.btnBedMapping = new System.Windows.Forms.Button();
             this.bgTopoControls = new System.Windows.Forms.GroupBox();
-            this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
-            this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
+            this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
+            this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -396,7 +396,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Size = new System.Drawing.Size(17, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -408,7 +408,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -854,7 +854,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 17);
+            this.lblT0.Size = new System.Drawing.Size(17, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -866,7 +866,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -2370,9 +2370,32 @@
             this.bgTopoControls.TabStop = false;
             this.bgTopoControls.Text = "Topo Enable";
             // 
+            // rbtnEnableT1_Topo
+            // 
+            this.rbtnEnableT1_Topo.AutoSize = true;
+            this.rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 77);
+            this.rbtnEnableT1_Topo.Name = "rbtnEnableT1_Topo";
+            this.rbtnEnableT1_Topo.Size = new System.Drawing.Size(74, 17);
+            this.rbtnEnableT1_Topo.TabIndex = 2;
+            this.rbtnEnableT1_Topo.Text = "Enable T1";
+            this.rbtnEnableT1_Topo.UseVisualStyleBackColor = true;
+            this.rbtnEnableT1_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT1_Topo_CheckedChanged);
+            // 
+            // rbtnEnableT0_Topo
+            // 
+            this.rbtnEnableT0_Topo.AutoSize = true;
+            this.rbtnEnableT0_Topo.Location = new System.Drawing.Point(7, 51);
+            this.rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
+            this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(74, 17);
+            this.rbtnEnableT0_Topo.TabIndex = 1;
+            this.rbtnEnableT0_Topo.Text = "Enable T0";
+            this.rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
+            this.rbtnEnableT0_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT0_Topo_CheckedChanged);
+            // 
             // rbtnDisableTopo
             // 
             this.rbtnDisableTopo.AutoSize = true;
+            this.rbtnDisableTopo.Checked = false;
             this.rbtnDisableTopo.Cursor = System.Windows.Forms.Cursors.Default;
             this.rbtnDisableTopo.Location = new System.Drawing.Point(7, 23);
             this.rbtnDisableTopo.Name = "rbtnDisableTopo";
@@ -2382,30 +2405,6 @@
             this.rbtnDisableTopo.Text = "Disable";
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
-            // 
-            // rbtnEnableT0_Topo
-            // 
-            this.rbtnEnableT0_Topo.AutoSize = true;
-            this.rbtnEnableT0_Topo.Location = new System.Drawing.Point(7, 51);
-            this.rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
-            this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(74, 17);
-            this.rbtnEnableT0_Topo.TabIndex = 1;
-            this.rbtnEnableT0_Topo.TabStop = true;
-            this.rbtnEnableT0_Topo.Text = "Enable T0";
-            this.rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
-            this.rbtnEnableT0_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT0_Topo_CheckedChanged);
-            // 
-            // rbtnEnableT1_Topo
-            // 
-            this.rbtnEnableT1_Topo.AutoSize = true;
-            this.rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 77);
-            this.rbtnEnableT1_Topo.Name = "rbtnEnableT1_Topo";
-            this.rbtnEnableT1_Topo.Size = new System.Drawing.Size(74, 17);
-            this.rbtnEnableT1_Topo.TabIndex = 2;
-            this.rbtnEnableT1_Topo.TabStop = true;
-            this.rbtnEnableT1_Topo.Text = "Enable T1";
-            this.rbtnEnableT1_Topo.UseVisualStyleBackColor = true;
-            this.rbtnEnableT1_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT1_Topo_CheckedChanged);
             // 
             // Form1
             // 
