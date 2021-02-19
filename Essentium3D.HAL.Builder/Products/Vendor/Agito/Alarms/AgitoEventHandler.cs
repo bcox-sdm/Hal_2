@@ -278,38 +278,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
  
         internal void ClassifyEventAndExecute(HSE_Events events, Action criticalErrorAction, Action nonCriticalErrorAction)
         {
-            // Trigger Critical or  Non Critical Event
-            switch (events)
+
+            bool isCriticalEvent = (events & HSE_Events.CRITICAL_EVENT) != HSE_Events.NO_EVENT;
+            bool isNonCriticalEvent = (events & HSE_Events.NON_CRICITAL_EVENT) != HSE_Events.NO_EVENT;
+            if(isCriticalEvent)
             {
-                case HSE_Events.NO_EVENT:
-                    break;
-                case HSE_Events.E_STOP:
-                case HSE_Events.FUSE_ERROR:
-                case HSE_Events.SAFETY_SYSTEM:
-                case HSE_Events.COMMUNICATION:
-                case HSE_Events.USER_PROGRAM_ERROR:
-                case HSE_Events.SYNC_AXES_ERROR:
-                    criticalErrorAction();
-                    break;
-                case HSE_Events.VACUUM_BED_PRESSURE:
-                case HSE_Events.HOZZLE_SAFETY_BOARD:
-                    nonCriticalErrorAction();
-                    break;
-                case HSE_Events.AXES_ERRORS:
-                    // TODO: Check critical axes errors
-                    // Second switch for Axis
-                    nonCriticalErrorAction();
-                    break;
-                case HSE_Events.USER_ABORT:
-                    break;
-                case HSE_Events.ABL_TOUCH_SENSOR:
-                    break;
-                case HSE_Events.ABL_ITERATIONS:
-                    break;
-                case HSE_Events.SOFTWARE_ERROR:
-                    break;
-                default:
-                    break;
+                criticalErrorAction();
+                return;
+            }
+            if(isNonCriticalEvent)
+            {
+                nonCriticalErrorAction();
+                return;
             }
         }
 
