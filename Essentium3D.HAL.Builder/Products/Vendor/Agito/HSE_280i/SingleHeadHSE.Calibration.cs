@@ -461,27 +461,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
         } 
 
- 
-        void EnableTopo(int toolHead, bool enable = false)
-        {
-            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
-            
-            if (enable)
-            {
-                TopoDataWrite(toolHead);
-                BedFindParameters.isT0_TopoEnabled = toolHead == 0 ? true : false;
-                BedFindParameters.isT1_TopoEnabled = toolHead == 1 ? true : false;
-                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-            }
-            else
-            {
-                _currentToolhead._z.ErrorMap.Disable();
-                BedFindParameters.isT0_TopoEnabled = false;
-                BedFindParameters.isT1_TopoEnabled = false;
-                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-            }
-
-        }
         /// <summary>
         /// Read stored values from config and send to controller for topo
         /// </summary>
@@ -524,7 +503,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Logger.WriteLine("Invalid head chosen for Topo write.");
                 return;
             }
-                
+            
+            // Account for the second layer of the grid with the size of the array.
             double[] planarGrid = new double[headMap.Count];
 
             // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
@@ -538,8 +518,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
 
             // Send the grid values to the controller. 
-            int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
-            // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
+            // int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
             if (errMapWriteState == 0)
                 Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
             if (errMapWriteState == 1)

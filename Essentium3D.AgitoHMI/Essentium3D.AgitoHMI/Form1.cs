@@ -233,13 +233,13 @@ namespace Essentium3D.AgitoHMI
                 //Logger.WriteLine("Connected");
             }
 
-            // Start out with disabled Topo because there is no way (without storing in a config) to
-            // Tell if current topo is for T0 or T1
+            // Initialize topo buttons to current topo if disabled or for T0 or T1
             CheckTopoState();
 
             //enable/disable buttons
             EnableUIButtons(connected);
         }
+
         void CheckTopoState()
         {
             TopoState currentTopo = product.TopoEnable;
@@ -372,11 +372,11 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 try
                 {
-                    // If Topo for T1 is enabled zero out the Z cal parameter. 
-                    if (!isTopoforT1Enabled)
-                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
-                    else
+                    // If Topo for T1 is enabled zero out the Z cal parameter.
+                    if (product.TopoEnable == TopoState.T1_Enabled)
                         product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), 0 };
+                    else
+                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
 
                 }
                 catch (Exception ex)
