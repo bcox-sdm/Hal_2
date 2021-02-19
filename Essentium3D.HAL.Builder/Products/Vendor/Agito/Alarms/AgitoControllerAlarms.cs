@@ -73,23 +73,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 errorReport += "No Error";
             return errorReport;
         }
-
         
         public int CheckFirmwareVersion()
         {
+
             Version currentVersion = _controller.FirmwareVersion;
-            Logger.WriteLine($"Controller Version:{_controller.Messenger.CommAPI.CurrentConnectionData.ET_IP_Str}: {currentVersion}");
+            //Logger.WriteLine($"Controller Version: {_controller.Messenger.CommAPI.CurrentConnectionData.ET_IP_Str}: {currentVersion}");
             Version expectedVersion = Version.Parse(_controller.InitialConfiguration.ExpectedFirmwareVersion);
-            Logger.WriteLine($"Expected Version: {expectedVersion}");
+            //Logger.WriteLine($"Expected Version: {expectedVersion}");
             return currentVersion.CompareTo(expectedVersion);
         }
 
         public bool CheckUserProgramVersion()
         {
             string currentVersion = _controller.UPManager.ProgInfo;
-            Logger.WriteLine($"Controller Version:{_controller.Messenger.CommAPI.CurrentConnectionData.ET_IP_Str}: {currentVersion}");
-            Version expectedVersion = Version.Parse(_controller.InitialConfiguration.ExpectedFirmwareVersion);
-            Logger.WriteLine($"Expected Version: {expectedVersion}");
+            currentVersion = currentVersion.Split('\r')[8];
+            //Logger.WriteLine($"UP Version:{_controller.Messenger.CommAPI.CurrentConnectionData.ET_IP_Str}: {currentVersion}");
+            string expectedVersion = _controller.InitialConfiguration.ExpectedUserProgramVersion;
+            //Logger.WriteLine($"Expected Version: {expectedVersion}");
             return currentVersion.Equals(expectedVersion);
         }
     }

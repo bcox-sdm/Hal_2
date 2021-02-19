@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.ErrorHandler;
 using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Domain
@@ -20,8 +21,15 @@ namespace Essentium3D.HAL.Builder.Domain
                 {
                     MissingMemberHandling = MissingMemberHandling.Error
                 };
-                T result = JsonConvert.DeserializeObject<T>(File.ReadAllText(fileName), settings);
-                return result;
+                try
+                {
+                    T result = JsonConvert.DeserializeObject<T>(File.ReadAllText(fileName), settings);
+                    return result;
+                }
+                catch(Exception ex)
+                {
+                    throw new HALException($"On File:{fileName}", ex);
+                }
             }
             else
             {

@@ -24,7 +24,7 @@
   "T1CalibrationMethod": "FlatSensor",
 
   "FlatIncrement": 0.1,
-  "FlatN": 0.1,
+  "FlatN": 110,
 
   "FlatButtonDiameter": 7.0,
   "HozzleTipDiameter": 2.0

@@ -90,7 +90,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Manages all events and errors of the HAL layer and below
         /// </summary>
-        IHAL_EventHandler EventHandler { get; set; }
+        IHAL_EventHandler HAL_EventHandler { get; set; }
 
         /// <summary>
         /// Returns the index of the current active toolhead

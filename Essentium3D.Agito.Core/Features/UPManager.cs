@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.CodeDom;
 using System.Collections.Generic;
@@ -49,11 +50,12 @@ namespace Essentium3D.Agito.Core.Features
             get
             {
                 var response = _messenger.SendMessage(new AAComm.Services.AACommMessage("AProgInfo"));
-                if(!response.IsError)
+                if (!response.IsError)
                 {
-                    return response.MsgReceived.Split('\n')[7];
+                    return response.MsgReceived;
                 }
-                return "Error reading UP version";
+                else
+                    throw new AgitoException(AgitoWrapperErrorCodes.SEND_MESSAGE_ERROR, "ProgInfo Error");
             }
         }
 

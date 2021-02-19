@@ -26,5 +26,6 @@ namespace Essentium3D.HAL.Builder.Domain
         AXES_ERRORS = 1 << 9,
         SOFTWARE_ERROR = 1 << 10,
         SYNC_AXES_ERROR = 1 << 11,
+        USER_PROGRAM_ERROR = 1 << 12,
     }
 }

@@ -125,7 +125,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     if (_product.CheckAxesErrors())
                     {
                         _machine.Fire(MainTrigger.NonCriticalError);
-                        Logger.WriteLine($"NonCriticalError: {_product.EventHandler.ReportVendorSpecificError()}");
+                        Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
                     }
                     else
                     {
@@ -138,7 +138,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine($"NonCriticalError: {e}");
-                Logger.WriteLine($"NonCriticalError: {_product.EventHandler.ReportVendorSpecificError()}");
+                Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
         }

@@ -126,21 +126,40 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
+        /// <summary>
+        /// Routine to validate FW and User Programs versions
+        /// </summary>
         public void ValidateVersions()
         {
             for (int i = 0; i< ControllerAlarmList.Count; i++)
             {
+                Logger.WriteLine($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
                 if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
                         $"Firmware needs to be upgraded to {_controllers[i].InitialConfiguration.ExpectedFirmwareVersion}"));
                 }
+                else
+                {
+                    if(ControllerAlarmList[i].CheckFirmwareVersion() == 0)
+                    {
+                        Logger.WriteLine("Firmware Version: OK");
+                    }
+                    if (ControllerAlarmList[i].CheckFirmwareVersion() > 0)
+                    {
+                        Logger.WriteLine("Firmware Version: Newer than expected");
+                    }
+                }
                 if (!ControllerAlarmList[i].CheckUserProgramVersion())
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
                         $"UP version needs to be upgraded to {_controllers[i].InitialConfiguration.ExpectedUserProgramVersion}"));
+                }
+                else
+                {
+                    Logger.WriteLine("User Program Version: OK");
                 }
             }
         }
@@ -163,7 +182,45 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                     continue;
                 }
             }
-            // 
+
+            if ((SyncAxesAlarms.Z2_Errors != HSE_AxisErrorCodes.NO_ERROR) || (SyncAxesAlarms.Z3_Errors != HSE_AxisErrorCodes.NO_ERROR) )
+            {
+                Events |= HSE_Events.SYNC_AXES_ERROR;
+                Location = $"{((SyncAxesAlarms.Z2_Errors != HSE_AxisErrorCodes.NO_ERROR)? "": "Z2 Axis, ")}" +
+                    $"{((SyncAxesAlarms.Z3_Errors != HSE_AxisErrorCodes.NO_ERROR) ? "" : "Z3 Axis")}";
+                sbMessage.Append(SyncAxesAlarms.ReportVendorError());
+            }
+
+            if (!SyncAxesAlarms.IsSynchronized.Value)
+            {
+                Events |= HSE_Events.SYNC_AXES_ERROR;
+                Location = $"Synchronized Axes";
+                sbMessage.Append("Synchronization is Disabled");
+            }
+
+            foreach (IControllerAlarm controller in ControllerAlarmList)
+            {
+                if(controller.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR)
+                {
+                    Events |= HSE_Events.USER_PROGRAM_ERROR;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.Append(controller.ControllerErrorCode);
+                }
+                if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.DISCONNECTION)
+                {
+                    Events |= HSE_Events.COMMUNICATION;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.Append(controller.ControllerErrorCode);
+                }
+            }
+
+            if(PeripheralsAlarms.PressureSensor.Value)
+            {
+                Events |= HSE_Events.VACUUM_BED_PRESSURE;
+                Location = $"Vacuum Bed";
+                sbMessage.Append("Low Pressure detected on Vacuum Bed");
+            }
+
             if (ToolHeadAlarmsList.Any(t => t.HozzleSafety.Value))
             {
                 Events |= HSE_Events.HOZZLE_SAFETY_BOARD;
@@ -172,6 +229,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 Location = sb.ToString();
                 sbMessage.Append("Hozzle Temperature read is out of limits");
             }
+
             if (CheckEStop())
             {
                 Events |= HSE_Events.E_STOP;
@@ -212,8 +270,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             // Filted DisabledEvents
             Events &= ~DisableEvents;
 
+            // Trigger Events
+            ClassifyEventAndExecute(Events,
+                () => { OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); },
+                () => { OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); });
+        }
+ 
+        internal void ClassifyEventAndExecute(HSE_Events events, Action criticalErrorAction, Action nonCriticalErrorAction)
+        {
             // Trigger Critical or  Non Critical Event
-            switch (Events)
+            switch (events)
             {
                 case HSE_Events.NO_EVENT:
                     break;
@@ -221,15 +287,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 case HSE_Events.FUSE_ERROR:
                 case HSE_Events.SAFETY_SYSTEM:
                 case HSE_Events.COMMUNICATION:
-                    OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage));
+                case HSE_Events.USER_PROGRAM_ERROR:
+                case HSE_Events.SYNC_AXES_ERROR:
+                    criticalErrorAction();
                     break;
                 case HSE_Events.VACUUM_BED_PRESSURE:
                 case HSE_Events.HOZZLE_SAFETY_BOARD:
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage));
+                    nonCriticalErrorAction();
                     break;
                 case HSE_Events.AXES_ERRORS:
                     // TODO: Check critical axes errors
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage));
+                    // Second switch for Axis
+                    nonCriticalErrorAction();
+                    break;
+                case HSE_Events.USER_ABORT:
+                    break;
+                case HSE_Events.ABL_TOUCH_SENSOR:
+                    break;
+                case HSE_Events.ABL_ITERATIONS:
+                    break;
+                case HSE_Events.SOFTWARE_ERROR:
                     break;
                 default:
                     break;

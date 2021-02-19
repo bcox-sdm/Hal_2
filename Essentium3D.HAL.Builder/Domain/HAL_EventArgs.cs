@@ -9,9 +9,9 @@ namespace Essentium3D.HAL.Builder.Domain
 {
     public class HAL_EventArgs : EventArgs
     {
-        HSE_Events Event { get; }
-        string Location { get; }
-        string Message { get; }
+        public HSE_Events Event { get; }
+        public string Location { get; }
+        public string Message { get; }
 
 
         public HAL_EventArgs(HSE_Events events)

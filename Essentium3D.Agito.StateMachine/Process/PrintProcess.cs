@@ -139,7 +139,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public IPrinterStatus GetStatus()
         {
             IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
-            IPeripheralsAlarms peripheralsAlarms = _product.EventHandler.PeripheralsAlarms;
+            IPeripheralsAlarms peripheralsAlarms = _product.HAL_EventHandler.PeripheralsAlarms;
             PrinterStatus im = new PrinterStatus();
 
             // kludge to latch HMI methods to display nicely
@@ -214,8 +214,8 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
-                    im.Error.Id = (int)_product.EventHandler.Events;
-                    im.Error.Description = _product.EventHandler.EventMessage;
+                    im.Error.Id = (int)_product.HAL_EventHandler.Events;
+                    im.Error.Description = _product.HAL_EventHandler.EventMessage;
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
                 case MainState.BED_LEVELING:

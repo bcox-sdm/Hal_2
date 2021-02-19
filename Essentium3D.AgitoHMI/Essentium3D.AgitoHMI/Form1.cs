@@ -92,12 +92,47 @@ namespace Essentium3D.AgitoHMI
 
             product = new DualHeadHSE();
 
+            product.HAL_EventHandler.CriticalEvent += HAL_EventHandler_CriticalEvent;
+            product.HAL_EventHandler.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
+
             ToolheadDropdown.DataSource = toolheads;
             T0CalType.DataSource = calTypes.Clone();
             T1CalType.DataSource = calTypes.Clone();
 
             this.Text = VersionLabel;
             InitializeScreen();
+        }
+
+        private void HAL_EventHandler_NonCriticalEvent(object sender, HAL_EventArgs e)
+        {
+            string message = $"No Action!\n " +
+                $"Please resolve\n" +
+                $"LOCATION: {e.Location}\n" +
+                $"DESCRIPTION: \n {e.Message}";
+            string title = $"Non Critical Event: {e.Event}";
+            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (result == DialogResult.OK)
+            {
+                product.ResetLatchedErrors();
+            }
+        }
+
+        private void HAL_EventHandler_CriticalEvent(object sender, HAL_EventArgs e)
+        {
+            if (product.IsConnected)
+                product.AbortAll();
+            string message = $"MACHINE ABORTED!\n " +
+                $"Please resolve and Press Reset Latched Errors\n" +
+                $"LOCATION: {e.Location}\n" +
+                $"DESCRIPTION: \n {e.Message}";
+            string title = $"Critical Event: {e.Event}";
+            
+            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (result == DialogResult.OK)
+            {
+                product.ResetLatchedErrors();
+            }
+
         }
 
         private void InitializeScreen()
@@ -241,7 +276,6 @@ namespace Essentium3D.AgitoHMI
 
             await Task.Run(() =>
             {
-
                 product.HomeAll();
                 while (product.IsHoming)
                 {
@@ -249,7 +283,6 @@ namespace Essentium3D.AgitoHMI
                 }
                 if (!product.IsHomeSuccessful)
                 {
-                    //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
                     Logger.WriteLine("Homing Sequence was not successful!");
                     return;
                 }
@@ -266,6 +299,7 @@ namespace Essentium3D.AgitoHMI
 
             product.EnableAll();
             DisableAllHozzles();
+            product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -704,13 +738,13 @@ namespace Essentium3D.AgitoHMI
                 IMiscStatus miscStatus = product.StatusHandler.MiscStatus;
 
                 //Alarms
-                IHAL_EventHandler alarms = product.EventHandler;
-                ISyncAxesAlarms alarmsSyncAxes = product.EventHandler.SyncAxesAlarms;
-                IToolHeadAlarms alarmsT0 = product.EventHandler.ToolHeadAlarmsList[0];
-                IToolHeadAlarms alarmsT1 = product.EventHandler.ToolHeadAlarmsList[1];
-                IControllerAlarm alarmsController101 = product.EventHandler.ControllerAlarmList[0];
-                IControllerAlarm alarmsController103 = product.EventHandler.ControllerAlarmList[1];
-                IPeripheralsAlarms alarmsPeripherals = product.EventHandler.PeripheralsAlarms;
+                IHAL_EventHandler alarms = product.HAL_EventHandler;
+                ISyncAxesAlarms alarmsSyncAxes = product.HAL_EventHandler.SyncAxesAlarms;
+                IToolHeadAlarms alarmsT0 = product.HAL_EventHandler.ToolHeadAlarmsList[0];
+                IToolHeadAlarms alarmsT1 = product.HAL_EventHandler.ToolHeadAlarmsList[1];
+                IControllerAlarm alarmsController101 = product.HAL_EventHandler.ControllerAlarmList[0];
+                IControllerAlarm alarmsController103 = product.HAL_EventHandler.ControllerAlarmList[1];
+                IPeripheralsAlarms alarmsPeripherals = product.HAL_EventHandler.PeripheralsAlarms;
 
                 string sbText = stringBuilder.ToString();
 
@@ -743,6 +777,8 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
+                    BtnReset.ForeColor = product.IsAborted ? Color.Red : Color.Black;
+
                     lbZ2Home.Invoke((MethodInvoker)delegate ()
                     {
                         lbZ2Home.Text = $"{statusBed.HomingStatZ2.Value}";
@@ -760,7 +796,7 @@ namespace Essentium3D.AgitoHMI
                         jogPointZ.BackColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.White;
                         jogRelativeZ.BackColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.White;
                     });
-                    
+
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
                         if (statusCNC.IsPrinting.Value)

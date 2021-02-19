@@ -63,7 +63,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (stat)
                 {
                     _machine.Fire(MainTrigger.NonCriticalError);
-                    Logger.WriteLine($"NonCriticalError: {_product.EventHandler.ReportVendorSpecificError()}");
+                    Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
                 }
             }
             catch (Exception e)
