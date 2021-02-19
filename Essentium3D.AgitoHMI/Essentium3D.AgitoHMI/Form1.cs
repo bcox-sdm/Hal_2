@@ -830,7 +830,7 @@ namespace Essentium3D.AgitoHMI
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
                     lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
-                    lbVacuumVal.Text = $@"{miscStatus.VacuumBed.Value}";
+                    lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
                 }
             }
             catch (AgitoException ex)

@@ -73,10 +73,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void Connect()
         {
-            Controllers.ForEach(ctrl => ctrl.Connect(false));
-            Logger.WriteLine("Connected !");
-            Logger.WriteLine("***** Checking Versions ****");
-            HAL_EventHandler.ValidateVersions();
+            bool successful = true;
+            foreach (Controller controller in Controllers)
+            {
+                successful = controller.Connect();
+                if(!successful)
+                {
+                    (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.COMMUNICATION,
+                        $"Controller {controller.Messenger.IpAddress}",
+                        "Not possible to Connect, Check connection and configuration"));
+                }
+            }
+            if(successful)
+            {   
+                Logger.WriteLine("\n***** Checking Versions ****");
+                HAL_EventHandler.ValidateVersions();
+            }
+            else
+            {
+                Disconnect();
+            }
         }
 
         /// <summary>
@@ -85,6 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void Disconnect()
         {
             StatusHandler.Stop();
+            HAL_EventHandler.Stop();
             foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
             {
                 controller.Disconnect();

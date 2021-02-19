@@ -13,6 +13,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         public IStatusItem<bool> PressureSensor { get; private set; }
 
+        public IStatusItem<bool> VacuumBed { get; private set; }
+
         private readonly IProduct _product;
 
         public AgitoPeripheralsAlarms( IProduct product)
@@ -24,12 +26,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         {
 
             DigitalInput pressureSensor = _product.PressureAlarm as DigitalInput;
-
             PressureSensor = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
+
+            DigitalOutput vacuumBed = _product.VacuumBed as DigitalOutput;
+            VacuumBed = new AgitoStatusItem<bool>(vacuumBed.Axis, "DOutPort", x => (x & (1 << vacuumBed.OutputNum - 1)) != 0);
+
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
-                PressureSensor
+                PressureSensor,
+                VacuumBed
             };
             return statusItems;
         }

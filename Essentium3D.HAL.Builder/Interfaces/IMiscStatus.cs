@@ -8,8 +8,6 @@
 
         IStatusItem<bool> BuildVolumeLights2 { get; }
 
-        IStatusItem<bool> VacuumBed { get; }
-
         IStatusItem<bool> MCodeBedRequest { get; }
 
         IStatusItem<int> MCodeBedSetPoint { get; }

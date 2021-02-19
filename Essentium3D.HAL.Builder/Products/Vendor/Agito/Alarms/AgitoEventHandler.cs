@@ -214,7 +214,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 }
             }
 
-            if(PeripheralsAlarms.PressureSensor.Value)
+            if(PeripheralsAlarms.VacuumBed.Value && PeripheralsAlarms.PressureSensor.Value )
             {
                 Events |= HSE_Events.VACUUM_BED_PRESSURE;
                 Location = $"Vacuum Bed";

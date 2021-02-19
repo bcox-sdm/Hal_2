@@ -3,5 +3,6 @@
     public interface IPeripheralsAlarms : IStatus, IAlarm
     {
         IStatusItem<bool> PressureSensor { get; }
+        IStatusItem<bool> VacuumBed { get; }
     }
 }
