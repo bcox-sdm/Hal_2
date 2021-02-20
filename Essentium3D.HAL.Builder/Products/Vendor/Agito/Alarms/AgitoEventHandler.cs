@@ -174,16 +174,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             // General Axes Errors
             foreach (IToolHeadAlarms thAlarm in ToolHeadAlarmsList)
             {
-                if (thAlarm.AxisError)
+                if (thAlarm.isAxisError)
                 {
-                    Events |= HSE_Events.AXES_ERRORS;
-                    Location = $"ToolHead {thAlarm.ID}";
-                    sbMessage.Append(thAlarm.ReportVendorError());
-                    continue;
+                    if(thAlarm.isAxisCriticalError)
+                    {
+
+                        Events |= HSE_Events.AXES_CRITICAL_ERRORS;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.Append(thAlarm.ReportVendorError());
+                        continue;
+                    }
+                    if (thAlarm.isAxisNonCriticalError)
+                    {
+
+                        Events |= HSE_Events.AXES_NON_CRITICAL_ERROR;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.Append(thAlarm.ReportVendorError());
+                    }
                 }
             }
 
-            if ((SyncAxesAlarms.Z2_Errors != HSE_AxisErrorCodes.NO_ERROR) || (SyncAxesAlarms.Z3_Errors != HSE_AxisErrorCodes.NO_ERROR) )
+            if (SyncAxesAlarms.isAxisError)
             {
                 Events |= HSE_Events.SYNC_AXES_ERROR;
                 Location = $"{((SyncAxesAlarms.Z2_Errors != HSE_AxisErrorCodes.NO_ERROR)? "": "Z2 Axis, ")}" +
@@ -278,7 +289,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
  
         internal void ClassifyEventAndExecute(HSE_Events events, Action criticalErrorAction, Action nonCriticalErrorAction)
         {
-
             bool isCriticalEvent = (events & HSE_Events.CRITICAL_EVENT) != HSE_Events.NO_EVENT;
             bool isNonCriticalEvent = (events & HSE_Events.NON_CRICITAL_EVENT) != HSE_Events.NO_EVENT;
             if(isCriticalEvent)

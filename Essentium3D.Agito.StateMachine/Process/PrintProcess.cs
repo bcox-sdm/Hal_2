@@ -173,8 +173,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
-            im.VacuumError = miscStatus.VacuumBed.Value ? peripheralsAlarms.PressureSensor.Value : false;
-            im.VacuumOnOff = miscStatus.VacuumBed.Value;
+            im.VacuumError = peripheralsAlarms.VacuumBed.Value ? peripheralsAlarms.PressureSensor.Value : false;
+            im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
             im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
             im.SubStatus = null;
