@@ -48,6 +48,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         public IStatusItem<double> Speed => new AgitoStatusItem<double>(_toolHead._x, "Vel[1]", x =>Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 
+        public IStatusItem<StatReg> StatRegX { get; private set; }
+        public IStatusItem<StatReg> StatRegY { get; private set; }
+        public IStatusItem<StatReg> StatRegZ { get; private set; }
+        public IStatusItem<StatReg> StatRegE { get; private set; }
+        public IStatusItem<StatReg> StatRegH { get; private set; }
+
         private readonly AgitoToolhead _toolHead;
 
         public AgitoToolHeadStatus(AgitoToolhead toolhead)
@@ -80,6 +86,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead._x, "HomingStat", x => (HomingStatType)x);
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead._y, "HomingStat", x => (HomingStatType)x);
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead._z, "HomingStat", x => (HomingStatType)x);
+            StatRegX = new AgitoStatusItem<StatReg>(_toolHead._x, "StatReg", x => (StatReg)x);
+            StatRegY = new AgitoStatusItem<StatReg>(_toolHead._y, "StatReg", x => (StatReg)x);
+            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead._z, "StatReg", x => (StatReg)x);
+            StatRegE = new AgitoStatusItem<StatReg>(_toolHead._extruder, "StatReg", x => (StatReg)x);
+            StatRegH = new AgitoStatusItem<StatReg>(_toolHead._heater, "StatReg", x => (StatReg)x);
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
@@ -102,6 +113,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                 HomingStatX,
                 HomingStatY,
                 HomingStatZ,
+                StatRegX,
+                StatRegY,
+                StatRegZ,
+                StatRegE,
+                StatRegH,
             };
             return statusItems;
         }

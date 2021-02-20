@@ -98,8 +98,15 @@ namespace Essentium3D.Agito.Core
 
 
         #region Agito Keywords Keywords 
+        /// <summary>
+        /// Status Register
+        /// </summary>
+        public StatReg  StatusRegiter => (StatReg)Messenger.GetParameter<int>("StatReg", this.PortIdChar);
 
-
+        /// <summary>
+        /// Hardware protect bits 
+        /// </summary>
+        public HWProtectBits HWProtectBits => (HWProtectBits)Messenger.GetParameter<int>("HWProtectBits", this.PortIdChar);
         /// <summary>
         /// Returns the Special Mode for this axis
         /// </summary>

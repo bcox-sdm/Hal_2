@@ -35,6 +35,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         internal AgitoStatusItem<ConFlt> ConFltH { get; private set; }
 
 
+        public AgitoStatusItem<HWProtectBits> HWProtectBitsX { get; private set; }
+        public AgitoStatusItem<HWProtectBits> HWProtectBitsY { get; private set; }
+        public AgitoStatusItem<HWProtectBits> HWProtectBitsZ { get; private set; }
+        public AgitoStatusItem<HWProtectBits> HWProtectBitsE { get; private set; }
+        public AgitoStatusItem<HWProtectBits> HWProtectBitsH { get; private set; }
+
+
         private readonly AgitoToolhead _toolHead;
 
         public AgitoToolHeadAlarms(AgitoToolhead toolhead, bool enableZMonitor = true)
@@ -56,6 +63,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             ConFltE = new AgitoStatusItem<ConFlt>(_toolHead.Extruder as Axis, "ConFlt", x => (ConFlt)x);
             ConFltH = new AgitoStatusItem<ConFlt>(_toolHead.Heater as Axis, "ConFlt", x => (ConFlt)x);
 
+            
+            HWProtectBitsX = new AgitoStatusItem<HWProtectBits>(_toolHead.X        as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsY = new AgitoStatusItem<HWProtectBits>(_toolHead.Y        as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsZ = new AgitoStatusItem<HWProtectBits>(_toolHead.Z        as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsE = new AgitoStatusItem<HWProtectBits>(_toolHead.Extruder as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsH = new AgitoStatusItem<HWProtectBits>(_toolHead.Heater   as Axis, "HWProtectBits", x => (HWProtectBits)x);
+
             DigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as DigitalInput;
 
             HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x =>  (x & (1 << hozzleSafety.InputNum - 1)) != 0);
@@ -66,7 +80,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 ConFltY,
                 ConFltE,
                 ConFltH,
-                HozzleSafety
+                HozzleSafety,
+                HWProtectBitsX,
+                HWProtectBitsY,
+                HWProtectBitsZ,
+                HWProtectBitsE,
+                HWProtectBitsH,
             };
             if (EnableZMonitor)
                 statusItems.Add(ConFltZ);

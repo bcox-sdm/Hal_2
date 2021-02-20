@@ -26,6 +26,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public bool isAxisCriticalError => AxisList.Any(a => (a & HSE_AxisErrorCodes.CRITICAL_ERROR) != HSE_AxisErrorCodes.NO_ERROR);
         public bool isAxisNonCriticalError => AxisList.Any(a => (a & HSE_AxisErrorCodes.NON_CRITICAL_ERROR) != HSE_AxisErrorCodes.NO_ERROR);
 
+
+        public AgitoStatusItem<HWProtectBits> HWProtectBitsZ2 { get; private set; }
+        public AgitoStatusItem<HWProtectBits> HWProtectBitsZ3 { get; private set; }
+
         private readonly List<Axis> _syncAxes;
         private readonly Messenger _messenger;
 
@@ -42,13 +46,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
             ConFltZ2 = new AgitoStatusItem<ConFlt>(_syncAxes[0], "ConFlt", x => (ConFlt)x);
             ConFltZ3 = new AgitoStatusItem<ConFlt>(_syncAxes[1], "ConFlt", x => (ConFlt)x);
+
             IsSynchronized = new AgitoStatusItem<bool>(_messenger, Controller102_Registers.AXES_SYNCHRONIZE_Z, x => (x == 1));
+
+            HWProtectBitsZ2 = new AgitoStatusItem<HWProtectBits>(_syncAxes[0] as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsZ3 = new AgitoStatusItem<HWProtectBits>(_syncAxes[1] as Axis, "HWProtectBits", x => (HWProtectBits)x);
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
                 ConFltZ2,
                 ConFltZ3,
-                IsSynchronized
+                IsSynchronized,
+                HWProtectBitsZ2,
+                HWProtectBitsZ3,
             };
 
             return statusItems;
