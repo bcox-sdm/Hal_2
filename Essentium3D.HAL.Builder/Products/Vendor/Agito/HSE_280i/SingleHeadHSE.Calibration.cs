@@ -594,7 +594,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             OnRaiseCalibrationProgressUpdate();
 
             // Do X points slow
-            for (int x = 0; x < numX; x++)
+            for (int x = 0; x < numX-1; x++)
             {
                 // Do Y points fast
                 for (int y = 0; y < numY; y++)
@@ -699,8 +699,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                 }
 
-                bool skipLastXMove = inPlanarization && ((numX - x) <= 1);
-                if (!skipLastXMove)
+                //bool skipLastXMove = inPlanarization && ((numX - x) <= 1);
+                //if (!skipLastXMove)
                 {
                     // Move to next X row
                     currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,

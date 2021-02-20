@@ -31,8 +31,6 @@ namespace Essentium3D.AgitoHMI
         private readonly string[] calTypes = {"Small", "Large", "Flat", "FlatCalcY"};
         private readonly CalibrationType[] calTypesEnum = {CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY};
 
-        bool isTopoforT1Enabled = false;  // Used just for Agito HMI to block adding the Z cal val if Topo for T1 is enabled. 
-
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
 
@@ -818,6 +816,10 @@ namespace Essentium3D.AgitoHMI
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
                     lbPressureVal.Text = $@"{miscStatus.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{miscStatus.VacuumBed.Value}";
+
+                    // Update topo buttons 
+                    CheckTopoState();
+
                 }
             }
             catch (AgitoException ex)
@@ -1107,23 +1109,18 @@ namespace Essentium3D.AgitoHMI
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
         {
-            isTopoforT1Enabled = false; // Dont need this, use the variable you already have. 
-            if(rbtnDisableTopo.Checked)
+           // if(rbtnDisableTopo.Checked)
                 product.TopoEnable = TopoState.Disabled;
         }
 
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
-            isTopoforT1Enabled = false;
             product.TopoEnable = TopoState.T0_Enabled;
-            //product.TopoDataWrite(0);
         }
 
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
-            isTopoforT1Enabled = true;
             product.TopoEnable = TopoState.T1_Enabled;
-            //product.TopoDataWrite(1);
         }
     }
 }

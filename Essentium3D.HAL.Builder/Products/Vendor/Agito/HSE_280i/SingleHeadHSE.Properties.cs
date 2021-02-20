@@ -323,18 +323,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
+                // Read the current map type
                 MapType mType = _currentToolhead._z.ErrorMap.Type;
-
-                if (mType == MapType.NoMapping)
+                
+                if (mType == MapType.NoMapping)    // If no mapping return disabled. 
                 {
                     return TopoState.Disabled;
                 }
-                else if (mType == MapType.Mapping_2D)
+                else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
                 {
                     // Deserialize Json to read any updated map values.
                     BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{Configuration.HSEFileNames.BEDFIND_PARAMS}"));
 
-                    // If the error map is enabled, check which error map it is.
                     if (currentBedFindParams.isT0_TopoEnabled)
                         return TopoState.T0_Enabled;
                     else if (currentBedFindParams.isT1_TopoEnabled)
@@ -353,7 +353,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
                     return TopoState.Error;
                 } 
-                //return _currentToolhead._z.ErrorMap.IsTopoEnabled;
             }
             set
             {
@@ -385,10 +384,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Logger.WriteLine("TopoEnable property got sent an error state.");
                     _currentToolhead._z.ErrorMap.Disable();
                 }
-                //if (value)
-                //    _currentToolhead._z.ErrorMap.Enable();
-                //else
-                //    _currentToolhead._z.ErrorMap.Disable();
             }
         }
         #endregion
