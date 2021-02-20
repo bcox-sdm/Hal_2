@@ -459,6 +459,9 @@ namespace Essentium3D.AgitoHMI
             ToolheadXLimit.Enabled = enableDisable;
             btnResetLimit.Enabled = enableDisable;
             btnBedMapping.Enabled = enableDisable;
+            rbtnDisableTopo.Enabled = enableDisable;
+            rbtnEnableT0_Topo.Enabled = enableDisable;
+            rbtnEnableT1_Topo.Enabled = enableDisable;
         }
 
         private void btnAbort_Click(object sender, EventArgs e)
@@ -1109,18 +1112,20 @@ namespace Essentium3D.AgitoHMI
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
         {
-           // if(rbtnDisableTopo.Checked)
+           if(rbtnDisableTopo.Checked)
                 product.TopoEnable = TopoState.Disabled;
         }
 
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
-            product.TopoEnable = TopoState.T0_Enabled;
+            if (rbtnEnableT0_Topo.Checked)
+                product.TopoEnable = TopoState.T0_Enabled;
         }
 
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
-            product.TopoEnable = TopoState.T1_Enabled;
+            if (rbtnEnableT1_Topo.Checked)
+                product.TopoEnable = TopoState.T1_Enabled;
         }
     }
 }

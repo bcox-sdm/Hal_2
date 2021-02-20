@@ -2373,6 +2373,7 @@
             // rbtnEnableT1_Topo
             // 
             this.rbtnEnableT1_Topo.AutoSize = true;
+            this.rbtnEnableT1_Topo.Enabled = false;
             this.rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 77);
             this.rbtnEnableT1_Topo.Name = "rbtnEnableT1_Topo";
             this.rbtnEnableT1_Topo.Size = new System.Drawing.Size(74, 17);
@@ -2384,6 +2385,7 @@
             // rbtnEnableT0_Topo
             // 
             this.rbtnEnableT0_Topo.AutoSize = true;
+            this.rbtnEnableT0_Topo.Enabled = false;
             this.rbtnEnableT0_Topo.Location = new System.Drawing.Point(7, 51);
             this.rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
             this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(74, 17);
@@ -2395,8 +2397,8 @@
             // rbtnDisableTopo
             // 
             this.rbtnDisableTopo.AutoSize = true;
-            this.rbtnDisableTopo.Checked = false;
             this.rbtnDisableTopo.Cursor = System.Windows.Forms.Cursors.Default;
+            this.rbtnDisableTopo.Enabled = false;
             this.rbtnDisableTopo.Location = new System.Drawing.Point(7, 23);
             this.rbtnDisableTopo.Name = "rbtnDisableTopo";
             this.rbtnDisableTopo.Size = new System.Drawing.Size(60, 17);
