@@ -455,10 +455,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
             // Write data to controller.
-            TopoDataWrite(toolHead);
+            //TopoDataWrite(toolHead);
             
             // Disable topo after writing parameters to controller.
-            TopoEnable = TopoState.Disabled;
+            //TopoEnable = TopoState.Disabled;
         } 
 
         /// <summary>
@@ -594,7 +594,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             OnRaiseCalibrationProgressUpdate();
 
             // Do X points slow
-            for (int x = 0; x < numX-1; x++)
+            for (int x = 0; x < numX; x++)
             {
                 // Do Y points fast
                 for (int y = 0; y < numY; y++)
@@ -699,8 +699,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                 }
 
-                //bool skipLastXMove = inPlanarization && ((numX - x) <= 1);
-                //if (!skipLastXMove)
+                bool skipLastXMove = ((numX - x) <= 1);  //inPlanarization &&
+                if (!skipLastXMove)
                 {
                     // Move to next X row
                     currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,

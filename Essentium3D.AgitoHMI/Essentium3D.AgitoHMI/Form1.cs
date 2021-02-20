@@ -259,6 +259,8 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
+            product.TopoEnable = TopoState.Disabled;
+
             EnableUIButtons(false);
 
             await Task.Run(() =>
@@ -954,6 +956,9 @@ namespace Essentium3D.AgitoHMI
 
             _mreEvent.Set();
 
+            // Disable Topo
+            product.TopoEnable = TopoState.Disabled;
+
             // Set safe minimum z to bottom trigger
             ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
@@ -979,6 +984,9 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
+                    // Disable Topo
+                    product.TopoEnable = TopoState.Disabled;
+
                     double startX = double.Parse(tbCalStartX.Text);
                     double startY = double.Parse(tbCalStartY.Text);
                     double startZ = double.Parse(tbCalStartZ.Text);
@@ -1008,6 +1016,9 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
+                // Disable topo
+                product.TopoEnable = TopoState.Disabled;
+
                 product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
                 product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
                 product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
