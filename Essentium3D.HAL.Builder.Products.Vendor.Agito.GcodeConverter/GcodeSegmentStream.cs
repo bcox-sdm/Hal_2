@@ -84,21 +84,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 string line = _fileStream.ReadLine();
                 if (line == null)
                 {
-                    _debugStream.Close();
                     break;
                 }
 
-                LastProcessedGcodeLine++;
+                LastProcessedGcodeLine += 1;
 
-                List<CNCSegment> segmentList = ConvertFileLine(line, LastProcessedGcodeLine);
+                List<CNCSegment> segmentList = ConvertFileLine(line, LastProcessedGcodeLine - 1);
                 if (segmentList != null && segmentList.Count > 0)
                 {
-                    _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(segmentList, _currentSegment - 1), 0);
                     foreach (CNCSegment cs in segmentList)
                     {
                         _segmentToGcodeLine.Add(LastProcessedGcodeLine);
                     }
-                    _currentSegment += segmentList.Count;
                     _segmentBuffer.AddRange(segmentList);
                 }
             }
@@ -107,6 +104,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             {
                 CNCSegment seg = _segmentBuffer.First();
                 _segmentBuffer.RemoveAt(0);
+                _currentSegment += 1;
+                _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(new List<CNCSegment>() { seg }, _currentSegment - 1), 0);
                 return seg;
             }
 

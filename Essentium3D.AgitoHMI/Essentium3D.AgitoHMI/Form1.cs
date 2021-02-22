@@ -392,7 +392,7 @@ namespace Essentium3D.AgitoHMI
 
 
             //DisableAllHozzles();
-            //EnableUIButtons(true);
+            EnableUIButtons(true);
         }
 
         private void DisableAllHozzles()
