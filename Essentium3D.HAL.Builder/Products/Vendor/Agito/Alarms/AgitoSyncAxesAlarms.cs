@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         internal AgitoStatusItem<ConFlt> ConFltZ2 { get; private set; }
         internal AgitoStatusItem<ConFlt> ConFltZ3 { get; private set; }
-        public List<HSE_AxisErrorCodes> AxisList { get; } = new List<HSE_AxisErrorCodes>();
+        public List<HSE_AxisErrorCodes> AxisList => GetAxisList();
 
         // Flags
         public bool isAxisError => AxisList.Any(a => a != HSE_AxisErrorCodes.NO_ERROR);
@@ -39,7 +39,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _syncAxes = syncAxes;
             _messenger = _syncAxes[0].Messenger;
             InitializeItems();
-            AxisList.AddRange(new List<HSE_AxisErrorCodes>() { Z2_Errors, Z3_Errors});
         }
 
         internal void InitializeItems()
@@ -67,6 +66,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return statusItems;
         }
 
+
+
+        private List<HSE_AxisErrorCodes> GetAxisList()
+        {
+            List<HSE_AxisErrorCodes> axisList = new List<HSE_AxisErrorCodes>() { Z2_Errors, Z3_Errors };
+            return axisList;
+        }
 
         public string ReportVendorError()
         {

@@ -18,11 +18,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public HSE_AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value);
         public HSE_AxisErrorCodes E_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltE.Value);
         public HSE_AxisErrorCodes H_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH.Value);
-        public List<HSE_AxisErrorCodes> AxisList { get; } = new List<HSE_AxisErrorCodes>();
+        public List<HSE_AxisErrorCodes> AxisList => GetAxisList();
         public bool EnableZMonitor { get; }
 
         // Flags
         public bool isAxisError => AxisList.Any(a => a != HSE_AxisErrorCodes.NO_ERROR);
+
         public bool isAxisCriticalError => AxisList.Any(a => (a & HSE_AxisErrorCodes.CRITICAL_ERROR) != HSE_AxisErrorCodes.NO_ERROR );
         public bool isAxisNonCriticalError => AxisList.Any(a => (a & HSE_AxisErrorCodes.NON_CRITICAL_ERROR) != HSE_AxisErrorCodes.NO_ERROR);
 
@@ -49,9 +50,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;
             InitializeItems();
-            AxisList.AddRange(new List<HSE_AxisErrorCodes>() { X_Errors, Y_Errors, E_Errors, H_Errors });
-            if (enableZMonitor)
-                AxisList.Add(Z_Errors);
 
 
         }
@@ -96,6 +94,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             if (EnableZMonitor)
                 statusItems.Add(ConFltZ);
             return statusItems;
+        }
+
+        private List<HSE_AxisErrorCodes> GetAxisList()
+        {
+            List<HSE_AxisErrorCodes> axisList = new List<HSE_AxisErrorCodes>() { X_Errors, Y_Errors, E_Errors, H_Errors };
+            if (EnableZMonitor)
+                axisList.Add(Z_Errors);
+            return axisList;
         }
 
         public string ReportVendorError()
