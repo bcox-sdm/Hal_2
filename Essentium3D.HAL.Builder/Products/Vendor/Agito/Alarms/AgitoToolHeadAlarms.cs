@@ -48,6 +48,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         {
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;
+            InitializeItems();
             AxisList.AddRange(new List<HSE_AxisErrorCodes>() { X_Errors, Y_Errors, E_Errors, H_Errors });
             if (enableZMonitor)
                 AxisList.Add(Z_Errors);
@@ -55,7 +56,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         }
 
-        public List<IStatusItemBase> CreateStatusList()
+        internal void InitializeItems()
         {
             ConFltX = new AgitoStatusItem<ConFlt>(_toolHead.X as Axis, "ConFlt", x => (ConFlt)x);
             ConFltY = new AgitoStatusItem<ConFlt>(_toolHead.Y as Axis, "ConFlt", x => (ConFlt)x);
@@ -63,16 +64,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             ConFltE = new AgitoStatusItem<ConFlt>(_toolHead.Extruder as Axis, "ConFlt", x => (ConFlt)x);
             ConFltH = new AgitoStatusItem<ConFlt>(_toolHead.Heater as Axis, "ConFlt", x => (ConFlt)x);
 
-            
-            HWProtectBitsX = new AgitoStatusItem<HWProtectBits>(_toolHead.X        as Axis, "HWProtectBits", x => (HWProtectBits)x);
-            HWProtectBitsY = new AgitoStatusItem<HWProtectBits>(_toolHead.Y        as Axis, "HWProtectBits", x => (HWProtectBits)x);
-            HWProtectBitsZ = new AgitoStatusItem<HWProtectBits>(_toolHead.Z        as Axis, "HWProtectBits", x => (HWProtectBits)x);
+
+            HWProtectBitsX = new AgitoStatusItem<HWProtectBits>(_toolHead.X as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsY = new AgitoStatusItem<HWProtectBits>(_toolHead.Y as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsZ = new AgitoStatusItem<HWProtectBits>(_toolHead.Z as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsE = new AgitoStatusItem<HWProtectBits>(_toolHead.Extruder as Axis, "HWProtectBits", x => (HWProtectBits)x);
-            HWProtectBitsH = new AgitoStatusItem<HWProtectBits>(_toolHead.Heater   as Axis, "HWProtectBits", x => (HWProtectBits)x);
+            HWProtectBitsH = new AgitoStatusItem<HWProtectBits>(_toolHead.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x);
 
             DigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as DigitalInput;
 
-            HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x =>  (x & (1 << hozzleSafety.InputNum - 1)) != 0);
+            HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & (1 << hozzleSafety.InputNum - 1)) != 0);
+        }
+
+        public List<IStatusItemBase> CreateStatusList()
+        {
+            
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {

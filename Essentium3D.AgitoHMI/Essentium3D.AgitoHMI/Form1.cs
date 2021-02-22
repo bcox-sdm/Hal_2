@@ -110,7 +110,7 @@ namespace Essentium3D.AgitoHMI
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
             string title = $"Non Critical Event: {e.Event}";
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
             {
                 product.ResetLatchedErrors();
@@ -127,7 +127,7 @@ namespace Essentium3D.AgitoHMI
                 $"DESCRIPTION: \n {e.Message}";
             string title = $"Critical Event: {e.Event}";
             
-            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
             {
                 product.ResetLatchedErrors();

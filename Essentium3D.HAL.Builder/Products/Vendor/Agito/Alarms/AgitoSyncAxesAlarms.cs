@@ -38,12 +38,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         {
             _syncAxes = syncAxes;
             _messenger = _syncAxes[0].Messenger;
+            InitializeItems();
             AxisList.AddRange(new List<HSE_AxisErrorCodes>() { Z2_Errors, Z3_Errors});
         }
 
-        public List<IStatusItemBase> CreateStatusList()
+        internal void InitializeItems()
         {
-
             ConFltZ2 = new AgitoStatusItem<ConFlt>(_syncAxes[0], "ConFlt", x => (ConFlt)x);
             ConFltZ3 = new AgitoStatusItem<ConFlt>(_syncAxes[1], "ConFlt", x => (ConFlt)x);
 
@@ -51,7 +51,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
             HWProtectBitsZ2 = new AgitoStatusItem<HWProtectBits>(_syncAxes[0] as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsZ3 = new AgitoStatusItem<HWProtectBits>(_syncAxes[1] as Axis, "HWProtectBits", x => (HWProtectBits)x);
+        }
 
+        public List<IStatusItemBase> CreateStatusList()
+        {
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
                 ConFltZ2,
