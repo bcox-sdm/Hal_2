@@ -13,11 +13,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
     public class AgitoToolHeadAlarms : IToolHeadAlarms
     {
         public HSE_ToolHeadID ID => _toolHead.ID;
-        public HSE_AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value);
-        public HSE_AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value);
-        public HSE_AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value);
-        public HSE_AxisErrorCodes E_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltE.Value);
-        public HSE_AxisErrorCodes H_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH.Value);
+        public HSE_AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
+        public HSE_AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegY.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Y.Value);
+        public HSE_AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z.Value);
+        public HSE_AxisErrorCodes E_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltE.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegE.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_E.Value);
+        public HSE_AxisErrorCodes H_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value);
         public List<HSE_AxisErrorCodes> AxisList => GetAxisList();
         public bool EnableZMonitor { get; }
 
@@ -41,6 +41,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public AgitoStatusItem<HWProtectBits> HWProtectBitsZ { get; private set; }
         public AgitoStatusItem<HWProtectBits> HWProtectBitsE { get; private set; }
         public AgitoStatusItem<HWProtectBits> HWProtectBitsH { get; private set; }
+
+
+        public IStatusItem<StatReg> StatRegX { get; private set; }
+        public IStatusItem<StatReg> StatRegY { get; private set; }
+        public IStatusItem<StatReg> StatRegZ { get; private set; }
+        public IStatusItem<StatReg> StatRegE { get; private set; }
+        public IStatusItem<StatReg> StatRegH { get; private set; }
+
+
+
+        public IStatusItem<CiStatus_1> CiStatus_1_X { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_Y { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_Z { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_E { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_H { get; private set; }
 
 
         private readonly AgitoToolhead _toolHead;
@@ -72,6 +87,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             DigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as DigitalInput;
 
             HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & (1 << hozzleSafety.InputNum - 1)) != 0);
+
+            StatRegX = new AgitoStatusItem<StatReg>(_toolHead._x, "StatReg", x => (StatReg)x);
+            StatRegY = new AgitoStatusItem<StatReg>(_toolHead._y, "StatReg", x => (StatReg)x);
+            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead._z, "StatReg", x => (StatReg)x);
+            StatRegE = new AgitoStatusItem<StatReg>(_toolHead._extruder, "StatReg", x => (StatReg)x);
+            StatRegH = new AgitoStatusItem<StatReg>(_toolHead._heater, "StatReg", x => (StatReg)x);
+
+            CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead._x, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead._y, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_Z = new AgitoStatusItem<CiStatus_1>(_toolHead._z, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead._extruder, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead._heater, "CIStatus[1]", x => (CiStatus_1)x);
+
+
         }
 
         public List<IStatusItemBase> CreateStatusList()
@@ -87,12 +116,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 HozzleSafety,
                 HWProtectBitsX,
                 HWProtectBitsY,
-                HWProtectBitsZ,
                 HWProtectBitsE,
                 HWProtectBitsH,
+                StatRegX,
+                StatRegY,
+                StatRegE,
+                StatRegH,
+                CiStatus_1_X,
+                CiStatus_1_Y,
+                CiStatus_1_E,
+                CiStatus_1_H,
             };
             if (EnableZMonitor)
+            {
                 statusItems.Add(ConFltZ);
+                statusItems.Add(HWProtectBitsZ);
+                statusItems.Add(StatRegZ);
+                statusItems.Add(CiStatus_1_Z);
+
+            }
+                
             return statusItems;
         }
 
@@ -108,33 +151,58 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         {
             string errorReport = $"ToolHead {_toolHead.ID} Error Report:\n";
             bool noError = true;
-            if (ConFltX.Value != ConFlt.NO_FAULT)
+            if (X_Errors != HSE_AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "X: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltX.Value) + "\n";
+                errorReport += "X: ";
+                if (ConFltX.Value != ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltX.Value) + "\n";
+                HSE_AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
+                if (error != HSE_AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
                 noError = false;
             }
 
-            if (ConFltY.Value != ConFlt.NO_FAULT)
+            if (Y_Errors != HSE_AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "Y: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltY.Value) + "\n";
+                errorReport += "Y: ";
+                if (ConFltY.Value != ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltY.Value) + "\n";
+                HSE_AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegY.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Y.Value);
+                if (error != HSE_AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
                 noError = false;
             }
 
-            if (EnableZMonitor && ConFltZ.Value != ConFlt.NO_FAULT)
+            if (EnableZMonitor && Z_Errors != HSE_AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "Z: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltZ.Value) + "\n";
+                errorReport += "Z: ";
+                if (ConFltZ.Value != ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltZ.Value) + "\n";
+                HSE_AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z.Value);
+                if (error != HSE_AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
                 noError = false;
             }
 
-            if (ConFltE.Value != ConFlt.NO_FAULT)
+            if (E_Errors != HSE_AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "E: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltE.Value) + "\n";
+                errorReport += "E: ";
+                if (ConFltE.Value != ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltE.Value) + "\n";
+                HSE_AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegE.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_E.Value);
+                if (error != HSE_AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
                 noError = false;
             }
 
-            if (ConFltH.Value != ConFlt.NO_FAULT)
+            if (H_Errors != HSE_AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "H: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltH.Value) + "\n";
+                errorReport += "H: ";
+                if (ConFltH.Value != ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltH.Value) + "\n";
+                HSE_AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value);
+                if (error != HSE_AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
                 noError = false;
             }
 

@@ -131,8 +131,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return resultCode;
         }
 
-        public static string GetAgitoErrorDescription(int errorCode) => AAComm.Services.ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(errorCode);
+        internal static HSE_AxisErrorCodes CIStatus_1ToHSEAxisErrors(CiStatus_1 ciStatus)
+        {
+            return ciStatus != CiStatus_1.CONNECTED ? HSE_AxisErrorCodes.CONNECTION_ERROR : HSE_AxisErrorCodes.NO_ERROR;
+        }
 
+        public static HSE_AxisErrorCodes StatRegToHSEAxisErrors(StatReg statReg)
+        {
+            HSE_AxisErrorCodes resultCode = HSE_AxisErrorCodes.NO_ERROR;
+            resultCode |= (statReg & StatReg.FWD_LIMIT) != StatReg.NO_STATUS ? HSE_AxisErrorCodes.FORWARD_LIMIT : HSE_AxisErrorCodes.NO_ERROR;
+            resultCode |= (statReg & StatReg.REV_LIMIT) != StatReg.NO_STATUS ? HSE_AxisErrorCodes.REVERSE_LIMIT : HSE_AxisErrorCodes.NO_ERROR;
+            resultCode |= (statReg & StatReg.COMMUTATION_DONE) != StatReg.COMMUTATION_DONE ? HSE_AxisErrorCodes.COMMUTATION_ERROR : HSE_AxisErrorCodes.NO_ERROR;
+            return resultCode;
+        }
+
+        public static string GetAgitoErrorDescription(int errorCode) => AAComm.Services.ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(errorCode);
         public static HSE_ControllerErrorCodes ProgStatToControllerErrors(ProgStat progStatAll)
         {
             HSE_ControllerErrorCodes resultCode = HSE_ControllerErrorCodes.NO_ERROR;

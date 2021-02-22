@@ -14,11 +14,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
 
         public IStatusItem<bool> IsSynchronized { get; private set; }
-        public HSE_AxisErrorCodes Z2_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ2.Value);
-        public HSE_AxisErrorCodes Z3_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ3.Value);
+        public HSE_AxisErrorCodes Z2_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ2.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ2.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z2.Value);
+        public HSE_AxisErrorCodes Z3_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ3.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ3.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z3.Value);
 
         internal AgitoStatusItem<ConFlt> ConFltZ2 { get; private set; }
         internal AgitoStatusItem<ConFlt> ConFltZ3 { get; private set; }
+        public IStatusItem<StatReg> StatRegZ2 { get; private set; }
+        public IStatusItem<StatReg> StatRegZ3 { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_Z2 { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_Z3 { get; private set; }
+
+
         public List<HSE_AxisErrorCodes> AxisList => GetAxisList();
 
         // Flags
@@ -50,6 +56,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
             HWProtectBitsZ2 = new AgitoStatusItem<HWProtectBits>(_syncAxes[0] as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsZ3 = new AgitoStatusItem<HWProtectBits>(_syncAxes[1] as Axis, "HWProtectBits", x => (HWProtectBits)x);
+
+            StatRegZ2       = new AgitoStatusItem<StatReg>(_syncAxes[0], "StatReg", x => (StatReg)x);
+            StatRegZ3       = new AgitoStatusItem<StatReg>(_syncAxes[1], "StatReg", x => (StatReg)x);
+            CiStatus_1_Z2   = new AgitoStatusItem<CiStatus_1>(_syncAxes[0], "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_Z3   = new AgitoStatusItem<CiStatus_1>(_syncAxes[1], "CIStatus[1]", x => (CiStatus_1)x);
+
         }
 
         public List<IStatusItemBase> CreateStatusList()
@@ -61,6 +73,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 IsSynchronized,
                 HWProtectBitsZ2,
                 HWProtectBitsZ3,
+                StatRegZ2,
+                StatRegZ3,
+                CiStatus_1_Z2,
+                CiStatus_1_Z3,
             };
 
             return statusItems;
@@ -79,15 +95,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             string errorReport = "Sync Axes Error Report:\n";
             bool noError = true;
 
-            if (ConFltZ2.Value != ConFlt.NO_FAULT)
+            if (Z2_Errors != HSE_AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "Z2: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltZ2.Value) + "\n";
+                errorReport += "E: ";
+                if (ConFltZ2.Value != ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltZ2.Value) + "\n";
+                HSE_AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ2.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z2.Value);
+                if (error != HSE_AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
                 noError = false;
             }
 
-            if (ConFltZ3.Value != ConFlt.NO_FAULT)
+            if (Z3_Errors != HSE_AxisErrorCodes.NO_ERROR)
             {
-                errorReport += "Z3: " + AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltZ3.Value) + "\n";
+                errorReport += "H: ";
+                if (ConFltZ3.Value != ConFlt.NO_FAULT)
+                    errorReport += AgitoErrorMapper.GetAgitoErrorDescription((int)ConFltZ3.Value) + "\n";
+                HSE_AxisErrorCodes error = AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ3.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z3.Value);
+                if (error != HSE_AxisErrorCodes.NO_ERROR)
+                    errorReport += $"{error} \n";
                 noError = false;
             }
             if (noError)
