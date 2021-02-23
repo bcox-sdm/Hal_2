@@ -55,7 +55,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             
             try
             {
-               // _product.PrepareMachine();
+                // _product.PrepareMachine();
                 _product.CheckSystem();
                 _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
                 _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);

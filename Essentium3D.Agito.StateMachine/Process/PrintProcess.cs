@@ -85,6 +85,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ConnectStateConfiguration.Configure(_product, Machine);
             ReadyStateConfiguration.Configure(_product, Machine);
             BedLevelStateConfiguration.Configure(_product, Machine);
+            BedMappingStateConfiguration.Configure(_product, Machine);
             HomingStateConfiguration.Configure(_product, Machine);
             JogVelStateConfiguration.Configure(_product, Machine, JogVelTrigger);
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
@@ -220,6 +221,10 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
                     break;
+                case MainState.BED_MAPPING:
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_BEDPLANE;
+                    break;
                 case MainState.OFF:
                     im.Status = StateEnum.ST_OFF;
                     break;
@@ -270,8 +275,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void BedPlanarization()
         {
-            //_product.BedPlanarization() //Code still needs to be encapsualed into it's own method
-            throw new NotImplementedException();
+            Fire(MainTrigger.BedMap);
         }
 
         /// <summary>
