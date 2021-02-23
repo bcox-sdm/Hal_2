@@ -273,7 +273,27 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetActiveToolHead(int toolheadIndex)
         {
             if (toolheadIndex < _product.ToolHeads.Count)
+            {
                 _product.ActiveToolHeadId = toolheadIndex;
+
+                List<float[]> results = toolheadIndex == 0 ? _product.BedFindParameters.BedMapResultsH0 : _product.BedFindParameters.BedMapResultsH1;
+
+                // load existing planarization plot
+                if (results == null) return;
+                _bedMapResultWasEdited = false; // kludge to reset latch if double called
+                ((SingleHeadHSE)_product).BedMappingResults.Values.Clear();
+                foreach (float[] t in results)
+                {
+                    ((SingleHeadHSE)_product).BedMappingResults.Values.Add(new Point3D()
+                    {
+                        X = t[0],
+                        Y = t[1],
+                        Z = t[2]
+                    });
+                }
+
+                ((SingleHeadHSE)_product).BedMappingResults.Edited = true;
+            }
         }
 
         /// <summary>
