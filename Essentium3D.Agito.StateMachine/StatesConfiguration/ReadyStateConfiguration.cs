@@ -1,11 +1,14 @@
 ﻿//using Essentium3D.Agito.PrintControllers;
 
 using System;
+using System.Collections.Generic;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.ModelLibrary;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
@@ -52,10 +55,26 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
         private static void OnEntry()
         {
             Logger.WriteLine("In Ready OnEntry");
-            
+
+            // load existing planarization plot
+            if (_product.BedFindParameters.BedMapResultsH0 != null)
+            {
+                foreach (float[] t in _product.BedFindParameters.BedMapResultsH0)
+                {
+                    ((SingleHeadHSE) _product).BedMappingResults.Values.Add(new Point3D()
+                    {
+                        X = t[0],
+                        Y = t[1],
+                        Z = t[2]
+                    });
+                }
+
+                ((SingleHeadHSE) _product).BedMappingResults.Edited = true;
+            }
+
             try
             {
-               // _product.PrepareMachine();
+                // _product.PrepareMachine();
                 _product.CheckSystem();
                 _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
                 _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);

@@ -85,6 +85,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ConnectStateConfiguration.Configure(_product, Machine);
             ReadyStateConfiguration.Configure(_product, Machine);
             BedLevelStateConfiguration.Configure(_product, Machine);
+            BedMappingStateConfiguration.Configure(_product, Machine);
             HomingStateConfiguration.Configure(_product, Machine);
             JogVelStateConfiguration.Configure(_product, Machine, JogVelTrigger);
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
@@ -135,7 +136,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         public bool IsInState(MainState state) => Machine.IsInState(state);
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
-        
+
+        // latch and clear edited values to prevent issues with bed map plots
+        private bool _bedMapPointsWasEdited;
+        private bool _bedMapResultWasEdited;
+
         public IPrinterStatus GetStatus()
         {
             IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
@@ -159,9 +164,30 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
             im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
 
-            im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
-            im.BedPlanarizationResult = new FileWatcherList<Point3D>();
+            // clear bed mapping edited flags after thales has seen them once
+            if (((SingleHeadHSE)_product).BedMappingPoints.Edited)
+            {
+                if (_bedMapPointsWasEdited)
+                {
+                    ((SingleHeadHSE)_product).BedMappingPoints.Edited = false;
+                }
 
+                _bedMapPointsWasEdited = ((SingleHeadHSE)_product).BedMappingPoints.Edited;
+            }
+
+            if (((SingleHeadHSE)_product).BedMappingResults.Edited)
+            {
+                if (_bedMapResultWasEdited)
+                {
+                    ((SingleHeadHSE)_product).BedMappingResults.Edited = false;
+                }
+
+                _bedMapResultWasEdited = ((SingleHeadHSE)_product).BedMappingResults.Edited;
+            }
+
+            im.BedPlanarizationPoints = ((SingleHeadHSE) _product).BedMappingPoints.Clone();
+            im.BedPlanarizationResult = ((SingleHeadHSE)_product).BedMappingResults.Clone();
+            
             im.AxeZ2Status = AxesStatus.Synchronized_motion;
             im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
@@ -172,7 +198,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
-            im.VacuumError = miscStatus.VacuumBed.Value ? miscStatus.PressureSensor.Value : false;
+            im.VacuumError = miscStatus.VacuumBed.Value && miscStatus.PressureSensor.Value;
             im.VacuumOnOff = miscStatus.VacuumBed.Value;
             im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
@@ -220,6 +246,10 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
                     break;
+                case MainState.BED_MAPPING:
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_BEDPLANE;
+                    break;
                 case MainState.OFF:
                     im.Status = StateEnum.ST_OFF;
                     break;
@@ -243,7 +273,27 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetActiveToolHead(int toolheadIndex)
         {
             if (toolheadIndex < _product.ToolHeads.Count)
+            {
                 _product.ActiveToolHeadId = toolheadIndex;
+
+                List<float[]> results = toolheadIndex == 0 ? _product.BedFindParameters.BedMapResultsH0 : _product.BedFindParameters.BedMapResultsH1;
+
+                // load existing planarization plot
+                if (results == null) return;
+                _bedMapResultWasEdited = false; // kludge to reset latch if double called
+                ((SingleHeadHSE)_product).BedMappingResults.Values.Clear();
+                foreach (float[] t in results)
+                {
+                    ((SingleHeadHSE)_product).BedMappingResults.Values.Add(new Point3D()
+                    {
+                        X = t[0],
+                        Y = t[1],
+                        Z = t[2]
+                    });
+                }
+
+                ((SingleHeadHSE)_product).BedMappingResults.Edited = true;
+            }
         }
 
         /// <summary>
@@ -270,8 +320,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void BedPlanarization()
         {
-            //_product.BedPlanarization() //Code still needs to be encapsualed into it's own method
-            throw new NotImplementedException();
+            Fire(MainTrigger.BedMap);
         }
 
         /// <summary>

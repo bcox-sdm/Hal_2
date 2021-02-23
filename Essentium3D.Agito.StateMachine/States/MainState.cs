@@ -17,6 +17,7 @@
         STANDBY,
         STARTED,
         STARTED_HOMING,
-        PAUSING
+        PAUSING,
+        BED_MAPPING
     }
 }

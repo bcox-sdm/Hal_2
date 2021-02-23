@@ -73,6 +73,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public FileWatcherList<Iteration> ABLIterations = new FileWatcherList<Iteration>();
 
+        public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
+
+        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
+
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
@@ -361,11 +365,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _mreCalibration.Set();
 
-            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
-
-            // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
-
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
 
@@ -379,6 +378,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             int xN = BedFindParameters.GridN[0];
             int yN = BedFindParameters.GridN[1];
+
+            SetHeaterTemp(UserParameters.StanbyTemp_H0);
+
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+
             
             // Move Z to safe position.
             ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
@@ -572,6 +577,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
                 }
             }
+            else
+            {
+                // Setup information to hand to Thales
+                BedMappingPoints.Edited = true;
+                BedMappingPoints.Values.Clear();
+                BedMappingResults.Values.Clear();
+                for (int x = 0; x < numX; x++)
+                {
+                    for (int y = 0; y < numY; y++)
+                    {
+                        double xc = startX + incX * x;
+                        double yc = startY + incY * y;
+
+                        if (x % 2 != 0 && y < numY)
+                        {
+                            yc = startY + incY * (numY - y - 1);
+                        }
+
+                        BedMappingPoints.Values.Add(new GoToPoint()
+                            {
+                                X = (int)xc,
+                                Y = (int)yc,
+                                Z_Safe = (int)BedFindParameters.BedLevelingZSafeDistance,
+                                Sample = false
+                        });
+                    }
+                }
+            }
+
             Logger.WriteLine($"Starting At: {startX} {startY}");
 
             // Move to first X Y position
@@ -682,6 +716,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         }
                     }
 
+                    if (inPlanarization)
+                    {
+                        BedMappingResults.Values.Add(new Point3D()
+                        {
+                            X = xc,
+                            Y = yc,
+                            Z = rawSamples.Last().Item3 + currentToolhead.TriggerDistance
+                        });
+
+                        BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
+                    }
+
                     avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples));
 
                     // Don't shift on last point
@@ -713,6 +759,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                 }
             }
+
+            BedMappingResults.Edited = true;
 
             StringWriter results = new StringWriter();
 
