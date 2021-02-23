@@ -136,7 +136,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         public bool IsInState(MainState state) => Machine.IsInState(state);
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
-        
+
+        // latch and clear edited values to prevent issues with bed map plots
+        private bool _bedMapPointsWasEdited;
+        private bool _bedMapResultWasEdited;
+
         public IPrinterStatus GetStatus()
         {
             IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
@@ -160,9 +164,30 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
             im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
 
-            im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
-            im.BedPlanarizationResult = new FileWatcherList<Point3D>();
+            // clear bed mapping edited flags after thales has seen them once
+            if (((SingleHeadHSE)_product).BedMappingPoints.Edited)
+            {
+                if (_bedMapPointsWasEdited)
+                {
+                    ((SingleHeadHSE)_product).BedMappingPoints.Edited = false;
+                }
 
+                _bedMapPointsWasEdited = ((SingleHeadHSE)_product).BedMappingPoints.Edited;
+            }
+
+            if (((SingleHeadHSE)_product).BedMappingResults.Edited)
+            {
+                if (_bedMapResultWasEdited)
+                {
+                    ((SingleHeadHSE)_product).BedMappingResults.Edited = false;
+                }
+
+                _bedMapResultWasEdited = ((SingleHeadHSE)_product).BedMappingResults.Edited;
+            }
+
+            im.BedPlanarizationPoints = ((SingleHeadHSE) _product).BedMappingPoints.Clone();
+            im.BedPlanarizationResult = ((SingleHeadHSE)_product).BedMappingResults.Clone();
+            
             im.AxeZ2Status = AxesStatus.Synchronized_motion;
             im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
@@ -173,7 +198,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
-            im.VacuumError = miscStatus.VacuumBed.Value ? miscStatus.PressureSensor.Value : false;
+            im.VacuumError = miscStatus.VacuumBed.Value && miscStatus.PressureSensor.Value;
             im.VacuumOnOff = miscStatus.VacuumBed.Value;
             im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
