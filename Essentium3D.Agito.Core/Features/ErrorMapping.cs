@@ -12,6 +12,7 @@ namespace Essentium3D.Agito.Core.Features
         Messenger _messenger;
         MapType _desiredMapType;
         Axis _axis;
+        int time4EnableDisable = 300;
 
         #region Properties
         /// <summary>
@@ -22,13 +23,13 @@ namespace Essentium3D.Agito.Core.Features
         /// <summary>
         /// Enable/Disable the error correction/mapping defines its mode (1D, 2D or 3D).
         /// </summary>
-        MapType Type
+        public MapType Type
         {
             get
             {
                 return (MapType)_messenger.GetParameter<int>($"MapType", _axis.PortIdChar);
             }
-            set
+            private set
             {
                 _messenger.SetParameter<int>($"MapType", (int)value, _axis.PortIdChar);
             }
@@ -264,8 +265,13 @@ namespace Essentium3D.Agito.Core.Features
                 return 0;
             else if (!ErrMapEncoder1.allValuesSet)
                 return 1;
+            else if (_axis.IsInMotion)
+                return 2;
             else
             {
+                _axis.Disable();
+                Thread.Sleep(time4EnableDisable);
+
                 _desiredMapType = MapType.Mapping_1D;
                 EncoderFeedback_1 = GetEncoderFeedback(ErrMapEncoder1.PortID, ErrMapEncoder1.MainorAux);//ErrMapEncoder1.MapEncoder;
                 StartPosition_1 = ErrMapEncoder1.StartPos;
@@ -273,18 +279,35 @@ namespace Essentium3D.Agito.Core.Features
                 Increment_1 = ErrMapEncoder1.Increment;
 
                 SetMapTable = RowMajorArr;
-                return 2;
+
+                Type = _desiredMapType; // Enables the map
+
+                _axis.Enable();
+                return 3;
             }
         }
 
+        /// <summary>
+        /// Writes Error Map parameters to controller. Pparameters are expected to be in user units.
+        /// </summary>
+        /// <param name="ErrMapEncoder1"></param>
+        /// <param name="ErrMapEncoder2"></param>
+        /// <param name="RowMajorArr"></param>
+        /// <param name="convertGridtoCnts"></param>
+        /// <returns></returns>
         public int TwoD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, double[] RowMajorArr)
         {
             if (RowMajorArr.Length != (ErrMapEncoder1.NumberOfRows * ErrMapEncoder2.NumberOfRows))
                 return 0;
             else if (!ErrMapEncoder1.allValuesSet && !ErrMapEncoder2.allValuesSet)
                 return 1;
+            else if (_axis.IsInMotion)
+                return 2;
             else
             {
+                _axis.Disable();
+                Thread.Sleep(time4EnableDisable);
+
                 _desiredMapType = MapType.Mapping_2D;
                 EncoderFeedback_1 = GetEncoderFeedback(ErrMapEncoder1.PortID, ErrMapEncoder1.MainorAux);
                 StartPosition_1 = ErrMapEncoder1.StartPos;
@@ -297,7 +320,11 @@ namespace Essentium3D.Agito.Core.Features
                 Increment_2 = ErrMapEncoder2.Increment;
 
                 SetMapTable = RowMajorArr;
-                return 2;
+                
+                Type = _desiredMapType; // Enables the map
+
+                _axis.Enable();
+                return 3;
             }
         }
         /// <summary>
@@ -321,8 +348,13 @@ namespace Essentium3D.Agito.Core.Features
                 return 0;
             else if (!ErrMapEncoder1.allValuesSet && !ErrMapEncoder2.allValuesSet && !ErrMapEncoder3.allValuesSet)
                 return 1;
+            else if (_axis.IsInMotion)
+                return 2;
             else
             {
+                _axis.Disable();
+                Thread.Sleep(time4EnableDisable);
+
                 _desiredMapType = MapType.Mapping_3D;
                 EncoderFeedback_1 = GetEncoderFeedback(ErrMapEncoder1.PortID, ErrMapEncoder1.MainorAux);
                 StartPosition_1 = ErrMapEncoder1.StartPos;
@@ -354,28 +386,31 @@ namespace Essentium3D.Agito.Core.Features
                 {
                     SetMapTable = RowMajorArr;
                 }
-                
-                return 2;
+
+                Type = _desiredMapType; // Enables the map
+
+                _axis.Enable();
+                return 3;
             }
         }
         
         public void Enable()
         {
             _axis.Disable();
-            Thread.Sleep(500);
+            Thread.Sleep(time4EnableDisable);
             Type = _desiredMapType;
             _axis.Enable();
-            Thread.Sleep(500);
+            Thread.Sleep(time4EnableDisable);
             IsTopoEnabled = true;
         }
 
         public void Disable()
         {
             _axis.Disable();
-            Thread.Sleep(500);
+            Thread.Sleep(time4EnableDisable);
             Type = MapType.NoMapping;
             _axis.Enable();
-            Thread.Sleep(500);
+            Thread.Sleep(time4EnableDisable);
             IsTopoEnabled = false;
         }
 

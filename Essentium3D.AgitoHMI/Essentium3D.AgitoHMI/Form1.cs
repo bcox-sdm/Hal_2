@@ -231,12 +231,36 @@ namespace Essentium3D.AgitoHMI
                 //Logger.WriteLine("Connected");
             }
 
+            // Initialize topo buttons to current topo if disabled or for T0 or T1
+            CheckTopoState();
+
             //enable/disable buttons
             EnableUIButtons(connected);
         }
 
+        void CheckTopoState()
+        {
+            TopoState currentTopo = product.TopoEnable;
+            if (currentTopo == TopoState.Disabled)
+            {
+                rbtnDisableTopo.Checked = true;
+            }
+            else if (currentTopo == TopoState.T0_Enabled)
+            {
+                rbtnEnableT0_Topo.Checked = true;
+            }
+            else if (currentTopo == TopoState.T1_Enabled)
+            {
+                rbtnEnableT1_Topo.Checked = true;
+            }
+            else
+                Logger.WriteLine("Error Reading Topo State.");
+        }
+
         private async void btnHome_Click(object sender, EventArgs e)
         {
+            product.TopoEnable = TopoState.Disabled;
+
             EnableUIButtons(false);
 
             await Task.Run(() =>
@@ -342,57 +366,65 @@ namespace Essentium3D.AgitoHMI
 
         private void btnPrint_Click(object sender, EventArgs e)
         {
-           
-            EnableUIButtons(false);
-            try
+            DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
+            if (dialogResult == DialogResult.Yes)
             {
-                product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
-            }
-            catch(Exception ex)
-            {
-                Logger.WriteLine("Error on offsets of T1");
-                return;
-            }
-
-            product.StepMode = ON_OFF.OFF;
-            product.FeedrateOverride = 100;
-
-            int currentActiveToolhead = product.ActiveToolHeadId;
-            product.ActiveToolHeadId = 0;
-            product.EnableHeater();
-            product.ActiveToolHeadId = 1;
-            product.EnableHeater();
-            product.ActiveToolHeadId = currentActiveToolhead;
-
-            Task.Run(() =>
-            {
-
-                product.StartCNC();
-                bool isprinting = product.IsPrinting;
-                while (isprinting)
+                EnableUIButtons(false);
+                try
                 {
-                    try
-                    {
-                        product.FillBuffer();
-                        if (product.IsAborted)
-                        {
-                            break;
-                        }
-                        Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
-                        isprinting = product.IsPrinting;
-                        Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
-                    }
+                    // If Topo for T1 is enabled zero out the Z cal parameter.
+                    if (product.TopoEnable == TopoState.T1_Enabled)
+                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), 0 };
+                    else
+                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
+
                 }
-                ((SingleHeadHSE)product).CloseGCodeStream();
-            });
+                catch (Exception ex)
+                {
+                    Logger.WriteLine("Error on offsets of T1");
+                    return;
+                }
+
+                product.StepMode = ON_OFF.OFF;
+                product.FeedrateOverride = 100;
+
+                int currentActiveToolhead = product.ActiveToolHeadId;
+                product.ActiveToolHeadId = 0;
+                product.EnableHeater();
+                product.ActiveToolHeadId = 1;
+                product.EnableHeater();
+                product.ActiveToolHeadId = currentActiveToolhead;
+
+                Task.Run(() =>
+                {
+
+                    product.StartCNC();
+                    bool isprinting = product.IsPrinting;
+                    while (isprinting)
+                    {
+                        try
+                        {
+                            product.FillBuffer();
+                            if (product.IsAborted)
+                            {
+                                break;
+                            }
+                            Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
+                            isprinting = product.IsPrinting;
+                            Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                        }
+                    }
+                    ((SingleHeadHSE)product).CloseGCodeStream();
+                });
 
 
-            //DisableAllHozzles();
-            //EnableUIButtons(true);
+                //DisableAllHozzles();
+                //EnableUIButtons(true);
+            }
         }
 
         private void DisableAllHozzles()
@@ -429,6 +461,9 @@ namespace Essentium3D.AgitoHMI
             ToolheadXLimit.Enabled = enableDisable;
             btnResetLimit.Enabled = enableDisable;
             btnBedMapping.Enabled = enableDisable;
+            rbtnDisableTopo.Enabled = enableDisable;
+            rbtnEnableT0_Topo.Enabled = enableDisable;
+            rbtnEnableT1_Topo.Enabled = enableDisable;
         }
 
         private void btnAbort_Click(object sender, EventArgs e)
@@ -786,6 +821,10 @@ namespace Essentium3D.AgitoHMI
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
                     lbPressureVal.Text = $@"{miscStatus.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{miscStatus.VacuumBed.Value}";
+
+                    // Update topo buttons 
+                    CheckTopoState();
+
                 }
             }
             catch (AgitoException ex)
@@ -917,6 +956,9 @@ namespace Essentium3D.AgitoHMI
 
             _mreEvent.Set();
 
+            // Disable Topo
+            product.TopoEnable = TopoState.Disabled;
+
             // Set safe minimum z to bottom trigger
             ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
@@ -942,6 +984,9 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
+                    // Disable Topo
+                    product.TopoEnable = TopoState.Disabled;
+
                     double startX = double.Parse(tbCalStartX.Text);
                     double startY = double.Parse(tbCalStartY.Text);
                     double startZ = double.Parse(tbCalStartZ.Text);
@@ -971,6 +1016,9 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
+                // Disable topo
+                product.TopoEnable = TopoState.Disabled;
+
                 product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
                 product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
                 product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
@@ -1071,6 +1119,24 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine(ex.ToString());
             }
+        }
+
+        private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
+        {
+           if(rbtnDisableTopo.Checked)
+                product.TopoEnable = TopoState.Disabled;
+        }
+
+        private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnEnableT0_Topo.Checked)
+                product.TopoEnable = TopoState.T0_Enabled;
+        }
+
+        private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnEnableT1_Topo.Checked)
+                product.TopoEnable = TopoState.T1_Enabled;
         }
     }
 }
