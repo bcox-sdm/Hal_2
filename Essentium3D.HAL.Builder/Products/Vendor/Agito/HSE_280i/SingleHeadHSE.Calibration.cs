@@ -17,6 +17,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using Essentium3D.ModelLibrary;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -90,7 +91,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             E0.Disable();
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = false;
+            TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL. 
             Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
@@ -381,7 +382,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = false;
+            TopoEnable = TopoState.Disabled;
 
             
             // Move Z to safe position.
@@ -426,23 +427,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Write out Bed Map results to json object
             List<float[]> bmResults = new List<float[]>();
-            double xVal = startX;
-            double yVal;
+            double xVal;
+            double yVal = startY; ;
 
             gpResults.ProbeMatrix *= -1;
 
-            for (int i = 0; i < gpResults.ProbeMatrix.ColumnCount; i++)
+            for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
             {
-                yVal = startY;
-                for (int j = 0; j < gpResults.ProbeMatrix.RowCount; j++)
+                xVal = startX;
+                for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {                    
-                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[j, i] - _currentToolhead.TriggerDistance) };
+                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
-
-                    yVal += yInc;
+                    xVal += xInc;
                 }
-                xVal += xInc;
+                yVal += yInc;
             }
 
             if (toolHead == 0)
@@ -459,48 +459,79 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            // Disable Z axis to allow for writing controller parameters. 
-            _currentToolhead._z.Disable();
-
-            TopoDisipationDistance = BedFindParameters.ZTopoDisipationPos;
+            // Write data to controller.
+            //TopoDataWrite(toolHead);
             
+            // Disable topo after writing parameters to controller.
+            //TopoEnable = TopoState.Disabled;
+        } 
+
+        /// <summary>
+        /// Read stored values from config and send to controller for topo
+        /// </summary>
+        public void TopoDataWrite(int toolHead = 0)
+        {
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
-
-            ErrMapInptsXAxis.PortID = _currentToolhead._x.PortId;
-            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = _currentToolhead._x.ConvertToCounts(startX);
-            ErrMapInptsXAxis.NumberOfRows = xN;
-            ErrMapInptsXAxis.Increment = _currentToolhead._x.ConvertToCounts(xInc);
-
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
-
-            ErrMapInptsYAxis.PortID = _currentToolhead._y.PortId;
-            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = _currentToolhead._y.ConvertToCounts(startY);
-            ErrMapInptsYAxis.NumberOfRows = yN;
-            ErrMapInptsYAxis.Increment = _currentToolhead._y.ConvertToCounts(yInc);
-
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
-            ErrMapInptsZAxis.PortID = _currentToolhead._z.PortId;
+            // Deserialize Json to read any updated map values.
+            BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
+
+            ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
+            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX);
+
+            ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
+            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
+            ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];
+            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY);
+
+            ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsZAxis.StartPos = 0;
             ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = _currentToolhead._z.ConvertToCounts(TopoDisipationDistance);
+            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
 
-            double[] planarGrid = gpResults.ToErrorMapTableArray(_currentToolhead.TriggerDistance);
+            List<float[]> headMap;
+
+            // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
+            if (toolHead == 0)
+                headMap = currentBedFindParams.BedMapResultsH0;
+            else if (toolHead == 1)
+                headMap = currentBedFindParams.BedMapResultsH1;
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+            
+            // Account for the second layer of the grid with the size of the array.
+            double[] planarGrid = new double[headMap.Count];
+
+            // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
+            int ii = 0;
+            foreach (float[] point in headMap)
+            {
+                // Store only the Z value in the grid.
+                planarGrid[ii] = point[2];
+                ii++;
+            }
+
 
             // Send the grid values to the controller. 
-            _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
-            // _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGridTest3D);
-
-            // Disable topo after writing parameters to controller.
-            TopoEnable = false;
-
-            // Disable Z axis to allow for writing controller parameters. 
-            _currentToolhead._z.Enable();
+            // int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
+            if (errMapWriteState == 0)
+                Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapWriteState == 1)
+                Logger.WriteLine("All values for error map were not properly defined.");
+            if (errMapWriteState == 2)
+                Logger.WriteLine("Axis still in motion when trying to write parameters.");
         }
-
 
         /// <summary>
         /// Probe space in a n*
@@ -714,7 +745,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                 }
 
-                bool skipLastXMove = inPlanarization && ((numX - x) <= 1);
+                bool skipLastXMove = ((numX - x) <= 1);  //inPlanarization &&
                 if (!skipLastXMove)
                 {
                     // Move to next X row
