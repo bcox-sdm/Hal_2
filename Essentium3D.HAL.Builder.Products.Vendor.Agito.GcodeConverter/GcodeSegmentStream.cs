@@ -79,26 +79,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
         public CNCSegment GetSegment()
         {
+            bool fileEnd = false;
             while (_segmentBuffer.Count < _bufSize)
             {
                 string line = _fileStream.ReadLine();
                 if (line == null)
                 {
-                    _debugStream.Close();
+                    fileEnd = true;
                     break;
                 }
 
-                LastProcessedGcodeLine++;
+                LastProcessedGcodeLine += 1;
 
-                List<CNCSegment> segmentList = ConvertFileLine(line, LastProcessedGcodeLine);
+                List<CNCSegment> segmentList = ConvertFileLine(line, LastProcessedGcodeLine - 1);
                 if (segmentList != null && segmentList.Count > 0)
                 {
-                    _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(segmentList, _currentSegment - 1), 0);
                     foreach (CNCSegment cs in segmentList)
                     {
                         _segmentToGcodeLine.Add(LastProcessedGcodeLine);
                     }
-                    _currentSegment += segmentList.Count;
                     _segmentBuffer.AddRange(segmentList);
                 }
             }
@@ -107,6 +106,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             {
                 CNCSegment seg = _segmentBuffer.First();
                 _segmentBuffer.RemoveAt(0);
+                _currentSegment += 1;
+                _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(new List<CNCSegment>() { seg }, _currentSegment - 1), 0);
+
+                // if it's the las segment in the buffer and the source gcode file has ended close debug file
+                if (_segmentBuffer.Count == 0 && fileEnd)
+                {
+                    _debugStream.Close();
+                }
+
                 return seg;
             }
 
