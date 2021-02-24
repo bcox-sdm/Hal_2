@@ -578,6 +578,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
             IsAborted = false;
+            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
         }
 
         
@@ -588,6 +589,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR; 
             SyncAxes_Abort();
             //Wait For SyncAxes Desync
             if(SyncAxes_WaitDeSync())
@@ -601,7 +603,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
             Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
-
             // Close all relays
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
             _toolHeads.ForEach(t =>

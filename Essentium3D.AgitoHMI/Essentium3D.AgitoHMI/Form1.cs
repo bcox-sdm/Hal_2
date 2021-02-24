@@ -119,8 +119,7 @@ namespace Essentium3D.AgitoHMI
 
         private void HAL_EventHandler_CriticalEvent(object sender, HAL_EventArgs e)
         {
-            if (product.IsConnected)
-                product.AbortAll();
+            product.AbortAll();
             string message = $"MACHINE ABORTED!\n " +
                 $"Please resolve and Press Reset Latched Errors\n" +
                 $"LOCATION: {e.Location}\n" +
