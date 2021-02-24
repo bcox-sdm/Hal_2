@@ -178,15 +178,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                             lastMotion.InvolvedAxes.Count == penultimateMotion.InvolvedAxes.Count)
                         {
                             double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
+                            int lastSpeed = lastMotion.Parameters[lastMotion.Parameters.Count - 2];
+                            int penultimateSpeed = penultimateMotion.Parameters[penultimateMotion.Parameters.Count - 2];
                             var lastPos = lastMotion.Parameters.GetRange(0, lastMotion.InvolvedAxes.Count);
                             var penultimatePos = penultimateMotion.Parameters.GetRange(0, penultimateMotion.InvolvedAxes.Count);
+
                             var dist = Math.Sqrt(lastPos.Zip(penultimatePos, (a, b) => Math.Pow(b - a, 2)).Sum());
-                            double vf = Math.Sqrt(Math.Pow(penultimateMotion.EndVelocity ?? 0, 2) + 2 * decel * dist); // solve for best possible end velocity
+
+                            double vf = Math.Sqrt(Math.Pow(lastSpeed, 2) + 2 * decel * dist); // solve for best possible end velocity
 
                             if (vf > lastMotion.EndVelocity)
                             {
                                 double vo = Math.Sqrt(Math.Pow(lastMotion.EndVelocity ?? 0, 2) - 2 * decel * dist); // solve for new start velocity
+                                lastMotion.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
                                 penultimateMotion.EndVelocity = (int)vo;
+                                lastMotion.Parameters[lastMotion.Parameters.Count - 2] = (int) vo;
                             }
                         }
 
