@@ -24,6 +24,7 @@ namespace Essentium3D.AgitoHMI
     {
         private string filePath = string.Empty;
         private bool connected;
+        private bool _UIbuttonsStatus;
         private readonly IProduct product;
         private readonly bool[] heaterEnabled = { false, false };
         private readonly int[] heaterTemps = { 220, 220 };
@@ -261,12 +262,12 @@ namespace Essentium3D.AgitoHMI
                     statusStripWorker.RunWorkerAsync();
                 }
 
+
+                // Initialize topo buttons to current topo if disabled or for T0 or T1
+                CheckTopoState();
                 btnConnect.Text = "Disconnect";
                 //Logger.WriteLine("Connected");
             }
-
-            // Initialize topo buttons to current topo if disabled or for T0 or T1
-            CheckTopoState();
 
             //enable/disable buttons
             EnableUIButtons(connected);
@@ -274,21 +275,25 @@ namespace Essentium3D.AgitoHMI
 
         void CheckTopoState()
         {
-            TopoState currentTopo = product.TopoEnable;
-            if (currentTopo == TopoState.Disabled)
+            //TODO: Add TopoCheck to StatusHandler
+            if(product.IsConnected)
             {
-                rbtnDisableTopo.Checked = true;
+                TopoState currentTopo = product.TopoEnable;
+                if (currentTopo == TopoState.Disabled)
+                {
+                    rbtnDisableTopo.Checked = true;
+                }
+                else if (currentTopo == TopoState.T0_Enabled)
+                {
+                    rbtnEnableT0_Topo.Checked = true;
+                }
+                else if (currentTopo == TopoState.T1_Enabled)
+                {
+                    rbtnEnableT1_Topo.Checked = true;
+                }
+                else
+                    Logger.WriteLine("Error Reading Topo State.");
             }
-            else if (currentTopo == TopoState.T0_Enabled)
-            {
-                rbtnEnableT0_Topo.Checked = true;
-            }
-            else if (currentTopo == TopoState.T1_Enabled)
-            {
-                rbtnEnableT1_Topo.Checked = true;
-            }
-            else
-                Logger.WriteLine("Error Reading Topo State.");
         }
 
         private async void btnHome_Click(object sender, EventArgs e)
@@ -497,6 +502,7 @@ namespace Essentium3D.AgitoHMI
             rbtnDisableTopo.Enabled = enableDisable;
             rbtnEnableT0_Topo.Enabled = enableDisable;
             rbtnEnableT1_Topo.Enabled = enableDisable;
+            _UIbuttonsStatus = enableDisable;
         }
 
         private void btnAbort_Click(object sender, EventArgs e)
@@ -866,6 +872,16 @@ namespace Essentium3D.AgitoHMI
                     lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
 
+                    if (statusCNC.IsPrinting.Value || product.IsHoming)
+                    {
+                        if(_UIbuttonsStatus)
+                            EnableUIButtons(false);
+                    }
+                    else
+                    {
+                        if (!_UIbuttonsStatus)
+                            EnableUIButtons(true);
+                    }
                     // Update topo buttons 
                     CheckTopoState();
 
