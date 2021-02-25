@@ -9,6 +9,7 @@ using System.Linq;
 using System;
 using Essentium3D.Agito.Domain.Utilities;
 using System.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
@@ -79,9 +80,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         {
 
             Version currentVersion = _controller.FirmwareVersion;
-            //Logger.WriteLine($"Controller Version: {_controller.Messenger.CommAPI.CurrentConnectionData.ET_IP_Str}: {currentVersion}");
-            Version expectedVersion = Version.Parse(ConfigurationManager.AppSettings.Get("MinFWVersion"));
-            //Logger.WriteLine($"Expected Version: {expectedVersion}");
+            Version expectedVersion = HSEVersions.MIN_FW_VERSION;
             return currentVersion.CompareTo(expectedVersion);
         }
 
@@ -89,7 +88,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         {
             string currentVersionStr = _controller.UPManager.ProgInfo;
             Version currentVersion = Version.Parse(currentVersionStr.Split('\r')[8]);
-            Version expectedVersion = Version.Parse(ConfigurationManager.AppSettings.Get("MinUPVersion"));
+            Version expectedVersion = HSEVersions.MIN_UP_VERSION;
             //Logger.WriteLine($"Expected Version: {expectedVersion}");
             return currentVersion.CompareTo(expectedVersion);
         }

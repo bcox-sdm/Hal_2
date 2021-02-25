@@ -1,7 +1,7 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;

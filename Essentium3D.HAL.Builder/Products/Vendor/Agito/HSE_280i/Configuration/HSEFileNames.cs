@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Configuration
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
 {
     public static class HSEFileNames
     {
