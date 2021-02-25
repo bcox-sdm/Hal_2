@@ -707,7 +707,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool CheckAxesErrors() => Controller0.AxesError | Controller2.AxesError;
 
         public string ReportPrintProgress()
-        { return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / Last Loaded Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / Total Gcode {_gcodeTotal}";
+        { return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / " +
+                 $"Last Loaded Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: " +
+                 $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / " +
+                 $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / " +
+                 $"Total Gcode {_gcodeTotal}";
         }
 
         public string ReportExtruderRegisters(int extruderId = 0)

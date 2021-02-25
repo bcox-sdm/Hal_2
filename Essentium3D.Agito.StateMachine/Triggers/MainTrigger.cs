@@ -32,6 +32,7 @@
         Resume,
         GoToStandby,
         InitialHome,
-        PauseDone
+        PauseDone,
+        BedMap
     }
 }

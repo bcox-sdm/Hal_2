@@ -259,7 +259,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Routine to initialize the machine
         /// </summary>
         void PrepareMachine();
-        
+
         /// <summary>
         /// Load the default home positions
         /// </summary>
@@ -281,20 +281,33 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="z"></param>
         /// <param name="safeZFirst"></param>
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
-        
+
         /// <summary>
         /// Stop the specified Axis
         /// </summary>
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
         /// <summary>
-        /// Starts Auto Bed Level Routine
+        /// Starts Auto Bed Level Routine 
         /// </summary>
         void StartABL();
         /// <summary>
-        /// Starts Planarization Routine
+        /// Enables or disables topo
         /// </summary>
-        /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
+        //bool TopoEnable { get; set; }
+        TopoState TopoEnable { get; set;}
+        /// <summary>
+        /// Set the topo disipation distance.
+        /// </summary>
+        double TopoDisipationDistance { get; set; }
+        /// <summary>
+        /// /// Read stored values from config and send to controller for topo
+        /// </summary>
+        /// <param name="toolHead"></param>
+        void TopoDataWrite(int toolHead = 0); // I think get rid of this.
+        /// <summary>
+        /// Starts Bed Mapping Routine in grid based on config file.
+        /// </summary>
         void BedMapping(int toolHead = 0);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines

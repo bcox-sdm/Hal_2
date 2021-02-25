@@ -1,29 +1,52 @@
 {
-  "BedLevelPointsFilePath": "C:\\Essentium\\BedLevelPoints\\BedLevelPoints_5.xdb",
-  "BedLevelResultsFilePath": "C:\\Essentium\\BedLevelResults\\BedLevelResults.txt",
-  "BedPlaneResultsFilePathH0": "C:\\Essentium\\BedPlaneResults\\BedPlaneResultsH0.txt",
-  "BedPlaneResultsFilePathH1": "C:\\Essentium\\BedPlaneResults\\BedPlaneResultsH1.txt",
-
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8,
   "BedLevelingZSpeed": 10,
-  "BedLevelingXYSpeed": 100,
+  "BedLevelingXYSpeed": 250,
   "BedLevelingZSafeDistance": 25,
   "MaxZOffsetLimit": 25,
   "MaxPhaseLimit": 8,
+  "MappingGridStartY": 30,
+  "MappingGridStartZ": 10,
+  "IncrementX": 90,
+  "IncrementY": 90,
+  "GridN": [ 8, 6 ],
+  "ZTopoDisipationPos":  10,
+  "MappingMinZ": -2,
+  "BedLevelMinZ": -15,
+  "isT0_TopoEnabled": false,
+  "isT1_TopoEnabled": false,
 
   "z1ScrewCrdnts": [ 0, 0, 0 ],
   "z2ScrewCrdnts": [ 719.2, 902.3, 0 ],
   "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
-  "h0inScrewCrdnts": [ 280.9, 59.1, 0 ],
-
-  "MappingGridStartY": 50,
-  "MappingGridStartZ": 25,
-
-  "IncrementX": 50,
-  "IncrementY": 50,
-  "GridN": [ 12, 8 ],
-
-  "MappingMinZ": -2,
-  "BedLevelMinZ": -15
+  "h0inScrewCrdnts": [ 264.23, 46.63, 0 ],
+  "BedLevelPoints": [
+    [ 60, 30, 25 ],
+    [ 690, 30, 25 ],
+    [ 375, 250, 25 ],
+    [ 690, 470, 25 ],
+    [ 60, 470, 25 ]
+  ],
+  "BedLevelResults": [
+    [ 60, 30, 0 ],
+    [ 690, 30, 0 ],
+    [ 375, 250, 0 ],
+    [ 690, 470, 0 ],
+    [ 60, 470, 0 ]
+  ],
+  "BedMapResultsH0": [
+    [ 100, 50, 0 ],
+    [ 150, 50, 0 ],
+    [ 200, 50, 0 ],
+    [ 200, 100, 0 ],
+    [ 200, 100, 0 ]
+  ],
+  "BedMapResultsH1": [
+    [ 100, 50, 0 ],
+    [ 150, 50, 0 ],
+    [ 200, 50, 0 ],
+    [ 200, 100, 0 ],
+    [ 200, 100, 0 ]
+  ]
 }
