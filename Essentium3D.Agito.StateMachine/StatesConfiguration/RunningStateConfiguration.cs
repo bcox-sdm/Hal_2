@@ -11,6 +11,7 @@ using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
@@ -36,6 +37,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         public static double ThalesIR2Target = 0.0;
         public static double ThalesFFTarget = 0.0;
 
+        private static double zOffset;
+
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
@@ -50,6 +53,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .OnEntryFrom(MainTrigger.Resume, OnResumeEntry)
                 .OnEntryFrom(MainTrigger.Run, OnEntry)
                 .OnExit(OnExit);
+            zOffset = _product.ToolHeads[1].Offsets[2];
         }
 
         private static void OnEntry()
@@ -72,6 +76,27 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                try
+                {
+                    // If Topo for T1 is enabled zero out the Z cal parameter.
+                    // this shouldn't ever happen, but the check is here in
+                    // case we need it later
+                    if (_product.TopoEnable == TopoState.T1_Enabled)
+                    {
+                        _product.ToolHeads[1].Offsets[2] = 0;
+                    }
+                    else
+                    {
+                        _product.ToolHeads[1].Offsets[2] = zOffset;
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine("Error on offsets of T1");
+                    return;
+                }
+
                 // Different start and resume sequences
                 if (resume)
                 {
