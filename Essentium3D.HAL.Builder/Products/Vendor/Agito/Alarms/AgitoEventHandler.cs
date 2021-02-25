@@ -6,6 +6,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -138,7 +139,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"Firmware needs to be upgraded to {_controllers[i].InitialConfiguration.ExpectedFirmwareVersion}"));
+                        $"Firmware needs to be upgraded to {ConfigurationManager.AppSettings.Get("MinFWVersion")}"));
                 }
                 else
                 {
@@ -151,11 +152,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                         Logger.WriteLine("Firmware Version: Newer than expected");
                     }
                 }
-                if (!ControllerAlarmList[i].CheckUserProgramVersion())
+                if (ControllerAlarmList[i].CheckUserProgramVersion() < 0)
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"UP version needs to be upgraded to {_controllers[i].InitialConfiguration.ExpectedUserProgramVersion}"));
+                        $"UP version needs to be upgraded to {ConfigurationManager.AppSettings.Get("MinUPVersion")}"));
                 }
                 else
                 {

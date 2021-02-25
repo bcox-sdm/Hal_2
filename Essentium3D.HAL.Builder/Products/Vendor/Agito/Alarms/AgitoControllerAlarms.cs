@@ -8,6 +8,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using System.Linq;
 using System;
 using Essentium3D.Agito.Domain.Utilities;
+using System.Configuration;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
@@ -79,19 +80,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
             Version currentVersion = _controller.FirmwareVersion;
             //Logger.WriteLine($"Controller Version: {_controller.Messenger.CommAPI.CurrentConnectionData.ET_IP_Str}: {currentVersion}");
-            Version expectedVersion = Version.Parse(_controller.InitialConfiguration.ExpectedFirmwareVersion);
+            Version expectedVersion = Version.Parse(ConfigurationManager.AppSettings.Get("MinFWVersion"));
             //Logger.WriteLine($"Expected Version: {expectedVersion}");
             return currentVersion.CompareTo(expectedVersion);
         }
 
-        public bool CheckUserProgramVersion()
+        public int CheckUserProgramVersion()
         {
-            string currentVersion = _controller.UPManager.ProgInfo;
-            currentVersion = currentVersion.Split('\r')[8];
-            //Logger.WriteLine($"UP Version:{_controller.Messenger.CommAPI.CurrentConnectionData.ET_IP_Str}: {currentVersion}");
-            string expectedVersion = _controller.InitialConfiguration.ExpectedUserProgramVersion;
+            string currentVersionStr = _controller.UPManager.ProgInfo;
+            Version currentVersion = Version.Parse(currentVersionStr.Split('\r')[8]);
+            Version expectedVersion = Version.Parse(ConfigurationManager.AppSettings.Get("MinUPVersion"));
             //Logger.WriteLine($"Expected Version: {expectedVersion}");
-            return currentVersion.Equals(expectedVersion);
+            return currentVersion.CompareTo(expectedVersion);
         }
     }
     

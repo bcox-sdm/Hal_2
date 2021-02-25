@@ -84,7 +84,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         "Not possible to Connect, Check connection and configuration"));
                 }
             }
-            if(successful)
+            if(successful && HAL_EventHandler.Configuration.EnableVersionCheck)
             {   
                 Logger.WriteLine("\n***** Checking Versions ****");
                 HAL_EventHandler.ValidateVersions();

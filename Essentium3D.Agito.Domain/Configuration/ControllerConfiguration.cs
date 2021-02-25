@@ -9,8 +9,6 @@ namespace Essentium3D.Agito.Domain.Configuration
         public int DataLoggerGap { get; set; }
         public LoggerMode DataLoggerMode { get; set; }
         public bool? UseSingleAxesAllStat { get; set; }
-        public string ExpectedFirmwareVersion { get; set; }
-        public string ExpectedUserProgramVersion { get; set; }
         public bool[] UserProgramsEnabled { get; set; }
     }
 }

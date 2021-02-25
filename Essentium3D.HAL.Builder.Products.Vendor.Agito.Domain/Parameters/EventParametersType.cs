@@ -18,5 +18,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 		 public int TimeOut_ResetAxis { get; set; }
         [JsonProperty(Required = Required.Always)] 
 		 public double TimeOut_Desync { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public bool EnableVersionCheck { get; set; }
+
     }
 }
