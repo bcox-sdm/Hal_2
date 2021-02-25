@@ -175,7 +175,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                         }
 
                         if (lastMotion != null && penultimateMotion != null &&
-                            lastMotion.EndVelocity != 0 &&
                             lastMotion.InvolvedAxes.All(penultimateMotion.InvolvedAxes.Contains) &&
                             lastMotion.InvolvedAxes.Count == penultimateMotion.InvolvedAxes.Count)
                         {
@@ -193,7 +192,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                             {
                                 double vo = Math.Sqrt(Math.Pow(lastMotion.EndVelocity ?? 0, 2) - 2 * decel * dist); // solve for new start velocity
                                 lastMotion.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
-                                penultimateMotion.EndVelocity = (int)vo;
+                                if (penultimateMotion.EndVelocity > (int) vo)
+                                {
+                                    penultimateMotion.EndVelocity = (int)vo;
+                                }
                                 lastMotion.Parameters[lastMotion.Parameters.Count - 2] = (int) vo;
                             }
                         }
