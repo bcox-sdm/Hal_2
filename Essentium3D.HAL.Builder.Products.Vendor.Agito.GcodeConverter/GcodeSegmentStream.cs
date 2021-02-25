@@ -21,6 +21,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private readonly StreamWriter _debugStream;
         private readonly List<CNCSegment> _segmentBuffer;
         private readonly GnodeFactory _gnodeFactory;
+        private readonly CNCParametersType _cncParameters;
+        private readonly List<IToolHeadConvertable> _toolheads;
         private readonly int _bufSize;
         private int _currentSegment;
         private readonly List<int> _segmentToGcodeLine = new List<int>();
@@ -31,6 +33,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         {
             FileName = gcodeFileName;
             _converter = new AgitoConverter(toolheads, cncParameters);
+            _cncParameters = cncParameters;
+            _toolheads = toolheads;
             _bufSize = bufferSize;
             LastProcessedGcodeLine = 0;
 
@@ -155,7 +159,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                         // Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
                         CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); // Get current motion segment (if exists)
                         CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
-                        
+                        CNCSegment penultimateMotion = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(1).Take(1).SingleOrDefault(); // Pull last movement off buffer
+
                         // Involved Axis conditions
                         bool notSameInvolvedAxes = false;
                         if (currentMotion != null && lastMotion != null)
@@ -168,6 +173,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                             lastMotion.EndVelocity = 0;
                         }
 
+                        if (lastMotion != null && penultimateMotion != null &&
+                            lastMotion.InvolvedAxes.All(penultimateMotion.InvolvedAxes.Contains) &&
+                            lastMotion.InvolvedAxes.Count == penultimateMotion.InvolvedAxes.Count)
+                        {
+                            double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
+                            int lastSpeed = lastMotion.Parameters[lastMotion.Parameters.Count - 2];
+                            int penultimateSpeed = penultimateMotion.Parameters[penultimateMotion.Parameters.Count - 2];
+                            var lastPos = lastMotion.Parameters.GetRange(0, lastMotion.InvolvedAxes.Count);
+                            var penultimatePos = penultimateMotion.Parameters.GetRange(0, penultimateMotion.InvolvedAxes.Count);
+
+                            var dist = Math.Sqrt(lastPos.Zip(penultimatePos, (a, b) => Math.Pow(b - a, 2)).Sum());
+
+                            double vf = Math.Sqrt(Math.Pow(lastSpeed, 2) + 2 * decel * dist); // solve for best possible end velocity
+
+                            if (vf > lastMotion.EndVelocity)
+                            {
+                                double vo = Math.Sqrt(Math.Pow(lastMotion.EndVelocity ?? 0, 2) - 2 * decel * dist); // solve for new start velocity
+                                lastMotion.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
+                                penultimateMotion.EndVelocity = (int)vo;
+                                lastMotion.Parameters[lastMotion.Parameters.Count - 2] = (int) vo;
+                            }
+                        }
 
                         list.ForEach(s =>
                             s.GcodeSource = $"line {lineNo}: {gnode}"); //Tag segment with current gcode line
