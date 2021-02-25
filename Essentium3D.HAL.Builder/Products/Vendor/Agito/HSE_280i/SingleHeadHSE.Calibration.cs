@@ -340,7 +340,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_SetOffsets(newZ2offset, newZ3offset);
 
             //Update Machine Parameters
-            MachineParameters.ZHomePosition += z_offsets[0];
+            MachineParameters.ZHomePosition -= z_offsets[0];
             MachineParameters.PhaseZ2 += z_offsets[1];
             MachineParameters.PhaseZ3 += z_offsets[2];
 
