@@ -1200,23 +1200,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // X linear probe
             _currentCalibrationStage = 0;
 
-            List<(double, double, double)> xResult = GridProbe((startX - sensorDiameter / 2, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            List<(double, double, double)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
             
             // Y linear probe
             _currentCalibrationStage = 1;
 
-            List<(double, double, double)> yResult = GridProbe((startX, startY - sensorDiameter / 2, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            List<(double, double, double)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             // calculate results
-            
+
             double diffCutoff = 0.15;
 
             double xMaxZ = xResult.Select(p => p.Item3).Max();
             double yMaxZ = yResult.Select(p => p.Item3).Max();
+            double maxSample = Math.Max(xMaxZ, yMaxZ);
 
             int xRisingIdx = -1;
             int xFallingIdx = -1;
@@ -1224,44 +1225,55 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int yFallingIdx = -1;
             double prevX = xResult.First().Item3;
             double prevY = yResult.First().Item3;
+            double xc, yc;
 
-            // search for edges
-            for (int i = 0; i < xResult.Count; i++)
+            try
             {
-                double currentX = xResult[i].Item3;
-                double currentY = yResult[i].Item3;
+                // search for edges
+                for (int i = 0; i < xResult.Count; i++)
+                {
+                    double currentX = xResult[i].Item3;
+                    double currentY = yResult[i].Item3;
 
-                // rising edge
-                if ((currentX - prevX) > diffCutoff && xRisingIdx == -1)
-                {
-                    xRisingIdx = i - 1;
-                }
-                if ((currentY - prevY) > diffCutoff && yRisingIdx == -1)
-                {
-                    yRisingIdx = i - 1;
+                    // rising edge
+                    if ((currentX - prevX) > diffCutoff && xRisingIdx == -1)
+                    {
+                        xRisingIdx = i - 1;
+                    }
+
+                    if ((currentY - prevY) > diffCutoff && yRisingIdx == -1)
+                    {
+                        yRisingIdx = i - 1;
+                    }
+
+                    // falling edge
+                    if ((prevX - currentX) > diffCutoff && xFallingIdx == -1)
+                    {
+                        xFallingIdx = i;
+                    }
+
+                    if ((prevY - currentY) > diffCutoff && yFallingIdx == -1)
+                    {
+                        yFallingIdx = i;
+                    }
+
+                    prevX = currentX;
+                    prevY = currentY;
                 }
 
-                // falling edge
-                if ((prevX - currentX) > diffCutoff && xFallingIdx == -1)
-                {
-                    xFallingIdx = i;
-                }
-                if ((prevY - currentY) > diffCutoff && yFallingIdx == -1)
-                {
-                    yFallingIdx = i;
-                }
+                double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
+                xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
+                double yWidth = yResult[yFallingIdx].Item1 - yResult[yRisingIdx].Item1;
+                yc = yResult[yRisingIdx].Item1 + yWidth / 2.0;
 
-                prevX = currentX;
-                prevY = currentY;
+
             }
-
-            double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
-            double xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
-            double yWidth = yResult[yFallingIdx].Item1 - yResult[yRisingIdx].Item1;
-            double yc = yResult[yRisingIdx].Item1 + yWidth / 2.0;
-
-
-            double maxSample = Math.Max(xMaxZ, yMaxZ);
+            catch (IndexOutOfRangeException)
+            {
+                Logger.WriteLine("Calibration Failed to find sensor edge");
+                xc = double.NaN;
+                yc = double.NaN;
+            }
 
             // Move Everything Back
 
@@ -1419,10 +1431,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         return (-1, -1, -1);
                 }
 
-                Console.WriteLine("Setting Position Limits");
-                // setup limits to allow free movement to button
-                T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
-
                 _totalHeadsCalibrating = 2;
                 _currentProbeSample = 0;
                 _currentCalibrationStage = 0;
@@ -1441,6 +1449,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     if (!_mreCalibration.WaitOne(100))
                         return (-1, -1, -1);
                 }
+
+                Console.WriteLine("Setting Position Limits");
+                // setup limits to allow free movement to button
+                T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
 
                 Console.WriteLine("Calibrating T0");
                 switch (CalibrationParameters.T0CalibrationMethod)
