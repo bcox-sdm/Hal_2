@@ -384,7 +384,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Initialize Touch Routine
         /// </summary>
         /// <param name="mre"></param>
-        void StartTouchRoutine();
+        void StartTouchRoutine(int toolHead = -1);
         /// <summary>
         /// Initialize Touch Routine for calibration sensor
         /// </summary>
@@ -419,7 +419,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Returns the last sample value from the active toolhead
         /// </summary>
         /// <returns></returns>
-        double GetTouchSample();
+        double GetTouchSample(int toolHead = -1);
 
         /// <summary>
         /// Returns the last sample value from the calibration sensor
