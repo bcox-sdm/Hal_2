@@ -345,6 +345,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
 
+            // Update limits
+            SetDefaultLimits();
+
             Z1.Disable();
             Z1.SetPosition(Z1.Position + z_offsets[0]);
             Z1.Enable();
