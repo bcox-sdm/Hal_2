@@ -61,7 +61,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             ActiveToolHeadId = 0;
             base.StartABL();
-            SetDefaultLimits();
         }
 
         public override void BedMapping(int toolHead = 0)
@@ -106,9 +105,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ActiveToolHeadId = toolHead;
 
             base.BedMapping(toolHead);
-
-            // Set Limits back
-            SetDefaultLimits();
         }
 
         private void LoadTriggerDist()

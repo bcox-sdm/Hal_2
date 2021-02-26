@@ -335,21 +335,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z2));
             double currentZ3offset = Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z3));
 
+            //Update Machine Parameters
+            MachineParameters.ZHomePosition += Math.Round(z_offsets[0], 3);
+            MachineParameters.PhaseZ2 += Math.Round(z_offsets[1], 3);
+            MachineParameters.PhaseZ3 += Math.Round(z_offsets[2], 3);
+            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + 5, 0); // Set Z max limit to ZHome + 5mm.
+
+            // serialize JSON directly to a file
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+
+            // Update limits
+            SetDefaultLimits();
+
             Z1.Disable();
             Z1.SetPosition(Z1.Position + z_offsets[0]);
             Z1.Enable();
             double newZ2offset = currentZ2offset + z_offsets[1];
             double newZ3offset = currentZ3offset + z_offsets[2];
             SyncAxes_SetOffsets(newZ2offset, newZ3offset);
-
-            //Update Machine Parameters
-            MachineParameters.ZHomePosition += z_offsets[0];
-            MachineParameters.PhaseZ2 += z_offsets[1];
-            MachineParameters.PhaseZ3 += z_offsets[2];
-
-            // serialize JSON directly to a file
-            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
-            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
         }
 
         private double _totalProbeSamples = 1;
@@ -461,12 +465,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-
-            // Write data to controller.
-            //TopoDataWrite(toolHead);
-            
-            // Disable topo after writing parameters to controller.
-            //TopoEnable = TopoState.Disabled;
         } 
 
         /// <summary>
