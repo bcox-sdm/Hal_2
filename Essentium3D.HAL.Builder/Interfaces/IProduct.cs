@@ -459,11 +459,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1);
 
+        double TriggerDistanceCalibration(int toolHead = -1);
+
         (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
 
         (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
+
+        double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1);
+
 
         /// <summary>
         /// Auto-calibrate both heads.

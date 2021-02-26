@@ -1601,11 +1601,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             if (currentToolhead.ID == HSE_ToolHeadID.T0)
             {
-                currentToolhead._x.SetPositionLimits(startX - 50, currentToolhead._x.MaxPositionLimit);
+                currentToolhead._x.SetPositionLimits(currentToolhead._x.MinPositionLimit, startX + 50);
             }
             else
             {
-                currentToolhead._x.SetPositionLimits(currentToolhead._x.MinPositionLimit - 50, startX + 50);
+                currentToolhead._x.SetPositionLimits(startX - 50, currentToolhead._x.MaxPositionLimit);
             }
 
             // Move Everything to park
@@ -1724,6 +1724,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             Console.WriteLine("Done");
 
+            SetDefaultLimits();
+
             Console.WriteLine("Moving Z to start");
             Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
@@ -1759,6 +1761,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Console.WriteLine($"Trigger Distance Calibration Done: {touchSample - calSample:F3}");
 
             return touchSample - calSample;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public double TriggerDistanceCalibration(int toolHead = -1)
+        {
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+            return TriggerDistanceCalibration((startX, startY, startZ), toolHead);
         }
     }
 }
