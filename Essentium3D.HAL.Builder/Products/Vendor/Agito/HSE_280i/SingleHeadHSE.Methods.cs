@@ -421,14 +421,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //Reload MachineParameters in case ABL was performed already
             ReloadMachineParameters();
 
-            //Set Limits,
+            //Set Limits
+            SetDefaultLimits();
+
             foreach (AgitoToolhead th in _toolHeads)
             {
-                th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
-                th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
+                th._x.Disable();
+                th._y.Disable();
                 th._x.SetPosition(th.X.HomePosition);
-                th.Y.SetPosition(th.Y.HomePosition);
-                
+                th._y.SetPosition(th.Y.HomePosition);
+                th._x.Enable();
+                th._y.Enable();
             }
 
             SyncAxes_Disable();
@@ -437,11 +440,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Disable();
             Z2.Disable();
             Z3.Disable();
-
-            // Set limits_currentToolhead
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
 
             //Set home positions
             Z1.SetPosition(MachineParameters.ZHomePosition);
@@ -455,6 +453,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             
             SyncAxes_Reset();
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
+        }
+
+        /// <summary>
+        /// Set all axes back to default axis limits
+        /// restricted XY travel to prevent crossover and machine parameter Z1 values
+        /// </summary>
+        protected void SetDefaultLimits()
+        {
+            //Set Limits,
+            foreach (AgitoToolhead th in _toolHeads)
+            {
+                th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
+                th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
+            }
+
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
         }
 
         public void EnableAll()
@@ -601,10 +617,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _toolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             SyncAxes_Disable();
-            Logger.WriteLine("Setting Z axes Limits...");
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-            Z2.SetPositionLimits(Z2.InitialConfiguration.MinPositionLimit, Z2.InitialConfiguration.MaxPositionLimit);
-            Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
+
+            SetDefaultLimits();
+
             // Close all relays
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
             _toolHeads.ForEach(t =>
