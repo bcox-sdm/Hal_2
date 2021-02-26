@@ -91,7 +91,18 @@ namespace Essentium3D.AgitoHMI
 
             EnableUIButtons(false);
 
-            product = new DualHeadHSE();
+            try
+            {
+                product = new DualHeadHSE();
+            }
+            catch (Exception ex)
+            {
+                string message = "Please resolve\n" +
+                                 $"{ex.Message}\n{ex.InnerException.Message}";
+                string title = $"Loading Exception";
+                DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            }
 
             product.HAL_EventHandler.CriticalEvent += HAL_EventHandler_CriticalEvent;
             product.HAL_EventHandler.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
