@@ -31,8 +31,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _mreCalibration.Reset();
 
-            // Reset Z position limits if aborted.
-            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+            // Reset position limits if aborted.
+            SetDefaultLimits();
 
             Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T0, false);
             Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T1, false);
@@ -309,8 +309,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
             
-            // Reset Z position limits after succesful ABl.
-            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+            // Reset position limits after successful ABl.
+            SetDefaultLimits();
 
             ABLPoints.Edited = false;
             ABLIterations.Edited = false;
@@ -422,8 +422,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            // Resest Z position limits.
-            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+            // Reset position limits.
+            SetDefaultLimits();
 
             // Write out Bed Map results to json object
             List<float[]> bmResults = new List<float[]>();
@@ -1458,7 +1458,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Console.WriteLine("Setting Position Limits 2");
                 // restore limits
-                T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
+                SetDefaultLimits();
 
                 if (!_mreCalibration.WaitOne(100))
                 {
@@ -1508,7 +1508,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _toolHeads[1]._heater.Disable();
 
                 // restore limits
-                _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
+                SetDefaultLimits();
 
                 if (!_mreCalibration.WaitOne(100))
                 {
