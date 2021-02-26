@@ -7,9 +7,6 @@
   "T1StartY": 0,
   "T1StartZ": 7,
 
-  "T0IsSmallToolhead": "false",
-  "T1IsSmallToolhead": "false",
-
   "CoarseIncrement": 1,
   "FineIncrement": 0.1,
   "CoastGridN": 7,
@@ -27,7 +24,7 @@
   "T1CalibrationMethod": "FlatSensor",
 
   "FlatIncrement": 0.1,
-  "FlatN": 0.1,
+  "FlatN": 110,
 
   "FlatButtonDiameter": 7.0,
   "HozzleTipDiameter": 2.0

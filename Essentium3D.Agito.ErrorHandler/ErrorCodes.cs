@@ -42,5 +42,6 @@ namespace Essentium3D.Agito.ErrorHandler
         PUSH_SEGMENT_ERROR = 1024,
         SEND_SEGMENT_PART_ERROR = 1025,
         RETRY_ERROR = 1026,
+        SEND_MESSAGE_ERROR = 1027,
     }
 }

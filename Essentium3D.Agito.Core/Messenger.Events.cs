@@ -30,13 +30,13 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// This Event is used to report that a message was sent while controller is diconnected
         /// </summary>
-        public event EventHandler<AgitoWrapperEventArgs> ConnectionErrorEvent;
+        public event EventHandler<AgitoCoreEventArgs> ConnectionErrorEvent;
 
         /// <summary>
         /// This is the trigger to invoke the Connection Error Event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnConnectionErrorEvent(AgitoWrapperEventArgs e)
+        protected virtual void OnConnectionErrorEvent(AgitoCoreEventArgs e)
         {
             ConnectionErrorEvent?.Invoke(this, e);
         }

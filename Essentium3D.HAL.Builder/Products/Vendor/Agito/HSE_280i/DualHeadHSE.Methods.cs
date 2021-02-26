@@ -2,7 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Newtonsoft.Json;
 using System;
@@ -61,6 +61,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             ActiveToolHeadId = 0;
             base.StartABL();
+            SetDefaultLimits();
         }
 
         public override void BedMapping(int toolHead = 0)
@@ -107,12 +108,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             base.BedMapping(toolHead);
 
             // Set Limits back
-            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
-            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1 + MachineParameters.ToolHeadSafeDistance,
-                                 X1.InitialConfiguration.MaxPositionLimit);
-            // If doing bed mapping with T1, set Z limit back to standard value. 
-            if (toolHead > 0)
-                Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+            SetDefaultLimits();
         }
 
         private void LoadTriggerDist()

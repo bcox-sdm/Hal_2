@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 namespace Essentium3D.Agito.ErrorHandler
 {
     
-    public class AgitoWrapperEventArgs : EventArgs
+    public class AgitoCoreEventArgs : EventArgs
     {
         public readonly AgitoWrapperErrorCodes Code;
         public readonly string Module;
 
-        public AgitoWrapperEventArgs(AgitoWrapperErrorCodes code, string module)
+        public AgitoCoreEventArgs(AgitoWrapperErrorCodes code, string module)
         {
             Code = code;
             Module = module;

@@ -2,7 +2,7 @@
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.Agito.Domain.Utilities;
@@ -14,6 +14,8 @@ using System.IO;
 using System;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
+using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -120,23 +122,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public virtual void CreateControllers()
         {
             Controller0 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller0Axes, Messenger0);
-            Controller0.AllStatErrorEvent -= Controller0_AllStatErrorEvent;
-            Controller0.AllStatErrorEvent += Controller0_AllStatErrorEvent;
             Controller2 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller2Axes, Messenger2);
-            Controller2.AllStatErrorEvent -= Controller2_AllStatErrorEvent;
-            Controller2.AllStatErrorEvent += Controller2_AllStatErrorEvent;
             Controllers = new List<Controller> { Controller0, Controller2 };
-        }
-
-        private void Controller2_AllStatErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"AllStatErrorEvent on {Messenger2.IpAddress}: \n {error} \n ------------------------------");
-        }
-
-        private void Controller0_AllStatErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"AllStatErrorEvent on {Messenger0.IpAddress}: \n {error} \n ------------------------------");
-            
         }
 
         /// <summary>
@@ -199,8 +186,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Axis vacuumBedPort = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.VaccumBedPort);
             VacuumBed = new DigitalOutput(vacuumBedPort, AgitoParameters.VaccumBedOutput);
 
-            Axis pressureSensor = Controller2Axes.First(a => a.PortIdChar == AgitoParameters.PressureSensorPort);
-            PressureAlarm = new DigitalInput(vacuumBedPort, AgitoParameters.PressureSensorInput);
+            Axis pressureSensorPort = Controller2Axes.First(a => a.PortIdChar == AgitoParameters.PressureSensorPort);
+            PressureAlarm = new DigitalInput(pressureSensorPort, AgitoParameters.PressureSensorInput);
         }
 
         /// <summary>
@@ -208,31 +195,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public virtual void CreateConfigurations()
         {
-            
-            if(File.Exists($"{configFilePath}{HSEFileNames.CNC_PARAMS}"))
-            {
-                //TODO: Check if is the latest, if not update to latest
-                CNCParameters = JsonConvert.DeserializeObject<CNCParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CNC_PARAMS}"));
-            }
-            else
-            {
-                //TODO: Create Default file
-                throw new Exception($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS} do not exists");
-            }
-
-            //TODO: Create method to repeat code with next parameters
-            AgitoParameters = JsonConvert.DeserializeObject<AgitoParametersType>(File.ReadAllText($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            ProductParameters = JsonConvert.DeserializeObject<ProductParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
-            MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
-            UserParameters = JsonConvert.DeserializeObject<UserParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
-            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
-            BedFindParameters = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
+            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
+            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
+            ProductParameters =  ConfigurationFileManager.LoadConfigurationFile<ProductParametersType>(($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
+            MachineParameters =  ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
+            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
+            CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
+            BedFindParameters =  ConfigurationFileManager.LoadConfigurationFile<BedFindParametersType>(($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
         }
 
 
         public virtual void CreateStatus()
         {
+            // Status Handler
             StatusHandler = new AgitoStatusHandler(Controllers, _toolHeads, new List<Messenger> { Messenger0, Messenger2}, SynchronizedAxes, this);
+            // Event Handler
+            EventParametersType eventParameters =  ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
+            HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger0, Messenger2 }, SynchronizedAxes, this, eventParameters);
         }
     }
 }

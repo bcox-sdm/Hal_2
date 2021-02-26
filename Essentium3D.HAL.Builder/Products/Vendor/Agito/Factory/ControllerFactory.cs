@@ -3,6 +3,7 @@ using Essentium3D.Agito.Core;
 using System.IO;
 using Newtonsoft.Json;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {
@@ -31,7 +32,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 
         public Controller Create(string configurationPropertiesFile,  List<Axis> axesList, Messenger messenger)
         {
-            ControllerConfiguration configuration = JsonConvert.DeserializeObject<ControllerConfiguration>(File.ReadAllText(configurationPropertiesFile));
+            ControllerConfiguration configuration = ConfigurationFileManager.LoadConfigurationFile<ControllerConfiguration>(configurationPropertiesFile);
 
             return new Controller(configuration, messenger, axesList);
         }

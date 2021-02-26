@@ -13,21 +13,6 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Axis
     {
-        /*
-        private int _speed;
-        private HomingStat _homingStat;
-        private MotionStat _motionStat;
-        private MotionReason _motionReason;
-        private CNCMotionStat _cncMotionStat;
-        private OperationModeType _operationMode;
-        private JerkType _jerkType;
-        private int _position;
-        private double _userUnits;
-        private int _decel;
-        private int _accel;
-        private bool _getingUsrUnits;
-        private ON_OFF _motorStat;
-        */
         /// <summary>
         /// Error map compensates this axis based on other axes encoder positions. Can be 1D, 2D or 3D error compensation. 
         /// </summary>
@@ -119,8 +104,15 @@ namespace Essentium3D.Agito.Core
 
 
         #region Agito Keywords Keywords 
+        /// <summary>
+        /// Status Register
+        /// </summary>
+        public StatReg  StatusRegiter => (StatReg)Messenger.GetParameter<int>("StatReg", this.PortIdChar);
 
-
+        /// <summary>
+        /// Hardware protect bits 
+        /// </summary>
+        public HWProtectBits HWProtectBits => (HWProtectBits)Messenger.GetParameter<int>("HWProtectBits", this.PortIdChar);
         /// <summary>
         /// Returns the Special Mode for this axis
         /// </summary>

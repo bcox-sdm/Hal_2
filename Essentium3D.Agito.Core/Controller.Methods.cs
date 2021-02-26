@@ -1,17 +1,8 @@
 ﻿using AAComm.Services;
-using AAComm.Shared;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Agito.ErrorHandler.Connection;
-using System;
-using System.Diagnostics;
 using System.Linq;
-using System.Reflection;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain.Corner;
-using Essentium3D.Agito.ErrorHandler.Register;
 using System.Threading;
-using Essentium3D.Agito.Core;
 
 namespace Essentium3D.Agito.Core
 {

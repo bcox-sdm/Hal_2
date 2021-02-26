@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;

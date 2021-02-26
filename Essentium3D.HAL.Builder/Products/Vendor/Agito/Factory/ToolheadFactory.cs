@@ -4,6 +4,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using System.IO;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {
@@ -35,7 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 
         public AgitoToolhead Create(List<AgitoMainAxis> axes, AgitoExtruder extruder, AgitoHeater heater, string configurationPropertiesFile)
         {
-            ToolHeadParametersType toolheadConfig = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText(configurationPropertiesFile));
+            ToolHeadParametersType toolheadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configurationPropertiesFile);
             return new AgitoToolhead(axes, extruder, heater, toolheadConfig);
         }
 

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,12 +12,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// <summary>
         /// Wait time after starting Z home to start XY home
         /// </summary>
-        public int HomeWaitZ { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public int HomeWaitZ { get; set; }
         /// <summary>
         /// Number of segments that could be stored during conversion
         /// </summary>
-        public int ComputerBufferSize { get;  set; }
-        public string DefaultTextEditor { get; set; }
-        public int? StreamBufferSize { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public int ComputerBufferSize { get;  set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public string DefaultTextEditor { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public int? StreamBufferSize { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public int StatusRefreshPeriod { get; set; }
     }
 }

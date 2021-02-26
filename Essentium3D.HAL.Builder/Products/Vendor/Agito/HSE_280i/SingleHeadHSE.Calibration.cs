@@ -11,12 +11,13 @@ using System.Numerics;
 using System.Threading;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.ModelLibrary.Printer.Client;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using Essentium3D.ModelLibrary;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
@@ -31,8 +32,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _mreCalibration.Reset();
 
-            // Reset Z position limits if aborted.
-            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+            // Reset position limits if aborted.
+            SetDefaultLimits();
 
             Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T0, false);
             Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T1, false);
@@ -249,8 +250,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit || 
                     Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
                 {
-                    Logger.WriteLine($"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}");
                     AbortCalibrationRoutine();
+                    string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
+                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -279,7 +281,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 isIterLimitExceeded = iteration > BedFindParameters.MaxBedLevelingIterations;
                 if (isIterLimitExceeded)
                 {
-                    Logger.WriteLine("Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium");
+                    string message ="Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
+                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 }
             }
 
@@ -309,8 +312,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
             
-            // Reset Z position limits after succesful ABl.
-            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+            // Reset position limits after successful ABl.
+            SetDefaultLimits();
 
             ABLPoints.Edited = false;
             ABLIterations.Edited = false;
@@ -423,8 +426,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            // Resest Z position limits.
-            Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit, Z1.InitialConfiguration.MaxPositionLimit);
+            // Reset position limits.
+            SetDefaultLimits();
 
             // Write out Bed Map results to json object
             List<float[]> bmResults = new List<float[]>();
@@ -1453,7 +1456,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Console.WriteLine("Setting Position Limits 2");
                 // restore limits
-                T0._x.SetPositionLimits(T0._x.MinPositionLimit, T0._x.MaxPositionLimit);
+                SetDefaultLimits();
 
                 if (!_mreCalibration.WaitOne(100))
                 {
@@ -1503,7 +1506,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _toolHeads[1]._heater.Disable();
 
                 // restore limits
-                _toolHeads[1]._x.SetPositionLimits(ToolHeads[1].X.MinPositionLimit, _toolHeads[1]._x.MaxPositionLimit);
+                SetDefaultLimits();
 
                 if (!_mreCalibration.WaitOne(100))
                 {

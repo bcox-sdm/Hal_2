@@ -46,9 +46,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         public IStatusItem<HomingStatType> HomingStatZ { get; private set; }
 
-        public IStatusItem<bool> HozzleSafety { get; private set; }
-
         public IStatusItem<double> Speed => new AgitoStatusItem<double>(_toolHead._x, "Vel[1]", x =>Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
+
 
         private readonly AgitoToolhead _toolHead;
 
@@ -82,7 +81,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead._x, "HomingStat", x => (HomingStatType)x);
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead._y, "HomingStat", x => (HomingStatType)x);
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead._z, "HomingStat", x => (HomingStatType)x);
-            HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x =>  (x & (1 << hozzleSafety.InputNum - 1)) != 0);
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
@@ -105,7 +103,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                 HomingStatX,
                 HomingStatY,
                 HomingStatZ,
-                HozzleSafety
             };
             return statusItems;
         }
