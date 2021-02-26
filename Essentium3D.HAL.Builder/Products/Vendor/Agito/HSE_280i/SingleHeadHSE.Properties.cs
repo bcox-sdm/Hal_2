@@ -350,7 +350,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 else
                 {
-                    Logger.WriteLine("The error map is reading something other than disabled or 2D map.");
+                    Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
                     TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
                     return TopoState.Error;
                 } 
