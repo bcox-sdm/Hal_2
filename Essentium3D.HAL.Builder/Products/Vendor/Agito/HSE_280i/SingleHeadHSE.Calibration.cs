@@ -1577,5 +1577,176 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            if (currentToolhead.ID == HSE_ToolHeadID.T0)
+            {
+                currentToolhead._x.SetPositionLimits(startX - 50, currentToolhead._x.MaxPositionLimit);
+            }
+            else
+            {
+                currentToolhead._x.SetPositionLimits(currentToolhead._x.MinPositionLimit - 50, startX + 50);
+            }
+
+            // Move Everything to park
+            Console.WriteLine("Moving Z Down");
+            Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Parking Heads");
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+                t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+            }
+
+            while (_toolHeads.All(t => t.IsInMotion))
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            _totalHeadsCalibrating = 2;
+            _currentProbeSample = 0;
+            _currentCalibrationStage = 0;
+            _currentHeadCalibrating = 0;
+            OnRaiseCalibrationProgressUpdate();
+
+            Console.WriteLine("Heating T0");
+
+            // heat hozzle to reference temp to account for thermal expansion
+            currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
+            currentToolhead._heater.Enable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Moving head to start");
+            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Moving Z to start");
+            Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Start cal routine
+            Console.WriteLine("Start Cal Probe");
+            StartCalibrationTouchRoutine();
+            Console.Write("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Done");
+
+            double calSample = GetCalibrationTouchSample();
+
+            _currentToolhead.TriggerDistance = 0;
+
+            Console.WriteLine("Moving Z to start");
+            Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Start zprime routine
+            Console.WriteLine("Start ZPrime Probe");
+            StartTouchRoutine();
+            Console.Write("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            double touchSample = GetTouchSample();
+
+            Console.WriteLine("Done");
+
+            Console.WriteLine("Moving Z to start");
+            Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Move Everything to park
+            Console.WriteLine("Moving Z Down");
+            Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Parking Heads");
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+                t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+            }
+
+            while (_toolHeads.All(t => t.IsInMotion))
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+            
+            Console.WriteLine($"Trigger Distance Calibration Done: {touchSample - calSample:F3}");
+
+            return touchSample - calSample;
+        }
     }
 }
