@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,17 +12,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
     /// </summary>
     public class MachineParametersType
     {
-        public double PhaseZ2 { get; set; }
-        public double PhaseZ3 { get; set; }
-        public double ZHomePosition { get; set; }
-        public double ZMinLimit { get;  set; }
-        public double ZMaxLimit { get;  set; }
-        public double TouchFastSpeed { get; set; }
-        public double TouchLowSpeed { get; set; }
-        public double TriggerDistance_T0 { get; set; }
-        public double TriggerDistance_T1 { get; set; }
-        public int ToolHeadSafeDistance { get; set; }
-        public double FullBedMaxLimit_X0 { get; set; }
-        public double FullBedMinLimit_X1 { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double PhaseZ2 { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double PhaseZ3 { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double ZHomePosition { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double ZMinLimit { get;  set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double ZMaxLimit { get;  set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double TouchFastSpeed { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double TouchLowSpeed { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double TriggerDistance_T0 { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double TriggerDistance_T1 { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public int ToolHeadSafeDistance { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double FullBedMaxLimit_X0 { get; set; }
+        [JsonProperty(Required = Required.Always)] 
+		 public double FullBedMinLimit_X1 { get; set; }
     }
 }

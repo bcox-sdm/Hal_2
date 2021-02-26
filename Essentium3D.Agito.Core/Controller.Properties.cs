@@ -27,7 +27,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Contains the default parameters loaded from the configuration file
         /// </summary>
-        public ControllerConfiguration DefaultConfiguration { get; set; }
+        public ControllerConfiguration InitialConfiguration { get; set; }
 
         #region Composition Objects
 
@@ -121,6 +121,7 @@ namespace Essentium3D.Agito.Core
         #endregion
 
         #region Agito Controller Properties
+        public Version FirmwareVersion => Messenger.CommAPI.IdentityContainer.FirmwareSystemVersion;
 
         /// <summary>
         /// Retrieve all the controller information.

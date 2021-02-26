@@ -33,7 +33,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains the BedFind parameters
         /// </summary>
         BedFindParametersType BedFindParameters { get; set; }
-
         #endregion
 
         #region User Properties
@@ -87,6 +86,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contatins all the status variables used for HMI
         /// </summary>
         IStatusHandler StatusHandler { get; set; }
+
+        /// <summary>
+        /// Manages all events and errors of the HAL layer and below
+        /// </summary>
+        IHAL_EventHandler HAL_EventHandler { get; set; }
 
         /// <summary>
         /// Returns the index of the current active toolhead
@@ -542,17 +546,13 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Executes a single buffered command on CNC motion
         /// </summary>
         void DoStepCNC();
-
-        /// <summary>
-        /// Returns a string with the cause of the home error
-        /// </summary>
-        /// <returns></returns>
-        string ReportHomeError();
+        /*
         /// <summary>
         /// Returns a string with the cause of the axis error
         /// </summary>
         /// <returns></returns>
         string ReportAxisError();
+        */
 
         /// <summary>
         /// Returns String with the report of the print progress (In Agito Segments)

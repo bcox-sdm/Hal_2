@@ -304,9 +304,9 @@
             this.lbPressureVal,
             this.lbVacuum,
             this.lbVacuumVal});
-            this.statusStrip.Location = new System.Drawing.Point(0, 581);
+            this.statusStrip.Location = new System.Drawing.Point(0, 621);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(1347, 22);
+            this.statusStrip.Size = new System.Drawing.Size(1349, 22);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
@@ -755,9 +755,9 @@
             this.Touch0Val,
             this.toolStripStatusLabel1,
             this.lbCalVal});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 559);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 599);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(1347, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(1349, 22);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -991,11 +991,11 @@
             // 
             // BtnReset
             // 
-            this.BtnReset.Location = new System.Drawing.Point(38, 103);
+            this.BtnReset.Location = new System.Drawing.Point(147, 154);
             this.BtnReset.Name = "BtnReset";
-            this.BtnReset.Size = new System.Drawing.Size(95, 23);
+            this.BtnReset.Size = new System.Drawing.Size(127, 45);
             this.BtnReset.TabIndex = 45;
-            this.BtnReset.Text = "Reset Error Msg";
+            this.BtnReset.Text = "Release Abort Latch";
             this.BtnReset.UseVisualStyleBackColor = true;
             this.BtnReset.Click += new System.EventHandler(this.BtnReset_Click);
             // 
@@ -1404,7 +1404,6 @@
             this.groupBox5.Controls.Add(this.btnResetUP);
             this.groupBox5.Controls.Add(this.btnStartTouch);
             this.groupBox5.Controls.Add(this.btnRecover);
-            this.groupBox5.Controls.Add(this.BtnReset);
             this.groupBox5.Location = new System.Drawing.Point(986, 140);
             this.groupBox5.Name = "groupBox5";
             this.groupBox5.Size = new System.Drawing.Size(171, 193);
@@ -1414,7 +1413,7 @@
             // 
             // btnCheckSystem
             // 
-            this.btnCheckSystem.Location = new System.Drawing.Point(38, 161);
+            this.btnCheckSystem.Location = new System.Drawing.Point(38, 132);
             this.btnCheckSystem.Name = "btnCheckSystem";
             this.btnCheckSystem.Size = new System.Drawing.Size(95, 23);
             this.btnCheckSystem.TabIndex = 50;
@@ -1424,7 +1423,7 @@
             // 
             // btnPrepareMachine
             // 
-            this.btnPrepareMachine.Location = new System.Drawing.Point(38, 132);
+            this.btnPrepareMachine.Location = new System.Drawing.Point(38, 103);
             this.btnPrepareMachine.Name = "btnPrepareMachine";
             this.btnPrepareMachine.Size = new System.Drawing.Size(95, 23);
             this.btnPrepareMachine.TabIndex = 49;
@@ -2419,6 +2418,7 @@
             this.Controls.Add(this.btnSetPartFan);
             this.Controls.Add(this.label12);
             this.Controls.Add(this.tbPartFan);
+            this.Controls.Add(this.BtnReset);
             this.Controls.Add(this.groupBox8);
             this.Controls.Add(this.groupBox7);
             this.Controls.Add(this.lbFeedrateOverride);

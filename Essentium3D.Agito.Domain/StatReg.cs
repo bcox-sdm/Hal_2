@@ -13,6 +13,8 @@ namespace Essentium3D.Agito.Domain
     [Flags]
     public enum StatReg
     {
+
+        NO_STATUS = 0,
         COMMUTATION_DONE    = 1 << 0, 
         REGEN_ON            = 1 << 1, 
         RESERVED            = 1 << 2, 

@@ -123,7 +123,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #if EVENT_HANDLER
 
-        private void _OnWarning(object sender, AgitoWrapperEventArgs e)
+        private void _OnWarning(object sender, AgitoCoreEventArgs e)
         {
             Logger.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
             Machine.Fire(MainTrigger.NonCriticalError);
@@ -144,6 +144,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public IPrinterStatus GetStatus()
         {
             IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
+            IPeripheralsAlarms peripheralsAlarms = _product.HAL_EventHandler.PeripheralsAlarms;
             PrinterStatus im = new PrinterStatus();
 
             // kludge to latch HMI methods to display nicely
@@ -198,8 +199,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
-            im.VacuumError = miscStatus.VacuumBed.Value && miscStatus.PressureSensor.Value;
-            im.VacuumOnOff = miscStatus.VacuumBed.Value;
+            im.VacuumError = peripheralsAlarms.VacuumBed.Value && peripheralsAlarms.PressureSensor.Value;
+            im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
             im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
             im.EnableTopo = _product.TopoEnable == TopoState.T0_Enabled;
@@ -241,7 +242,8 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
-                    im.Error.Description = _product.ReportAxisError();
+                    im.Error.Id = (int)_product.HAL_EventHandler.Events;
+                    im.Error.Description = _product.HAL_EventHandler.EventMessage;
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
                 case MainState.BED_LEVELING:

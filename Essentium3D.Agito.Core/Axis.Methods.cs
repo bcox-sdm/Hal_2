@@ -1,11 +1,5 @@
-﻿using AAComm.Services;
-using AAComm.Shared;
-using EnumsNET;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler.Axis;
+﻿using Essentium3D.Agito.Domain;
 using System;
-using System.Linq;
-using System.Text;
 
 namespace Essentium3D.Agito.Core
 {
