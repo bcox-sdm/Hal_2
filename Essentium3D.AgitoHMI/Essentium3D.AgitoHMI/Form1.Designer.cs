@@ -247,6 +247,7 @@
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
+            this.btnTriggerDistanceCalibration = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -304,9 +305,9 @@
             this.lbPressureVal,
             this.lbVacuum,
             this.lbVacuumVal});
-            this.statusStrip.Location = new System.Drawing.Point(0, 621);
+            this.statusStrip.Location = new System.Drawing.Point(0, 581);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(1349, 22);
+            this.statusStrip.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
@@ -396,7 +397,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 17);
+            this.lblT1.Size = new System.Drawing.Size(16, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -408,7 +409,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -755,9 +756,9 @@
             this.Touch0Val,
             this.toolStripStatusLabel1,
             this.lbCalVal});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 599);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 559);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(1349, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -854,7 +855,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 17);
+            this.lblT0.Size = new System.Drawing.Size(16, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -866,7 +867,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -2280,6 +2281,7 @@
             // 
             // tabPage1
             // 
+            this.tabPage1.Controls.Add(this.btnTriggerDistanceCalibration);
             this.tabPage1.Controls.Add(this.label34);
             this.tabPage1.Controls.Add(this.tbCSVPrefix);
             this.tabPage1.Controls.Add(this.cbSaveGridCSV);
@@ -2406,6 +2408,16 @@
             this.rbtnDisableTopo.Text = "Disable";
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
+            // 
+            // btnTriggerDistanceCalibration
+            // 
+            this.btnTriggerDistanceCalibration.Location = new System.Drawing.Point(10, 140);
+            this.btnTriggerDistanceCalibration.Name = "btnTriggerDistanceCalibration";
+            this.btnTriggerDistanceCalibration.Size = new System.Drawing.Size(95, 23);
+            this.btnTriggerDistanceCalibration.TabIndex = 51;
+            this.btnTriggerDistanceCalibration.Text = "Trigger Dist Cal";
+            this.btnTriggerDistanceCalibration.UseVisualStyleBackColor = true;
+            this.btnTriggerDistanceCalibration.Click += new System.EventHandler(this.btnTriggerDistanceCalibration_Click);
             // 
             // Form1
             // 
@@ -2726,6 +2738,7 @@
         private System.Windows.Forms.RadioButton rbtnEnableT1_Topo;
         private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
         private System.Windows.Forms.RadioButton rbtnDisableTopo;
+        private System.Windows.Forms.Button btnTriggerDistanceCalibration;
     }
 }
 

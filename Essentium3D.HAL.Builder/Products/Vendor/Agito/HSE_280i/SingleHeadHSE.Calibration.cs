@@ -40,18 +40,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, false);
         }
 
-        public void StartTouchRoutine()
+        public void StartTouchRoutine(int toolHead = -1)
         {
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
             Controller0.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
             Controller0.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
-            Controller0.SetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Controller0.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
-        public double GetTouchSample() => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(_currentToolhead.Reg_TouchSample.ToString())) + _currentToolhead.TriggerDistance;
+        public double GetTouchSample(int toolHead = -1)
+        {
 
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            return Z1.ConvertToUserUnits(Controller0.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
+        }
         public void StartCalibrationTouchRoutine()
         {
             Logger.WriteLine($"Starting Touch Routine");
@@ -1192,23 +1198,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // X linear probe
             _currentCalibrationStage = 0;
 
-            List<(double, double, double)> xResult = GridProbe((startX - sensorDiameter / 2, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            List<(double, double, double)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
             
             // Y linear probe
             _currentCalibrationStage = 1;
 
-            List<(double, double, double)> yResult = GridProbe((startX, startY - sensorDiameter / 2, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            List<(double, double, double)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             // calculate results
-            
+
             double diffCutoff = 0.15;
 
             double xMaxZ = xResult.Select(p => p.Item3).Max();
             double yMaxZ = yResult.Select(p => p.Item3).Max();
+            double maxSample = Math.Max(xMaxZ, yMaxZ);
 
             int xRisingIdx = -1;
             int xFallingIdx = -1;
@@ -1216,44 +1223,55 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int yFallingIdx = -1;
             double prevX = xResult.First().Item3;
             double prevY = yResult.First().Item3;
+            double xc, yc;
 
-            // search for edges
-            for (int i = 0; i < xResult.Count; i++)
+            try
             {
-                double currentX = xResult[i].Item3;
-                double currentY = yResult[i].Item3;
+                // search for edges
+                for (int i = 0; i < xResult.Count; i++)
+                {
+                    double currentX = xResult[i].Item3;
+                    double currentY = yResult[i].Item3;
 
-                // rising edge
-                if ((currentX - prevX) > diffCutoff && xRisingIdx == -1)
-                {
-                    xRisingIdx = i - 1;
-                }
-                if ((currentY - prevY) > diffCutoff && yRisingIdx == -1)
-                {
-                    yRisingIdx = i - 1;
+                    // rising edge
+                    if ((currentX - prevX) > diffCutoff && xRisingIdx == -1)
+                    {
+                        xRisingIdx = i - 1;
+                    }
+
+                    if ((currentY - prevY) > diffCutoff && yRisingIdx == -1)
+                    {
+                        yRisingIdx = i - 1;
+                    }
+
+                    // falling edge
+                    if ((prevX - currentX) > diffCutoff && xFallingIdx == -1)
+                    {
+                        xFallingIdx = i;
+                    }
+
+                    if ((prevY - currentY) > diffCutoff && yFallingIdx == -1)
+                    {
+                        yFallingIdx = i;
+                    }
+
+                    prevX = currentX;
+                    prevY = currentY;
                 }
 
-                // falling edge
-                if ((prevX - currentX) > diffCutoff && xFallingIdx == -1)
-                {
-                    xFallingIdx = i;
-                }
-                if ((prevY - currentY) > diffCutoff && yFallingIdx == -1)
-                {
-                    yFallingIdx = i;
-                }
+                double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
+                xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
+                double yWidth = yResult[yFallingIdx].Item1 - yResult[yRisingIdx].Item1;
+                yc = yResult[yRisingIdx].Item1 + yWidth / 2.0;
 
-                prevX = currentX;
-                prevY = currentY;
+
             }
-
-            double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
-            double xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
-            double yWidth = yResult[yFallingIdx].Item1 - yResult[yRisingIdx].Item1;
-            double yc = yResult[yRisingIdx].Item1 + yWidth / 2.0;
-
-
-            double maxSample = Math.Max(xMaxZ, yMaxZ);
+            catch (IndexOutOfRangeException)
+            {
+                Logger.WriteLine("Calibration Failed to find sensor edge");
+                xc = double.NaN;
+                yc = double.NaN;
+            }
 
             // Move Everything Back
 
@@ -1411,10 +1429,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         return (-1, -1, -1);
                 }
 
-                Console.WriteLine("Setting Position Limits");
-                // setup limits to allow free movement to button
-                T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
-
                 _totalHeadsCalibrating = 2;
                 _currentProbeSample = 0;
                 _currentCalibrationStage = 0;
@@ -1433,6 +1447,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     if (!_mreCalibration.WaitOne(100))
                         return (-1, -1, -1);
                 }
+
+                Console.WriteLine("Setting Position Limits");
+                // setup limits to allow free movement to button
+                T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
 
                 Console.WriteLine("Calibrating T0");
                 switch (CalibrationParameters.T0CalibrationMethod)
@@ -1568,6 +1586,203 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private void ReloadMachineParameters()
         {
             MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            if (currentToolhead.ID == HSE_ToolHeadID.T0)
+            {
+                currentToolhead._x.SetPositionLimits(currentToolhead._x.MinPositionLimit, startX + 50);
+            }
+            else
+            {
+                currentToolhead._x.SetPositionLimits(startX - 50, currentToolhead._x.MaxPositionLimit);
+            }
+
+            // Move Everything to park
+            Console.WriteLine("Moving Z Down");
+            Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Parking Heads");
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+                t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+            }
+
+            while (_toolHeads.All(t => t.IsInMotion))
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            _totalHeadsCalibrating = 2;
+            _currentProbeSample = 0;
+            _currentCalibrationStage = 0;
+            _currentHeadCalibrating = 0;
+            OnRaiseCalibrationProgressUpdate();
+
+            Console.WriteLine("Heating T0");
+
+            // heat hozzle to reference temp to account for thermal expansion
+            currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
+            currentToolhead._heater.Enable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Moving head to start");
+            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Moving Z to start");
+            Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Start cal routine
+            Console.WriteLine("Start Cal Probe");
+            StartCalibrationTouchRoutine();
+            Console.Write("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Done");
+
+            double calSample = GetCalibrationTouchSample();
+
+            _currentToolhead.TriggerDistance = 0;
+
+            Console.WriteLine("Moving Z to start");
+            Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Start zprime routine
+            Console.WriteLine("Start ZPrime Probe");
+            StartTouchRoutine();
+            Console.Write("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            double touchSample = GetTouchSample();
+
+            Console.WriteLine("Done");
+
+            SetDefaultLimits();
+
+            Console.WriteLine("Moving Z to start");
+            Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Move Everything to park
+            Console.WriteLine("Moving Z Down");
+            Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (Z1.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Parking Heads");
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                t.X.MoveAbsolute(t.DefaultConfiguration.Park_X, BedFindParameters.BedLevelingXYSpeed);
+                t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
+            }
+
+            while (_toolHeads.All(t => t.IsInMotion))
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+            
+            Console.WriteLine($"Trigger Distance Calibration Done: {touchSample - calSample:F3}");
+
+            return touchSample - calSample;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public double TriggerDistanceCalibration(int toolHead = -1)
+        {
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+            return TriggerDistanceCalibration((startX, startY, startZ), toolHead);
         }
     }
 }

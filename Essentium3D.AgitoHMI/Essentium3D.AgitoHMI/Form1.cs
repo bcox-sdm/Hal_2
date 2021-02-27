@@ -1209,5 +1209,18 @@ namespace Essentium3D.AgitoHMI
             if (rbtnEnableT1_Topo.Checked)
                 product.TopoEnable = TopoState.T1_Enabled;
         }
+
+        private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
+        {
+            if (product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
+                product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
+            {
+                MessageBox.Show("Trigger Distance Calibration needs FlatSensor calibration to be setup", "ZPrime Calibration", MessageBoxButtons.OK);
+            }
+            else
+            {
+                Task.Run(() => product.TriggerDistanceCalibration());
+            }
+        }
     }
 }
