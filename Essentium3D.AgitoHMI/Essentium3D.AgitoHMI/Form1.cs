@@ -1237,5 +1237,18 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.ToString());
             }
         }
+
+        private void btnPark_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.Park();
+                Logger.WriteLine($"Parking...");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }
