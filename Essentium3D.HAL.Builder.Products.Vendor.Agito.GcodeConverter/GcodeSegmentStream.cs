@@ -108,7 +108,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 _currentSegment += 1;
                 _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(new List<CNCSegment>() { seg }, _currentSegment), 0);
 
-                // if it's the las segment in the buffer and the source gcode file has ended close debug file
+                if (fileEnd)
+                {
+                    CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
+                    if (lastMotion != null)
+                    {
+                        lastMotion.EndVelocity = 0;
+                    }
+                }
+
+                // if it's the last segment in the buffer and the source gcode file has ended close debug file
                 if (_segmentBuffer.Count == 0 && fileEnd)
                 {
                     _debugStream.Close();
