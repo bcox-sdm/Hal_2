@@ -111,16 +111,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 if (fileEnd)
                 {
                     CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
+                    // last motion in buffer after file has ended make end velocity zero to not slam the head at emergency decel 
                     if (lastMotion != null)
                     {
                         lastMotion.EndVelocity = 0;
                     }
-                }
 
-                // if it's the last segment in the buffer and the source gcode file has ended close debug file
-                if (_segmentBuffer.Count == 0 && fileEnd)
-                {
-                    _debugStream.Close();
+                    // if it's the last segment in the buffer and the source gcode file has ended close debug file
+                    if (_segmentBuffer.Count == 0)
+                    {
+                        _debugStream.Close();
+                    }
                 }
 
                 return seg;
