@@ -238,6 +238,7 @@
             this.label24 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
             this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.btnTriggerDistanceCalibration = new System.Windows.Forms.Button();
             this.label34 = new System.Windows.Forms.Label();
             this.tbCSVPrefix = new System.Windows.Forms.TextBox();
             this.cbSaveGridCSV = new System.Windows.Forms.CheckBox();
@@ -247,7 +248,7 @@
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
-            this.btnTriggerDistanceCalibration = new System.Windows.Forms.Button();
+            this.cbBVLights = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1242,7 +1243,7 @@
             this.groupBox1.Controls.Add(this.btnSyncAbort);
             this.groupBox1.Location = new System.Drawing.Point(765, 250);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(210, 204);
+            this.groupBox1.Size = new System.Drawing.Size(210, 179);
             this.groupBox1.TabIndex = 73;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Sync Axes";
@@ -1606,13 +1607,14 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.cbBVLights);
             this.groupBox8.Controls.Add(this.cbVacuumBed);
             this.groupBox8.Controls.Add(this.label14);
             this.groupBox8.Controls.Add(this.lbRelay);
             this.groupBox8.Controls.Add(this.btnCloseRelay);
-            this.groupBox8.Location = new System.Drawing.Point(765, 460);
+            this.groupBox8.Location = new System.Drawing.Point(765, 432);
             this.groupBox8.Name = "groupBox8";
-            this.groupBox8.Size = new System.Drawing.Size(210, 93);
+            this.groupBox8.Size = new System.Drawing.Size(210, 121);
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
@@ -2313,6 +2315,16 @@
             this.tabPage1.Text = "Manual Calibration";
             this.tabPage1.UseVisualStyleBackColor = true;
             // 
+            // btnTriggerDistanceCalibration
+            // 
+            this.btnTriggerDistanceCalibration.Location = new System.Drawing.Point(10, 140);
+            this.btnTriggerDistanceCalibration.Name = "btnTriggerDistanceCalibration";
+            this.btnTriggerDistanceCalibration.Size = new System.Drawing.Size(95, 23);
+            this.btnTriggerDistanceCalibration.TabIndex = 51;
+            this.btnTriggerDistanceCalibration.Text = "Trigger Dist Cal";
+            this.btnTriggerDistanceCalibration.UseVisualStyleBackColor = true;
+            this.btnTriggerDistanceCalibration.Click += new System.EventHandler(this.btnTriggerDistanceCalibration_Click);
+            // 
             // label34
             // 
             this.label34.AutoSize = true;
@@ -2409,15 +2421,16 @@
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
             // 
-            // btnTriggerDistanceCalibration
+            // cbBVLights
             // 
-            this.btnTriggerDistanceCalibration.Location = new System.Drawing.Point(10, 140);
-            this.btnTriggerDistanceCalibration.Name = "btnTriggerDistanceCalibration";
-            this.btnTriggerDistanceCalibration.Size = new System.Drawing.Size(95, 23);
-            this.btnTriggerDistanceCalibration.TabIndex = 51;
-            this.btnTriggerDistanceCalibration.Text = "Trigger Dist Cal";
-            this.btnTriggerDistanceCalibration.UseVisualStyleBackColor = true;
-            this.btnTriggerDistanceCalibration.Click += new System.EventHandler(this.btnTriggerDistanceCalibration_Click);
+            this.cbBVLights.AutoSize = true;
+            this.cbBVLights.Location = new System.Drawing.Point(15, 84);
+            this.cbBVLights.Name = "cbBVLights";
+            this.cbBVLights.Size = new System.Drawing.Size(71, 17);
+            this.cbBVLights.TabIndex = 89;
+            this.cbBVLights.Text = "BV Lights";
+            this.cbBVLights.UseVisualStyleBackColor = true;
+            this.cbBVLights.CheckedChanged += new System.EventHandler(this.cbBVLights_CheckedChanged);
             // 
             // Form1
             // 
@@ -2739,6 +2752,7 @@
         private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
         private System.Windows.Forms.RadioButton rbtnDisableTopo;
         private System.Windows.Forms.Button btnTriggerDistanceCalibration;
+        private System.Windows.Forms.CheckBox cbBVLights;
     }
 }
 

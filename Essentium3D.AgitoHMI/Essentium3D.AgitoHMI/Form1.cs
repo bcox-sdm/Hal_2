@@ -1222,5 +1222,20 @@ namespace Essentium3D.AgitoHMI
                 Task.Run(() => product.TriggerDistanceCalibration());
             }
         }
+
+        private void cbBVLights_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                product.BuildVolumeLights1.Set(cbBVLights.Checked);
+                product.BuildVolumeLights2.Set(cbBVLights.Checked);
+                string state = cbBVLights.Checked ? "Enabled" : "Disabled";
+                Logger.WriteLine($"Build Volume Lights {state}");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }
