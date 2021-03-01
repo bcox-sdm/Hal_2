@@ -29,6 +29,22 @@ namespace Essentium3D.Agito.Core
         #region Commands
 
         /// <summary>
+        /// Connect to Central-I
+        /// </summary>
+        public void Connect()
+        {
+            Messenger.SendCommand("CIConnect", PortIdChar);
+        }
+
+        /// <summary>
+        /// Disconnect from Central-I
+        /// </summary>
+        public void Disonnect()
+        {
+            Messenger.SendCommand("CIDisconnect", PortIdChar);
+        }
+
+        /// <summary>
         /// Abort will stop the current motion immediately. If Abort is entered when no motion is in progress it has no effect.
         /// </summary>
         public void Abort()
