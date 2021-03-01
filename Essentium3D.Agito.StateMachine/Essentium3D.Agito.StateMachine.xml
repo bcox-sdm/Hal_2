@@ -88,7 +88,7 @@
             
              </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.LayerCorrection(System.Boolean)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.LayerCorrection(System.Double,System.Boolean)">
              <summary>
             
              </summary>
