@@ -1250,5 +1250,18 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.ToString());
             }
         }
+
+        private void btnConnectAxes_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.ConnectAxes();
+                Logger.WriteLine($"Connecting All Axes...");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }
