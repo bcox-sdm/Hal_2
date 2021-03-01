@@ -71,14 +71,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         
         public static void Messenger0_MessageErrorEvent(object sender, string error)
         {
-            Logger.WriteLine($"MessageErrorEvent_0: {error}");
+            Logger.WriteLine($"MessageErrorEvent_101: {error}");
             Logger.WriteLine("-----------------------------");
 
         }
         
         public static void Messenger2_MessageErrorEvent(object sender, string error)
         {
-            Logger.WriteLine($"MessageErrorEvent_2: {error}");
+            Logger.WriteLine($"MessageErrorEvent_103: {error}");
             Logger.WriteLine("-----------------------------");
 
         }
