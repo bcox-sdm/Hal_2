@@ -1263,5 +1263,18 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.ToString());
             }
         }
+
+        private void btnCommutateAxes_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE );
+                Logger.WriteLine($"Commutating X Y Axes...");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }

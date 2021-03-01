@@ -387,6 +387,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void ConnectAxes();
 
         /// <summary>
+        /// Commutates using the specified method
+        /// </summary>
+        void CommutateMainAxes(ComtMode comtMode);
+
+
+        /// <summary>
         /// Initialize Touch Routine
         /// </summary>
         /// <param name="mre"></param>

@@ -832,5 +832,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             }
         }
+
+        public void CommutateMainAxes(ComtMode mode)
+        {
+            foreach (AgitoToolhead th in _toolHeads)
+            {
+                th._x.CommutationMode = mode;
+                th._x.StartCommutation();
+                th._y.CommutationMode = mode;
+                th._y.StartCommutation();
+            }
+        }
     }
 }

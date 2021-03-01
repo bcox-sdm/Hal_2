@@ -251,6 +251,7 @@
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.btnConnectAxes = new System.Windows.Forms.Button();
+            this.btnCommutateAxes = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1015,7 +1016,7 @@
             // 
             // btnStartTouch
             // 
-            this.btnStartTouch.Location = new System.Drawing.Point(40, 191);
+            this.btnStartTouch.Location = new System.Drawing.Point(40, 188);
             this.btnStartTouch.Name = "btnStartTouch";
             this.btnStartTouch.Size = new System.Drawing.Size(95, 23);
             this.btnStartTouch.TabIndex = 47;
@@ -1025,7 +1026,7 @@
             // 
             // btnResetUP
             // 
-            this.btnResetUP.Location = new System.Drawing.Point(40, 97);
+            this.btnResetUP.Location = new System.Drawing.Point(40, 104);
             this.btnResetUP.Name = "btnResetUP";
             this.btnResetUP.Size = new System.Drawing.Size(95, 23);
             this.btnResetUP.TabIndex = 48;
@@ -1414,6 +1415,7 @@
             // 
             // groupBox5
             // 
+            this.groupBox5.Controls.Add(this.btnCommutateAxes);
             this.groupBox5.Controls.Add(this.btnConnectAxes);
             this.groupBox5.Controls.Add(this.btnCheckSystem);
             this.groupBox5.Controls.Add(this.btnPrepareMachine);
@@ -1429,7 +1431,7 @@
             // 
             // btnCheckSystem
             // 
-            this.btnCheckSystem.Location = new System.Drawing.Point(40, 44);
+            this.btnCheckSystem.Location = new System.Drawing.Point(40, 48);
             this.btnCheckSystem.Name = "btnCheckSystem";
             this.btnCheckSystem.Size = new System.Drawing.Size(95, 23);
             this.btnCheckSystem.TabIndex = 50;
@@ -1439,7 +1441,7 @@
             // 
             // btnPrepareMachine
             // 
-            this.btnPrepareMachine.Location = new System.Drawing.Point(40, 68);
+            this.btnPrepareMachine.Location = new System.Drawing.Point(40, 76);
             this.btnPrepareMachine.Name = "btnPrepareMachine";
             this.btnPrepareMachine.Size = new System.Drawing.Size(95, 23);
             this.btnPrepareMachine.TabIndex = 49;
@@ -2448,13 +2450,23 @@
             // 
             // btnConnectAxes
             // 
-            this.btnConnectAxes.Location = new System.Drawing.Point(40, 126);
+            this.btnConnectAxes.Location = new System.Drawing.Point(40, 132);
             this.btnConnectAxes.Name = "btnConnectAxes";
             this.btnConnectAxes.Size = new System.Drawing.Size(95, 23);
             this.btnConnectAxes.TabIndex = 51;
             this.btnConnectAxes.Text = "Connect Axes";
             this.btnConnectAxes.UseVisualStyleBackColor = true;
             this.btnConnectAxes.Click += new System.EventHandler(this.btnConnectAxes_Click);
+            // 
+            // btnCommutateAxes
+            // 
+            this.btnCommutateAxes.Location = new System.Drawing.Point(40, 160);
+            this.btnCommutateAxes.Name = "btnCommutateAxes";
+            this.btnCommutateAxes.Size = new System.Drawing.Size(95, 23);
+            this.btnCommutateAxes.TabIndex = 52;
+            this.btnCommutateAxes.Text = "Phase XY Axes";
+            this.btnCommutateAxes.UseVisualStyleBackColor = true;
+            this.btnCommutateAxes.Click += new System.EventHandler(this.btnCommutateAxes_Click);
             // 
             // Form1
             // 
@@ -2779,6 +2791,7 @@
         private System.Windows.Forms.CheckBox cbBVLights;
         private System.Windows.Forms.Button btnPark;
         private System.Windows.Forms.Button btnConnectAxes;
+        private System.Windows.Forms.Button btnCommutateAxes;
     }
 }
 
