@@ -19,7 +19,7 @@
   - [InitialExecution()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-InitialExecution 'Essentium3D.Agito.StateMachine.Process.PrintProcess.InitialExecution')
   - [InitializeStateMachine()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-InitializeStateMachine 'Essentium3D.Agito.StateMachine.Process.PrintProcess.InitializeStateMachine')
   - [Jog()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Jog-System-Int32,System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Jog(System.Int32,System.Boolean)')
-  - [LayerCorrection()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-LayerCorrection-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.LayerCorrection(System.Boolean)')
+  - [LayerCorrection()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-LayerCorrection-System-Double,System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.LayerCorrection(System.Double,System.Boolean)')
   - [OpenDoor()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-OpenDoor-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.OpenDoor(System.Boolean)')
   - [Pause()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Pause 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Pause')
   - [RecoverBedLevel()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-RecoverBedLevel 'Essentium3D.Agito.StateMachine.Process.PrintProcess.RecoverBedLevel')
@@ -248,7 +248,7 @@ This method has no parameters.
 
 This method has no parameters.
 
-<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-LayerCorrection-System-Boolean-'></a>
+<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-LayerCorrection-System-Double,System-Boolean-'></a>
 ### LayerCorrection() `method`
 
 ##### Summary
