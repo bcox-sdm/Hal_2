@@ -1266,7 +1266,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
 
             }
-            catch (IndexOutOfRangeException)
+            catch (ArgumentOutOfRangeException)
             {
                 Logger.WriteLine("Calibration Failed to find sensor edge");
                 xc = double.NaN;
@@ -1404,6 +1404,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
 
+                _totalHeadsCalibrating = 2;
+                _currentProbeSample = 0;
+                _currentCalibrationStage = 0;
+                _currentHeadCalibrating = 0;
+                OnRaiseCalibrationProgressUpdate();
 
                 // Move Everything Back
 
@@ -1428,12 +1433,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     if (!_mreCalibration.WaitOne(100))
                         return (-1, -1, -1);
                 }
-
-                _totalHeadsCalibrating = 2;
-                _currentProbeSample = 0;
-                _currentCalibrationStage = 0;
-                _currentHeadCalibrating = 0;
-                OnRaiseCalibrationProgressUpdate();
 
                 Console.WriteLine("Heating T0");
 
@@ -1588,6 +1587,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
         }
 
+        public void ReloadOffsets()
+        {
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            _toolHeads[1].Offsets = new[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
+        }
+
+        public void SaveOffsets((double, double, double) offsets)
+        {
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
+
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            
+            toolHeadConfig.Offset_X = offsets.Item1;
+            toolHeadConfig.Offset_Y = offsets.Item2;
+            toolHeadConfig.Offset_Z = offsets.Item3;
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
+        }
+
         /// <summary>
         /// 
         /// </summary>
@@ -1628,12 +1647,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (!_mreCalibration.WaitOne(100))
                     return double.NaN;
             }
-
-            _totalHeadsCalibrating = 2;
-            _currentProbeSample = 0;
-            _currentCalibrationStage = 0;
-            _currentHeadCalibrating = 0;
-            OnRaiseCalibrationProgressUpdate();
 
             Console.WriteLine("Heating T0");
 

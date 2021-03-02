@@ -60,6 +60,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Running OnEntry");
 
+            (_product as SingleHeadHSE)?.ReloadOffsets();
+
             // Start print thread
             Task.Run(() => Print());
         }
