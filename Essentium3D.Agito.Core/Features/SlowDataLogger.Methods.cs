@@ -110,7 +110,7 @@ namespace Essentium3D.Agito.Core.Features
         /// <param name="index"></param>
         /// <param name="group"></param>
         /// <param name="entryNum"></param> 
-        private void ConfigureLogDataEntry(Axis axis, string mnemonic, bool isArray, int index, int group, int entryNum)
+        public void ConfigureLogDataEntry(Axis axis, string mnemonic, bool isArray, int index, int group, int entryNum)
         {
             CanDescriptionBuilder canDescriptionBuilder = new CanDescriptionBuilder();
             MessageData infoData = _messenger.CommAPI.MessagesContainer.GetDataFromMnemonic(mnemonic);

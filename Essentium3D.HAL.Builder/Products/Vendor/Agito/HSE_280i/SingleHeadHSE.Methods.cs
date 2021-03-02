@@ -796,10 +796,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StartDataBack()
         {
             ConfigureLogger(Controller0);
-            Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}.txt";
+            Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_101.txt";
             Controller0.DataLogger.LogFilePath = LogDataFilePath;
             Controller0.DataLogger.StartUploadTimer();
             Controller0.DataLogger.Enable();
+
+            ConfigureLogger(Controller2);
+            Controller2.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_103.txt";
+            Controller2.DataLogger.LogFilePath = LogDataFilePath;
+            Controller2.DataLogger.StartUploadTimer();
+            Controller2.DataLogger.Enable();
 
         }
 
@@ -813,12 +819,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
-        private static void ConfigureLogger(Controller controller)
+        private void ConfigureLogger(Controller controller, bool addHeaters = false)
         {
             controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
             controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
             controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
+            //TODO: Make logging configuration more interactive or configurable
+            if(addHeaters)
+            {
+                foreach (AgitoToolhead toolhead in _toolHeads)
+                {
+                    switch (toolhead.ID)
+                    {
+                        case HSE_ToolHeadID.T0:
+                            Register tempRefH0 = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
+                            controller.DataLogger.ConfigureLogDataEntry(toolhead._heater, $"{tempRefH0.ArrayType}", isArray: true, tempRefH0.Index, 8, 1);
+                            Register tempH0 = new Register(Controller101_Registers.TEMPERATURE_H0);
+                            controller.DataLogger.ConfigureLogDataEntry(toolhead._heater, $"{tempH0.ArrayType}", isArray: true, tempH0.Index, 8, 2);
+                            break;
+                        case HSE_ToolHeadID.T1:
+                            Register tempRefH1 = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H1);
+                            controller.DataLogger.ConfigureLogDataEntry(toolhead._heater, $"{tempRefH1.ArrayType}", isArray: true, tempRefH1.Index, 8, 3);
+                            Register tempH1 = new Register(Controller101_Registers.TEMPERATURE_H1);
+                            controller.DataLogger.ConfigureLogDataEntry(toolhead._heater, $"{tempH1.ArrayType}", isArray: true, tempH1.Index, 8, 4);
+                            break;
+                        default:
+                            break;
+                    }
+
+                }
+            }
         }
 
         public void ConnectAxes()
