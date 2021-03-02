@@ -148,6 +148,8 @@
             this.groupBox4 = new System.Windows.Forms.GroupBox();
             this.btnPark = new System.Windows.Forms.Button();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.btnCommutateAxes = new System.Windows.Forms.Button();
+            this.btnConnectAxes = new System.Windows.Forms.Button();
             this.btnCheckSystem = new System.Windows.Forms.Button();
             this.btnPrepareMachine = new System.Windows.Forms.Button();
             this.btnStartCalTouch = new System.Windows.Forms.Button();
@@ -250,8 +252,7 @@
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
-            this.btnConnectAxes = new System.Windows.Forms.Button();
-            this.btnCommutateAxes = new System.Windows.Forms.Button();
+            this.btnSaveOffsets = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1307,6 +1308,7 @@
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.btnSaveOffsets);
             this.groupBox2.Controls.Add(this.label15);
             this.groupBox2.Controls.Add(this.tbHoffsetT1);
             this.groupBox2.Controls.Add(this.label1);
@@ -1315,9 +1317,9 @@
             this.groupBox2.Controls.Add(this.tbZoffsetT1);
             this.groupBox2.Controls.Add(this.tbYoffsetT1);
             this.groupBox2.Controls.Add(this.tbXoffsetT1);
-            this.groupBox2.Location = new System.Drawing.Point(765, 28);
+            this.groupBox2.Location = new System.Drawing.Point(765, 12);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(102, 118);
+            this.groupBox2.Size = new System.Drawing.Size(102, 140);
             this.groupBox2.TabIndex = 74;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "T1 Offsets";
@@ -1396,9 +1398,9 @@
             this.groupBox4.Controls.Add(this.lblJogRelative);
             this.groupBox4.Controls.Add(this.btnJogToPoint);
             this.groupBox4.Controls.Add(this.btnJogRelative);
-            this.groupBox4.Location = new System.Drawing.Point(290, 150);
+            this.groupBox4.Location = new System.Drawing.Point(290, 152);
             this.groupBox4.Name = "groupBox4";
-            this.groupBox4.Size = new System.Drawing.Size(686, 97);
+            this.groupBox4.Size = new System.Drawing.Size(686, 95);
             this.groupBox4.TabIndex = 76;
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Jog Controls";
@@ -1428,6 +1430,26 @@
             this.groupBox5.TabIndex = 77;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
+            // 
+            // btnCommutateAxes
+            // 
+            this.btnCommutateAxes.Location = new System.Drawing.Point(40, 160);
+            this.btnCommutateAxes.Name = "btnCommutateAxes";
+            this.btnCommutateAxes.Size = new System.Drawing.Size(95, 23);
+            this.btnCommutateAxes.TabIndex = 52;
+            this.btnCommutateAxes.Text = "Phase XY Axes";
+            this.btnCommutateAxes.UseVisualStyleBackColor = true;
+            this.btnCommutateAxes.Click += new System.EventHandler(this.btnCommutateAxes_Click);
+            // 
+            // btnConnectAxes
+            // 
+            this.btnConnectAxes.Location = new System.Drawing.Point(40, 132);
+            this.btnConnectAxes.Name = "btnConnectAxes";
+            this.btnConnectAxes.Size = new System.Drawing.Size(95, 23);
+            this.btnConnectAxes.TabIndex = 51;
+            this.btnConnectAxes.Text = "Connect Axes";
+            this.btnConnectAxes.UseVisualStyleBackColor = true;
+            this.btnConnectAxes.Click += new System.EventHandler(this.btnConnectAxes_Click);
             // 
             // btnCheckSystem
             // 
@@ -2448,25 +2470,15 @@
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
             // 
-            // btnConnectAxes
+            // btnSaveOffsets
             // 
-            this.btnConnectAxes.Location = new System.Drawing.Point(40, 132);
-            this.btnConnectAxes.Name = "btnConnectAxes";
-            this.btnConnectAxes.Size = new System.Drawing.Size(95, 23);
-            this.btnConnectAxes.TabIndex = 51;
-            this.btnConnectAxes.Text = "Connect Axes";
-            this.btnConnectAxes.UseVisualStyleBackColor = true;
-            this.btnConnectAxes.Click += new System.EventHandler(this.btnConnectAxes_Click);
-            // 
-            // btnCommutateAxes
-            // 
-            this.btnCommutateAxes.Location = new System.Drawing.Point(40, 160);
-            this.btnCommutateAxes.Name = "btnCommutateAxes";
-            this.btnCommutateAxes.Size = new System.Drawing.Size(95, 23);
-            this.btnCommutateAxes.TabIndex = 52;
-            this.btnCommutateAxes.Text = "Phase XY Axes";
-            this.btnCommutateAxes.UseVisualStyleBackColor = true;
-            this.btnCommutateAxes.Click += new System.EventHandler(this.btnCommutateAxes_Click);
+            this.btnSaveOffsets.Location = new System.Drawing.Point(6, 112);
+            this.btnSaveOffsets.Name = "btnSaveOffsets";
+            this.btnSaveOffsets.Size = new System.Drawing.Size(87, 23);
+            this.btnSaveOffsets.TabIndex = 58;
+            this.btnSaveOffsets.Text = "Save Offsets";
+            this.btnSaveOffsets.UseVisualStyleBackColor = true;
+            this.btnSaveOffsets.Click += new System.EventHandler(this.btnSaveOffsets_Click);
             // 
             // Form1
             // 
@@ -2792,6 +2804,7 @@
         private System.Windows.Forms.Button btnPark;
         private System.Windows.Forms.Button btnConnectAxes;
         private System.Windows.Forms.Button btnCommutateAxes;
+        private System.Windows.Forms.Button btnSaveOffsets;
     }
 }
 
