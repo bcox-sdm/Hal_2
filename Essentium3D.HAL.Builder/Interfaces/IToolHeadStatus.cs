@@ -40,8 +40,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         IStatusItem<HomingStatType> HomingStatZ { get; }
 
-        IStatusItem<bool> HozzleSafety { get; }
-
         IStatusItem<double> VelZ { get; }
 
         IStatusItem<double> VelE { get; }

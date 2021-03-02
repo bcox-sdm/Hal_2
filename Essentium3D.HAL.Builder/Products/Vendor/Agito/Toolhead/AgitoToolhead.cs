@@ -37,6 +37,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsInMotion => _x.IsInMotion || _y.IsInMotion || _z.IsInMotion;
         public bool IsHoming => _x.IsHomeInProgress || _y.IsHomeInProgress || _z.IsHomeInProgress;
         public bool IsHomeSuccessful => _x.IsHomeSuccesful && _y.IsHomeSuccesful && _z.IsHomeSuccesful;
+        public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
 
         internal AgitoHeater _heater;
         internal AgitoExtruder _extruder;

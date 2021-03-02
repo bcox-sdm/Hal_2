@@ -3,5 +3,5 @@
   "UploadRefreshPeriod": 200,
   "DataLoggerGap": 10,
   "DataLoggerMode": 0,
-  "UseSingleAxesAllStat": false
+  "UserProgramsEnabled": [ true, true, false, false, true, true, false, false ]
 }

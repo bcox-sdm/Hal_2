@@ -5,6 +5,7 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
@@ -15,7 +16,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
-
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.STANDBY)
@@ -24,9 +24,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 .PermitIf(MainTrigger.Park, MainState.PARKING, () =>true)
                 .PermitIf(MainTrigger.Run, MainState.RUNNING, () => true)
                 .PermitIf(MainTrigger.BedLevel, MainState.BED_LEVELING)
+                .PermitIf(MainTrigger.BedMap, MainState.BED_MAPPING)
                 .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL)
                 .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST)
                 .Permit(MainTrigger.DoorOpen, MainState.DOOR_OPEN)
+                .Permit(MainTrigger.Resume, MainState.RUNNING)
                 .OnEntry(OnEntry)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.PrintDone, OnPrintDone)
@@ -69,6 +71,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
         private static void OnPrintDone()
         {
             Logger.WriteLine("In Standby OnPrintDone");
+            ((SingleHeadHSE)_product).CloseGCodeStream();
             try
             {
                 foreach (IToolHeadHSE toolHead in _product.ToolHeads)

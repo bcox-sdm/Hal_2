@@ -13,6 +13,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using System.Diagnostics;
 
 namespace Essentium3D.AgitoHMIPrintProcess
 {
@@ -39,6 +41,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
             public override void Write(char value)
             {
+                Trace.Write(value);
                 lock (sb)
                 {
                     sb.Append(value);
@@ -47,6 +50,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
             public override void Write(string value)
             {
+                Trace.WriteLine(value);
                 lock (sb)
                 {
                     sb.Append(value);
@@ -252,19 +256,8 @@ namespace Essentium3D.AgitoHMIPrintProcess
             _process.Hozzle(true);
             _process.SetActiveToolHead(currentActiveToolhead);
 
-            //await Task.Run(() => _process.Start());
-
             _process.Start();
-
-            await Task.Run(() =>
-            {
-                while (_process.CurrentState == MainState.RUNNING)
-                {
-                    Thread.Sleep(100);
-                }
-            });
-
-            //DisableAllHozzles();
+            
             EnableUIButtons(true);
         }
 
@@ -358,33 +351,48 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void btnUserProgReset_Click(object sender, EventArgs e)
         {
-            _product.ResetControllerPrograms();
+            ((SingleHeadHSE)_product).ResetControllerPrograms();
         }
 
         private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
-            IProduct p = _product as IProduct;
+            IProduct p = _product;
             BackgroundWorker worker = sender as BackgroundWorker;
             while (connected && p.IsConnected)
             {
                 worker.ReportProgress(0);
-                Thread.Sleep(50);
+                Thread.Sleep(100);
             }
         }
 
         private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
         {
-            IProduct p = _product as IProduct;
-            debugText.Text = stringBuilder.ToString();
-            debugText.SelectionStart = debugText.Text.Length;
+            IProduct p = _product;
 
-            if (debugText.Text.Length != oldLength)
-            {
-                debugText.ScrollToCaret();
-            }
-            oldLength = debugText.Text.Length;
             try
             {
+                string sbText = stringBuilder.ToString();
+
+                if (debugText.Text.Length != sbText.Length)
+                {
+                    string diff = sbText.Substring(debugText.Text.Length);
+                    debugText.AppendText(diff);
+                    debugText.SelectionStart = debugText.Text.Length;
+                    debugText.ScrollToCaret();
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                IStatusHandler status = _product.StatusHandler;
+                IToolHeadStatus statusT0 = _product.StatusHandler.ToolHeadStatusList[0];
+                IToolHeadStatus statusT1 = _product.StatusHandler.ToolHeadStatusList[1];
+                ICNCStatus statusCNC = _product.StatusHandler.CNCStatus;
+                IBedStatus statusBed = _product.StatusHandler.BedStatus;
+                IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
 
                 lblState.Text = $"STATE: {_process.CurrentState}";
                 
@@ -393,17 +401,18 @@ namespace Essentium3D.AgitoHMIPrintProcess
                     X0Val.Text = $"{_product.ToolHeads[0].X.Position:00.00}";
                     Y0Val.Text = $"{_product.ToolHeads[0].Y.Position:00.00}";
                     Z0Val.Text = $"{_product.ToolHeads[0].Z.Position:00.00}";
-                    E0Val.Text = $"{_product.ToolHeads[0].Extruder.Position:00.00}/{_product.ToolHeads[0].Extruder.CurrentParams.Iq:00.00}";
-                    T0Val.Text = $"{_product.GetHeaterTemp(0):00.00}/{_product.GetHeaterSetPoint(0):00.00} {(ON_OFF)_product.ToolHeads[0].Heater.StatusParams.MotorOn}";
+                    T0Val.Text = $"{_product.ToolHeads[0].Heater.GetTemp():00.00}/{_product.ToolHeads[0].Heater.GetSetPoint():00.00} {(ON_OFF)statusT0.HEnable.Value}";
 
                     X1Val.Text = $"{_product.ToolHeads[1].X.Position:00.00}";
                     Y1Val.Text = $"{_product.ToolHeads[1].Y.Position:00.00}";
                     Z1Val.Text = $"{_product.ToolHeads[1].Z.Position:00.00}";
-                    E1Val.Text = $"{_product.ToolHeads[1].Extruder.Position:00.00}/{_product.ToolHeads[1].Extruder.CurrentParams.Iq:00.00}";
-                    T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)_product.ToolHeads[1].Heater.StatusParams.MotorOn}";
+                    T1Val.Text = $"{_product.GetHeaterTemp(1):00.00}/{_product.GetHeaterSetPoint(1):00.00} {(ON_OFF)statusT1.HEnable.Value}";
 
                     Touch0Val.Text = $"{_product.ToolHeads[0].TouchSensor.Get()}";
                     Touch1Val.Text = $"{_product.ToolHeads[0].TouchSensor.Get()}";
+
+                    E0Val.Text = $"{statusT0.PositionE.Value}";
+                    E1Val.Text = $"{statusT1.PositionE.Value}";
                 }
                 if (_product.IsPrinting)
                 {
@@ -416,8 +425,28 @@ namespace Essentium3D.AgitoHMIPrintProcess
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{ex.ToString()}");
+                Logger.WriteLine($"{ex}");
             }
+        }
+
+        private void btnPausePrint_Click(object sender, EventArgs e)
+        {
+            _process.Pause();
+        }
+
+        private void btnResumePrint_Click(object sender, EventArgs e)
+        {
+            _process.Resume();
+        }
+
+        private void btn_CancelPrint_Click(object sender, EventArgs e)
+        {
+            _process.Cancel();
+        }
+
+        private void btnGoToReady_Click(object sender, EventArgs e)
+        {
+            _process.EndUtilityMode();
         }
     }
 }

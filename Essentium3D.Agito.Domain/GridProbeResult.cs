@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Linq;
+using System.Collections.Generic;
 using MathNet.Numerics.LinearAlgebra;
 
 namespace Essentium3D.Agito.Domain
@@ -19,10 +21,13 @@ namespace Essentium3D.Agito.Domain
         /// </summary>
         /// <param name="triggerDistance"></param>
         /// <returns></returns>
-        public double[] ToPlanarizationArray(double triggerDistance = 0.0)
+        public double[] ToErrorMapTableArray(double triggerDistance = 0.0)
         {
-            ProbeMatrix += triggerDistance;
-            return ProbeMatrix.ToRowMajorArray();
+            ProbeMatrix -= triggerDistance;
+            double[] rowMajor = ProbeMatrix.ToRowMajorArray();
+            //int[] ProbeMatCnts =
+            return rowMajor;//.Select(d => (int)d).ToArray();
+            //return ProbeMatrix.ToRowMajorArray();
         }
 
         public void SendErrMapToController()

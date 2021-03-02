@@ -62,7 +62,7 @@ namespace Essentium3D.Agito.Core
         /// <param name="registersList"></param>
         public Controller(ControllerConfiguration configuration, Messenger messenger, List<Axis> axesList) : this(messenger, axesList)
         {
-            this.DefaultConfiguration = configuration;
+            this.InitialConfiguration = configuration;
         }
 
     }

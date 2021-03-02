@@ -33,7 +33,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains the BedFind parameters
         /// </summary>
         BedFindParametersType BedFindParameters { get; set; }
-
         #endregion
 
         #region User Properties
@@ -87,6 +86,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contatins all the status variables used for HMI
         /// </summary>
         IStatusHandler StatusHandler { get; set; }
+
+        /// <summary>
+        /// Manages all events and errors of the HAL layer and below
+        /// </summary>
+        IHAL_EventHandler HAL_EventHandler { get; set; }
 
         /// <summary>
         /// Returns the index of the current active toolhead
@@ -255,7 +259,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Routine to initialize the machine
         /// </summary>
         void PrepareMachine();
-        
+
         /// <summary>
         /// Load the default home positions
         /// </summary>
@@ -277,20 +281,33 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="z"></param>
         /// <param name="safeZFirst"></param>
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
-        
+
         /// <summary>
         /// Stop the specified Axis
         /// </summary>
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
         /// <summary>
-        /// Starts Auto Bed Level Routine
+        /// Starts Auto Bed Level Routine 
         /// </summary>
         void StartABL();
         /// <summary>
-        /// Starts Planarization Routine
+        /// Enables or disables topo
         /// </summary>
-        /// //(double, double, double) startCord,(double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, DELETE
+        //bool TopoEnable { get; set; }
+        TopoState TopoEnable { get; set;}
+        /// <summary>
+        /// Set the topo disipation distance.
+        /// </summary>
+        double TopoDisipationDistance { get; set; }
+        /// <summary>
+        /// /// Read stored values from config and send to controller for topo
+        /// </summary>
+        /// <param name="toolHead"></param>
+        void TopoDataWrite(int toolHead = 0); // I think get rid of this.
+        /// <summary>
+        /// Starts Bed Mapping Routine in grid based on config file.
+        /// </summary>
         void BedMapping(int toolHead = 0);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
@@ -363,11 +380,23 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stop all axis without disabling
         /// </summary>
         void StopAll();
+
+        /// <summary>
+        /// Connects to each of the axis on the product, if disconnected
+        /// </summary>
+        void ConnectAxes();
+
+        /// <summary>
+        /// Commutates using the specified method
+        /// </summary>
+        void CommutateMainAxes(ComtMode comtMode);
+
+
         /// <summary>
         /// Initialize Touch Routine
         /// </summary>
         /// <param name="mre"></param>
-        void StartTouchRoutine();
+        void StartTouchRoutine(int toolHead = -1);
         /// <summary>
         /// Initialize Touch Routine for calibration sensor
         /// </summary>
@@ -395,13 +424,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>
-        bool FillBuffer();
+        /// <param name="initialLoadCount">Number of segments to initially load before exiting to allow print to start</param>
+        bool FillBuffer(int initialLoadCount = 0);
 
         /// <summary>
         /// Returns the last sample value from the active toolhead
         /// </summary>
         /// <returns></returns>
-        double GetTouchSample();
+        double GetTouchSample(int toolHead = -1);
 
         /// <summary>
         /// Returns the last sample value from the calibration sensor
@@ -441,11 +471,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1);
 
+        double TriggerDistanceCalibration(int toolHead = -1);
+
         (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
 
         (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
+
+        double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1);
+
 
         /// <summary>
         /// Auto-calibrate both heads.
@@ -500,9 +535,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         int CNCFreeSpace { get; }
         /// <summary>
-        /// Stats the printing form CNC
+        /// Starts the printing from CNC
         /// </summary>
         void StartCNC();
+
+        /// <summary>
+        /// Starts the printing from CNC at last segment or segment specified
+        /// </summary>
+        void RestartCNC();
 
         /// <summary>
         /// Stops CNC motion at the end of current motion.
@@ -510,30 +550,26 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StopCNC();
 
         /// <summary>
-        /// Decrease speed to 0 along the trayectory of the CNC motion
+        /// Decrease speed to 0 along the trajectory of the CNC motion
         /// </summary>
         void PauseCNC();
 
         /// <summary>
         /// Resumes paused CNC motion
         /// </summary>
-        void ResumeCNC();
+        void UnPauseCNC();
 
         /// <summary>
         /// Executes a single buffered command on CNC motion
         /// </summary>
         void DoStepCNC();
-
-        /// <summary>
-        /// Returns a string with the cause of the home error
-        /// </summary>
-        /// <returns></returns>
-        string ReportHomeError();
+        /*
         /// <summary>
         /// Returns a string with the cause of the axis error
         /// </summary>
         /// <returns></returns>
         string ReportAxisError();
+        */
 
         /// <summary>
         /// Returns String with the report of the print progress (In Agito Segments)
@@ -541,6 +577,23 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns></returns>
         string ReportPrintProgress();
 
+        /// <summary>
+        /// Is the printer paused during a print
+        /// </summary>
+        bool IsPrintPaused { get; set; }
+
+        /// <summary>
+        /// Save the print state
+        /// </summary>
+        void PushPrintState();
+
+        /// <summary>
+        /// Return the printer to the saved print state
+        /// This will move axes
+        /// </summary>
+        void PopPrintState();
+
+        bool IsHeaterAtTemp(double PercentThreshold = 5, int toolhead = -1);
         #endregion
     }
 }

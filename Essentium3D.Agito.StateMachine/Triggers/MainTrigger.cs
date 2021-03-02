@@ -31,6 +31,8 @@
         NonCriticalError,
         Resume,
         GoToStandby,
-        InitialHome
+        InitialHome,
+        PauseDone,
+        BedMap
     }
 }

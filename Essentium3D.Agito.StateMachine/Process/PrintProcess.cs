@@ -20,6 +20,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
@@ -84,6 +85,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ConnectStateConfiguration.Configure(_product, Machine);
             ReadyStateConfiguration.Configure(_product, Machine);
             BedLevelStateConfiguration.Configure(_product, Machine);
+            BedMappingStateConfiguration.Configure(_product, Machine);
             HomingStateConfiguration.Configure(_product, Machine);
             JogVelStateConfiguration.Configure(_product, Machine, JogVelTrigger);
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
@@ -94,6 +96,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             DoorOpenStateConfiguration.Configure(_product, Machine);
             StartedStateConfiguration.Configure(_product, Machine);
             StartedHomingStateConfiguration.Configure(_product, Machine);
+            PausingStateConfiguration.Configure(_product, Machine);
 #if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
             Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
@@ -120,7 +123,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
 #if EVENT_HANDLER
 
-        private void _OnWarning(object sender, AgitoWrapperEventArgs e)
+        private void _OnWarning(object sender, AgitoCoreEventArgs e)
         {
             Logger.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
             Machine.Fire(MainTrigger.NonCriticalError);
@@ -133,10 +136,15 @@ namespace Essentium3D.Agito.StateMachine.Process
         public bool IsInState(MainState state) => Machine.IsInState(state);
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
-        
+
+        // latch and clear edited values to prevent issues with bed map plots
+        private bool _bedMapPointsWasEdited;
+        private bool _bedMapResultWasEdited;
+
         public IPrinterStatus GetStatus()
         {
             IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
+            IPeripheralsAlarms peripheralsAlarms = _product.HAL_EventHandler.PeripheralsAlarms;
             PrinterStatus im = new PrinterStatus();
 
             // kludge to latch HMI methods to display nicely
@@ -157,9 +165,30 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
             im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
 
-            im.BedPlanarizationPoints = new FileWatcherList<GoToPoint>();
-            im.BedPlanarizationResult = new FileWatcherList<Point3D>();
+            // clear bed mapping edited flags after thales has seen them once
+            if (((SingleHeadHSE)_product).BedMappingPoints.Edited)
+            {
+                if (_bedMapPointsWasEdited)
+                {
+                    ((SingleHeadHSE)_product).BedMappingPoints.Edited = false;
+                }
 
+                _bedMapPointsWasEdited = ((SingleHeadHSE)_product).BedMappingPoints.Edited;
+            }
+
+            if (((SingleHeadHSE)_product).BedMappingResults.Edited)
+            {
+                if (_bedMapResultWasEdited)
+                {
+                    ((SingleHeadHSE)_product).BedMappingResults.Edited = false;
+                }
+
+                _bedMapResultWasEdited = ((SingleHeadHSE)_product).BedMappingResults.Edited;
+            }
+
+            im.BedPlanarizationPoints = ((SingleHeadHSE) _product).BedMappingPoints.Clone();
+            im.BedPlanarizationResult = ((SingleHeadHSE)_product).BedMappingResults.Clone();
+            
             im.AxeZ2Status = AxesStatus.Synchronized_motion;
             im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
@@ -170,15 +199,18 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = 20;
             im.Ir2Target = 20;
 
-            im.VacuumError = miscStatus.VacuumBed.Value ? miscStatus.PressureSensor.Value : false;
-            im.VacuumOnOff = miscStatus.VacuumBed.Value;
+            im.VacuumError = peripheralsAlarms.VacuumBed.Value && peripheralsAlarms.PressureSensor.Value;
+            im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
             im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
+
+            im.EnableTopo = _product.TopoEnable == TopoState.T0_Enabled;
 
             im.SubStatus = null;
 
             switch (CurrentState)
             {
                 case MainState.RUNNING:
+                    TimeTrackerSingleton.Instance.RunningPrinting();
                     im.Status = StateEnum.ST_RUNNING;
                     im.BedRequest = RunningStateConfiguration.ThalesBedRequestToggle;
                     im.BedTarget = RunningStateConfiguration.ThalesBedTarget;
@@ -210,11 +242,17 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
+                    im.Error.Id = (int)_product.HAL_EventHandler.Events;
+                    im.Error.Description = _product.HAL_EventHandler.EventMessage;
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
                 case MainState.BED_LEVELING:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_AUTOBED;
+                    break;
+                case MainState.BED_MAPPING:
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_BEDPLANE;
                     break;
                 case MainState.OFF:
                     im.Status = StateEnum.ST_OFF;
@@ -222,10 +260,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case MainState.CONNECTING:
                     im.Status = StateEnum.ST_STARTING;
                     break;
+                case MainState.PAUSING:
+                    im.Status = StateEnum.ST_STOPPING;
+                    break;
                 default:
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
-                    //im.ElapsedPrintingTime = 0;
                     break;
             }
             return im;
@@ -237,7 +277,27 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetActiveToolHead(int toolheadIndex)
         {
             if (toolheadIndex < _product.ToolHeads.Count)
+            {
                 _product.ActiveToolHeadId = toolheadIndex;
+
+                List<float[]> results = toolheadIndex == 0 ? _product.BedFindParameters.BedMapResultsH0 : _product.BedFindParameters.BedMapResultsH1;
+
+                // load existing planarization plot
+                if (results == null) return;
+                _bedMapResultWasEdited = false; // kludge to reset latch if double called
+                ((SingleHeadHSE)_product).BedMappingResults.Values.Clear();
+                foreach (float[] t in results)
+                {
+                    ((SingleHeadHSE)_product).BedMappingResults.Values.Add(new Point3D()
+                    {
+                        X = t[0],
+                        Y = t[1],
+                        Z = t[2]
+                    });
+                }
+
+                ((SingleHeadHSE)_product).BedMappingResults.Edited = true;
+            }
         }
 
         /// <summary>
@@ -264,8 +324,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void BedPlanarization()
         {
-            //_product.BedPlanarization() //Code still needs to be encapsualed into it's own method
-            throw new NotImplementedException();
+            Fire(MainTrigger.BedMap);
         }
 
         /// <summary>
@@ -375,8 +434,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Pause()
         {
-            //_product.PauseCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            TimeTrackerSingleton.Instance.Pause();
+            Fire(MainTrigger.Pause);
         }
 
         /// <summary>
@@ -436,8 +495,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Resume()
         {
-            //_product.ResumeCNC(); //Still needs to be implemented
-            throw new NotImplementedException();
+            TimeTrackerSingleton.Instance.Resume();
+            Fire(MainTrigger.Resume);
         }
 
         /// <summary>
@@ -494,8 +553,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             throw new NotImplementedException();
         }
-
-        //public void SetDefaultValues(List<DefaultValue> defaultVaules) => _product.SetDefaultValues(defaultVaules);
 
         /// <summary>
         ///
@@ -701,13 +758,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.FeedrateOverride = (int)percentage; //need to do some testing to figure out how to handle this cast properly
         }
 
-        /* 
-        public void Park()
-        {
-            Park();
-        }
-        */
-
         /// <summary>
         ///
         /// </summary>
@@ -903,6 +953,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)
         {
+            TimeTrackerSingleton.Instance.Start();
             Start();
         }
 
@@ -913,7 +964,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void EnableTopo(bool value)
         {
-            throw new NotImplementedException();
+            _product.TopoEnable = value ? TopoState.T0_Enabled : TopoState.Disabled;
         }
 
         public void SetFirstLayerOffset(double value)

@@ -1,24 +1,22 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Newtonsoft.Json;
 using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Text;
 using System.ComponentModel;
-using System.Reflection;
 using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
-using System.Linq;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Configuration;
-using Newtonsoft.Json;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -26,6 +24,7 @@ namespace Essentium3D.AgitoHMI
     {
         private string filePath = string.Empty;
         private bool connected;
+        private bool _UIbuttonsStatus;
         private readonly IProduct product;
         private readonly bool[] heaterEnabled = { false, false };
         private readonly int[] heaterTemps = { 220, 220 };
@@ -92,7 +91,21 @@ namespace Essentium3D.AgitoHMI
 
             EnableUIButtons(false);
 
-            product = new DualHeadHSE();
+            try
+            {
+                product = new DualHeadHSE();
+            }
+            catch (Exception ex)
+            {
+                string message = "Please resolve\n" +
+                                 $"{ex.Message}\n{ex.InnerException.Message}";
+                string title = $"Loading Exception";
+                DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            }
+
+            product.HAL_EventHandler.CriticalEvent += HAL_EventHandler_CriticalEvent;
+            product.HAL_EventHandler.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
 
             ToolheadDropdown.DataSource = toolheads;
             T0CalType.DataSource = calTypes.Clone();
@@ -100,6 +113,37 @@ namespace Essentium3D.AgitoHMI
 
             this.Text = VersionLabel;
             InitializeScreen();
+        }
+
+        private void HAL_EventHandler_NonCriticalEvent(object sender, HAL_EventArgs e)
+        {
+            string message = $"No Action!\n " +
+                $"Please resolve\n" +
+                $"LOCATION: {e.Location}\n" +
+                $"DESCRIPTION: \n {e.Message}";
+            string title = $"Non Critical Event: {e.Event}";
+            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+            if (result == DialogResult.OK)
+            {
+                product.ResetLatchedErrors();
+            }
+        }
+
+        private void HAL_EventHandler_CriticalEvent(object sender, HAL_EventArgs e)
+        {
+            product.AbortAll();
+            string message = $"MACHINE ABORTED!\n " +
+                $"Please resolve and Press Reset Latched Errors\n" +
+                $"LOCATION: {e.Location}\n" +
+                $"DESCRIPTION: \n {e.Message}";
+            string title = $"Critical Event: {e.Event}";
+            
+            DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
+            if (result == DialogResult.OK)
+            {
+                product.ResetLatchedErrors();
+            }
+
         }
 
         private void InitializeScreen()
@@ -229,6 +273,9 @@ namespace Essentium3D.AgitoHMI
                     statusStripWorker.RunWorkerAsync();
                 }
 
+
+                // Initialize topo buttons to current topo if disabled or for T0 or T1
+                CheckTopoState();
                 btnConnect.Text = "Disconnect";
                 //Logger.WriteLine("Connected");
             }
@@ -237,13 +284,37 @@ namespace Essentium3D.AgitoHMI
             EnableUIButtons(connected);
         }
 
+        void CheckTopoState()
+        {
+            //TODO: Add TopoCheck to StatusHandler
+            if(product.IsConnected)
+            {
+                TopoState currentTopo = product.TopoEnable;
+                if (currentTopo == TopoState.Disabled)
+                {
+                    rbtnDisableTopo.Checked = true;
+                }
+                else if (currentTopo == TopoState.T0_Enabled)
+                {
+                    rbtnEnableT0_Topo.Checked = true;
+                }
+                else if (currentTopo == TopoState.T1_Enabled)
+                {
+                    rbtnEnableT1_Topo.Checked = true;
+                }
+                else
+                    Logger.WriteLine("Error Reading Topo State.");
+            }
+        }
+
         private async void btnHome_Click(object sender, EventArgs e)
         {
+            product.TopoEnable = TopoState.Disabled;
+
             EnableUIButtons(false);
 
             await Task.Run(() =>
             {
-
                 product.HomeAll();
                 while (product.IsHoming)
                 {
@@ -251,7 +322,6 @@ namespace Essentium3D.AgitoHMI
                 }
                 if (!product.IsHomeSuccessful)
                 {
-                    //throw new Exception($"Homing Sequence was not successful!\n {product.ReportHomeError()}");
                     Logger.WriteLine("Homing Sequence was not successful!");
                     return;
                 }
@@ -268,6 +338,7 @@ namespace Essentium3D.AgitoHMI
 
             product.EnableAll();
             DisableAllHozzles();
+            product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -342,58 +413,67 @@ namespace Essentium3D.AgitoHMI
             btnPrint.Enabled = !string.IsNullOrEmpty(file);
         }
 
-        private async void btnPrint_Click(object sender, EventArgs e)
+        private void btnPrint_Click(object sender, EventArgs e)
         {
-           
-            EnableUIButtons(false);
-            try
+            DialogResult dialogResult = MessageBox.Show("Do you have the correct topo selected for this print?", "Topo Status", MessageBoxButtons.YesNo);
+            if (dialogResult == DialogResult.Yes)
             {
-                product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
-            }
-            catch(Exception ex)
-            {
-                Logger.WriteLine("Error on offsets of T1");
-                return;
-            }
-
-            product.StepMode = ON_OFF.OFF;
-            product.FeedrateOverride = 100;
-
-            int currentActiveToolhead = product.ActiveToolHeadId;
-            product.ActiveToolHeadId = 0;
-            product.EnableHeater();
-            product.ActiveToolHeadId = 1;
-            product.EnableHeater();
-            product.ActiveToolHeadId = currentActiveToolhead;
-
-            await Task.Run(() =>
-            {
-
-                product.StartCNC();
-                bool isprinting = product.IsPrinting;
-                while (isprinting)
+                EnableUIButtons(false);
+                try
                 {
-                    try
-                    {
-                        product.FillBuffer();
-                        if (product.IsAborted)
-                        {
-                            break;
-                        }
-                        Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
-                        isprinting = product.IsPrinting;
-                        Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
-                    }
+                    // If Topo for T1 is enabled zero out the Z cal parameter.
+                    if (product.TopoEnable == TopoState.T1_Enabled)
+                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text)};
+                    else
+                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
+
                 }
-            });
+                catch (Exception ex)
+                {
+                    Logger.WriteLine("Error on offsets of T1");
+                    return;
+                }
+
+                product.StepMode = ON_OFF.OFF;
+                product.FeedrateOverride = 100;
+
+                int currentActiveToolhead = product.ActiveToolHeadId;
+                product.ActiveToolHeadId = 0;
+                product.EnableHeater();
+                product.ActiveToolHeadId = 1;
+                product.EnableHeater();
+                product.ActiveToolHeadId = currentActiveToolhead;
+
+                Task.Run(() =>
+                {
+
+                    product.StartCNC();
+                    bool isprinting = product.IsPrinting;
+                    while (isprinting)
+                    {
+                        try
+                        {
+                            product.FillBuffer();
+                            if (product.IsAborted)
+                            {
+                                break;
+                            }
+                            Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
+                            isprinting = product.IsPrinting;
+                            Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                        }
+                    }
+                    ((SingleHeadHSE)product).CloseGCodeStream();
+                });
 
 
-            //DisableAllHozzles();
-            EnableUIButtons(true);
+                //DisableAllHozzles();
+                //EnableUIButtons(true);
+            }
         }
 
         private void DisableAllHozzles()
@@ -430,6 +510,10 @@ namespace Essentium3D.AgitoHMI
             ToolheadXLimit.Enabled = enableDisable;
             btnResetLimit.Enabled = enableDisable;
             btnBedMapping.Enabled = enableDisable;
+            rbtnDisableTopo.Enabled = enableDisable;
+            rbtnEnableT0_Topo.Enabled = enableDisable;
+            rbtnEnableT1_Topo.Enabled = enableDisable;
+            _UIbuttonsStatus = enableDisable;
         }
 
         private void btnAbort_Click(object sender, EventArgs e)
@@ -704,6 +788,15 @@ namespace Essentium3D.AgitoHMI
                 IBedStatus statusBed = product.StatusHandler.BedStatus;
                 IMiscStatus miscStatus = product.StatusHandler.MiscStatus;
 
+                //Alarms
+                IHAL_EventHandler alarms = product.HAL_EventHandler;
+                ISyncAxesAlarms alarmsSyncAxes = product.HAL_EventHandler.SyncAxesAlarms;
+                IToolHeadAlarms alarmsT0 = product.HAL_EventHandler.ToolHeadAlarmsList[0];
+                IToolHeadAlarms alarmsT1 = product.HAL_EventHandler.ToolHeadAlarmsList[1];
+                IControllerAlarm alarmsController101 = product.HAL_EventHandler.ControllerAlarmList[0];
+                IControllerAlarm alarmsController103 = product.HAL_EventHandler.ControllerAlarmList[1];
+                IPeripheralsAlarms alarmsPeripherals = product.HAL_EventHandler.PeripheralsAlarms;
+
                 string sbText = stringBuilder.ToString();
 
                 if (debugText.Text.Length != sbText.Length)
@@ -735,6 +828,8 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
+                    BtnReset.ForeColor = product.IsAborted ? Color.Red : Color.Black;
+
                     lbZ2Home.Invoke((MethodInvoker)delegate ()
                     {
                         lbZ2Home.Text = $"{statusBed.HomingStatZ2.Value}";
@@ -747,12 +842,12 @@ namespace Essentium3D.AgitoHMI
 
                     lbSyncStatus.Invoke((MethodInvoker)delegate ()
                     {
-                        lbSyncStatus.Text = $"{statusBed.IsSynchronized.Value}";
-                        lbSyncStatus.ForeColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.Black;
-                        jogPointZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
-                        jogRelativeZ.BackColor = !statusBed.IsSynchronized.Value ? Color.Red : Color.White;
+                        lbSyncStatus.Text = $"{alarmsSyncAxes.IsSynchronized.Value}";
+                        lbSyncStatus.ForeColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.Black;
+                        jogPointZ.BackColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.White;
+                        jogRelativeZ.BackColor = !alarmsSyncAxes.IsSynchronized.Value ? Color.Red : Color.White;
                     });
-                    
+
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
                         if (statusCNC.IsPrinting.Value)
@@ -778,15 +873,29 @@ namespace Essentium3D.AgitoHMI
 
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHeadId].HozzleSafety.Value}";
+                        lbRelay.Text = $@"{alarms.ToolHeadAlarmsList[product.ActiveToolHeadId].HozzleSafety.Value}";
                     });
 
                     //Sensors
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
-                    lbPressureVal.Text = $@"{miscStatus.PressureSensor.Value}";
-                    lbVacuumVal.Text = $@"{miscStatus.VacuumBed.Value}";
+                    lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
+                    lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
+
+                    if (statusCNC.IsPrinting.Value || product.IsHoming)
+                    {
+                        if(_UIbuttonsStatus)
+                            EnableUIButtons(false);
+                    }
+                    else
+                    {
+                        if (!_UIbuttonsStatus)
+                            EnableUIButtons(true);
+                    }
+                    // Update topo buttons 
+                    CheckTopoState();
+
                 }
             }
             catch (AgitoException ex)
@@ -837,7 +946,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                product.ResumeCNC();
+                product.UnPauseCNC();
                 Logger.WriteLine("Resume CNC");
             }
             catch (Exception ex)
@@ -918,6 +1027,9 @@ namespace Essentium3D.AgitoHMI
 
             _mreEvent.Set();
 
+            // Disable Topo
+            product.TopoEnable = TopoState.Disabled;
+
             // Set safe minimum z to bottom trigger
             ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
@@ -943,6 +1055,9 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
+                    // Disable Topo
+                    product.TopoEnable = TopoState.Disabled;
+
                     double startX = double.Parse(tbCalStartX.Text);
                     double startY = double.Parse(tbCalStartY.Text);
                     double startZ = double.Parse(tbCalStartZ.Text);
@@ -972,6 +1087,9 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
+                // Disable topo
+                product.TopoEnable = TopoState.Disabled;
+
                 product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
                 product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
                 product.CalibrationParameters.T0StartZ = double.Parse(tbAutoT0Z.Text);
@@ -1072,6 +1190,129 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine(ex.ToString());
             }
+        }
+
+        private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
+        {
+           if(rbtnDisableTopo.Checked)
+                product.TopoEnable = TopoState.Disabled;
+        }
+
+        private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnEnableT0_Topo.Checked)
+                product.TopoEnable = TopoState.T0_Enabled;
+        }
+
+        private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnEnableT1_Topo.Checked)
+                product.TopoEnable = TopoState.T1_Enabled;
+        }
+
+        private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
+        {
+            if (product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
+                product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
+            {
+                MessageBox.Show("Trigger Distance Calibration needs FlatSensor calibration to be setup", "ZPrime Calibration", MessageBoxButtons.OK);
+            }
+            else
+            {
+                Task.Run(() => product.TriggerDistanceCalibration());
+            }
+        }
+
+        private void cbBVLights_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                product.BuildVolumeLights1.Set(cbBVLights.Checked);
+                product.BuildVolumeLights2.Set(cbBVLights.Checked);
+                string state = cbBVLights.Checked ? "Enabled" : "Disabled";
+                Logger.WriteLine($"Build Volume Lights {state}");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnPark_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.Park();
+                Logger.WriteLine($"Parking...");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnConnectAxes_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.ConnectAxes();
+                Logger.WriteLine($"Connecting All Axes...");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnCommutateAxes_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                EnableUIButtons(false);
+                Logger.WriteLine($"Commutating X Y Axes...");
+                product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE );
+                Thread.Sleep(1000);
+
+                bool comtSuccessful = true;
+                foreach (IToolHeadHSE th in product.ToolHeads)
+                {
+                    Logger.WriteLine($" {th.ID}");
+                    if (th.X.IsCommutated)
+                    {
+                        Logger.WriteLine($" X{(int)th.ID} Commutation Successful");
+                    }
+                    else
+                    {
+                        Logger.WriteLine($" X{(int)th.ID} Commutation Failed");
+                        comtSuccessful &= false;
+                    }
+                    if (th.Y.IsCommutated)
+                    {
+                        Logger.WriteLine($" X{(int)th.ID} Commutation Successful");
+                    }
+                    else
+                    {
+                        Logger.WriteLine($" Y{(int)th.ID} Commutation Failed");
+                        comtSuccessful &= false;
+                    }
+                }
+                if(comtSuccessful)
+                    EnableUIButtons(true);
+
+
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+        
+        private void btnSaveOffsets_Click(object sender, EventArgs e)
+        {
+            (product as SingleHeadHSE)?.SaveOffsets((double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text)));
+
+            product.ToolHeads[1].Offsets = new[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
         }
     }
 }

@@ -1,11 +1,5 @@
-﻿using AAComm.Services;
-using AAComm.Shared;
-using EnumsNET;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.ErrorHandler.Axis;
+﻿using Essentium3D.Agito.Domain;
 using System;
-using System.Linq;
-using System.Text;
 
 namespace Essentium3D.Agito.Core
 {
@@ -33,6 +27,22 @@ namespace Essentium3D.Agito.Core
         #endregion
         
         #region Commands
+
+        /// <summary>
+        /// Connect to Central-I
+        /// </summary>
+        public void Connect()
+        {
+            Messenger.SendCommand("CIConnect", PortIdChar);
+        }
+
+        /// <summary>
+        /// Disconnect from Central-I
+        /// </summary>
+        public void Disonnect()
+        {
+            Messenger.SendCommand("CIDisconnect", PortIdChar);
+        }
 
         /// <summary>
         /// Abort will stop the current motion immediately. If Abort is entered when no motion is in progress it has no effect.

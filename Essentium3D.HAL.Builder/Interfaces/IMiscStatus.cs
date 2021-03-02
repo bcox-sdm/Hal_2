@@ -4,13 +4,9 @@
     {
         IStatusItem<bool> CalibrationSensor { get; }
 
-        IStatusItem<bool> PressureSensor { get; }
-
         IStatusItem<bool> BuildVolumeLights1 { get; }
 
         IStatusItem<bool> BuildVolumeLights2 { get; }
-
-        IStatusItem<bool> VacuumBed { get; }
 
         IStatusItem<bool> MCodeBedRequest { get; }
 

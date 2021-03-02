@@ -16,6 +16,8 @@
         MOTION_product,
         STANDBY,
         STARTED,
-        STARTED_HOMING
+        STARTED_HOMING,
+        PAUSING,
+        BED_MAPPING
     }
 }

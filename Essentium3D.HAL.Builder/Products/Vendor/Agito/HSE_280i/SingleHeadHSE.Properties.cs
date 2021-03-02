@@ -1,15 +1,14 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.Agito.Core.Segments;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using MathNet.Numerics;
-using System;
-using System.Collections.Generic;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
@@ -49,11 +48,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public int ActiveToolHeadId { get; set; } = 0;
 
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
+        public double TopoDisipationDistance { get => BedFindParameters.ZTopoDisipationPos; set => BedFindParameters.ZTopoDisipationPos = value; }
         #endregion
 
         #region Status Properties
 
         public IStatusHandler StatusHandler { get; set; }
+
+        public IHAL_EventHandler HAL_EventHandler { get; set; }
 
         public bool IsMoving
         {
@@ -78,6 +80,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public int CNCFreeSpace => Controller0.CNCA.FreeSpace;
 
         public bool IsPrinting => Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
+
+        public bool IsCNCPaused => Controller0.CNCA.IsPaused;
 
         public bool IsHoming
         {
@@ -115,11 +119,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
-                if (_segmentTotal == 0)
+                if (_gcodeTotal == 0)
                 {
                     return 0.0;
                 }
-                return StatusHandler.CNCStatus.InMotionId.Value / (double)_segmentTotal * 100.0;
+                return _gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0;
+            }
+        }
+
+
+        public bool IsCommutating
+        {
+            get
+            {
+                bool isCommutating = false;
+                _toolHeads.ForEach(t => isCommutating |= t.IsCommutating);
+                SynchronizedAxes.ForEach(a => isCommutating |= a.IsCommutating);
+                return isCommutating;
             }
         }
         #endregion
@@ -205,10 +221,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion
 
         #region Private Properties
-
-        private List<CNCSegment> _segmentList = new List<CNCSegment>();
-
-        private int _segmentTotal { get; set; } = 0;
+        
+        private int _gcodeTotal { get; set; } = 0;
 
         internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
 
@@ -319,7 +333,81 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return _currentToolhead.Speed;
             }
         }
+
+        public TopoState TopoEnable
+        {
+            get
+            {
+                // Read the current map type
+                MapType mType = _currentToolhead._z.ErrorMap.Type;
+                
+                if (mType == MapType.NoMapping)    // If no mapping return disabled. 
+                {
+                    return TopoState.Disabled;
+                }
+                else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
+                {
+                    // Deserialize Json to read any updated map values.
+                    BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{Configuration.HSEFileNames.BEDFIND_PARAMS}"));
+
+                    if (currentBedFindParams.isT0_TopoEnabled)
+                        return TopoState.T0_Enabled;
+                    else if (currentBedFindParams.isT1_TopoEnabled)
+                        return TopoState.T1_Enabled;
+                    else
+                    {
+                        // Return an error state if the config does not match the state of the map on the controller. 
+                        Logger.WriteLine("Error Map is enabled but config file says both T0 and T1 are disabled.");
+                        TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+                        return TopoState.Error;
+                    }
+                }
+                else
+                {
+                    Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+                    TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+                    return TopoState.Error;
+                } 
+            }
+            set
+            {
+                string bedFineParamsPath = $"{Configuration.HSEFilePaths.ESSENTIUM_FOLDER}{Configuration.HSEFilePaths.CONFIG_FOLDER}{Configuration.HSEFileNames.BEDFIND_PARAMS}";
+
+                if (value == TopoState.T0_Enabled)
+                {
+                    TopoDataWrite(0);
+                    BedFindParameters.isT0_TopoEnabled = true;
+                    BedFindParameters.isT1_TopoEnabled = false;
+                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                }
+                else if (value == TopoState.T1_Enabled)
+                {
+                    TopoDataWrite(1);
+                    BedFindParameters.isT0_TopoEnabled = false;
+                    BedFindParameters.isT1_TopoEnabled = true;
+                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                }
+                else if (value == TopoState.Disabled)
+                {
+                    _currentToolhead._z.ErrorMap.Disable();
+                    BedFindParameters.isT0_TopoEnabled = false;
+                    BedFindParameters.isT1_TopoEnabled = false;
+                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                }
+                else
+                {
+                    Logger.WriteLine("TopoEnable property got sent an error state.");
+                    _currentToolhead._z.ErrorMap.Disable();
+                }
+            }
+        }
         #endregion
+
+        public bool IsPrintPaused
+        {
+            get => Messenger0.GetRegister<bool>(Controller101_Registers.PRINT_PAUSED);
+            set => Messenger0.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value);
+        }
 
     }
 }

@@ -22,6 +22,8 @@ namespace Essentium3D.Agito.Core
             this.PortId = portId;
             this.Messenger = messenger;
             this.Messenger.MessageMode = SyncMode.SYNC;
+            ErrorMap = new Features.ErrorMapping(this);
+            
 
         }
 
@@ -36,6 +38,7 @@ namespace Essentium3D.Agito.Core
             this.Messenger.MessageMode = SyncMode.SYNC;
             this.InitialConfiguration = configuration;
             SetParameters(InitialConfiguration);
+			ErrorMap = new Features.ErrorMapping(this);
         }
 
     }
