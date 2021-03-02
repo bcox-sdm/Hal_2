@@ -402,6 +402,8 @@ namespace Essentium3D.Agito.Core
             }
         }
 
+        public bool IsCommutating =>  ComtStatus_1 == 1;
+
         #endregion
 
     }

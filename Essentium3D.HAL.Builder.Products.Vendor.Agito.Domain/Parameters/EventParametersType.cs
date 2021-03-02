@@ -20,6 +20,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 		 public double TimeOut_Desync { get; set; }
         [JsonProperty(Required = Required.Always)]
         public bool EnableVersionCheck { get; set; }
-
+        public double TimeOut_Commutation { get; set; }
     }
 }

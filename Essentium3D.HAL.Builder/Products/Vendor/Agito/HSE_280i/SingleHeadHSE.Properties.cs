@@ -126,6 +126,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return _gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0;
             }
         }
+
+
+        public bool IsCommutating
+        {
+            get
+            {
+                bool isCommutating = false;
+                _toolHeads.ForEach(t => isCommutating |= t.IsCommutating);
+                SynchronizedAxes.ForEach(a => isCommutating |= a.IsCommutating);
+                return isCommutating;
+            }
+        }
         #endregion
 
         #region Internal Properties
