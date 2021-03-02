@@ -167,6 +167,7 @@
             this.cbStepMode = new System.Windows.Forms.CheckBox();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.cbBVLights = new System.Windows.Forms.CheckBox();
             this.cbVacuumBed = new System.Windows.Forms.CheckBox();
             this.label14 = new System.Windows.Forms.Label();
             this.lbRelay = new System.Windows.Forms.Label();
@@ -248,7 +249,7 @@
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
-            this.cbBVLights = new System.Windows.Forms.CheckBox();
+            this.btnSaveOffsets = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1304,6 +1305,7 @@
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.btnSaveOffsets);
             this.groupBox2.Controls.Add(this.label15);
             this.groupBox2.Controls.Add(this.tbHoffsetT1);
             this.groupBox2.Controls.Add(this.label1);
@@ -1312,9 +1314,9 @@
             this.groupBox2.Controls.Add(this.tbZoffsetT1);
             this.groupBox2.Controls.Add(this.tbYoffsetT1);
             this.groupBox2.Controls.Add(this.tbXoffsetT1);
-            this.groupBox2.Location = new System.Drawing.Point(765, 28);
+            this.groupBox2.Location = new System.Drawing.Point(765, 12);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(102, 118);
+            this.groupBox2.Size = new System.Drawing.Size(102, 140);
             this.groupBox2.TabIndex = 74;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "T1 Offsets";
@@ -1345,9 +1347,9 @@
             this.groupBox3.Controls.Add(this.numUDfirstLayer);
             this.groupBox3.Controls.Add(this.btnDownFirstLayer);
             this.groupBox3.Controls.Add(this.btnUpFirstLayer);
-            this.groupBox3.Location = new System.Drawing.Point(985, 29);
+            this.groupBox3.Location = new System.Drawing.Point(985, 12);
             this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(171, 106);
+            this.groupBox3.Size = new System.Drawing.Size(171, 123);
             this.groupBox3.TabIndex = 75;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Bed Adjustment";
@@ -1392,9 +1394,9 @@
             this.groupBox4.Controls.Add(this.lblJogRelative);
             this.groupBox4.Controls.Add(this.btnJogToPoint);
             this.groupBox4.Controls.Add(this.btnJogRelative);
-            this.groupBox4.Location = new System.Drawing.Point(290, 150);
+            this.groupBox4.Location = new System.Drawing.Point(290, 156);
             this.groupBox4.Name = "groupBox4";
-            this.groupBox4.Size = new System.Drawing.Size(686, 97);
+            this.groupBox4.Size = new System.Drawing.Size(686, 91);
             this.groupBox4.TabIndex = 76;
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Jog Controls";
@@ -1484,9 +1486,9 @@
             this.groupBox6.Controls.Add(this.btnOpenDataBack);
             this.groupBox6.Controls.Add(this.btnStopDataBack);
             this.groupBox6.Controls.Add(this.btnStartDataBack);
-            this.groupBox6.Location = new System.Drawing.Point(1162, 29);
+            this.groupBox6.Location = new System.Drawing.Point(1162, 12);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(173, 105);
+            this.groupBox6.Size = new System.Drawing.Size(173, 122);
             this.groupBox6.TabIndex = 78;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Data Logging";
@@ -1618,6 +1620,17 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // cbBVLights
+            // 
+            this.cbBVLights.AutoSize = true;
+            this.cbBVLights.Location = new System.Drawing.Point(15, 84);
+            this.cbBVLights.Name = "cbBVLights";
+            this.cbBVLights.Size = new System.Drawing.Size(71, 17);
+            this.cbBVLights.TabIndex = 89;
+            this.cbBVLights.Text = "BV Lights";
+            this.cbBVLights.UseVisualStyleBackColor = true;
+            this.cbBVLights.CheckedChanged += new System.EventHandler(this.cbBVLights_CheckedChanged);
             // 
             // cbVacuumBed
             // 
@@ -2376,9 +2389,9 @@
             this.bgTopoControls.Controls.Add(this.rbtnEnableT1_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnEnableT0_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnDisableTopo);
-            this.bgTopoControls.Location = new System.Drawing.Point(872, 29);
+            this.bgTopoControls.Location = new System.Drawing.Point(872, 12);
             this.bgTopoControls.Name = "bgTopoControls";
-            this.bgTopoControls.Size = new System.Drawing.Size(107, 117);
+            this.bgTopoControls.Size = new System.Drawing.Size(107, 140);
             this.bgTopoControls.TabIndex = 94;
             this.bgTopoControls.TabStop = false;
             this.bgTopoControls.Text = "Topo Enable";
@@ -2421,16 +2434,15 @@
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
             // 
-            // cbBVLights
+            // btnSaveOffsets
             // 
-            this.cbBVLights.AutoSize = true;
-            this.cbBVLights.Location = new System.Drawing.Point(15, 84);
-            this.cbBVLights.Name = "cbBVLights";
-            this.cbBVLights.Size = new System.Drawing.Size(71, 17);
-            this.cbBVLights.TabIndex = 89;
-            this.cbBVLights.Text = "BV Lights";
-            this.cbBVLights.UseVisualStyleBackColor = true;
-            this.cbBVLights.CheckedChanged += new System.EventHandler(this.cbBVLights_CheckedChanged);
+            this.btnSaveOffsets.Location = new System.Drawing.Point(10, 117);
+            this.btnSaveOffsets.Name = "btnSaveOffsets";
+            this.btnSaveOffsets.Size = new System.Drawing.Size(82, 21);
+            this.btnSaveOffsets.TabIndex = 58;
+            this.btnSaveOffsets.Text = "Save Offsets";
+            this.btnSaveOffsets.UseVisualStyleBackColor = true;
+            this.btnSaveOffsets.Click += new System.EventHandler(this.btnSaveOffsets_Click);
             // 
             // Form1
             // 
@@ -2753,6 +2765,7 @@
         private System.Windows.Forms.RadioButton rbtnDisableTopo;
         private System.Windows.Forms.Button btnTriggerDistanceCalibration;
         private System.Windows.Forms.CheckBox cbBVLights;
+        private System.Windows.Forms.Button btnSaveOffsets;
     }
 }
 

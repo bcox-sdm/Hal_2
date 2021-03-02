@@ -423,7 +423,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     // If Topo for T1 is enabled zero out the Z cal parameter.
                     if (product.TopoEnable == TopoState.T1_Enabled)
-                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), 0 };
+                        product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text)};
                     else
                         product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
 
@@ -1236,6 +1236,13 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine(ex.ToString());
             }
+        }
+
+        private void btnSaveOffsets_Click(object sender, EventArgs e)
+        {
+            (product as SingleHeadHSE)?.SaveOffsets((double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text)));
+
+            product.ToolHeads[1].Offsets = new[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
         }
     }
 }
