@@ -20,6 +20,7 @@ namespace Essentium3D.Agito.Core.Features
         public void Enable()
         {
             _messenger.SetParameter<bool>($"LoggerOn", true);
+            _timeStamp = (int)(DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond);
         }
 
         /// <summary>
@@ -44,15 +45,20 @@ namespace Essentium3D.Agito.Core.Features
             List<string> header = new List<string>(); // new header
             int[] data = GetAbout().Skip(3).ToArray(); // skip extra info
             CanDescriptionBuilder cdb = new CanDescriptionBuilder(); // use this to parse the can messages
-
+            header.Add("TimeStamp");
+            _numberOfVariables = 0;
+            _gap = GetAbout()[0];
+            
             foreach (int code in data)
             {
                 if (code != 0)
                 {
                     header.Add(cdb.GetParameterFromCanDescription(code, _messenger.CommAPI.MessagesContainer));
+                    _numberOfVariables++;
                 }
             }
 
+            
             using (StreamWriter w = File.CreateText($"{LogFilePath}{LogFileName}"))
             {
                 w.WriteLine(string.Join(",", header));
@@ -61,6 +67,11 @@ namespace Essentium3D.Agito.Core.Features
             Disable();
             Enable();
         }
+
+        private int _numberOfVariables;
+        private int _timeStamp;
+        private int _gap;
+
 
         /// <summary>
         /// Starts pulling AllStat data
@@ -110,7 +121,7 @@ namespace Essentium3D.Agito.Core.Features
         /// <param name="index"></param>
         /// <param name="group"></param>
         /// <param name="entryNum"></param> 
-        private void ConfigureLogDataEntry(Axis axis, string mnemonic, bool isArray, int index, int group, int entryNum)
+        public void ConfigureLogDataEntry(Axis axis, string mnemonic, bool isArray, int index, int group, int entryNum)
         {
             CanDescriptionBuilder canDescriptionBuilder = new CanDescriptionBuilder();
             MessageData infoData = _messenger.CommAPI.MessagesContainer.GetDataFromMnemonic(mnemonic);
