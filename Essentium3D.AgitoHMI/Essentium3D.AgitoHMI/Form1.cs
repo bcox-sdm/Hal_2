@@ -1277,12 +1277,20 @@ namespace Essentium3D.AgitoHMI
                 foreach (IToolHeadHSE th in product.ToolHeads)
                 {
                     Logger.WriteLine($" {th.ID}");
-                    if (!th.X.IsCommutated)
+                    if (th.X.IsCommutated)
+                    {
+                        Logger.WriteLine($" X{(int)th.ID} Commutation Successful");
+                    }
+                    else
                     {
                         Logger.WriteLine($" X{(int)th.ID} Commutation Failed");
                         comtSuccessful &= false;
                     }
-                    if (!th.Y.IsCommutated)
+                    if (th.Y.IsCommutated)
+                    {
+                        Logger.WriteLine($" X{(int)th.ID} Commutation Successful");
+                    }
+                    else
                     {
                         Logger.WriteLine($" Y{(int)th.ID} Commutation Failed");
                         comtSuccessful &= false;

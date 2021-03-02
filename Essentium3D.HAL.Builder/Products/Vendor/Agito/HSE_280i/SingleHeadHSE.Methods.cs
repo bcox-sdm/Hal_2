@@ -243,6 +243,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Synchronize Axes Methods
 
         private Stopwatch trendStopWatch = new Stopwatch();
+
+
         public dynamic GetStatus()
         {
 
@@ -835,6 +837,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void CommutateMainAxes(ComtMode mode)
         {
+            this.HAL_EventHandler.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolhead th in _toolHeads)
             {
                 th._x.CommutationMode = mode;
@@ -842,6 +845,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.CommutationMode = mode;
                 th._y.StartCommutation();
             }
+            Logger.WriteLine($"Commutating XY Axes...");
+            Task task = Task.Run(() => {
+                while(IsCommutating)
+                {
+                    Thread.Sleep(500);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_Commutation))))
+                return;
+            else
+            {
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+            }
+            this.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
+
         }
     }
 }
