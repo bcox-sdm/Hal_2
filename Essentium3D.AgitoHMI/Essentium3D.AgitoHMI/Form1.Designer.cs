@@ -146,6 +146,7 @@
             this.lbTotalAdjustment = new System.Windows.Forms.Label();
             this.label37 = new System.Windows.Forms.Label();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
+            this.btnPark = new System.Windows.Forms.Button();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
             this.btnCheckSystem = new System.Windows.Forms.Button();
             this.btnPrepareMachine = new System.Windows.Forms.Button();
@@ -167,6 +168,7 @@
             this.cbStepMode = new System.Windows.Forms.CheckBox();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.cbBVLights = new System.Windows.Forms.CheckBox();
             this.cbVacuumBed = new System.Windows.Forms.CheckBox();
             this.label14 = new System.Windows.Forms.Label();
             this.lbRelay = new System.Windows.Forms.Label();
@@ -248,7 +250,8 @@
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
-            this.cbBVLights = new System.Windows.Forms.CheckBox();
+            this.btnConnectAxes = new System.Windows.Forms.Button();
+            this.btnCommutateAxes = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1003,7 +1006,7 @@
             // 
             // btnRecover
             // 
-            this.btnRecover.Location = new System.Drawing.Point(38, 74);
+            this.btnRecover.Location = new System.Drawing.Point(40, 20);
             this.btnRecover.Name = "btnRecover";
             this.btnRecover.Size = new System.Drawing.Size(95, 23);
             this.btnRecover.TabIndex = 46;
@@ -1013,7 +1016,7 @@
             // 
             // btnStartTouch
             // 
-            this.btnStartTouch.Location = new System.Drawing.Point(38, 45);
+            this.btnStartTouch.Location = new System.Drawing.Point(40, 188);
             this.btnStartTouch.Name = "btnStartTouch";
             this.btnStartTouch.Size = new System.Drawing.Size(95, 23);
             this.btnStartTouch.TabIndex = 47;
@@ -1023,7 +1026,7 @@
             // 
             // btnResetUP
             // 
-            this.btnResetUP.Location = new System.Drawing.Point(38, 16);
+            this.btnResetUP.Location = new System.Drawing.Point(40, 104);
             this.btnResetUP.Name = "btnResetUP";
             this.btnResetUP.Size = new System.Drawing.Size(95, 23);
             this.btnResetUP.TabIndex = 48;
@@ -1084,7 +1087,7 @@
             // 
             // tbZJogSpeed
             // 
-            this.tbZJogSpeed.Location = new System.Drawing.Point(569, 17);
+            this.tbZJogSpeed.Location = new System.Drawing.Point(623, 18);
             this.tbZJogSpeed.Name = "tbZJogSpeed";
             this.tbZJogSpeed.Size = new System.Drawing.Size(54, 20);
             this.tbZJogSpeed.TabIndex = 56;
@@ -1093,7 +1096,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(488, 20);
+            this.label4.Location = new System.Drawing.Point(545, 21);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(65, 13);
             this.label4.TabIndex = 57;
@@ -1102,7 +1105,7 @@
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(488, 57);
+            this.label5.Location = new System.Drawing.Point(545, 58);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(72, 13);
             this.label5.TabIndex = 59;
@@ -1110,7 +1113,7 @@
             // 
             // tbXYJogSpeed
             // 
-            this.tbXYJogSpeed.Location = new System.Drawing.Point(569, 54);
+            this.tbXYJogSpeed.Location = new System.Drawing.Point(623, 55);
             this.tbXYJogSpeed.Name = "tbXYJogSpeed";
             this.tbXYJogSpeed.Size = new System.Drawing.Size(54, 20);
             this.tbXYJogSpeed.TabIndex = 58;
@@ -1372,6 +1375,7 @@
             // 
             // groupBox4
             // 
+            this.groupBox4.Controls.Add(this.btnPark);
             this.groupBox4.Controls.Add(this.label5);
             this.groupBox4.Controls.Add(this.tbXYJogSpeed);
             this.groupBox4.Controls.Add(this.label4);
@@ -1399,8 +1403,20 @@
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Jog Controls";
             // 
+            // btnPark
+            // 
+            this.btnPark.Location = new System.Drawing.Point(464, 15);
+            this.btnPark.Name = "btnPark";
+            this.btnPark.Size = new System.Drawing.Size(75, 60);
+            this.btnPark.TabIndex = 60;
+            this.btnPark.Text = "Park";
+            this.btnPark.UseVisualStyleBackColor = true;
+            this.btnPark.Click += new System.EventHandler(this.btnPark_Click);
+            // 
             // groupBox5
             // 
+            this.groupBox5.Controls.Add(this.btnCommutateAxes);
+            this.groupBox5.Controls.Add(this.btnConnectAxes);
             this.groupBox5.Controls.Add(this.btnCheckSystem);
             this.groupBox5.Controls.Add(this.btnPrepareMachine);
             this.groupBox5.Controls.Add(this.btnResetUP);
@@ -1408,14 +1424,14 @@
             this.groupBox5.Controls.Add(this.btnRecover);
             this.groupBox5.Location = new System.Drawing.Point(986, 140);
             this.groupBox5.Name = "groupBox5";
-            this.groupBox5.Size = new System.Drawing.Size(171, 193);
+            this.groupBox5.Size = new System.Drawing.Size(171, 219);
             this.groupBox5.TabIndex = 77;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
             // 
             // btnCheckSystem
             // 
-            this.btnCheckSystem.Location = new System.Drawing.Point(38, 132);
+            this.btnCheckSystem.Location = new System.Drawing.Point(40, 48);
             this.btnCheckSystem.Name = "btnCheckSystem";
             this.btnCheckSystem.Size = new System.Drawing.Size(95, 23);
             this.btnCheckSystem.TabIndex = 50;
@@ -1425,7 +1441,7 @@
             // 
             // btnPrepareMachine
             // 
-            this.btnPrepareMachine.Location = new System.Drawing.Point(38, 103);
+            this.btnPrepareMachine.Location = new System.Drawing.Point(40, 76);
             this.btnPrepareMachine.Name = "btnPrepareMachine";
             this.btnPrepareMachine.Size = new System.Drawing.Size(95, 23);
             this.btnPrepareMachine.TabIndex = 49;
@@ -1618,6 +1634,17 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // cbBVLights
+            // 
+            this.cbBVLights.AutoSize = true;
+            this.cbBVLights.Location = new System.Drawing.Point(15, 84);
+            this.cbBVLights.Name = "cbBVLights";
+            this.cbBVLights.Size = new System.Drawing.Size(71, 17);
+            this.cbBVLights.TabIndex = 89;
+            this.cbBVLights.Text = "BV Lights";
+            this.cbBVLights.UseVisualStyleBackColor = true;
+            this.cbBVLights.CheckedChanged += new System.EventHandler(this.cbBVLights_CheckedChanged);
             // 
             // cbVacuumBed
             // 
@@ -2421,16 +2448,25 @@
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
             // 
-            // cbBVLights
+            // btnConnectAxes
             // 
-            this.cbBVLights.AutoSize = true;
-            this.cbBVLights.Location = new System.Drawing.Point(15, 84);
-            this.cbBVLights.Name = "cbBVLights";
-            this.cbBVLights.Size = new System.Drawing.Size(71, 17);
-            this.cbBVLights.TabIndex = 89;
-            this.cbBVLights.Text = "BV Lights";
-            this.cbBVLights.UseVisualStyleBackColor = true;
-            this.cbBVLights.CheckedChanged += new System.EventHandler(this.cbBVLights_CheckedChanged);
+            this.btnConnectAxes.Location = new System.Drawing.Point(40, 132);
+            this.btnConnectAxes.Name = "btnConnectAxes";
+            this.btnConnectAxes.Size = new System.Drawing.Size(95, 23);
+            this.btnConnectAxes.TabIndex = 51;
+            this.btnConnectAxes.Text = "Connect Axes";
+            this.btnConnectAxes.UseVisualStyleBackColor = true;
+            this.btnConnectAxes.Click += new System.EventHandler(this.btnConnectAxes_Click);
+            // 
+            // btnCommutateAxes
+            // 
+            this.btnCommutateAxes.Location = new System.Drawing.Point(40, 160);
+            this.btnCommutateAxes.Name = "btnCommutateAxes";
+            this.btnCommutateAxes.Size = new System.Drawing.Size(95, 23);
+            this.btnCommutateAxes.TabIndex = 52;
+            this.btnCommutateAxes.Text = "Phase XY Axes";
+            this.btnCommutateAxes.UseVisualStyleBackColor = true;
+            this.btnCommutateAxes.Click += new System.EventHandler(this.btnCommutateAxes_Click);
             // 
             // Form1
             // 
@@ -2753,6 +2789,9 @@
         private System.Windows.Forms.RadioButton rbtnDisableTopo;
         private System.Windows.Forms.Button btnTriggerDistanceCalibration;
         private System.Windows.Forms.CheckBox cbBVLights;
+        private System.Windows.Forms.Button btnPark;
+        private System.Windows.Forms.Button btnConnectAxes;
+        private System.Windows.Forms.Button btnCommutateAxes;
     }
 }
 

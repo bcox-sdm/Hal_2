@@ -1237,5 +1237,67 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.ToString());
             }
         }
+
+        private void btnPark_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.Park();
+                Logger.WriteLine($"Parking...");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnConnectAxes_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                product.ConnectAxes();
+                Logger.WriteLine($"Connecting All Axes...");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
+
+        private void btnCommutateAxes_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                EnableUIButtons(false);
+                Logger.WriteLine($"Commutating X Y Axes...");
+                product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE );
+                Thread.Sleep(1000);
+
+                bool comtSuccessful = true;
+                foreach (IToolHeadHSE th in product.ToolHeads)
+                {
+                    Logger.WriteLine($" {th.ID}");
+                    if (!th.X.IsCommutated)
+                    {
+                        Logger.WriteLine($" X{(int)th.ID} Commutation Failed");
+                        comtSuccessful &= false;
+                    }
+                    if (!th.Y.IsCommutated)
+                    {
+                        Logger.WriteLine($" Y{(int)th.ID} Commutation Failed");
+                        comtSuccessful &= false;
+                    }
+                }
+                if(comtSuccessful)
+                    EnableUIButtons(true);
+
+
+
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }

@@ -13,5 +13,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double HomePosition {get; set;}
 	    double MaxPositionLimit{get;}
 	    double MinPositionLimit{get;}
+        bool IsCommutated { get; }
     }
 }                                                                                                                                                                                                                                                                                                                                                                                             

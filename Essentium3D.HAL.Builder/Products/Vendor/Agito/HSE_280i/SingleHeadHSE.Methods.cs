@@ -819,5 +819,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
         }
 
+        public void ConnectAxes()
+        {
+            List<Axis> axes = new List<Axis>();
+            axes.AddRange(Controller0Axes);
+            axes.AddRange(Controller2Axes);
+            foreach (Axis axis in axes)
+            {
+                if(axis.ConnectionStatus != CiStatus_1.CONNECTED)
+                {
+                    axis.Connect();
+                }
+            }
+        }
+
+        public void CommutateMainAxes(ComtMode mode)
+        {
+            foreach (AgitoToolhead th in _toolHeads)
+            {
+                th._x.CommutationMode = mode;
+                th._x.StartCommutation();
+                th._y.CommutationMode = mode;
+                th._y.StartCommutation();
+            }
+        }
     }
 }

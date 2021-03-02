@@ -247,6 +247,22 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// OperationMode determines what control loops will be activated.
+        /// </summary>
+        public ComtMode CommutationMode
+        {
+            get
+            {
+                return (ComtMode)Messenger.GetParameter<int>("ComtMode[1]", this.PortIdChar);
+            }
+            set
+            {
+                Disable();
+                Messenger.SetParameter<int>("ComtMode[1]", (int)value, this.PortIdChar);
+            }
+        }
+
+        /// <summary>
         /// Determined the type of motion that will be performed after the next Begin command. MotionMode cannot be changed until the current motion ends.
         /// </summary>
         public MotionModeType MotionMode

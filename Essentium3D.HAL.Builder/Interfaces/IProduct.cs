@@ -380,6 +380,18 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stop all axis without disabling
         /// </summary>
         void StopAll();
+
+        /// <summary>
+        /// Connects to each of the axis on the product, if disconnected
+        /// </summary>
+        void ConnectAxes();
+
+        /// <summary>
+        /// Commutates using the specified method
+        /// </summary>
+        void CommutateMainAxes(ComtMode comtMode);
+
+
         /// <summary>
         /// Initialize Touch Routine
         /// </summary>
