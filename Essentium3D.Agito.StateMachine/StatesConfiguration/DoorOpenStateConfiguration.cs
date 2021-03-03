@@ -76,7 +76,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             Logger.WriteLine("In Parking OnExit");
-            
+
+
             _product.RecoverMachine();
             _product.Halt();
         }

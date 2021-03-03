@@ -24,6 +24,7 @@ using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
+using System.Threading;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -358,8 +359,22 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void EndUtilityMode()
         {
+            Logger.WriteLine("EndUtilityMode");
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
+                Logger.WriteLine("EndUtilityMode in correct state");
+                _product.CheckSystem();
+
+                while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError)
+                {
+                    Logger.WriteLine("DoorOpen Check");
+                    Thread.Sleep(1000);
+                    _product.CheckSystem();
+                }
+
+                _product.RecoverMachine();
+                _product.CheckSystem();
+
                 Fire(MainTrigger.GoToReady);
             }
         }
@@ -418,6 +433,10 @@ namespace Essentium3D.Agito.StateMachine.Process
                 _product.CurrentToolHead.Z.SetPosition(currentZPosition - amount);
             }
             _product.CurrentToolHead.Z.Enable();
+        }
+        public void LayerCorrection(bool positive)
+        {
+            LayerCorrection(0.05, positive);
         }
 
         //Part of the IOBoard functionality
@@ -903,7 +922,24 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Utility(double ParkX, double ParkY)
         {
-            Fire(MainTrigger.GoToReady);
+            Logger.WriteLine("Utility Exit");
+            if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
+            {
+                Logger.WriteLine("Utility Exit in correct state");
+                _product.CheckSystem();
+
+                while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError)
+                {
+                    Logger.WriteLine("DoorOpen Check");
+                    Thread.Sleep(1000);
+                    _product.CheckSystem();
+                }
+
+                _product.RecoverMachine();
+                _product.CheckSystem();
+
+                Fire(MainTrigger.GoToReady);
+            }
         }
 
         /// <summary>
