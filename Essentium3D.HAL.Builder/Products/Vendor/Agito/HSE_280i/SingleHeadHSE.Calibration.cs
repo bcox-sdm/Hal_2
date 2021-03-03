@@ -85,6 +85,80 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
         /// <summary>
+        /// Triggers ZhomeRoughTouch routine. 
+        /// </summary>
+        public virtual void ZhomeRoughTouch()
+        {
+            ActiveToolHeadId = 0;
+            _mreCalibration.Set();
+            X0.Enable();
+            Y0.Enable();
+            Z1.Enable();
+            E0.Disable();
+
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+            
+            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
+
+            // Open up negative position limit on Z axis during ABL. 
+            Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit); // TODO: Alexi- Make a rough touch softlimit in bedfind params
+
+            // TODO: Alexi- Make Rough Touch XY params in bedfind params
+            _currentToolhead.X.MoveAbsolute(position: point.X, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            if (_currentToolhead.TouchSensor.Get())
+            {
+                Logger.WriteLine("Sensor is already pressed please check the system");
+                return;
+            }
+
+            Logger.WriteLine($"Starting Touch Routine");
+
+            // Sets the fast and slow speeds on the controller registers.
+            StartTouchRoutine();
+
+            while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+                Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+            }
+
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            double sample = GetTouchSample();
+
+            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit)
+            {
+                // Make an abort routine for this and put it here and everywhere else it needs to go. 
+            }
+
+            // Here is where you apply the actual 
+            ApplyZOffsets(); // Should write an override of this that just takes in one value.
+
+            // Reset position limits after successful ABl.
+            SetDefaultLimits();
+        }
+        /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
         public virtual void StartABL()
