@@ -267,7 +267,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 lightOnOff = false,
                 AbIndex = 0,
                 AblTouchSensor = statusToolHead.TouchSensor.Value,
-                ActiveAblDone = true, // TODO: need to pull out abl completion via z offsets or flag
+                ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
                 AutoBedLevelPoints = null,
