@@ -3,5 +3,5 @@
   "ComputerBufferSize": 10000,
   "DefaultTextEditor": "notepad.exe",
   "StreamBufferSize": 50,
-  "StatusRefreshPeriod":  500,
+  "StatusRefreshPeriod":  500
 }
