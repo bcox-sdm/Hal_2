@@ -448,8 +448,8 @@ namespace Essentium3D.AgitoHMI
                 {
 
                     product.StartCNC();
-                    bool isprinting = product.IsPrinting;
-                    while (isprinting)
+                    bool isPrinting = product.IsPrinting;
+                    while (isPrinting)
                     {
                         try
                         {
@@ -458,8 +458,26 @@ namespace Essentium3D.AgitoHMI
                             {
                                 break;
                             }
-                            Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
-                            isprinting = product.IsPrinting;
+                            Logger.WriteLine($"{(product as IAgitoProduct)?.ReportPrintProgress()}");
+                            isPrinting = product.IsPrinting;
+
+                            if (product.MCodeBedRequest)
+                            {
+                                product.MCodeBedRequest = false;
+                            }
+                            if (product.MCodeIR1Request)
+                            {
+                                product.MCodeIR1Request = false;
+                            }
+                            if (product.MCodeIR2Request)
+                            {
+                                product.MCodeIR2Request = false;
+                            }
+                            if (product.MCodeFFRequest)
+                            {
+                                product.MCodeFFRequest = false;
+                            }
+                            
                             Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
                         }
                         catch (Exception ex)
