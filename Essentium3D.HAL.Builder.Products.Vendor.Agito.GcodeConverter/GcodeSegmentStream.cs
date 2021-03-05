@@ -87,10 +87,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     fileEnd = true;
                     break;
                 }
-
+                
                 LastProcessedGcodeLine += 1;
 
-                List<CNCSegment> segmentList = ConvertFileLine(line, LastProcessedGcodeLine);
+                if (_fileStream.Peek() == -1)
+                {
+                    Console.WriteLine("EOF");
+                }
+
+                List<CNCSegment> segmentList = ConvertFileLine(line, LastProcessedGcodeLine, _fileStream.Peek() == -1);
                 if (segmentList != null && segmentList.Count > 0)
                 {
                     foreach (CNCSegment cs in segmentList)
@@ -98,6 +103,42 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                         _segmentToGcodeLine.Add(LastProcessedGcodeLine);
                     }
                     _segmentBuffer.AddRange(segmentList);
+                }
+
+                // TODO: make this a config option
+                for (int i = 0; i < 15; i++)
+                {
+                    CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i).Take(1).SingleOrDefault();
+                    CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 1).Take(1).SingleOrDefault();
+                    if (motionB != null && motionA != null &&
+                                                        motionB.InvolvedAxes.All(motionA.InvolvedAxes.Contains) &&
+                                                        motionB.InvolvedAxes.Count == motionA.InvolvedAxes.Count)
+                    {
+                        double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
+                        int lastSpeed = motionB.Parameters[motionB.Parameters.Count - 2];
+                        int penultimateSpeed = motionA.Parameters[motionA.Parameters.Count - 2];
+                        var lastPos = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
+                        var penultimatePos = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
+
+                        var dist = Math.Sqrt(lastPos.Zip(penultimatePos, (a, b) => Math.Pow(b - a, 2)).Sum());
+
+                        double vf = Math.Sqrt(Math.Pow(lastSpeed, 2) + 2 * decel * dist); // solve for best possible end velocity
+
+                        if (vf > motionB.EndVelocity)
+                        {
+                            double vo = Math.Sqrt(Math.Pow(motionB.EndVelocity ?? 0, 2) - 2 * decel * dist); // solve for new start velocity
+                            motionB.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
+                            if (motionA.EndVelocity > (int)vo)
+                            {
+                                motionA.EndVelocity = (int)vo;
+                            }
+                            motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
                 }
             }
 
@@ -110,13 +151,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
                 if (fileEnd)
                 {
-                    CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
-                    // last motion in buffer after file has ended make end velocity zero to not slam the head at emergency decel 
-                    if (lastMotion != null)
-                    {
-                        lastMotion.EndVelocity = 0;
-                    }
-
                     // if it's the last segment in the buffer and the source gcode file has ended close debug file
                     if (_segmentBuffer.Count == 0)
                     {
@@ -153,13 +187,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             _debugStream.Close();
         }
 
-        private List<CNCSegment> ConvertFileLine(string line, int lineNo)
+        private List<CNCSegment> ConvertFileLine(string line, int lineNo, bool lastline)
         {
             try
             {
                 if ((line.Length == 0 || line[0] == ';'))
                     return new List<CNCSegment>(); 
                 Gnode.Gnode gnode = _gnodeFactory.CreateGnode(line);
+
                 if (gnode.Code != -1)
                 {
                     List<CNCSegment> list = _converter.ParseGnodeToSegment(gnode);
@@ -184,30 +219,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                             lastMotion.EndVelocity = 0;
                         }
 
-                        if (lastMotion != null && penultimateMotion != null &&
-                            lastMotion.InvolvedAxes.All(penultimateMotion.InvolvedAxes.Contains) &&
-                            lastMotion.InvolvedAxes.Count == penultimateMotion.InvolvedAxes.Count)
+                        if (currentMotion != null && lastline)
                         {
-                            double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
-                            int lastSpeed = lastMotion.Parameters[lastMotion.Parameters.Count - 2];
-                            int penultimateSpeed = penultimateMotion.Parameters[penultimateMotion.Parameters.Count - 2];
-                            var lastPos = lastMotion.Parameters.GetRange(0, lastMotion.InvolvedAxes.Count);
-                            var penultimatePos = penultimateMotion.Parameters.GetRange(0, penultimateMotion.InvolvedAxes.Count);
-
-                            var dist = Math.Sqrt(lastPos.Zip(penultimatePos, (a, b) => Math.Pow(b - a, 2)).Sum());
-
-                            double vf = Math.Sqrt(Math.Pow(lastSpeed, 2) + 2 * decel * dist); // solve for best possible end velocity
-
-                            if (vf > lastMotion.EndVelocity)
-                            {
-                                double vo = Math.Sqrt(Math.Pow(lastMotion.EndVelocity ?? 0, 2) - 2 * decel * dist); // solve for new start velocity
-                                lastMotion.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
-                                if (penultimateMotion.EndVelocity > (int) vo)
-                                {
-                                    penultimateMotion.EndVelocity = (int)vo;
-                                }
-                                lastMotion.Parameters[lastMotion.Parameters.Count - 2] = (int) vo;
-                            }
+                            currentMotion.EndVelocity = 0;
                         }
 
                         list.ForEach(s =>
