@@ -267,7 +267,7 @@ namespace Essentium3D.AgitoHMI
                 product.StartRefreshData();
 
                 connected = true;
-                //StartMonitoring();
+
                 if (!statusStripWorker.IsBusy)
                 {
                     statusStripWorker.RunWorkerAsync();
@@ -402,6 +402,9 @@ namespace Essentium3D.AgitoHMI
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
             string file = string.Empty;
+
+            openFileDialog1.Filter = "GCode files|*.txt;*.nc;*.gcode|All files (*.*)|*.*";
+
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 filePath = openFileDialog1.FileName;
@@ -767,9 +770,8 @@ namespace Essentium3D.AgitoHMI
 
         private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
-            IProduct p = product as IProduct;
             BackgroundWorker worker = sender as BackgroundWorker;
-            while (true)
+            while (!worker?.CancellationPending ?? false)
             {
                 try
                 {
@@ -781,6 +783,8 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteLine($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
                 }
             }
+
+            e.Cancel = true;
         }
 
         private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
@@ -825,7 +829,7 @@ namespace Essentium3D.AgitoHMI
                     debugText.ScrollToCaret();
                 }
                 
-                if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
+                if (product?.ToolHeads?.Count >= 2 && product.IsConnected && connected)
                 {
                     X1Val.Text = $@"{statusT1.PositionX.Value}";
                     Y1Val.Text = $@"{statusT1.PositionY.Value}";
@@ -1331,6 +1335,49 @@ namespace Essentium3D.AgitoHMI
             (product as SingleHeadHSE)?.SaveOffsets((double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text)));
 
             product.ToolHeads[1].Offsets = new[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
+        }
+
+        private void btnLoadUserPrograms_Click(object sender, EventArgs e)
+        {
+            string file101 = string.Empty;
+            string file103 = string.Empty;
+
+            openFileDialog1.Filter = "User Program files|*.cupb2|All files (*.*)|*.*";
+
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                file101 = openFileDialog1.FileName;
+            }
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                file103 = openFileDialog1.FileName;
+            }
+
+            if (file101 != string.Empty && file103 != string.Empty)
+            {
+                Console.WriteLine($"{file101} {file103}");
+                connected = false;
+                Thread.Sleep(1000);
+                (product as SingleHeadHSE)?.LoadUserProgram(file101, file103);
+            }
+            else
+            {
+                return;
+            }
+
+            Task.Run(() =>
+            {
+                while (!(product as SingleHeadHSE).up101Done || !(product as SingleHeadHSE).up103Done)
+                {
+                    Thread.Sleep(500);
+                }
+
+                product.StartRefreshData();
+
+                connected = true;
+
+                Console.WriteLine("UserProgram Load Done");
+            });
         }
     }
 }
