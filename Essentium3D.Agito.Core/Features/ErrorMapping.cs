@@ -19,7 +19,7 @@ namespace Essentium3D.Agito.Core.Features
         /// Stores if Topo is enabled so we dont have to query the CNC every time. 
         /// </summary>
         public bool IsTopoEnabled { get; private set; }
-
+        public int currentHead { get; set; }
         /// <summary>
         /// Enable/Disable the error correction/mapping defines its mode (1D, 2D or 3D).
         /// </summary>
@@ -223,14 +223,21 @@ namespace Essentium3D.Agito.Core.Features
             //}
             set
             {
+                int tableStartIndex = 0;
+                // If setting map for tool head 1, strat writing to the 1000 index in the table.
+                if (currentHead == 1)
+                    tableStartIndex = 999;
+
                 for (int i = 0; i < value.Length; i++)
                 {
                     int tableVal = _axis.ConvertToCounts(value[i]);
-                    int tableIndex = i + 1;
+                    int tableIndex = tableStartIndex + i + 1;
                     _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", tableVal, _axis.PortIdChar);
                 }
             }
         }
+
+
         #endregion
 
         public ErrorMapping(Axis axis)
@@ -247,7 +254,7 @@ namespace Essentium3D.Agito.Core.Features
         /// <param name="PortId"></param>
         /// <param name="MainOrAux"></param>
         /// <returns></returns>
-        EncoderFeedback GetEncoderFeedback(PortId PortId, MainOrAux MainOrAux)
+        public EncoderFeedback GetEncoderFeedback(PortId PortId, MainOrAux MainOrAux)
         {
 
             return (EncoderFeedback)((int)PortId * 2 + MainOrAux);

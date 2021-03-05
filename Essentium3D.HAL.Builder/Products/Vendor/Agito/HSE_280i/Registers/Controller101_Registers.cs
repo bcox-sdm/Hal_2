@@ -80,7 +80,45 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string K1_H1			                    = "AGenData[804]";	//From file: controller0.main.pup2
         public const string K2_H0			                    = "AGenData[803]";	//From file: controller0.main.pup2
         public const string K1_H0			                    = "AGenData[802]";	//From file: controller0.main.pup2
-        public const string LOCK			                    = "AGenData[806]";	//From file: controller0.main.pup2
+        public const string LOCK			                    = "AGenData[806]";  //From file: controller0.main.pup2
+
+        // Storage for T0 Error map
+        public const string MAP0_ENCODER_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP0_ENCODER_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP0_ENCODER_3 = "AGenData[803]";   //From file: controller0.main.pup2
+
+        public const string MAP0_START_POS_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP0_START_POS_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP0_START_POS_3 = "AGenData[803]";   //From file: controller0.main.pup2
+        
+        public const string MAP0_NUM_ROWS_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP0_NUM_CLMNS_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP0_NUM_LAYERS_3 = "AGenData[803]";    //From file: controller0.main.pup2
+
+        public const string MAP0_INCREMENT_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP0_INCREMENT_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP0_INCREMENT_3 = "AGenData[803]";    //From file: controller0.main.pup2 
+
+        public const string MAP0_START_INDEX = "AGenData[803]";    //From file: controller0.main.pup2
+
+        // Storage for T1 Error map
+        public const string MAP1_ENCODER_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP1_ENCODER_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP1_ENCODER_3 = "AGenData[803]";   //From file: controller0.main.pup2
+
+        public const string MAP1_START_POS_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP1_START_POS_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP1_START_POS_3 = "AGenData[803]";   //From file: controller0.main.pup2
+
+        public const string MAP1_NUM_ROWS_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP1_NUM_CLMNS_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP1_NUM_LAYERS_3 = "AGenData[803]";    //From file: controller0.main.pup2
+
+        public const string MAP1_INCREMENT_1 = "AGenData[805]";	//From file: controller0.main.pup2
+        public const string MAP1_INCREMENT_2 = "AGenData[804]";	//From file: controller0.main.pup2
+        public const string MAP1_INCREMENT_3 = "AGenData[803]";    //From file: controller0.main.pup2 
+
+        public const string MAP1_START_INDEX = "AGenData[803]";    //From file: controller0.main.pup2
 
     }
 }

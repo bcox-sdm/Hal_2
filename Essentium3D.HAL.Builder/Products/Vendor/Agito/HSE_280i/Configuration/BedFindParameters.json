@@ -1,4 +1,6 @@
 {
+  "RoughTouch_X_Pos": 400,
+  "RoughTouch_Y_Pos": 250,
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8,
   "BedLevelingZSpeed": 10,
@@ -11,7 +13,7 @@
   "IncrementX": 90,
   "IncrementY": 90,
   "GridN": [ 8, 6 ],
-  "ZTopoDisipationPos":  10,
+  "ZTopoDisipationPos": 10,
   "MappingMinZ": -2,
   "BedLevelMinZ": -15,
   "isT0_TopoEnabled": false,

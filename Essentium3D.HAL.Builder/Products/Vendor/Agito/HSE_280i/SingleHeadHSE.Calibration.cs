@@ -104,9 +104,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Open up negative position limit on Z axis during ABL. 
             Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit); // TODO: Alexi- Make a rough touch softlimit in bedfind params
 
-            // TODO: Alexi- Make Rough Touch XY params in bedfind params
-            _currentToolhead.X.MoveAbsolute(position: point.X, speed: BedFindParameters.BedLevelingXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.X.MoveAbsolute(position: BedFindParameters.RoughTouch_X_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: BedFindParameters.RoughTouch_Y_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -147,13 +146,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit)
+            if (Math.Abs(sample) > BedFindParameters.MaxZOffsetLimit)
             {
-                // Make an abort routine for this and put it here and everywhere else it needs to go. 
+                // Make an abort routine for this and put it here and everywhere else it needs to go!!!!!!!!!!!!!!!!!
             }
 
-            // Here is where you apply the actual 
-            ApplyZOffsets(); // Should write an override of this that just takes in one value.
+            // Here is where you apply the offset 
+            ApplyZOffsets(sample); // Tripple check you are getting and applying the right Z offset in the right DIRECTION!!!
 
             // Reset position limits after successful ABl.
             SetDefaultLimits();
@@ -409,7 +408,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z2))}");
             Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z3))}");
         }
-
+        /// <summary>
+        /// Used for applying Z offsets to all 3 z motors. 
+        /// </summary>
+        /// <param name="z_offsets"></param>
         public void ApplyZOffsets(double[] z_offsets)
         {
             double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z2));
@@ -434,6 +436,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double newZ2offset = currentZ2offset + z_offsets[1];
             double newZ3offset = currentZ3offset + z_offsets[2];
             SyncAxes_SetOffsets(newZ2offset, newZ3offset);
+        }
+        /// <summary>
+        /// Used for only applying Z offset to Z1 axis.
+        /// </summary>
+        /// <param name="z1_offset"></param>        
+        public void ApplyZOffsets(double z1_offset)
+        {
+
+            //Update Machine Parameters
+            MachineParameters.ZHomePosition += Math.Round(z1_offset, 3);
+            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + 5, 0); // Set Z max limit to ZHome + 5mm.
+
+            // serialize JSON directly to a file
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+
+            // Update limits
+            SetDefaultLimits();
+
+            Z1.Disable();
+            Z1.SetPosition(Z1.Position + z1_offset);
+            Z1.Enable();
         }
 
         private double _totalProbeSamples = 1;
@@ -545,8 +569,62 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-        } 
 
+            TopoDataStore(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well. 
+        } 
+        /// <summary>
+        /// Stores topo data to allocated memory on controller. Does not write to error map function.
+        /// </summary>
+        private void TopoDataStore(int toolHead = 0)
+        {
+            if(toolHead == 0)
+            {
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(_toolHeads[toolHead]._x.PortId, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(_toolHeads[toolHead]._y.PortId, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(_toolHeads[toolHead]._z.PortId, MainOrAux.Main));
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_2, _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_3, 0);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, BedFindParameters.GridN[0]);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_CLMNS_2, BedFindParameters.GridN[1]);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_LAYERS_3, 2);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_1, _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_2, _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_3, _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos));
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_INDEX, 0);
+            }
+            else if(toolHead == 1)
+            {
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(_toolHeads[toolHead]._x.PortId, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(_toolHeads[toolHead]._y.PortId, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(_toolHeads[toolHead]._z.PortId, MainOrAux.Main));
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_2, _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_3, 0);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, BedFindParameters.GridN[0]);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_CLMNS_2, BedFindParameters.GridN[1]);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_LAYERS_3, 2);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_1, _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_2, _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_3, _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos));
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_INDEX, 1000);
+            }
+            else
+            {
+                Logger.WriteLine("Invalid head used for Topo Store Data. Data NOT stored");
+                //(HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                return;
+            }
+            TopoDataWrite(toolHead);
+        }
         /// <summary>
         /// Read stored values from config and send to controller for topo
         /// </summary>
@@ -602,9 +680,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 ii++;
             }
 
-
+            _currentToolhead._z.ErrorMap.currentHead = toolHead;
             // Send the grid values to the controller. 
-            // int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
             int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
             if (errMapWriteState == 0)
                 Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");

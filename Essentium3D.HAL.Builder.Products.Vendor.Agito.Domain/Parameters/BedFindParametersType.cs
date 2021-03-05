@@ -10,6 +10,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
     public class BedFindParametersType
     {
         [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_X_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_Y_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
         public double BedLevelingErrorLimit { get; set; }
 		[JsonProperty(Required = Required.Always)]
         public double MaxBedLevelingIterations { get; set; }
