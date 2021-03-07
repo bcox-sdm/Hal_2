@@ -44,10 +44,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 		[JsonProperty(Required = Required.Always)]
         public double BedLevelMinZ { get; set; }
 		[JsonProperty(Required = Required.Always)]
-        public bool isT0_TopoEnabled { get; set; }
-		[JsonProperty(Required = Required.Always)]
-        public bool isT1_TopoEnabled { get; set; }
-		[JsonProperty(Required = Required.Always)]
         public float[] z1ScrewCrdnts { get; set; }
 		[JsonProperty(Required = Required.Always)]
         public float[] z2ScrewCrdnts { get; set; }

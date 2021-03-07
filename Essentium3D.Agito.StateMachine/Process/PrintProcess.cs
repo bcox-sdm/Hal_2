@@ -204,7 +204,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
             im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
-            im.EnableTopo = _product.TopoEnable == TopoState.T0_Enabled;
+            im.EnableTopo = _product.TopoEnable == TopoState.Enabled;
 
             im.SubStatus = null;
 
@@ -1000,7 +1000,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void EnableTopo(bool value)
         {
-            _product.TopoEnable = value ? TopoState.T0_Enabled : TopoState.Disabled;
+            _product.TopoEnable = value ? TopoState.Enabled : TopoState.Disabled;
         }
 
         public void SetFirstLayerOffset(double value)

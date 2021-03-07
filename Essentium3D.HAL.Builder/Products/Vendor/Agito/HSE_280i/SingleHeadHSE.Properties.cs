@@ -347,57 +347,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
                 {
-                    // Deserialize Json to read any updated map values.
-                    BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{Configuration.HSEFileNames.BEDFIND_PARAMS}"));
-
-                    if (currentBedFindParams.isT0_TopoEnabled)
-                        return TopoState.T0_Enabled;
-                    else if (currentBedFindParams.isT1_TopoEnabled)
-                        return TopoState.T1_Enabled;
-                    else
-                    {
-                        // Return an error state if the config does not match the state of the map on the controller. 
-                        Logger.WriteLine("Error Map is enabled but config file says both T0 and T1 are disabled.");
-                        TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
-                        return TopoState.Error;
-                    }
+                    return TopoState.Enabled;
                 }
                 else
                 {
                     Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
                     TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
-                    return TopoState.Error;
+                    return TopoState.Disabled;
                 } 
             }
             set
             {
-                string bedFineParamsPath = $"{Configuration.HSEFilePaths.ESSENTIUM_FOLDER}{Configuration.HSEFilePaths.CONFIG_FOLDER}{Configuration.HSEFileNames.BEDFIND_PARAMS}";
-
-                if (value == TopoState.T0_Enabled)
+                if (value == TopoState.Enabled)
                 {
-                    TopoDataWrite(0);
-                    BedFindParameters.isT0_TopoEnabled = true;
-                    BedFindParameters.isT1_TopoEnabled = false;
-                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-                }
-                else if (value == TopoState.T1_Enabled)
-                {
-                    TopoDataWrite(1);
-                    BedFindParameters.isT0_TopoEnabled = false;
-                    BedFindParameters.isT1_TopoEnabled = true;
-                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-                }
-                else if (value == TopoState.Disabled)
-                {
-                    _currentToolhead._z.ErrorMap.Disable();
-                    BedFindParameters.isT0_TopoEnabled = false;
-                    BedFindParameters.isT1_TopoEnabled = false;
-                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
                 }
                 else
                 {
-                    Logger.WriteLine("TopoEnable property got sent an error state.");
-                    _currentToolhead._z.ErrorMap.Disable();
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
                 }
             }
         }

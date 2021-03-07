@@ -294,13 +294,9 @@ namespace Essentium3D.AgitoHMI
                 {
                     rbtnDisableTopo.Checked = true;
                 }
-                else if (currentTopo == TopoState.T0_Enabled)
+                else if (currentTopo == TopoState.Enabled)
                 {
-                    rbtnEnableT0_Topo.Checked = true;
-                }
-                else if (currentTopo == TopoState.T1_Enabled)
-                {
-                    rbtnEnableT1_Topo.Checked = true;
+                    rbtnEnableTopo.Checked = true;
                 }
                 else
                     Logger.WriteLine("Error Reading Topo State.");
@@ -421,8 +417,8 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 try
                 {
-                    // If Topo for T1 is enabled zero out the Z cal parameter.
-                    if (product.TopoEnable == TopoState.T1_Enabled)
+                    // If Topo is enabled zero out the Z cal parameters for T1.
+                    if (product.TopoEnable == TopoState.Enabled)
                         product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text)};
                     else
                         product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
@@ -511,6 +507,7 @@ namespace Essentium3D.AgitoHMI
             btnResetLimit.Enabled = enableDisable;
             btnBedMapping.Enabled = enableDisable;
             rbtnDisableTopo.Enabled = enableDisable;
+            rbtnEnableTopo.Enabled = enableDisable;
             rbtnEnableT0_Topo.Enabled = enableDisable;
             rbtnEnableT1_Topo.Enabled = enableDisable;
             _UIbuttonsStatus = enableDisable;
@@ -1197,17 +1194,27 @@ namespace Essentium3D.AgitoHMI
            if(rbtnDisableTopo.Checked)
                 product.TopoEnable = TopoState.Disabled;
         }
-
+        private void rbtnEnableTopo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnEnableTopo.Checked)
+                product.TopoEnable = TopoState.Enabled; 
+        }
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
-                product.TopoEnable = TopoState.T0_Enabled;
+            {
+                product.TopoEnable = TopoState.Enabled;
+                //Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+            }
         }
 
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT1_Topo.Checked)
-                product.TopoEnable = TopoState.T1_Enabled;
+            {
+                product.TopoEnable = TopoState.Enabled;
+                //Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+            }
         }
 
         private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
@@ -1314,5 +1321,6 @@ namespace Essentium3D.AgitoHMI
 
             product.ToolHeads[1].Offsets = new[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
         }
+
     }
 }
