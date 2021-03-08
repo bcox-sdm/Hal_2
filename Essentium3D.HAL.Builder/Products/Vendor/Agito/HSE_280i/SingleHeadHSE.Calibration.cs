@@ -1261,8 +1261,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
                 xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
-                double yWidth = yResult[yFallingIdx].Item1 - yResult[yRisingIdx].Item1;
-                yc = yResult[yRisingIdx].Item1 + yWidth / 2.0;
+
+                double yWidth = yResult[yFallingIdx].Item2 - yResult[yRisingIdx].Item2;
+                yc = yResult[yRisingIdx].Item2 + yWidth / 2.0;
 
 
             }
@@ -1719,7 +1720,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Console.Write("Probing");
 
             // Wait for routine
-            while (!IsCalibrationTouchActive)
+            while (!IsTouchActive)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return double.NaN;
@@ -1769,7 +1770,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return double.NaN;
             }
             
-            Console.WriteLine($"Trigger Distance Calibration Done: {touchSample - calSample:F3}");
+            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchSample:F3} = {calSample - touchSample:F3}");
 
             return touchSample - calSample;
         }
@@ -1783,7 +1784,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double startY;
             double startZ;
 
-            if (toolHead == 0)
+            int _toolHead = toolHead;
+
+            if (_toolHead < 0)
+                _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
+
+            if (_toolHead == 0)
             {
                 startX = CalibrationParameters.T0StartX;
                 startY = CalibrationParameters.T0StartY;
@@ -1795,7 +1801,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 startY = CalibrationParameters.T1StartY;
                 startZ = CalibrationParameters.T1StartZ;
             }
-            return TriggerDistanceCalibration((startX, startY, startZ), toolHead);
+            return TriggerDistanceCalibration((startX, startY, startZ), _toolHead);
         }
     }
 }
