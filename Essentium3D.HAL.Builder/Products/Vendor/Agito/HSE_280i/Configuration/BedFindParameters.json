@@ -3,6 +3,7 @@
   "RoughTouch_Y_Pos": 250,
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8,
+  "BedLevelingZHeight": 10,
   "BedLevelingZSpeed": 10,
   "BedLevelingXYSpeed": 250,
   "BedLevelingZSafeDistance": 25,

@@ -84,6 +84,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
+
+        public virtual void Getting2KnowZBed()
+        {
+            // Read in Z screw coordinates, used for Z offset calculation. 
+            List<double[]> screwCrdnts = new List<double[]>();
+            double[] z1 = { BedFindParameters.z1ScrewCrdnts[0], BedFindParameters.z1ScrewCrdnts[1], BedFindParameters.z1ScrewCrdnts[2] };
+            double[] z2 = { BedFindParameters.z2ScrewCrdnts[0], BedFindParameters.z2ScrewCrdnts[1], BedFindParameters.z2ScrewCrdnts[2] };
+            double[] z3 = { BedFindParameters.z3ScrewCrdnts[0], BedFindParameters.z3ScrewCrdnts[1], BedFindParameters.z3ScrewCrdnts[2] };
+            double[] zO = { BedFindParameters.h0inScrewCrdnts[0], BedFindParameters.h0inScrewCrdnts[1], BedFindParameters.h0inScrewCrdnts[2] };
+
+            screwCrdnts.Add(z1);
+            screwCrdnts.Add(z2);
+            screwCrdnts.Add(z3);
+            screwCrdnts.Add(zO);
+
+            ZhomeRoughTouch();      // Single rough touch with big Z offset to avoid collisions
+            StartABL(screwCrdnts);             // ABL routine to get first level.
+            BedMappingWithABL(screwCrdnts, 0);    // Bed map with ABL performed and transform of bed map points. 
+            BedMappingWithABL(screwCrdnts, 1);    // Bed map with ABL performed and transform of bed map points. 
+        }
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. 
         /// </summary>
@@ -400,6 +420,240 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
+        /// Triggers the Auto Bed Level routine
+        /// </summary>
+        public virtual void StartABL(List<double[]> screwCrdnts)
+        {
+            IsABLActive = true;
+            ActiveToolHeadId = 0;
+            _mreCalibration.Set();
+            X0.Enable();
+            Y0.Enable();
+            Z1.Enable();
+            E0.Disable();
+
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+
+            // Open up negative position limit on Z axis during ABL. 
+            Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
+
+            // Notify HMI to update view
+            ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
+            ABLPoints.Edited = true;
+
+            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
+
+            List<Vector3> points = new List<Vector3>();
+
+            List<float[]> blPoints = BedFindParameters.BedLevelPoints;
+            foreach (float[] pos in blPoints)
+            {
+                if (pos.Length < 3)
+                {
+                    Logger.WriteLine("Auto Bed Level Points must have 3 numbers per line.");
+                    AbortCalibrationRoutine();
+                    return;
+                }
+                try
+                {
+                    Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(pos[2]));
+                    points.Add(tempPnt);
+                }
+                catch
+                {
+                    Logger.WriteLine("Auto Bed Level Points parsing issue");
+                    AbortCalibrationRoutine();
+                }
+            }
+
+
+            ABLPoints.Values.Clear();
+
+            // Construct ABLPoints
+            foreach (Vector3 point in points)
+            {
+                ABLPoints.Values.Add(
+                    new GoToPoint()
+                    {
+                        X = (int)point.X,
+                        Y = (int)point.Y,
+                        Z_Safe = (int)point.Z,
+                        Measure = 0,
+                        Sample = false,
+                        Sampling = false
+                    });
+            }
+
+            bool isZPhaseGTErrLimit = true;
+            int iteration = 0;
+            bool isIterLimitExceeded = false;
+
+            while (_mreCalibration.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+
+                List<Vector3> results = new List<Vector3>();
+
+
+                foreach (Vector3 point in points)
+                {
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    Logger.WriteLine($"Moving to Z:{point.Z}");
+                    Z1.MoveAbsolute(position: point.Z, speed: BedFindParameters.BedLevelingZSpeed);
+                    while (Z1.IsInMotion)
+                    {
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                    }
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    Thread.Sleep(100); // Extra sleep for safety
+
+                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: BedFindParameters.BedLevelingXYSpeed);
+                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: BedFindParameters.BedLevelingXYSpeed);
+                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    {
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                    }
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+
+                    if (_currentToolhead.TouchSensor.Get())
+                    {
+                        Logger.WriteLine("Sensor is already pressed please check the system");
+                        return;
+                    }
+
+
+                    Logger.WriteLine($"Starting Touch Routine");
+
+                    // Sets the fast and slow speeds on the controller registers.
+                    StartTouchRoutine();
+
+
+                    while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+                    {
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+                    }
+
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    double sample = GetTouchSample();
+                    results.Add(new Vector3(point.X, point.Y, (float)sample));
+
+                    ABLLastSample = sample;
+                    ABLPoints.Values[ABLIndex].Measure = sample;
+                    ABLPoints.Values[ABLIndex].Sample = true;
+
+                    ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
+                }
+
+
+                Thread.Sleep(100); // Extra sleep for safety
+
+                // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); - Alexi
+                Z1.MoveAbsolute(points[0].Z, BedFindParameters.BedLevelingZSpeed);
+                while (Z1.IsInMotion)
+                {
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+                }
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+
+                Logger.WriteLine("RESULTS = ");
+
+                BedLeveler bedLeveler = new BedLeveler();
+
+                // Perform Z offset calculation and store results in array.
+                double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts, out double[] planeNorm, out double B0);
+
+                // Check that something did not go wrong and the offsets are within the threshold. 
+                if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
+                    Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
+                    Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
+                {
+                    AbortCalibrationRoutine();
+                    string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
+                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    return;
+                }
+
+                // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out. 
+                isZPhaseGTErrLimit = Math.Abs(z_offsets[0]) > BedFindParameters.BedLevelingErrorLimit ||
+                                Math.Abs(z_offsets[1]) > BedFindParameters.BedLevelingErrorLimit ||
+                                Math.Abs(z_offsets[2]) > BedFindParameters.BedLevelingErrorLimit;
+
+                Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
+                this.ReportZOffsets();
+
+                ApplyZOffsets(z_offsets);
+
+                Logger.WriteLine($"VALUES AFTER COMPENSATION:");
+                this.ReportZOffsets();
+                Logger.WriteLine($"Z Home Changed to : {MachineParameters.ZHomePosition}");
+
+                ABLIterations.Values.Add(new Iteration()
+                {
+                    Num = iteration,
+                    Points = results.Select(v => (double)v.Z).ToList()
+                });
+
+                iteration += 1;
+                // If iteration limit is exceeded, log and exit.
+                isIterLimitExceeded = iteration > BedFindParameters.MaxBedLevelingIterations;
+                if (isIterLimitExceeded)
+                {
+                    string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
+                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                }
+            }
+
+            // Write out Bed Level results to json object
+            List<float[]> blResults = new List<float[]>();
+            foreach (GoToPoint gtp in ABLPoints.Values)
+            {
+                float[] tempPnt = { (float)gtp.X, (float)gtp.Y, (float)gtp.Measure };
+                blResults.Add(tempPnt);
+            }
+            BedFindParameters.BedLevelResults = blResults;
+            // serialize JSON directly to a file
+            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+
+            // Move back to home position before exiting.
+            double xPos = _currentToolhead._x.HomePosition;
+            double yPos = _currentToolhead._y.HomePosition;
+            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            // Reset position limits after successful ABl.
+            SetDefaultLimits();
+
+            ABLPoints.Edited = false;
+            ABLIterations.Edited = false;
+            IsABLActive = false;
+        }
+        /// <summary>
         /// Reports to the logger the values of Z1 positions and Sync Axes Offsets
         /// </summary>
         private void ReportZOffsets()
@@ -468,6 +722,203 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
 
+        /// <summary>
+        /// Bed map for given tool head and perform ABL as well. 
+        /// </summary>
+        /// <param name="toolHead"></param>
+        public virtual void BedMappingWithABL(List<double[]> screwCrdnts, int toolHead = 0)
+        {
+            _mreCalibration.Set();
+
+            // Set X grid start parameter based on head
+            double startX = ToolHeads[toolHead].MappingXStart;
+
+            double startY = BedFindParameters.MappingGridStartY;
+            double startZ = BedFindParameters.MappingGridStartZ;
+
+            double minZ = BedFindParameters.MappingMinZ;
+
+            double xInc = BedFindParameters.IncrementX;
+            double yInc = BedFindParameters.IncrementY;
+
+            int xN = BedFindParameters.GridN[0];
+            int yN = BedFindParameters.GridN[1];
+
+            SetHeaterTemp(UserParameters.StanbyTemp_H0);
+
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+
+
+            // Move Z to safe position.
+            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            // Start grid point aquisition. 
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
+
+            // Move Z down to avoid collision with calibration sensor. 
+            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            // Write out Bed Map results to json object
+            List<double[]> bmResults = new List<double[]>();
+            List<Vector3> bmResults4ABL = new List<Vector3>();
+            //List<double[]> bmResultsDoubles = new List<Vector3>();
+            double xVal;
+            double yVal = startY; ;
+
+            gpResults.ProbeMatrix *= -1;
+
+            for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
+            {
+                xVal = startX;
+                for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
+                {
+                    double[] tempPntDouble = { xVal, yVal, (gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
+                    bmResults.Add(tempPntDouble);
+
+                    xVal += xInc;
+                }
+                yVal += yInc;
+            }
+
+            BedLeveler bedLeveler = new BedLeveler();
+
+            // Perform Z offset calculation and store results in array.
+            double[] z_offsets = bedLeveler.NPointBedLevel(bmResults, screwCrdnts, out double[] planeNorm, out double B0);
+
+            // Check that something did not go wrong and the offsets are within the threshold. 
+            if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
+                Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
+                Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
+            {
+                AbortCalibrationRoutine();
+                string message = $"ABL Error in Bed Mapping: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
+                (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
+                return;
+            }
+
+            // Move back to home position before exiting.
+            double xPos = _currentToolhead._x.HomePosition;
+            double yPos = _currentToolhead._y.HomePosition;
+            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            // Apply leveling adjustments calculated from bed map data. 
+            ApplyZOffsets(z_offsets);
+
+            // Transform the bedmap points taken before ABL, to where they would be after the ABL adjustment. 
+            bmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, z_offsets, bmResults, B0);
+
+            // Reset position limits.
+            SetDefaultLimits();
+
+            if (toolHead == 0)
+                BedFindParameters.BedMapResultsH0 = bmResults;
+            else if (toolHead == 1)
+                BedFindParameters.BedMapResultsH1 = bmResults;
+            else
+            {
+                Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
+                return;
+            }
+
+            // serialize JSON directly to a file
+            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+
+            TopoDataStore(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well. 
+        }
+
+        List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts, 
+                                          double[] calcOffsets, List<double[]> bmPoints, double B0)
+        {
+            BedLeveler bl = new BedLeveler();
+
+            // Break out the Screw Coordinates so math is more legible. 
+            double[] z1Screw = screwCrdnts[0];
+            double[] z2Screw = screwCrdnts[1];
+            double[] z3Screw = screwCrdnts[2];
+            double[] zOScrew = screwCrdnts[3];
+
+            double[] ones = Enumerable.Repeat<double>(bmPoints[0].Length, 1).ToArray();
+            Matrix<double> points = DenseMatrix.OfColumnArrays(bmPoints[0], bmPoints[1], bmPoints[2], ones);
+
+            // Create the vectors that will make up the transform.
+            double[] nvCFz = planeNorm;
+            double[] nvCFx = { screwCrdnts[2][0], 0, (float)calcOffsets[2] };
+            double[] nvCFy = bl.CrossProduct(nvCFz, nvCFx);
+
+            // Normalize the vectors before putting them into transform.
+            nvCFx = bl.NormalizeArray(nvCFx);
+            nvCFy = bl.NormalizeArray(nvCFy);
+            nvCFz = bl.NormalizeArray(nvCFz);
+
+            // Add a zero to each unit vector to get it ready for the 4x4 Transform Mat. 
+            Array.Resize(ref nvCFx, nvCFx.Length + 1);
+            Array.Resize(ref nvCFy, nvCFx.Length + 1);
+            Array.Resize(ref nvCFz, nvCFx.Length + 1);
+
+            double[] btmRowTransMat = { 0, 0, 0, 1 };
+
+            double d = B0 + (planeNorm[0] * (z1Screw[0] + zOScrew[0]) + planeNorm[1] * (z1Screw[1] + zOScrew[1])) / planeNorm[2];
+
+            // Create matrix that is a translation back to Z1 screw in printer coordinates. 
+            Matrix<double> transToZScrew = DenseMatrix.CreateIdentity(4);
+            transToZScrew[0, 3] = -zOScrew[0];
+            transToZScrew[1, 3] = -zOScrew[1];
+            transToZScrew[2, 3] = d;
+
+            // Create transoform matrix based on the norm vector of the plane. 
+            Matrix<double> transMat = DenseMatrix.OfColumnArrays(nvCFx, nvCFy, nvCFz, btmRowTransMat);
+
+            // Create matrix that translates back to origin along the rotated axes. 
+            Matrix<double> transBackToOrigin = DenseMatrix.CreateIdentity(4);
+            transBackToOrigin[0, 3] = zOScrew[0];
+            transBackToOrigin[1, 3] = zOScrew[1];
+            transBackToOrigin[2, 3] = 0;
+
+            // Multiply transToZScrew*transMat
+            Matrix<double> tempMat = transToZScrew.Multiply(transMat);
+
+            // Multiply transToZScrew*transMat*transBackToOrigin
+            Matrix<double> fullTransform = tempMat.Multiply(transBackToOrigin);
+
+            // Invert the transform to transform the points into the newly adjust(by ABL) frame.
+            fullTransform = fullTransform.Inverse();
+
+            Matrix<double> transformedPnts = fullTransform.Multiply(points);
+
+            List<double[]> transPntsList = new List<double[]>();
+
+            for (int i = 0; i < transformedPnts.RowCount; i++)
+            {
+                double[] tempPnt = { transformedPnts[i, 0], transformedPnts[i, 1], transformedPnts[i, 2] };
+                transPntsList.Add(tempPnt);
+            }
+            return transPntsList;
+        }
         /// <summary>
         /// Bed map for given tool head in a grid based on config parameters. 
         /// </summary>
@@ -655,7 +1106,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
 
-            List<float[]> headMap;
+            List<double[]> headMap;
 
             // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
             if (toolHead == 0)
@@ -673,7 +1124,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
             int ii = 0;
-            foreach (float[] point in headMap)
+            foreach (double[] point in headMap)
             {
                 // Store only the Z value in the grid.
                 planarGrid[ii] = point[2];

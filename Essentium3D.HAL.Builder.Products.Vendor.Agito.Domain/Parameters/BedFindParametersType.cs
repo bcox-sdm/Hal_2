@@ -19,7 +19,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double MaxBedLevelingIterations { get; set; }
 		[JsonProperty(Required = Required.Always)]
         public double BedLevelingZSpeed { get; set; }
-		[JsonProperty(Required = Required.Always)]
+        [JsonProperty(Required = Required.Always)]
+        public double BedLevelingZHeight { get; set; }
+        [JsonProperty(Required = Required.Always)]
         public double BedLevelingXYSpeed { get; set; }
 		[JsonProperty(Required = Required.Always)]
         public double BedLevelingZSafeDistance { get; set; }
@@ -56,8 +58,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 		[JsonProperty(Required = Required.Always)]
         public List<float[]> BedLevelResults { get; set; }
 		[JsonProperty(Required = Required.Always)]
-        public List<float[]> BedMapResultsH0 { get; set; }
+        public List<double[]> BedMapResultsH0 { get; set; }
 		[JsonProperty(Required = Required.Always)]
-        public List<float[]> BedMapResultsH1 { get; set; }
+        public List<double[]> BedMapResultsH1 { get; set; }
     }
 }

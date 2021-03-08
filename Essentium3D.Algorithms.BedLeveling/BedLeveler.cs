@@ -8,6 +8,8 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 
+
+
 namespace Essentium3D.Algorithms.BedLeveling
 {
 
@@ -84,7 +86,7 @@ namespace Essentium3D.Algorithms.BedLeveling
         /// <returns></returns>
         public double[] NPointBedLevel(List<Vector3> points, List<Vector3> screwCrdnts)
         {
-            if(points.Count < 2)
+            if (points.Count < 2)
             {
                 // Need a message and return out of function. - Alexi
             }
@@ -92,7 +94,7 @@ namespace Essentium3D.Algorithms.BedLeveling
             float xAve = 0;
             float yAve = 0;
             float zAve = 0;
-            
+
             foreach (Vector3 point in points)
             {
                 xAve += point.X;
@@ -102,7 +104,7 @@ namespace Essentium3D.Algorithms.BedLeveling
             xAve /= points.Count;
             yAve /= points.Count;
             zAve /= points.Count;
-            
+
             float xxSum = 0;
             float xySum = 0;
             float xhSum = 0;
@@ -155,13 +157,128 @@ namespace Essentium3D.Algorithms.BedLeveling
 
             double z1_Offset = B0 + (-planeNorm.X * (z1Crdnts.X - zOCrdnts.X) - planeNorm.Y * (z1Crdnts.Y - zOCrdnts.Y)) / planeNorm.Z;
 
-            double z2_Offset = (-planeNorm.X * z2Crdnts.X - planeNorm.Y * z2Crdnts.Y)/planeNorm.Z;
+            double z2_Offset = (-planeNorm.X * z2Crdnts.X - planeNorm.Y * z2Crdnts.Y) / planeNorm.Z;
             double z3_Offset = (-planeNorm.X * z3Crdnts.X - planeNorm.Y * z3Crdnts.Y) / planeNorm.Z;
 
             // Set Z1_offset to opposite direction to properly compensate. 
             z1_Offset *= -1;
 
             return new double[] { z1_Offset, z2_Offset, z3_Offset };
+        }
+        public double[] NPointBedLevel(List<double[]> points, List<double[]> screwCrdnts, out double[] plneNorm, out double b0)
+        {
+            if(points.Count < 2)
+            {
+                // Need a message and return out of function. - Alexi
+            }
+
+            double xAve = 0;
+            double yAve = 0;
+            double zAve = 0;
+            
+            foreach (double[] point in points)
+            {
+                xAve += point[0];
+                yAve += point[1];
+                zAve += point[2];
+            }
+            xAve /= points.Count;
+            yAve /= points.Count;
+            zAve /= points.Count;
+
+            double xxSum = 0;
+            double xySum = 0;
+            double xhSum = 0;
+            double yySum = 0;
+            double yhSum = 0;
+            double diffX = 0;
+            double diffY = 0;
+            double diffZ = 0;
+            foreach (double[] point in points)
+            {
+                diffX = point[0] - xAve;
+                diffY = point[1]- yAve;
+                diffZ = point[2] - zAve;
+                xxSum += diffX * diffX;
+                xySum += diffX * diffY;
+                xhSum += diffX * diffZ;
+                yySum += diffY * diffY;
+                yhSum += diffY * diffZ;
+            }
+            double det = xxSum * yySum - xySum * xySum;
+            double barX = 0;
+            double barY = 0;
+            double barH = 0;
+            double barA0 = 0;
+            double barA1 = 0;
+            if (det != 0)
+            {
+                barX = xAve;
+                barY = yAve;
+                barH = zAve;
+                barA0 = (yySum * xhSum - xySum * yhSum) / det;
+                barA1 = (xxSum * yhSum - xySum * xhSum) / det;
+            }
+            else
+            {
+                // Need a message and return out of function. - Alexi
+            }
+
+            double A0 = barA0;
+            double A1 = barA1;
+            double B0 = barH - barA0 * barX - barA1 * barY;
+            b0 = B0; // Output B0. 
+
+            double[] planeNorm = new double[] { -A0, -A1, 1 };
+            planeNorm = NormalizeArray(planeNorm);
+
+            plneNorm = planeNorm; // Output plane norm. 
+
+            double[] z1Crdnts = screwCrdnts[0];
+            double[] z2Crdnts = screwCrdnts[1];
+            double[] z3Crdnts = screwCrdnts[2];
+            double[] zOCrdnts = screwCrdnts[3];
+
+            double z1_Offset = B0 + (-planeNorm[0] * (z1Crdnts[0] - zOCrdnts[0]) - planeNorm[1] * (z1Crdnts[1] - zOCrdnts[1])) / planeNorm[2];
+
+            double z2_Offset = (-planeNorm[0] * z2Crdnts[0] - planeNorm[1] * z2Crdnts[1])/planeNorm[2];
+            double z3_Offset = (-planeNorm[0] * z3Crdnts[0] - planeNorm[1] * z3Crdnts[1]) / planeNorm[2];
+
+            // Set Z1_offset to opposite direction to properly compensate. 
+            z1_Offset *= -1;
+
+            return new double[] { z1_Offset, z2_Offset, z3_Offset };
+        }
+
+        public double[] NormalizeArray(double[] array)
+        {
+            double sumSqr = 0;
+            for (int i = 0; i < array.Length; i++)
+            {
+                sumSqr += Math.Pow(array[i], 2);
+                sumSqr = Math.Sqrt(sumSqr);
+            }
+
+            double[] nomalizedArray = new double[array.Length];
+            for (int i = 0; i < array.Length; i++)
+            {
+                array[i] /= sumSqr;
+
+            }
+
+            return array;
+        }
+        public double[] CrossProduct(double[] vect_A, double[] vect_B)
+        {
+            double[] crossProd = new double[3];
+            crossProd[0] = vect_A[1] * vect_B[2]
+                         - vect_A[2] * vect_B[1];
+            crossProd[1] = vect_A[2] * vect_B[0]
+                         - vect_A[0] * vect_B[2];
+            crossProd[2] = vect_A[0] * vect_B[1]
+                         - vect_A[1] * vect_B[0];
+
+            return crossProd;
         }
 
         /// <summary>
