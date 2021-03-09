@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
@@ -30,8 +31,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 .InternalTransition(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -72,30 +71,22 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 ((SingleHeadHSE) _product).BedMappingResults.Edited = true;
             }
 
-            try
+            Task.Run(() =>
             {
-                // _product.PrepareMachine();
-                _product.CheckSystem();
-                _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
-                _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
-                _machine.Fire(MainTrigger.GoToStandby);
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine($"{ex} {ex.StackTrace}");
-                _machine.Fire(MainTrigger.CriticalError);
-            }
-            
-        }
-
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In Ready OnActivate");
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In Ready OnDeactivate");
+                try
+                {
+                    _product.PrepareMachine();
+                    _product.CheckSystem();
+                    _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
+                    _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+                    _machine.Fire(MainTrigger.GoToStandby);
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"{ex} {ex.StackTrace}");
+                    _machine.Fire(MainTrigger.CriticalError);
+                }
+            });
         }
 
         private static void OnExit()

@@ -25,6 +25,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 using System.Threading;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {    
@@ -204,7 +205,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
             im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
 
-            im.EnableTopo = _product.TopoEnable == TopoState.T0_Enabled;
+            im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.T0_Enabled;
 
             im.SubStatus = null;
 
@@ -928,15 +929,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                 Logger.WriteLine("Utility Exit in correct state");
                 _product.CheckSystem();
 
-                while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError)
+                //while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError)
+                while(StatReg.VBUS_LOW_WARNING.HasFlag(((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value))
                 {
                     Logger.WriteLine("DoorOpen Check");
-                    Thread.Sleep(1000);
-                    _product.CheckSystem();
+                    Thread.Sleep(200);
                 }
-
-                _product.RecoverMachine();
-                _product.CheckSystem();
 
                 Fire(MainTrigger.GoToReady);
             }

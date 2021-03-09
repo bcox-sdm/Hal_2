@@ -33,8 +33,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             try
             {
-                _product.RecoverMachine();
+                _product.PrepareMachine();
                 _product.CheckSystem();
+
+                _product.HAL_EventHandler.CriticalEvent += (e, s) => { _product.AbortAll(); _machine.Fire(MainTrigger.CriticalError); };
             }
             catch (Exception ex)
             {
