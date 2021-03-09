@@ -223,15 +223,15 @@ namespace Essentium3D.Agito.Core.Features
             //}
             set
             {
-                int tableStartIndex = 0;
+                int tableStartIndex = 1;
                 // If setting map for tool head 1, strat writing to the 1000 index in the table.
                 if (currentHead == 1)
-                    tableStartIndex = 999;
+                    tableStartIndex = 1000;
 
                 for (int i = 0; i < value.Length; i++)
                 {
                     int tableVal = _axis.ConvertToCounts(value[i]);
-                    int tableIndex = tableStartIndex + i + 1;
+                    int tableIndex = tableStartIndex + i;
                     _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", tableVal, _axis.PortIdChar);
                 }
             }
@@ -394,7 +394,7 @@ namespace Essentium3D.Agito.Core.Features
                     SetMapTable = RowMajorArr;
                 }
 
-                Type = _desiredMapType; // Enables the map
+                //Type = _desiredMapType; // Enables the map
 
                 _axis.Enable();
                 return 3;

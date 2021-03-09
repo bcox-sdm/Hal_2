@@ -364,7 +364,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 else
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
                     Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
                 }
             }

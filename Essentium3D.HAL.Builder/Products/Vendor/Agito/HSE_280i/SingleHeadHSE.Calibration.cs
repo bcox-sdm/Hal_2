@@ -595,7 +595,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_2, _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY));
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_3, _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos));
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_INDEX, 0);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_INDEX, 1);
             }
             else if(toolHead == 1)
             {

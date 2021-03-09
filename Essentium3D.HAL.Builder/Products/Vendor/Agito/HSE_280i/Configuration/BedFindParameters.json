@@ -16,9 +16,6 @@
   "ZTopoDisipationPos": 10,
   "MappingMinZ": -2,
   "BedLevelMinZ": -15,
-  "isT0_TopoEnabled": false,
-  "isT1_TopoEnabled": false,
-
   "z1ScrewCrdnts": [ 0, 0, 0 ],
   "z2ScrewCrdnts": [ 719.2, 902.3, 0 ],
   "z3ScrewCrdnts": [ 1438.5, 0, 0 ],
