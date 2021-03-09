@@ -5,6 +5,7 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
@@ -31,14 +32,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Parking OnEntry");
 
-            Task.Run(() => Park());
+            Task.Run(Park);
         }
 
         private static void Park()
         {
             try
             {
-                _product.Park();
+                (_product as DualHeadHSE)?.Park();
 
                 while (_product.IsMoving)
                 {

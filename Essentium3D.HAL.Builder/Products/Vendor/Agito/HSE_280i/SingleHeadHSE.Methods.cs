@@ -593,7 +593,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double E = _currentToolhead.ParkEDistance;
             double X = _currentToolhead.ParkXPosition;
             double Y = _currentToolhead.ParkYPosition;
-            double Z = _currentToolhead.ParkZDistance;
+            double Z = _currentToolhead._z.Position + _currentToolhead.ParkZDistance;
 
             MoveToPoint(X, Y, Z, true);
         }
