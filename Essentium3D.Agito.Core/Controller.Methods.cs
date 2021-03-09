@@ -1,4 +1,5 @@
-﻿using AAComm.Services;
+﻿using System;
+using AAComm.Services;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using System.Linq;
@@ -120,7 +121,10 @@ namespace Essentium3D.Agito.Core
         /// <param name="register"></param>
         public T GetRegister<T>(string register) => Messenger.GetRegister<T>(register);
 
+        public void LoadUserProgram(string upPath, Action<int> onProgress = null, Action<string> onEnd = null)
+        {
+            Messenger.LoadUserProgram(upPath, onProgress, onEnd);
+        }
 
-        
     }
 }

@@ -901,5 +901,51 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             this.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
 
         }
+
+        public bool up101Done { get; internal set; }
+        public bool up103Done { get; internal set; }
+
+        public void LoadUserProgram(string upPath101, string upPath103)
+        {
+            StopDataBack();
+            StopRefreshData();
+            Controller0.Messenger.SendCommand("ProgHaltAll");
+            Controller2.Messenger.SendCommand("ProgHaltAll");
+            AbortAll();
+            Controller0Axes.ForEach(a => a.Disable());
+            Controller2Axes.ForEach(a => a.Disable());
+            Thread.Sleep(1000);
+            AbortAll();
+            Controller0Axes.ForEach(a => a.Disable());
+            Controller2Axes.ForEach(a => a.Disable());
+            Thread.Sleep(4000);
+
+            up101Done = false;
+            up103Done = false;
+
+            Controller0.LoadUserProgram(upPath101, onEnd: delegate(string s)
+            {
+                if (s == "")
+                {
+                    Controller0.UPManager.HaltAll();
+                    Controller0.UPManager.ResetAll();
+                    Controller0.UPManager.RunMainTask();
+                    up101Done = true;
+                }
+                Logger.WriteLine($"UP Download 101 Done {s}");
+            });
+
+            Controller2.LoadUserProgram(upPath103, onEnd: delegate (string s)
+            {
+                if (s == "")
+                {
+                    Controller2.UPManager.HaltAll();
+                    Controller2.UPManager.ResetAll();
+                    Controller2.UPManager.RunMainTask();
+                    up103Done = true;
+                }
+                Logger.WriteLine($"UP Download 103 Done {s}");
+            });
+        }
     }
 }
