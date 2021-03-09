@@ -403,16 +403,46 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void HomeAll()
         {
-            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
-            SyncAxes_Disable();
-            SyncAxes_Home();
-            Z1.Home();
-            Thread.Sleep(ProductParameters.HomeWaitZ);
-            foreach (AgitoMainAxis axis in MainAxes)
+            // Synced motion down to first home flag.
+            bool syncedHomeFlag = false;
+            Z1.MoveRelative(Directions.POSITIVE, 700, 25);
+            while (Z1.IsInMotion)
             {
-                if (axis == Z1)
-                    continue;
-                axis.Home();
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+
+                if (StatReg.HOME_SWITCH_ENABLED.HasFlag(((AgitoToolHeadAlarms)HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegZ.Value))
+                {
+                    syncedHomeFlag = true;
+                    Z1.Stop();
+                    return;
+                }
+
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            if(syncedHomeFlag == false)
+            {
+
+            }
+            else
+            {
+                // Move back up off home flag from synced home. 
+                Z1.MoveRelative(Directions.NEGATIVE, 5, 25);
+
+                // De-Synced homing routine.
+                HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+                SyncAxes_Disable();
+                SyncAxes_Home();
+                Z1.Home();
+                Thread.Sleep(ProductParameters.HomeWaitZ);
+                foreach (AgitoMainAxis axis in MainAxes)
+                {
+                    if (axis == Z1)
+                        continue;
+                    axis.Home();
+                }
             }
         }
 
