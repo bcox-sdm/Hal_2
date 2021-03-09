@@ -428,8 +428,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             else
             {
+                syncedHomeFlag = false;
+
                 // Move back up off home flag from synced home. 
                 Z1.MoveRelative(Directions.NEGATIVE, 5, 25);
+                while (Z1.IsInMotion)
+                {
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+                }
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
 
                 // De-Synced homing routine.
                 HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
