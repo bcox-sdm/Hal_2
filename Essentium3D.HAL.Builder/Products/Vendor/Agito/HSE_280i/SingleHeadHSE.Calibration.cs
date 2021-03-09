@@ -1538,7 +1538,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 sw.Stop();
 
                 // print info
-                Console.WriteLine("Offsets:");
+                Console.WriteLine("Centers:");
+                Console.WriteLine($"T0: {xT0:F3} {yT0:F3} {zT0:F3}");
+                Console.WriteLine($"T1: {xT1:F3} {yT1:F3} {zT1:F3}");
+                Console.WriteLine("Offsets (T1 - T0):");
                 Console.WriteLine($"x: {xT1 - xT0}");
                 Console.WriteLine($"y: {yT1 - yT0}");
                 Console.WriteLine($"z: {zT1 - zT0}");
@@ -1613,6 +1616,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1)
         {
+            _mreCalibration.Set();
+
             (double startX, double startY, double startZ) = startCord;
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
@@ -1627,7 +1632,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move Everything to park
-            Console.WriteLine("Moving Z Down");
+            Console.WriteLine($"Moving Z Down by {BedFindParameters.BedLevelingZSafeDistance:F2}");
             Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             while (Z1.IsInMotion)
@@ -1643,26 +1648,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
             }
 
-            while (_toolHeads.All(t => t.IsInMotion))
+            while (_toolHeads.Any(t => t.IsInMotion))
             {
                 if (!_mreCalibration.WaitOne(100))
                     return double.NaN;
             }
 
-            Console.WriteLine("Heating T0");
+            Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
 
             // heat hozzle to reference temp to account for thermal expansion
             currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
             currentToolhead._heater.Enable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) > 10.0)
             {
                 if (!_mreCalibration.WaitOne(100))
                     return double.NaN;
             }
 
-            Console.WriteLine("Moving head to start");
+            Console.WriteLine($"Moving head to start {startX:F2} {startY:F2}");
             currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
 
@@ -1672,7 +1677,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return double.NaN;
             }
 
-            Console.WriteLine("Moving Z to start");
+            Console.WriteLine($"Moving Z to start {startZ:F3}");
             Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
             while (Z1.IsInMotion)
@@ -1705,7 +1710,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _currentToolhead.TriggerDistance = 0;
 
-            Console.WriteLine("Moving Z to start");
+            Console.WriteLine($"Moving Z to start {startZ:F3}");
             Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
             while (Z1.IsInMotion)
@@ -1738,7 +1743,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             SetDefaultLimits();
 
-            Console.WriteLine("Moving Z to start");
+            Console.WriteLine("Moving Z to start {startZ:F3}");
             Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
             while (Z1.IsInMotion)
@@ -1748,7 +1753,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move Everything to park
-            Console.WriteLine("Moving Z Down");
+            Console.WriteLine($"Moving Z Down by {BedFindParameters.BedLevelingZSafeDistance:F2}");
             Z1.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             while (Z1.IsInMotion)
@@ -1764,7 +1769,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 t.Y.MoveAbsolute(t.DefaultConfiguration.Park_Y, BedFindParameters.BedLevelingXYSpeed);
             }
 
-            while (_toolHeads.All(t => t.IsInMotion))
+            while (_toolHeads.Any(t => t.IsInMotion))
             {
                 if (!_mreCalibration.WaitOne(100))
                     return double.NaN;
