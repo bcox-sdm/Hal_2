@@ -1,7 +1,17 @@
-﻿using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Algorithms.BedLeveling;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
+using MathNet.Numerics.LinearAlgebra;
+using MathNet.Numerics.LinearAlgebra.Double;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,16 +19,6 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
-using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
-using Essentium3D.ModelLibrary.Printer.Client;
-using MathNet.Numerics.LinearAlgebra;
-using MathNet.Numerics.LinearAlgebra.Double;
-using Essentium3D.ModelLibrary;
-using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
-using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -560,7 +560,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             (double incX, double incY) = increments;
             (int numX, int numY) = nxn;
 
-            List<(double, double, double)> rawSamples = new List<(double, double, double)>();
+            List<(double, double, double, TriggerSourceType)> rawSamples = new List<(double, double, double, TriggerSourceType)>();
             List<(double, double, double)> avgSamples = new List<(double, double, double)>();
 
             Matrix<double> samples = new DenseMatrix(numY, numX);
@@ -688,6 +688,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         Console.WriteLine("Done");
 
                         double sample = GetCalibrationTouchSample();
+                        TriggerSourceType source = GetCalibrationTouchSource();
 
                         Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3}");
 
@@ -695,7 +696,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         cumsum += sample;
 
                         // add to sample list
-                        rawSamples.Add((xc, yc, sample));
+                        rawSamples.Add((xc, yc, sample, source));
 
                         if (x % 2 == 0)
                         {
@@ -1198,76 +1199,38 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // X linear probe
             _currentCalibrationStage = 0;
 
-            List<(double, double, double)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
             
             // Y linear probe
             _currentCalibrationStage = 1;
 
-            List<(double, double, double)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
             // calculate results
 
-            double diffCutoff = 0.15;
-
             double xMaxZ = xResult.Select(p => p.Item3).Max();
             double yMaxZ = yResult.Select(p => p.Item3).Max();
             double maxSample = Math.Max(xMaxZ, yMaxZ);
-
-            int xRisingIdx = -1;
-            int xFallingIdx = -1;
-            int yRisingIdx = -1;
-            int yFallingIdx = -1;
-            double prevX = xResult.First().Item3;
-            double prevY = yResult.First().Item3;
+            
             double xc, yc;
+            
+            // search for edges
+            List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4 == TriggerSourceType.SOURCE_CALIBRATION).ToList();
+            List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4 == TriggerSourceType.SOURCE_CALIBRATION).ToList();
 
-            try
+            if (xButtonProbes.Count >= 2 && yButtonProbes.Count >= 2)
             {
-                // search for edges
-                for (int i = 0; i < xResult.Count; i++)
-                {
-                    double currentX = xResult[i].Item3;
-                    double currentY = yResult[i].Item3;
+                double xWidth = xButtonProbes.Select(p => p.Item1).Max() - xButtonProbes.Select(p => p.Item1).Min();
+                xc = xButtonProbes.Select(p => p.Item1).Min() + xWidth / 2.0;
 
-                    // rising edge
-                    if ((currentX - prevX) > diffCutoff && xRisingIdx == -1)
-                    {
-                        xRisingIdx = i - 1;
-                    }
-
-                    if ((currentY - prevY) > diffCutoff && yRisingIdx == -1)
-                    {
-                        yRisingIdx = i - 1;
-                    }
-
-                    // falling edge
-                    if ((prevX - currentX) > diffCutoff && xFallingIdx == -1)
-                    {
-                        xFallingIdx = i;
-                    }
-
-                    if ((prevY - currentY) > diffCutoff && yFallingIdx == -1)
-                    {
-                        yFallingIdx = i;
-                    }
-
-                    prevX = currentX;
-                    prevY = currentY;
-                }
-
-                double xWidth = xResult[xFallingIdx].Item1 - xResult[xRisingIdx].Item1;
-                xc = xResult[xRisingIdx].Item1 + xWidth / 2.0;
-
-                double yWidth = yResult[yFallingIdx].Item2 - yResult[yRisingIdx].Item2;
-                yc = yResult[yRisingIdx].Item2 + yWidth / 2.0;
-
-
+                double yWidth = yButtonProbes.Select(p => p.Item2).Max() - yButtonProbes.Select(p => p.Item2).Min();
+                yc = yButtonProbes.Select(p => p.Item2).Min() + yWidth / 2.0;
             }
-            catch (ArgumentOutOfRangeException)
+            else
             {
                 Logger.WriteLine("Calibration Failed to find sensor edge");
                 xc = double.NaN;
@@ -1275,7 +1238,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move Everything Back
-
             currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             while (currentToolhead._z.IsInMotion)
@@ -1318,7 +1280,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // X linear probe
             _currentCalibrationStage = 0;
 
-            List<(double, double, double)> xResult = GridProbe((startX, startY - 0.25, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX, startY - 0.25, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
 
