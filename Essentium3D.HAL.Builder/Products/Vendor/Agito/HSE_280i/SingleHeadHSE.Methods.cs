@@ -403,43 +403,60 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void HomeAll()
         {
-            // Synced motion down to first home flag.
+            _mreCalibration.Set();
+
+            // Open up limits - TODO: reset limits on any exit. 
+            Z1.SetPositionLimits(0, 10000);
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+
+            //Synced motion down to first home flag.
             bool syncedHomeFlag = false;
             Z1.MoveRelative(Directions.POSITIVE, 700, 25);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
+                bool z1FlagStatus = ((AgitoToolHeadAlarms)HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegZ.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                Logger.WriteLine("Z1 Flag Status: " + z1FlagStatus.ToString());
 
-                if (StatReg.HOME_SWITCH_ENABLED.HasFlag(((AgitoToolHeadAlarms)HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegZ.Value))
+                if (z1FlagStatus)
                 {
+                    Logger.WriteLine("Hit flag, Stopped");
                     syncedHomeFlag = true;
                     Z1.Stop();
-                    return;
+                    while (Z1.IsInMotion)
+                    {
+                        Logger.WriteLine("Waiting for Z1 to stop");
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                    }
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
                 }
-
             }
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            if(syncedHomeFlag == false)
+            if (syncedHomeFlag == false)
             {
 
             }
             else
             {
-                syncedHomeFlag = false;
-
                 // Move back up off home flag from synced home. 
-                Z1.MoveRelative(Directions.NEGATIVE, 5, 25);
+                Z1.MoveRelative(Directions.NEGATIVE, 10, 25);
                 while (Z1.IsInMotion)
                 {
+                    Logger.WriteLine("Moving up off flags");
                     if (_mreCalibration.WaitOne(100) == false)
                         return;
                 }
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
 
+                Logger.WriteLine("Starting De-synced homing sequence.");
                 // De-Synced homing routine.
                 HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
                 SyncAxes_Disable();
