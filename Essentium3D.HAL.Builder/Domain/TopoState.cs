@@ -9,6 +9,8 @@ namespace Essentium3D.HAL.Builder.Domain
     public enum TopoState
     {
         Disabled = 0,
-        Enabled = 1
+        Enabled = 1,
+        SetToT0 = 2,
+        SetToT1 = 3
     }
 }

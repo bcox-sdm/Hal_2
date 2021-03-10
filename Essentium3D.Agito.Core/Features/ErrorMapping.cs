@@ -12,7 +12,8 @@ namespace Essentium3D.Agito.Core.Features
         Messenger _messenger;
         MapType _desiredMapType;
         Axis _axis;
-        int time4EnableDisable = 300;
+        int time4EnableDisable = 100;
+        int _tableStartIndex = 1;
 
         #region Properties
         /// <summary>
@@ -223,15 +224,10 @@ namespace Essentium3D.Agito.Core.Features
             //}
             set
             {
-                int tableStartIndex = 0;
-                // If setting map for tool head 1, strat writing to the 1000 index in the table.
-                if (currentHead == 1)
-                    tableStartIndex = 999;
-
                 for (int i = 0; i < value.Length; i++)
                 {
                     int tableVal = _axis.ConvertToCounts(value[i]);
-                    int tableIndex = tableStartIndex + i + 1;
+                    int tableIndex = _tableStartIndex + i;
                     _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", tableVal, _axis.PortIdChar);
                 }
             }
@@ -276,7 +272,7 @@ namespace Essentium3D.Agito.Core.Features
                 return 2;
             else
             {
-                _axis.Disable();
+                Type = MapType.NoMapping;
                 Thread.Sleep(time4EnableDisable);
 
                 _desiredMapType = MapType.Mapping_1D;
@@ -289,7 +285,6 @@ namespace Essentium3D.Agito.Core.Features
 
                 Type = _desiredMapType; // Enables the map
 
-                _axis.Enable();
                 return 3;
             }
         }
@@ -312,7 +307,7 @@ namespace Essentium3D.Agito.Core.Features
                 return 2;
             else
             {
-                _axis.Disable();
+                Type = MapType.NoMapping;
                 Thread.Sleep(time4EnableDisable);
 
                 _desiredMapType = MapType.Mapping_2D;
@@ -330,7 +325,6 @@ namespace Essentium3D.Agito.Core.Features
                 
                 Type = _desiredMapType; // Enables the map
 
-                _axis.Enable();
                 return 3;
             }
         }
@@ -344,7 +338,7 @@ namespace Essentium3D.Agito.Core.Features
         /// <param name="ErrMapEncoder3"></param>
         /// <param name="RowMajorArr"></param>
         /// <returns></returns>
-        public int ThreeD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, ErrorMapInputs ErrMapEncoder3, double[] RowMajorArr, bool decayThirdDim = true)
+        public int ThreeD(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, ErrorMapInputs ErrMapEncoder3, double[] RowMajorArr, int tableStartIndex = 1, bool decayThirdDim = true)
         {
             int enc3RowNum = 1;
             // Take into account if we are recieving the entire 3D error map or just the 2D protion of it. 
@@ -359,7 +353,7 @@ namespace Essentium3D.Agito.Core.Features
                 return 2;
             else
             {
-                _axis.Disable();
+                Type = MapType.NoMapping;
                 Thread.Sleep(time4EnableDisable);
 
                 _desiredMapType = MapType.Mapping_3D;
@@ -377,6 +371,8 @@ namespace Essentium3D.Agito.Core.Features
                 StartPosition_3 = ErrMapEncoder3.StartPos;
                 NumberOfRows_3 = ErrMapEncoder3.NumberOfRows;
                 Increment_3 = ErrMapEncoder3.Increment;
+
+                _tableStartIndex = tableStartIndex;
 
                 if (decayThirdDim)
                 {
@@ -396,28 +392,20 @@ namespace Essentium3D.Agito.Core.Features
 
                 Type = _desiredMapType; // Enables the map
 
-                _axis.Enable();
                 return 3;
             }
         }
         
         public void Enable()
         {
-            _axis.Disable();
-            Thread.Sleep(time4EnableDisable);
             Type = _desiredMapType;
-            _axis.Enable();
-            Thread.Sleep(time4EnableDisable);
             IsTopoEnabled = true;
         }
 
         public void Disable()
         {
-            _axis.Disable();
-            Thread.Sleep(time4EnableDisable);
+
             Type = MapType.NoMapping;
-            _axis.Enable();
-            Thread.Sleep(time4EnableDisable);
             IsTopoEnabled = false;
         }
 

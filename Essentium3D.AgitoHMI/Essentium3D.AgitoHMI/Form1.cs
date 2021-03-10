@@ -1202,19 +1202,13 @@ namespace Essentium3D.AgitoHMI
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
-            {
-                product.TopoEnable = TopoState.Enabled;
-                //Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
-            }
+                product.TopoEnable = TopoState.SetToT0;
         }
 
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT1_Topo.Checked)
-            {
-                product.TopoEnable = TopoState.Enabled;
-                //Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
-            }
+                product.TopoEnable = TopoState.SetToT1;
         }
 
         private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)

@@ -41,7 +41,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double ZTopoDisipationPos { get; set; }
 		[JsonProperty(Required = Required.Always)]
         public double MappingMinZ { get; set; }
-		[JsonProperty(Required = Required.Always)]
+        [JsonProperty(Required = Required.Always)]
+        public int ErrMapStartIndexT0 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int ErrMapStartIndexT1 { get; set; }
+        [JsonProperty(Required = Required.Always)]
         public double BedLevelMinZ { get; set; }
 		[JsonProperty(Required = Required.Always)]
         public float[] z1ScrewCrdnts { get; set; }

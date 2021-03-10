@@ -294,17 +294,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Enables or disables topo
         /// </summary>
-        //bool TopoEnable { get; set; }
         TopoState TopoEnable { get; set;}
         /// <summary>
         /// Set the topo disipation distance.
         /// </summary>
         double TopoDisipationDistance { get; set; }
-        /// <summary>
-        /// /// Read stored values from config and send to controller for topo
-        /// </summary>
-        /// <param name="toolHead"></param>
-        void TopoDataWrite(int toolHead = 0); // I think get rid of this.
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file.
         /// </summary>
