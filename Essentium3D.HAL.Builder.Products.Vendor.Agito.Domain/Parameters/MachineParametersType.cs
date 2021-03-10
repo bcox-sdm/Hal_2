@@ -18,6 +18,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 		 public double PhaseZ3 { get; set; }
         [JsonProperty(Required = Required.Always)] 
 		 public double ZHomePosition { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double ZHomeSpeed { get; set; }
         [JsonProperty(Required = Required.Always)] 
 		 public double ZMinLimit { get;  set; }
         [JsonProperty(Required = Required.Always)] 

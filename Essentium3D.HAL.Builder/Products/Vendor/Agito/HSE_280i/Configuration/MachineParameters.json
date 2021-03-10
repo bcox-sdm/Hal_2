@@ -2,6 +2,7 @@
   "PhaseZ2": 0.0,
   "PhaseZ3": 0.0,
   "ZHomePosition": 600.0,
+  "ZHomeSpeed": 25,
   "ZMinLimit": -5.0,
   "ZMaxLimit": 605.0,
   "TouchFastSpeed": 5.0,
