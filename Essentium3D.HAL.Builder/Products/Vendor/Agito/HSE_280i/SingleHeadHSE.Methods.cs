@@ -8,6 +8,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
@@ -422,8 +423,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                
                 bool z1HomeFlagStatus = ((AgitoToolHeadAlarms)HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegZ.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                bool z2HomeFlagStatus = StatusHandler.BedStatus.HomingStatZ2.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                bool z3HomeFlagStatus = StatusHandler.BedStatus.HomingStatZ3.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                AgitoStatusItem<StatReg> StatRegZ2 = new AgitoStatusItem<StatReg>(Z2, "StatReg", x => (StatReg)x);
+                AgitoStatusItem<StatReg> StatRegZ3 = new AgitoStatusItem<StatReg>(Z3, "StatReg", x => (StatReg)x);
+                bool z2HomeFlagStatus = StatRegZ2.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z3HomeFlagStatus = StatRegZ3.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
 
                 Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
                 Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
@@ -436,7 +439,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Z1.Stop();
                     while (Z1.IsInMotion)
                     {
-                        Logger.WriteLine("Waiting for Z1 to stop");
+                        Logger.WriteLine("Waiting for Z to stop");
                         if (_mreCalibration.WaitOne(100) == false)
                             return;
                     }
@@ -451,20 +454,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 string message = "Error on Synced Homing. Home did not complete Homing.";
                 Logger.WriteLine(message);
-                (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNCED_HOMING_ERROR, message));
+                //(HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNCED_HOMING_ERROR, message));
             }
             else
             {
                 // Move back up off home flag from synced home. 
-                Z1.MoveRelative(Directions.NEGATIVE, 10, MachineParameters.ZHomeSpeed);
-                while (Z1.IsInMotion)
-                {
-                    Logger.WriteLine("Moving up off flags");
-                    if (_mreCalibration.WaitOne(100) == false)
-                        return;
-                }
-                if (_mreCalibration.WaitOne(100) == false)
-                    return;
+                //Z1.MoveRelative(Directions.NEGATIVE, 10, MachineParameters.ZHomeSpeed);
+                //while (Z1.IsInMotion)
+                //{
+                //    Logger.WriteLine("Moving up off flags");
+                //    if (_mreCalibration.WaitOne(100) == false)
+                //        return;
+                //}
+                //if (_mreCalibration.WaitOne(100) == false)
+                //    return;
 
                 Logger.WriteLine("Starting De-synced homing sequence.");
                 // De-Synced homing routine.
