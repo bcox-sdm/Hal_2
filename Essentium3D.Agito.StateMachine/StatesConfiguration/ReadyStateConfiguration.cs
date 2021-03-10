@@ -72,6 +72,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             try
             {
+                _product.ToolHeads[0].Heater.Disable();
+                _product.ToolHeads[1].Heater.Disable();
                 _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
                 _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
                 _machine.Fire(MainTrigger.GoToStandby);

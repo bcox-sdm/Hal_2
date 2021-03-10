@@ -42,15 +42,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
-                var thAlarm0 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]);
-                var thAlarm1 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[1]);
+                AgitoToolHeadAlarms thAlarm0 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]);
+                AgitoToolHeadAlarms thAlarm1 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[1]);
 
                 Console.WriteLine($"{thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)}");
 
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
                 {
                     Logger.WriteLine("Commutating Axes");
                     _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
@@ -71,15 +71,16 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
                 {
                     Logger.WriteLine("Commutation was not successful!");
                     _product.Halt();
                     _machine.Fire(MainTrigger.CriticalError);
                     return;
                 }
-                    _product.HomeAll();
+                
+                _product.HomeAll();
 
                 while (_product.IsHoming)
                 {

@@ -40,6 +40,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _product.AbortAll();
                     _machine.Fire(MainTrigger.CriticalError);
                 };
+
+                _product.ToolHeads[0].Heater.Disable();
+                _product.ToolHeads[1].Heater.Disable();
+                _product.ToolHeads[0].Heater.SetTemp(0);
+                _product.ToolHeads[1].Heater.SetTemp(0);
             }
             catch (Exception ex)
             {
