@@ -32,8 +32,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 .OnEntry(OnEntry)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.PrintDone, OnPrintDone)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -45,7 +43,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             {
                 _product.RecoverMachine();
                 _product.CheckSystem();
-                _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
             {
@@ -85,16 +82,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 Logger.WriteLine($"{ex} {ex.StackTrace}");
                 _machine.Fire(MainTrigger.CriticalError);
             }
-        }
-
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In Standby OnActivate");
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In Standby OnDeactivate");
         }
 
         private static void OnExit()

@@ -4,6 +4,7 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
+using System.Threading;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -46,9 +47,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
-            _product.ResetAxes();
-            _product.RecoverMachine();
             _product.ResetLatchedErrors();
+            _product.RecoverMachine();
+            Thread.Sleep(500);
             Logger.WriteLine("In Recovery OnExit");
         }
     }

@@ -1,15 +1,14 @@
-﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -42,6 +41,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                _product.HAL_EventHandler.DisableEvents |= HAL.Builder.Domain.HSE_Events.CRITICAL_EVENT;
                 (_product as DualHeadHSE)?.Park();
 
                 while (_product.IsMoving)
@@ -62,6 +62,17 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In OpenDoor OnExit");
             
             _product.Halt();
+
+            Thread.Sleep(1000);
+
+            _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+
+            _product.RecoverMachine();
+            _product.ResetLatchedErrors();
+            _product.CheckSystem();
+
+            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.CRITICAL_EVENT;
         }
     }
 }

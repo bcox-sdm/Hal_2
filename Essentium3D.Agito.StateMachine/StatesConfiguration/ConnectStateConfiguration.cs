@@ -48,28 +48,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 _product.StartRefreshData();
 
-                //if (_product.CheckFaults()) //if Error: UnderVoltage, Commutation, Etc.
-                //{
-                //    //Notify Error to user
-                //    _machine.Fire(MainTrigger.TurnOff);
-                //}
-
-                // TODO: Load Parameters to Axis
-                // _product.DownloadConfiguration(); //This are modified on each session and they should be persistent for the next session
-                //          Software limits.
-                //          Homing values.
-
-
-                //{
-                //    // TODO: Automatic Handling of KNOWN ERROR 
-                //    // if x y under-voltage throw exception with fuse error
-                //    // if all axes under-voltage throw exception estop press 
-                //    // if known error is abort, if not is turning off
-                //    //var errorList = JALOPYPrintController.ReadFaults();
-                //    //if (errorList.Count == 0) {}
-                //    _machine.Fire(MainTrigger.Abort);
-                //}
-
                 Logger.WriteLine("Connected");
                 _machine.Fire(MainTrigger.Start);
 

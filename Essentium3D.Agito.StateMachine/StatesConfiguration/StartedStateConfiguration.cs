@@ -1,11 +1,10 @@
-﻿using System;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
+using System;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -19,7 +18,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product = routines;
             _machine = machine;
             _machine.Configure(MainState.STARTED)
-                .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.Home, MainState.STARTED_HOMING)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
@@ -33,8 +31,20 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             try
             {
-                _product.RecoverMachine();
+                _product.PrepareMachine();
                 _product.CheckSystem();
+
+                _product.HAL_EventHandler.CriticalEvent += (e, s) =>
+                {
+                    Console.WriteLine($"{s.Event} {s.Location} {s.Message}");
+                    _product.AbortAll();
+                    _machine.Fire(MainTrigger.CriticalError);
+                };
+
+                _product.ToolHeads[0].Heater.Disable();
+                _product.ToolHeads[1].Heater.Disable();
+                _product.ToolHeads[0].Heater.SetTemp(0);
+                _product.ToolHeads[1].Heater.SetTemp(0);
             }
             catch (Exception ex)
             {
