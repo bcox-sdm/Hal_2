@@ -3,32 +3,30 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.Agito.StateMachine.Enums;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Agito.StateMachine.States;
+using Essentium3D.Agito.StateMachine.StatesConfiguration;
+using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Framework.ModelLibrary.Printer;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.Framework.ModelLibrary.Printer.Interface;
+using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Enums;
+using Essentium3D.ModelLibrary.Printer.PrinterHandler;
 using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Essentium3D.Agito.StateMachine.States;
-using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
-using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary;
-using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.ModelLibrary.Printer.PrinterHandler;
-using Essentium3D.Agito.StateMachine.StatesConfiguration;
-using Essentium3D.Agito.StateMachine.Triggers;
-using Essentium3D.Framework.ModelLibrary.Printer;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
-using Essentium3D.ModelLibrary.Printer.Enums;
-using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 using System.Threading;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
+using System.Threading.Tasks;
+using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
 namespace Essentium3D.Agito.StateMachine.Process
-{    
+{
     public partial class PrintProcess : IPrinterMethods
     {
         #region Fields
@@ -364,17 +362,12 @@ namespace Essentium3D.Agito.StateMachine.Process
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("EndUtilityMode in correct state");
-                _product.CheckSystem();
 
-                while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError)
+                while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError || _product.HAL_EventHandler.ToolHeadAlarmsList[1].isAxisError)
                 {
                     Logger.WriteLine("DoorOpen Check");
                     Thread.Sleep(1000);
-                    _product.CheckSystem();
                 }
-
-                _product.RecoverMachine();
-                _product.CheckSystem();
 
                 Fire(MainTrigger.GoToReady);
             }
@@ -927,10 +920,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("Utility Exit in correct state");
-                _product.CheckSystem();
 
-                //while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError)
-                while(StatReg.VBUS_LOW_WARNING.HasFlag(((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value))
+                while(((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
                 {
                     Logger.WriteLine("DoorOpen Check");
                     Thread.Sleep(200);
