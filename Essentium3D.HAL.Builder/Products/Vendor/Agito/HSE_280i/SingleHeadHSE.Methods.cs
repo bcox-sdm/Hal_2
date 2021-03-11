@@ -463,23 +463,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 SyncAxes_Disable();
                 SyncAxes_Home();
                 Z1.Home();
-                Thread.Sleep(ProductParameters.HomeWaitZ);
                 foreach (AgitoMainAxis axis in MainAxes)
                 {
                     if (axis == Z1)
                         continue;
                     axis.Home();
                 }
-            }
-            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
-            {
-                Logger.WriteLine("Waiting for axes to stop");
+                while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
+                {
+                    Logger.WriteLine("Waiting for axes to stop");
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+                }
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
+                
+                SetDefaultLimits();
             }
-            if (_mreCalibration.WaitOne(100) == false)
-                return;
-            SetDefaultLimits();
         }
 
         /// <summary>
