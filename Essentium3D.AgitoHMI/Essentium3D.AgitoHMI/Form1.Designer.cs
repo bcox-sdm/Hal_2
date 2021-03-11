@@ -140,6 +140,7 @@
             this.lbSyncStatus = new System.Windows.Forms.Label();
             this.label8 = new System.Windows.Forms.Label();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.btnSaveOffsets = new System.Windows.Forms.Button();
             this.label15 = new System.Windows.Forms.Label();
             this.tbHoffsetT1 = new System.Windows.Forms.TextBox();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
@@ -252,7 +253,7 @@
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
-            this.btnSaveOffsets = new System.Windows.Forms.Button();
+            this.btnLoadUserPrograms = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1324,6 +1325,16 @@
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "T1 Offsets";
             // 
+            // btnSaveOffsets
+            // 
+            this.btnSaveOffsets.Location = new System.Drawing.Point(6, 112);
+            this.btnSaveOffsets.Name = "btnSaveOffsets";
+            this.btnSaveOffsets.Size = new System.Drawing.Size(87, 23);
+            this.btnSaveOffsets.TabIndex = 58;
+            this.btnSaveOffsets.Text = "Save Offsets";
+            this.btnSaveOffsets.UseVisualStyleBackColor = true;
+            this.btnSaveOffsets.Click += new System.EventHandler(this.btnSaveOffsets_Click);
+            // 
             // label15
             // 
             this.label15.AutoSize = true;
@@ -1514,6 +1525,7 @@
             // statusStripWorker
             // 
             this.statusStripWorker.WorkerReportsProgress = true;
+            this.statusStripWorker.WorkerSupportsCancellation = true;
             this.statusStripWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.MonProc);
             this.statusStripWorker.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.updateStatusBar);
             // 
@@ -2470,21 +2482,22 @@
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
             // 
-            // btnSaveOffsets
+            // btnLoadUserPrograms
             // 
-            this.btnSaveOffsets.Location = new System.Drawing.Point(6, 112);
-            this.btnSaveOffsets.Name = "btnSaveOffsets";
-            this.btnSaveOffsets.Size = new System.Drawing.Size(87, 23);
-            this.btnSaveOffsets.TabIndex = 58;
-            this.btnSaveOffsets.Text = "Save Offsets";
-            this.btnSaveOffsets.UseVisualStyleBackColor = true;
-            this.btnSaveOffsets.Click += new System.EventHandler(this.btnSaveOffsets_Click);
+            this.btnLoadUserPrograms.Location = new System.Drawing.Point(1199, 349);
+            this.btnLoadUserPrograms.Name = "btnLoadUserPrograms";
+            this.btnLoadUserPrograms.Size = new System.Drawing.Size(95, 23);
+            this.btnLoadUserPrograms.TabIndex = 95;
+            this.btnLoadUserPrograms.Text = "Load UP";
+            this.btnLoadUserPrograms.UseVisualStyleBackColor = true;
+            this.btnLoadUserPrograms.Click += new System.EventHandler(this.btnLoadUserPrograms_Click);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1347, 603);
+            this.Controls.Add(this.btnLoadUserPrograms);
             this.Controls.Add(this.bgTopoControls);
             this.Controls.Add(this.btnBedMapping);
             this.Controls.Add(this.tabControl1);
@@ -2805,6 +2818,7 @@
         private System.Windows.Forms.Button btnConnectAxes;
         private System.Windows.Forms.Button btnCommutateAxes;
         private System.Windows.Forms.Button btnSaveOffsets;
+        private System.Windows.Forms.Button btnLoadUserPrograms;
     }
 }
 

@@ -24,7 +24,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.CheckSystem();
         }
         public void Connect() => Fire(MainTrigger.Connect);
-        public void Halt() => Fire(MainTrigger.Halt);
+        public void Halt() => _product.Halt();
         public void Home() => Fire(MainTrigger.Home);
         public void BedLevel() => Fire(MainTrigger.BedLevel);
         public void Start() => Fire(MainTrigger.Run);
@@ -38,10 +38,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 case JogType.VELOCITY:
                     Machine.Fire(JogVelTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
                     break;
-                default:
-                    break;
             }
-            
         }
         public void Park() => Fire(MainTrigger.Park);
     }

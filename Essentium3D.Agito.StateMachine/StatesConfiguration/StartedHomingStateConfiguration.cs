@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
@@ -39,6 +42,44 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                AgitoToolHeadAlarms thAlarm0 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]);
+                AgitoToolHeadAlarms thAlarm1 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[1]);
+
+                Console.WriteLine($"{thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)}");
+
+                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    Logger.WriteLine("Commutating Axes");
+                    _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+
+                    while (((DualHeadHSE)_product).IsCommutating)
+                    {
+                        Thread.Sleep(500);
+                    }
+
+                    Console.WriteLine($"{thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)}");
+                }
+
+                Thread.Sleep(1000);
+
+                _product.CheckSystem();
+
+                Console.WriteLine($"{thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)}");
+
+                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    Logger.WriteLine("Commutation was not successful!");
+                    _product.Halt();
+                    _machine.Fire(MainTrigger.CriticalError);
+                    return;
+                }
+                
                 _product.HomeAll();
 
                 while (_product.IsHoming)
