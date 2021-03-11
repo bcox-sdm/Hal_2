@@ -108,8 +108,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 // TODO: make this a config option
                 for (int i = 0; i < 15; i++)
                 {
+                    //
+                    // motionA ---> motionB
+                    // we want to smooth the discontinuity between motionA end velocity and motionB end velocity
+                    // which is typically the same as motionB velocity or lower or 0
                     CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i).Take(1).SingleOrDefault();
                     CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 1).Take(1).SingleOrDefault();
+
+                    // make sure everything is valid and we have a continuous motion with same axes group
                     if (motionB != null && motionA != null &&
                                                         motionB.InvolvedAxes.All(motionA.InvolvedAxes.Contains) &&
                                                         motionB.InvolvedAxes.Count == motionA.InvolvedAxes.Count)
@@ -122,19 +128,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
                         double dist = Math.Sqrt(lastPos.Zip(penultimatePos, (a, b) => Math.Pow(b - a, 2)).Sum());
 
+                        // vf^2 = sqrt( penultimate )
                         double lastSpeedSq = Math.Pow(penultimateSpeed, 2);
                         double decelDist = 2.0 * (double)decel * (double)dist;
                         double ldSum = lastSpeedSq + decelDist;
                         double vf = Math.Sqrt(ldSum); // solve for best possible end velocity
 
+                        // check if it's impossible to reach the end velocity
                         if (vf > motionB.EndVelocity)
                         {
-                            double vo = Math.Sqrt(Math.Pow(motionB.EndVelocity ?? 0, 2) - 2 * decel * dist); // solve for new start velocity
-                            motionB.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
+                            // solve for new start velocity
+                            double vo = Math.Sqrt(Math.Pow(motionB.EndVelocity ?? 0, 2) - 2 * decel * dist);
+                            
+                            // don't speed up the end of the first segment
                             if (motionA.EndVelocity > (int)vo)
                             {
+                                // leave a note
+                                motionA.GcodeSource += $" ; old velocity: {motionA.EndVelocity} new velocity: {(int)vo}";
+
                                 motionA.EndVelocity = (int)vo;
                             }
+
+                            // leave a note
+                            motionB.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
+
+                            // we can increase this velocity to reduce the decel jump
                             motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
                         }
                         else
