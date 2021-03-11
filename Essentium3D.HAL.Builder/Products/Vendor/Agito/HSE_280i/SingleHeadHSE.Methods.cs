@@ -404,52 +404,51 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void HomeAll()
         {
-            _mreCalibration.Set();
- 
-            Z1.SetPositionLimits(0, 10000);
-            if (_mreCalibration.WaitOne(100) == false)
-                return;
-
-            //Synced motion down to first home flag.
             bool syncedHomeFlag = false;
-            Z1.MoveRelative(Directions.POSITIVE, 700, MachineParameters.ZHomeSpeed);
-            while (Z1.IsInMotion)
+            if (!MachineParameters.SkipSyncedZHome)
             {
+                _mreCalibration.Set();
+
+                Z1.SetPositionLimits(0, 10000);
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
 
-
-                StatReg Z1Fast = (StatReg)Controller0.GetRegister<int>("CStatReg");
-                StatReg Z2Fast = (StatReg)Controller2.GetRegister<int>("AStatReg");
-                StatReg Z3Fast = (StatReg)Controller2.GetRegister<int>("BStatReg");
-
-                bool z1HomeFlagStatus = Z1Fast.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                bool z2HomeFlagStatus = Z2Fast.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                bool z3HomeFlagStatus = Z3Fast.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-
-                Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
-                Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
-                Logger.WriteLine("Z3 Flag Status: " + z3HomeFlagStatus.ToString());
-
-                if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                //Synced motion down to first home flag.
+                Z1.MoveRelative(Directions.POSITIVE, 700, MachineParameters.ZHomeSpeed);
+                while (Z1.IsInMotion)
                 {
-                    Logger.WriteLine("Hit flag, Stopped");
-                    syncedHomeFlag = true;
-                    Z1.Stop();
-                    while (Z1.IsInMotion)
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    bool z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+
+                    Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
+                    Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
+                    Logger.WriteLine("Z3 Flag Status: " + z3HomeFlagStatus.ToString());
+
+                    if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
                     {
-                        Logger.WriteLine("Waiting for Z to stop");
+                        Logger.WriteLine("Hit flag, Stopped");
+                        syncedHomeFlag = true;
+                        Z1.Stop();
+                        while (Z1.IsInMotion)
+                        {
+                            Logger.WriteLine("Waiting for Z to stop");
+                            if (_mreCalibration.WaitOne(100) == false)
+                                return;
+                        }
                         if (_mreCalibration.WaitOne(100) == false)
                             return;
                     }
-                    if (_mreCalibration.WaitOne(100) == false)
-                        return;
                 }
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
-                return;
 
-            if (syncedHomeFlag == false)
+            // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
+            if (syncedHomeFlag == false && !MachineParameters.SkipSyncedZHome)
             {
                 string message = "Error on Synced Homing. Home did not complete Homing.";
                 Logger.WriteLine(message);
@@ -463,6 +462,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 SyncAxes_Disable();
                 SyncAxes_Home();
                 Z1.Home();
+
+                // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes. 
+                if (MachineParameters.SkipSyncedZHome)
+                    Thread.Sleep(ProductParameters.HomeWaitZ);
+
                 foreach (AgitoMainAxis axis in MainAxes)
                 {
                     if (axis == Z1)
