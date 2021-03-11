@@ -13,7 +13,6 @@ namespace Essentium3D.Agito.Core.Features
         MapType _desiredMapType;
         Axis _axis;
         int time4EnableDisable = 100;
-        int _tableStartIndex = 1;
 
         #region Properties
         /// <summary>
@@ -207,6 +206,17 @@ namespace Essentium3D.Agito.Core.Features
                 _messenger.SetParameter<int>($"MapPosGap[3]", (int)value, _axis.PortIdChar);
             }
         }
+        public int TableStartIndex
+        {
+            get
+            {
+                return (int)_messenger.GetParameter<int>($"MapStartIndex", _axis.PortIdChar);
+            }
+            set
+            {
+                _messenger.SetParameter<int>($"MapStartIndex", (int)value, _axis.PortIdChar);
+            }
+        }
         /// <summary>
         /// Populates the Error map table.
         /// </summary>
@@ -224,10 +234,12 @@ namespace Essentium3D.Agito.Core.Features
             //}
             set
             {
+                int tableStartIndex = TableStartIndex;
+
                 for (int i = 0; i < value.Length; i++)
                 {
                     int tableVal = _axis.ConvertToCounts(value[i]);
-                    int tableIndex = _tableStartIndex + i;
+                    int tableIndex = tableStartIndex + i;
                     _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", tableVal, _axis.PortIdChar);
                 }
             }
@@ -372,7 +384,7 @@ namespace Essentium3D.Agito.Core.Features
                 NumberOfRows_3 = ErrMapEncoder3.NumberOfRows;
                 Increment_3 = ErrMapEncoder3.Increment;
 
-                _tableStartIndex = tableStartIndex;
+                TableStartIndex = tableStartIndex;
 
                 if (decayThirdDim)
                 {

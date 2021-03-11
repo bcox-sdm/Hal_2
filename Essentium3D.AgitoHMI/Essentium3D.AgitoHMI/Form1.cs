@@ -891,7 +891,7 @@ namespace Essentium3D.AgitoHMI
                             EnableUIButtons(true);
                     }
                     // Update topo buttons 
-                    CheckTopoState();
+                    //CheckTopoState();
 
                 }
             }
