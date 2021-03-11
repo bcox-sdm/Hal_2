@@ -405,13 +405,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void HomeAll()
         {
             _mreCalibration.Set();
-
-            // Open up limits - TODO: reset limits on any exit. 
+ 
             Z1.SetPositionLimits(0, 10000);
             if (_mreCalibration.WaitOne(100) == false)
                 return;
-
-
 
             //Synced motion down to first home flag.
             bool syncedHomeFlag = false;
@@ -421,12 +418,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
 
-               
-                bool z1HomeFlagStatus = ((AgitoToolHeadAlarms)HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegZ.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                AgitoStatusItem<StatReg> StatRegZ2 = new AgitoStatusItem<StatReg>(Z2, "StatReg", x => (StatReg)x);
-                AgitoStatusItem<StatReg> StatRegZ3 = new AgitoStatusItem<StatReg>(Z3, "StatReg", x => (StatReg)x);
-                bool z2HomeFlagStatus = StatRegZ2.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                bool z3HomeFlagStatus = StatRegZ3.Value.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+
+                StatReg Z1Fast = (StatReg)Controller0.GetRegister<int>("CStatReg");
+                StatReg Z2Fast = (StatReg)Controller2.GetRegister<int>("AStatReg");
+                StatReg Z3Fast = (StatReg)Controller2.GetRegister<int>("BStatReg");
+
+                bool z1HomeFlagStatus = Z1Fast.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z2HomeFlagStatus = Z2Fast.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z3HomeFlagStatus = Z3Fast.HasFlag(StatReg.HOME_SWITCH_ENABLED);
 
                 Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
                 Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
@@ -458,17 +457,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             else
             {
-                // Move back up off home flag from synced home. 
-                //Z1.MoveRelative(Directions.NEGATIVE, 10, MachineParameters.ZHomeSpeed);
-                //while (Z1.IsInMotion)
-                //{
-                //    Logger.WriteLine("Moving up off flags");
-                //    if (_mreCalibration.WaitOne(100) == false)
-                //        return;
-                //}
-                //if (_mreCalibration.WaitOne(100) == false)
-                //    return;
-
                 Logger.WriteLine("Starting De-synced homing sequence.");
                 // De-Synced homing routine.
                 HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
@@ -483,6 +471,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     axis.Home();
                 }
             }
+
+            SetDefaultLimits();
         }
 
         /// <summary>
