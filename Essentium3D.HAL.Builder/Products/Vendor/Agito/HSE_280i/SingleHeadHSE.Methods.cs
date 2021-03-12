@@ -492,6 +492,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
                 
+                // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
+                if (!IsHomeSuccessful)
+                {
+                    SyncAxes_Reset();
+                }
+
                 SetDefaultLimits();
             }
         }
