@@ -376,13 +376,21 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 Logger.WriteLine("EndUtilityMode in correct state");
 
-                while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError || _product.HAL_EventHandler.ToolHeadAlarmsList[1].isAxisError)
+                Task.Run(() =>
                 {
-                    Logger.WriteLine("DoorOpen Check");
-                    Thread.Sleep(1000);
-                }
+                    while (((AgitoToolHeadAlarms) _product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value
+                           .HasFlag(StatReg.MIN_VBUS) ||
+                           _product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError ||
+                           _product.HAL_EventHandler.ToolHeadAlarmsList[1].isAxisError)
+                    {
 
-                Fire(MainTrigger.GoToReady);
+                        Logger.WriteLine("DoorOpen Check");
+
+                        Thread.Sleep(200);
+                    }
+                    
+                    Fire(MainTrigger.GoToReady);
+                });
             }
         }
 
@@ -452,6 +460,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void OpenDoor(bool Polarity)
         {
+            _safetyDoor = true;
             _IOBoardHandler.OpenDoor(Polarity);
         }
 
@@ -934,13 +943,25 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 Logger.WriteLine("Utility Exit in correct state");
 
-                while(((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                Task.Run(() =>
                 {
-                    Logger.WriteLine("DoorOpen Check");
-                    Thread.Sleep(200);
-                }
+                    while (((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                    {
+                        Logger.WriteLine("DoorOpen Check");
+                        if (_product.IsAborted)
+                        {
+                            return;
+                        }
+                        Thread.Sleep(200);
+                    }
 
-                Fire(MainTrigger.GoToReady);
+                    if (_product.IsAborted)
+                    {
+                        return;
+                    }
+
+                    Fire(MainTrigger.GoToReady);
+                });
             }
         }
 

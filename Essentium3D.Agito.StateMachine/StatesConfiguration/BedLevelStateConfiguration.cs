@@ -55,6 +55,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 while (_product.IsABLActive)
                 {
+                    if (_product.IsAborted)
+                    {
+                        _product.AbortCalibrationRoutine();
+                        return;
+                    }
                     Thread.Sleep(100);
                 }
             }
@@ -74,7 +79,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In BedLevel OnExit");
             _product.Halt();
-            _bedLevelTask.Wait();
         }
     }
 }
