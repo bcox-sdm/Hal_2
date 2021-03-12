@@ -117,6 +117,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void CheckSystem()
         {
+            IsChecking = true;
             foreach (var axis in from Controller cntrl in Controllers
                                  from Axis axis in cntrl.AxesList
                                  select axis)
@@ -128,7 +129,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 if (!axis.IsCommutated)
                     (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
-
             }
 
             ResetAxes();
@@ -139,6 +139,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (!axis.NoFault)
                     (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
             }
+            IsChecking = false;
         }
 
         /// <summary>
@@ -148,7 +149,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             MainAxes.ForEach(a => a.Reset());
             Extruders.ForEach(a => a.Reset());
-            Heaters.ForEach(a => a.Reset());
+            List<bool> heaterEnables = StatusHandler.ToolHeadStatusList.Select(th => th.HEnable.Value == ON_OFF.ON).ToList();
+            foreach ((AgitoHeater agitoHeater, bool b) in Heaters.Zip(heaterEnables, (heater, b) => (heater, b)))
+            {
+                agitoHeater.Reset();
+                if (!b)
+                {
+                    agitoHeater.Disable();
+                }
+            }
+
             SyncAxes_Reset();
         }
 
