@@ -95,14 +95,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 }
 
                 _product.SetHomePositions();
-                bool stat = _product.CheckAxesErrors();
-                _product.ResetAxes();
-
-                if (stat)
-                {
-                    _machine.Fire(MainTrigger.NonCriticalError);
-                    Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
-                }
+                _product.CheckSystem();
             }
             catch (Exception e)
             {
