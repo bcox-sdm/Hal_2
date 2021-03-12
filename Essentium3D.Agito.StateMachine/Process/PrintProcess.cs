@@ -140,6 +140,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         // latch and clear edited values to prevent issues with bed map plots
         private bool _bedMapPointsWasEdited;
         private bool _bedMapResultWasEdited;
+        private bool _safetyDoor;
+        private bool _prevHozzle;
 
         public IPrinterStatus GetStatus()
         {
@@ -206,6 +208,13 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.T0_Enabled;
 
             im.SubStatus = null;
+            
+            im.SafetyDoor = _safetyDoor;
+
+            if (((SingleHeadHSE)_product).IsChecking)
+            {
+                im.Hozzle = _prevHozzle;
+            }
 
             switch (CurrentState)
             {
@@ -268,6 +277,9 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
                     break;
             }
+
+            _prevHozzle = im.Hozzle ?? false;
+
             return im;
         }
 
@@ -351,6 +363,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CloseDoor(bool Polarity)
         {
             _IOBoardHandler.CloseDoor(Polarity);
+            _safetyDoor = false;
         }
 
         /// <summary>
