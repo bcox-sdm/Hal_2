@@ -24,7 +24,18 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.CheckSystem();
         }
         public void Connect() => Fire(MainTrigger.Connect);
-        public void Halt() => _product.Halt();
+        public void Halt()
+        {
+            if (CanFire(MainTrigger.Halt))
+            {
+                Fire(MainTrigger.Halt);
+            }
+            else
+            {
+                _product.Halt();
+            }
+        }
+
         public void Home() => Fire(MainTrigger.Home);
         public void BedLevel() => Fire(MainTrigger.BedLevel);
         public void Start() => Fire(MainTrigger.Run);

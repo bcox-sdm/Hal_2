@@ -140,6 +140,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         // latch and clear edited values to prevent issues with bed map plots
         private bool _bedMapPointsWasEdited;
         private bool _bedMapResultWasEdited;
+        private bool _safetyDoor;
+        private bool _prevHozzle;
 
         public IPrinterStatus GetStatus()
         {
@@ -206,6 +208,13 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.T0_Enabled;
 
             im.SubStatus = null;
+            
+            im.SafetyDoor = _safetyDoor;
+
+            if (((SingleHeadHSE)_product).IsChecking)
+            {
+                im.Hozzle = _prevHozzle;
+            }
 
             switch (CurrentState)
             {
@@ -268,6 +277,9 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
                     break;
             }
+
+            _prevHozzle = im.Hozzle ?? false;
+
             return im;
         }
 
@@ -351,6 +363,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CloseDoor(bool Polarity)
         {
             _IOBoardHandler.CloseDoor(Polarity);
+            _safetyDoor = false;
         }
 
         /// <summary>
@@ -363,13 +376,21 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 Logger.WriteLine("EndUtilityMode in correct state");
 
-                while (_product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError || _product.HAL_EventHandler.ToolHeadAlarmsList[1].isAxisError)
+                Task.Run(() =>
                 {
-                    Logger.WriteLine("DoorOpen Check");
-                    Thread.Sleep(1000);
-                }
+                    while (((AgitoToolHeadAlarms) _product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value
+                           .HasFlag(StatReg.MIN_VBUS) ||
+                           _product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError ||
+                           _product.HAL_EventHandler.ToolHeadAlarmsList[1].isAxisError)
+                    {
 
-                Fire(MainTrigger.GoToReady);
+                        Logger.WriteLine("DoorOpen Check");
+
+                        Thread.Sleep(200);
+                    }
+                    
+                    Fire(MainTrigger.GoToReady);
+                });
             }
         }
 
@@ -439,6 +460,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void OpenDoor(bool Polarity)
         {
+            _safetyDoor = true;
             _IOBoardHandler.OpenDoor(Polarity);
         }
 
@@ -921,13 +943,25 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 Logger.WriteLine("Utility Exit in correct state");
 
-                while(((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                Task.Run(() =>
                 {
-                    Logger.WriteLine("DoorOpen Check");
-                    Thread.Sleep(200);
-                }
+                    while (((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                    {
+                        Logger.WriteLine("DoorOpen Check");
+                        if (_product.IsAborted)
+                        {
+                            return;
+                        }
+                        Thread.Sleep(200);
+                    }
 
-                Fire(MainTrigger.GoToReady);
+                    if (_product.IsAborted)
+                    {
+                        return;
+                    }
+
+                    Fire(MainTrigger.GoToReady);
+                });
             }
         }
 

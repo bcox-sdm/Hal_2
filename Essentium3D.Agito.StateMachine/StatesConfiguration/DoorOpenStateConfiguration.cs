@@ -41,6 +41,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                _product.ToolHeads[0].Heater.Disable();
+                _product.ToolHeads[1].Heater.Disable();
                 _product.HAL_EventHandler.DisableEvents |= HAL.Builder.Domain.HSE_Events.CRITICAL_EVENT;
                 (_product as DualHeadHSE)?.Park();
 
