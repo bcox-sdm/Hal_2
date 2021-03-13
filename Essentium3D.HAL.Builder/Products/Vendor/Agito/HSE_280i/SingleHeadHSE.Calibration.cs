@@ -561,7 +561,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             (int numX, int numY) = nxn;
 
             List<(double, double, double, TriggerSourceType)> rawSamples = new List<(double, double, double, TriggerSourceType)>();
-            List<(double, double, double)> avgSamples = new List<(double, double, double)>();
+            List<(double, double, double, TriggerSourceType)> avgSamples = new List<(double, double, double, TriggerSourceType)>();
 
             Matrix<double> samples = new DenseMatrix(numY, numX);
 
@@ -570,7 +570,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _mreCalibration.Set();
 
             // Set safe minimum z to bottom trigger
-            CalibrationMinZ = minZ;
+            CalibrationMinZ = startZ - minZ;
 
             // If not called from planarization, move away in Z
             if (!inPlanarization)
@@ -659,6 +659,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
 
                     double cumsum = 0.0;
+                    TriggerSourceType source = default;
                     // multi-sample point
                     for (int s = 0; s < nSamples; s++)
                     {
@@ -688,9 +689,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         Console.WriteLine("Done");
 
                         double sample = GetCalibrationTouchSample();
-                        TriggerSourceType source = GetCalibrationTouchSource();
+                        source = GetCalibrationTouchSource();
 
-                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3}");
+                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
 
                         // add to cumulative sum
                         cumsum += sample;
@@ -736,7 +737,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
                     }
 
-                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples));
+                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
 
                     // Don't shift on last point
                     if (y < (numY - 1))
@@ -773,9 +774,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             StringWriter results = new StringWriter();
 
             results.WriteLine("Results:");
-            foreach ((double px, double py, double pz) in avgSamples)
+            foreach ((double px, double py, double pz, TriggerSourceType s) in avgSamples)
             {
-                results.WriteLine($"{px:F3},{py:F3},{pz:F3}");
+                results.WriteLine($"{px:F3},{py:F3},{pz:F3},{s}");
             }
 
             Logger.WriteLine(results.ToString());
@@ -787,10 +788,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 using (StreamWriter outputFile = new StreamWriter(logPath, true))
                 {
-                    outputFile.WriteLine("x,y,z");
-                    foreach ((double px, double py, double pz) in avgSamples)
+                    outputFile.WriteLine("x,y,z,s");
+                    foreach ((double px, double py, double pz, TriggerSourceType s) in avgSamples)
                     {
-                        outputFile.WriteLine($"{px:F3},{py:F3},{pz:F3}");
+                        outputFile.WriteLine($"{px:F3},{py:F3},{pz:F3},{(int)s}");
                     }
                 }
             }
@@ -1219,8 +1220,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double xc, yc;
             
             // search for edges
-            List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4 == TriggerSourceType.SOURCE_CALIBRATION).ToList();
-            List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4 == TriggerSourceType.SOURCE_CALIBRATION).ToList();
+            List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
+            List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
 
             if (xButtonProbes.Count >= 2 && yButtonProbes.Count >= 2)
             {

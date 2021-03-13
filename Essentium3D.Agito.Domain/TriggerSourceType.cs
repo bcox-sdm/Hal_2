@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Domain
 {
+    [Flags]
     public enum TriggerSourceType
     {
         SOURCE_T0 = 1 << 0,
