@@ -117,6 +117,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     // which is typically the same as motionB velocity or lower or 0
                     CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i).Take(1).SingleOrDefault();
                     CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 1).Take(1).SingleOrDefault();
+                    CNCSegment motionV = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 2).Take(1).SingleOrDefault();
 
 
                     // make sure everything is valid and we have a continuous motion with same axes group
@@ -131,48 +132,54 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                         {
                             ModeType = TransmodeTypes.CORNERLESS,
                             TransAccel = 20710.68,
-                            TransParam = 89.31
+                            TransParam = 97
                         };
 
                         motionGnodeA.Machine.Transmode = tm;
                         motionGnodeB.Machine.Transmode = tm;
 
                         double vc = Utilities.GetCornerVelocityFromTransmode13(motionGnodeA, motionGnodeB);
-
+                        int vcA = _toolheads[0].getX().ConvertToCounts(vc);
                         double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
-                        int lastSpeed = motionB.Parameters[motionB.Parameters.Count - 2];
-                        int penultimateSpeed = motionA.Parameters[motionA.Parameters.Count - 2];
-                        List<int> lastPos = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
-                        List<int> penultimatePos = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
+                        int speedB = motionB.Parameters[motionB.Parameters.Count - 2];
+                        int speedA = motionA.Parameters[motionA.Parameters.Count - 2];
+                        List<int> posB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
+                        List<int> posA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
 
-                        double dist = Math.Sqrt(lastPos.Zip(penultimatePos, (a, b) => Math.Pow(b - a, 2)).Sum());
+                        double dist = Math.Sqrt(posB.Zip(posA, (a, b) => Math.Pow(b - a, 2)).Sum());
 
                         // vf^2 = sqrt( penultimate )
-                        double lastSpeedSq = Math.Pow(penultimateSpeed, 2);
+                        double speedASq = Math.Pow(speedA, 2);
                         double decelDist = 2.0 * (double)decel * (double)dist;
-                        double ldSum = lastSpeedSq + decelDist;
-                        double vf = Math.Sqrt(ldSum); // solve for best possible end velocity
-
+                        double ldSum = speedASq + decelDist;
+                        double vfA = Math.Sqrt(ldSum); // solve for best possible end velocity
+                        
                         // check if it's impossible to reach the end velocity
-                        if (vf > vc)
+                        if (vfA > motionB.EndVelocity || vfA > vcA)
                         {
                             // solve for new start velocity
-                            double vo = Math.Sqrt(Math.Pow(motionB.EndVelocity ?? 0, 2) - 2 * decel * dist);
+                            double vo = (motionB.EndVelocity ?? 0) < vcA ? (Math.Sqrt(Math.Pow(motionB.EndVelocity ?? 0, 2) - 2 * decel * dist)) : vcA;
                             
                             // don't speed up the end of the first segment
                             if (motionA.EndVelocity > (int)vo)
                             {
                                 // leave a note
-                                motionA.GcodeSource += $" ; old velocity: {motionA.EndVelocity} new velocity: {(int)vo}";
-
+                                motionA.GcodeSource += $" ;A old velocity: {motionA.EndVelocity} new velocity: {(int)vo} vc: {(int)vcA}";
+                                
                                 motionA.EndVelocity = (int)vo;
+                                _gnodeBuffer[motionA.GcodeLine].EndVelocity = (float)_toolheads[0].getX().ConvertToUserUnits((int)vo);
                             }
 
                             // leave a note
-                            motionB.GcodeSource += $" ; old velocity: {lastSpeed} new velocity: {(int)vo}";
+                            motionB.GcodeSource += $" ;B old velocity: {speedB} new velocity: {(int)vo}";
 
                             // we can increase this velocity to reduce the decel jump
-                            motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
+                            if (vo != 0)
+                            {
+                                motionB.Parameters[motionB.Parameters.Count - 2] = (int) vo;
+                                _gnodeBuffer[motionB.GcodeLine].StartVelocity =
+                                    (float) _toolheads[0].getX().ConvertToUserUnits((int) vo);
+                            }
                         }
                         else
                         {
