@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Essentium3D.AMC;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 
@@ -20,6 +21,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private readonly StreamReader _fileStream;
         private readonly StreamWriter _debugStream;
         private readonly List<CNCSegment> _segmentBuffer;
+        private readonly Dictionary<int, Gnode.Gnode> _gnodeBuffer;
         private readonly GnodeFactory _gnodeFactory;
         private readonly CNCParametersType _cncParameters;
         private readonly List<IToolHeadConvertable> _toolheads;
@@ -47,6 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             _segmentBuffer = _converter.CreateInitialConfigurations();
             _segmentBuffer.AddRange(_converter.GetInitialESync());
 
+            _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
 
             // count lines since we won't be able to estimate progress via segments
             int tempLines = 0;
@@ -115,11 +118,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i).Take(1).SingleOrDefault();
                     CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 1).Take(1).SingleOrDefault();
 
+
                     // make sure everything is valid and we have a continuous motion with same axes group
                     if (motionB != null && motionA != null &&
                                                         motionB.InvolvedAxes.All(motionA.InvolvedAxes.Contains) &&
                                                         motionB.InvolvedAxes.Count == motionA.InvolvedAxes.Count)
                     {
+                        Gnode.Gnode motionGnodeB = _gnodeBuffer[motionB.GcodeLine];
+                        Gnode.Gnode motionGnodeA = _gnodeBuffer[motionA.GcodeLine];
+
+                        Transmode tm = new Transmode()
+                        {
+                            ModeType = TransmodeTypes.CORNERLESS,
+                            TransAccel = 20710.68,
+                            TransParam = 89.31
+                        };
+
+                        motionGnodeA.Machine.Transmode = tm;
+                        motionGnodeB.Machine.Transmode = tm;
+
+                        double vc = Utilities.GetCornerVelocityFromTransmode13(motionGnodeA, motionGnodeB);
+
                         double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
                         int lastSpeed = motionB.Parameters[motionB.Parameters.Count - 2];
                         int penultimateSpeed = motionA.Parameters[motionA.Parameters.Count - 2];
@@ -135,7 +154,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                         double vf = Math.Sqrt(ldSum); // solve for best possible end velocity
 
                         // check if it's impossible to reach the end velocity
-                        if (vf > motionB.EndVelocity)
+                        if (vf > vc)
                         {
                             // solve for new start velocity
                             double vo = Math.Sqrt(Math.Pow(motionB.EndVelocity ?? 0, 2) - 2 * decel * dist);
@@ -169,6 +188,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 _segmentBuffer.RemoveAt(0);
                 _currentSegment += 1;
                 _debugStream.WriteLine(SegmentsUserProgram.ConvertToUserProgram(new List<CNCSegment>() { seg }, _currentSegment), 0);
+
+                if (_segmentBuffer.Count <= 0 || seg.GcodeLine != _segmentBuffer[0].GcodeLine)
+                {
+                    _gnodeBuffer.Remove(seg.GcodeLine);
+                }
 
                 if (fileEnd)
                 {
@@ -216,6 +240,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     return new List<CNCSegment>(); 
                 Gnode.Gnode gnode = _gnodeFactory.CreateGnode(line);
 
+                _gnodeBuffer.Add(lineNo, gnode);
+
                 if (gnode.Code != -1)
                 {
                     List<CNCSegment> list = _converter.ParseGnodeToSegment(gnode);
@@ -246,7 +272,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                         }
 
                         list.ForEach(s =>
-                            s.GcodeSource = $"line {lineNo}: {gnode}"); //Tag segment with current gcode line
+                        {
+                            s.GcodeSource = $"line {lineNo}: {gnode}";
+                            s.GcodeLine = lineNo;
+                        }); //Tag segment with current gcode line
 
                         return list;
                     }
