@@ -7,6 +7,7 @@ using System.Linq;
 using Essentium3D.AMC;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.Domain.Enums;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -45,6 +46,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
             _gnodeFactory.InitializeMachineState();
+            //TODO: Need to find a way to initialize specific parameters of the machine state
+            foreach(var th in toolheads)
+            {
+                _gnodeFactory.CreateGnode($"T{th.getId()}");
+                _gnodeFactory.CreateGnode($"M205 X{th.getX().JumpVelocity} Y{th.getY().JumpVelocity} Z{th.getZ().JumpVelocity}");
+            }
 
             _segmentBuffer = _converter.CreateInitialConfigurations();
             _segmentBuffer.AddRange(_converter.GetInitialESync());
@@ -127,7 +134,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     {
                         Gnode.Gnode motionGnodeB = _gnodeBuffer[motionB.GcodeLine];
                         Gnode.Gnode motionGnodeA = _gnodeBuffer[motionA.GcodeLine];
-
+                        /*
                         Transmode tm = new Transmode()
                         {
                             ModeType = TransmodeTypes.CORNERLESS,
@@ -137,8 +144,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
                         motionGnodeA.Machine.Transmode = tm;
                         motionGnodeB.Machine.Transmode = tm;
+                        */
 
-                        double vc = Utilities.GetCornerVelocityFromTransmode13(motionGnodeA, motionGnodeB);
+                        Utilities.SetCornerVelocity(motionGnodeA, motionGnodeB, VendorType.AGITO);
+                        double vc = motionGnodeA.EndVelocity;
                         int vcA = _toolheads[0].getX().ConvertToCounts(vc);
                         double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
                         int speedB = motionB.Parameters[motionB.Parameters.Count - 2];
