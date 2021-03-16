@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.1.48" />
-    <PackageReference Include="Essentium3D.Gnode.Debug" Version="0.7.3" />
+    <PackageReference Include="Essentium3D.Gnode.Debug" Version="0.6.0" />
     <PackageReference Include="MathNet.Numerics" Version="4.14.0" />
     <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
     <PackageReference Include="Vsxmd" Version="1.4.5">
