@@ -122,10 +122,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     // motionA ---> motionB
                     // we want to smooth the discontinuity between motionA end velocity and motionB end velocity
                     // which is typically the same as motionB velocity or lower or 0
-                    CNCSegment motionC = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i - 1).Take(1).SingleOrDefault();
+                    CNCSegment motionC = null;
                     CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i).Take(1).SingleOrDefault();
                     CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i + 1).Take(1).SingleOrDefault();
 
+                    // assign a C segment if available
+                    if (i > 0)
+                    {
+                        motionC = _segmentBuffer.Where(s => s.isMotion).Reverse().Skip(i - 1).Take(1).SingleOrDefault();
+                    }
 
                     // make sure everything is valid and we have a continuous motion with same axes group
                     if (motionB != null && motionA != null &&
@@ -137,21 +142,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
                         Utilities.SetCornerVelocity(motionGnodeA, motionGnodeB, VendorType.AGITO);
 
-                        if (motionC.GcodeLine != motionC.GcodeLine)
+                        // will be null if we only have A and B, which means B is the last segment
+                        // (and will have a zero end velocity)
+                        if (motionC != null &&
+                            motionC.InvolvedAxes.All(motionB.InvolvedAxes.Contains) &&
+                            motionC.InvolvedAxes.Count == motionB.InvolvedAxes.Count)
                         {
                             Gnode.Gnode motionGnodeC = _gnodeBuffer[motionC.GcodeLine];
                             Utilities.SetCornerVelocity(motionGnodeB, motionGnodeC, VendorType.AGITO);
                         }
-
-                        double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
-                        int speedB = motionB.Parameters[motionB.Parameters.Count - 2];
-                        int speedA = motionA.Parameters[motionA.Parameters.Count - 2];
-                        int endSpeedA = _toolheads[0].getX().ConvertToCounts(motionGnodeA.EndVelocity);
-                        int endSpeedB = (motionC.GcodeLine != motionC.GcodeLine) ? motionB.EndVelocity ?? 0 : _toolheads[0].getX().ConvertToCounts(motionGnodeB.EndVelocity);
-                        List<int> posB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
-                        List<int> posA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
                         
-                        double distB = Math.Sqrt(posB.Zip(posA, (a, b) => Math.Pow(b - a, 2)).Sum());
+                        double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
+
+                        int speedA = motionA.Parameters[motionA.Parameters.Count - 2];
+                        int speedB = motionB.Parameters[motionB.Parameters.Count - 2];
+
+                        // use corner velocities for end velocities
+                        int endSpeedA = _toolheads[0].getX().ConvertToCounts(motionGnodeA.EndVelocity);
+                        int endSpeedB = _toolheads[0].getX().ConvertToCounts(motionGnodeB.EndVelocity);
+
+                        List<int> endPosA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
+                        List<int> endPosB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
+                        
+                        // cartesian distance from end positions from end of A to end of B
+                        double distB = Math.Sqrt(endPosB.Zip(endPosA, (a, b) => Math.Pow(b - a, 2)).Sum());
 
                         // vf^2 = sqrt( penultimate )
                         double speedASq = Math.Pow(endSpeedA, 2);
