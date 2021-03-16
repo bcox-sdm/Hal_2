@@ -8,5 +8,7 @@
   "AgitoInternalFeedRateOverride": 100,
   "ApplyJumpVelocity": true,
   "HomingXYSpeed": 100,
-  "CopyModeXOffset": [ 0, 400 ]
+  "CopyModeXOffset": [ 0, 400 ],
+  "UseDecelSmoothing": true,
+  "DecelSmoothingLookBack": 15
 }

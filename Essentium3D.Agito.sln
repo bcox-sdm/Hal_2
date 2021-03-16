@@ -34,10 +34,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.35.nupkg
 		Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg = Libs\Essentium3D.Framework.ModelLibrary.0.1.40.nupkg
+		Libs\Essentium3D.Gnode.Debug.0.6.0.nupkg = Libs\Essentium3D.Gnode.Debug.0.6.0.nupkg
 		NuGet.config = NuGet.config
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain", "Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.csproj", "{C9031FF3-A0EE-45D9-95C9-B2F616C2A650}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain", "Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.csproj", "{C9031FF3-A0EE-45D9-95C9-B2F616C2A650}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.Core.Segments", "Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj", "{E7F83692-477E-4CD0-86C0-EDA223495A59}"
 EndProject

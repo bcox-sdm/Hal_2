@@ -29,10 +29,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)] 
 		 public bool ApplyJumpVelocity { get; set; }
+
         [JsonProperty(Required = Required.Always)] 
 		 public int AgitoInternalFeedRateOverride { get; set; }
 
         [JsonProperty(Required = Required.Always)] 
 		 public double[] CopyModeXOffset { get; set; }
+
+         [JsonProperty(Required = Required.Always)]
+         public bool UseDecelSmoothing { get; set; }
+
+         [JsonProperty(Required = Required.Always)]
+         public int DecelSmoothingLookBack { get; set; }
     }
 }
