@@ -1,7 +1,5 @@
-﻿using System;
-using System.Linq;
+﻿using MathNet.Numerics.LinearAlgebra;
 using System.Collections.Generic;
-using MathNet.Numerics.LinearAlgebra;
 
 namespace Essentium3D.Agito.Domain
 {
@@ -11,7 +9,7 @@ namespace Essentium3D.Agito.Domain
         // rows correlate to increments in X and
         // columns correlate to increments in Y
         public Matrix<double> ProbeMatrix { set; get; }
-        public List<(double, double, double)> ProbeList { set; get; }
+        public List<(double, double, double, TriggerSourceType)> ProbeList { set; get; }
         public bool Aborted { set; get; }
 
         /// <summary>
