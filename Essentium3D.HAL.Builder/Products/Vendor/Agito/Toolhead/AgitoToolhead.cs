@@ -56,6 +56,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public List<double[]> WipeMoves { get; set; }
         public double MappingXStart {get; set;}
         internal ToolHeadParametersType DefaultConfiguration { get; set; }
+        public double ParkZPosition { get; set; }
+        public double ParkZSpeed { get; set; }
+        public double ParkSpeed { get; set; }
 
         public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
         {
@@ -66,7 +69,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Offsets = new double[] {toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
             ParkEDistance = toolHeadConfig.Park_E;
             ParkXPosition = toolHeadConfig.Park_X;
-            ParkZDistance = toolHeadConfig.Park_Z;
+            ParkZDistance = toolHeadConfig.Park_Z_Distance;
+            ParkZPosition = toolHeadConfig.Park_Z_Position;
+            ParkZSpeed = toolHeadConfig.Park_Z_Speed;
+            ParkSpeed = toolHeadConfig.Park_XY_Speed;
             ParkYPosition = toolHeadConfig.Park_Y;
             _extruder = extruder;
             _heater = heater;

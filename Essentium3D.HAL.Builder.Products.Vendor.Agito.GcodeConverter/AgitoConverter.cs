@@ -20,10 +20,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         List<IToolHeadConvertable> ToolHeads { get; }
         public int ComputerBufferSize { get; set; } = 10000;
 
-        public AgitoConverter(List<IToolHeadConvertable> toolHeads, CNCParametersType cncParameters)
+        public AgitoConverter(List<IToolHeadConvertable> toolHeads, CNCParametersType cncParameters, MachineParametersType machineParamters)
         {
             ToolHeads = toolHeads;
-            ConversionState.Instance.InitializeParameters(cncParameters);
+            ConversionState.Instance.InitializeParameters(cncParameters, machineParamters);
         }
 
         /// <summary>

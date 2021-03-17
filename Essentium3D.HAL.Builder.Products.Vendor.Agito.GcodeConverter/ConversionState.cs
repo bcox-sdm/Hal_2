@@ -6,6 +6,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
     public sealed class ConversionState
     {
         public CNCParametersType CNCParameters { get; internal set; }
+        public MachineParametersType MachineParameters { get; internal set; }
         #region Singleton
         private static ConversionState instance = null;
         private static object padlock = new object();
@@ -37,7 +38,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public PrintMode PrintMode { get; set; } = PrintMode.SEQUENTIAL_MODE;
         public double[] CopyModeXOffset { get; set; } = new double[] { 0, 0 };
 
-        public void InitializeParameters(CNCParametersType cncParameters)
+        public void InitializeParameters(CNCParametersType cncParameters, MachineParametersType machineParameters)
         {
             CNCParameters = new CNCParametersType
             {
@@ -53,10 +54,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 CopyModeXOffset = cncParameters.CopyModeXOffset
             };
 
+
             CopyModeXOffset = CNCParameters.CopyModeXOffset;
             LastEratio = new double[] { 0, 0 };
             IsLastMotionBlocking = true;
             IsLastZMotion = false;
+
+            MachineParameters = machineParameters;
+
         }
 
 
