@@ -41,6 +41,5 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
          [JsonProperty(Required = Required.Always)]
          public int DecelSmoothingLookBack { get; set; }
-        public double G27Speed { get; set; }
     }
 }
