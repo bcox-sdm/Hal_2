@@ -31,6 +31,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     return Parse_G0_1(_Node, ToolHeads);
                 case 12:
                     return Parse_G12(_Node, ToolHeads);
+                case 27:
+                    return Parse_G27(_Node, ToolHeads);
                 case 28:
                     return Parse_G28(_Node, ToolHeads);
                 case 4:
@@ -73,7 +75,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             List<CNCSegment> postCommands = new List<CNCSegment>();
 
             //For Shared Z Axis
-            IAxisConvertable zAxis = zAxis = toolHeads[0].getZ();
+            IAxisConvertable zAxis = toolHeads[0].getZ();
             bool isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
@@ -192,10 +194,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                     ConversionState.Instance.IsLastZMotion = false;
                 }
-                if (node.Length < double.Epsilon)
-                    return result;
                 int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
+
                 result.Add(newSegment.GetSegment());
             }
 
@@ -286,6 +287,181 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
 
             return result;
+        }
+
+
+        /// <summary>
+        /// Park the nozzle at a predefined XYZ position
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <returns></returns>
+        private List<CNCSegment> Parse_G27(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+
+            List<CNCSegment> result = new List<CNCSegment>();
+            foreach (IToolHeadConvertable toolHead in toolHeads)
+            {
+
+                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Register registerExtRatio = eAxis.CncRatio;
+                SetERatio(result, registerExtRatio, 0, toolHead.getId());
+            }
+
+            IAxisConvertable zAxis = toolHeads[0].getZ();
+
+            if (node.Arguments.ContainsKey('P'))
+            {
+                int zAction = (int)node.Arguments['P'];
+                switch (zAction)
+                {
+                    case 0:
+                        _G27_P0(node, toolHeads, zAxis, result);
+                        break;
+                    case 1:
+                        _G27_P1(node, toolHeads, zAxis, result);
+                        break;
+                    case 2:
+                        _G27_P2(node, toolHeads, zAxis, result);
+                        break;
+                    default:
+                        _G27_P2(node, toolHeads, zAxis, result);
+                        break;
+                }
+
+            }
+            else
+                _G27_P2(node, toolHeads, zAxis, result);
+
+
+            int pathVectorUnitsToCounts(double x) => toolHeads[0].getX().ConvertToCounts(x);
+            if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
+            {
+                //Recover Path Vector Parameters
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+
+                ConversionState.Instance.IsLastZMotion = false;
+            }
+
+            _G27_XY_Move(node, toolHeads, result);
+
+            return result;
+
+        }
+
+        private void _G27_XY_Move(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads, List<CNCSegment> result)
+        {
+
+            if (node.Arguments.ContainsKey('T')) // Specific head is selected
+            {
+                IToolHeadConvertable toolHead = toolHeads[(int)node.Arguments['T']];
+
+                IAxisConvertable xAxis = toolHead.getX();
+                IAxisConvertable yAxis = toolHead.getY();
+                int feedrate = xAxis.ConvertToCounts(toolHead.ParkSpeed);
+
+                List<AxisMove> axisMotions = new List<AxisMove>();
+                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkXPosition) });
+                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkYPosition) });
+                T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
+                result.Add(newSegment.GetSegment());
+            }
+            else // All Heads move
+            {
+                List<IToolHeadConvertable> tools = (from toolhead in toolHeads
+                                                    select toolhead as IToolHeadConvertable).ToList();
+
+                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
+                int feedrate = tools[0].getX().ConvertToCounts(tools[0].ParkSpeed * feedrateMultiplier);
+
+                List<AxisMove> axisMotions = new List<AxisMove>();
+
+                foreach (IToolHeadConvertable toolHead in tools)
+                {
+                    IAxisConvertable xAxis = toolHead.getX();
+                    IAxisConvertable yAxis = toolHead.getY();
+
+                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkXPosition) });
+                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkYPosition) });
+                }
+
+                T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
+                result.Add(newSegment.GetSegment());
+            }
+        }
+
+        void _G27_P0(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
+        {
+
+            int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
+            if (ConversionState.Instance.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkZPosition))
+                return;
+
+            // Add Vertical Vector Params if needed
+            if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+            {
+                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
+                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
+                                                               (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+            }
+
+            // Add Z Motion
+            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkZSpeed);
+            double newZPosition = ths[0].ParkZPosition;
+            results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
+                new int[] { verticalVectorUnitsToCounts(newZPosition) },
+                feedRate, endSpeed: 0));
+            ConversionState.Instance.IsLastZMotion = true;
+        }
+
+        void _G27_P1(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
+        {
+            int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
+
+            // Add Vertical Vector Params if needed
+            if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+            {
+                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
+                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
+                                                               (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+            }
+
+            // Add Z Motion
+            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkZSpeed);
+            double newZPosition = ths[0].ParkZPosition;
+            results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
+                new int[] { verticalVectorUnitsToCounts(newZPosition) },
+                feedRate, endSpeed: 0));
+            ConversionState.Instance.IsLastZMotion = true;
+        }
+
+        void _G27_P2(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
+        {
+            int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
+
+            // Add Vertical Vector Params if needed
+            if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+            {
+                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
+                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
+                                                               (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+            }
+
+            // Add Z Motion
+            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkZSpeed);
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkZDistance) + ConversionState.Instance.LastPosition[(int)z.PortId];
+            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) ?
+                verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) : newZPositionCnts;
+            results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
+                new int[] { newZPositionCnts },
+                feedRate, endSpeed: 0));
+            ConversionState.Instance.IsLastZMotion = true;
         }
 
         private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)

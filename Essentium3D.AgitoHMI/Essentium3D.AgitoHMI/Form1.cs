@@ -287,7 +287,7 @@ namespace Essentium3D.AgitoHMI
         void CheckTopoState()
         {
             //TODO: Add TopoCheck to StatusHandler
-            if(product.IsConnected)
+            if(connected && product.IsConnected)
             {
                 TopoState currentTopo = product.TopoEnable;
                 if (currentTopo == TopoState.Disabled)

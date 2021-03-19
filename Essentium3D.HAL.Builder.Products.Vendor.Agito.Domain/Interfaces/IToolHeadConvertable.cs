@@ -18,6 +18,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces
         double ParkXPosition { get; set; }
         double ParkYPosition { get; set; }
         double ParkZDistance { get; set; }
+        double ParkZPosition { get; set; }
+        double ParkZSpeed { get; set; }
+        double ParkSpeed { get; set; }
 
         IPWM_Convertable getPartFan();
     }

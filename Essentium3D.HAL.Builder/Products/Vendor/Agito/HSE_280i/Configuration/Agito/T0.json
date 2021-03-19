@@ -6,7 +6,10 @@
   "Offset_H": 0.0,
   "Park_X": 5.0,
   "Park_Y": 10.0,
-  "Park_Z": 10.0,
+  "Park_XY_Speed": 600,
+  "Park_Z_Distance": 10.0,
+  "Park_Z_Position": 25.0,
+  "Park_Z_Speed": 50.0,
   "Park_E": 5.0,
   "TouchSensorPort": "A",
   "TouchSensorInputNum": 8,
@@ -30,5 +33,5 @@
     [ 0, -10 ],
     [ 0, 10 ]
   ],
-  "MappingXStart":  50
+  "MappingXStart": 50
 }

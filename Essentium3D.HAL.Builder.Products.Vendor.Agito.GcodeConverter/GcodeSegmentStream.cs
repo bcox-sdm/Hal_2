@@ -32,10 +32,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
         public CNCSegment LastMovingSegment { get => _segmentBuffer.LastOrDefault(s => s.isMotion); }
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, int bufferSize = 40)
+        public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, MachineParametersType machineParameters, int bufferSize = 40)
         {
             FileName = gcodeFileName;
-            _converter = new AgitoConverter(toolheads, cncParameters);
+            _converter = new AgitoConverter(toolheads, cncParameters, machineParameters);
             _cncParameters = cncParameters;
             _toolheads = toolheads;
             _bufSize = bufferSize;
