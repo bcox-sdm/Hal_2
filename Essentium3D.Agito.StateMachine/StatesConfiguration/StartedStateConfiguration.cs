@@ -40,12 +40,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.PrepareMachine();
                 _product.CheckSystem();
 
-                _product.HAL_EventHandler.CriticalEvent += (e, s) =>
-                {
-                    Console.WriteLine($"{s.Event} {s.Location} {s.Message}");
-                    _product.AbortAll();
-                    _machine.Fire(MainTrigger.CriticalError);
-                };
                 _product.IsPrintPaused = false;
 
                 _product.ToolHeads[0].Heater.Disable();

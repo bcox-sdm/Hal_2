@@ -149,17 +149,25 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 if (!_product.IsAborted && !_product.IsPrintPaused)
                 {
+                    _product.ResetLatchedErrors();
+                    _product.CheckSystem();
+
                     if (_product.CheckAxesErrors())
                     {
-                        _machine.Fire(MainTrigger.NonCriticalError);
+                        if (_machine.CanFire(MainTrigger.NonCriticalError))
+                        {
+                            _machine.Fire(MainTrigger.NonCriticalError);
+                        }
                         Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
                     }
                     else
                     {
-                        _machine.Fire(MainTrigger.PrintDone);
+                        if (_machine.CanFire(MainTrigger.PrintDone))
+                        {
+                            _machine.Fire(MainTrigger.PrintDone);
+                        }
                     }
 
-                    _product.CheckSystem();
                 }
             }
             catch (Exception e)

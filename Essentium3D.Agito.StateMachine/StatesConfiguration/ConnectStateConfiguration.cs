@@ -51,18 +51,49 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 {
                     Logger.WriteLine("Communication Failed - Connect Aborted");
                     throw new Exception("Communication Failed");
-                    //return;
                 }
 
                 _product.StartRefreshData();
-
                 Logger.WriteLine("Connected");
-                _machine.Fire(MainTrigger.Start);
 
+                if (_product.HAL_EventHandler.ControllerAlarmList.Any(p =>
+                    p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
+                {
+                    Console.WriteLine("Resetting User Programs");
+
+                    (_product as SingleHeadHSE)?.ResetControllerPrograms();
+
+                    Thread.Sleep(6500);
+                }
+
+                _product.HAL_EventHandler.CriticalEvent += (e, s) =>
+                {
+                    Console.WriteLine($"{s.Event} {s.Location} {s.Message}");
+                    _product.StopCNC();
+                    _product.AbortAll();
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
+                };
+
+                Console.WriteLine("Added Handler");
+
+
+                //if (File.Exists("save.json"))
+                //{
+                //    _printProcess.FromJson();
+                //}
+                //else
+                //{
+                //    _machine.Fire(MainTrigger.Start);
+                //}
+
+                _machine.Fire(MainTrigger.Start);
             }
             catch (Exception ex)
             {
-                //Logger.WriteLine(ex.ToString());
+                Logger.WriteLine(ex.ToString());
                 _machine.Fire(MainTrigger.TurnOff);
             }
         }

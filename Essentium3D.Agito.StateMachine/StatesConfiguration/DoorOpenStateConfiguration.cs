@@ -57,17 +57,19 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 Logger.WriteLine("Error OnEntry of OpenDoor Routine");
                 _product.Halt();
-                _machine.Fire(MainTrigger.CriticalError);
+                if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                {
+                    _machine.Fire(MainTrigger.CriticalError);
+                }
             }
         }
+
 
         private static void OnExit()
         {
             Logger.WriteLine("In OpenDoor OnExit");
             
             _product.Halt();
-
-            Thread.Sleep(1000);
 
             _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
 

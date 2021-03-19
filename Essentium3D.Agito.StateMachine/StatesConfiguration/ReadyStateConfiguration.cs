@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary;
 using Stateless;
 using System;
+using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -41,6 +42,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 _product.RecoverMachine();
                 _product.CheckSystem();
+
+                _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+
                 _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
