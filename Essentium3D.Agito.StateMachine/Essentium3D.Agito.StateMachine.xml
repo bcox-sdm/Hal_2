@@ -21,16 +21,16 @@
             </summary>
             <param name="product"></param>
         </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.InitializeStateMachine">
+            <summary>
+            Initialize State Machine by configuring each state with its related triggers
+            </summary>
+        </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.Agito.StateMachine.Triggers.MainTrigger)">
             <summary>
             Execute Trigger to change state machine
             </summary>
             <param name="trigger"></param>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.InitializeStateMachine">
-            <summary>
-            Initialize State Machine by configuring each state with its related triggers
-            </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetActiveToolHead(System.Int32)">
              <summary>
