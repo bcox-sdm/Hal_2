@@ -13,7 +13,16 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void CriticalError() => Fire(MainTrigger.CriticalError);
         public void Abort()
         {
-            Fire(Machine.IsInState(MainState.RECOVER) ? MainTrigger.TurnOff : MainTrigger.CriticalError);
+            Console.WriteLine("Abort");
+
+            if (!Machine.IsInState(MainState.RECOVER) && CanFire(MainTrigger.CriticalError))
+            {
+                Fire(MainTrigger.CriticalError);
+            }
+            else if (Machine.IsInState(MainState.RECOVER))
+            {
+                Fire(MainTrigger.TurnOff);
+            }
         }
         public void Cancel()
         {

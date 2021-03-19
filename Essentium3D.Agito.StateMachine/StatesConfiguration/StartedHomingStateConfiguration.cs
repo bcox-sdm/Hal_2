@@ -17,6 +17,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
     {
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
+        public static bool InitialHomeComplete { get; set; }
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
@@ -45,12 +46,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 AgitoToolHeadAlarms thAlarm0 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]);
                 AgitoToolHeadAlarms thAlarm1 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[1]);
 
-                Console.WriteLine($"{thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)}");
-
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    !thAlarm1.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
                 {
                     Logger.WriteLine("Commutating Axes");
                     _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
@@ -59,20 +58,16 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     {
                         Thread.Sleep(500);
                     }
-
-                    Console.WriteLine($"{thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)}");
                 }
 
                 Thread.Sleep(1000);
 
                 _product.CheckSystem();
 
-                Console.WriteLine($"{thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)}");
-
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    !thAlarm1.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
                 {
                     Logger.WriteLine("Commutation was not successful!");
                     _product.Halt();
@@ -90,7 +85,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (!_product.IsHomeSuccessful)
                 {
                     Logger.WriteLine("Homing Sequence was not successful!");
-                    _machine.Fire(MainTrigger.CriticalError);
+                    InitialHomeComplete = false;
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
                     return;
                 }
 
@@ -101,9 +100,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 Logger.WriteLine("Error OnEntry of Homing Routine");
                 _product.Halt();
+                InitialHomeComplete = false;
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
+            InitialHomeComplete = true;
             _machine.Fire(MainTrigger.DoorOpen);
         }
 
