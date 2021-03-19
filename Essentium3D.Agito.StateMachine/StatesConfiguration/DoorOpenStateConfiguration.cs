@@ -26,6 +26,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
+                .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST_DOOR_OPEN)
+                .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL_DOOR_OPEN)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }

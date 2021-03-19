@@ -1,10 +1,16 @@
 ﻿using System;
+using System.IO;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Newtonsoft.Json;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
@@ -13,11 +19,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
     {
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
+        private static Process.PrintProcess _printProcess;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
         {
             _product = routines;
             _machine = machine;
+            _printProcess = printProcess;
             _machine.Configure(MainState.CONNECTING)
                 .Permit(MainTrigger.Start, MainState.STARTED)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
@@ -30,7 +38,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Connect OnEntry");
 
             // Start thread handling connection
-            Task.Run(() => Connect());
+            Task.Run(Connect);
         }
 
         private static void Connect()

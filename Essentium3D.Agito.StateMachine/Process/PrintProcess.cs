@@ -21,9 +21,11 @@ using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
 namespace Essentium3D.Agito.StateMachine.Process
@@ -84,7 +86,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogVelTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogVel);
 
             OffStateConfiguration.Configure(_product, Machine);
-            ConnectStateConfiguration.Configure(_product, Machine);
+            ConnectStateConfiguration.Configure(_product, Machine, this);
             ReadyStateConfiguration.Configure(_product, Machine);
             BedLevelStateConfiguration.Configure(_product, Machine);
             BedMappingStateConfiguration.Configure(_product, Machine);
@@ -99,6 +101,10 @@ namespace Essentium3D.Agito.StateMachine.Process
             StartedStateConfiguration.Configure(_product, Machine);
             StartedHomingStateConfiguration.Configure(_product, Machine);
             PausingStateConfiguration.Configure(_product, Machine);
+            JogDistDoorOpenStateConfiguration.Configure(_product, Machine, JogDistTrigger);
+            JogVelDoorOpenStateConfiguration.Configure(_product, Machine, JogVelTrigger);
+            JogDistStartedStateConfiguration.Configure(_product, Machine, JogDistTrigger);
+            JogVelStartedStateConfiguration.Configure(_product, Machine, JogVelTrigger);
             Machine.OnTransitioned(_OnTransitioned);
         }
         private static void _OnTransitioned(StateMachine<MainState, MainTrigger>.Transition obj)
@@ -116,6 +122,15 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
+        public void ToJson(string filename = "save.json")
+        {
+            (MainState CurrentState, bool _safetyDoor, bool ABLDone) save = (CurrentState, _safetyDoor, BedLevelStateConfiguration.ABLDone);
+            File.WriteAllText(filename, JsonConvert.SerializeObject(save));
+        }
+        public void FromJson(string filename = "save.json")
+        {
+            (CurrentState, _safetyDoor, BedLevelStateConfiguration.ABLDone) = JsonConvert.DeserializeObject<(MainState CurrentState, bool _safetyDoor, bool ABLDone)>(File.ReadAllText(filename));
+        }
 
         public IPrinterStatus GetStatus()
         {
@@ -204,8 +219,24 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.FlashFuseRequest = RunningStateConfiguration.ThalesFFRequestToggle;
                     im.FlashFuseTarget = RunningStateConfiguration.ThalesFFTarget;
                     break;
+                case MainState.JOGGING_DIST_STARTED:
+                    im.Status = StateEnum.ST_STARTED;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_DIST;
+                    break;
+                case MainState.JOGGING_VEL_STARTED:
+                    im.Status = StateEnum.ST_STARTED;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_VEL;
+                    break;
                 case MainState.STARTED:
                     im.Status = StateEnum.ST_STARTED;
+                    break;
+                case MainState.JOGGING_DIST_DOOR_OPEN:
+                    im.Status = StateEnum.ST_OPENED_DOOR;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_DIST;
+                    break;
+                case MainState.JOGGING_VEL_DOOR_OPEN:
+                    im.Status = StateEnum.ST_OPENED_DOOR;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_VEL;
                     break;
                 case MainState.DOOR_OPEN:
                     im.Status = StateEnum.ST_OPENED_DOOR;
