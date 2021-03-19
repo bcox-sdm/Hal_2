@@ -5,6 +5,10 @@ using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
 using System;
+using System.Linq;
+using System.Threading;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -20,6 +24,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _machine.Configure(MainState.STARTED)
                 .Permit(MainTrigger.Home, MainState.STARTED_HOMING)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
+                .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST_STARTED)
+                .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL_STARTED)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
@@ -34,12 +40,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.PrepareMachine();
                 _product.CheckSystem();
 
-                _product.HAL_EventHandler.CriticalEvent += (e, s) =>
-                {
-                    Console.WriteLine($"{s.Event} {s.Location} {s.Message}");
-                    _product.AbortAll();
-                    _machine.Fire(MainTrigger.CriticalError);
-                };
                 _product.IsPrintPaused = false;
 
                 _product.ToolHeads[0].Heater.Disable();

@@ -51,7 +51,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (!_product.IsHomeSuccessful)
                 {
                     Logger.WriteLine("Homing Sequence was not successful!");
-                    _machine.Fire(MainTrigger.CriticalError);
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
                     return;
                 }
 
@@ -62,7 +65,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 Logger.WriteLine("Error OnEntry of Homing Routine");
                 _product.Halt();
-                _machine.Fire(MainTrigger.CriticalError);
+                if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                {
+                    _machine.Fire(MainTrigger.CriticalError);
+                }
             }
 
             _machine.Fire(MainTrigger.GoToStandby);

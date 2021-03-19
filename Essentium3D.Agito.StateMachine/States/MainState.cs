@@ -18,6 +18,10 @@
         STARTED,
         STARTED_HOMING,
         PAUSING,
-        BED_MAPPING
+        BED_MAPPING,
+        JOGGING_DIST_DOOR_OPEN,
+        JOGGING_VEL_DOOR_OPEN,
+        JOGGING_DIST_STARTED,
+        JOGGING_VEL_STARTED,
     }
 }
