@@ -155,6 +155,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     result.AddRange(segment);
                 }
             }
+            ConversionState.Instance.UpdatePositions(result);
             return result;
         }
 
@@ -167,7 +168,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
             IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, this.ToolHeads);
-            return converter != null ? converter.Parse() : null;
+            List<CNCSegment> segmentList = converter != null ? converter.Parse() : null;
+            ConversionState.Instance.UpdatePositions(segmentList);
+            return segmentList;
         }
 
         /// <summary>

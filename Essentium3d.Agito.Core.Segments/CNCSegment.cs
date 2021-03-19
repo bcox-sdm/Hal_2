@@ -80,6 +80,7 @@ namespace Essentium3D.Agito.Core.Segments
 
         
         public int SegmentID { get; set; }
+        public int[] TargetPositions { get; internal set; } = null;
 
         #endregion
 

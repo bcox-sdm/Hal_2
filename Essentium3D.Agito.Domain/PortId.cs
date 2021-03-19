@@ -14,6 +14,7 @@ namespace Essentium3D.Agito.Domain
         [Description("G")] G = 6,
         [Description("H")] H = 7,
         [Description("None")] None = 0xF,
+        [Description("Last")] Last = H,
     }
 
 }

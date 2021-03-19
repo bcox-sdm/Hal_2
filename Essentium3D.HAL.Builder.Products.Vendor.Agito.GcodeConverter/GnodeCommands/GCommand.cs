@@ -194,10 +194,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                     ConversionState.Instance.IsLastZMotion = false;
                 }
-                if (node.Length < double.Epsilon)
-                    return result;
                 int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
+
                 result.Add(newSegment.GetSegment());
             }
 
@@ -396,7 +395,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         void _G27_P0(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
         {
-            if (gnode.Z > ths[0].ParkZPosition)
+            if (Math.Max(gnode.Machine._dStartPositions[0][2], gnode.Machine._dStartPositions[1][2]) > ths[0].ParkZPosition)
                 return;
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
@@ -455,10 +454,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkZSpeed);
-            double newZPosition = ths[0].ParkZDistance + gnode.Z;
-            newZPosition = newZPosition > ConversionState.Instance.MachineParameters.ZMaxLimit ? ConversionState.Instance.MachineParameters.ZMaxLimit : newZPosition;
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkZDistance) + ConversionState.Instance.LastPosition[(int)z.PortId];
+            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) ?
+                verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
-                new int[] { verticalVectorUnitsToCounts(newZPosition) },
+                new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));
             ConversionState.Instance.IsLastZMotion = true;
         }
