@@ -21,6 +21,7 @@ using Stateless;
 using Stateless.Graph;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
@@ -42,7 +43,14 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private int intialNulls = 15;
 
+        // latch and clear edited values to prevent issues with bed map plots
+        private bool _bedMapPointsWasEdited;
+        private bool _bedMapResultWasEdited;
+        private bool _safetyDoor;
+        private bool _prevHozzle;
+
         #endregion Fields
+        public MainState CurrentState { get; set; }
 
         /// <summary>
         /// Constructor
@@ -64,12 +72,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             _IOBoardHandler = ioboard;
             InitializeStateMachine();
         }
-
-        /// <summary>
-        /// Execute Trigger to change state machine
-        /// </summary>
-        /// <param name="trigger"></param>
-        private void Fire(MainTrigger trigger) => Machine.Fire(trigger);
 
         /// <summary>
         /// Initialize State Machine by configuring each state with its related triggers
@@ -97,51 +99,23 @@ namespace Essentium3D.Agito.StateMachine.Process
             StartedStateConfiguration.Configure(_product, Machine);
             StartedHomingStateConfiguration.Configure(_product, Machine);
             PausingStateConfiguration.Configure(_product, Machine);
-#if DEBUG
             Machine.OnTransitioned(_OnTransitioned);
-            Machine.OnUnhandledTrigger(_OnUnhandledTrigger);
-#endif
-
-#if EVENT_HANDLER
-            //_product.WarningEvent += _OnWarning;
-#endif
         }
-
-#if DEBUG
-
         private static void _OnTransitioned(StateMachine<MainState, MainTrigger>.Transition obj)
         {
             Logger.WriteLine($"State Transition| Source:{obj.Source}| Trigger:{obj.Trigger} | Destination:{obj.Destination}");
         }
 
-        private static void _OnUnhandledTrigger(MainState state, MainTrigger trigger)
-        {
-            Logger.WriteLine($"Invalid Trigger:{Enum.GetName(typeof(MainTrigger), trigger)} | Source:{Enum.GetName(typeof(MainState), state)}");
-        }
-
-#endif
-
-#if EVENT_HANDLER
-
-        private void _OnWarning(object sender, AgitoCoreEventArgs e)
-        {
-            Logger.WriteLine($"Error in Module: {e.Module} with Code: {e.Code}");
-            Machine.Fire(MainTrigger.NonCriticalError);
-        }
-
-#endif
-
-        public MainState CurrentState { get; set; }
+        /// <summary>
+        /// Execute Trigger to change state machine
+        /// </summary>
+        /// <param name="trigger"></param>
+        private void Fire(MainTrigger trigger) => Machine.Fire(trigger);
 
         public bool IsInState(MainState state) => Machine.IsInState(state);
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
-        // latch and clear edited values to prevent issues with bed map plots
-        private bool _bedMapPointsWasEdited;
-        private bool _bedMapResultWasEdited;
-        private bool _safetyDoor;
-        private bool _prevHozzle;
 
         public IPrinterStatus GetStatus()
         {
@@ -372,12 +346,23 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void EndUtilityMode()
         {
             Logger.WriteLine("EndUtilityMode");
+            _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("EndUtilityMode in correct state");
-
+                
                 Task.Run(() =>
                 {
+                    _product.ResetLatchedErrors();
+
+                    if (_product.HAL_EventHandler.ControllerAlarmList.Any(p =>
+                        p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
+                    {
+                        (_product as SingleHeadHSE)?.ResetControllerPrograms();
+
+                        Thread.Sleep(6500);
+                    }
+
                     while (((AgitoToolHeadAlarms) _product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value
                            .HasFlag(StatReg.MIN_VBUS) ||
                            _product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError ||
@@ -388,8 +373,17 @@ namespace Essentium3D.Agito.StateMachine.Process
 
                         Thread.Sleep(200);
                     }
-                    
-                    Fire(MainTrigger.GoToReady);
+
+                    _product.ResetLatchedErrors();
+
+                    if (StartedHomingStateConfiguration.InitialHomeComplete)
+                    {
+                        Fire(MainTrigger.GoToReady);
+                    }
+                    else
+                    {
+                        Fire(MainTrigger.Start);
+                    }
                 });
             }
         }

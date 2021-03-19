@@ -40,6 +40,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _product.AbortAll();
                     _machine.Fire(MainTrigger.CriticalError);
                 };
+                _product.IsPrintPaused = false;
 
                 _product.ToolHeads[0].Heater.Disable();
                 _product.ToolHeads[1].Heater.Disable();

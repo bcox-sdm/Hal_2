@@ -1,10 +1,13 @@
-﻿using Essentium3D.Agito.Domain.Utilities;
+﻿using System.Linq;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
 using System.Threading;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -21,9 +24,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _machine.Configure(MainState.RECOVER)
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
+                .Permit(MainTrigger.Start, MainState.STARTED)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -33,22 +35,12 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Recovery OnEntry");
 
             _product.AbortAll();
-        }
-
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In Recovery OnActivate");
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In Recovery OnDeactivate");
+            _product.RecoverMachine();
         }
 
         private static void OnExit()
         {
             _product.ResetLatchedErrors();
-            _product.RecoverMachine();
             Thread.Sleep(500);
             Logger.WriteLine("In Recovery OnExit");
         }
