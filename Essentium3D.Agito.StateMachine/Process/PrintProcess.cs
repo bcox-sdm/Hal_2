@@ -1058,5 +1058,25 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _IOBoardHandler.Disconnect();
         }
+
+        /// <summary>
+        /// Enable or disable the heater of the specified toolhead
+        /// </summary>
+        /// <param name="Enable"></param>
+        /// <param name="Toolhead"></param>
+        public void Hozzle(bool Enable, int Toolhead)
+        {
+            if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RUNNING || CurrentState == MainState.RECOVER))
+            {
+                if (Enable)
+                {
+                    _product.ToolHeads[Toolhead].Heater.Enable();
+                }
+                else
+                {
+                    _product.ToolHeads[Toolhead].Heater.Disable();
+                }
+            }
+        }
     }
 }
