@@ -394,15 +394,12 @@ namespace Essentium3D.Agito.StateMachine.Process
                         Thread.Sleep(6500);
                     }
 
-                    while (((AgitoToolHeadAlarms) _product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value
-                           .HasFlag(StatReg.MIN_VBUS) ||
-                           _product.HAL_EventHandler.ToolHeadAlarmsList[0].isAxisError ||
-                           _product.HAL_EventHandler.ToolHeadAlarmsList[1].isAxisError)
+                    while (((AgitoToolHeadAlarms) _product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
                     {
 
                         Logger.WriteLine("DoorOpen Check");
 
-                        Thread.Sleep(200);
+                        Thread.Sleep(100);
                     }
 
                     _product.ResetLatchedErrors();
@@ -977,7 +974,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                         {
                             return;
                         }
-                        Thread.Sleep(200);
+                        Thread.Sleep(100);
                     }
 
                     if (_product.IsAborted)
