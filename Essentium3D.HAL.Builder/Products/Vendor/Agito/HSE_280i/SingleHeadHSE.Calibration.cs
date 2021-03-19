@@ -570,7 +570,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _mreCalibration.Set();
 
             // Set safe minimum z to bottom trigger
-            CalibrationMinZ = startZ - minZ;
+            if(inPlanarization)
+            {
+                CalibrationMinZ =  minZ;
+            }
+            else
+            {
+                CalibrationMinZ = startZ - minZ;
+            }
 
             // If not called from planarization, move away in Z
             if (!inPlanarization)
