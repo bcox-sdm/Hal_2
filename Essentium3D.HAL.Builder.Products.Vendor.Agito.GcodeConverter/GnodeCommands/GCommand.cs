@@ -395,9 +395,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         void _G27_P0(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
         {
-            if (Math.Max(gnode.Machine._dStartPositions[0][2], gnode.Machine._dStartPositions[1][2]) > ths[0].ParkZPosition)
-                return;
+
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
+            if (ConversionState.Instance.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkZPosition))
+                return;
 
             // Add Vertical Vector Params if needed
             if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
