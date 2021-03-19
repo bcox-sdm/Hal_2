@@ -374,32 +374,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 string bedFineParamsPath = $"{Configuration.HSEFilePaths.ESSENTIUM_FOLDER}{Configuration.HSEFilePaths.CONFIG_FOLDER}{Configuration.HSEFileNames.BEDFIND_PARAMS}";
 
-                if (value == TopoState.T0_Enabled)
-                {
-                    TopoDataWrite(0);
-                    BedFindParameters.isT0_TopoEnabled = true;
-                    BedFindParameters.isT1_TopoEnabled = false;
-                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-                }
-                else if (value == TopoState.T1_Enabled)
-                {
-                    TopoDataWrite(1);
-                    BedFindParameters.isT0_TopoEnabled = false;
-                    BedFindParameters.isT1_TopoEnabled = true;
-                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-                }
-                else if (value == TopoState.Disabled)
-                {
-                    _currentToolhead._z.ErrorMap.Disable();
-                    BedFindParameters.isT0_TopoEnabled = false;
-                    BedFindParameters.isT1_TopoEnabled = false;
-                    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-                }
-                else
-                {
-                    Logger.WriteLine("TopoEnable property got sent an error state.");
-                    _currentToolhead._z.ErrorMap.Disable();
-                }
+                //if (value == TopoState.T0_Enabled)
+                //{
+                //    TopoDataWrite(0);
+                //    BedFindParameters.isT0_TopoEnabled = true;
+                //    BedFindParameters.isT1_TopoEnabled = false;
+                //    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                //}
+                //else if (value == TopoState.T1_Enabled)
+                //{
+                //    TopoDataWrite(1);
+                //    BedFindParameters.isT0_TopoEnabled = false;
+                //    BedFindParameters.isT1_TopoEnabled = true;
+                //    File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                //}
+                //else if (value == TopoState.Disabled)
+                //{
+                _currentToolhead._z.ErrorMap.Disable();
+                BedFindParameters.isT0_TopoEnabled = false;
+                BedFindParameters.isT1_TopoEnabled = false;
+                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                //}
+                //else
+                //{
+                //    Logger.WriteLine("TopoEnable property got sent an error state.");
+                //    _currentToolhead._z.ErrorMap.Disable();
+                //}
             }
         }
         #endregion
