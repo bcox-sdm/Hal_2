@@ -566,7 +566,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.Enable();
             }
 
+            Z1.Disable();
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z1.Enable();
         }
 
         public void EnableAll()
