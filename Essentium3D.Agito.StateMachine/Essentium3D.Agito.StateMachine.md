@@ -16,6 +16,7 @@
   - [Fire(trigger)](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Fire-Essentium3D-Agito-StateMachine-Triggers-MainTrigger- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.Agito.StateMachine.Triggers.MainTrigger)')
   - [GoToOpenDoor()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-GoToOpenDoor 'Essentium3D.Agito.StateMachine.Process.PrintProcess.GoToOpenDoor')
   - [Hozzle(Enable)](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Hozzle-System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Hozzle(System.Boolean)')
+  - [Hozzle(Enable,Toolhead)](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Hozzle-System-Boolean,System-Int32- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Hozzle(System.Boolean,System.Int32)')
   - [InitialExecution()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-InitialExecution 'Essentium3D.Agito.StateMachine.Process.PrintProcess.InitialExecution')
   - [InitializeStateMachine()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-InitializeStateMachine 'Essentium3D.Agito.StateMachine.Process.PrintProcess.InitializeStateMachine')
   - [Jog()](#M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Jog-System-Int32,System-Boolean- 'Essentium3D.Agito.StateMachine.Process.PrintProcess.Jog(System.Int32,System.Boolean)')
@@ -214,6 +215,20 @@ Enable or disable the heater of the current active toolhead
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | Enable | [System.Boolean](http://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k:System.Boolean 'System.Boolean') |  |
+
+<a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-Hozzle-System-Boolean,System-Int32-'></a>
+### Hozzle(Enable,Toolhead) `method`
+
+##### Summary
+
+Enable or disable the heater of the specified toolhead
+
+##### Parameters
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| Enable | [System.Boolean](http://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k:System.Boolean 'System.Boolean') |  |
+| Toolhead | [System.Int32](http://msdn.microsoft.com/query/dev14.query?appId=Dev14IDEF1&l=EN-US&k=k:System.Int32 'System.Int32') |  |
 
 <a name='M-Essentium3D-Agito-StateMachine-Process-PrintProcess-InitialExecution'></a>
 ### InitialExecution() `method`

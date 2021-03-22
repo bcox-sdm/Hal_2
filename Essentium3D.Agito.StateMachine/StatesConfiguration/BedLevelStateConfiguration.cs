@@ -53,6 +53,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Thread.Sleep(50);
 
+                ABLDone = false;
+
                 while (_product.IsABLActive)
                 {
                     if (_product.IsAborted)
@@ -78,6 +80,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             Logger.WriteLine("In BedLevel OnExit");
+
+            if (!_bedLevelTask.IsCompleted)
+            {
+                _product.AbortCalibrationRoutine();
+                ABLDone = false;
+            }
+
             _product.Halt();
         }
     }

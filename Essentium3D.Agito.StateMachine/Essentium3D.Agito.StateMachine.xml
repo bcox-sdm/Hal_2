@@ -323,5 +323,12 @@
             
              </summary>
         </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Hozzle(System.Boolean,System.Int32)">
+            <summary>
+            Enable or disable the heater of the specified toolhead
+            </summary>
+            <param name="Enable"></param>
+            <param name="Toolhead"></param>
+        </member>
     </members>
 </doc>
