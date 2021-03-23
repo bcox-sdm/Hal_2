@@ -10,13 +10,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        public new void Park()
+        public new void Park(ParkOptions parkOptions = ParkOptions.Purge)
         {
-            if (Z1.Position + ToolHeads[0].ParkZDistance <
+            if (Z1.Position + ToolHeads[0].ParkParameters[parkOptions.ToString()][2] <
                 Z1.MaxPositionLimit)
             {
 
-                Z1.MoveRelative(Directions.POSITIVE, ToolHeads[0].ParkZDistance, BedFindParameters.BedLevelingZSpeed);
+                Z1.MoveRelative(Directions.POSITIVE, ToolHeads[0].ParkParameters[parkOptions.ToString()][2], BedFindParameters.BedLevelingZSpeed);
 
                 while (Z1.IsInMotion)
                 {
@@ -24,10 +24,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             }
 
-            ToolHeads[0].X.MoveAbsolute(ToolHeads[0].ParkXPosition, BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[0].Y.MoveAbsolute(ToolHeads[0].ParkYPosition, BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[1].X.MoveAbsolute(ToolHeads[1].ParkXPosition, BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[1].Y.MoveAbsolute(ToolHeads[1].ParkYPosition, BedFindParameters.BedLevelingXYSpeed);
+            ToolHeads[0].X.MoveAbsolute(ToolHeads[0].ParkParameters[parkOptions.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
+            ToolHeads[0].Y.MoveAbsolute(ToolHeads[0].ParkParameters[parkOptions.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+            ToolHeads[1].X.MoveAbsolute(ToolHeads[1].ParkParameters[parkOptions.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
+            ToolHeads[1].Y.MoveAbsolute(ToolHeads[1].ParkParameters[parkOptions.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
         }
 
         double triggerDist0, triggerDist1;

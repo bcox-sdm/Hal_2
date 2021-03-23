@@ -364,8 +364,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 int feedrate = xAxis.ConvertToCounts(toolHead.ParkSpeed);
 
                 List<AxisMove> axisMotions = new List<AxisMove>();
-                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkXPosition) });
-                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkYPosition) });
+                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125.ToString()][0]) });
+                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125.ToString()][1]) });
                 T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
                 result.Add(newSegment.GetSegment());
             }
@@ -384,8 +384,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     IAxisConvertable xAxis = toolHead.getX();
                     IAxisConvertable yAxis = toolHead.getY();
 
-                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkXPosition) });
-                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkYPosition) });
+                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition =  xAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125.ToString()][0]) });
+                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125.ToString()][1]) });
                 }
 
                 T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
@@ -397,7 +397,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
-            if (ConversionState.Instance.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkZPosition))
+            if (ConversionState.Instance.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkParameters[ParkOptions.G27_M125.ToString()][2]))
                 return;
 
             // Add Vertical Vector Params if needed
@@ -411,7 +411,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkZSpeed);
-            double newZPosition = ths[0].ParkZPosition;
+            double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));
@@ -433,7 +433,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkZSpeed);
-            double newZPosition = ths[0].ParkZPosition;
+            double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));
@@ -455,7 +455,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkZSpeed);
-            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkZDistance) + ConversionState.Instance.LastPosition[(int)z.PortId];
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[ParkOptions.G27_M125.ToString()][2]) + ConversionState.Instance.LastPosition[(int)z.PortId];
             newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) ?
                 verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },

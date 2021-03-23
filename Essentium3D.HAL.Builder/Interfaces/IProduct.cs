@@ -253,7 +253,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Execute Park routine using the specified park position
         /// </summary>
-        void Park();
+        void Park(ParkOptions parkOptions = ParkOptions.Purge);
 
         /// <summary>
         /// Routine to initialize the machine

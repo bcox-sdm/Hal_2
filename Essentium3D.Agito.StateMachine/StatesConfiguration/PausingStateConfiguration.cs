@@ -56,15 +56,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             double parkXYSpeed = _product.BedFindParameters.BedLevelingXYSpeed;
             double parkZSpeed = _product.BedFindParameters.BedLevelingXYSpeed;
 
-            _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkZDistance, parkZSpeed);
+            _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkParameters[ParkOptions.Purge.ToString()][2], parkZSpeed);
 
             SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
 
             foreach (IToolHeadHSE t in _product.ToolHeads)
             {
-                t.X.MoveAbsolute(t.ParkXPosition, parkXYSpeed);
-                t.Y.MoveAbsolute(t.ParkYPosition, parkXYSpeed);
-                t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkEDistance, 5);
+                t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][0], parkXYSpeed);
+                t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][1], parkXYSpeed);
+                t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkParameters[ParkOptions.Purge.ToString()][3], 5);
             }
 
             SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);

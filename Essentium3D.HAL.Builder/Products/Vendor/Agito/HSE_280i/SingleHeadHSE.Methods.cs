@@ -370,17 +370,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     ExtrucionCompensation = 1,
                     LayerCorrectionAmount = 0,
-                    ParkPositionE = _currentToolhead.ParkEDistance,
-                    ParkPositionX = _currentToolhead.ParkXPosition,
-                    ParkPositionY = _currentToolhead.ParkYPosition,
-                    ParkPositionZ = _currentToolhead.ParkZDistance,
+                    ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][3],
+                    ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][0],
+                    ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][1],
+                    ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][2],
                     StandByTempetureBed = 60,
                     StandByTempetureH1 = ActiveToolHeadId == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
-                    UtilityPositionX = _currentToolhead.ParkXPosition,
-                    UtilityPositionY = _currentToolhead.ParkYPosition,
-                    UtilityPositionZ = 50
+                    UtilityPositionX =_currentToolhead.ParkParameters[ParkOptions.Door.ToString()][0],
+                    UtilityPositionY =_currentToolhead.ParkParameters[ParkOptions.Door.ToString()][1],
+                    UtilityPositionZ = _currentToolhead.ParkParameters[ParkOptions.Door.ToString()][2],
                 },
                 PrintFile = "",
                 ProbeDistance = 0,
@@ -676,13 +676,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
         }
 
-        public void Park()
+        public void Park(ParkOptions parkOption = ParkOptions.Purge)
         {
-            double E = _currentToolhead.ParkEDistance;
-            double X = _currentToolhead.ParkXPosition;
-            double Y = _currentToolhead.ParkYPosition;
-            double Z = _currentToolhead._z.Position + _currentToolhead.ParkZDistance;
+            double X = _currentToolhead.ParkParameters[parkOption.ToString()][0];
+            double Y = _currentToolhead.ParkParameters[parkOption.ToString()][1];
+            double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOption.ToString()][2];
 
+            CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption.ToString()][3], speed: 50);
             MoveToPoint(X, Y, Z, true);
         }
 
