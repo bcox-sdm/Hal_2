@@ -1092,8 +1092,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return (-1, -1, -1);
             }
 
-            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y], BedFindParameters.BedLevelingXYSpeed);
 
             while (currentToolhead.IsInMotion)
             {
@@ -1173,8 +1173,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return (-1, -1, -1);
             }
 
-            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y], BedFindParameters.BedLevelingXYSpeed);
 
             while (currentToolhead.IsInMotion)
             {
@@ -1254,8 +1254,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return (-1, -1, -1);
             }
 
-            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y], BedFindParameters.BedLevelingXYSpeed);
 
             while (currentToolhead.IsInMotion)
             {
@@ -1341,8 +1341,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return (-1, -1, -1);
             }
 
-            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X], BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y], BedFindParameters.BedLevelingXYSpeed);
 
             while (currentToolhead.IsInMotion)
             {
@@ -1395,8 +1395,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Console.WriteLine("Parking Heads");
                 foreach (AgitoToolhead t in _toolHeads)
                 {
-                    t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
-                    t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+                    t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X], BedFindParameters.BedLevelingXYSpeed);
+                    t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y], BedFindParameters.BedLevelingXYSpeed);
                 }
 
                 while (_toolHeads.All(t => t.IsInMotion))
@@ -1614,8 +1614,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Console.WriteLine("Parking Heads");
             foreach (AgitoToolhead t in _toolHeads)
             {
-                t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
-                t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+                t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X], BedFindParameters.BedLevelingXYSpeed);
+                t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y], BedFindParameters.BedLevelingXYSpeed);
             }
 
             while (_toolHeads.Any(t => t.IsInMotion))
@@ -1735,8 +1735,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Console.WriteLine("Parking Heads");
             foreach (AgitoToolhead t in _toolHeads)
             {
-                t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][0], BedFindParameters.BedLevelingXYSpeed);
-                t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][1], BedFindParameters.BedLevelingXYSpeed);
+                t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X], BedFindParameters.BedLevelingXYSpeed);
+                t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y], BedFindParameters.BedLevelingXYSpeed);
             }
 
             while (_toolHeads.Any(t => t.IsInMotion))

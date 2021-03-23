@@ -17,8 +17,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces
         Dictionary<string, double[]> ParkParameters { get; set; }
 
         double G27_P0_1_Z { get; set; }
-        double ParkZSpeed { get; set; }
-        double ParkSpeed { get; set; }
 
         IPWM_Convertable getPartFan();
     }

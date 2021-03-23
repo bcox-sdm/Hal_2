@@ -829,7 +829,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionE(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][3] = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.E] = Position;
         }
 
         /// <summary>
@@ -845,7 +845,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionX(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][0] = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.X] = Position;
         }
 
         /// <summary>
@@ -862,7 +862,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionY(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][1] = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.Y] = Position;
         }
 
         /// <summary>
@@ -879,7 +879,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionZ(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][2] = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.Z] = Position;
         }
 
         /// <summary>

@@ -37,8 +37,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
         public Dictionary<string, double[]> ParkParameters { get; set; }
         public double G27_P0_1_Z { get; set; }
-        public double ParkZSpeed { get; set; }
-        public double ParkSpeed { get; set; }
 
         internal AgitoHeater _heater;
         internal AgitoExtruder _extruder;
@@ -67,8 +65,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Offsets = new double[] {toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
             ParkParameters = toolHeadConfig.ParkParameters;
             G27_P0_1_Z = toolHeadConfig.G27_P0_1_Z;
-            ParkZSpeed = toolHeadConfig.Park_Z_Speed;
-            ParkSpeed = toolHeadConfig.Park_XY_Speed;
             _extruder = extruder;
             _heater = heater;
             RTD_101 = new AnalogInput(_extruder, 1);
