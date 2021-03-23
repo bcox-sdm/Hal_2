@@ -15,20 +15,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 		 public double Offset_Z { get; set; }
         [JsonProperty(Required = Required.Always)] 
 		 public double Offset_H { get; set; }
-        [JsonProperty(Required = Required.Always)] 
-		 public double Park_X { get; set; }
-        [JsonProperty(Required = Required.Always)] 
-		 public double Park_Y { get; set; }
         [JsonProperty(Required = Required.Always)]
-        public double Park_XY_Speed { get; set; }
+        public Dictionary<string, double[]> ParkParameters { get; set; }
         [JsonProperty(Required = Required.Always)] 
-		 public double Park_Z_Position { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double Park_Z_Distance { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double Park_Z_Speed { get; set; }
-        [JsonProperty(Required = Required.Always)] 
-		 public double Park_E { get; set; }
+		 public double G27_P0_1_Z { get; set; }
         [JsonProperty(Required = Required.Always)] 
 		 public char TouchSensorPort { get; set; }
         [JsonProperty(Required = Required.Always)] 

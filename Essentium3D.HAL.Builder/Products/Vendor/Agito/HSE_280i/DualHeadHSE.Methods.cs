@@ -10,24 +10,34 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        public new void Park()
+        public override void Park(ParkOptions parkOption = ParkOptions.Purge)
         {
-            if (Z1.Position + ToolHeads[0].ParkZDistance <
+            // Retract
+            double eSpeed = ToolHeads[0].ParkParameters[parkOption.ToString()][(int)ParkArgs.ESpeed];
+            ToolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption.ToString()][(int)ParkArgs.E], eSpeed);
+
+            eSpeed = ToolHeads[1].ParkParameters[parkOption.ToString()][(int)ParkArgs.ESpeed];
+            ToolHeads[1].Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption.ToString()][(int)ParkArgs.E], eSpeed);
+
+            // Move Bed Down
+            if (Z1.Position + ToolHeads[0].ParkParameters[parkOption.ToString()][(int)ParkArgs.Z] <
                 Z1.MaxPositionLimit)
             {
-
-                Z1.MoveRelative(Directions.POSITIVE, ToolHeads[0].ParkZDistance, BedFindParameters.BedLevelingZSpeed);
+                double zSpeed = ToolHeads[0].ParkParameters[parkOption.ToString()][(int)ParkArgs.ZSpeed];
+                Z1.MoveRelative(Directions.POSITIVE, ToolHeads[0].ParkParameters[parkOption.ToString()][(int)ParkArgs.Z], zSpeed);
 
                 while (Z1.IsInMotion)
                 {
                     Thread.Sleep(100);
                 }
             }
-
-            ToolHeads[0].X.MoveAbsolute(ToolHeads[0].ParkXPosition, BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[0].Y.MoveAbsolute(ToolHeads[0].ParkYPosition, BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[1].X.MoveAbsolute(ToolHeads[1].ParkXPosition, BedFindParameters.BedLevelingXYSpeed);
-            ToolHeads[1].Y.MoveAbsolute(ToolHeads[1].ParkYPosition, BedFindParameters.BedLevelingXYSpeed);
+            // Move XY
+            double xySpeed = ToolHeads[0].ParkParameters[parkOption.ToString()][(int)ParkArgs.XYSpeed];
+            ToolHeads[0].X.MoveAbsolute(ToolHeads[0].ParkParameters[parkOption.ToString()][(int)ParkArgs.X], xySpeed);
+            ToolHeads[0].Y.MoveAbsolute(ToolHeads[0].ParkParameters[parkOption.ToString()][(int)ParkArgs.Y], xySpeed);
+            xySpeed = ToolHeads[1].ParkParameters[parkOption.ToString()][(int)ParkArgs.XYSpeed];
+            ToolHeads[1].X.MoveAbsolute(ToolHeads[1].ParkParameters[parkOption.ToString()][(int)ParkArgs.X], xySpeed);
+            ToolHeads[1].Y.MoveAbsolute(ToolHeads[1].ParkParameters[parkOption.ToString()][(int)ParkArgs.Y], xySpeed);
         }
 
         double triggerDist0, triggerDist1;

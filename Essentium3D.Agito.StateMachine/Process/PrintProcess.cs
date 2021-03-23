@@ -816,35 +816,70 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        ///
+        /// 
         /// </summary>
-        public void SetParkPositionE(double Position)
+        /// <param name="position"></param>
+        public void SetParkPositionE(double position)
         {
-            _product.CurrentToolHead.ParkEDistance = Position;
+            SetParkPositionE(position, ParkOptions.Purge);
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetParkPositionX(double Position)
+        public void SetParkPositionE(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkXPosition = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.E] = Position;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="position"></param>
+        public void SetParkPositionX(double position)
+        {
+            SetParkPositionX(position, ParkOptions.Purge);
+        }
+        /// <summary>
+        ///
+        /// </summary>
+        public void SetParkPositionX(double Position, ParkOptions parkOptions = ParkOptions.Purge)
+        {
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.X] = Position;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="position"></param>
+        public void SetParkPositionY(double position)
+        {
+            SetParkPositionY(position, ParkOptions.Purge);
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetParkPositionY(double Position)
+        public void SetParkPositionY(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkYPosition = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.Y] = Position;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="position"></param>
+        public void SetParkPositionZ(double position)
+        {
+            SetParkPositionE(position, ParkOptions.Purge);
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetParkPositionZ(double Position)
+        public void SetParkPositionZ(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkZDistance = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.Z] = Position;
         }
 
         /// <summary>
