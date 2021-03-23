@@ -12,6 +12,6 @@ namespace Essentium3D.Agito.Domain
         G27_M125,
         Purge,
         Door,
-        Belows
+        Bellows
     }
 }
