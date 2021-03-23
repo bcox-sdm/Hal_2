@@ -676,7 +676,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
         }
 
-        public void Park(ParkOptions parkOption = ParkOptions.Purge)
+        public virtual void Park(ParkOptions parkOption = ParkOptions.Purge)
         {
             double X = _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.X];
             double Y = _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.Y];
