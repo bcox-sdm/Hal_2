@@ -18,7 +18,8 @@
   "FineGridNSmall": 11,
 
   "minZ": -1,
-  "refTemp": 20,
+  "refTemp": 200,
+  "refTemp1": 140,
 
   "T0CalibrationMethod": "FlatSensor",
   "T1CalibrationMethod": "FlatSensor",
