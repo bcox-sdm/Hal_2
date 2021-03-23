@@ -1464,7 +1464,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Console.WriteLine("Heating T1");
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp1);
                 _toolHeads[1]._heater.Enable();
 
                 // wait for hozzle heat up or cool down
