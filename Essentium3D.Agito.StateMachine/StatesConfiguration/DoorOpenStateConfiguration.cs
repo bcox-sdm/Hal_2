@@ -35,7 +35,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnEntry()
         {
             Logger.WriteLine("In DoorOpen OnEntry");
-            
+
             Task.Run(OpenDoor);
         }
 
@@ -45,7 +45,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 _product.ToolHeads[0].Heater.Disable();
                 _product.ToolHeads[1].Heater.Disable();
-                _product.HAL_EventHandler.DisableEvents |= HAL.Builder.Domain.HSE_Events.CRITICAL_EVENT;
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.CRITICAL_EVENT;
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.SAFETY_SYSTEM;
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
                 (_product as DualHeadHSE)?.Park();
 
                 while (_product.IsMoving)
@@ -68,16 +70,17 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             Logger.WriteLine("In OpenDoor OnExit");
-            
+
             _product.Halt();
 
-            _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            Thread.Sleep(2000);
 
             _product.RecoverMachine();
             _product.ResetLatchedErrors();
             _product.CheckSystem();
 
             _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SAFETY_SYSTEM;
             _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.CRITICAL_EVENT;
         }
     }
