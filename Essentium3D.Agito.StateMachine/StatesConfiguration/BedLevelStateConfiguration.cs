@@ -47,6 +47,18 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                _product.ToolHeads[0].Heater.Enable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_product.ToolHeads[0].Heater.GetTemp() - _product.ToolHeads[0].Heater.GetSetPoint()) > 10.0)
+                {
+                    if (_product.IsAborted)
+                    {
+                        _product.AbortCalibrationRoutine();
+                        return;
+                    }
+                }
+
                 _product.ToolHeads[0].Z.SetPositionLimits(_product.MachineParameters.ZMinLimit, _product.MachineParameters.ZMaxLimit);
                 _product.ToolHeads[0].Extruder.Disable();
                 _bedLevelTask = Task.Run(() => _product.StartABL());
