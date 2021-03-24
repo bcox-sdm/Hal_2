@@ -1677,7 +1677,7 @@
             // label44
             // 
             this.label44.AutoSize = true;
-            this.label44.Location = new System.Drawing.Point(83, 168);
+            this.label44.Location = new System.Drawing.Point(81, 168);
             this.label44.Name = "label44";
             this.label44.Size = new System.Drawing.Size(12, 13);
             this.label44.TabIndex = 91;
@@ -1686,7 +1686,7 @@
             // lbKValue
             // 
             this.lbKValue.AutoSize = true;
-            this.lbKValue.Location = new System.Drawing.Point(51, 168);
+            this.lbKValue.Location = new System.Drawing.Point(49, 168);
             this.lbKValue.Name = "lbKValue";
             this.lbKValue.Size = new System.Drawing.Size(34, 13);
             this.lbKValue.TabIndex = 90;
@@ -1694,9 +1694,9 @@
             // 
             // tbKValue
             // 
-            this.tbKValue.Location = new System.Drawing.Point(97, 165);
+            this.tbKValue.Location = new System.Drawing.Point(95, 165);
             this.tbKValue.Name = "tbKValue";
-            this.tbKValue.Size = new System.Drawing.Size(42, 20);
+            this.tbKValue.Size = new System.Drawing.Size(34, 20);
             this.tbKValue.TabIndex = 88;
             this.tbKValue.Text = "0";
             // 
@@ -2539,9 +2539,9 @@
             // 
             // SetKValue
             // 
-            this.SetKValue.Location = new System.Drawing.Point(144, 163);
+            this.SetKValue.Location = new System.Drawing.Point(131, 163);
             this.SetKValue.Name = "SetKValue";
-            this.SetKValue.Size = new System.Drawing.Size(40, 23);
+            this.SetKValue.Size = new System.Drawing.Size(36, 23);
             this.SetKValue.TabIndex = 96;
             this.SetKValue.Text = "Set";
             this.SetKValue.UseVisualStyleBackColor = true;

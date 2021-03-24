@@ -43,5 +43,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         IStatusItem<double> VelZ { get; }
 
         IStatusItem<double> VelE { get; }
+        IStatusItem<double> KValue { get; }
+
     }
 }
