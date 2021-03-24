@@ -709,7 +709,7 @@ This method has no parameters.
 
 ##### Summary
 
-
+Controls slow sleep ABL on AMC, unused in AGITO
 
 ##### Parameters
 
