@@ -26,5 +26,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void Abort();
 
         void Reset();
+        void ClearErrors();
     }
 }
