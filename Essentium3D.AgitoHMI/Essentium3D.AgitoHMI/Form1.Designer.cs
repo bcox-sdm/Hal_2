@@ -1677,7 +1677,7 @@
             // label44
             // 
             this.label44.AutoSize = true;
-            this.label44.Location = new System.Drawing.Point(81, 168);
+            this.label44.Location = new System.Drawing.Point(79, 168);
             this.label44.Name = "label44";
             this.label44.Size = new System.Drawing.Size(12, 13);
             this.label44.TabIndex = 91;
@@ -1694,9 +1694,9 @@
             // 
             // tbKValue
             // 
-            this.tbKValue.Location = new System.Drawing.Point(95, 165);
+            this.tbKValue.Location = new System.Drawing.Point(90, 165);
             this.tbKValue.Name = "tbKValue";
-            this.tbKValue.Size = new System.Drawing.Size(34, 20);
+            this.tbKValue.Size = new System.Drawing.Size(41, 20);
             this.tbKValue.TabIndex = 88;
             this.tbKValue.Text = "0";
             // 
