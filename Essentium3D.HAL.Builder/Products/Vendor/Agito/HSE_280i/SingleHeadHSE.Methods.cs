@@ -869,6 +869,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void ResetLatchedErrors()
         {
             IsAborted = false;
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                axis.ClearErrors();
+            }
             HAL_EventHandler.ClearLatchedErrors();
         }
 
