@@ -1380,5 +1380,22 @@ namespace Essentium3D.AgitoHMI
                 Console.WriteLine("UserProgram Load Done");
             });
         }
+
+
+        private void SetKValue_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if(product.IsConnected)
+                {
+                    product.CurrentToolHead.Extruder.KValue = double.Parse(tbPartFan.Text);
+                    Logger.WriteLine($"Set E{(int)product.CurrentToolHead.ID} KValue = {product.CurrentToolHead.Extruder.KValue}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }
