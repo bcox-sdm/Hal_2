@@ -101,6 +101,7 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public bool IsInMotion => MotionStatus != MotionStatType.NotInMotion;
 
+        public bool IsEnabled => Messenger.GetParameter<bool>("MotorOn", this.PortIdChar);
 
 
         #region Agito Keywords Keywords 
