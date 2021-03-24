@@ -899,6 +899,22 @@ namespace Essentium3D.AgitoHMI
                         lbRelay.Text = $@"{alarms.ToolHeadAlarmsList[product.ActiveToolHeadId].HozzleSafety.Value}";
                     });
 
+                    lbKValue.Invoke((MethodInvoker)delegate ()
+                    {
+                        switch (product.CurrentToolHead.ID)
+                        {
+                            case HSE_ToolHeadID.T0:
+                                lbKValue.Text = $@"{statusT0.KValue.Value}";
+                                break;
+                            case HSE_ToolHeadID.T1:
+                                lbKValue.Text = $@"{statusT1.KValue.Value}";
+                                break;
+                            default:
+                                break;
+                        }
+                        
+                    });
+
                     //Sensors
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
@@ -1379,6 +1395,23 @@ namespace Essentium3D.AgitoHMI
 
                 Console.WriteLine("UserProgram Load Done");
             });
+        }
+
+
+        private void SetKValue_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if(product.IsConnected)
+                {
+                    product.CurrentToolHead.Extruder.KValue = double.Parse(tbKValue.Text);
+                    Logger.WriteLine($"Set E{(int)product.CurrentToolHead.ID} KValue = {product.CurrentToolHead.Extruder.KValue}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
         }
     }
 }

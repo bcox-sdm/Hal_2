@@ -57,7 +57,10 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public void ClearErrors()
         {
-            Messenger.SetParameter<int>("ConFlt", (int)ConFlt.NO_FAULT, this.PortIdChar);
+            if(!IsEnabled)
+            {
+                Messenger.SetParameter<int>("ConFlt", (int)ConFlt.NO_FAULT, this.PortIdChar);
+            }
         }
 
         /// <summary>
