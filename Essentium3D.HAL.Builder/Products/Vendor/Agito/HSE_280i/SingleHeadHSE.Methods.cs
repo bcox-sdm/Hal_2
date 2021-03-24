@@ -1052,5 +1052,45 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Logger.WriteLine($"UP Download 103 Done {s}");
             });
         }
+
+        public void SaveStandbyTemp(double temp, int toolhead = -1)
+        {
+            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFileNames.USER_PARAMS}";
+
+            UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
+
+            switch (id)
+            {
+                case 0:
+                    userParameters.StanbyTemp_H0 = temp;
+                    break;
+                case 1:
+                    userParameters.StanbyTemp_H1 = temp;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(userParameters, Formatting.Indented));
+        }
+
+        public void SavePark(int toolhead = -1)
+        {
+            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+
+            string configFile = id == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1;
+
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{configFile}";
+
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+
+            toolHeadConfig.ParkParameters = _toolHeads[id].ParkParameters;
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
+        }
     }
 }
