@@ -53,6 +53,14 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Clear ConFlt Erros
+        /// </summary>
+        public void ClearErrors()
+        {
+            Messenger.SetParameter<int>("ConFlt", (int)ConFlt.NO_FAULT, this.PortIdChar);
+        }
+
+        /// <summary>
         /// Starts predefined Commutation Method
         /// </summary>
         public void StartCommutation()
