@@ -25,6 +25,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Newtonsoft.Json;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
@@ -45,14 +46,28 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private int intialNulls = 15;
 
+        private double _bedStandbyTemp = 0;
+        private double _ir1StandbyTemp = 0;
+        private double _ir2StandbyTemp = 0;
+
         // latch and clear edited values to prevent issues with bed map plots
         private bool _bedMapPointsWasEdited;
         private bool _bedMapResultWasEdited;
         private bool _safetyDoor;
         private bool _prevHozzle;
 
+        private string _defaultPhat;
+
         #endregion Fields
         public MainState CurrentState { get; set; }
+
+        // DefaultValues.json skeleton class to load defaults
+        private class ThalesDefaults
+        {
+            public List<IDictionary<string, string>> Controller;
+            public IDictionary<string, double> IOBoard;
+            public IDictionary<string, double> DefaultPrinterParameters;
+        }
 
         /// <summary>
         /// Constructor
@@ -62,17 +77,22 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _product = product;
             InitializeStateMachine();
+            
+            // load ioboard defaults from DefaultValues.json
+            _defaultPhat = $"{ new FileInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).Directory}\\DefaultValues.json";
+            ThalesDefaults defaultConfig = JsonConvert.DeserializeObject<ThalesDefaults>(File.ReadAllText(_defaultPhat));
+            _bedStandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "BedTargetHmi")["Value"]);
+            _ir1StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir1TargetHmi")["Value"]);
+            _ir2StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir2TargetHmi")["Value"]);
         }
 
         /// <summary>
         /// Constructor for IOBoard use
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IProduct product, IIOBoardHandler ioboard)
+        public PrintProcess(IProduct product, IIOBoardHandler ioboard) : this(product)
         {
-            _product = product;
             _IOBoardHandler = ioboard;
-            InitializeStateMachine();
         }
 
         /// <summary>
@@ -186,9 +206,16 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Progress = _product.PrintProgress;
             im.IR2Valid = true;
 
-            im.BedTarget = 60;
-            im.Ir1Target = 20;
-            im.Ir2Target = 20;
+            if (im.PrinterParameters != null)
+            {
+                im.PrinterParameters.StandByTempetureBed = _bedStandbyTemp;
+                im.PrinterParameters.StandByTempetureIR1 = _ir1StandbyTemp;
+                im.PrinterParameters.StandByTempetureIR2 = _ir2StandbyTemp;
+            }
+
+            im.BedTarget = _bedStandbyTemp;
+            im.Ir1Target = _ir1StandbyTemp;
+            im.Ir2Target = _ir2StandbyTemp;
 
             im.VacuumError = peripheralsAlarms.VacuumBed.Value && peripheralsAlarms.PressureSensor.Value;
             im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
@@ -197,7 +224,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.T0_Enabled;
 
             im.SubStatus = null;
-            
+
             im.SafetyDoor = _safetyDoor;
 
             if (((SingleHeadHSE)_product).IsChecking)
@@ -590,8 +617,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetExtrucionCompensation(double Compensation)
         {
-            //_product.SetExtrusionCompensation(Compensation); //Still needs to be implemented
-            throw new NotImplementedException();
+            _product.CurrentToolHead.Extruder.KValue = Compensation;
         }
 
         /// <summary>
@@ -816,20 +842,68 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
-        /// <param name="position"></param>
-        public void SetParkPositionE(double position)
+        public void SetPartFan(bool enable)
         {
-            SetParkPositionE(position, ParkOptions.Purge);
+            _product.CurrentToolHead.PartFan.Enable = enable;
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetParkPositionE(double Position, ParkOptions parkOptions = ParkOptions.Purge)
+        public void SetPartFanDuty(double percentage)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.E] = Position;
+            _product.CurrentToolHead.PartFan.DutyCycle = (int)Math.Round(percentage);
+        }
+        
+        /// <summary>
+        /// Controls slow sleep ABL on AMC, unused in AGITO
+        /// </summary>
+        public void SetSpeedMode()
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        public void SetStandByTempetureH1(double Temp)
+        {
+            Logger.WriteLine("SetStandByTempetureH1");
+            _product.SetStandbyTemp(Temp);
+            _product.SetHeaterTemp(Temp);
+            (_product as SingleHeadHSE)?.SaveStandbyTemp(Temp);
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        public void SetStandByTempetureBed(double Temp)
+        {
+            Logger.WriteLine("SetStandByTempetureBed");
+            _IOBoardHandler.SetBedTemperature(Temp);
+            _bedStandbyTemp = Temp;
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        public void SetStandByTempetureIR1(double Temp)
+        {
+            Logger.WriteLine("SetStandByTempetureIR1");
+            _IOBoardHandler.SetIR1Temperature(Temp);
+            _ir1StandbyTemp = Temp;
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        public void SetStandByTempetureIR2(double Temp)
+        {
+            Logger.WriteLine("SetStandByTempetureIR2");
+            _IOBoardHandler.SetIR2Temperature(Temp);
+            _ir2StandbyTemp = Temp;
         }
 
         /// <summary>
@@ -840,12 +914,14 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             SetParkPositionX(position, ParkOptions.Purge);
         }
+
         /// <summary>
         ///
         /// </summary>
         public void SetParkPositionX(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.X] = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.X] = Position;
+            (_product as SingleHeadHSE)?.SavePark();
         }
 
         /// <summary>
@@ -862,7 +938,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionY(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.Y] = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.Y] = Position;
+            (_product as SingleHeadHSE)?.SavePark();
         }
 
         /// <summary>
@@ -871,7 +948,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <param name="position"></param>
         public void SetParkPositionZ(double position)
         {
-            SetParkPositionE(position, ParkOptions.Purge);
+            SetParkPositionZ(position, ParkOptions.Purge);
         }
 
         /// <summary>
@@ -879,69 +956,50 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetParkPositionZ(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.ParkParameters[parkOptions.ToString()][(int)ParkArgs.Z] = Position;
+            _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.Z] = Position;
+            (_product as SingleHeadHSE)?.SavePark();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="position"></param>
+        public void SetParkPositionE(double position)
+        {
+            SetParkPositionE(position, ParkOptions.Purge);
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetPartFan(bool enable)
+        public void SetParkPositionE(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
-            _product.CurrentToolHead.PartFan.Enable = enable;
+            _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E] = Position;
+            (_product as SingleHeadHSE)?.SavePark();
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetPartFanDuty(double percentage)
+        public void SetUtilityPositionX(double Position)
         {
-            _product.CurrentToolHead.PartFan.DutyCycle = (int)Math.Round(percentage);
-        }
-
-        //Unsure if needed for this achitecture
-        /// <summary>
-        ///
-        /// </summary>
-        public void SetSpeedMode()
-        {
-            throw new NotImplementedException();
+            SetParkPositionX(Position, ParkOptions.Door);
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetStandByTempetureBed(double Temp)
+        public void SetUtilityPositionY(double Position)
         {
-            Logger.WriteLine("SetStandByTempetureBed");
-            _IOBoardHandler.SetBedTemperature(Temp);
+            SetParkPositionX(Position, ParkOptions.Door);
         }
 
         /// <summary>
         ///
         /// </summary>
-        public void SetStandByTempetureH1(double Temp)
+        public void SetUtilityPositionZ(double Position)
         {
-            Logger.WriteLine("SetStandByTempetureH1");
-            _product.SetStandbyTemp(Temp);
-            _product.SetHeaterTemp(Temp);
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void SetStandByTempetureIR1(double Temp)
-        {
-            Logger.WriteLine("SetStandByTempetureIR1");
-            _IOBoardHandler.SetIR1Temperature(Temp);
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void SetStandByTempetureIR2(double Temp)
-        {
-            Logger.WriteLine("SetStandByTempetureIR2");
-            _IOBoardHandler.SetIR2Temperature(Temp);
+            SetParkPositionX(Position, ParkOptions.Door);
         }
 
         /// <summary>
@@ -950,33 +1008,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetTriggerDistance(double Distance)
         {
             _product.CurrentToolHead.TriggerDistance = Distance;
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void SetUtilityPositionX(double Position)
-        {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkXPosition = Position;
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void SetUtilityPositionY(double Position)
-        {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkYPosition = Position;
-            throw new NotImplementedException();
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        public void SetUtilityPositionZ(double Position)
-        {
-            //_product.ToolHeads[_product.ActiveToolHead].ParkZDistance = Position;
-            throw new NotImplementedException();
         }
 
         /// <summary>

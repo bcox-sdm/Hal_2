@@ -18,6 +18,9 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -368,19 +371,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 PositionZ1 = statusToolHead.PositionZ.Value,
                 PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
                 {
-                    ExtrucionCompensation = 1,
+                    ExtrucionCompensation = statusToolHead.KValue.Value,
+                    ExtrucionMultiplier = 1,
                     LayerCorrectionAmount = 0,
-                    ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.E],
-                    ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.X],
-                    ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Y],
-                    ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge.ToString()][(int)ParkArgs.Z],
+                    ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E],
+                    ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
+                    ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
+                    ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
                     StandByTempetureBed = 60,
                     StandByTempetureH1 = ActiveToolHeadId == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
-                    UtilityPositionX =_currentToolhead.ParkParameters[ParkOptions.Door.ToString()][(int)ParkArgs.X],
-                    UtilityPositionY =_currentToolhead.ParkParameters[ParkOptions.Door.ToString()][(int)ParkArgs.Y],
-                    UtilityPositionZ =_currentToolhead.ParkParameters[ParkOptions.Door.ToString()][(int)ParkArgs.Z],
+                    UtilityPositionX =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
+                    UtilityPositionY =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Y],
+                    UtilityPositionZ =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Z],
                 },
                 PrintFile = "",
                 ProbeDistance = 0,
@@ -678,16 +682,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public virtual void Park(ParkOptions parkOption = ParkOptions.Purge)
         {
-            double X = _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.X];
-            double Y = _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.Y];
-            double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.Z];
+            double X = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.X];
+            double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
+            double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
 
-            double eSpeed = _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.ESpeed];
-            CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption.ToString()][(int)ParkArgs.E], eSpeed);
+            double eSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ESpeed];
+            CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
             double prevXYSpeed = XYSpeed;
             double prevZSpeed = ZSpeed;
-            XYSpeed = _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.XYSpeed];
-            ZSpeed = _currentToolhead.ParkParameters[parkOption.ToString()][(int)ParkArgs.ZSpeed];
+            XYSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
+            ZSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ZSpeed];
             MoveToPoint(X, Y, Z, true);
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
@@ -1047,6 +1051,46 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 Logger.WriteLine($"UP Download 103 Done {s}");
             });
+        }
+
+        public void SaveStandbyTemp(double temp, int toolhead = -1)
+        {
+            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFileNames.USER_PARAMS}";
+
+            UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
+
+            switch (id)
+            {
+                case 0:
+                    userParameters.StanbyTemp_H0 = temp;
+                    break;
+                case 1:
+                    userParameters.StanbyTemp_H1 = temp;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(userParameters, Formatting.Indented));
+        }
+
+        public void SavePark(int toolhead = -1)
+        {
+            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+
+            string configFile = id == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1;
+
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{configFile}";
+
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+
+            toolHeadConfig.ParkParameters = _toolHeads[id].ParkParameters;
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
         }
     }
 }

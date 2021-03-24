@@ -218,13 +218,37 @@
             
              </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double)">
-            <summary>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetPartFan(System.Boolean)">
+             <summary>
             
-            </summary>
-            <param name="position"></param>
+             </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double,Essentium3D.Agito.Domain.ParkOptions)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetPartFanDuty(System.Double)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetSpeedMode">
+            <summary>
+            Controls slow sleep ABL on AMC, unused in AGITO
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureH1(System.Double)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureBed(System.Double)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureIR1(System.Double)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureIR2(System.Double)">
              <summary>
             
              </summary>
@@ -262,42 +286,13 @@
             
              </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetPartFan(System.Boolean)">
-             <summary>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double)">
+            <summary>
             
-             </summary>
+            </summary>
+            <param name="position"></param>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetPartFanDuty(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetSpeedMode">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureBed(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureH1(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureIR1(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureIR2(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetTriggerDistance(System.Double)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double,Essentium3D.Agito.Domain.ParkOptions)">
              <summary>
             
              </summary>
@@ -313,6 +308,11 @@
              </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionZ(System.Double)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetTriggerDistance(System.Double)">
              <summary>
             
              </summary>

@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using System.Collections.Generic;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
@@ -16,7 +17,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)] 
 		 public double Offset_H { get; set; }
         [JsonProperty(Required = Required.Always)]
-        public Dictionary<string, double[]> ParkParameters { get; set; }
+        public Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         [JsonProperty(Required = Required.Always)] 
 		 public double G27_P0_1_Z { get; set; }
         [JsonProperty(Required = Required.Always)] 

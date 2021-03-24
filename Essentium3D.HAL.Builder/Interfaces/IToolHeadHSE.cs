@@ -22,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         IPulseWidthModulation PartFan { get; }
         double Speed { get; }
         double TriggerDistance { get; set; }
-        Dictionary<string, double[]> ParkParameters { get; set; }
+        Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         IDigitalInput TouchSensor { get; }
         IDigitalInput HozzleSafetyStatus { get; }
         IDigitalOutput HozzleSafetyRelayClose { get; set; }

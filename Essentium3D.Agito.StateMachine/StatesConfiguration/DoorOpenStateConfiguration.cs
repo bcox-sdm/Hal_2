@@ -9,6 +9,7 @@ using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -48,7 +49,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.HAL_EventHandler.DisableEvents |= HSE_Events.CRITICAL_EVENT;
                 _product.HAL_EventHandler.DisableEvents |= HSE_Events.SAFETY_SYSTEM;
                 _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
-                (_product as DualHeadHSE)?.Park();
+                (_product as DualHeadHSE)?.Park(ParkOptions.Door);
 
                 while (_product.IsMoving)
                 {
