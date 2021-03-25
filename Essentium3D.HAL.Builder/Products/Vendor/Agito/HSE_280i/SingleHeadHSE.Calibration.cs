@@ -671,22 +671,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return;
                 }
 
-                // Account for the second layer of the grid with the size of the array.
-                double[] planarGrid = new double[headMap.Count];
+                //// Account for the second layer of the grid with the size of the array.
+                //double[] planarGrid = new double[headMap.Count];
+                
 
-                // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
-                int ii = 0;
+                //// Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
+                //int ii = 0;
+                //foreach (float[] point in headMap)
+                //{
+                //    // Store only the Z value in the grid.
+                //    planarGrid[ii] = point[2];
+                //    ii++;
+                //}
+
+                List<double> bedMapGrid = new List<double>();
                 foreach (float[] point in headMap)
                 {
                     // Store only the Z value in the grid.
-                    planarGrid[ii] = point[2];
-                    ii++;
+                    bedMapGrid.Add(point[2]);
                 }
 
                 _currentToolhead._z.ErrorMap.currentHead = toolHead;
                  
                 // Send the grid values to the controller. 
-                int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid, tableStartIndex);
+                int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, bedMapGrid, tableStartIndex);
                 if (errMapWriteState == 0)
                     Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
                 if (errMapWriteState == 1)
