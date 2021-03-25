@@ -58,6 +58,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private string _defaultPhat;
 
+        public static object PauseLock = new object();
+
         #endregion Fields
         public MainState CurrentState { get; set; }
 
@@ -516,10 +518,16 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void Pause()
+        async public void Pause()
         {
-            TimeTrackerSingleton.Instance.Pause();
-            Fire(MainTrigger.Pause);
+            await Task.Run(() =>
+            {
+                TimeTrackerSingleton.Instance.Pause();
+                lock (PauseLock)
+                {
+                    Fire(MainTrigger.Pause);
+                }
+            });
         }
 
         /// <summary>
