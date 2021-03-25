@@ -36,6 +36,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             _product.AbortAll();
             _product.RecoverMachine();
+
+            _product.IsPrintPaused = false;
+            (_product as SingleHeadHSE)?.ResetProgress();
+            ((SingleHeadHSE)_product).CloseGCodeStream();
         }
 
         private static void OnExit()
