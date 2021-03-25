@@ -11,6 +11,7 @@ using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
@@ -104,7 +105,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 {
                     //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(0)}");
                     //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(1)}");
-                    _product.RestartCNC();
+                    lock (PrintProcess.PauseLock)
+                    {
+                        _product.RestartCNC();
+                    }
                     //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(0)}");
                     //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(1)}");
                 }
@@ -291,7 +295,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
-
             Logger.WriteLine("In Running OnExit");
         }
 
