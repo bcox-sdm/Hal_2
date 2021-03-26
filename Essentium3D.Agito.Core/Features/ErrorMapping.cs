@@ -371,7 +371,7 @@ namespace Essentium3D.Agito.Core.Features
                 _desiredMapType = MapType.Mapping_3D;
                 EncoderFeedback_1 = GetEncoderFeedback(ErrMapEncoder1.PortID, ErrMapEncoder1.MainorAux);
                 StartPosition_1 = ErrMapEncoder1.StartPos;
-                NumberOfRows_1 = ErrMapEncoder1.NumberOfRows;
+                NumberOfRows_1 = ErrMapEncoder1.NumberOfRows+2;
                 Increment_1 = ErrMapEncoder1.Increment;
 
                 EncoderFeedback_2 = GetEncoderFeedback(ErrMapEncoder2.PortID, ErrMapEncoder2.MainorAux);
@@ -392,7 +392,7 @@ namespace Essentium3D.Agito.Core.Features
                 for (int i = 0; i < ErrMapEncoder1.NumberOfRows; i++)
                 {
                     errMapZeroEdge.Add(0);
-                    errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder2.NumberOfRows));
+                    errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder2.NumberOfRows+2));
                     errMapZeroEdge.Add(0);
                     errMapList.RemoveRange(0, 4);
                 }
@@ -415,7 +415,7 @@ namespace Essentium3D.Agito.Core.Features
                 //    SetMapTable = RowMajorArr;
                 //}
 
-                //Type = _desiredMapType; // Enables the map
+                Type = _desiredMapType; // Enables the map
 
                 return 3;
             }
