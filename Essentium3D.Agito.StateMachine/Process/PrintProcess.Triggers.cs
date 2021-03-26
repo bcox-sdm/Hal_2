@@ -28,6 +28,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _product.IsPrintPaused = false;
             (_product as SingleHeadHSE)?.ResetProgress();
+            (_product as SingleHeadHSE)?.CloseGCodeStream();
             _product.StopCNC();
             Stop();
             _product.CheckSystem();
