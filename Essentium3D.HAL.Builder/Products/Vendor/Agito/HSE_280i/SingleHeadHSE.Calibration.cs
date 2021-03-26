@@ -608,11 +608,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros. 
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros. 
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
@@ -628,11 +628,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros. 
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros. 
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 

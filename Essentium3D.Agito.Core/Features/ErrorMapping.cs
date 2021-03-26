@@ -370,7 +370,7 @@ namespace Essentium3D.Agito.Core.Features
 
                 _desiredMapType = MapType.Mapping_3D;
                 EncoderFeedback_1 = GetEncoderFeedback(ErrMapEncoder1.PortID, ErrMapEncoder1.MainorAux);
-                StartPosition_1 = ErrMapEncoder1.StartPos;
+                StartPosition_1 = ErrMapEncoder1.StartPos - ErrMapEncoder1.Increment; // This is so we can set the initial row to zeros. 
                 NumberOfRows_1 = ErrMapEncoder1.NumberOfRows+2;
                 Increment_1 = ErrMapEncoder1.Increment;
 
@@ -389,31 +389,27 @@ namespace Essentium3D.Agito.Core.Features
                 // Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
                 List<double> errMapList = RowMajorArr.ToList();
                 List<double> errMapZeroEdge = new List<double>();
-                for (int i = 0; i < ErrMapEncoder1.NumberOfRows; i++)
+                for (int i = 0; i < ErrMapEncoder2.NumberOfRows; i++)
                 {
                     errMapZeroEdge.Add(0);
-                    errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder2.NumberOfRows+2));
+                    errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder1.NumberOfRows));
                     errMapZeroEdge.Add(0);
-                    errMapList.RemoveRange(0, 4);
+                    errMapList.RemoveRange(0, ErrMapEncoder1.NumberOfRows);
                 }
 
-                SetMapTable = errMapZeroEdge;
-
-                //if (decayThirdDim)
-                //{
-                //    // Currently, this assumes there is only two layers of the 3D map.
-                //    //  - First layer is the main 2D map.
-                //    //  - Second layer is all zeros.
-                //    //  - Any layer more than that will also be initialized t zeros.
-                //    double[] concatMapTableArr = new double[RowMajorArr.Length * NumberOfRows_3];
-                //    RowMajorArr.CopyTo(concatMapTableArr, 0);
-
-                //    SetMapTable = concatMapTableArr;
-                //}
-                //else
-                //{
-                //    SetMapTable = RowMajorArr;
-                //}
+                if (decayThirdDim)
+                {
+                    // Currently, this assumes there is only two layers of the 3D map.
+                    //  - First layer is the main 2D map.
+                    //  - Second layer is all zeros.
+                    //  - Any layer more than that will also be initialized t zeros.
+                    errMapZeroEdge.AddRange(Enumerable.Repeat(0.0, errMapZeroEdge.Count));
+                    SetMapTable = errMapZeroEdge;
+                }
+                else
+                {
+                    SetMapTable = errMapZeroEdge;
+                }
 
                 Type = _desiredMapType; // Enables the map
 
