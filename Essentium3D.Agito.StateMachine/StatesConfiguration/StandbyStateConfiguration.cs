@@ -1,11 +1,15 @@
 ﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
@@ -13,15 +17,21 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
     {
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
+        private static IIOBoardHandler _ioboard;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        private static double _prevBVTemp;
+        private static Timer _bellowTimer;
+
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
+            _ioboard = ioboard;
             _machine.Configure(MainState.STANDBY)
                 .SubstateOf(MainState.READY)
                 .Permit(MainTrigger.Home, MainState.HOMING)
-                .PermitIf(MainTrigger.Park, MainState.PARKING, () =>true)
+                .PermitIf(MainTrigger.Park, MainState.PARKING, () => true)
+                .PermitIf(MainTrigger.ParkBellow, MainState.PARKING, () => true)
                 .PermitIf(MainTrigger.Run, MainState.RUNNING, () => true)
                 .PermitIf(MainTrigger.BedLevel, MainState.BED_LEVELING)
                 .PermitIf(MainTrigger.BedMap, MainState.BED_MAPPING)
@@ -54,7 +64,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
         private static void OnEntry()
         {
             Logger.WriteLine("In Standby OnEntry");
-            
+
+            _prevBVTemp = 0;
+            _bellowTimer = new Timer(BellowTimerTask, null, _product.UserParameters.BellowParkTimer ?? 30000, _product.UserParameters.BellowParkTimer ?? 30000);
+
             try
             {
             }
@@ -84,8 +97,33 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             }
         }
 
+        private static void BellowTimerTask(object state)
+        {
+            if (_ioboard != null)
+            {
+                Console.WriteLine("Bellows Timer");
+                IOBoardStatus status = new IOBoardStatus();
+                _ioboard.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
+                double currentBVTemp = status.IR1Temperature;
+                bool irEnabled = status.IR1Enable;
+
+                // Only trigger a park if we've done a full timer period at temp and enabled
+                if (currentBVTemp > 150 && (Math.Abs(currentBVTemp - _prevBVTemp) < 10) && irEnabled)
+                {
+                    Console.WriteLine($"Bellows Timer HOT {currentBVTemp} {_prevBVTemp}");
+                    if (_machine.CanFire(MainTrigger.ParkBellow))
+                    {
+                        _machine.Fire(MainTrigger.ParkBellow);
+                    }
+                }
+
+                _prevBVTemp = currentBVTemp;
+            }
+        }
+
         private static void OnExit()
         {
+            _bellowTimer?.Dispose();
             Logger.WriteLine("In Standby OnExit");
         }
     }

@@ -75,26 +75,24 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// Constructor
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IProduct product)
+        public PrintProcess(IProduct product) : this(product, null) { }
+
+        /// <summary>
+        /// Constructor for IOBoard use
+        /// </summary>
+        /// <param name="product"></param>
+        public PrintProcess(IProduct product, IIOBoardHandler ioboard)
         {
+            _IOBoardHandler = ioboard;
             _product = product;
             InitializeStateMachine();
-            
+
             // load ioboard defaults from DefaultValues.json
             _defaultPhat = $"{ new FileInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).Directory}\\DefaultValues.json";
             ThalesDefaults defaultConfig = JsonConvert.DeserializeObject<ThalesDefaults>(File.ReadAllText(_defaultPhat));
             _bedStandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "BedTargetHmi")["Value"]);
             _ir1StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir1TargetHmi")["Value"]);
             _ir2StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir2TargetHmi")["Value"]);
-        }
-
-        /// <summary>
-        /// Constructor for IOBoard use
-        /// </summary>
-        /// <param name="product"></param>
-        public PrintProcess(IProduct product, IIOBoardHandler ioboard) : this(product)
-        {
-            _IOBoardHandler = ioboard;
         }
 
         /// <summary>
@@ -118,7 +116,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
-            StandbyStateConfiguration.Configure(_product, Machine);
+            StandbyStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             DoorOpenStateConfiguration.Configure(_product, Machine);
             StartedStateConfiguration.Configure(_product, Machine);
             StartedHomingStateConfiguration.Configure(_product, Machine);
@@ -305,6 +303,21 @@ namespace Essentium3D.Agito.StateMachine.Process
                     break;
                 case MainState.PAUSING:
                     im.Status = StateEnum.ST_STOPPING;
+                    break;
+                case MainState.JOGGING_DIST:
+                    im.PrintFile = "";
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_DIST;
+                    break;
+                case MainState.JOGGING_VEL:
+                    im.PrintFile = "";
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_VEL;
+                    break;
+                case MainState.PARKING:
+                    im.PrintFile = "";
+                    im.Status = StateEnum.ST_READY;
+                    im.SubStatus = (ushort)ReadyStatusEnum.ST_PARK;
                     break;
                 default:
                     im.Status = StateEnum.ST_READY;

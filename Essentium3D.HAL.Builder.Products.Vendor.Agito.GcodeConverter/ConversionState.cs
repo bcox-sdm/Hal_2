@@ -59,14 +59,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 CopyModeXOffset = cncParameters.CopyModeXOffset
             };
 
-
+            PrintMode = PrintMode.SEQUENTIAL_MODE;
             CopyModeXOffset = CNCParameters.CopyModeXOffset;
             LastEratio = new double[] { 0, 0 };
             IsLastMotionBlocking = true;
             IsLastZMotion = false;
 
             MachineParameters = machineParameters;
-
         }
 
         internal void UpdatePositions(List<CNCSegment> segmentList)

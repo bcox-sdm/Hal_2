@@ -8,5 +8,7 @@
   "XYSpeed": 100.0,
   "ZSpeed": 25.0,
   "ESpeed": 5.0,
-  "PrintLoopPeriod":  1000
+  "PrintLoopPeriod": 1000,
+  "BellowParkThresholdTemp": 150,
+  "BellowParkTimer": 300000
 }
