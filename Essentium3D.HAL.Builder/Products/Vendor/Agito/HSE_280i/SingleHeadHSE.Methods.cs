@@ -699,6 +699,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void RecoverMachine()
         {
+            IsChecking = true;
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
@@ -706,12 +707,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Heaters.ForEach(h => h.Disable());
             IsAborted = false;
             HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            IsChecking = false;
         }
 
 
 
         public void PrepareMachine()
         {
+            IsChecking = true;
             Logger.WriteLine("Start Prepare Machine Routine");
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
@@ -741,6 +744,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Close all relays
             Logger.WriteLine("Recovering Standby Machine Status...");
             RecoverMachine();
+            IsChecking = false;
             Logger.WriteLine("Done Prepare Machine Routine");
         }
 
