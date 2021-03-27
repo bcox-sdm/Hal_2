@@ -20,7 +20,7 @@ namespace Essentium3D.Agito.Core.Features
         public void Enable()
         {
             _messenger.SetParameter<bool>($"LoggerOn", true);
-            _timeStamp = (int)(DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond);
+            _timeStamp = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
         }
 
         /// <summary>
@@ -69,7 +69,7 @@ namespace Essentium3D.Agito.Core.Features
         }
 
         private int _numberOfVariables;
-        private int _timeStamp;
+        private long _timeStamp;
         private int _gap;
 
 

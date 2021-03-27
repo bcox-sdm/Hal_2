@@ -26,6 +26,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Newtonsoft.Json;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
@@ -1029,6 +1030,21 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetTriggerDistance(double Distance)
         {
             _product.CurrentToolHead.TriggerDistance = Distance;
+            switch (_product.CurrentToolHead.ID)
+            {
+                case HSE_ToolHeadID.T0:
+                    _product.MachineParameters.TriggerDistance_T0 = Distance;
+                    break;
+                case HSE_ToolHeadID.T1:
+                    _product.MachineParameters.TriggerDistance_T1 = Distance;
+                    break;
+                default:
+                    return;
+            }
+
+            // serialize JSON directly to a file
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.MachineParameters, Formatting.Indented));
         }
 
         /// <summary>

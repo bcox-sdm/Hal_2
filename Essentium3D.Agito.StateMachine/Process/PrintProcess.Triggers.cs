@@ -55,10 +55,16 @@ namespace Essentium3D.Agito.StateMachine.Process
             switch (jogType)
             {
                 case JogType.DISTANCE:
-                    Machine.Fire(JogDistTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                    if(CanFire(MainTrigger.JogDist))
+                    {
+                        Machine.Fire(JogDistTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                    }
                     break;
                 case JogType.VELOCITY:
-                    Machine.Fire(JogVelTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                    if (CanFire(MainTrigger.JogVel))
+                    {
+                        Machine.Fire(JogVelTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                    }
                     break;
             }
         }
