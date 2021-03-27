@@ -269,8 +269,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
         public void Close()
         {
-            _fileStream.Close();
-            _debugStream.Close();
+            _fileStream?.Close();
+            _debugStream?.Close();
         }
 
         private List<CNCSegment> ConvertFileLine(string line, int lineNo, bool lastline)
