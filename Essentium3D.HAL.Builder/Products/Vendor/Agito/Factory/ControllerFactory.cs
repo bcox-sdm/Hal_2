@@ -1,9 +1,7 @@
-﻿using System.Collections.Generic;
-using Essentium3D.Agito.Core;
-using System.IO;
-using Newtonsoft.Json;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Domain;
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {
