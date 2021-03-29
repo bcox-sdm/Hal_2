@@ -23,26 +23,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             switch (_Node.Code)
             {
                 case 0:
-                    return Parse_T0();
                 case 1:
-                    return Parse_T1();
+                    return null;
             }
             return null;
-        }
-
-        private List<CNCSegment> Parse_T0()
-        {
-            List<CNCSegment> result = new List<CNCSegment>();
-            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, _Node.Code);
-            result.Add(writeToolHeadReg.GetSegment());
-            return result;
-        }
-        private List<CNCSegment>  Parse_T1()
-        {
-            List<CNCSegment> result = new List<CNCSegment>();
-            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, _Node.Code);
-            result.Add(writeToolHeadReg.GetSegment());
-            return result;
         }
 
     }
