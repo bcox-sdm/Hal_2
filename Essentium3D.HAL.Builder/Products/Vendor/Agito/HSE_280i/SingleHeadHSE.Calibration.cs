@@ -1584,11 +1584,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// 
         /// </summary>
-        public double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1)
+        public double TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
         {
             _mreCalibration.Set();
 
             (double startX, double startY, double startZ) = startCord;
+
+            CalibrationMinZ = startZ - minZ;
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
@@ -1776,7 +1778,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 startY = CalibrationParameters.T1StartY;
                 startZ = CalibrationParameters.T1StartZ;
             }
-            return TriggerDistanceCalibration((startX, startY, startZ), _toolHead);
+            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.minZ, _toolHead);
         }
     }
 }
