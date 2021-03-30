@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
@@ -132,18 +133,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// </summary>
         public void ValidateVersions()
         {
-            for (int i = 0; i< ControllerAlarmList.Count; i++)
+            for (int i = 0; i < ControllerAlarmList.Count; i++)
             {
                 Logger.WriteLine($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
                 if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"Firmware needs to be upgraded to {ConfigurationManager.AppSettings.Get("MinFWVersion")}"));
+                        $"Firmware needs to be upgraded to " + HSEVersions.MIN_FW_VERSION.ToString()));
+                    Logger.WriteLine("Firmware Version: Older than expected or error parsing version");
                 }
                 else
                 {
-                    if(ControllerAlarmList[i].CheckFirmwareVersion() == 0)
+                    if (ControllerAlarmList[i].CheckFirmwareVersion() == 0)
                     {
                         Logger.WriteLine("Firmware Version: OK");
                     }
@@ -156,11 +158,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"UP version needs to be upgraded to {ConfigurationManager.AppSettings.Get("MinUPVersion")}"));
+                        $"UP version needs to be upgraded to " + HSEVersions.MIN_UP_VERSION.ToString()));
+                    Logger.WriteLine("User Program Version: Older than expected or error parsing version");
                 }
                 else
                 {
-                    Logger.WriteLine("User Program Version: OK");
+                    if (ControllerAlarmList[i].CheckUserProgramVersion() == 0)
+                    {
+                        Logger.WriteLine("User Program Version: OK");
+                    }
+                    if (ControllerAlarmList[i].CheckUserProgramVersion() > 0)
+                    {
+                        Logger.WriteLine("User Program Version: Newer than expected");
+                    }
                 }
             }
         }

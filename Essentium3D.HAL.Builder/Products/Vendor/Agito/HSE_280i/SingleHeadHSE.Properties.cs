@@ -105,7 +105,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
-        public bool IsAborted { get; set; }
+        public bool IsAborted { get; private set; }
+        public bool IsChecking { get; private set; }
 
         public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller102_Registers.AXES_SYNCHRONIZE_Z);
 

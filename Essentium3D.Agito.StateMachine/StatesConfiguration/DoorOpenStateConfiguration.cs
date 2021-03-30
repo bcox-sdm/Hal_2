@@ -1,14 +1,15 @@
-﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -26,6 +27,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .Permit(MainTrigger.NonCriticalError, MainState.READY)
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER)
                 .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
+                .Permit(MainTrigger.JogDist, MainState.JOGGING_DIST_DOOR_OPEN)
+                .Permit(MainTrigger.JogVel, MainState.JOGGING_VEL_DOOR_OPEN)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }
@@ -34,52 +37,52 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In DoorOpen OnEntry");
 
-            // Start homing thread
-            Task.Run(() => Home());
+            Task.Run(OpenDoor);
         }
 
-        private static void Home()
+        private static void OpenDoor()
         {
             try
             {
-                IMainAxisHSE zAxisHSE = _product.ToolHeads[0].Z;
-                if (zAxisHSE.Position + _product.BedFindParameters.BedLevelingZSafeDistance <
-                    zAxisHSE.MaxPositionLimit)
-                {
+                _product.ToolHeads[0].Heater.Disable();
+                _product.ToolHeads[1].Heater.Disable();
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.CRITICAL_EVENT;
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.SAFETY_SYSTEM;
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+                (_product as DualHeadHSE)?.Park(ParkOptions.Door);
 
-                    zAxisHSE.MoveRelative(Directions.POSITIVE, _product.BedFindParameters.BedLevelingZSafeDistance, _product.BedFindParameters.BedLevelingZSpeed);
-
-                    while (zAxisHSE.IsInMotion)
-                    {
-                        Thread.Sleep(100);
-                    }
-                }
-
-                _product.ToolHeads[0].X.MoveAbsolute(_product.ToolHeads[0].ParkXPosition, _product.BedFindParameters.BedLevelingXYSpeed);
-                _product.ToolHeads[0].Y.MoveAbsolute(_product.ToolHeads[0].ParkYPosition, _product.BedFindParameters.BedLevelingXYSpeed);
-                _product.ToolHeads[1].X.MoveAbsolute(_product.ToolHeads[1].ParkXPosition, _product.BedFindParameters.BedLevelingXYSpeed);
-                _product.ToolHeads[1].Y.MoveAbsolute(_product.ToolHeads[1].ParkYPosition, _product.BedFindParameters.BedLevelingXYSpeed);
-
-                while (_product.ToolHeads[0].X.IsInMotion || _product.ToolHeads[0].Y.IsInMotion || _product.ToolHeads[1].X.IsInMotion || _product.ToolHeads[1].Y.IsInMotion)
+                while (_product.IsMoving)
                 {
                     Thread.Sleep(100);
                 }
             }
             catch (Exception e)
             {
-                Logger.WriteLine("Error OnEntry of Homing Routine");
+                Logger.WriteLine("Error OnEntry of OpenDoor Routine");
                 _product.Halt();
-                _machine.Fire(MainTrigger.CriticalError);
+                if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                {
+                    _machine.Fire(MainTrigger.CriticalError);
+                }
             }
         }
 
+
         private static void OnExit()
         {
-            Logger.WriteLine("In Parking OnExit");
+            Logger.WriteLine("In OpenDoor OnExit");
 
+            _product.Halt();
+
+            Thread.Sleep(2000);
 
             _product.RecoverMachine();
-            _product.Halt();
+            _product.ResetLatchedErrors();
+            _product.CheckSystem();
+
+            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SAFETY_SYSTEM;
+            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.CRITICAL_EVENT;
         }
     }
 }

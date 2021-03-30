@@ -1,7 +1,5 @@
 ﻿//using Essentium3D.Agito.PrintControllers;
 
-using System;
-using System.Collections.Generic;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
@@ -10,8 +8,11 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary;
 using Stateless;
+using System;
+using Essentium3D.HAL.Builder.Domain;
 
-namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
+{
     public class ReadyStateConfiguration : IStateConfiguration
     {
 
@@ -30,8 +31,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 .InternalTransition(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntryFrom(MainTrigger.NonCriticalError, OnNonCriticalError)
                 .OnEntry(OnEntry)
-                .OnActivate(OnActivate)
-                .OnDeactivate(OnDeactivate)
                 .OnExit(OnExit);
         }
 
@@ -43,6 +42,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             {
                 _product.RecoverMachine();
                 _product.CheckSystem();
+
+                _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+
                 _machine.Fire(MainTrigger.GoToStandby);
             }
             catch (Exception ex)
@@ -74,8 +76,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
 
             try
             {
-                // _product.PrepareMachine();
-                _product.CheckSystem();
                 _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
                 _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
                 _machine.Fire(MainTrigger.GoToStandby);
@@ -85,17 +85,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 Logger.WriteLine($"{ex} {ex.StackTrace}");
                 _machine.Fire(MainTrigger.CriticalError);
             }
-            
-        }
-
-        private static void OnActivate()
-        {
-            Logger.WriteLine("In Ready OnActivate");
-        }
-
-        private static void OnDeactivate()
-        {
-            Logger.WriteLine("In Ready OnDeactivate");
         }
 
         private static void OnExit()

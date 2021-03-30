@@ -48,6 +48,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         public IStatusItem<double> Speed => new AgitoStatusItem<double>(_toolHead._x, "Vel[1]", x =>Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 
+        public IStatusItem<double> KValue { get; private set; } 
 
         private readonly AgitoToolhead _toolHead;
 
@@ -81,7 +82,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             HomingStatX = new AgitoStatusItem<HomingStatType>(_toolHead._x, "HomingStat", x => (HomingStatType)x);
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead._y, "HomingStat", x => (HomingStatType)x);
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead._z, "HomingStat", x => (HomingStatType)x);
-
+            KValue = new AgitoStatusItem<double>(_toolHead._extruder.Messenger, _toolHead._extruder.CncKValue.ToString(), x => x / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER);
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
                 PositionX,
@@ -103,6 +104,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                 HomingStatX,
                 HomingStatY,
                 HomingStatZ,
+                KValue
             };
             return statusItems;
         }

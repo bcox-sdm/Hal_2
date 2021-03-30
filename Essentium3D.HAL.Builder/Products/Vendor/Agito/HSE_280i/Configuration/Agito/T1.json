@@ -4,10 +4,13 @@
   "Offset_Y": -1.5,
   "Offset_Z": 0.7,
   "Offset_H": 0.0,
-  "Park_X": 895.0,
-  "Park_Y": 10.0,
-  "Park_Z": 10.0,
-  "Park_E": 5.0,
+  "ParkParameters": {
+    "G27_M125": [ 895, 10, 10, 5, 600, 50, 30 ],
+    "Purge": [ 895, 10, 10, 5, 600, 50, 30 ],
+    "Door": [ 895, 10, 150, 5, 600, 50, 30 ],
+    "Bellows": [ 800, 250, 200, 0, 50, 5, 30 ]
+  },
+  "G27_P0_1_Z": 25.0,
   "TouchSensorPort": "E",
   "TouchSensorInputNum": 8,
   "HozzleSafetyInputNum": 5,

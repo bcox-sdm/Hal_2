@@ -53,18 +53,20 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product.StopAll();
             
             // Park everything after pausing print
-            double parkXYSpeed = _product.BedFindParameters.BedLevelingXYSpeed;
-            double parkZSpeed = _product.BedFindParameters.BedLevelingXYSpeed;
+            
+            double parkZSpeed = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
 
-            _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkZDistance, parkZSpeed);
+            _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z], parkZSpeed);
 
             SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
 
             foreach (IToolHeadHSE t in _product.ToolHeads)
             {
-                t.X.MoveAbsolute(t.ParkXPosition, parkXYSpeed);
-                t.Y.MoveAbsolute(t.ParkYPosition, parkXYSpeed);
-                t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkEDistance, 5);
+                double parkXYSpeed = t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed];
+                double parkESpeed = t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.ESpeed];
+                t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], parkXYSpeed);
+                t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], parkXYSpeed);
+                t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E], parkESpeed);
             }
 
             SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);

@@ -170,6 +170,10 @@
             this.btnDoStep = new System.Windows.Forms.Button();
             this.cbStepMode = new System.Windows.Forms.CheckBox();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.label43 = new System.Windows.Forms.Label();
+            this.label44 = new System.Windows.Forms.Label();
+            this.lbKValue = new System.Windows.Forms.Label();
+            this.tbKValue = new System.Windows.Forms.TextBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
             this.cbBVLights = new System.Windows.Forms.CheckBox();
             this.cbVacuumBed = new System.Windows.Forms.CheckBox();
@@ -254,6 +258,8 @@
             this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
+            this.btnLoadUserPrograms = new System.Windows.Forms.Button();
+            this.SetKValue = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1525,6 +1531,7 @@
             // statusStripWorker
             // 
             this.statusStripWorker.WorkerReportsProgress = true;
+            this.statusStripWorker.WorkerSupportsCancellation = true;
             this.statusStripWorker.DoWork += new System.ComponentModel.DoWorkEventHandler(this.MonProc);
             this.statusStripWorker.ProgressChanged += new System.ComponentModel.ProgressChangedEventHandler(this.updateStatusBar);
             // 
@@ -1642,6 +1649,11 @@
             // 
             // groupBox7
             // 
+            this.groupBox7.Controls.Add(this.SetKValue);
+            this.groupBox7.Controls.Add(this.label43);
+            this.groupBox7.Controls.Add(this.label44);
+            this.groupBox7.Controls.Add(this.lbKValue);
+            this.groupBox7.Controls.Add(this.tbKValue);
             this.groupBox7.Controls.Add(this.cbStepMode);
             this.groupBox7.Controls.Add(this.btnDoStep);
             this.groupBox7.Controls.Add(this.btnResumeCNC);
@@ -1653,6 +1665,41 @@
             this.groupBox7.TabIndex = 88;
             this.groupBox7.TabStop = false;
             this.groupBox7.Text = "CNC controls";
+            // 
+            // label43
+            // 
+            this.label43.AutoSize = true;
+            this.label43.Location = new System.Drawing.Point(1, 168);
+            this.label43.Name = "label43";
+            this.label43.Size = new System.Drawing.Size(50, 13);
+            this.label43.TabIndex = 92;
+            this.label43.Text = "KValue =";
+            // 
+            // label44
+            // 
+            this.label44.AutoSize = true;
+            this.label44.Location = new System.Drawing.Point(79, 168);
+            this.label44.Name = "label44";
+            this.label44.Size = new System.Drawing.Size(12, 13);
+            this.label44.TabIndex = 91;
+            this.label44.Text = "/";
+            // 
+            // lbKValue
+            // 
+            this.lbKValue.AutoSize = true;
+            this.lbKValue.Location = new System.Drawing.Point(49, 168);
+            this.lbKValue.Name = "lbKValue";
+            this.lbKValue.Size = new System.Drawing.Size(34, 13);
+            this.lbKValue.TabIndex = 90;
+            this.lbKValue.Text = "0.000";
+            // 
+            // tbKValue
+            // 
+            this.tbKValue.Location = new System.Drawing.Point(90, 165);
+            this.tbKValue.Name = "tbKValue";
+            this.tbKValue.Size = new System.Drawing.Size(41, 20);
+            this.tbKValue.TabIndex = 88;
+            this.tbKValue.Text = "0";
             // 
             // groupBox8
             // 
@@ -2494,11 +2541,32 @@
             this.rbtnDisableTopo.UseVisualStyleBackColor = true;
             this.rbtnDisableTopo.CheckedChanged += new System.EventHandler(this.rbtnDisableTopo_CheckedChanged);
             // 
+            // btnLoadUserPrograms
+            // 
+            this.btnLoadUserPrograms.Location = new System.Drawing.Point(1199, 349);
+            this.btnLoadUserPrograms.Name = "btnLoadUserPrograms";
+            this.btnLoadUserPrograms.Size = new System.Drawing.Size(95, 23);
+            this.btnLoadUserPrograms.TabIndex = 95;
+            this.btnLoadUserPrograms.Text = "Load UP";
+            this.btnLoadUserPrograms.UseVisualStyleBackColor = true;
+            this.btnLoadUserPrograms.Click += new System.EventHandler(this.btnLoadUserPrograms_Click);
+            // 
+            // SetKValue
+            // 
+            this.SetKValue.Location = new System.Drawing.Point(131, 163);
+            this.SetKValue.Name = "SetKValue";
+            this.SetKValue.Size = new System.Drawing.Size(36, 23);
+            this.SetKValue.TabIndex = 96;
+            this.SetKValue.Text = "Set";
+            this.SetKValue.UseVisualStyleBackColor = true;
+            this.SetKValue.Click += new System.EventHandler(this.SetKValue_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1347, 603);
+            this.Controls.Add(this.btnLoadUserPrograms);
             this.Controls.Add(this.bgTopoControls);
             this.Controls.Add(this.btnBedMapping);
             this.Controls.Add(this.tabControl1);
@@ -2819,6 +2887,12 @@
         private System.Windows.Forms.Button btnConnectAxes;
         private System.Windows.Forms.Button btnCommutateAxes;
         private System.Windows.Forms.Button btnSaveOffsets;
+        private System.Windows.Forms.Button btnLoadUserPrograms;
+        private System.Windows.Forms.Label label44;
+        private System.Windows.Forms.Label lbKValue;
+        private System.Windows.Forms.TextBox tbKValue;
+        private System.Windows.Forms.Label label43;
+        private System.Windows.Forms.Button SetKValue;
         private System.Windows.Forms.RadioButton rbtnEnableTopo;
     }
 }

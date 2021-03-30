@@ -24,7 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, ProductParameters.StreamBufferSize ?? 50);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters, ProductParameters.StreamBufferSize ?? 50);
 
             // Buffer Preparation
             Controller0.CNCA.Clear();
@@ -47,7 +47,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             CNCSegment lastMovingSegment = null;
-            AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters);
+            AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
 
             int lastMotionSegmentId = Controller0.CNCA.InMotionId;
             // count lines since we won't be able to estimate progress via segments
@@ -244,7 +244,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void CloseGCodeStream()
         {
-            _gcodeSegmentStreamer.Close();
+            _gcodeSegmentStreamer?.Close();
         }
     }
 }

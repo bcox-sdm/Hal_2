@@ -131,7 +131,8 @@ namespace Essentium3D.AgitoHMI
 
         private void HAL_EventHandler_CriticalEvent(object sender, HAL_EventArgs e)
         {
-            product.AbortAll();
+            if(product.IsConnected)
+                product.AbortAll();
             string message = $"MACHINE ABORTED!\n " +
                 $"Please resolve and Press Reset Latched Errors\n" +
                 $"LOCATION: {e.Location}\n" +
@@ -267,7 +268,7 @@ namespace Essentium3D.AgitoHMI
                 product.StartRefreshData();
 
                 connected = true;
-                //StartMonitoring();
+
                 if (!statusStripWorker.IsBusy)
                 {
                     statusStripWorker.RunWorkerAsync();
@@ -287,7 +288,7 @@ namespace Essentium3D.AgitoHMI
         void CheckTopoState()
         {
             //TODO: Add TopoCheck to StatusHandler
-            if(product.IsConnected)
+            if(connected && product.IsConnected)
             {
                 TopoState currentTopo = product.TopoEnable;
                 if (currentTopo == TopoState.Disabled)
@@ -398,6 +399,9 @@ namespace Essentium3D.AgitoHMI
         private void btnSelectFile_Click(object sender, EventArgs e)
         {
             string file = string.Empty;
+
+            openFileDialog1.Filter = "GCode files|*.txt;*.nc;*.gcode|All files (*.*)|*.*";
+
             if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
                 filePath = openFileDialog1.FileName;
@@ -444,8 +448,8 @@ namespace Essentium3D.AgitoHMI
                 {
 
                     product.StartCNC();
-                    bool isprinting = product.IsPrinting;
-                    while (isprinting)
+                    bool isPrinting = product.IsPrinting;
+                    while (isPrinting)
                     {
                         try
                         {
@@ -454,8 +458,26 @@ namespace Essentium3D.AgitoHMI
                             {
                                 break;
                             }
-                            Logger.WriteLine($"{(product as IAgitoProduct).ReportPrintProgress()}");
-                            isprinting = product.IsPrinting;
+                            Logger.WriteLine($"{(product as IAgitoProduct)?.ReportPrintProgress()}");
+                            isPrinting = product.IsPrinting;
+
+                            if (product.MCodeBedRequest)
+                            {
+                                product.MCodeBedRequest = false;
+                            }
+                            if (product.MCodeIR1Request)
+                            {
+                                product.MCodeIR1Request = false;
+                            }
+                            if (product.MCodeIR2Request)
+                            {
+                                product.MCodeIR2Request = false;
+                            }
+                            if (product.MCodeFFRequest)
+                            {
+                                product.MCodeFFRequest = false;
+                            }
+                            
                             Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
                         }
                         catch (Exception ex)
@@ -746,9 +768,8 @@ namespace Essentium3D.AgitoHMI
 
         private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
-            IProduct p = product as IProduct;
             BackgroundWorker worker = sender as BackgroundWorker;
-            while (true)
+            while (!worker?.CancellationPending ?? false)
             {
                 try
                 {
@@ -760,6 +781,8 @@ namespace Essentium3D.AgitoHMI
                     Logger.WriteLine($"Caught Exception in MonProc: {ex} {ex.StackTrace} {ex.InnerException}");
                 }
             }
+
+            e.Cancel = true;
         }
 
         private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
@@ -804,7 +827,7 @@ namespace Essentium3D.AgitoHMI
                     debugText.ScrollToCaret();
                 }
                 
-                if (product?.ToolHeads?.Count >= 2 && product.IsConnected)
+                if (product?.ToolHeads?.Count >= 2 && product.IsConnected && connected)
                 {
                     X1Val.Text = $@"{statusT1.PositionX.Value}";
                     Y1Val.Text = $@"{statusT1.PositionY.Value}";
@@ -871,6 +894,22 @@ namespace Essentium3D.AgitoHMI
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
                         lbRelay.Text = $@"{alarms.ToolHeadAlarmsList[product.ActiveToolHeadId].HozzleSafety.Value}";
+                    });
+
+                    lbKValue.Invoke((MethodInvoker)delegate ()
+                    {
+                        switch (product.CurrentToolHead.ID)
+                        {
+                            case HSE_ToolHeadID.T0:
+                                lbKValue.Text = $@"{statusT0.KValue.Value}";
+                                break;
+                            case HSE_ToolHeadID.T1:
+                                lbKValue.Text = $@"{statusT1.KValue.Value}";
+                                break;
+                            default:
+                                break;
+                        }
+                        
                     });
 
                     //Sensors
@@ -1316,5 +1355,64 @@ namespace Essentium3D.AgitoHMI
             product.ToolHeads[1].Offsets = new[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
         }
 
+        private void btnLoadUserPrograms_Click(object sender, EventArgs e)
+        {
+            string file101 = string.Empty;
+            string file103 = string.Empty;
+
+            openFileDialog1.Filter = "User Program files|*.cupb2|All files (*.*)|*.*";
+
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                file101 = openFileDialog1.FileName;
+            }
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                file103 = openFileDialog1.FileName;
+            }
+
+            if (file101 != string.Empty && file103 != string.Empty)
+            {
+                Console.WriteLine($"{file101} {file103}");
+                connected = false;
+                Thread.Sleep(1000);
+                (product as SingleHeadHSE)?.LoadUserProgram(file101, file103);
+            }
+            else
+            {
+                return;
+            }
+
+            Task.Run(() =>
+            {
+                while (!(product as SingleHeadHSE).up101Done || !(product as SingleHeadHSE).up103Done)
+                {
+                    Thread.Sleep(500);
+                }
+
+                product.StartRefreshData();
+
+                connected = true;
+
+                Console.WriteLine("UserProgram Load Done");
+            });
+        }
+
+
+        private void SetKValue_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if(product.IsConnected)
+                {
+                    product.CurrentToolHead.Extruder.KValue = double.Parse(tbKValue.Text);
+                    Logger.WriteLine($"Set E{(int)product.CurrentToolHead.ID} KValue = {product.CurrentToolHead.Extruder.KValue}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(ex.ToString());
+            }
+        }
     }
 }

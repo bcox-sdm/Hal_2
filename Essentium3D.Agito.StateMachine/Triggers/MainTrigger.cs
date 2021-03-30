@@ -33,6 +33,7 @@
         GoToStandby,
         InitialHome,
         PauseDone,
-        BedMap
+        BedMap,
+        ParkBellow
     }
 }

@@ -8,6 +8,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.ModelLibrary.Printer.Client;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,9 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -116,6 +120,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void CheckSystem()
         {
+            IsChecking = true;
             foreach (var axis in from Controller cntrl in Controllers
                                  from Axis axis in cntrl.AxesList
                                  select axis)
@@ -127,7 +132,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 if (!axis.IsCommutated)
                     (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
-
             }
 
             ResetAxes();
@@ -138,6 +142,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (!axis.NoFault)
                     (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
             }
+            IsChecking = false;
         }
 
         /// <summary>
@@ -147,7 +152,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             MainAxes.ForEach(a => a.Reset());
             Extruders.ForEach(a => a.Reset());
-            Heaters.ForEach(a => a.Reset());
+            List<bool> heaterEnables = StatusHandler.ToolHeadStatusList.Select(th => th.HEnable.Value == ON_OFF.ON).ToList();
+            foreach ((AgitoHeater agitoHeater, bool b) in Heaters.Zip(heaterEnables, (heater, b) => (heater, b)))
+            {
+                agitoHeater.Reset();
+                if (!b)
+                {
+                    agitoHeater.Disable();
+                }
+            }
+
             SyncAxes_Reset();
         }
 
@@ -357,19 +371,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 PositionZ1 = statusToolHead.PositionZ.Value,
                 PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
                 {
-                    ExtrucionCompensation = 1,
+                    ExtrucionCompensation = statusToolHead.KValue.Value,
+                    ExtrucionMultiplier = 1,
                     LayerCorrectionAmount = 0,
-                    ParkPositionE = _currentToolhead.ParkEDistance,
-                    ParkPositionX = _currentToolhead.ParkXPosition,
-                    ParkPositionY = _currentToolhead.ParkYPosition,
-                    ParkPositionZ = _currentToolhead.ParkZDistance,
+                    ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E],
+                    ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
+                    ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
+                    ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
                     StandByTempetureBed = 60,
                     StandByTempetureH1 = ActiveToolHeadId == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
-                    UtilityPositionX = _currentToolhead.ParkXPosition,
-                    UtilityPositionY = _currentToolhead.ParkYPosition,
-                    UtilityPositionZ = 50
+                    UtilityPositionX =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
+                    UtilityPositionY =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Y],
+                    UtilityPositionZ =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Z],
                 },
                 PrintFile = "",
                 ProbeDistance = 0,
@@ -403,16 +418,91 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void HomeAll()
         {
-            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
-            SyncAxes_Disable();
-            SyncAxes_Home();
-            Z1.Home();
-            Thread.Sleep(ProductParameters.HomeWaitZ);
-            foreach (AgitoMainAxis axis in MainAxes)
+            bool syncedHomeFlag = false;
+            if (!MachineParameters.SkipSyncedZHome)
             {
-                if (axis == Z1)
-                    continue;
-                axis.Home();
+                _mreCalibration.Set();
+
+                Z1.SetPositionLimits(0, 10000);
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+
+                //Synced motion down to first home flag.
+                Z1.MoveRelative(Directions.POSITIVE, 700, MachineParameters.ZHomeSpeed);
+                while (Z1.IsInMotion)
+                {
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+
+                    bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    bool z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+
+                    Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
+                    Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
+                    Logger.WriteLine("Z3 Flag Status: " + z3HomeFlagStatus.ToString());
+
+                    if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                    {
+                        Logger.WriteLine("Hit flag, Stopped");
+                        syncedHomeFlag = true;
+                        Z1.Stop();
+                        while (Z1.IsInMotion)
+                        {
+                            Logger.WriteLine("Waiting for Z to stop");
+                            if (_mreCalibration.WaitOne(100) == false)
+                                return;
+                        }
+                        if (_mreCalibration.WaitOne(100) == false)
+                            return;
+                    }
+                }
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+
+            // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
+            if (syncedHomeFlag == false && !MachineParameters.SkipSyncedZHome)
+            {
+                string message = "Error on Synced Homing. Home did not complete Homing.";
+                Logger.WriteLine(message);
+                //(HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNCED_HOMING_ERROR, message));
+            }
+            else
+            {
+                Logger.WriteLine("Starting De-synced homing sequence.");
+                // De-Synced homing routine.
+                HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+                SyncAxes_Disable();
+                SyncAxes_Home();
+                Z1.Home();
+
+                // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes. 
+                if (MachineParameters.SkipSyncedZHome)
+                    Thread.Sleep(ProductParameters.HomeWaitZ);
+
+                foreach (AgitoMainAxis axis in MainAxes)
+                {
+                    if (axis == Z1)
+                        continue;
+                    axis.Home();
+                }
+                while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
+                {
+                    Logger.WriteLine("Waiting for axes to stop");
+                    if (_mreCalibration.WaitOne(100) == false)
+                        return;
+                }
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+                
+                // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
+                if (!IsHomeSuccessful)
+                {
+                    SyncAxes_Reset();
+                }
+
+                SetDefaultLimits();
             }
         }
 
@@ -480,7 +570,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.Enable();
             }
 
+            Z1.Disable();
             Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+            Z1.Enable();
         }
 
         public void EnableAll()
@@ -588,18 +680,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
         }
 
-        public void Park()
+        public virtual void Park(ParkOptions parkOption = ParkOptions.Purge)
         {
-            double E = _currentToolhead.ParkEDistance;
-            double X = _currentToolhead.ParkXPosition;
-            double Y = _currentToolhead.ParkYPosition;
-            double Z = _currentToolhead.ParkZDistance;
+            double X = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.X];
+            double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
+            double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
 
+            double eSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ESpeed];
+            CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
+            double prevXYSpeed = XYSpeed;
+            double prevZSpeed = ZSpeed;
+            XYSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
+            ZSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ZSpeed];
             MoveToPoint(X, Y, Z, true);
+            XYSpeed = prevXYSpeed;
+            ZSpeed = prevZSpeed;
         }
 
         public void RecoverMachine()
         {
+            IsChecking = true;
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
             SyncAxes_Reset();
@@ -607,12 +707,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Heaters.ForEach(h => h.Disable());
             IsAborted = false;
             HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            IsChecking = false;
         }
 
 
 
         public void PrepareMachine()
         {
+            IsChecking = true;
             Logger.WriteLine("Start Prepare Machine Routine");
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
@@ -642,6 +744,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Close all relays
             Logger.WriteLine("Recovering Standby Machine Status...");
             RecoverMachine();
+            IsChecking = false;
             Logger.WriteLine("Done Prepare Machine Routine");
         }
 
@@ -774,6 +877,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void ResetLatchedErrors()
         {
             IsAborted = false;
+            //foreach (var axis in from Controller cntrl in Controllers
+            //                     from Axis axis in cntrl.AxesList
+            //                     select axis)
+            //{
+            //    axis.ClearErrors();
+            //}
             HAL_EventHandler.ClearLatchedErrors();
         }
 
@@ -900,6 +1009,92 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             this.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
 
+        }
+
+        public bool up101Done { get; internal set; }
+        public bool up103Done { get; internal set; }
+
+        public void LoadUserProgram(string upPath101, string upPath103)
+        {
+            StopDataBack();
+            StopRefreshData();
+            Controller0.Messenger.SendCommand("ProgHaltAll");
+            Controller2.Messenger.SendCommand("ProgHaltAll");
+            AbortAll();
+            Controller0Axes.ForEach(a => a.Disable());
+            Controller2Axes.ForEach(a => a.Disable());
+            Thread.Sleep(1000);
+            AbortAll();
+            Controller0Axes.ForEach(a => a.Disable());
+            Controller2Axes.ForEach(a => a.Disable());
+            Thread.Sleep(4000);
+
+            up101Done = false;
+            up103Done = false;
+
+            Controller0.LoadUserProgram(upPath101, onEnd: delegate(string s)
+            {
+                if (s == "")
+                {
+                    Controller0.UPManager.HaltAll();
+                    Controller0.UPManager.ResetAll();
+                    Controller0.UPManager.RunMainTask();
+                    up101Done = true;
+                }
+                Logger.WriteLine($"UP Download 101 Done {s}");
+            });
+
+            Controller2.LoadUserProgram(upPath103, onEnd: delegate (string s)
+            {
+                if (s == "")
+                {
+                    Controller2.UPManager.HaltAll();
+                    Controller2.UPManager.ResetAll();
+                    Controller2.UPManager.RunMainTask();
+                    up103Done = true;
+                }
+                Logger.WriteLine($"UP Download 103 Done {s}");
+            });
+        }
+
+        public void SaveStandbyTemp(double temp, int toolhead = -1)
+        {
+            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFileNames.USER_PARAMS}";
+
+            UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
+
+            switch (id)
+            {
+                case 0:
+                    userParameters.StanbyTemp_H0 = temp;
+                    break;
+                case 1:
+                    userParameters.StanbyTemp_H1 = temp;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(userParameters, Formatting.Indented));
+        }
+
+        public void SavePark(int toolhead = -1)
+        {
+            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+
+            string configFile = id == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1;
+
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{configFile}";
+
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+
+            toolHeadConfig.ParkParameters = _toolHeads[id].ParkParameters;
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
         }
     }
 }
