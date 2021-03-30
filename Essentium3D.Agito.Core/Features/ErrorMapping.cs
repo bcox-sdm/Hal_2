@@ -31,7 +31,7 @@ namespace Essentium3D.Agito.Core.Features
             }
             private set
             {
-                //_messenger.SetParameter<int>($"MapType", (int)value, _axis.PortIdChar);
+                _messenger.SetParameter<int>($"MapType", (int)value, _axis.PortIdChar);
             }
         }
 
