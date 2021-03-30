@@ -1639,6 +1639,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return double.NaN;
             }
 
+            currentToolhead.Extruder.Disable();
+
             Console.WriteLine($"Moving head to start {startX:F2} {startY:F2}");
             currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
@@ -1678,6 +1680,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             Console.WriteLine("Done");
 
+            Thread.Sleep(50);
+
             double calSample = GetCalibrationTouchSample();
 
             _currentToolhead.TriggerDistance = 0;
@@ -1709,13 +1713,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return double.NaN;
             }
 
-            double touchSample = GetTouchSample();
-
             Console.WriteLine("Done");
+
+            Thread.Sleep(50);
+
+            double touchSample = GetTouchSample();
 
             SetDefaultLimits();
 
-            Console.WriteLine("Moving Z to start {startZ:F3}");
+            Console.WriteLine($"Moving Z to start {startZ:F3}");
             Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
             while (Z1.IsInMotion)
