@@ -1410,6 +1410,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // heat hozzle to reference temp to account for thermal expansion
                 _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
                 _toolHeads[0]._heater.Enable();
+                _toolHeads[0]._extruder.Disable();
 
                 // wait for hozzle heat up or cool down
                 while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
@@ -1466,6 +1467,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // heat hozzle to reference temp to account for thermal expansion
                 _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp1);
                 _toolHeads[1]._heater.Enable();
+                _toolHeads[1]._extruder.Disable();
 
                 // wait for hozzle heat up or cool down
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1]._heater.GetSetPoint()) > 10.0)
