@@ -1,16 +1,14 @@
-﻿using Newtonsoft.Json;
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
     /// <summary>
     /// This contains all parameters that are modified often by the common user
     /// </summary>
-    public class UserParametersType
+    public class UserParametersType : IConfigParameters
     {
         //TODO: Maybe add Toolhead Offsets
         /// <summary>
@@ -84,5 +82,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// </summary>
         [JsonProperty(Required = Required.Always)]
         public int? BellowParkTimer { get; set; }
+
+        [JsonIgnore]
+        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
+            new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
+            {
+            };
     }
 }

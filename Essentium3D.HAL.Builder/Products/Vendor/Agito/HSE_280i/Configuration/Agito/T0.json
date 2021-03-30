@@ -15,6 +15,7 @@
   "TouchSensorInputNum": 8,
   "HozzleSafetyInputNum": 5,
   "HozzleSafetyOutputNum": 1,
+  "HozzleSafetyOpenOutputNum": 2,
   "OffsetRTD_101": -75,
   "OffsetRTD_103": -115,
   "GainRTD_101": 61.387939,

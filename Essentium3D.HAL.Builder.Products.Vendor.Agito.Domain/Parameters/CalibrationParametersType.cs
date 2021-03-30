@@ -1,10 +1,13 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Interfaces;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using System;
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
-    public class CalibrationParametersType
+    public class CalibrationParametersType : IConfigParameters
     {
         [JsonProperty(Required = Required.Always)]
         public double T0StartX { get; set; }
@@ -76,5 +79,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public double HozzleTipDiameter { get; set; }
+
+        [JsonIgnore]
+        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
+            new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
+            {
+            };
     }
 }
