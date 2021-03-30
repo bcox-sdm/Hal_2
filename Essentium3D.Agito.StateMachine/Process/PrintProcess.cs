@@ -1013,7 +1013,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionY(double Position)
         {
-            SetParkPositionX(Position, ParkOptions.Door);
+            SetParkPositionY(Position, ParkOptions.Door);
         }
 
         /// <summary>
@@ -1021,7 +1021,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void SetUtilityPositionZ(double Position)
         {
-            SetParkPositionX(Position, ParkOptions.Door);
+            SetParkPositionZ(Position, ParkOptions.Door);
         }
 
         /// <summary>
