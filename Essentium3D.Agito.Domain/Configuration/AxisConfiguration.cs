@@ -13,8 +13,8 @@ namespace Essentium3D.Agito.Domain.Configuration
         public int EmergencyDeceleration { get; set; }
 
         public int MaxJerk { get; set; }
-        public int UserUnitsNumerator { get; set; }
-        public int UserUnitsDenominator { get; set; }
+        public double UserUnitsNumerator { get; set; }
+        public double UserUnitsDenominator { get; set; }
         public double HomePosition { get; set; }
         public double MinPositionLimit { get; set; }
         public double MaxPositionLimit { get; set; }
