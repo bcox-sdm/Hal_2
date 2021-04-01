@@ -230,6 +230,9 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.SafetyDoor = _safetyDoor;
 
+            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR);
+            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR) ? AxesErrorEnum.Position_following_error : 0;
+
             if (((SingleHeadHSE)_product).IsChecking)
             {
                 im.Hozzle = _prevHozzle;
@@ -444,8 +447,10 @@ namespace Essentium3D.Agito.StateMachine.Process
 
                         Logger.WriteLine("DoorOpen Check");
 
-                        Thread.Sleep(100);
+                        Thread.Sleep(500);
                     }
+
+                    Thread.Sleep(1000);
 
                     _product.ResetLatchedErrors();
 

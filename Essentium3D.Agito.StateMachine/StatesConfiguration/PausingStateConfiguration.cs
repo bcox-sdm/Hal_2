@@ -41,6 +41,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void Pause()
         {
+            _product.ToolHeads[0].Extruder.Reset();
+            _product.ToolHeads[1].Extruder.Reset();
+
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 5 * 1000);
             if (!timedOut)
             {
@@ -75,6 +78,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
             _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
             _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+
+            _product.ToolHeads[0].Extruder.Reset();
+            _product.ToolHeads[1].Extruder.Reset();
 
             _machine.Fire(MainTrigger.PauseDone);
         }

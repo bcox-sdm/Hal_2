@@ -57,6 +57,12 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             zOffset = _product.ToolHeads[1].Offsets[2];
         }
 
+        private static void PauseHandler(object s, EventArgs e)
+        {
+            Logger.WriteLine("Print Jam Pause Handler");
+            _machine.Fire(MainTrigger.Pause);
+        }
+
         private static void OnEntry()
         {
             Logger.WriteLine("In Running OnEntry");
@@ -117,6 +123,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _product.StartCNC();
                     SpinWait.SpinUntil(() => _product.IsPrinting, 200);
                 }
+
+                _product.HAL_EventHandler.NonCriticalEvent += PauseHandler;
 
                 // Launch after StartCNC so printing flags stabilize
                 Task.Run(PrintIOBoardMCodeHandling);
@@ -295,6 +303,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
+            _product.HAL_EventHandler.NonCriticalEvent -= PauseHandler;
+            _product.ToolHeads[0].Extruder.Enable();
+            _product.ToolHeads[1].Extruder.Enable();
             Logger.WriteLine("In Running OnExit");
         }
 

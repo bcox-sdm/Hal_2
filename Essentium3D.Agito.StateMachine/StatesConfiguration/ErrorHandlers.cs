@@ -54,7 +54,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 if (locked)
                 {
-                    Monitor.Exit(_product);
+                    Monitor.Exit(_criticalLock);
                 }
             }
         }
@@ -79,7 +79,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 if (locked)
                 {
-                    Monitor.Exit(_product);
+                    Monitor.Exit(_nonCriticalLock);
                 }
             }
         }
