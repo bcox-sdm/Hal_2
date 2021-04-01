@@ -925,6 +925,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StopDataBack()
         {
             Controller0.DataLogger.StopUploadTimer();
+            Controller2.DataLogger.StopUploadTimer();
         }
 
         public void OpenDataBack()
