@@ -19,6 +19,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Process.PrintProcess _printProcess;
 
+        private static object _criticalLock = new object();
+        private static object _nonCriticalLock = new object();
+
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
         {
             _product = routines;
@@ -28,11 +31,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         public static void CriticalErrorHandler(object s, HAL_EventArgs e)
         {
-            Console.WriteLine($"Handler: {e.Event} {e.Location} {e.Message}");
+            Console.WriteLine($"Critical Handler: {e.Event} {e.Location} {e.Message}");
             bool locked = false;
             try
             {
-                Monitor.TryEnter(_product, ref locked);
+                Monitor.TryEnter(_criticalLock, ref locked);
                 if (locked)
                 {
                     _product.StopCNC();
@@ -45,6 +48,31 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 else
                 {
                     Logger.WriteLine("Attempted to double fire critical event");
+                }
+            }
+            finally
+            {
+                if (locked)
+                {
+                    Monitor.Exit(_product);
+                }
+            }
+        }
+
+        public static void NonCriticalErrorHandler(object s, HAL_EventArgs e)
+        {
+            Console.WriteLine($"NonCritical Handler: {e.Event} {e.Location} {e.Message}");
+            bool locked = false;
+            try
+            {
+                Monitor.TryEnter(_nonCriticalLock, ref locked);
+                if (locked)
+                {
+                    Logger.WriteLine("Fired non critical event");
+                }
+                else
+                {
+                    Logger.WriteLine("Attempted to double fire non critical event");
                 }
             }
             finally
