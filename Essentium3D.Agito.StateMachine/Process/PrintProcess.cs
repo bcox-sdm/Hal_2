@@ -106,6 +106,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogDistTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogDist);
             JogVelTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogVel);
 
+            ErrorHandlers.Configure(_product, Machine, this);
+
             OffStateConfiguration.Configure(_product, Machine);
             ConnectStateConfiguration.Configure(_product, Machine, this);
             ReadyStateConfiguration.Configure(_product, Machine);
@@ -256,7 +258,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_VEL;
                     break;
                 case MainState.STARTED:
-                    im.Status = StateEnum.ST_STARTED;
+                    im.Status = StartedStateConfiguration.StartupComplete ? StateEnum.ST_STARTED : StateEnum.ST_STARTING;
                     break;
                 case MainState.JOGGING_DIST_DOOR_OPEN:
                     im.Status = StateEnum.ST_OPENED_DOOR;

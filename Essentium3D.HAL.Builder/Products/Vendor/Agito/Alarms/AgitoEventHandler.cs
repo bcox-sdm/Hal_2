@@ -121,10 +121,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// <param name="error"></param>
         public virtual void OnCriticalErrorEvent(HAL_EventArgs args)
         {
-            if (!_latchCritialError)
+            if ((args.Event & ~DisableEvents) != HSE_Events.NO_EVENT)
             {
-                _latchCritialError = true;
-                CriticalEvent?.Invoke(this, args);
+                if (!_latchCritialError)
+                {
+                    _latchCritialError = true;
+                    CriticalEvent?.Invoke(this, args);
+                }
             }
         }
 

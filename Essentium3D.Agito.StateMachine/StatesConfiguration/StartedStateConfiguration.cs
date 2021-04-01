@@ -17,6 +17,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
+        public static bool StartupComplete = false;
+
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
@@ -33,12 +35,16 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnEntry()
         {
+            StartupComplete = false;
             Logger.WriteLine("In Started OnEntry");
 
             try
             {
                 _product.PrepareMachine();
                 _product.CheckSystem();
+                _product.ResetLatchedErrors();
+
+                Thread.Sleep(500);
 
                 _product.IsPrintPaused = false;
 
@@ -46,6 +52,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.ToolHeads[1].Heater.Disable();
                 _product.ToolHeads[0].Heater.SetTemp(0);
                 _product.ToolHeads[1].Heater.SetTemp(0);
+                StartupComplete = true;
             }
             catch (Exception ex)
             {
