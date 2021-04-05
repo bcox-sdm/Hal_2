@@ -340,13 +340,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             get
             {
                 // Read the current map type
-                MapType mType = _currentToolhead._z.ErrorMap.Type;
-                
-                if (mType == MapType.NoMapping)    // If no mapping return disabled. 
+                //MapType mType = _currentToolhead._z.ErrorMap.Type;
+
+                int isTopoEnabled = Controller0.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
+
+                if (isTopoEnabled == 0)    
                 {
                     return TopoState.Disabled;
                 }
-                else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
+                else if (isTopoEnabled == 1)   
                 {
                     return TopoState.Enabled;
                 }
