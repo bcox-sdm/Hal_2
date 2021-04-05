@@ -442,7 +442,15 @@ namespace Essentium3D.Agito.StateMachine.Process
                         Thread.Sleep(6500);
                     }
 
-                    while (((AgitoToolHeadAlarms) _product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                    while (_product.HAL_EventHandler.ToolHeadAlarmsList.Any(t =>
+                    {
+                        AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
+                        return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegH.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegX.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegY.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegZ.Value.HasFlag(StatReg.MIN_VBUS));
+                    }))
                     {
 
                         Logger.WriteLine("DoorOpen Check");

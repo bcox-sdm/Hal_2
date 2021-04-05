@@ -107,10 +107,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// <param name="error"></param>
         public virtual void OnNonCriticalErrorEvent(HAL_EventArgs args)
         {
-            if (!_latchNonCritialError)
+            if ((args.Event & ~DisableEvents) != HSE_Events.NO_EVENT)
             {
-                _latchNonCritialError = true;
-                NonCriticalEvent?.Invoke(this, args);
+                if (!_latchNonCritialError)
+                {
+                    _latchNonCritialError = true;
+                    NonCriticalEvent?.Invoke(this, args);
+                }
             }
         }
 
