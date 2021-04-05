@@ -34,5 +34,7 @@
     [ 0, -10 ],
     [ 0, 10 ]
   ],
-  "MappingXStart": 215
+  "MappingXStart": 215,
+  "MaxExtruderErrorMMDefault": 15.0,
+  "MaxExtruderErrorMMPrinting": 15.0
 }

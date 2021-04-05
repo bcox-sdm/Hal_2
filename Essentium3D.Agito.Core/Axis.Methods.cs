@@ -104,6 +104,15 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Sets the maximum position error which when exceeded disables the axis with a conflt
+        /// </summary>
+        /// <param name="maxErr">max error in UserUnits</param>
+        public void SetMaxPositionError(double maxErr)
+        {
+            Messenger.SetParameter<int>("MaxPosErr", ConvertToCounts(maxErr), this.PortIdChar);
+        }
+
+        /// <summary>
         /// SetPosition is used to assign a new value to the main axis position reading (and position reference). 
         /// SetPosition = 0 will change the position reading to become 0. Any value can be used.
         /// Other related internal variables are updated accordingly to allow a smooth change whether the motor is on or off.

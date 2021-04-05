@@ -99,6 +99,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         _product.ToolHeads[1].Offsets[2] = zOffset;
                     }
 
+                    // set printing position error limit
+                    _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
                 }
                 catch (Exception ex)
                 {
@@ -304,6 +306,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             _product.HAL_EventHandler.NonCriticalEvent -= PauseHandler;
+
+            // set regular position error limit
+            _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMDefault));
+
             _product.ToolHeads[0].Extruder.Enable();
             _product.ToolHeads[1].Extruder.Enable();
             Logger.WriteLine("In Running OnExit");

@@ -32,5 +32,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsHoming { get; }
         bool IsHomeSuccessful { get; }
         double MappingXStart { get; set; }
+        double MaxExtruderErrorMMDefault { get; set; }
+        double MaxExtruderErrorMMPrinting { get; set; }
     }
 }
