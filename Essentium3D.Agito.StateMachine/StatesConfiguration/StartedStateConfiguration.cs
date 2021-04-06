@@ -44,6 +44,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.CheckSystem();
                 _product.ResetLatchedErrors();
 
+                // set regular position error limit
+                _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMDefault));
+
                 Thread.Sleep(500);
 
                 _product.IsPrintPaused = false;
