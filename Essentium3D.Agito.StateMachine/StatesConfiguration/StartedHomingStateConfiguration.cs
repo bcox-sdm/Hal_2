@@ -6,6 +6,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
@@ -62,12 +63,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Thread.Sleep(1000);
 
+                _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
                 _product.CheckSystem();
 
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
-                    !thAlarm1.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    !thAlarm1.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    _product.IsAborted)
                 {
                     Logger.WriteLine("Commutation was not successful!");
                     _product.Halt();
@@ -95,6 +98,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 _product.SetHomePositions();
                 _product.CheckSystem();
+
+                InitialHomeComplete = true;
+                _machine.Fire(MainTrigger.DoorOpen);
             }
             catch (Exception e)
             {
@@ -103,9 +109,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 InitialHomeComplete = false;
                 _machine.Fire(MainTrigger.CriticalError);
             }
-
-            InitialHomeComplete = true;
-            _machine.Fire(MainTrigger.DoorOpen);
         }
 
         private static void OnExit()

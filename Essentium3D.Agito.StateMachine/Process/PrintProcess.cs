@@ -106,6 +106,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogDistTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogDist);
             JogVelTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogVel);
 
+            ErrorHandlers.Configure(_product, Machine, this);
+
             OffStateConfiguration.Configure(_product, Machine);
             ConnectStateConfiguration.Configure(_product, Machine, this);
             ReadyStateConfiguration.Configure(_product, Machine);
@@ -228,6 +230,9 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.SafetyDoor = _safetyDoor;
 
+            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR);
+            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR) ? AxesErrorEnum.Position_following_error : 0;
+
             if (((SingleHeadHSE)_product).IsChecking)
             {
                 im.Hozzle = _prevHozzle;
@@ -256,7 +261,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_VEL;
                     break;
                 case MainState.STARTED:
-                    im.Status = StateEnum.ST_STARTED;
+                    im.Status = StartedStateConfiguration.StartupComplete ? StateEnum.ST_STARTED : StateEnum.ST_STARTING;
                     break;
                 case MainState.JOGGING_DIST_DOOR_OPEN:
                     im.Status = StateEnum.ST_OPENED_DOOR;
@@ -437,13 +442,23 @@ namespace Essentium3D.Agito.StateMachine.Process
                         Thread.Sleep(6500);
                     }
 
-                    while (((AgitoToolHeadAlarms) _product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                    while (_product.HAL_EventHandler.ToolHeadAlarmsList.Any(t =>
+                    {
+                        AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
+                        return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegH.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegX.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegY.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegZ.Value.HasFlag(StatReg.MIN_VBUS));
+                    }))
                     {
 
                         Logger.WriteLine("DoorOpen Check");
 
-                        Thread.Sleep(100);
+                        Thread.Sleep(500);
                     }
+
+                    Thread.Sleep(1000);
 
                     _product.ResetLatchedErrors();
 

@@ -52,7 +52,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double[] WipePosition    { get; set; }
         public double WipeFeedrate { get; set; }
         public List<double[]> WipeMoves { get; set; }
-        public double MappingXStart {get; set;}
+        public double MappingXStart {get; set; }
+        public double MaxExtruderErrorMMDefault { get; set; }
+        public double MaxExtruderErrorMMPrinting { get; set; }
         internal ToolHeadParametersType DefaultConfiguration { get; set; }
 
         public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
@@ -61,7 +63,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _x = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             _y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
             _z = mainAxes.First(axis => axis.ID == HSE_AxisID.Z1);
-            Offsets = new double[] {toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
+            Offsets = new[] {toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
             ParkParameters = toolHeadConfig.ParkParameters;
             G27_P0_1_Z = toolHeadConfig.G27_P0_1_Z;
             _extruder = extruder;
@@ -77,6 +79,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             WipeFeedrate = toolHeadConfig.WipeFeedrate;
             WipeMoves = toolHeadConfig.WipeMoves;
             MappingXStart = toolHeadConfig.MappingXStart;
+            MaxExtruderErrorMMDefault = toolHeadConfig.MaxExtruderErrorMMDefault;
+            MaxExtruderErrorMMPrinting = toolHeadConfig.MaxExtruderErrorMMPrinting;
         }
 
         public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelayClose, IDigitalOutput hSafetyRelayOpen)

@@ -70,6 +70,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
 
             try
             {
+                _product.ResetLatchedErrors();
             }
             catch (Exception ex)
             {
