@@ -923,7 +923,7 @@ namespace Essentium3D.AgitoHMI
                     lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
 
-                    if (statusCNC.IsPrinting.Value || product.IsHoming)
+                    if (statusCNC.IsPrinting.Value)
                     {
                         if(_UIbuttonsStatus)
                             EnableUIButtons(false);
@@ -934,7 +934,7 @@ namespace Essentium3D.AgitoHMI
                             EnableUIButtons(true);
                     }
                     // Update topo buttons 
-                    CheckTopoState();
+                    //CheckTopoState();
 
                 }
             }
