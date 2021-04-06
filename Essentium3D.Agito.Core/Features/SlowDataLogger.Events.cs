@@ -15,23 +15,26 @@ namespace Essentium3D.Agito.Core.Features
         {
             lock(lockMe)
             {
-                using (StreamWriter w = File.AppendText($"{LogFilePath}{LogFileName}"))
+                while(this.FreeSpace < TotalBufferSpace)
                 {
-                    string rawMessage = Upload(); 
-                    List<string> message_split = new List<string>(rawMessage.Split(','));
-                    int nMessages = int.Parse(message_split[0]);
-                    message_split.RemoveAt(0);
-
-                    List<List<string>> messageList = new List<List<string>>();
-                    for (int i = 0; i < nMessages; i++)
+                    using (StreamWriter w = File.AppendText($"{LogFilePath}{LogFileName}"))
                     {
-                        messageList.Add(message_split.GetRange(i * (_numberOfVariables +1) + 1, _numberOfVariables));
-                    }
+                        string rawMessage = Upload();
+                        List<string> message_split = new List<string>(rawMessage.Split(','));
+                        int nMessages = int.Parse(message_split[0]);
+                        message_split.RemoveAt(0);
 
-                    foreach (List<string> msg in messageList)
-                    {
-                        _timeStamp += _gap;
-                        w.WriteLine($"{_timeStamp}," + string.Join($",", msg));
+                        List<List<string>> messageList = new List<List<string>>();
+                        for (int i = 0; i < nMessages; i++)
+                        {
+                            messageList.Add(message_split.GetRange(i * (_numberOfVariables + 1) + 1, _numberOfVariables));
+                        }
+
+                        foreach (List<string> msg in messageList)
+                        {
+                            _timeStamp += _gap;
+                            w.WriteLine($"{_timeStamp}," + string.Join($",", msg));
+                        }
                     }
                 }
             }
