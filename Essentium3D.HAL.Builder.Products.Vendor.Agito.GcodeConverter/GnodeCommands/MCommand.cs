@@ -114,12 +114,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             {
                 IHeaterConvertable heaterAxis = toolHead.getHeater();
                 Register registerTempRef = heaterAxis.Reg_TemperatureReference;
+                Register registerTempSetFlag = heaterAxis.Reg_TemperatureSetFlag;
                 double[] offsets = toolHead.Offsets;
 
                 T9WriteToArray setTemp = new T9WriteToArray(registerTempRef.ArrayType, registerTempRef.Index,
                     (int)((node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
                 result.Add(setTemp.GetSegment());
-                    
+                
+                T9WriteToArray setFlag = new T9WriteToArray(registerTempSetFlag.ArrayType, registerTempSetFlag.Index, 1, registerTempRef.PortId);
+                result.Add(setFlag.GetSegment());
             }
             
 
@@ -137,6 +140,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             {
                 var heaterAxis = toolHead.getHeater();
                 Register registerTempRef = heaterAxis.Reg_TemperatureReference;
+                Register registerTempSetFlag = heaterAxis.Reg_TemperatureSetFlag;
                 Register registerTemp = heaterAxis.Reg_Temperature;
                 Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
                 double[] offsets = toolHead.Offsets;
@@ -148,13 +152,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     registerTempRef.PortId);
                 result.Add(setTemp);
 
+                T9WriteToArray setFlag = new T9WriteToArray(registerTempSetFlag.ArrayType, registerTempSetFlag.Index, 1, registerTempRef.PortId);
+                result.Add(setFlag.GetSegment());
+
+                // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                CNCSegment waitSetFlag = CNCSegmentTypes.Get_T12_WaitUsingArray(
+                    registerTempSetFlag.ArrayType,
+                    registerTempSetFlag.Index,
+                    TriggerType.EqualTo,
+                    0,
+                    registerTempSetFlag.PortId);
+
+                postCommands.Add(waitSetFlag);
+
                 // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
                 CNCSegment waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(
-                            registerTempRef.ArrayType,
-                            registerAboveTemp.Index,
-                            TriggerType.EqualTo,
-                            AuxiliaryConstants.ABOVE_TEMP_FLAG,
-                            registerTempRef.PortId);
+                    registerAboveTemp.ArrayType,
+                    registerAboveTemp.Index,
+                    TriggerType.EqualTo,
+        AuxiliaryConstants.ABOVE_TEMP_FLAG,
+                    registerAboveTemp.PortId);
 
                 postCommands.Add(waitTemp);
             }

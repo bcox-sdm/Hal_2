@@ -148,6 +148,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             H0.Reg_Ki = new Register(Controller102_Registers.KI_H0);
             H0.Reg_Kd = new Register(Controller102_Registers.KD_H0);
             H0.Reg_FFW = new Register(Controller102_Registers.FEED_FORWARD_COMPENSATION_H0);
+            H0.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H0);
             H0.SetRegisters();
 
             //Initialize CNC Axes

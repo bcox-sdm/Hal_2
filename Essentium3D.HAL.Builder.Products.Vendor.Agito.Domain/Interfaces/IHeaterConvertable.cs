@@ -13,5 +13,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces
         Register Reg_Ki { get; }
         Register Reg_Kd { get; }
         Register Reg_FFW { get; }
+        Register Reg_TemperatureSetFlag { get;  }
     }
 }

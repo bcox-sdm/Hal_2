@@ -25,6 +25,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string TEMPERATURE_MAX_LIMIT_H1            = "AGenData[217]";	//From file: controller0.cnc_to_com.pup2
         public const string TEMPERATURE_MIN_LIMIT_H1            = "AGenData[218]";  //From file: controller0.cnc_to_com.pup2
 
+        public const string TEMPERATURE_SET_FLAG_H0             = "AGenData[225]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_SET_FLAG_H1             = "AGenData[226]";	//From file: controller0.cnc_to_com.pup2
+
         public const string PART_FAN_T0_ENABLE                  = "DUserParam[20]";	//From file: controller0.fancontrol.pup2
         public const string PART_FAN_T0_DUTY                    = "DUserParam[21]";	//From file: controller0.fancontrol.pup2
         public const string PART_FAN_T1_ENABLE                  = "GUserParam[20]";	//From file: controller0.fancontrol.pup2
@@ -46,6 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string SAMPLE_T1                           = "AGenData[513]";  //From file: controller0.routines.pup2
 
         public const string PRINT_PAUSED                        = "AGenData[600]";  //HAL Layer Register
+        public const string GOOD_STATE_FLAG                     = "AGenData[650]";
 
         public const string START_TOUCH_ROUTINE_CAL             = "AGenData[520]";  //From file: controller0.routines.pup2
         public const string TOUCH_DONE_CAL                      = "AGenData[521]";	//From file: controller0.routines.pup2
@@ -61,6 +65,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string MCODE_SETPOINT_IR2                  = "AGenData[610]";
         public const string MCODE_REQUEST_FF                    = "AGenData[611]";
         public const string MCODE_SETPOINT_FF                   = "AGenData[612]";
+
 
         public const string EXTRUDER_KVALUE_E0			        = "DUserParam[6]";	//From file: controller0.cnc_extruder.pup2
         public const string EXTRUDER_KVALUE_E1			        = "GUserParam[6]";	//From file: controller0.cnc_extruder.pup2
