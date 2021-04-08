@@ -46,6 +46,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string SAMPLE_T1                           = "AGenData[513]";  //From file: controller0.routines.pup2
 
         public const string PRINT_PAUSED                        = "AGenData[600]";  //HAL Layer Register
+        public const string GOOD_STATE_FLAG                     = "AGenData[650]";  //HAL Layer Register
 
         public const string START_TOUCH_ROUTINE_CAL             = "AGenData[520]";  //From file: controller0.routines.pup2
         public const string TOUCH_DONE_CAL                      = "AGenData[521]";	//From file: controller0.routines.pup2

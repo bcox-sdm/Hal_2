@@ -4,11 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Essentium3D.AMC;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.Domain.Enums;
-using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -17,42 +15,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public int TotalGcodeLines { get; }
         public string FileName { get; }
         public int LastProcessedGcodeLine { get; private set; }
-        [JsonProperty]
         private AgitoConverter _converter { get; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
-        [JsonProperty]
         private List<CNCSegment> _segmentBuffer { get; }
-        [JsonProperty]
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
-        [JsonProperty]
         private readonly GnodeFactory _gnodeFactory;
-        [JsonProperty]
         private readonly CNCParametersType _cncParameters;
-        [JsonProperty]
         private readonly List<IToolHeadConvertable> _toolheads;
-        [JsonProperty]
         private int _bufSize { get; }
-        [JsonProperty]
         private int _currentSegment { get; set; }
-        [JsonProperty]
         private readonly List<int> _segmentToGcodeLine = new List<int>();
-
         private bool _closed;
-
-        ~GcodeSegmentStreamer()
-        {
-            Console.WriteLine("GcodeSegmentStreamer finalizer");
-            if (_closed) return;
-            lock (_segmentBuffer)
-            {
-                File.WriteAllText("gcode_streamer_state.json", JsonConvert.SerializeObject(
-                    this, new JsonSerializerSettings()
-                    {
-                        ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
-                    }));
-            }
-        }
 
         public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, MachineParametersType machineParameters, int bufferSize = 40, bool attachToPrint = false)
         {
@@ -360,17 +334,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             catch (Exception ex)
             {
                 throw new Exception($"Error in Segment Conversion on line:{line} \n Base Error{ex}");
-            }
-        }
-
-        public void Serialize(string filename)
-        {
-            lock(_segmentBuffer)
-            {
-                File.WriteAllText(filename, JsonConvert.SerializeObject(_gnodeBuffer[LastProcessedGcodeLine], new JsonSerializerSettings()
-                {
-                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
-                }));
             }
         }
     }
