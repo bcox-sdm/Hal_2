@@ -119,7 +119,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
-            StandbyStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
+            StandbyStateConfiguration.Configure(_product, Machine, this, _IOBoardHandler);
             DoorOpenStateConfiguration.Configure(_product, Machine);
             StartedStateConfiguration.Configure(_product, Machine);
             StartedHomingStateConfiguration.Configure(_product, Machine);
@@ -145,14 +145,34 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
+        private class ProcessPackage
+        {
+            public MainState CurrentState { get; set; }
+            public bool SafetyDoor { get; set; }
+            public bool ABLDone { get; set; }
+            public bool InitialHomeComplete { get; set; }
+        }
+
         public void ToJson(string filename = "save.json")
         {
-            (MainState CurrentState, bool _safetyDoor, bool ABLDone) save = (CurrentState, _safetyDoor, BedLevelStateConfiguration.ABLDone);
+            ProcessPackage save = new ProcessPackage
+            {
+                CurrentState = CurrentState,
+                SafetyDoor = _safetyDoor,
+                ABLDone = BedLevelStateConfiguration.ABLDone,
+                InitialHomeComplete = StartedHomingStateConfiguration.InitialHomeComplete
+            };
+
             File.WriteAllText(filename, JsonConvert.SerializeObject(save));
         }
+
         public void FromJson(string filename = "save.json")
         {
-            (CurrentState, _safetyDoor, BedLevelStateConfiguration.ABLDone) = JsonConvert.DeserializeObject<(MainState CurrentState, bool _safetyDoor, bool ABLDone)>(File.ReadAllText(filename));
+            ProcessPackage restore = JsonConvert.DeserializeObject<ProcessPackage>(File.ReadAllText(filename));
+            CurrentState = restore.CurrentState;
+            _safetyDoor = restore.SafetyDoor;
+            BedLevelStateConfiguration.ABLDone = restore.ABLDone;
+            StartedHomingStateConfiguration.InitialHomeComplete = restore.InitialHomeComplete;
         }
 
         public IPrinterStatus GetStatus()
