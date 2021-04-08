@@ -413,5 +413,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set => Messenger0.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value);
         }
 
+        /// <summary>
+        /// If true, controller has not restarted since last set
+        /// Requires manual setting in state machine
+        /// </summary>
+        public bool GoodStateFlag
+        {
+            get => Messenger0.GetRegister<bool>(Controller101_Registers.GOOD_STATE_FLAG);
+            set => Messenger0.SetRegister<bool>(Controller101_Registers.GOOD_STATE_FLAG, value);
+        }
+
     }
 }

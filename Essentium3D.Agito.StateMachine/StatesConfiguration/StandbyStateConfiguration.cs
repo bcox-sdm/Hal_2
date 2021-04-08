@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
@@ -18,14 +19,16 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static IIOBoardHandler _ioboard;
+        private static PrintProcess _printProcess;
 
         private static double _prevBVTemp;
         private static Timer _bellowTimer;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
+        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, PrintProcess printProcess, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
+            _printProcess = printProcess;
             _ioboard = ioboard;
             _machine.Configure(MainState.STANDBY)
                 .SubstateOf(MainState.READY)
@@ -77,6 +80,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 Logger.WriteLine($"{ex} {ex.StackTrace}");
                 _machine.Fire(MainTrigger.CriticalError);
             }
+
+            ((SingleHeadHSE) _product).GoodStateFlag = true;
+            _printProcess.ToJson();
         }
 
         private static void OnPrintDone()
@@ -96,13 +102,16 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 Logger.WriteLine($"{ex} {ex.StackTrace}");
                 _machine.Fire(MainTrigger.CriticalError);
             }
+
+            ((SingleHeadHSE) _product).GoodStateFlag = true;
+            _printProcess.ToJson();
         }
 
         private static void BellowTimerTask(object state)
         {
             if (_ioboard != null)
             {
-                Console.WriteLine("Bellows Timer");
+                Logger.WriteLine("Bellows Timer");
                 IOBoardStatus status = new IOBoardStatus();
                 _ioboard.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
                 double currentBVTemp = status.IR1Temperature;
@@ -111,7 +120,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 // Only trigger a park if we've done a full timer period at temp and enabled
                 if (currentBVTemp > 150 && (Math.Abs(currentBVTemp - _prevBVTemp) < 10) && irEnabled)
                 {
-                    Console.WriteLine($"Bellows Timer HOT {currentBVTemp} {_prevBVTemp}");
+                    Logger.WriteLine($"Bellows Timer HOT {currentBVTemp} {_prevBVTemp}");
                     if (_machine.CanFire(MainTrigger.ParkBellow))
                     {
                         _machine.Fire(MainTrigger.ParkBellow);

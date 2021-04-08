@@ -36,7 +36,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Connect() => Fire(MainTrigger.Connect);
         public void Halt()
         {
-            ToJson();
             if (CanFire(MainTrigger.Halt))
             {
                 Fire(MainTrigger.Halt);

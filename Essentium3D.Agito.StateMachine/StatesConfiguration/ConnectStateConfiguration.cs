@@ -77,16 +77,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 Console.WriteLine("Added Handler");
 
 
-                //if (File.Exists("save.json"))
-                //{
-                //    _printProcess.FromJson();
-                //}
-                //else
-                //{
-                //    _machine.Fire(MainTrigger.Start);
-                //}
-
-                _machine.Fire(MainTrigger.Start);
+                if (File.Exists("save.json") && ((SingleHeadHSE)_product).GoodStateFlag)
+                {
+                    _printProcess.FromJson();
+                    File.Delete("save.json");
+                }
+                else
+                {
+                    _machine.Fire(MainTrigger.Start);
+                }
             }
             catch (Exception ex)
             {

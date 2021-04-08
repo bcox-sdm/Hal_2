@@ -1,8 +1,5 @@
-﻿#define EVENT_HANDLER
-
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
@@ -14,9 +11,11 @@ using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
+using Newtonsoft.Json;
 using Stateless;
 using Stateless.Graph;
 using System;
@@ -25,9 +24,6 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
-using Newtonsoft.Json;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
 namespace Essentium3D.Agito.StateMachine.Process
@@ -47,9 +43,9 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private int intialNulls = 15;
 
-        private double _bedStandbyTemp = 0;
-        private double _ir1StandbyTemp = 0;
-        private double _ir2StandbyTemp = 0;
+        private double _bedStandbyTemp;
+        private double _ir1StandbyTemp;
+        private double _ir2StandbyTemp;
 
         // latch and clear edited values to prevent issues with bed map plots
         private bool _bedMapPointsWasEdited;
@@ -119,7 +115,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
             RecoveryStateConfiguration.Configure(_product, Machine);
-            StandbyStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
+            StandbyStateConfiguration.Configure(_product, Machine, this, _IOBoardHandler);
             DoorOpenStateConfiguration.Configure(_product, Machine);
             StartedStateConfiguration.Configure(_product, Machine);
             StartedHomingStateConfiguration.Configure(_product, Machine);
@@ -145,14 +141,34 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public bool CanFire(MainTrigger trigger) => Machine.CanFire(trigger);
 
-        public void ToJson(string filename = "save.json")
+        private class ProcessPackage
         {
-            (MainState CurrentState, bool _safetyDoor, bool ABLDone) save = (CurrentState, _safetyDoor, BedLevelStateConfiguration.ABLDone);
+            public MainState CurrentState { get; set; }
+            public bool SafetyDoor { get; set; }
+            public bool ABLDone { get; set; }
+            public bool InitialHomeComplete { get; set; }
+        }
+
+        public void ToJson(string filename = "AgitoProcessStateSave.json")
+        {
+            ProcessPackage save = new ProcessPackage
+            {
+                CurrentState = CurrentState,
+                SafetyDoor = _safetyDoor,
+                ABLDone = BedLevelStateConfiguration.ABLDone,
+                InitialHomeComplete = StartedHomingStateConfiguration.InitialHomeComplete
+            };
+
             File.WriteAllText(filename, JsonConvert.SerializeObject(save));
         }
-        public void FromJson(string filename = "save.json")
+
+        public void FromJson(string filename = "AgitoProcessStateSave.json")
         {
-            (CurrentState, _safetyDoor, BedLevelStateConfiguration.ABLDone) = JsonConvert.DeserializeObject<(MainState CurrentState, bool _safetyDoor, bool ABLDone)>(File.ReadAllText(filename));
+            ProcessPackage restore = JsonConvert.DeserializeObject<ProcessPackage>(File.ReadAllText(filename));
+            CurrentState = restore.CurrentState;
+            _safetyDoor = restore.SafetyDoor;
+            BedLevelStateConfiguration.ABLDone = restore.ABLDone;
+            StartedHomingStateConfiguration.InitialHomeComplete = restore.InitialHomeComplete;
         }
 
         public IPrinterStatus GetStatus()
