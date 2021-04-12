@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -364,6 +365,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if(value == TopoState.Disabled)
                 {
                     Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+                    Thread.Sleep(50);
                     Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
                 }
                 else if (value == TopoState.Enabled)
@@ -373,17 +375,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 else if (value == TopoState.SetToT0)
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                    Thread.Sleep(50);
                     Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 0);
-                    //System.Threading.Thread.Sleep(50);
-                    TopoDataWrite(0, true);
                 }
                 else if (value == TopoState.SetToT1)
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                    Thread.Sleep(50);
                     Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 1);
-                    //System.Threading.Thread.Sleep(50);
-                    TopoDataWrite(1, true);
                 }
             }
         }
