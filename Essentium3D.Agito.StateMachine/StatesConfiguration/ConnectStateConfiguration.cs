@@ -63,7 +63,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (_product.HAL_EventHandler.ControllerAlarmList.Any(p =>
                     p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
                 {
-                    Console.WriteLine("Resetting User Programs");
+                    Logger.WriteLine("Resetting User Programs");
 
                     (_product as SingleHeadHSE)?.ResetControllerPrograms();
 
@@ -74,13 +74,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.HAL_EventHandler.CriticalEvent += ErrorHandlers.CriticalErrorHandler;
                 _product.HAL_EventHandler.NonCriticalEvent += ErrorHandlers.NonCriticalErrorHandler;
 
-                Console.WriteLine("Added Handler");
+                Logger.WriteLine("Added Handler");
 
 
-                if (File.Exists("save.json") && ((SingleHeadHSE)_product).GoodStateFlag)
+                if (_printProcess.CanRestoreJson())
                 {
                     _printProcess.FromJson();
-                    File.Delete("save.json");
+                    _printProcess.DeleteJson();
                 }
                 else
                 {

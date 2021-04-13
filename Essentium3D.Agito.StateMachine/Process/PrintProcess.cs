@@ -171,6 +171,16 @@ namespace Essentium3D.Agito.StateMachine.Process
             StartedHomingStateConfiguration.InitialHomeComplete = restore.InitialHomeComplete;
         }
 
+        public bool CanRestoreJson(string filename = "AgitoProcessStateSave.json")
+        {
+            return File.Exists(filename) && ((SingleHeadHSE) _product).GoodStateFlag;
+        }
+
+        public void DeleteJson(string filename = "AgitoProcessStateSave.json")
+        {
+            File.Delete(filename);
+        }
+
         public IPrinterStatus GetStatus()
         {
             IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
@@ -545,6 +555,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
             _product.CurrentToolHead.Z.Enable();
         }
+
         public void LayerCorrection(bool positive)
         {
             LayerCorrection(0.05, positive);
