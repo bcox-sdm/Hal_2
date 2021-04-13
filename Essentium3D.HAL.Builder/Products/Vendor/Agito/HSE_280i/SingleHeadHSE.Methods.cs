@@ -336,7 +336,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 JogVelocityE = ESpeed,
                 JogVelocityXY = XYSpeed,
                 JogVelocityZ = ZSpeed,
-                MidasVersion = "Agito",
+                MidasVersion = $"Agito HAL {FileVersionInfo.GetVersionInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).ProductVersion ?? ""}",
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
