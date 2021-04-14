@@ -68,6 +68,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Running OnEntry");
 
             (_product as SingleHeadHSE)?.ReloadOffsets();
+            _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
             // Start print thread
             Task.Run(() => Print());
@@ -76,6 +77,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnResumeEntry()
         {
             Logger.WriteLine("In Running OnResumeEntry");
+
+            _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
             // Start print thread
             Task.Run(() => Print(true));
