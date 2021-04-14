@@ -373,7 +373,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     ExtrucionCompensation = statusToolHead.KValue.Value,
                     ExtrucionMultiplier = 1,
-                    LayerCorrectionAmount = 0,
+                    LayerCorrectionAmount = 0.05,
                     ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E],
                     ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
                     ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
