@@ -195,6 +195,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void PushPrintState()
         {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
             // Save toolhead position
             foreach (AgitoToolhead t in _toolHeads)
             {
@@ -202,6 +205,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _axesPrintPositions.Enqueue(t.Y.Position);
                 _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.getId()));
                 t._extruder.PushRegisters();
+                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z1.Position} H{GetHeaterSetPoint(t.getId())}");
             }
 
             // Save bed position
@@ -223,6 +227,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);
                 t.Y.MoveAbsolute(yPos, XYSpeed);
+
+                Logger.WriteLine($"Restored {t.ID}: X{xPos} Y{yPos} H{hSet}");
             }
 
             // Wait for everything
