@@ -72,6 +72,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         /// </summary>
         public void PushRegisters()
         {
+            //Clear queue so we're the only print state saved
+            SavedRegisterValues.Clear();
+
             foreach (Register r in Registers)
             {
                 SavedRegisterValues.Enqueue(Messenger.GetRegister<int>(r.ToString()));
