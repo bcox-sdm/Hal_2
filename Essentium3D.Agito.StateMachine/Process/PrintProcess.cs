@@ -541,10 +541,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void LayerCorrection(double amount, bool positive)
         {
-            //Jorge says we need another parameter to replace the hardcoded correctionAmount
-            //Is this supposed to be active toolhead dependent
-            double currentZPosition = _product.ToolHeads[0].Z.Position;
             _product.CurrentToolHead.Z.Disable();
+            double currentZPosition = _product.ToolHeads[0].Z.Position; // in case we shift after disable, read position after
             if (positive)
             {
                 _product.CurrentToolHead.Z.SetPosition(currentZPosition + amount);
