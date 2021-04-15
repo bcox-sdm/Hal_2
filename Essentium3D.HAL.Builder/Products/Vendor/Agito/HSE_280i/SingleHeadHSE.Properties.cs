@@ -340,9 +340,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
-                // Read the current map type
-                //MapType mType = _currentToolhead._z.ErrorMap.Type;
-
                 int isTopoEnabled = Controller0.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
 
                 if (isTopoEnabled == 0)    
@@ -368,11 +365,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(50);
                     Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
                 }
+                else if (value == TopoState.DisableHead)
+                {
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
+                }
                 else if (value == TopoState.Enabled)
                 {
                     Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
                 }
-
                 else if (value == TopoState.SetToT0)
                 {
                     Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
