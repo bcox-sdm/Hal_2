@@ -463,7 +463,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     if (_product.HAL_EventHandler.ControllerAlarmList.Any(p =>
                         p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
                     {
-                        (_product as SingleHeadHSE)?.ResetControllerPrograms();
+                        (_product as IAgitoProduct)?.ResetControllerPrograms();
 
                         Thread.Sleep(6500);
                     }

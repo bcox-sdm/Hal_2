@@ -904,6 +904,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 cntr.UPManager.ResetAll();
                 cntr.UPManager.RunMainTask();
             }
+            Task task = Task.Run(() =>
+            {
+                while (Controllers.Any(c => c.UPManager.ProgStat[1] == Essentium3D.Agito.Domain.ThreadState.Halted))
+                {
+                    Thread.Sleep(500);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
+                return;
+            else
+            {
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
+                return;
+            }
+
         }
 
         public void StartDataBack()
@@ -1002,7 +1017,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_Commutation))))
+            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
                 return;
             else
             {
@@ -1019,8 +1034,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             StopDataBack();
             StopRefreshData();
-            Controller0.Messenger.SendCommand("ProgHaltAll");
-            Controller2.Messenger.SendCommand("ProgHaltAll");
+            Controller0.UPManager.HaltAll();
+            Controller2.UPManager.HaltAll();
             AbortAll();
             Controller0Axes.ForEach(a => a.Disable());
             Controller2Axes.ForEach(a => a.Disable());

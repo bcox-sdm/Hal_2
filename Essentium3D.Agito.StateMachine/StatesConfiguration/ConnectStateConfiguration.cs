@@ -65,7 +65,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 {
                     Logger.WriteLine("Resetting User Programs");
 
-                    (_product as SingleHeadHSE)?.ResetControllerPrograms();
+                    (_product as IAgitoProduct)?.ResetControllerPrograms();
 
                     Thread.Sleep(6500);
                 }
