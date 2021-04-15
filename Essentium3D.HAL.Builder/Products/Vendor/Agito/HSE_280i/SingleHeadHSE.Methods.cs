@@ -425,14 +425,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Z1.SetPositionLimits(0, 10000);
                 if (_mreCalibration.WaitOne(100) == false)
+                {
+                    HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return;
+                }
 
                 //Synced motion down to first home flag.
                 Z1.MoveRelative(Directions.POSITIVE, 700, MachineParameters.ZHomeSpeed);
                 while (Z1.IsInMotion)
                 {
                     if (_mreCalibration.WaitOne(100) == false)
+                    {
+                        HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                         return;
+                    }
 
                     bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                     bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
@@ -451,14 +457,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         {
                             Logger.WriteLine("Waiting for Z to stop");
                             if (_mreCalibration.WaitOne(100) == false)
+                            {
+                                HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                                 return;
+                            }
                         }
                         if (_mreCalibration.WaitOne(100) == false)
+                        {
+                            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                             return;
+                        }
                     }
                 }
                 if (_mreCalibration.WaitOne(100) == false)
+                {
+                    HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return;
+                }
             }
 
             // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
@@ -491,17 +506,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     Logger.WriteLine("Waiting for axes to stop");
                     if (_mreCalibration.WaitOne(100) == false)
+                    {
+                        HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                         return;
+                    }
                 }
                 if (_mreCalibration.WaitOne(100) == false)
+                {
+                    HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return;
+                }
+                    
                 
                 // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
                 if (!IsHomeSuccessful)
                 {
                     SyncAxes_Reset();
                 }
-
+                HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                 SetDefaultLimits();
             }
         }
