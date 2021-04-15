@@ -719,6 +719,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
+            MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
             HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Abort();
             //Wait For SyncAxes Desync
