@@ -730,6 +730,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             _toolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            SynchronizedAxes.ForEach(a => {
+                a.Acceleration = (a.InitialConfiguration.MaxAcceleration);
+                a.Deceleration = (a.InitialConfiguration.MaxAcceleration);
+            }
+            );
             SyncAxes_Disable();
 
             SetDefaultLimits();
