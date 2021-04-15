@@ -43,6 +43,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.RecoverMachine();
                 _product.CheckSystem();
 
+                if (_product.IsPrinting)
+                {
+                    _product.StopCNC();
+                }
+
                 _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
 
                 _machine.Fire(MainTrigger.GoToStandby);

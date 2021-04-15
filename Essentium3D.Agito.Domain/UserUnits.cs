@@ -16,12 +16,12 @@ namespace Essentium3D.Agito.Domain
         /// <summary>
         /// Determines the ratio between Axis Units and encoder counts. Example: 1 mm = 1000 cnts => Numerator = 1
         /// </summary>
-        public int Numerator { get; set; }
+        public double Numerator { get; set; }
 
         /// <summary>
         /// Determines the ratio between Axis Units and encoder counts. Example: 1 mm = 1000 cnts => Denominator = 1000
         /// </summary>
-        public int Denominator { get; set; }
+        public double Denominator { get; set; }
 
         /// <summary>
         /// Returns the Encoder counts to User Unit Ratio. Denominator/Numerator

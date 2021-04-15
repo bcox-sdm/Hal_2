@@ -57,11 +57,18 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             zOffset = _product.ToolHeads[1].Offsets[2];
         }
 
+        private static void PauseHandler(object s, EventArgs e)
+        {
+            Logger.WriteLine("Print Jam Pause Handler");
+            _machine.Fire(MainTrigger.Pause);
+        }
+
         private static void OnEntry()
         {
             Logger.WriteLine("In Running OnEntry");
 
             (_product as SingleHeadHSE)?.ReloadOffsets();
+            _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
             // Start print thread
             Task.Run(() => Print());
@@ -70,6 +77,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnResumeEntry()
         {
             Logger.WriteLine("In Running OnResumeEntry");
+
+            _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
             // Start print thread
             Task.Run(() => Print(true));
@@ -91,6 +100,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         _product.ToolHeads[1].Offsets[2] = zOffset;
                     }
 
+                    // set printing position error limit
+                    _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));
                 }
                 catch (Exception ex)
                 {
@@ -115,6 +126,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _product.StartCNC();
                     SpinWait.SpinUntil(() => _product.IsPrinting, 200);
                 }
+
+                _product.HAL_EventHandler.NonCriticalEvent += PauseHandler;
 
                 // Launch after StartCNC so printing flags stabilize
                 Task.Run(PrintIOBoardMCodeHandling);
@@ -293,6 +306,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
+            _product.HAL_EventHandler.NonCriticalEvent -= PauseHandler;
+
+            // set regular position error limit
+            _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMDefault));
+
+            _product.ToolHeads[0].Extruder.Enable();
+            _product.ToolHeads[1].Extruder.Enable();
             Logger.WriteLine("In Running OnExit");
         }
 

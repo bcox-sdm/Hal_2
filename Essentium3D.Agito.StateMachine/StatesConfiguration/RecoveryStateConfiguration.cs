@@ -25,6 +25,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .Permit(MainTrigger.TurnOff, MainState.OFF)
                 .Permit(MainTrigger.GoToReady, MainState.READY)
                 .Permit(MainTrigger.Start, MainState.STARTED)
+                .Ignore(MainTrigger.CriticalError)
+                .Ignore(MainTrigger.Abort)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }
@@ -35,15 +37,17 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Recovery OnEntry");
 
             _product.AbortAll();
-            _product.RecoverMachine();
 
             _product.IsPrintPaused = false;
             (_product as SingleHeadHSE)?.ResetProgress();
             ((SingleHeadHSE)_product).CloseGCodeStream();
+
+            ((SingleHeadHSE)_product).GoodStateFlag = false;
         }
 
         private static void OnExit()
         {
+            _product.RecoverMachine();
             _product.ResetLatchedErrors();
             Thread.Sleep(500);
             Logger.WriteLine("In Recovery OnExit");

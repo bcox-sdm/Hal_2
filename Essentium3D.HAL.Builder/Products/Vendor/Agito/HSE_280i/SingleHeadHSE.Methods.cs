@@ -336,7 +336,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 JogVelocityE = ESpeed,
                 JogVelocityXY = XYSpeed,
                 JogVelocityZ = ZSpeed,
-                MidasVersion = "Agito",
+                MidasVersion = $"Agito HAL {FileVersionInfo.GetVersionInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).ProductVersion ?? ""}",
                 Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
                 OffSet = _currentToolhead.TriggerDistance,
                 Override = FeedrateOverride,
@@ -373,7 +373,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     ExtrucionCompensation = statusToolHead.KValue.Value,
                     ExtrucionMultiplier = 1,
-                    LayerCorrectionAmount = 0,
+                    LayerCorrectionAmount = 0.05,
                     ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E],
                     ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
                     ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
@@ -925,6 +925,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StopDataBack()
         {
             Controller0.DataLogger.StopUploadTimer();
+            Controller2.DataLogger.StopUploadTimer();
         }
 
         public void OpenDataBack()

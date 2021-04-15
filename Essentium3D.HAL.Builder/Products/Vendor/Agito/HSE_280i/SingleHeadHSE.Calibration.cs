@@ -1574,6 +1574,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // heat hozzle to reference temp to account for thermal expansion
                 _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
                 _toolHeads[0]._heater.Enable();
+                _toolHeads[0]._extruder.Disable();
 
                 // wait for hozzle heat up or cool down
                 while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
@@ -1630,6 +1631,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // heat hozzle to reference temp to account for thermal expansion
                 _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp1);
                 _toolHeads[1]._heater.Enable();
+                _toolHeads[1]._extruder.Disable();
 
                 // wait for hozzle heat up or cool down
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1]._heater.GetSetPoint()) > 10.0)
@@ -1748,11 +1750,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// 
         /// </summary>
-        public double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1)
+        public double TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
         {
             _mreCalibration.Set();
 
             (double startX, double startY, double startZ) = startCord;
+
+            CalibrationMinZ = startZ - minZ;
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
@@ -1801,6 +1805,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return double.NaN;
             }
 
+            currentToolhead.Extruder.Disable();
+
             Console.WriteLine($"Moving head to start {startX:F2} {startY:F2}");
             currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
@@ -1840,6 +1846,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             Console.WriteLine("Done");
 
+            Thread.Sleep(50);
+
             double calSample = GetCalibrationTouchSample();
 
             _currentToolhead.TriggerDistance = 0;
@@ -1871,13 +1879,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return double.NaN;
             }
 
-            double touchSample = GetTouchSample();
-
             Console.WriteLine("Done");
+
+            Thread.Sleep(50);
+
+            double touchSample = GetTouchSample();
 
             SetDefaultLimits();
 
-            Console.WriteLine("Moving Z to start {startZ:F3}");
+            Console.WriteLine($"Moving Z to start {startZ:F3}");
             Z1.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
 
             while (Z1.IsInMotion)
@@ -1940,7 +1950,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 startY = CalibrationParameters.T1StartY;
                 startZ = CalibrationParameters.T1StartZ;
             }
-            return TriggerDistanceCalibration((startX, startY, startZ), _toolHead);
+            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.minZ, _toolHead);
         }
     }
 }

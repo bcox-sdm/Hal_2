@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using EnumsNET;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
@@ -54,42 +55,37 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 }
 
                 _product.StartRefreshData();
+
+                Thread.Sleep(1000);
+
                 Logger.WriteLine("Connected");
 
                 if (_product.HAL_EventHandler.ControllerAlarmList.Any(p =>
                     p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
                 {
-                    Console.WriteLine("Resetting User Programs");
+                    Logger.WriteLine("Resetting User Programs");
 
                     (_product as SingleHeadHSE)?.ResetControllerPrograms();
 
                     Thread.Sleep(6500);
                 }
 
-                _product.HAL_EventHandler.CriticalEvent += (e, s) =>
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.HAL_EventHandler.CriticalEvent += ErrorHandlers.CriticalErrorHandler;
+                _product.HAL_EventHandler.NonCriticalEvent += ErrorHandlers.NonCriticalErrorHandler;
+
+                Logger.WriteLine("Added Handler");
+
+
+                if (_printProcess.CanRestoreJson())
                 {
-                    Console.WriteLine($"{s.Event} {s.Location} {s.Message}");
-                    _product.StopCNC();
-                    _product.AbortAll();
-                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
-                    {
-                        _machine.Fire(MainTrigger.CriticalError);
-                    }
-                };
-
-                Console.WriteLine("Added Handler");
-
-
-                //if (File.Exists("save.json"))
-                //{
-                //    _printProcess.FromJson();
-                //}
-                //else
-                //{
-                //    _machine.Fire(MainTrigger.Start);
-                //}
-
-                _machine.Fire(MainTrigger.Start);
+                    _printProcess.FromJson();
+                    _printProcess.DeleteJson();
+                }
+                else
+                {
+                    _machine.Fire(MainTrigger.Start);
+                }
             }
             catch (Exception ex)
             {

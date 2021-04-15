@@ -2,6 +2,7 @@
 using Essentium3D.HAL.Builder.Domain;
 using System;
 using System.IO;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
@@ -13,7 +14,7 @@ namespace Essentium3D.Agito.StateMachine.Process
     {
         public void Abort()
         {
-            Console.WriteLine("Abort");
+            Logger.WriteLine("Abort");
 
             if (!Machine.IsInState(MainState.RECOVER) && CanFire(MainTrigger.CriticalError))
             {
@@ -36,7 +37,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Connect() => Fire(MainTrigger.Connect);
         public void Halt()
         {
-            ToJson();
             if (CanFire(MainTrigger.Halt))
             {
                 Fire(MainTrigger.Halt);

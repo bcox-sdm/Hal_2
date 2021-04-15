@@ -107,10 +107,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// <param name="error"></param>
         public virtual void OnNonCriticalErrorEvent(HAL_EventArgs args)
         {
-            if (!_latchNonCritialError)
+            if ((args.Event & ~DisableEvents) != HSE_Events.NO_EVENT)
             {
-                _latchNonCritialError = true;
-                NonCriticalEvent?.Invoke(this, args);
+                if (!_latchNonCritialError)
+                {
+                    _latchNonCritialError = true;
+                    NonCriticalEvent?.Invoke(this, args);
+                }
             }
         }
 
@@ -121,10 +124,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// <param name="error"></param>
         public virtual void OnCriticalErrorEvent(HAL_EventArgs args)
         {
-            if (!_latchCritialError)
+            if ((args.Event & ~DisableEvents) != HSE_Events.NO_EVENT)
             {
-                _latchCritialError = true;
-                CriticalEvent?.Invoke(this, args);
+                if (!_latchCritialError)
+                {
+                    _latchCritialError = true;
+                    CriticalEvent?.Invoke(this, args);
+                }
             }
         }
 
@@ -192,7 +198,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
                         Events |= HSE_Events.AXES_CRITICAL_ERRORS;
                         Location = $"ToolHead {thAlarm.ID}";
-                        sbMessage.Append(thAlarm.ReportVendorError());
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
                         continue;
                     }
                     if (thAlarm.isAxisNonCriticalError)
@@ -200,7 +206,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
                         Events |= HSE_Events.AXES_NON_CRITICAL_ERROR;
                         Location = $"ToolHead {thAlarm.ID}";
-                        sbMessage.Append(thAlarm.ReportVendorError());
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
                 }
             }
@@ -210,14 +216,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 Events |= HSE_Events.SYNC_AXES_ERROR;
                 Location = $"{((SyncAxesAlarms.Z2_Errors != HSE_AxisErrorCodes.NO_ERROR)? "": "Z2 Axis, ")}" +
                     $"{((SyncAxesAlarms.Z3_Errors != HSE_AxisErrorCodes.NO_ERROR) ? "" : "Z3 Axis")}";
-                sbMessage.Append(SyncAxesAlarms.ReportVendorError());
+                sbMessage.AppendLine(SyncAxesAlarms.ReportVendorError());
             }
 
             if (!SyncAxesAlarms.IsSynchronized.Value)
             {
                 Events |= HSE_Events.SYNC_AXES_ERROR;
                 Location = $"Synchronized Axes";
-                sbMessage.Append("Synchronization is Disabled");
+                sbMessage.AppendLine("Synchronization is Disabled");
             }
 
             foreach (IControllerAlarm controller in ControllerAlarmList)
@@ -226,13 +232,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 {
                     Events |= HSE_Events.USER_PROGRAM_ERROR;
                     Location = $"Controller {controller.ID}";
-                    sbMessage.Append(controller.ControllerErrorCode);
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
                 if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.DISCONNECTION)
                 {
                     Events |= HSE_Events.COMMUNICATION;
                     Location = $"Controller {controller.ID}";
-                    sbMessage.Append(controller.ControllerErrorCode);
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
             }
 
@@ -240,7 +246,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             {
                 Events |= HSE_Events.VACUUM_BED_PRESSURE;
                 Location = $"Vacuum Bed";
-                sbMessage.Append("Low Pressure detected on Vacuum Bed");
+                sbMessage.AppendLine("Low Pressure detected on Vacuum Bed");
             }
 
             if (ToolHeadAlarmsList.Any(t => t.HozzleSafety.Value))
@@ -249,27 +255,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 StringBuilder sb = new StringBuilder();
                 ToolHeadAlarmsList.FindAll(t => t.HozzleSafety.Value).ForEach(t => sb.Append($"Hozzle {t.ID}"));
                 Location = sb.ToString();
-                sbMessage.Append("Hozzle Temperature read is out of limits");
+                sbMessage.AppendLine("Hozzle Temperature read is out of limits or disconnected");
             }
 
             if (CheckEStop())
             {
                 Events |= HSE_Events.E_STOP;
                 Location = "E-Stop";
-                sbMessage.Append("E-stop has been pressed");
+                sbMessage.AppendLine("E-stop has been pressed");
             }
             if (CheckChamberBoard())
             {
                 Events |= HSE_Events.FUSE_ERROR;
                 Location = "Chamber Board";
-                sbMessage.Append("Check High Voltage Fuse on Chamber board");
+                sbMessage.AppendLine("Check High Voltage Fuse on Chamber board");
             }
 
             if (CheckSafetySystem() )
             {
                 Events |= HSE_Events.SAFETY_SYSTEM;
                 Location = "Lid or Door";
-                sbMessage.Append("Lid or Door has been opened");
+                sbMessage.AppendLine("Lid or Door has been opened");
             }
 
             FuseError fuseError = CheckHighVoltageFuseError();
@@ -277,7 +283,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             {
                 Events |= HSE_Events.FUSE_ERROR;
                 Location = $"High Voltage Fuse {fuseError}";
-                sbMessage.Append($"Check HV Fuse on {fuseError} ");
+                sbMessage.AppendLine($"Check HV Fuse on {fuseError} ");
             }
 
             fuseError = CheckMidVoltageFuseError();
@@ -285,7 +291,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             {
                 Events |= HSE_Events.FUSE_ERROR;
                 Location = $"Mid Voltage Fuse {fuseError}";
-                sbMessage.Append($"Check Mid Fuse on {fuseError} ");
+                sbMessage.AppendLine($"Check Mid Fuse on {fuseError} ");
             }
 
             EventMessage = sbMessage.ToString();
