@@ -6,6 +6,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -314,6 +315,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
             double mapNum= node.Arguments['L'].Value;
             List<CNCSegment> result = new List<CNCSegment>();
+            Thread.Sleep(60); // Sleep for 60 ms before doing anything so that we settle before doing a map swap. 
             T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum);
             result.Add(writeToolHeadReg.GetSegment());
             return result;

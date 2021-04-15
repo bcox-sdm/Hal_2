@@ -1,9 +1,9 @@
 {
   "Port": "B",
   "CNCName": "Z3",
-  "MaxAcceleration": 500,
-  "MaxDeceleration": 500,
-  "EmergencyDeceleration": 500,
+  "MaxAcceleration": 1000,
+  "MaxDeceleration": 1000,
+  "EmergencyDeceleration": 1000,
   "MaxJerk": 5,
   "UserUnitsNumerator": 5,
   "UserUnitsDenominator": 10000,
