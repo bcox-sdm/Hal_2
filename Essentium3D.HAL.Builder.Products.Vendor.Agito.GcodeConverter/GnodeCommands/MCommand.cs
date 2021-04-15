@@ -313,9 +313,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         }
         private List<CNCSegment> Parse_M420(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
+
             double mapNum= node.Arguments['L'].Value;
             List<CNCSegment> result = new List<CNCSegment>();
-            Thread.Sleep(60); // Sleep for 60 ms before doing anything so that we settle before doing a map swap. 
+            result.Add(CNCSegmentTypes.Get_T4_DelaySegment(60));
             T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum);
             result.Add(writeToolHeadReg.GetSegment());
             return result;
