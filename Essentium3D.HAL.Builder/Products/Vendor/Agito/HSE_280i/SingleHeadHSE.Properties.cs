@@ -361,7 +361,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 if(value == TopoState.Disabled)
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
                     Thread.Sleep(50);
                     Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
                 }
@@ -371,7 +371,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 else if (value == TopoState.Enabled)
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
                 }
                 else if (value == TopoState.SetToT0)
                 {
