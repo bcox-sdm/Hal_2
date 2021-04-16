@@ -87,7 +87,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public int CheckUserProgramVersion()
         {
             string currentVersionStr = _controller.UPManager.ProgInfo;
-            Version currentVersion = Version.Parse(currentVersionStr.Split('\r')[8]);
+
+            Version currentVersion;
+            bool parseSuccesful = Version.TryParse(currentVersionStr.Split('\r')[8], out currentVersion);
+            if (!parseSuccesful)
+                currentVersion = new Version("0.0.0.0");
+
             Version expectedVersion = HSEVersions.MIN_UP_VERSION;
             //Logger.WriteLine($"Expected Version: {expectedVersion}");
             return currentVersion.CompareTo(expectedVersion);

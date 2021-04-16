@@ -12,6 +12,7 @@ using Essentium3D.Agito.Domain.Keywords;
 using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.Domain.Corner;
 using System.Net.Configuration;
+using AAComm.Extensions;
 using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.Core
@@ -447,6 +448,21 @@ namespace Essentium3D.Agito.Core
                 //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SET_REGISTER, ex.ToString()));=
                 return 0;
             }
+        }
+        public void LoadUserProgram(string upPath, Action<int> onProgress = null, Action<string> onEnd = null)
+        {
+            AACommDownloadUP upLoader = new AACommDownloadUP
+            {
+                OnProgress = onProgress ?? delegate(int p) { Console.WriteLine($"UP Download Progress: {p}%"); }
+            };
+
+
+            if (onEnd != null)
+            {
+                upLoader.OnProcessEnded = onEnd;
+            }
+
+            upLoader.DownloadUserProgram(CommAPI, upPath);
         }
 
         #region AAcomm Server Methods

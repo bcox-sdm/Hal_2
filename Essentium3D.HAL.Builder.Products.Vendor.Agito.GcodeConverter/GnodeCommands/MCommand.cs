@@ -6,6 +6,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -43,6 +44,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     return Parse_M205(_Node, ToolHeads);
                 case 255:
                     return Parse_M255(_Node, ToolHeads);
+                case 420:
+                    return Parse_M420(_Node, ToolHeads);
                 case 605:
                     return Parse_M605(_Node, ToolHeads);
                 case 900:
@@ -308,7 +311,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             result.Add(FFRequest.GetSegment());
             return result;
         }
+        private List<CNCSegment> Parse_M420(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
 
+            double mapNum= node.Arguments['L'].Value;
+            List<CNCSegment> result = new List<CNCSegment>();
+            result.Add(CNCSegmentTypes.Get_T4_DelaySegment(60));
+            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum);
+            result.Add(writeToolHeadReg.GetSegment());
+            return result;
+        }
         private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>(); 

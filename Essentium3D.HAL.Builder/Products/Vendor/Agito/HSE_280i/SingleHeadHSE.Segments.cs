@@ -24,7 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, ProductParameters.StreamBufferSize ?? 50);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters, ProductParameters.StreamBufferSize ?? 50);
 
             // Buffer Preparation
             Controller0.CNCA.Clear();
@@ -47,7 +47,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             CNCSegment lastMovingSegment = null;
-            AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters);
+            AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
 
             int lastMotionSegmentId = Controller0.CNCA.InMotionId;
             // count lines since we won't be able to estimate progress via segments
@@ -195,6 +195,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void PushPrintState()
         {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
             // Save toolhead position
             foreach (AgitoToolhead t in _toolHeads)
             {
@@ -202,6 +205,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _axesPrintPositions.Enqueue(t.Y.Position);
                 _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.getId()));
                 t._extruder.PushRegisters();
+                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z1.Position} H{GetHeaterSetPoint(t.getId())}");
             }
 
             // Save bed position
@@ -223,6 +227,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);
                 t.Y.MoveAbsolute(yPos, XYSpeed);
+
+                Logger.WriteLine($"Restored {t.ID}: X{xPos} Y{yPos} H{hSet}");
             }
 
             // Wait for everything
@@ -244,7 +250,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void CloseGCodeStream()
         {
-            _gcodeSegmentStreamer.Close();
+            _gcodeSegmentStreamer?.Close();
         }
     }
 }

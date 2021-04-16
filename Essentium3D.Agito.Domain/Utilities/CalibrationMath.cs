@@ -21,13 +21,13 @@ namespace Essentium3D.Agito.Domain.Utilities
             return (A * B).Column(0) / A.RowCount;
         }
 
-        public static (double, double) FindBarycenter(List<(double, double, double)> samples, double thresholdPercent)
+        public static (double, double) FindBarycenter(List<(double, double, double, TriggerSourceType)> samples, double thresholdPercent)
         {
             double minZ = samples.Select(p => p.Item3).Min();
             double maxZ = samples.Select(p => p.Item3).Max();
             double cutoff = maxZ - thresholdPercent * (maxZ - minZ);
 
-            IEnumerable<(double, double, double)> plateau = samples.Where(p => p.Item3 > cutoff).ToList();
+            IEnumerable<(double, double, double, TriggerSourceType)> plateau = samples.Where(p => p.Item3 > cutoff).ToList();
 
             double meanX = plateau.Select(p => p.Item1).Mean();
             double meanY = plateau.Select(p => p.Item2).Mean();

@@ -1,11 +1,15 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
@@ -14,6 +18,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
     {
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
+        public static bool InitialHomeComplete { get; set; }
 
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
@@ -39,6 +44,40 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                AgitoToolHeadAlarms thAlarm0 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]);
+                AgitoToolHeadAlarms thAlarm1 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[1]);
+
+                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    Logger.WriteLine("Commutating Axes");
+                    _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+
+                    while (((DualHeadHSE)_product).IsCommutating)
+                    {
+                        Thread.Sleep(500);
+                    }
+                }
+
+                Thread.Sleep(1000);
+
+                _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.CheckSystem();
+
+                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    !thAlarm1.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
+                    _product.IsAborted)
+                {
+                    Logger.WriteLine("Commutation was not successful!");
+                    _product.Halt();
+                    _machine.Fire(MainTrigger.CriticalError);
+                    return;
+                }
+                
                 _product.HomeAll();
 
                 while (_product.IsHoming)
@@ -49,28 +88,27 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (!_product.IsHomeSuccessful)
                 {
                     Logger.WriteLine("Homing Sequence was not successful!");
-                    _machine.Fire(MainTrigger.CriticalError);
+                    InitialHomeComplete = false;
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
                     return;
                 }
 
                 _product.SetHomePositions();
-                bool stat = _product.CheckAxesErrors();
-                _product.ResetAxes();
+                _product.CheckSystem();
 
-                if (stat)
-                {
-                    _machine.Fire(MainTrigger.NonCriticalError);
-                    Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
-                }
+                InitialHomeComplete = true;
+                _machine.Fire(MainTrigger.DoorOpen);
             }
             catch (Exception e)
             {
                 Logger.WriteLine("Error OnEntry of Homing Routine");
                 _product.Halt();
+                InitialHomeComplete = false;
                 _machine.Fire(MainTrigger.CriticalError);
             }
-
-            _machine.Fire(MainTrigger.DoorOpen);
         }
 
         private static void OnExit()

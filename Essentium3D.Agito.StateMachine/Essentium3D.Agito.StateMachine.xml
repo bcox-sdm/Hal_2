@@ -21,16 +21,16 @@
             </summary>
             <param name="product"></param>
         </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.InitializeStateMachine">
+            <summary>
+            Initialize State Machine by configuring each state with its related triggers
+            </summary>
+        </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Fire(Essentium3D.Agito.StateMachine.Triggers.MainTrigger)">
             <summary>
             Execute Trigger to change state machine
             </summary>
             <param name="trigger"></param>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.InitializeStateMachine">
-            <summary>
-            Initialize State Machine by configuring each state with its related triggers
-            </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetActiveToolHead(System.Int32)">
              <summary>
@@ -218,26 +218,6 @@
             
              </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionX(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionY(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionZ(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetPartFan(System.Boolean)">
              <summary>
             
@@ -249,16 +229,16 @@
              </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetSpeedMode">
+            <summary>
+            Controls slow sleep ABL on AMC, unused in AGITO
+            </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureH1(System.Double)">
              <summary>
             
              </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureBed(System.Double)">
-             <summary>
-            
-             </summary>
-        </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetStandByTempetureH1(System.Double)">
              <summary>
             
              </summary>
@@ -273,7 +253,46 @@
             
              </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetTriggerDistance(System.Double)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionX(System.Double)">
+            <summary>
+            
+            </summary>
+            <param name="position"></param>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionX(System.Double,Essentium3D.Agito.Domain.ParkOptions)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionY(System.Double)">
+            <summary>
+            
+            </summary>
+            <param name="position"></param>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionY(System.Double,Essentium3D.Agito.Domain.ParkOptions)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionZ(System.Double)">
+            <summary>
+            
+            </summary>
+            <param name="position"></param>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionZ(System.Double,Essentium3D.Agito.Domain.ParkOptions)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double)">
+            <summary>
+            
+            </summary>
+            <param name="position"></param>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetParkPositionE(System.Double,Essentium3D.Agito.Domain.ParkOptions)">
              <summary>
             
              </summary>
@@ -289,6 +308,11 @@
              </summary>
         </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetUtilityPositionZ(System.Double)">
+             <summary>
+            
+             </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.SetTriggerDistance(System.Double)">
              <summary>
             
              </summary>
@@ -322,6 +346,13 @@
              <summary>
             
              </summary>
+        </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Hozzle(System.Boolean,System.Int32)">
+            <summary>
+            Enable or disable the heater of the specified toolhead
+            </summary>
+            <param name="Enable"></param>
+            <param name="Toolhead"></param>
         </member>
     </members>
 </doc>

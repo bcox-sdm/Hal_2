@@ -53,6 +53,17 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Clear ConFlt Erros
+        /// </summary>
+        public void ClearErrors()
+        {
+            if(!IsEnabled)
+            {
+                Messenger.SetParameter<int>("ConFlt", (int)ConFlt.NO_FAULT, this.PortIdChar);
+            }
+        }
+
+        /// <summary>
         /// Starts predefined Commutation Method
         /// </summary>
         public void StartCommutation()
@@ -90,6 +101,15 @@ namespace Essentium3D.Agito.Core
         {
             Messenger.SetParameter<int>("RevPLim", ConvertToCounts(min), this.PortIdChar);
             Messenger.SetParameter<int>("FwdPLim", ConvertToCounts(max), this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets the maximum position error which when exceeded disables the axis with a conflt
+        /// </summary>
+        /// <param name="maxErr">max error in UserUnits</param>
+        public void SetMaxPositionError(double maxErr)
+        {
+            Messenger.SetParameter<int>("MaxPosErr", ConvertToCounts(maxErr), this.PortIdChar);
         }
 
         /// <summary>

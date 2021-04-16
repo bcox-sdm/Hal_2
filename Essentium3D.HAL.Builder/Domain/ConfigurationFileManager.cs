@@ -1,40 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.ErrorHandler;
 using Newtonsoft.Json;
+using System;
+using System.IO;
 
 namespace Essentium3D.HAL.Builder.Domain
 {
     static class ConfigurationFileManager
     {
-        public static T LoadConfigurationFile<T> (string fileName)
+        public static T LoadConfigurationFile<T>(string fileName) where T : IConfigParameters, new()
         {
-            if (File.Exists(fileName))
+            // if we don't have any existing config create default config and return it
+            if (!File.Exists(fileName)) return ConfigUpdater.CreateDefaultFile<T>(fileName); 
+
+            try
             {
-                //TODO: Check if is the latest, if not update to latest
-                JsonSerializerSettings settings = new JsonSerializerSettings
-                {
-                    MissingMemberHandling = MissingMemberHandling.Error
-                };
-                try
-                {
-                    T result = JsonConvert.DeserializeObject<T>(File.ReadAllText(fileName), settings);
-                    return result;
-                }
-                catch(Exception ex)
-                {
-                    throw new HALException($"On File:{fileName}", ex);
-                }
+                T result = ConfigUpdater.LoadAndUpdate<T>(fileName);
+                return result;
             }
-            else
+            catch (Exception ex)
             {
-                //TODO: Create Default file
-                throw new FileNotFoundException($"{fileName} does not exists");
+                throw new HALException($"On File:{fileName}", ex);
             }
         }
     }

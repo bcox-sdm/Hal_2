@@ -1,10 +1,12 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
@@ -23,7 +25,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .Permit(MainTrigger.GoToStandby, MainState.STANDBY)
                 .Permit(MainTrigger.NonCriticalError, MainState.STANDBY) // User HME, Software limits and end routine.
                 .Permit(MainTrigger.CriticalError, MainState.RECOVER) // User HME, Software limits and end routine.
-                .OnEntry(OnEntry)
+                .OnEntryFrom(MainTrigger.Park, OnEntry)
+                .OnEntryFrom(MainTrigger.ParkBellow, OnEntryBellows)
                 .OnExit(OnExit);
         }
 
@@ -33,12 +36,18 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Task.Run(() => Park());
         }
+        private static void OnEntryBellows()
+        {
+            Logger.WriteLine("In Parking OnEntryBellows");
 
-        private static void Park()
+            Task.Run(() => Park(ParkOptions.Bellows));
+        }
+
+        private static void Park(ParkOptions park = ParkOptions.Purge)
         {
             try
             {
-                _product.Park();
+                (_product as DualHeadHSE)?.Park(park);
 
                 while (_product.IsMoving)
                 {

@@ -22,10 +22,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         IPulseWidthModulation PartFan { get; }
         double Speed { get; }
         double TriggerDistance { get; set; }
-        double ParkEDistance { get; set; }
-        double ParkXPosition { get; set; }
-        double ParkYPosition { get; set; }
-        double ParkZDistance { get; set; }
+        Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
         IDigitalInput TouchSensor { get; }
         IDigitalInput HozzleSafetyStatus { get; }
         IDigitalOutput HozzleSafetyRelayClose { get; set; }
@@ -35,5 +32,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool IsHoming { get; }
         bool IsHomeSuccessful { get; }
         double MappingXStart { get; set; }
+        double MaxExtruderErrorMMDefault { get; set; }
+        double MaxExtruderErrorMMPrinting { get; set; }
     }
 }

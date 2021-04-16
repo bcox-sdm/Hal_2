@@ -4,14 +4,18 @@
   "Offset_Y": 0.0,
   "Offset_Z": 0.0,
   "Offset_H": 0.0,
-  "Park_X": 5.0,
-  "Park_Y": 10.0,
-  "Park_Z": 10.0,
-  "Park_E": 5.0,
+  "ParkParameters": {
+    "G27_M125": [ 5, 10, 10, 5, 600, 50, 30 ],
+    "Purge": [ 5, 10, 10, 5, 600, 50, 30 ],
+    "Door": [ 5, 10, 150, 5, 600, 50, 30 ],
+    "Bellows": [ 100, 250, 200, 0, 50, 5, 30 ]
+  },
+  "G27_P0_1_Z": 25.0,
   "TouchSensorPort": "A",
   "TouchSensorInputNum": 8,
   "HozzleSafetyInputNum": 5,
   "HozzleSafetyOutputNum": 1,
+  "HozzleSafetyOpenOutputNum": 2,
   "OffsetRTD_101": -75,
   "OffsetRTD_103": -115,
   "GainRTD_101": 61.387939,
@@ -30,5 +34,7 @@
     [ 0, -10 ],
     [ 0, 10 ]
   ],
-  "MappingXStart":  50
+  "MappingXStart": 50,
+  "MaxExtruderErrorMMDefault": 130.0,
+  "MaxExtruderErrorMMPrinting": 15.0
 }

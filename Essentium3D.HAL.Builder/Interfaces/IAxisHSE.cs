@@ -18,6 +18,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void MoveAbsolute(double position, double speed);
         void MoveRelative(Directions directions, double distance, double speed);
         void SetPositionLimits(double revLim, double fwdLim);
+        void SetMaxPositionError(double maxErr);
         void SetPosition(double homePosition);
         void Disable();
         void Enable();
@@ -26,5 +27,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void Abort();
 
         void Reset();
+        void ClearErrors();
     }
 }

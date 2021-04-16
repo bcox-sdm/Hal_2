@@ -74,8 +74,13 @@ namespace Essentium3D.Agito.Core.Segments
             }
         }
 
-
         public string GcodeSource { get; set; } = "";
+
+        public int GcodeLine { get; set; }
+
+        
+        public int SegmentID { get; set; }
+        public int[] TargetPositions { get; internal set; } = null;
 
         #endregion
 

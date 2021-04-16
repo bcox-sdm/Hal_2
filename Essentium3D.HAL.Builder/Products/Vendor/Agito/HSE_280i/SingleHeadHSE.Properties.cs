@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -105,7 +106,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
-        public bool IsAborted { get; set; }
+        public bool IsAborted { get; private set; }
+        public bool IsChecking { get; private set; }
 
         public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller102_Registers.AXES_SYNCHRONIZE_Z);
 
@@ -338,14 +340,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
-                // Read the current map type
-                MapType mType = _currentToolhead._z.ErrorMap.Type;
-                
-                if (mType == MapType.NoMapping)    // If no mapping return disabled. 
+                int isTopoEnabled = Controller0.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
+
+                if (isTopoEnabled == 0)    
                 {
                     return TopoState.Disabled;
                 }
-                else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
+                else if (isTopoEnabled == 1)   
                 {
                     return TopoState.Enabled;
                 }
@@ -358,14 +359,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             set
             {
-                if (value == TopoState.Enabled)
+                if(value == TopoState.Disabled)
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
-                }
-                else
-                {
-                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, (int)value);
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
+                    Thread.Sleep(50);
                     Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
+                }
+                else if (value == TopoState.DisableHead)
+                {
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
+                }
+                else if (value == TopoState.Enabled)
+                {
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                }
+                else if (value == TopoState.SetToT0)
+                {
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                    Thread.Sleep(50);
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 0);
+                }
+                else if (value == TopoState.SetToT1)
+                {
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                    Thread.Sleep(50);
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 1);
                 }
             }
         }
@@ -375,6 +393,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get => Messenger0.GetRegister<bool>(Controller101_Registers.PRINT_PAUSED);
             set => Messenger0.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value);
+        }
+
+        /// <summary>
+        /// If true, controller has not restarted since last set
+        /// Requires manual setting in state machine
+        /// </summary>
+        public bool GoodStateFlag
+        {
+            get => Messenger0.GetRegister<bool>(Controller101_Registers.GOOD_STATE_FLAG);
+            set => Messenger0.SetRegister<bool>(Controller101_Registers.GOOD_STATE_FLAG, value);
         }
 
     }

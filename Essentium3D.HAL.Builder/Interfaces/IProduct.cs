@@ -253,7 +253,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Execute Park routine using the specified park position
         /// </summary>
-        void Park();
+        void Park(ParkOptions parkOptions = ParkOptions.Purge);
 
         /// <summary>
         /// Routine to initialize the machine
@@ -294,17 +294,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Enables or disables topo
         /// </summary>
-        //bool TopoEnable { get; set; }
         TopoState TopoEnable { get; set;}
         /// <summary>
         /// Set the topo disipation distance.
         /// </summary>
         double TopoDisipationDistance { get; set; }
-        /// <summary>
-        /// /// Read stored values from config and send to controller for topo
-        /// </summary>
-        /// <param name="toolHead"></param>
-        void TopoDataWrite(int toolHead = 0); // I think get rid of this.
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file.
         /// </summary>
@@ -479,7 +473,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
 
-        double TriggerDistanceCalibration((double, double, double) startCord, int toolHead = -1);
+        double TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1);
 
 
         /// <summary>

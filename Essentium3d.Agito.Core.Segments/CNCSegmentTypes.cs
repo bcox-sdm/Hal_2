@@ -32,6 +32,8 @@ namespace Essentium3D.Agito.Core.Segments
             }
             linearMotion.Parameters.Add(speed);
             linearMotion.Parameters.Add(endSpeed);
+
+            linearMotion.TargetPositions = targetPositions;
             return linearMotion;
         }
 
@@ -66,6 +68,8 @@ namespace Essentium3D.Agito.Core.Segments
             arcMotion.Parameters.Add(additionalCycles);
             arcMotion.Parameters.Add((int)0); //dummy 1
             arcMotion.Parameters.Add((int)0); //dummy 2
+
+            arcMotion.TargetPositions = targetPositions;
 
             return arcMotion;
         }
@@ -175,6 +179,8 @@ namespace Essentium3D.Agito.Core.Segments
             {
                 segment.Parameters.Add(t);
             }
+
+            segment.TargetPositions = initialPositions;
             return segment;
         }
 
@@ -290,6 +296,7 @@ namespace Essentium3D.Agito.Core.Segments
             {
                 segment.Parameters.Add(t);
             }
+            segment.TargetPositions = positions;
             return segment;
         }
 
