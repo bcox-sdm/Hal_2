@@ -71,6 +71,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 }
 
                 _product.HAL_EventHandler.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                 _product.HAL_EventHandler.CriticalEvent += ErrorHandlers.CriticalErrorHandler;
                 _product.HAL_EventHandler.NonCriticalEvent += ErrorHandlers.NonCriticalErrorHandler;
 
