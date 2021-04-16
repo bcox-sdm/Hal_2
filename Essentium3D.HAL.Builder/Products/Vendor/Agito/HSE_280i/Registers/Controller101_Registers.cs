@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
 {
     public static class Controller101_Registers
@@ -81,7 +82,49 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string K1_H1			                    = "AGenData[804]";	//From file: controller0.main.pup2
         public const string K2_H0			                    = "AGenData[803]";	//From file: controller0.main.pup2
         public const string K1_H0			                    = "AGenData[802]";	//From file: controller0.main.pup2
-        public const string LOCK			                    = "AGenData[806]";	//From file: controller0.main.pup2
+        public const string LOCK			                    = "AGenData[806]";  //From file: controller0.main.pup2
+
+
+        public const string ENABLE_TOPO                         = "AGenData[349]";  //From file: Controller0.ErrMapSwap.pup2
+        public const string ACTIVE_TOOLHEAD                     = "AGenData[350]";	//From file: Controller0.ErrMapSwap.pup2
+
+        // Storage for T0 Error map
+        public const string MAP0_ENCODER_1                      = "AGenData[351]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_ENCODER_2                      = "AGenData[352]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_ENCODER_3                      = "AGenData[353]";  //From file: Controller0.ErrMapSwap.pup2
+
+        public const string MAP0_START_POS_1                    = "AGenData[354]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_START_POS_2                    = "AGenData[355]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_START_POS_3                    = "AGenData[356]";  //From file: Controller0.ErrMapSwap.pup2
+
+        public const string MAP0_NUM_ROWS_1                     = "AGenData[357]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_NUM_CLMNS_2                    = "AGenData[358]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_NUM_LAYERS_3                   = "AGenData[359]";  //From file: Controller0.ErrMapSwap.pup2
+
+        public const string MAP0_INCREMENT_1                    = "AGenData[360]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_INCREMENT_2                    = "AGenData[361]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP0_INCREMENT_3                    = "AGenData[362]";  //From file: Controller0.ErrMapSwap.pup2 
+
+        public const string MAP0_START_INDEX                    = "AGenData[363]";  //From file: Controller0.ErrMapSwap.pup2
+
+        // Storage for T1 Error map
+        public const string MAP1_ENCODER_1                      = "AGenData[364]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_ENCODER_2                      = "AGenData[365]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_ENCODER_3                      = "AGenData[366]";  //From file: Controller0.ErrMapSwap.pup2
+
+        public const string MAP1_START_POS_1                    = "AGenData[367]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_START_POS_2                    = "AGenData[368]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_START_POS_3                    = "AGenData[369]";  //From file: Controller0.ErrMapSwap.pup2
+
+        public const string MAP1_NUM_ROWS_1                     = "AGenData[370]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_NUM_CLMNS_2                    = "AGenData[371]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_NUM_LAYERS_3                   = "AGenData[372]";  //From file: Controller0.ErrMapSwap.pup2
+
+        public const string MAP1_INCREMENT_1                    = "AGenData[373]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_INCREMENT_2                    = "AGenData[374]";	//From file: Controller0.ErrMapSwap.pup2
+        public const string MAP1_INCREMENT_3                    = "AGenData[375]";  //From file: Controller0.ErrMapSwap.pup2
+
+        public const string MAP1_START_INDEX                    = "AGenData[376]";  //From file: Controller0.ErrMapSwap.pup2
 
     }
 }

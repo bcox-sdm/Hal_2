@@ -90,10 +90,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 try
                 {
-                    // If Topo for T1 is enabled zero out the Z cal parameter.
-                    // this shouldn't ever happen, but the check is here in
-                    // case we need it later
-                    if (_product.TopoEnable == TopoState.T1_Enabled)
+                    // If Topo is enabled zero out the Z cal parameter for T1.
+                    if (_product.TopoEnable == TopoState.Enabled)
                     {
                         _product.ToolHeads[1].Offsets[2] = 0;
                     }

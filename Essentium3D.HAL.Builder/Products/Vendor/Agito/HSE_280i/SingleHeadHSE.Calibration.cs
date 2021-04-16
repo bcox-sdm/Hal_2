@@ -85,6 +85,79 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
         /// <summary>
+        /// Triggers ZhomeRoughTouch routine. 
+        /// </summary>
+        public virtual void ZhomeRoughTouch()
+        {
+            ActiveToolHeadId = 0;
+            _mreCalibration.Set();
+            X0.Enable();
+            Y0.Enable();
+            Z1.Enable();
+            E0.Disable();
+
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+            
+            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
+
+            // Open up negative position limit on Z axis during ABL. 
+            Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit); // TODO: Alexi- Make a rough touch softlimit in bedfind params
+
+            _currentToolhead.X.MoveAbsolute(position: BedFindParameters.RoughTouch_X_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: BedFindParameters.RoughTouch_Y_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            if (_currentToolhead.TouchSensor.Get())
+            {
+                Logger.WriteLine("Sensor is already pressed please check the system");
+                return;
+            }
+
+            Logger.WriteLine($"Starting Touch Routine");
+
+            // Sets the fast and slow speeds on the controller registers.
+            StartTouchRoutine();
+
+            while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+                Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+            }
+
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            double sample = GetTouchSample();
+
+            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            if (Math.Abs(sample) > BedFindParameters.MaxZOffsetLimit)
+            {
+                // Make an abort routine for this and put it here and everywhere else it needs to go!!!!!!!!!!!!!!!!!
+            }
+
+            // Here is where you apply the offset 
+            ApplyZOffsets(sample); // Tripple check you are getting and applying the right Z offset in the right DIRECTION!!!
+
+            // Reset position limits after successful ABl.
+            SetDefaultLimits();
+        }
+        /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
         public virtual void StartABL()
@@ -335,7 +408,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z2))}");
             Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z3))}");
         }
-
+        /// <summary>
+        /// Used for applying Z offsets to all 3 z motors. 
+        /// </summary>
+        /// <param name="z_offsets"></param>
         public void ApplyZOffsets(double[] z_offsets)
         {
             double currentZ2offset = Z2.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z2));
@@ -360,6 +436,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double newZ2offset = currentZ2offset + z_offsets[1];
             double newZ3offset = currentZ3offset + z_offsets[2];
             SyncAxes_SetOffsets(newZ2offset, newZ3offset);
+        }
+        /// <summary>
+        /// Used for only applying Z offset to Z1 axis.
+        /// </summary>
+        /// <param name="z1_offset"></param>        
+        public void ApplyZOffsets(double z1_offset)
+        {
+
+            //Update Machine Parameters
+            MachineParameters.ZHomePosition += Math.Round(z1_offset, 3);
+            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + 5, 0); // Set Z max limit to ZHome + 5mm.
+
+            // serialize JSON directly to a file
+            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+
+            // Update limits
+            SetDefaultLimits();
+
+            Z1.Disable();
+            Z1.SetPosition(Z1.Position + z1_offset);
+            Z1.Enable();
         }
 
         private double _totalProbeSamples = 1;
@@ -471,12 +569,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-        } 
 
+            TopoDataWrite(toolHead, true); // Stores the new bed map data on the controller. 
+        } 
         /// <summary>
-        /// Read stored values from config and send to controller for topo
+        /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
-        public void TopoDataWrite(int toolHead = 0)
+        public void TopoDataWrite(int toolHead = 0, bool writeToErrMap = false)
         {
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
@@ -503,41 +602,93 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
 
-            List<float[]> headMap;
-
-            // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
             if (toolHead == 0)
-                headMap = currentBedFindParams.BedMapResultsH0;
+            {
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_INDEX, BedFindParameters.ErrMapStartIndexT0);
+            }
             else if (toolHead == 1)
-                headMap = currentBedFindParams.BedMapResultsH1;
+            {
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
+
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_INDEX, BedFindParameters.ErrMapStartIndexT1);
+            }
             else
             {
-                Logger.WriteLine("Invalid head chosen for Topo write.");
+                Logger.WriteLine("Invalid head used for Topo Store Data. Data NOT stored");
+                //(HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 return;
             }
-            
-            // Account for the second layer of the grid with the size of the array.
-            double[] planarGrid = new double[headMap.Count];
 
-            // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
-            int ii = 0;
-            foreach (float[] point in headMap)
+
+            if (writeToErrMap)
             {
-                // Store only the Z value in the grid.
-                planarGrid[ii] = point[2];
-                ii++;
+                List<float[]> headMap;
+                int tableStartIndex;
+                // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
+                if (toolHead == 0)
+                {
+                    headMap = currentBedFindParams.BedMapResultsH0;
+                    tableStartIndex = BedFindParameters.ErrMapStartIndexT0;
+                }
+                else if (toolHead == 1)
+                {
+                    headMap = currentBedFindParams.BedMapResultsH1;
+                    tableStartIndex = BedFindParameters.ErrMapStartIndexT1;
+                }
+                else
+                {
+                    Logger.WriteLine("Invalid head chosen for Topo write.");
+                    return;
+                }
+
+                List<double> bedMapGrid = new List<double>();
+                foreach (float[] point in headMap)
+                {
+                    // Store only the Z value in the grid.
+                    bedMapGrid.Add(point[2]);
+                }
+
+                _currentToolhead._z.ErrorMap.currentHead = toolHead;
+                 
+                // Send the grid values to the controller. 
+                int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, bedMapGrid, tableStartIndex);
+                if (errMapWriteState == 0)
+                    Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
+                if (errMapWriteState == 1)
+                    Logger.WriteLine("All values for error map were not properly defined.");
+                if (errMapWriteState == 2)
+                    Logger.WriteLine("Axis still in motion when trying to write parameters.");
             }
-
-
-            // Send the grid values to the controller. 
-            // int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
-            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
-            if (errMapWriteState == 0)
-                Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
-            if (errMapWriteState == 1)
-                Logger.WriteLine("All values for error map were not properly defined.");
-            if (errMapWriteState == 2)
-                Logger.WriteLine("Axis still in motion when trying to write parameters.");
         }
 
         /// <summary>
