@@ -265,7 +265,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-
+                product.HAL_EventHandler.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                 product.StartRefreshData();
 
                 connected = true;

@@ -2,6 +2,6 @@
   "EventRefreshPeriod": 100,
   "TimeOut_ResetAxis": 300,
   "TimeOut_Desync": 1000,
-  "TimeOut_ResetPrograms": 3000,
+  "TimeOut_ResetPrograms": 8000,
   "EnableVersionCheck": true
 }
