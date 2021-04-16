@@ -425,24 +425,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Z1.SetPositionLimits(0, 10000);
                 if (_mreCalibration.WaitOne(100) == false)
-                {
-                    HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return;
-                }
 
                 //Synced motion down to first home flag.
-                Z1.MoveRelative(Directions.POSITIVE, 700, MachineParameters.ZHomeSpeed);
+
+                bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                    syncedHomeFlag = true;
+                else
+                    Z1.JogVelocity(Directions.POSITIVE, MachineParameters.ZHomeSpeed);
+
                 while (Z1.IsInMotion)
                 {
                     if (_mreCalibration.WaitOne(100) == false)
-                    {
-                        HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                         return;
-                    }
 
-                    bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                    bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                    bool z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
 
                     Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
                     Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
@@ -457,23 +459,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         {
                             Logger.WriteLine("Waiting for Z to stop");
                             if (_mreCalibration.WaitOne(100) == false)
-                            {
-                                HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                                 return;
-                            }
                         }
                         if (_mreCalibration.WaitOne(100) == false)
-                        {
-                            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                             return;
-                        }
                     }
                 }
                 if (_mreCalibration.WaitOne(100) == false)
-                {
-                    HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return;
-                }
             }
 
             // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
@@ -519,10 +512,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     
                 
                 // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
-                if (!IsHomeSuccessful)
-                {
-                    SyncAxes_Reset();
-                }
+                SyncAxes_Reset();
                 HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                 SetDefaultLimits();
             }
@@ -551,6 +541,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.Enable();
             }
 
+            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
@@ -572,6 +563,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z3.Enable();
 
             SyncAxes_Reset();
+            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
         }
 
