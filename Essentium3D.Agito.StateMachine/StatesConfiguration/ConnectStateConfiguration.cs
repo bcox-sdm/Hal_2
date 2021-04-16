@@ -77,9 +77,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Logger.WriteLine("Added Handler");
 
-                // Setup topo
-                _product.ToolHeads.ForEach(t => (_product as SingleHeadHSE)?.TopoDataWrite((int)t.ID, false));
-                _product.TopoEnable = TopoState.DisableHead;
 
                 if (_printProcess.CanRestoreJson())
                 {
