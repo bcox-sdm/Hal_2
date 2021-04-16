@@ -41,8 +41,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void Pause()
         {
-            _product.ToolHeads[0].Extruder.Reset();
-            _product.ToolHeads[1].Extruder.Reset();
+            //_product.ToolHeads[0].Extruder.Reset();
+            //_product.ToolHeads[1].Extruder.Reset();
 
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 5 * 1000);
             if (!timedOut)
@@ -69,7 +69,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 double parkESpeed = t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.ESpeed];
                 t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], parkXYSpeed);
                 t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], parkXYSpeed);
-                t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E], parkESpeed);
+                //t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E], parkESpeed);
             }
 
             SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
@@ -79,8 +79,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
             _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
 
-            _product.ToolHeads[0].Extruder.Reset();
-            _product.ToolHeads[1].Extruder.Reset();
+            //_product.ToolHeads[0].Extruder.Reset();
+            //_product.ToolHeads[1].Extruder.Reset();
 
             _machine.Fire(MainTrigger.PauseDone);
         }

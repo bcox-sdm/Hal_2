@@ -311,8 +311,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             // set regular position error limit
             _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMDefault));
 
-            _product.ToolHeads[0].Extruder.Enable();
-            _product.ToolHeads[1].Extruder.Enable();
+            //_product.ToolHeads[0].Extruder.Enable();
+            //_product.ToolHeads[1].Extruder.Enable();
             Logger.WriteLine("In Running OnExit");
         }
 
