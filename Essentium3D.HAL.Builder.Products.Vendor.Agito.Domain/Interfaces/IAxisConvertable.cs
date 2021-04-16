@@ -8,6 +8,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces
         PortId PortId { get; }
         char PortIdChar { get; }
         UserUnits UserUnits { get; }
+        double HomePosition { get; set; }
 
         int ConvertToCounts(double userUnits);
         double ConvertToUserUnits(int counts);

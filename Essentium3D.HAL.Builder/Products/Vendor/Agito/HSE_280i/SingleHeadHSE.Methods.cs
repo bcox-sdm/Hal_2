@@ -428,15 +428,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return;
 
                 //Synced motion down to first home flag.
-                Z1.MoveRelative(Directions.POSITIVE, 700, MachineParameters.ZHomeSpeed);
+
+                bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                    syncedHomeFlag = true;
+                else
+                    Z1.JogVelocity(Directions.POSITIVE, MachineParameters.ZHomeSpeed);
+
                 while (Z1.IsInMotion)
                 {
                     if (_mreCalibration.WaitOne(100) == false)
                         return;
 
-                    bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                    bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                    bool z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
 
                     Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
                     Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
@@ -491,17 +499,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     Logger.WriteLine("Waiting for axes to stop");
                     if (_mreCalibration.WaitOne(100) == false)
+                    {
+                        HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                         return;
+                    }
                 }
                 if (_mreCalibration.WaitOne(100) == false)
+                {
+                    HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return;
+                }
+                    
                 
                 // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
-                if (!IsHomeSuccessful)
-                {
-                    SyncAxes_Reset();
-                }
-
+                SyncAxes_Reset();
+                HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                 SetDefaultLimits();
             }
         }
@@ -529,6 +541,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.Enable();
             }
 
+            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
@@ -550,6 +563,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z3.Enable();
 
             SyncAxes_Reset();
+            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
         }
 
@@ -719,6 +733,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
+            MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
             HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Abort();
             //Wait For SyncAxes Desync
@@ -728,6 +744,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             _toolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            SynchronizedAxes.ForEach(a => {
+                a.Acceleration = (a.InitialConfiguration.MaxAcceleration);
+                a.Deceleration = (a.InitialConfiguration.MaxAcceleration);
+            }
+            );
             SyncAxes_Disable();
 
             SetDefaultLimits();
@@ -904,6 +925,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 cntr.UPManager.ResetAll();
                 cntr.UPManager.RunMainTask();
             }
+            Task task = Task.Run(() =>
+            {
+                while (Controllers.Any(c => c.UPManager.ProgStat[1] == Essentium3D.Agito.Domain.ThreadState.Halted))
+                {
+                    Thread.Sleep(500);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
+                return;
+            else
+            {
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
+                return;
+            }
+
         }
 
         public void StartDataBack()
@@ -911,15 +947,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ConfigureLogger(Controller0, addHeaters: true);
             Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_101.txt";
             Controller0.DataLogger.LogFilePath = LogDataFilePath;
-            Controller0.DataLogger.StartUploadTimer();
             Controller0.DataLogger.Enable();
+            Controller0.DataLogger.StartUploadTimer();
 
-            ConfigureLogger(Controller2);
+           ConfigureLogger(Controller2);
             Controller2.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_103.txt";
             Controller2.DataLogger.LogFilePath = LogDataFilePath;
-            Controller2.DataLogger.StartUploadTimer();
             Controller2.DataLogger.Enable();
-
+            Controller2.DataLogger.StartUploadTimer();
+           
         }
 
         public void StopDataBack()
@@ -1002,7 +1038,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_Commutation))))
+            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
                 return;
             else
             {
@@ -1019,8 +1055,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             StopDataBack();
             StopRefreshData();
-            Controller0.Messenger.SendCommand("ProgHaltAll");
-            Controller2.Messenger.SendCommand("ProgHaltAll");
+            Controller0.UPManager.HaltAll();
+            Controller2.UPManager.HaltAll();
             AbortAll();
             Controller0Axes.ForEach(a => a.Disable());
             Controller2Axes.ForEach(a => a.Disable());

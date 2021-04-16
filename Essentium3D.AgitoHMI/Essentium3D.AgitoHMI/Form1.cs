@@ -265,7 +265,6 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-
                 product.StartRefreshData();
 
                 connected = true;

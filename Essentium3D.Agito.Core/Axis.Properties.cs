@@ -285,7 +285,7 @@ namespace Essentium3D.Agito.Core
         /// Decel is also used for deceleration after a Stop command was entered.
         /// For emergency stops EmrgDec is used.
         /// </summary>
-        internal double Deceleration
+        public double Deceleration
         {
             get
             {

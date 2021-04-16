@@ -65,12 +65,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 {
                     Logger.WriteLine("Resetting User Programs");
 
-                    (_product as SingleHeadHSE)?.ResetControllerPrograms();
+                    (_product as IAgitoProduct)?.ResetControllerPrograms();
 
                     Thread.Sleep(6500);
                 }
 
                 _product.HAL_EventHandler.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.HAL_EventHandler.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                 _product.HAL_EventHandler.CriticalEvent += ErrorHandlers.CriticalErrorHandler;
                 _product.HAL_EventHandler.NonCriticalEvent += ErrorHandlers.NonCriticalErrorHandler;
 

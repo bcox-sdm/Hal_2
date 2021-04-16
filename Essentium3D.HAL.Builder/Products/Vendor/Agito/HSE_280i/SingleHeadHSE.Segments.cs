@@ -36,6 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             FillBuffer(ProductParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             Controller0.CNCA.Start();
+            Controller0.CNCA.Unpause();
         }
 
         public void RestartCNC()
