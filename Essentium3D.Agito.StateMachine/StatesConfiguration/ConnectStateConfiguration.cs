@@ -79,6 +79,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 if (_printProcess.CanRestoreJson())
                 {
+                    if (_product.IsPrinting)
+                    {
+                        _product.StopCNC();
+                    }
+
+                    _product.IsPrintPaused = false;
+
                     _printProcess.FromJson();
                     _printProcess.DeleteJson();
                 }
