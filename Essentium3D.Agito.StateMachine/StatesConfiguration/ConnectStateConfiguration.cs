@@ -10,6 +10,7 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Newtonsoft.Json;
 using Stateless;
@@ -76,6 +77,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Logger.WriteLine("Added Handler");
 
+                // Setup topo
+                _product.ToolHeads.ForEach(t => (_product as SingleHeadHSE)?.TopoDataWrite((int)t.ID, false));
+                _product.TopoEnable = TopoState.DisableHead;
 
                 if (_printProcess.CanRestoreJson())
                 {
