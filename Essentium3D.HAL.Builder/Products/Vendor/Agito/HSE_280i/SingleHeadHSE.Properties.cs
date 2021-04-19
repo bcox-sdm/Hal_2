@@ -46,7 +46,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public string FileName { get; set; }
 
-        public int ActiveToolHeadId { get; set; } = 0;
+        private int _ActiveToolHeadId = 0;
+
+        public int ActiveToolHeadId
+        {
+            get { return _ActiveToolHeadId; }
+            set
+            {
+                _ActiveToolHeadId = value;
+                if (_ActiveToolHeadId == 1)
+                {
+                    Z1.Disable();
+                    Z1.SetPositionLimits(MachineParameters.ZMinLimit + _currentToolhead.Offsets[2], MachineParameters.ZMaxLimit);
+                    Z1.Enable();
+                }
+                else
+                {
+                    Z1.Disable();
+                    Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+                    Z1.Enable();
+                }
+            }
+        }
 
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
         public double TopoDisipationDistance { get => BedFindParameters.ZTopoDisipationPos; set => BedFindParameters.ZTopoDisipationPos = value; }
