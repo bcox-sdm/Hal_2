@@ -88,6 +88,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string ENABLE_TOPO                         = "AGenData[349]";  //From file: Controller0.ErrMapSwap.pup2
         public const string ACTIVE_TOOLHEAD                     = "AGenData[350]";	//From file: Controller0.ErrMapSwap.pup2
 
+        //Dynamic JogLimits
+
+        public const string ENABLE_DYNAMIC_JOG_LIMITS           = "AGenData[100]";  //From file: Controller0.Main.pup2
+        public const string SAFE_TOOLHEAD_DISTANCE              = "AGenData[101]";  //From file: Controller0.Main.pup2
+
         // Storage for T0 Error map
         public const string MAP0_ENCODER_1                      = "AGenData[351]";	//From file: Controller0.ErrMapSwap.pup2
         public const string MAP0_ENCODER_2                      = "AGenData[352]";	//From file: Controller0.ErrMapSwap.pup2

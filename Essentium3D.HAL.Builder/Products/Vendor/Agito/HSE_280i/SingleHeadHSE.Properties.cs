@@ -142,6 +142,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
         #endregion
 
+
+
+        public double SafeToolHeadDistance
+        {
+            get => Messenger0.GetRegister<double>(_safeToolHeadDistance.ToString());
+            set
+            {
+                Messenger0.SetRegister<double>(_safeToolHeadDistance.ToString(), value);
+            }
+        }
+
+        public bool EnableDynamicJogLimits
+        {
+            get => Messenger0.GetRegister<bool>(_enableDynamicJogLimits.ToString());
+            set
+            {
+                Messenger0.SetRegister<bool>(_enableDynamicJogLimits.ToString(), value);
+            }
+        }
+
         #region Internal Properties
 
         /// <summary>
@@ -220,10 +240,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         internal Messenger Messenger2 { get; set; }
 
+        private Register _safeToolHeadDistance;
+        private Register _enableDynamicJogLimits;
+
+
         #endregion
 
         #region Private Properties
-        
+
         private int _gcodeTotal { get; set; } = 0;
 
         internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
