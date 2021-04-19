@@ -48,6 +48,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             CNCSegment lastMovingSegment = null;
+
+            ConversionState savedState = ConversionState.Instance;
+
             AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
 
             int lastMotionSegmentId = Controller0.CNCA.InMotionId;
@@ -80,6 +83,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                 }
             }
+
+            ConversionState.Instance = savedState;
 
             // Buffer Preparation (without clear)
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());

@@ -10,6 +10,7 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Newtonsoft.Json;
 using Stateless;
@@ -80,6 +81,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 if (_printProcess.CanRestoreJson())
                 {
+                    if (_product.IsPrinting)
+                    {
+                        _product.StopCNC();
+                    }
+
+                    _product.IsPrintPaused = false;
+
                     _printProcess.FromJson();
                     _printProcess.DeleteJson();
                 }
