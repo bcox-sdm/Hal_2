@@ -387,10 +387,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Write out Bed Level results to json object
-            List<float[]> blResults = new List<float[]>();
+            List<double[]> blResults = new List<double[]>();
             foreach(GoToPoint gtp in ABLPoints.Values)
             {
-                float[] tempPnt = { (float)gtp.X, (float)gtp.Y, (float)gtp.Measure };
+                double[] tempPnt = { gtp.X, gtp.Y, gtp.Measure };
                 blResults.Add(tempPnt);
             }
             BedFindParameters.BedLevelResults = blResults;
@@ -445,7 +445,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
-            List<Vector3> points = new List<Vector3>();
+            List<double[]> points = new List<double[]>();
 
             List<float[]> blPoints = BedFindParameters.BedLevelPoints;
             foreach (float[] pos in blPoints)
@@ -458,7 +458,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 try
                 {
-                    Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(pos[2]));
+                    double[] tempPnt = { pos[0], pos[1], pos[2]};
                     points.Add(tempPnt);
                 }
                 catch
@@ -472,14 +472,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ABLPoints.Values.Clear();
 
             // Construct ABLPoints
-            foreach (Vector3 point in points)
+            foreach (double[] point in points)
             {
                 ABLPoints.Values.Add(
                     new GoToPoint()
                     {
-                        X = (int)point.X,
-                        Y = (int)point.Y,
-                        Z_Safe = (int)point.Z,
+                        X = (int)point[0],
+                        Y = (int)point[1],
+                        Z_Safe = (int)point[2],
                         Measure = 0,
                         Sample = false,
                         Sampling = false
@@ -495,16 +495,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
 
-                List<Vector3> results = new List<Vector3>();
+                List<double[]> results = new List<double[]>();
 
 
-                foreach (Vector3 point in points)
+                foreach (double[] point in points)
                 {
                     if (_mreCalibration.WaitOne(100) == false)
                         return;
 
-                    Logger.WriteLine($"Moving to Z:{point.Z}");
-                    Z1.MoveAbsolute(position: point.Z, speed: BedFindParameters.BedLevelingZSpeed);
+                    Logger.WriteLine($"Moving to Z:{point[2]}");
+                    Z1.MoveAbsolute(position: point[2], speed: BedFindParameters.BedLevelingZSpeed);
                     while (Z1.IsInMotion)
                     {
                         if (_mreCalibration.WaitOne(100) == false)
@@ -515,9 +515,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                     Thread.Sleep(100); // Extra sleep for safety
 
-                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
-                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: BedFindParameters.BedLevelingXYSpeed);
-                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: BedFindParameters.BedLevelingXYSpeed);
+                    Logger.WriteLine($"Moving to X:{point[0]}, Y{point[1]}");
+                    _currentToolhead.X.MoveAbsolute(position: point[0], speed: BedFindParameters.BedLevelingXYSpeed);
+                    _currentToolhead.Y.MoveAbsolute(position: point[1], speed: BedFindParameters.BedLevelingXYSpeed);
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                     {
                         if (_mreCalibration.WaitOne(100) == false)
@@ -551,7 +551,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         return;
 
                     double sample = GetTouchSample();
-                    results.Add(new Vector3(point.X, point.Y, (float)sample));
+                    double[] tempRes = { point[0], point[1], sample };
+                    results.Add(tempRes);
 
                     ABLLastSample = sample;
                     ABLPoints.Values[ABLIndex].Measure = sample;
@@ -563,7 +564,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Thread.Sleep(100); // Extra sleep for safety
 
-                Z1.MoveAbsolute(points[0].Z, BedFindParameters.BedLevelingZSpeed);
+                Z1.MoveAbsolute(points[0][2], BedFindParameters.BedLevelingZSpeed);
+
                 while (Z1.IsInMotion)
                 {
                     if (_mreCalibration.WaitOne(100) == false)
@@ -607,7 +609,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 ABLIterations.Values.Add(new Iteration()
                 {
                     Num = iteration,
-                    Points = results.Select(v => (double)v.Z).ToList()
+                    Points = results.Select(v => v[2]).ToList()
                 });
 
                 iteration += 1;
@@ -621,10 +623,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Write out Bed Level results to json object
-            List<float[]> blResults = new List<float[]>();
+            List<double[]> blResults = new List<double[]>();
             foreach (GoToPoint gtp in ABLPoints.Values)
             {
-                float[] tempPnt = { (float)gtp.X, (float)gtp.Y, (float)gtp.Measure };
+                double[] tempPnt = { gtp.X, gtp.Y, gtp.Measure };
                 blResults.Add(tempPnt);
             }
             BedFindParameters.BedLevelResults = blResults;
@@ -806,7 +808,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
             {
                 AbortCalibrationRoutine();
-                string message = $"ABL Error in Bed Mapping: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
+                string message = $"Bed Leveling Error in Combined Map/ABL Routine: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
                 (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
                 return;
             }
@@ -828,7 +830,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Apply leveling adjustments calculated from bed map data. 
             ApplyZOffsets(z_offsets);
 
-            // Transform the bedmap points taken before ABL, to where they would be after the ABL adjustment. 
+            // Transform the bedmap points taken before ABL, to where they are after the ABL adjustment. 
             bmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, z_offsets, bmResults, B0);
 
             // Reset position limits.
@@ -848,7 +850,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            TopoDataStore(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well. 
+            TopoDataWrite(toolHead, true); // Stores the new bed map data on the controller and writes it to the error map as well. 
         }
 
         List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts, 
@@ -988,7 +990,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SetDefaultLimits();
 
             // Write out Bed Map results to json object
-            List<float[]> bmResults = new List<float[]>();
+            List<double[]> bmResults = new List<double[]>();
             double xVal;
             double yVal = startY; ;
 
@@ -999,7 +1001,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {                    
-                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
+                    double[] tempPnt = { xVal, yVal, (gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
                     xVal += xInc;
@@ -1103,7 +1105,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             if (writeToErrMap)
             {
-                List<float[]> headMap;
+                List<double[]> headMap;
                 int tableStartIndex;
                 // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
                 if (toolHead == 0)
@@ -1123,7 +1125,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
 
                 List<double> bedMapGrid = new List<double>();
-                foreach (float[] point in headMap)
+                foreach (double[] point in headMap)
                 {
                     // Store only the Z value in the grid.
                     bedMapGrid.Add(point[2]);
