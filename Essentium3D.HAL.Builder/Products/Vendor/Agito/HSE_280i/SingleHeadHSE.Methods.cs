@@ -418,6 +418,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void HomeAll()
         {
+
+            EnableDynamicJogLimits = false;
             bool syncedHomeFlag = false;
             if (!MachineParameters.SkipSyncedZHome)
             {
@@ -467,6 +469,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
+
+
             }
 
             // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
@@ -515,6 +519,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 SyncAxes_Reset();
                 HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                 SetDefaultLimits();
+
+                EnableDynamicJogLimits = true;
             }
         }
 
@@ -604,6 +610,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
         {
+
+            EnableDynamicJogLimits = true;
             _currentToolhead.Z.MoveAbsolute(z, ZSpeed);
             while (safeZFirst & _currentToolhead.Z.IsInMotion)
             {
@@ -623,6 +631,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void MoveRelative(MoveRelativeCommand distances)
         {
+
+            EnableDynamicJogLimits = true;
             _currentToolhead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
             _currentToolhead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
             _currentToolhead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? this.ZSpeed : distances.ZSpeed);
@@ -630,6 +640,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
         {
+
+            EnableDynamicJogLimits = true;
             Axis axis = this.GetAxisByAxisId(id);
             double distance, speed;
             switch (id)
@@ -696,6 +708,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public virtual void Park(ParkOptions parkOption = ParkOptions.Purge)
         {
+
+            EnableDynamicJogLimits = true;
             double X = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.X];
             double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
             double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
@@ -752,7 +766,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
 
             SetDefaultLimits();
-
+            SafeToolHeadDistance = MachineParameters.ToolHeadSafeDistance;
+            EnableDynamicJogLimits = true;
             // Close all relays
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
             _toolHeads.ForEach(t =>
@@ -933,7 +948,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             });
             if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
+            {
+                SafeToolHeadDistance = MachineParameters.ToolHeadSafeDistance;
+                EnableDynamicJogLimits = true;
                 return;
+            }
             else
             {
                 (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));

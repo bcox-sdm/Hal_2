@@ -4,9 +4,11 @@
     {
         public override void StartCNC()
         {
+            EnableDynamicJogLimits = false;
             X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
             X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.MaxPositionLimit);
             base.StartCNC();
+            EnableDynamicJogLimits = true;
         }
     }
 }
