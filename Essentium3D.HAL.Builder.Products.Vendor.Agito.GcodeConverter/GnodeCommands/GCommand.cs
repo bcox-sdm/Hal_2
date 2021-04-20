@@ -319,8 +319,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         _G27_P0(node, toolHeads, zAxis, result);
                         break;
                     case 1:
-                        _G27_P1(node, toolHeads, zAxis, result);
-                        break;
+                        break; 
                     case 2:
                         _G27_P2(node, toolHeads, zAxis, result);
                         break;
@@ -351,9 +350,34 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
 
         }
+        private ParkOptions ParkOptions_Scode(Gnode.Gnode node)
+        {
+            ParkOptions prkOptions = ParkOptions.G27_M125;      // Default park option
+            if (node.Arguments.ContainsKey('S'))                // Select park option from configs based on Scode
+            {
+                int parkAction = (int)node.Arguments['S'];
+                switch (parkAction)
+                {
+                    case 1:
+                        prkOptions = ParkOptions.G27_M125;
+                        break;
+                    case 2:
+                        prkOptions = ParkOptions.Purge;
+                        break;
+                    case 3:
+                        prkOptions = ParkOptions.Door;
+                        break;
+                    case 4:
+                        prkOptions = ParkOptions.Bellows;
+                        break;
+                }
+            }
 
+            return prkOptions;
+        }
         private void _G27_XY_Move(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads, List<CNCSegment> result)
         {
+            ParkOptions prkOptions = ParkOptions_Scode(node);
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
@@ -361,11 +385,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                 IAxisConvertable xAxis = toolHead.getX();
                 IAxisConvertable yAxis = toolHead.getY();
-                int feedrate = xAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+                int feedrate = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.XYSpeed]);
 
                 List<AxisMove> axisMotions = new List<AxisMove>();
-                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X]) });
-                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y]) });
+                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
+                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
                 T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
                 result.Add(newSegment.GetSegment());
             }
@@ -375,7 +399,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                                                     select toolhead as IToolHeadConvertable).ToList();
 
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                double parkSpeed = tools[0].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed];
+                double parkSpeed = tools[0].ParkParameters[prkOptions][(int)ParkArgs.XYSpeed];
                 int feedrate = tools[0].getX().ConvertToCounts(parkSpeed * feedrateMultiplier);
 
                 List<AxisMove> axisMotions = new List<AxisMove>();
@@ -385,8 +409,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     IAxisConvertable xAxis = toolHead.getX();
                     IAxisConvertable yAxis = toolHead.getY();
 
-                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition =  xAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X]) });
-                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y]) });
+                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition =  xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
+                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
                 }
 
                 T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
@@ -396,9 +420,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         void _G27_P0(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
         {
+            ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
-            if (ConversionState.Instance.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Z]))
+            if (ConversionState.Instance.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]))
                 return;
 
             // Add Vertical Vector Params if needed
@@ -411,7 +436,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
 
             // Add Z Motion
-            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.ZSpeed]);
+            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
             double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
@@ -421,6 +446,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         void _G27_P1(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
         {
+            ParkOptions prkOptions = ParkOptions_Scode(gnode);
+
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
             // Add Vertical Vector Params if needed
@@ -433,7 +460,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
 
             // Add Z Motion
-            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.ZSpeed]);
+            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
             double newZPosition = ths[0].G27_P0_1_Z;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
@@ -443,6 +470,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         void _G27_P2(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
         {
+            ParkOptions prkOptions = ParkOptions_Scode(gnode);
+
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
             // Add Vertical Vector Params if needed
@@ -455,8 +484,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
 
             // Add Z Motion
-            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.ZSpeed]);
-            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Z]) + ConversionState.Instance.LastPosition[(int)z.PortId];
+            int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + ConversionState.Instance.LastPosition[(int)z.PortId];
             newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) ?
                 verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
