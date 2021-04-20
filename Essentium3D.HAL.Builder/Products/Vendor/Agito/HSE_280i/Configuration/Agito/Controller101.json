@@ -1,6 +1,6 @@
 {
-  "AllStatRefreshPeriod": 500,
-  "UploadRefreshPeriod": 200,
+  "AllStatRefreshPeriod": 200,
+  "UploadRefreshPeriod": 20,
   "DataLoggerGap": 10,
   "DataLoggerMode": 0,
   "UserProgramsEnabled": [ true, true, true, true, false, false, true, true ]

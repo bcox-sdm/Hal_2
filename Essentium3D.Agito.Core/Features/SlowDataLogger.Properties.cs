@@ -20,6 +20,8 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public int UploadRefreshPeriod { get; set; } = 500;
 
+        public const int TotalBufferSpace = 8192;
+
         /// <summary>
         /// Gap between packets, in msec.
         ///  Range: 10 - 1000000

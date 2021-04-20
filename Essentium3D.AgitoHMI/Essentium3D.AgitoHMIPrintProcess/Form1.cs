@@ -20,7 +20,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 {
     public partial class Form1 : Form
     {
-        private readonly IProduct _product;
+        private readonly IAgitoProduct _product;
         private readonly PrintProcess _process;
         private string filePath = string.Empty;
         private bool connected = false;
@@ -351,7 +351,7 @@ namespace Essentium3D.AgitoHMIPrintProcess
 
         private void btnUserProgReset_Click(object sender, EventArgs e)
         {
-            ((SingleHeadHSE)_product).ResetControllerPrograms();
+            _product.ResetControllerPrograms();
         }
 
         private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)

@@ -2,6 +2,8 @@
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using Essentium3D.Agito.Core.Segments;
 using System.Collections.Generic;
+using Essentium3D.Agito.Core.Segments.Factory;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -18,7 +20,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         public List<CNCSegment> Parse()
         {
             //TODO: Write Active toolHead to Register
+            switch (_Node.Code)
+            {
+                case 0:
+                case 1:
+                    return null;
+            }
             return null;
         }
+
     }
 }

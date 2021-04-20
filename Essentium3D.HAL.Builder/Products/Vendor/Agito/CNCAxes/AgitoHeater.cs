@@ -29,6 +29,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register Reg_Kd { get;  set; }
         public Register Reg_FFW { get;  set; }
         public Register Reg_TemperatureSetFlag { get; set;  }
+        public double HomePosition { get; set; }
 
 
         public HSE_HeaterID HeaterID { get; }

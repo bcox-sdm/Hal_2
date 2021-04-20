@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -45,7 +46,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public string FileName { get; set; }
 
-        public int ActiveToolHeadId { get; set; } = 0;
+        private int _ActiveToolHeadId = 0;
+
+        public int ActiveToolHeadId
+        {
+            get { return _ActiveToolHeadId; }
+            set
+            {
+                _ActiveToolHeadId = value;
+                if(IsConnected)
+                {
+                    if (_ActiveToolHeadId == 1)
+                    {
+                        Z1.Disable();
+                        Z1.SetPositionLimits(MachineParameters.ZMinLimit + _currentToolhead.Offsets[2], MachineParameters.ZMaxLimit);
+                        Z1.Enable();
+                    }
+                    else
+                    {
+                        Z1.Disable();
+                        Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+                        Z1.Enable();
+                    }
+                }
+            }
+        }
 
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
         public double TopoDisipationDistance { get => BedFindParameters.ZTopoDisipationPos; set => BedFindParameters.ZTopoDisipationPos = value; }
@@ -141,6 +166,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
         #endregion
 
+
+
+        public double SafeToolHeadDistance
+        {
+            get => Messenger0.GetRegister<double>(_safeToolHeadDistance.ToString());
+            set
+            {
+                Messenger0.SetRegister<double>(_safeToolHeadDistance.ToString(), value);
+            }
+        }
+
+        public bool EnableDynamicJogLimits
+        {
+            get => Messenger0.GetRegister<bool>(_enableDynamicJogLimits.ToString());
+            set
+            {
+                Messenger0.SetRegister<bool>(_enableDynamicJogLimits.ToString(), value);
+            }
+        }
+
         #region Internal Properties
 
         /// <summary>
@@ -219,10 +264,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         internal Messenger Messenger2 { get; set; }
 
+        private Register _safeToolHeadDistance;
+        private Register _enableDynamicJogLimits;
+
+
         #endregion
 
         #region Private Properties
-        
+
         private int _gcodeTotal { get; set; } = 0;
 
         internal AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
@@ -339,69 +388,50 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get
             {
-                // Read the current map type
-                MapType mType = _currentToolhead._z.ErrorMap.Type;
-                
-                if (mType == MapType.NoMapping)    // If no mapping return disabled. 
+                int isTopoEnabled = Controller0.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
+
+                if (isTopoEnabled == 0)    
                 {
                     return TopoState.Disabled;
                 }
-                else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
+                else if (isTopoEnabled == 1)   
                 {
-                    // Deserialize Json to read any updated map values.
-                    BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{Configuration.HSEFileNames.BEDFIND_PARAMS}"));
-
-                    if (currentBedFindParams.isT0_TopoEnabled)
-                        return TopoState.T0_Enabled;
-                    else if (currentBedFindParams.isT1_TopoEnabled)
-                        return TopoState.T1_Enabled;
-                    else
-                    {
-                        // Return an error state if the config does not match the state of the map on the controller. 
-                        Logger.WriteLine("Error Map is enabled but config file says both T0 and T1 are disabled.");
-                        TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
-                        return TopoState.Error;
-                    }
+                    return TopoState.Enabled;
                 }
                 else
                 {
                     Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
                     TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
-                    return TopoState.Error;
+                    return TopoState.Disabled;
                 } 
             }
             set
             {
-                string bedFineParamsPath = $"{Configuration.HSEFilePaths.ESSENTIUM_FOLDER}{Configuration.HSEFilePaths.CONFIG_FOLDER}{Configuration.HSEFileNames.BEDFIND_PARAMS}";
-
-                if (value == TopoState.T0_Enabled)
+                if(value == TopoState.Disabled)
                 {
-                    Logger.WriteLine("Topo is disabled until Agito fixes bug.");
-                    //TopoDataWrite(0);
-                    //BedFindParameters.isT0_TopoEnabled = true;
-                    //BedFindParameters.isT1_TopoEnabled = false;
-                    //File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
+                    Thread.Sleep(50);
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
                 }
-                else if (value == TopoState.T1_Enabled)
+                else if (value == TopoState.DisableHead)
                 {
-
-                    Logger.WriteLine("Topo is disabled until Agito fixes bug.");
-                    //TopoDataWrite(1);
-                    //BedFindParameters.isT0_TopoEnabled = false;
-                    //BedFindParameters.isT1_TopoEnabled = true;
-                    //File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
                 }
-                else if (value == TopoState.Disabled)
+                else if (value == TopoState.Enabled)
                 {
-                _currentToolhead._z.ErrorMap.Disable();
-                BedFindParameters.isT0_TopoEnabled = false;
-                BedFindParameters.isT1_TopoEnabled = false;
-                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
                 }
-                else
+                else if (value == TopoState.SetToT0)
                 {
-                    Logger.WriteLine("TopoEnable property got sent an error state.");
-                    _currentToolhead._z.ErrorMap.Disable();
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                    Thread.Sleep(50);
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 0);
+                }
+                else if (value == TopoState.SetToT1)
+                {
+                    Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                    Thread.Sleep(50);
+                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 1);
                 }
             }
         }
@@ -411,6 +441,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             get => Messenger0.GetRegister<bool>(Controller101_Registers.PRINT_PAUSED);
             set => Messenger0.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value);
+        }
+
+        /// <summary>
+        /// If true, controller has not restarted since last set
+        /// Requires manual setting in state machine
+        /// </summary>
+        public bool GoodStateFlag
+        {
+            get => Messenger0.GetRegister<bool>(Controller101_Registers.GOOD_STATE_FLAG);
+            set => Messenger0.SetRegister<bool>(Controller101_Registers.GOOD_STATE_FLAG, value);
         }
 
     }

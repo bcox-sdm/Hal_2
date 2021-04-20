@@ -36,6 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             FillBuffer(ProductParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             Controller0.CNCA.Start();
+            Controller0.CNCA.Unpause();
         }
 
         public void RestartCNC()
@@ -47,6 +48,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             CNCSegment lastMovingSegment = null;
+
+            ConversionState savedState = ConversionState.Instance;
+
             AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
 
             int lastMotionSegmentId = Controller0.CNCA.InMotionId;
@@ -79,6 +83,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                 }
             }
+
+            ConversionState.Instance = savedState;
 
             // Buffer Preparation (without clear)
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
@@ -114,16 +120,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StopCNC()
         {
+
+            EnableDynamicJogLimits = true;
             Controller0.CNCA.StopCNC();
         }
 
         public void PauseCNC()
         {
+
+            EnableDynamicJogLimits = true;
             Controller0.CNCA.Pause();
         }
 
         public void UnPauseCNC()
         {
+
+            EnableDynamicJogLimits = false;
             Controller0.CNCA.Unpause();
         }
 
@@ -195,6 +207,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void PushPrintState()
         {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
             // Save toolhead position
             foreach (AgitoToolhead t in _toolHeads)
             {
@@ -202,6 +217,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _axesPrintPositions.Enqueue(t.Y.Position);
                 _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.getId()));
                 t._extruder.PushRegisters();
+                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z1.Position} H{GetHeaterSetPoint(t.getId())}");
             }
 
             // Save bed position
@@ -223,6 +239,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);
                 t.Y.MoveAbsolute(yPos, XYSpeed);
+
+                Logger.WriteLine($"Restored {t.ID}: X{xPos} Y{yPos} H{hSet}");
             }
 
             // Wait for everything

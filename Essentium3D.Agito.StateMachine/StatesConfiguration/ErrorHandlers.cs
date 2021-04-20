@@ -31,7 +31,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         public static void CriticalErrorHandler(object s, HAL_EventArgs e)
         {
-            Console.WriteLine($"Critical Handler: {e.Event} {e.Location} {e.Message}");
+            Logger.WriteLine($"Critical Handler: {e.Event} {e.Location} {e.Message}");
             bool locked = false;
             try
             {
@@ -61,7 +61,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         public static void NonCriticalErrorHandler(object s, HAL_EventArgs e)
         {
-            Console.WriteLine($"NonCritical Handler: {e.Event} {e.Location} {e.Message}");
+            Logger.WriteLine($"NonCritical Handler: {e.Event} {e.Location} {e.Message}");
             bool locked = false;
             try
             {

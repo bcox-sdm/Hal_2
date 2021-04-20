@@ -8,6 +8,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
     public class BedFindParametersType : IConfigParameters
     {
         [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_X_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_Y_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
         public double BedLevelingErrorLimit { get; set; }
 
         [JsonProperty(Required = Required.Always)]
@@ -48,17 +52,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public double MappingMinZ { get; set; }
-
+        [JsonProperty(Required = Required.Always)]
+        public int ErrMapStartIndexT0 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int ErrMapStartIndexT1 { get; set; }
         [JsonProperty(Required = Required.Always)]
         public double BedLevelMinZ { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public bool isT0_TopoEnabled { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public bool isT1_TopoEnabled { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
+		[JsonProperty(Required = Required.Always)]
         public float[] z1ScrewCrdnts { get; set; }
 
         [JsonProperty(Required = Required.Always)]

@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
@@ -208,6 +209,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
+                }
+
+                if(((thAlarm as AgitoToolHeadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
+                {
+                    Events |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                    Location = $"ToolHead {thAlarm.ID}.Extruder ";
+                    sbMessage.AppendLine($"Current is limited due saturation");
                 }
             }
 

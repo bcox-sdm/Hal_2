@@ -171,6 +171,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T0);
             T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
 
+            _enableDynamicJogLimits = new Register(Controller101_Registers.ENABLE_DYNAMIC_JOG_LIMITS);
+            _safeToolHeadDistance = new Register(Controller101_Registers.SAFE_TOOLHEAD_DISTANCE);
+
         }
 
         public virtual void CreatePeripherals()

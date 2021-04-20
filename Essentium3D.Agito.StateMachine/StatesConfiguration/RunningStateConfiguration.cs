@@ -68,6 +68,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Running OnEntry");
 
             (_product as SingleHeadHSE)?.ReloadOffsets();
+            _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
             // Start print thread
             Task.Run(() => Print());
@@ -76,6 +77,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnResumeEntry()
         {
             Logger.WriteLine("In Running OnResumeEntry");
+
+            _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
             // Start print thread
             Task.Run(() => Print(true));
@@ -87,10 +90,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 try
                 {
-                    // If Topo for T1 is enabled zero out the Z cal parameter.
-                    // this shouldn't ever happen, but the check is here in
-                    // case we need it later
-                    if (_product.TopoEnable == TopoState.T1_Enabled)
+                    // If Topo is enabled zero out the Z cal parameter for T1.
+                    if (_product.TopoEnable == TopoState.Enabled)
                     {
                         _product.ToolHeads[1].Offsets[2] = 0;
                     }
@@ -310,8 +311,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             // set regular position error limit
             _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMDefault));
 
-            _product.ToolHeads[0].Extruder.Enable();
-            _product.ToolHeads[1].Extruder.Enable();
+            //_product.ToolHeads[0].Extruder.Enable();
+            //_product.ToolHeads[1].Extruder.Enable();
             Logger.WriteLine("In Running OnExit");
         }
 

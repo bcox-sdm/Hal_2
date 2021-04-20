@@ -22,7 +22,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public bool EnableVersionCheck { get; set; }
 
-        public double TimeOut_Commutation { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double TimeOut_ResetPrograms { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

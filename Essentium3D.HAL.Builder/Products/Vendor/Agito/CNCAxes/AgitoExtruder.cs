@@ -24,6 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register CncKValue { get; set; }
 
         private Queue<int> SavedRegisterValues;
+        public double HomePosition { get; set; }
 
         public double KValue { 
             get
@@ -37,7 +38,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         }
 
         public HSE_AxisID ID { get; }
-        
         public void SetRegisters()
         {
             Registers.Add(CncTarget);
@@ -72,6 +72,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         /// </summary>
         public void PushRegisters()
         {
+            //Clear queue so we're the only print state saved
+            SavedRegisterValues.Clear();
+
             foreach (Register r in Registers)
             {
                 SavedRegisterValues.Enqueue(Messenger.GetRegister<int>(r.ToString()));
