@@ -58,6 +58,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             H1.Reg_Ki = new Register(Controller102_Registers.KI_H1);
             H1.Reg_Kd = new Register(Controller102_Registers.KD_H1);
             H1.Reg_FFW = new Register(Controller102_Registers.FEED_FORWARD_COMPENSATION_H1);
+            H1.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H1);
             H1.SetRegisters();
 
             //Add to Involved Axes using CNCA

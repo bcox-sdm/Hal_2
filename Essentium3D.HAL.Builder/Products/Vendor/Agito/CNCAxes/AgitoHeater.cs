@@ -28,6 +28,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register Reg_Ki { get;  set; }
         public Register Reg_Kd { get;  set; }
         public Register Reg_FFW { get;  set; }
+        public Register Reg_TemperatureSetFlag { get; set;  }
         public double HomePosition { get; set; }
 
 
@@ -44,6 +45,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             Registers.Add(Reg_Ki);
             Registers.Add(Reg_Kd);
             Registers.Add(Reg_FFW);
+            Registers.Add(Reg_TemperatureSetFlag);
             if ((Registers.Count == 0) || (Registers.FindAll(reg => reg == null).Any()))
             {
                 //TODO: Create Exception for product or HAL builder
@@ -67,6 +69,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         {
             CncMessenger.SetRegister<int>(Reg_TemperatureReference.ToString(),
                 (int) (temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+            CncMessenger.SetRegister(Reg_TemperatureSetFlag.ToString(), 1);
         }
 
         public double GetTemp()

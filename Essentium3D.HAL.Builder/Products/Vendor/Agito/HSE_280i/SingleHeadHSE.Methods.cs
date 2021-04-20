@@ -418,6 +418,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void HomeAll()
         {
+            int i = 0;
 
             EnableDynamicJogLimits = false;
             bool syncedHomeFlag = false;
@@ -427,7 +428,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Z1.SetPositionLimits(0, 10000);
                 if (_mreCalibration.WaitOne(100) == false)
+                {
                     return;
+                }
 
                 //Synced motion down to first home flag.
 
@@ -442,15 +445,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 while (Z1.IsInMotion)
                 {
                     if (_mreCalibration.WaitOne(100) == false)
+                    {
                         return;
+                    }
 
                     z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                     z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                     z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
 
-                    Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
-                    Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
-                    Logger.WriteLine("Z3 Flag Status: " + z3HomeFlagStatus.ToString());
+                    i = (i + 1) % 20;
+                    if (i == 0)
+                    {
+                        Logger.WriteLine("Z1 Flag Status: " + z1HomeFlagStatus.ToString());
+                        Logger.WriteLine("Z2 Flag Status: " + z2HomeFlagStatus.ToString());
+                        Logger.WriteLine("Z3 Flag Status: " + z3HomeFlagStatus.ToString());
+                    }
 
                     if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
                     {
@@ -459,18 +468,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         Z1.Stop();
                         while (Z1.IsInMotion)
                         {
-                            Logger.WriteLine("Waiting for Z to stop");
+                            i = (i + 1) % 20;
+                            if (i == 0)
+                            {
+                                Logger.WriteLine("Waiting for Z to stop");
+                            }
+
                             if (_mreCalibration.WaitOne(100) == false)
+                            {
                                 return;
+                            }
                         }
                         if (_mreCalibration.WaitOne(100) == false)
+                        {
                             return;
+                        }
                     }
                 }
                 if (_mreCalibration.WaitOne(100) == false)
+                {
                     return;
-
-
+                }
             }
 
             // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
@@ -496,18 +514,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 foreach (AgitoMainAxis axis in MainAxes)
                 {
                     if (axis == Z1)
+                    {
                         continue;
+                    }
                     axis.Home();
                 }
+                
                 while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
                 {
-                    Logger.WriteLine("Waiting for axes to stop");
+                    i = (i + 1) % 20;
+                    if (i == 0)
+                    {
+                        Logger.WriteLine("Waiting for axes to stop");
+                    }
                     if (_mreCalibration.WaitOne(100) == false)
                     {
                         HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                         return;
                     }
                 }
+
                 if (_mreCalibration.WaitOne(100) == false)
                 {
                     HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
