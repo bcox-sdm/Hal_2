@@ -54,17 +54,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set
             {
                 _ActiveToolHeadId = value;
-                if (_ActiveToolHeadId == 1)
+                if(IsConnected)
                 {
-                    Z1.Disable();
-                    Z1.SetPositionLimits(MachineParameters.ZMinLimit + _currentToolhead.Offsets[2], MachineParameters.ZMaxLimit);
-                    Z1.Enable();
-                }
-                else
-                {
-                    Z1.Disable();
-                    Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-                    Z1.Enable();
+                    if (_ActiveToolHeadId == 1)
+                    {
+                        Z1.Disable();
+                        Z1.SetPositionLimits(MachineParameters.ZMinLimit + _currentToolhead.Offsets[2], MachineParameters.ZMaxLimit);
+                        Z1.Enable();
+                    }
+                    else
+                    {
+                        Z1.Disable();
+                        Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
+                        Z1.Enable();
+                    }
                 }
             }
         }
