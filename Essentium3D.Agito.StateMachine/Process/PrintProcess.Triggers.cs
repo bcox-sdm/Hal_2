@@ -33,6 +33,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.StopCNC();
             Stop();
             _product.CheckSystem();
+            _product.TopoEnable = TopoState.DisableHead;
         }
         public void Connect() => Fire(MainTrigger.Connect);
         public void Halt()

@@ -14,6 +14,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         #region Singleton
         private static ConversionState instance = null;
         private static object padlock = new object();
+
         ConversionState()
         {
 
@@ -31,6 +32,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     }
                 }
                 return instance;
+            }
+            set
+            {
+                lock (padlock)
+                {
+                    instance = value;
+                }
             }
         }
         #endregion

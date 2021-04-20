@@ -26,6 +26,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string TEMPERATURE_MAX_LIMIT_H1            = "AGenData[217]";	//From file: controller0.cnc_to_com.pup2
         public const string TEMPERATURE_MIN_LIMIT_H1            = "AGenData[218]";  //From file: controller0.cnc_to_com.pup2
 
+        public const string TEMPERATURE_SET_FLAG_H0             = "AGenData[225]";	//From file: controller0.cnc_to_com.pup2
+        public const string TEMPERATURE_SET_FLAG_H1             = "AGenData[226]";	//From file: controller0.cnc_to_com.pup2
+
         public const string PART_FAN_T0_ENABLE                  = "DUserParam[20]";	//From file: controller0.fancontrol.pup2
         public const string PART_FAN_T0_DUTY                    = "DUserParam[21]";	//From file: controller0.fancontrol.pup2
         public const string PART_FAN_T1_ENABLE                  = "GUserParam[20]";	//From file: controller0.fancontrol.pup2
@@ -64,6 +67,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string MCODE_REQUEST_FF                    = "AGenData[611]";
         public const string MCODE_SETPOINT_FF                   = "AGenData[612]";
 
+
         public const string EXTRUDER_KVALUE_E0			        = "DUserParam[6]";	//From file: controller0.cnc_extruder.pup2
         public const string EXTRUDER_KVALUE_E1			        = "GUserParam[6]";	//From file: controller0.cnc_extruder.pup2
         public const string EXTRUDER_TARGET_E0			        = "DUserParam[1]";	//From file: controller0.cnc_extruder.pup2
@@ -87,6 +91,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
 
         public const string ENABLE_TOPO                         = "AGenData[349]";  //From file: Controller0.ErrMapSwap.pup2
         public const string ACTIVE_TOOLHEAD                     = "AGenData[350]";	//From file: Controller0.ErrMapSwap.pup2
+
+        //Dynamic JogLimits
+
+        public const string ENABLE_DYNAMIC_JOG_LIMITS           = "AGenData[100]";  //From file: Controller0.Main.pup2
+        public const string SAFE_TOOLHEAD_DISTANCE              = "AGenData[101]";  //From file: Controller0.Main.pup2
 
         // Storage for T0 Error map
         public const string MAP0_ENCODER_1                      = "AGenData[351]";	//From file: Controller0.ErrMapSwap.pup2

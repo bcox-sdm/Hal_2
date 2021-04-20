@@ -2152,7 +2152,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Reloads the CalibrationParameters settings from JSON file
         /// </summary>
-        private void ReloadCalibrationConfig()
+        public void ReloadCalibrationConfig()
         {
             CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
         }
@@ -2160,16 +2160,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Reloads the MachineParameters settings from JSON file
         /// </summary>
-        private void ReloadMachineParameters()
+        public void ReloadMachineParameters()
         {
             MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
         }
 
+        /// <summary>
+        /// Reloads T1 offsets from Agito/T1.json
+        /// </summary>
         public void ReloadOffsets()
         {
             ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads[1].Offsets = new[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
         }
+
+
 
         public void SaveOffsets((double, double, double) offsets)
         {

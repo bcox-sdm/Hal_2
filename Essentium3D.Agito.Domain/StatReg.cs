@@ -25,23 +25,23 @@ namespace Essentium3D.Agito.Domain
 
         VBUS_LOW_WARNING    = 1 << 7,   // Warning
         VBUS_MID_WARNING    = 1 << 8,    // Warning
-        VBUS_HI_WARNING     = VBUS_LOW_WARNING & VBUS_MID_WARNING,  // Warning
+        VBUS_HI_WARNING     = VBUS_LOW_WARNING | VBUS_MID_WARNING,  // Warning
 
         CURR_LOW_WARNING    = 1 << 9,   // Warning
         CURR_MID_WARNING    = 1 << 10,   // Warning
-        CURR_HI_WARNING     = CURR_LOW_WARNING & CURR_MID_WARNING,  // Warning
+        CURR_HI_WARNING     = CURR_LOW_WARNING | CURR_MID_WARNING,  // Warning
 
         PWR_TEMP_LOW_WARNING    = 1 << 11,  // Warning
         PWR_TEMP_MID_WARNING    = 1 << 12,  // Warning
-        PWR_TEMP_HI_WARNING     = PWR_TEMP_LOW_WARNING & PWR_TEMP_MID_WARNING, // Warning
+        PWR_TEMP_HI_WARNING     = PWR_TEMP_LOW_WARNING | PWR_TEMP_MID_WARNING, // Warning
 
         SATURATION_LOW_WARNING  = 1 << 13,  // Warning
         SATURATION_MID_WARNING  = 1 << 14,  // Warning
-        SATURATION_HI_WARNING   = SATURATION_LOW_WARNING & SATURATION_MID_WARNING,  // Warning
+        SATURATION_HI_WARNING   = SATURATION_LOW_WARNING | SATURATION_MID_WARNING,  // Warning
 
         MOTOR_TEMP_LOW_WARNING  = 1 << 15,  // Warning
         MOTOR_TEMP_MID_WARNING  = 1 << 16,  // Warning
-        MOTOR_TEMP_HI_WARNING   = MOTOR_TEMP_LOW_WARNING & MOTOR_TEMP_MID_WARNING,  // Warning
+        MOTOR_TEMP_HI_WARNING   = MOTOR_TEMP_LOW_WARNING | MOTOR_TEMP_MID_WARNING,  // Warning
 
         REV_LIMIT          = 1 << 17,      // Warning
         FWD_LIMIT          = 1 << 18,      // Warning

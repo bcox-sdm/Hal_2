@@ -50,6 +50,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 Thread.Sleep(500);
 
                 _product.IsPrintPaused = false;
+                
+                // Setup topo
+                _product.ToolHeads.ForEach(t => (_product as SingleHeadHSE)?.TopoDataWrite((int)t.ID, false));
+                _product.TopoEnable = TopoState.DisableHead;
 
                 _product.ToolHeads[0].Heater.Disable();
                 _product.ToolHeads[1].Heater.Disable();

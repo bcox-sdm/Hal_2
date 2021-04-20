@@ -24,6 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register CncKValue { get; set; }
 
         private Queue<int> SavedRegisterValues;
+        public double HomePosition { get; set; }
 
         public double KValue { 
             get
@@ -37,7 +38,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         }
 
         public HSE_AxisID ID { get; }
-        
         public void SetRegisters()
         {
             Registers.Add(CncTarget);

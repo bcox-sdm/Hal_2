@@ -36,6 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             FillBuffer(ProductParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             Controller0.CNCA.Start();
+            Controller0.CNCA.Unpause();
         }
 
         public void RestartCNC()
@@ -47,6 +48,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             CNCSegment lastMovingSegment = null;
+
+            ConversionState savedState = ConversionState.Instance;
+
             AgitoConverter converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
 
             int lastMotionSegmentId = Controller0.CNCA.InMotionId;
@@ -79,6 +83,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                 }
             }
+
+            ConversionState.Instance = savedState;
 
             // Buffer Preparation (without clear)
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
@@ -114,16 +120,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StopCNC()
         {
+
+            EnableDynamicJogLimits = true;
             Controller0.CNCA.StopCNC();
         }
 
         public void PauseCNC()
         {
+
+            EnableDynamicJogLimits = true;
             Controller0.CNCA.Pause();
         }
 
         public void UnPauseCNC()
         {
+
+            EnableDynamicJogLimits = false;
             Controller0.CNCA.Unpause();
         }
 
