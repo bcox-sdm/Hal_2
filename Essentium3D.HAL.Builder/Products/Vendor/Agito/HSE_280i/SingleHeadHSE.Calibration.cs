@@ -126,7 +126,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _currentToolhead.X.MoveAbsolute(position: BedFindParameters.RoughTouch_X_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
             _currentToolhead.Y.MoveAbsolute(position: BedFindParameters.RoughTouch_Y_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
-            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: BedFindParameters.BedLevelingZSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion || _currentToolhead.Z.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
@@ -171,10 +172,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Make an abort routine for this and put it here and everywhere else it needs to go!!!!!!!!!!!!!!!!!
             }
 
-            // Here is where you apply the offset 
+            // Apply the offset 
             ApplyZOffsets(sample); // Tripple check you are getting and applying the right Z offset in the right DIRECTION!!!
 
-            // Reset position limits after successful ABl.
+            // Reset position limits.
             SetDefaultLimits();
         }
         /// <summary>
@@ -562,7 +563,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Thread.Sleep(100); // Extra sleep for safety
 
-                // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); - Alexi
                 Z1.MoveAbsolute(points[0].Z, BedFindParameters.BedLevelingZSpeed);
                 while (Z1.IsInMotion)
                 {
