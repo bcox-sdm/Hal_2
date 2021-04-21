@@ -288,6 +288,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
         /// <summary>
+        /// Runs full bed find routine
+        /// </summary>
+        void BedFindCombined();
+        /// <summary>
         /// Starts Auto Bed Level Routine 
         /// </summary>
         void StartABL();
