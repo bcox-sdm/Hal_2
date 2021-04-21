@@ -24,6 +24,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
 namespace Essentium3D.Agito.StateMachine.Process

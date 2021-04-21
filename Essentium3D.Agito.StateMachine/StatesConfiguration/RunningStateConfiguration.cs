@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.StateMachine.Process;
@@ -79,6 +80,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Running OnResumeEntry");
 
             _product.ToolHeads.ForEach(t => t.Heater.Enable());
+            _product.ToolHeads.ForEach(t => t.Extruder.Enable());
 
             // Start print thread
             Task.Run(() => Print(true));
@@ -165,7 +167,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (!_product.IsAborted && !_product.IsPrintPaused)
                 {
                     _product.ResetLatchedErrors();
-                    _product.CheckSystem();
+                    //_product.CheckSystem();
 
                     if (_product.CheckAxesErrors())
                     {
