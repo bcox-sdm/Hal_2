@@ -29,6 +29,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Buffer Preparation
             Controller0.CNCA.Clear();
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            _toolHeads.ForEach(t => t._extruder.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller0.CNCA.FreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
             
@@ -88,6 +89,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Buffer Preparation (without clear)
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            _toolHeads.ForEach(t => t._extruder.Enable());
 
             Controller0.CNCA.Start();
 

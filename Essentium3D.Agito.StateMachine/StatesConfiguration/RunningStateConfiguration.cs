@@ -80,7 +80,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Running OnResumeEntry");
 
             _product.ToolHeads.ForEach(t => t.Heater.Enable());
-            _product.ToolHeads.ForEach(t => t.Extruder.Enable());
 
             // Start print thread
             Task.Run(() => Print(true));
