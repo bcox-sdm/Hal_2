@@ -64,6 +64,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 Thread.Sleep(1000);
 
                 _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.ResetLatchedErrors();
                 _product.CheckSystem();
 
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
@@ -77,6 +78,21 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _machine.Fire(MainTrigger.CriticalError);
                     return;
                 }
+                
+                Thread.Sleep(500);
+
+                if (!_product.IsSynchronized)
+                {
+                    Logger.WriteLine("Homing Sequence was not successful! Axes not synced");
+                    InitialHomeComplete = false;
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
+                    return;
+                }
+
+                Thread.Sleep(500);
                 
                 _product.HomeAll();
 
