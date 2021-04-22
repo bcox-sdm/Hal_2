@@ -835,6 +835,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
+            
+            // special case for setpoints that are below temperatures that can be cooled easily
+            if (setpoint < 50)
+            {
+                return temp < 100;
+            }
 
             return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
         }

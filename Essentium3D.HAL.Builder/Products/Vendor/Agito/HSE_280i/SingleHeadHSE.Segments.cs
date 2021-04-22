@@ -236,6 +236,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 double hSet = _axesPrintPositions.Dequeue();
 
                 // Heat up
+                t._heater.Enable();
                 t._heater.SetTemp(hSet);
 
                 // Move

@@ -41,7 +41,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void Pause()
         {
-            bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 5 * 1000);
+            bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
             if (!timedOut)
             {
                 Logger.WriteLine("Motion Wait TimedOut");
@@ -54,10 +54,12 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             
             // Park everything after pausing print
             
+            SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
+
             double parkZSpeed = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
 
             _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z], parkZSpeed);
-
+            
             SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
 
             foreach (IToolHeadHSE t in _product.ToolHeads)
