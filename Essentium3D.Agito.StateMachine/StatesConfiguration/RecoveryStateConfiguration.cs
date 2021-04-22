@@ -38,6 +38,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             _product.AbortAll();
 
+
             _product.IsPrintPaused = false;
             (_product as SingleHeadHSE)?.ResetProgress();
             ((SingleHeadHSE)_product).CloseGCodeStream();
@@ -47,6 +48,12 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
+            // Clear hozzle safety
+            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.Set(true));
+            Thread.Sleep(100);
+            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.Set(false));
+
+            // Recover
             _product.RecoverMachine();
             _product.ResetLatchedErrors();
             Thread.Sleep(500);

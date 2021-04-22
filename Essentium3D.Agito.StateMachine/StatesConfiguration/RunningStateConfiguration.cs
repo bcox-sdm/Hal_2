@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.StateMachine.Process;
@@ -40,6 +41,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static double zOffset;
 
+        public static bool PauseReady = false;
+
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
@@ -70,6 +73,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             (_product as SingleHeadHSE)?.ReloadOffsets();
             _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
+            PauseReady = false;
+
             // Start print thread
             Task.Run(() => Print());
         }
@@ -79,6 +84,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Running OnResumeEntry");
 
             _product.ToolHeads.ForEach(t => t.Heater.Enable());
+
+            PauseReady = false;
 
             // Start print thread
             Task.Run(() => Print(true));
@@ -129,6 +136,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 _product.HAL_EventHandler.NonCriticalEvent += PauseHandler;
 
+                PauseReady = true;
+
                 // Launch after StartCNC so printing flags stabilize
                 Task.Run(PrintIOBoardMCodeHandling);
 
@@ -162,10 +171,12 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     }
                 }
 
+                PauseReady = false;
+
                 if (!_product.IsAborted && !_product.IsPrintPaused)
                 {
                     _product.ResetLatchedErrors();
-                    _product.CheckSystem();
+                    //_product.CheckSystem();
 
                     if (_product.CheckAxesErrors())
                     {
@@ -307,6 +318,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             _product.HAL_EventHandler.NonCriticalEvent -= PauseHandler;
+
+            PauseReady = false;
 
             // set regular position error limit
             _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMDefault));
