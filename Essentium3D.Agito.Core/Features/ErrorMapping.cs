@@ -411,7 +411,7 @@ namespace Essentium3D.Agito.Core.Features
                     SetMapTable = errMapZeroEdge;
                 }
 
-                Type = _desiredMapType; // Enables the map
+                //Type = _desiredMapType; // Enables the map
 
                 return 3;
             }
