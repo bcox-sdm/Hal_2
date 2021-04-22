@@ -260,6 +260,9 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR);
             im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR) ? AxesErrorEnum.Position_following_error : 0;
 
+            im.PauseReady = RunningStateConfiguration.PauseReady;
+            im.PrintReady = false;
+
             if (((SingleHeadHSE)_product).IsChecking)
             {
                 im.Hozzle = _prevHozzle;
@@ -338,21 +341,19 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_STOPPING;
                     break;
                 case MainState.JOGGING_DIST:
-                    im.PrintFile = "";
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_DIST;
                     break;
                 case MainState.JOGGING_VEL:
-                    im.PrintFile = "";
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_VEL;
                     break;
                 case MainState.PARKING:
-                    im.PrintFile = "";
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_PARK;
                     break;
                 default:
+                    im.PrintReady = true;
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
                     break;
