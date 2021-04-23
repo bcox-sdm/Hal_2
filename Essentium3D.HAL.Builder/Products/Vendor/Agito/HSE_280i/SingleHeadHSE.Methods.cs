@@ -604,13 +604,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle. 
         /// </summary>
         /// <param name="inPrint"></param>
-        private void SetZLimits(bool inPrint = false)
+        public void SetZLimits(bool inPrint = false)
         {
             double zLimitOffset;
             if (inPrint)
-                zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
-            else
                 zLimitOffset = Math.Min(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+            else
+                zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
 
             Z1.Disable();
             Z1.SetPositionLimits(MachineParameters.ZMinLimit + zLimitOffset, MachineParameters.ZMaxLimit);
