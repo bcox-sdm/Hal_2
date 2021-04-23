@@ -864,8 +864,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double[] z3Screw = screwCrdnts[2];
             double[] zOScrew = screwCrdnts[3];
 
-            double[] ones = Enumerable.Repeat<double>(bmPoints[0].Length, 1).ToArray();
-            Matrix<double> points = DenseMatrix.OfColumnArrays(bmPoints[0], bmPoints[1], bmPoints[2], ones);
+            double[] bmPoints_X = new double[bmPoints.Count];
+            double[] bmPoints_Y = new double[bmPoints.Count];
+            double[] bmPoints_Z = new double[bmPoints.Count];
+
+            int index = 0;
+            foreach (double[] element in bmPoints)
+            {
+                bmPoints_X[index] = element[0];
+                bmPoints_Y[index] = element[1];
+                bmPoints_Z[index] = element[2];
+
+                index++;
+            }
+            double[] ones = Enumerable.Repeat<double>(bmPoints.Count, 1).ToArray();
+            Matrix<double> points = DenseMatrix.OfColumnArrays(bmPoints_X, bmPoints_Y, bmPoints_Z, ones);
 
             // Create the vectors that will make up the transform.
             double[] nvCFz = planeNorm;
