@@ -572,7 +572,8 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
-                Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
+            //Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
+            Task.Run(() => product.BedFindCombined());
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)

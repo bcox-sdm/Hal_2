@@ -51,7 +51,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public double ZTopoDisipationPos { get; set; }
-
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouchMinZ { get; set; }
         [JsonProperty(Required = Required.Always)]
         public double MappingMinZ { get; set; }
         [JsonProperty(Required = Required.Always)]
