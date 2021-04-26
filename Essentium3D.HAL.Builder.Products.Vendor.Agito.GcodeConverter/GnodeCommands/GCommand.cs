@@ -151,14 +151,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         SetERatio(result, registerExtRatio, 0, toolHead.getId());
                         result.Add(eOnlyMotion);
 
+                        if (!node.Arguments.ContainsKey('S'))
+                        {
+                            // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                            CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,
+                                        registerMotionMode.Index,
+                                        TriggerType.EqualTo,
+                                        (int)ExtruderMotionModeType.STANDBY,
+                                        cncAxisId: registerExtTarget.PortId);
+                            postCommands.Add(waitExtruder);
 
-                        // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
-                        CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray( registerExtTarget.ArrayType,
-                                    registerMotionMode.Index,
-                                    TriggerType.EqualTo,
-                                    (int)ExtruderMotionModeType.STANDBY,
-                                    cncAxisId: registerExtTarget.PortId);
-                        postCommands.Add(waitExtruder);
+                        }
                     }
                     else
                     {
