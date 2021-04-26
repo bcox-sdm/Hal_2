@@ -351,6 +351,32 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Return 1 if is possible to do MotorOn, for errors that could be catched on Motor Off
+        /// If MotorOn =1 it returns 1
+        /// </summary>
+        public bool CanMotorOn
+        {
+            get
+            {
+                int response = Messenger.GetParameter<int>("CanMotorOn", this.PortIdChar);
+                return response == 1 ? true : false;
+            }
+        }
+
+
+        /// <summary>
+        /// Returns the error code during MotorOff
+        /// </summary>
+        public AgitoErrors CanMotorOnFault
+        {
+            get
+            {
+                int response = Messenger.GetParameter<int>("CanMotorOn", this.PortIdChar);
+                return response == 1 ?  AgitoErrors.NO_ERROR : (AgitoErrors)response;
+            }
+        }
+
+        /// <summary>
         /// EmergDec is the emergency deceleration in UsrUnits/Sec2. This parameter should normally be set to a much higher deceleration than decal. 
         /// The value in EmrgDec is used when the motion has to be stopped by one of the following reasons:
         /// Hardware limit
