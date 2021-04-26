@@ -600,6 +600,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
+        /// Set z limits to hozzle with max offset if in print, this way both heads print.
+        /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle. 
+        /// </summary>
+        /// <param name="inPrint"></param>
+        public void SetZLimits(bool inPrint = false)
+        {
+            double zLimitOffset;
+            if (inPrint)
+                zLimitOffset = Math.Min(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+            else
+                zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+
+            Z1.Disable();
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit + zLimitOffset, MachineParameters.ZMaxLimit);
+            Z1.Enable();
+        }
+        /// <summary>
         /// Set all axes back to default axis limits
         /// restricted XY travel to prevent crossover and machine parameter Z1 values
         /// </summary>
@@ -616,13 +633,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.Enable();
             }
 
-            double zLimitOffset = 0;
-            if (ActiveToolHeadId == 1)
-                zLimitOffset = _currentToolhead.Offsets[2];
-
-            Z1.Disable();
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit + zLimitOffset, MachineParameters.ZMaxLimit);
-            Z1.Enable();
+            SetZLimits(false);
         }
 
         public void EnableAll()
