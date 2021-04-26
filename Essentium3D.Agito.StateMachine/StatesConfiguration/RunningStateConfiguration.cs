@@ -113,6 +113,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 catch (Exception ex)
                 {
                     Logger.WriteLine("Error on offsets of T1");
+                    _machine.Fire(MainTrigger.CriticalError);
                     return;
                 }
 
