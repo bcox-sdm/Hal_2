@@ -256,10 +256,10 @@ namespace Essentium3D.Algorithms.BedLeveling
             for (int i = 0; i < array.Length; i++)
             {
                 sumSqr += Math.Pow(array[i], 2);
-                sumSqr = Math.Sqrt(sumSqr);
             }
 
-            double[] nomalizedArray = new double[array.Length];
+            sumSqr = Math.Sqrt(sumSqr);
+            
             for (int i = 0; i < array.Length; i++)
             {
                 array[i] /= sumSqr;

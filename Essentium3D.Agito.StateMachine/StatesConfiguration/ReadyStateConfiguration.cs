@@ -66,7 +66,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             // load existing planarization plot
             if (_product.BedFindParameters.BedMapResultsH0 != null)
             {
-                foreach (float[] t in _product.BedFindParameters.BedMapResultsH0)
+                foreach (double[] t in _product.BedFindParameters.BedMapResultsH0)
                 {
                     ((SingleHeadHSE) _product).BedMappingResults.Values.Add(new Point3D()
                     {

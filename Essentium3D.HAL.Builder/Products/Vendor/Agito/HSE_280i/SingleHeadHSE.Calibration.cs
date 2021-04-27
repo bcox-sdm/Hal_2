@@ -839,6 +839,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoDataWrite(toolHead, true); // Stores the new bed map data on the controller and writes it to the error map as well. 
         }
 
+        public void Trnsfm_ABL_Pnts_Test()
+        {
+            List<double[]> bmResults = BedFindParameters.BedMapResultsH0;
+            BedLeveler bedLeveler = new BedLeveler();
+
+            // Read in Z screw coordinates, used for Z offset calculation. 
+            List<double[]> screwCrdnts = new List<double[]>();
+            double[] z1 = { BedFindParameters.z1ScrewCrdnts[0], BedFindParameters.z1ScrewCrdnts[1], BedFindParameters.z1ScrewCrdnts[2] };
+            double[] z2 = { BedFindParameters.z2ScrewCrdnts[0], BedFindParameters.z2ScrewCrdnts[1], BedFindParameters.z2ScrewCrdnts[2] };
+            double[] z3 = { BedFindParameters.z3ScrewCrdnts[0], BedFindParameters.z3ScrewCrdnts[1], BedFindParameters.z3ScrewCrdnts[2] };
+            double[] zO = { BedFindParameters.h0inScrewCrdnts[0], BedFindParameters.h0inScrewCrdnts[1], BedFindParameters.h0inScrewCrdnts[2] };
+            screwCrdnts.Add(z1);
+            screwCrdnts.Add(z2);
+            screwCrdnts.Add(z3);
+            screwCrdnts.Add(zO);
+
+            // Perform Z offset calculation and store results in array.
+            double[] z_offsets = bedLeveler.NPointBedLevel(bmResults, screwCrdnts, out double[] planeNorm, out double B0);
+
+            List<double[]> adjustedBmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, z_offsets, bmResults, B0);
+        }
+
         List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts, 
                                           double[] calcOffsets, List<double[]> bmPoints, double B0)
         {
@@ -863,8 +885,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 index++;
             }
-            double[] ones = Enumerable.Repeat<double>(bmPoints.Count, 1).ToArray();
-            Matrix<double> points = DenseMatrix.OfColumnArrays(bmPoints_X, bmPoints_Y, bmPoints_Z, ones);
+            double[] ones = Enumerable.Repeat<double>(1, bmPoints.Count).ToArray();
+            Matrix<double> points = DenseMatrix.OfRowArrays(bmPoints_X, bmPoints_Y, bmPoints_Z, ones);
 
             // Create the vectors that will make up the transform.
             double[] nvCFz = planeNorm;

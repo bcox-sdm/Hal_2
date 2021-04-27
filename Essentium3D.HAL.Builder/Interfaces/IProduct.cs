@@ -274,6 +274,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void EnableAll();
         /// <summary>
+        /// Only used for TESTING
+        /// </summary>
+        void Trnsfm_ABL_Pnts_Test();
+        /// <summary>
         /// Routine to move to a point
         /// </summary>
         /// <param name="x"></param>
