@@ -132,11 +132,18 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 else
                 {
                     _product.StartCNC();
-                    SpinWait.SpinUntil(() => _product.IsPrinting, 200);
                 }
+
+                
+                SpinWait.SpinUntil(() => _product.IsPrinting, 200);
+
+                _product.ResetLatchedErrors();
 
                 _product.HAL_EventHandler.NonCriticalEvent += PauseHandler;
 
+                Thread.Sleep(100);
+
+                _product.ResetLatchedErrors();
                 PauseReady = true;
 
                 // Launch after StartCNC so printing flags stabilize
