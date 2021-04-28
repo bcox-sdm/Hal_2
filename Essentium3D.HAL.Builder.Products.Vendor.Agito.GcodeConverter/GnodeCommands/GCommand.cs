@@ -235,9 +235,47 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 
                 IAxisConvertable xAxis = toolHead.getX();
                 IAxisConvertable yAxis = toolHead.getY();
-                double[] wipePosition = toolHead.WipePosition;
-                int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                List<double[]> wipeMoves = toolHead.WipeMoves;
+                //double[] wipePosition = toolHead.WipePosition;
+                //int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+                //List<double[]> wipeMoves = toolHead.WipeMoves;
+                double[] wipePosition;
+                int wipeFeedrateCounts;
+                List<double[]> wipeMoves;
+
+                // Drop this inside the foreach statement in the case that no T is provided, we still could have a P statement. if not it is covered in the if statement.  
+                if (node.Arguments.ContainsKey('P'))
+                {
+                    switch ((int)node.Arguments['P'])
+                    {
+                        case 0:
+                            wipePosition = toolHead.WipePosition;
+                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+                            wipeMoves = toolHead.WipeMoves;
+                            break;
+                        case 1:
+                            wipePosition = toolHead.WipePosition;
+                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+                            wipeMoves = toolHead.WipeMoves;
+                            break;
+                        case 2:
+                            wipePosition = toolHead.WipePosition;
+                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+                            wipeMoves = toolHead.WipeMoves;
+                            break;
+                        default:
+                            wipePosition = toolHead.WipePosition;
+                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+                            wipeMoves = toolHead.WipeMoves;
+                            break;
+                    }
+                }
+                else
+                {
+                    // Same as default which should be same as P0
+                    wipePosition = toolHead.WipePosition;
+                    wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+                    wipeMoves = toolHead.WipeMoves;
+                }
 
                 IExtruderConvertable eAxis = toolHead.getExtruder();
                 Register registerExtRatio = eAxis.CncRatio;
@@ -258,8 +296,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 List<IToolHeadConvertable> tools = (from toolhead in toolHeads
                                                     select toolhead as IToolHeadConvertable).ToList();
 
-                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate * feedrateMultiplier);
+                // This was commented out because I put it inside the forloop and made it depend on the toolhead. 
+                //double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
+                //int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate * feedrateMultiplier);
 
                 for (int i = 0; i < tools[0].WipeMoves.Count; ++i)
                 {
@@ -275,13 +314,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         IAxisConvertable yAxis = toolHead.getY();
                         double[] wipePosition = toolHead.WipePosition;
                         double[] wipeMove = toolHead.WipeMoves[i];
+                        int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
 
                         axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
                         axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
+                        
+                        // This used to be outside the foreach loop, move back out if not right seqeunces.
+                        T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
+                        result.Add(newSegment.GetSegment());
                     }
-
-                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
-                    result.Add(newSegment.GetSegment());
                 }
             }
             if(result.Count > 0)
