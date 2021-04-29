@@ -6,9 +6,9 @@
   "VerticalDeceleration": 1000.0,
   "VerticalJerk": 6.0,
   "AgitoInternalFeedRateOverride": 100,
-  "ApplyJumpVelocity": true,
+  "ApplyJumpVelocity":  true,
   "HomingXYSpeed": 100,
-  "CopyModeXOffset": [ 0, 400 ],
+  "CopyModeXOffset":  [0, 400],
   "UseDecelSmoothing": true,
   "DecelSmoothingLookBack": 15
 }
