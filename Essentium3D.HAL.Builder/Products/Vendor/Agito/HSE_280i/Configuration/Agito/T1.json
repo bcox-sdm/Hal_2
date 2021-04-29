@@ -24,23 +24,43 @@
   "HozzleKi": 1000,
   "HozzleKd": 4,
   "HozzleFFW": 214,
-  "WipePosition": 
-  {
-	  "Blade":[897,16],
-	  "Brush":[887,20],
-	  "Both": [877,20],
+  "WipePositions": {
+    "Blade": [ 897, 16 ],
+    "Brush": [ 887, 20 ],
+    "Both": [ 877, 20 ]
   },
-  "WipeFeedrate":
-  {
-	"Blade": 300,
-	"Brush": 300,
-	"Both":  400,
+  "WipeFeedrates": {
+    "Blade": 300,
+    "Brush": 300,
+    "Both": 400
   },
-  "WipeMoves": 
-  {
-	  "Blade": [[-9,-6],[9,0],[-9,0],[0,-16],[0,16],[-9,-6]],
-	  "Brush": [[-12,-6],[9,0],[-9,0],[0,-16],[0,16],[-12,6]],
-	  "Both":  [[-14,-6],[9,0],[-9,0],[0,-16],[0,16],[-14,6]],
+  "WipeMovements": {
+    "Blade": [
+      [ -9, -6 ],
+      [ 9, 0 ],
+      [ -9, 0 ],
+      [ 0, -16 ],
+      [ 0, 16 ],
+      [ -9, -6 ]
+    ],
+    "Brush": [
+      [ -12, -6 ],
+      [ 9, 0 ],
+      [ -9, 0 ],
+      [ 0, -16 ],
+      [ 0, 16 ],
+      [ -12, 6 ]
+    ],
+    "Both": [
+      [ -14, -6 ],
+      [ 9, 0 ],
+      [ -9, 0 ],
+      [ 0, -16 ],
+      [ 0, 16 ],
+      [ -14, 6 ]
+    ]
   },
-  "MappingXStart":  230
+  "MappingXStart": 230,
+  "MaxExtruderErrorMMDefault": 130.0,
+  "MaxExtruderErrorMMPrinting": 50.0
 }
