@@ -5,10 +5,10 @@
   "ZDistance": 20.0,
   "EDistance": 10.0,
   "SafeZDistance": 25.0,
-  "XYSpeed": 100.0,
-  "ZSpeed": 25.0,
-  "ESpeed": 5.0,
-  "PrintLoopPeriod": 1000,
+  "XYSpeed": 250.0,
+  "ZSpeed": 50.0,
+  "ESpeed": 10.0,
+  "PrintLoopPeriod": 500,
   "BellowParkThresholdTemp": 150,
   "BellowParkTimer": 300000
 }
