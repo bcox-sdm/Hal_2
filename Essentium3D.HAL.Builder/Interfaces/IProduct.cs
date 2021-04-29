@@ -259,7 +259,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Routine to initialize the machine
         /// </summary>
         void PrepareMachine();
-
+        /// <summary>
+        /// Set Z limits based on if in print.
+        /// </summary>
+        void SetZLimits(bool inPrint = false);
         /// <summary>
         /// Load the default home positions
         /// </summary>

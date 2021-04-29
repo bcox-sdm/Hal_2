@@ -49,9 +49,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public Register Reg_TouchSample { get; internal set; }
         public Register Reg_StartTouchRoutine { get; internal set; }
         public Register Reg_TouchDone { get; internal set; }
-        public double[] WipePosition    { get; set; }
-        public double WipeFeedrate { get; set; }
-        public List<double[]> WipeMoves { get; set; }
+        public Dictionary<WipeOptions, double[]> WipePosition { get; set; }
+        public Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
+        public Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
         public double MappingXStart {get; set; }
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
