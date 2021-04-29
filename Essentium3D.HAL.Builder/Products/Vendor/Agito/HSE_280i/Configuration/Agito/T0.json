@@ -3,13 +3,12 @@
   "Offset_X": 0.0,
   "Offset_Y": 0.0,
   "Offset_Z": 0.0,
-  "Offset_H": 0.0, 
-  "ParkParameters": 
-  {
-    "G27_M125": [ 0, 0, 10, 5 , 600, 30, 30],
-    "Purge":  	[ 20, 1, 10, 5 , 600, 50, 30],
-    "Door":  	[ 20, 1, 150, 5, 600, 50, 30],
-    "Bellows":  	[ 100, 250, 200, 0, 50, 5, 30]
+  "Offset_H": 0.0,
+  "ParkParameters": {
+    "G27_M125": [ 0, 0, 10, 5, 600, 30, 30 ],
+    "Purge": [ 20, 1, 10, 5, 600, 50, 30 ],
+    "Door": [ 20, 1, 150, 5, 600, 50, 30 ],
+    "Bellows": [ 100, 250, 200, 0, 50, 5, 30 ]
   },
   "G27_P0_1_Z": 3.0,
   "TouchSensorPort": "A",
@@ -25,23 +24,43 @@
   "HozzleKi": 1000,
   "HozzleKd": 4,
   "HozzleFFW": 214,
-  "WipePosition":
-  {
-	  "Blade":[9.2, 17.2],
-	  "Brush":[12,20],
-	  "Both": [14,20],
+  "WipePositions": {
+    "Blade": [ 9.2, 17.2 ],
+    "Brush": [ 12, 20 ],
+    "Both": [ 14, 20 ]
   },
-  "WipeFeedrate":
-  {
-	  "Blade": 300,
-	  "Brush": 300,
-	  "Both": 400,
+  "WipeFeedrates": {
+    "Blade": 300,
+    "Brush": 300,
+    "Both": 400
   },
-  "WipeMoves":
-  {
-	  "Blade": [[9,-6],[-9,0],[9,0],[0,-16],[0,16],[9,-6]],
-	  "Brush": [[-7,0],[5,0],[-5,0],[0,10],[0,-10],[0,12]],
-	  "Both": [[-8,0],[5,0],[-5,0],[0,10],[0,-10],[0,14]],
+  "WipeMovements": {
+    "Blade": [
+      [ 9, -6 ],
+      [ -9, 0 ],
+      [ 9, 0 ],
+      [ 0, -16 ],
+      [ 0, 16 ],
+      [ 9, -6 ]
+    ],
+    "Brush": [
+      [ -7, 0 ],
+      [ 5, 0 ],
+      [ -5, 0 ],
+      [ 0, 10 ],
+      [ 0, -10 ],
+      [ 0, 12 ]
+    ],
+    "Both": [
+      [ -8, 0 ],
+      [ 5, 0 ],
+      [ -5, 0 ],
+      [ 0, 10 ],
+      [ 0, -10 ],
+      [ 0, 14 ]
+    ]
   },
-  "MappingXStart": 100
+  "MappingXStart": 100,
+  "MaxExtruderErrorMMDefault": 130.0,
+  "MaxExtruderErrorMMPrinting": 50.0
 }

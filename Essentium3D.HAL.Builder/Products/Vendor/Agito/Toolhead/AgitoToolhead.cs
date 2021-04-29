@@ -75,9 +75,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOutputNum);
             HozzleSafetyRelayOpen = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, toolHeadConfig.HozzleSafetyInputNum);
-            WipePosition = toolHeadConfig.WipePosition;
-            WipeFeedrate = toolHeadConfig.WipeFeedrate;
-            WipeMoves = toolHeadConfig.WipeMoves;
+            WipePosition = toolHeadConfig.WipePositions;
+            WipeFeedrate = toolHeadConfig.WipeFeedrates;
+            WipeMoves = toolHeadConfig.WipeMovements;
             MappingXStart = toolHeadConfig.MappingXStart;
             MaxExtruderErrorMMDefault = toolHeadConfig.MaxExtruderErrorMMDefault;
             MaxExtruderErrorMMPrinting = toolHeadConfig.MaxExtruderErrorMMPrinting;
