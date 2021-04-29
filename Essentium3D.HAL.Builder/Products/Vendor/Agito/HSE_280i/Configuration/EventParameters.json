@@ -1,7 +1,7 @@
 {
   "EventRefreshPeriod": 100,
-  "TimeOut_ResetAxis": 300,
-  "TimeOut_Desync": 1000,
-  "TimeOut_ResetPrograms": 8000,
-  "EnableVersionCheck": true
+  "TimeOut_ResetAxis": 800,
+  "TimeOut_Desync": 600,
+  "TimeOut_Commutation": 15000,
+  "EnableVersionCheck":  true
 }

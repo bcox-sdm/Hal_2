@@ -5,12 +5,12 @@
   "ZHomeSpeed": 25,
   "SkipSyncedZHome": false,
   "ZMinLimit": -5.0,
-  "ZMaxLimit": 605.0,
+  "ZMaxLimit": 620.0,
   "TouchFastSpeed": 5.0,
   "TouchLowSpeed": 1.0,
   "TriggerDistance_T0": 0.3,
   "TriggerDistance_T1": 0.3,
   "ToolHeadSafeDistance": 150,
-  "FullBedMaxLimit_X0": 700.0,
+  "FullBedMaxLimit_X0": 750.0,
   "FullBedMinLimit_X1": 150.0
 }
