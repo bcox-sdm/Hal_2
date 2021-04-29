@@ -235,59 +235,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 
                 IAxisConvertable xAxis = toolHead.getX();
                 IAxisConvertable yAxis = toolHead.getY();
-                //double[] wipePosition = toolHead.WipePosition;
-                //int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                //List<double[]> wipeMoves = toolHead.WipeMoves;
-                double[] wipePosition;
-                int wipeFeedrateCounts;
-                List<double[]> wipeMoves;
 
-                // Drop this inside the foreach statement in the case that no T is provided, we still could have a P statement. if not it is covered in the if statement.  
-                if (node.Arguments.ContainsKey('P'))
-                {
-                    switch ((int)node.Arguments['P'])
-                    {
-                        case 0:
-                            wipePosition = toolHead.WipePosition;
-                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                            wipeMoves = toolHead.WipeMoves;
-                            break;
-                        case 1:
-                            wipePosition = toolHead.WipePosition;
-                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                            wipeMoves = toolHead.WipeMoves;
-                            break;
-                        case 2:
-                            wipePosition = toolHead.WipePosition;
-                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                            wipeMoves = toolHead.WipeMoves;
-                            break;
-                        default:
-                            wipePosition = toolHead.WipePosition;
-                            wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                            wipeMoves = toolHead.WipeMoves;
-                            break;
-                    }
-                }
-                else
-                {
-                    // Same as default which should be same as P0
-                    wipePosition = toolHead.WipePosition;
-                    wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                    wipeMoves = toolHead.WipeMoves;
-                }
+                WipeParameters wp = GetWipeParameters(node, toolHead);
 
                 IExtruderConvertable eAxis = toolHead.getExtruder();
                 Register registerExtRatio = eAxis.CncRatio;
                 SetERatio(result, registerExtRatio, 0, toolHead.getId());
 
-                foreach (double[] move in wipeMoves)
+                foreach (double[] move in wp.wipeMoves)
                 {
 
                     List<AxisMove> axisMotions = new List<AxisMove>();
-                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + move[0] ) });
-                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + move[1] ) });
-                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
+                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wp.wipePosition[0] + move[0] ) });
+                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wp.wipePosition[1] + move[1] ) });
+                    T1LinearMove newSegment = new T1LinearMove(axisMotions, xAxis.ConvertToCounts(wp.wipeFeedrate) , xAxis.ConvertToCounts(wp.wipeFeedrate));
                     result.Add(newSegment.GetSegment());
                 }
             }
@@ -306,15 +267,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                     foreach (IToolHeadConvertable toolHead in tools)
                     {
+                        WipeParameters wp = GetWipeParameters(node, toolHead);
 
                         IExtruderConvertable eAxis = toolHead.getExtruder();
                         Register registerExtRatio = eAxis.CncRatio;
                         SetERatio(result, registerExtRatio, 0, toolHead.getId());
                         IAxisConvertable xAxis = toolHead.getX();
                         IAxisConvertable yAxis = toolHead.getY();
-                        double[] wipePosition = toolHead.WipePosition;
-                        double[] wipeMove = toolHead.WipeMoves[i];
-                        int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
+
+                        double[] wipePosition = wp.wipePosition;
+                        double[] wipeMove = wp.wipeMoves[i];
+                        int wipeFeedrateCounts = xAxis.ConvertToCounts(wp.wipeFeedrate);
 
                         axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
                         axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
@@ -333,7 +296,52 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
+        class WipeParameters
+        {
+            public double[] wipePosition;
+            public double wipeFeedrate;
+            public List<double[]> wipeMoves;
+        }
+        private WipeParameters GetWipeParameters(Gnode.Gnode node, IToolHeadConvertable toolHead)
+        {
+            WipeParameters wp = new WipeParameters();
 
+            if (node.Arguments.ContainsKey('P'))
+            {
+                switch ((int)node.Arguments['P'])
+                {
+                    case 0:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
+                        break;
+                    case 1:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Brush];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Brush];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Brush];
+                        break;
+                    case 2:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Both];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Both];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Both];
+                        break;
+                    default:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
+                        break;
+                }
+            }
+            else
+            {
+                // Same as default which should be same as P0
+                wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
+                wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
+                wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
+            }
+            
+            return wp;
+        }
         /// <summary>
         /// Park the nozzle at a predefined XYZ position
         /// </summary>

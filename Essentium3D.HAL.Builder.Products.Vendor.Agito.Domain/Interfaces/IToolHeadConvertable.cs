@@ -12,9 +12,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces
         IHeaterConvertable getHeater();
         int getId();
         double[] Offsets { get; set; }
-        double[] WipePosition { get; set; }
-        double WipeFeedrate { get; set; }
-        List<double[]> WipeMoves { get; set; }
+        Dictionary<WipeOptions, double[]> WipePosition { get; set; }
+        Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
+        Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
         Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
 
         double G27_P0_1_Z { get; set; }

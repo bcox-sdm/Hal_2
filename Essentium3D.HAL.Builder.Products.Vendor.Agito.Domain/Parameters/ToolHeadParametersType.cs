@@ -69,13 +69,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int HozzleFFW { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double[] WipePosition { get; set; }
+        public Dictionary<WipeOptions, double[]> WipePosition { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double WipeFeedrate { get; set; }
+        public Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public List<double[]> WipeMoves { get; set; }
+        public Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public double MappingXStart { get; set; }
