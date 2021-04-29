@@ -8,8 +8,8 @@ namespace Essentium3D.Agito.Domain
 {
     public enum WipeOptions
     {
-        Brush,
         Blade,
+        Brush,
         Both
     }
 }

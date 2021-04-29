@@ -257,11 +257,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 List<IToolHeadConvertable> tools = (from toolhead in toolHeads
                                                     select toolhead as IToolHeadConvertable).ToList();
 
-                // This was commented out because I put it inside the forloop and made it depend on the toolhead. 
-                //double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                //int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate * feedrateMultiplier);
+                WipeParameters wp_test = GetWipeParameters(node, tools[0]);
+                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
+                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(wp_test.wipeFeedrate* feedrateMultiplier);
 
-                for (int i = 0; i < tools[0].WipeMoves.Count; ++i)
+                for (int i = 0; i < tools[0].WipeMoves[WipeOptions.Blade].Count; ++i)
                 {
                     List<AxisMove> axisMotions = new List<AxisMove>();
 
@@ -277,15 +277,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                         double[] wipePosition = wp.wipePosition;
                         double[] wipeMove = wp.wipeMoves[i];
-                        int wipeFeedrateCounts = xAxis.ConvertToCounts(wp.wipeFeedrate);
 
                         axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
                         axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
-                        
-                        // This used to be outside the foreach loop, move back out if not right seqeunces.
-                        T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
-                        result.Add(newSegment.GetSegment());
                     }
+
+                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
+                    result.Add(newSegment.GetSegment());
                 }
             }
             if(result.Count > 0)
