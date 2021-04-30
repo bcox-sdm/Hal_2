@@ -9,7 +9,7 @@
   "ApplyJumpVelocity":  true,
   "HomingXYSpeed": 100,
   "CopyModeXOffset": [ 0, 400 ],
-  "MirrorModeCenter":  400,
+  "MirrorModeCenter":  450,
   "UseDecelSmoothing": true,
   "DecelSmoothingLookBack": 15
 }
