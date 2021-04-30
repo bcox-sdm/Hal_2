@@ -47,6 +47,16 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                if (!_product.IsSynchronized)
+                {
+                    Logger.WriteLine("Axes not synced, error");
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
+                    return;
+                }
+
                 (_product as DualHeadHSE)?.Park(park);
 
                 while (_product.IsMoving)

@@ -36,6 +36,16 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In JogVel OnEntry");
 
+            if (!_product.IsSynchronized)
+            {
+                Logger.WriteLine("Axes not synced, error");
+                if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                {
+                    _machine.Fire(MainTrigger.CriticalError);
+                }
+                return;
+            }
+
             _axisId = jogCommand.Item1;
             _direction = jogCommand.Item2;
 
