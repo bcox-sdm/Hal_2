@@ -653,13 +653,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 {
                     int targetPosition = eAxis.ConvertToCounts(node.E);
 
-
-                    CNCSegment setEPosition = CNCSegmentTypes.Get_T17_MultipleWriteToArray (
-                        registerExtTarget.ArrayType, registerExtTarget.Index,
-                        new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, // 0 is for extruderSpeed, 1 is for extruderSynchronizationEnabled
-                        cncAxisId: registerExtTarget.PortId);
-                        result.Add(setEPosition);
-
+                    CNCSegment writePosition = CNCSegmentTypes.Get_T9_WriteToUserArray(registerExtTarget.ArrayType, registerExtTarget.Index, targetPosition, registerExtTarget.PortId);
+                    CNCSegment writeSetMode = CNCSegmentTypes.Get_T9_WriteToUserArray(registerMotionMode.ArrayType, registerMotionMode.Index, (int)ExtruderMotionModeType.SET_POSITION, registerMotionMode.PortId);
+                    result.Add(writePosition);
+                    result.Add(writeSetMode);
 
                     // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
                     CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,

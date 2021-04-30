@@ -113,43 +113,52 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 catch (Exception ex)
                 {
                     Logger.WriteLine("Error on offsets of T1");
+                    _machine.Fire(MainTrigger.CriticalError);
                     return;
                 }
 
                 // Different start and resume sequences
                 if (resume)
                 {
-                    //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(0)}");
-                    //Logger.WriteLine($"PreRestored: {_product.ReportExtruderRegisters(1)}");
+                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(1)}");
                     lock (PrintProcess.PauseLock)
                     {
                         _product.RestartCNC();
                     }
-                    //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(0)}");
-                    //Logger.WriteLine($"Restored: {_product.ReportExtruderRegisters(1)}");
+                    Logger.WriteLine($"Restored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"Restored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(1)}");
                 }
                 else
                 {
                     _product.StartCNC();
-                    SpinWait.SpinUntil(() => _product.IsPrinting, 200);
                 }
 
+                
+                SpinWait.SpinUntil(() => _product.IsPrinting, 200);
+
+                _product.ResetLatchedErrors();
+
                 _product.HAL_EventHandler.NonCriticalEvent += PauseHandler;
+
+                Thread.Sleep(100);
+
+                _product.ResetLatchedErrors();
 
                 PauseReady = true;
 
                 // Launch after StartCNC so printing flags stabilize
                 Task.Run(PrintIOBoardMCodeHandling);
 
-                bool SegmentsRemain = true;
-                bool IsPrinting = true;
-                while (IsPrinting)
+                bool segmentsRemain = true;
+                bool isPrinting = true;
+                while (isPrinting)
                 {
                     try
                     {
-                        if (SegmentsRemain)
+                        if (segmentsRemain)
                         {
-                            SegmentsRemain = _product.FillBuffer();
+                            segmentsRemain = _product.FillBuffer();
                         }
 
                         Logger.WriteLine($"{_product.ReportPrintProgress()}");
@@ -159,7 +168,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             break;
                         }
 
-                        IsPrinting = _product.IsPrinting;
+                        isPrinting = _product.IsPrinting;
                     }
                     catch (AgitoException aex)
                     {

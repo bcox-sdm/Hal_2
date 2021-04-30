@@ -27,6 +27,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .Permit(MainTrigger.Start, MainState.STARTED)
                 .Ignore(MainTrigger.CriticalError)
                 .Ignore(MainTrigger.Abort)
+                .Ignore(MainTrigger.PrintDone)
+                .Ignore(MainTrigger.Pause)
+                .Ignore(MainTrigger.PauseDone)
                 .OnEntry(OnEntry)
                 .OnExit(OnExit);
         }

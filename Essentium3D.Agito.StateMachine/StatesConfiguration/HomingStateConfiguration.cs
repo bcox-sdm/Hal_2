@@ -41,6 +41,18 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                if (!_product.IsSynchronized)
+                {
+                    Logger.WriteLine("Homing Sequence was not successful! Axes not synced");
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
+                    return;
+                }
+
+                Thread.Sleep(500);
+
                 _product.HomeAll();
 
                 while (_product.IsHoming)
