@@ -120,14 +120,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 // Different start and resume sequences
                 if (resume)
                 {
-                    Logger.WriteLine($"PreRestored: {(_product as DualHeadHSE)?.ReportExtruderRegisters(0)}");
-                    Logger.WriteLine($"PreRestored: {(_product as DualHeadHSE)?.ReportExtruderRegisters(1)}");
+                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(1)}");
                     lock (PrintProcess.PauseLock)
                     {
                         _product.RestartCNC();
                     }
-                    Logger.WriteLine($"Restored: {(_product as DualHeadHSE)?.ReportExtruderRegisters(0)}");
-                    Logger.WriteLine($"Restored: {(_product as DualHeadHSE)?.ReportExtruderRegisters(1)}");
+                    Logger.WriteLine($"Restored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"Restored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(1)}");
                 }
                 else
                 {
