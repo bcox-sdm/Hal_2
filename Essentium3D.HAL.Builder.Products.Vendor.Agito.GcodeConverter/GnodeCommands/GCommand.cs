@@ -95,10 +95,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 Register registerMotionMode = eAxis.CncMotionMode;
                 Register registerExtSpeed = eAxis.CncSpeed;
 
+
+                double xPosition = node.X;
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[toolHead.getId()] : offsets[0];
-                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
+                    switch (ConversionState.Instance.PrintMode)
+                    {
+                        case PrintMode.SEQUENTIAL_MODE:
+                            xPosition += offsets[0];
+                            break;
+                        case PrintMode.COPY_MODE:
+                            xPosition += ConversionState.Instance.CopyModeXOffset[toolHead.getId()];
+                            break;
+                        case PrintMode.MIRROR_MODE:
+                            switch (toolHead.getId())
+                            {
+                                case 0:
+                                    break;
+                                case 1:
+                                    xPosition = xAxis.HomePosition - xPosition;
+                                    break;
+                                default:
+                                    break;
+                            }
+                            break;
+                        default:
+                            xPosition = offsets[0];
+                            break;
+                    }
+                      
+                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xPosition) });
                 }
                 if (node.Arguments.ContainsKey('Y'))
                 {

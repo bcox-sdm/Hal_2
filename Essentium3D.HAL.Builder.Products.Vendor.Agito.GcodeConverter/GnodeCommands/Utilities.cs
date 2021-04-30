@@ -28,6 +28,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 case PrintMode.COPY_MODE:
                     toolHeads.ForEach(th => involvedToolHeads.Add(th));
                     break;
+                case PrintMode.MIRROR_MODE:
+                    toolHeads.ForEach(th => involvedToolHeads.Add(th));
+                    break;
                 default:
                     break;
             }
