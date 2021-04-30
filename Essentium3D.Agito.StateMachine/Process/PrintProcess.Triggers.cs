@@ -15,6 +15,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Abort()
         {
             Logger.WriteLine("Abort");
+            _doorLockAbort.Reset();
 
             if (!Machine.IsInState(MainState.RECOVER) && CanFire(MainTrigger.CriticalError))
             {

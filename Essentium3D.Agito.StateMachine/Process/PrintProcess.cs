@@ -56,6 +56,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         private string _defaultPhat;
 
+        private ManualResetEvent _doorLockAbort = new ManualResetEvent(false);
+
         public static object PauseLock = new object();
 
         #endregion Fields
@@ -453,6 +455,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void EndUtilityMode()
         {
             Logger.WriteLine("EndUtilityMode");
+            _doorLockAbort.Set();
             _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
@@ -483,7 +486,11 @@ namespace Essentium3D.Agito.StateMachine.Process
 
                         Logger.WriteLine("DoorOpen Check");
 
-                        Thread.Sleep(500);
+                        if(!_doorLockAbort.WaitOne(500))
+                        {
+                            Fire(MainTrigger.CriticalError);
+                            return;
+                        }
                     }
 
                     Thread.Sleep(1000);
@@ -1106,20 +1113,34 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Utility(double ParkX, double ParkY)
         {
             Logger.WriteLine("Utility Exit");
+            _doorLockAbort.Set();
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("Utility Exit in correct state");
 
                 Task.Run(() =>
                 {
-                    while (((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                    while (_product.HAL_EventHandler.ToolHeadAlarmsList.Any(t =>
+                    {
+                        AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
+                        return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegH.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegX.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegY.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegZ.Value.HasFlag(StatReg.MIN_VBUS));
+                    }))
                     {
                         Logger.WriteLine("DoorOpen Check");
                         if (_product.IsAborted)
                         {
                             return;
                         }
-                        Thread.Sleep(100);
+
+                        if (!_doorLockAbort.WaitOne(500))
+                        {
+                            Fire(MainTrigger.CriticalError);
+                            return;
+                        }
                     }
 
                     if (_product.IsAborted)
