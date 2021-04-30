@@ -420,6 +420,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             int i = 0;
 
+            TopoEnable = TopoState.Disabled;
             EnableDynamicJogLimits = false;
             bool syncedHomeFlag = false;
             if (!MachineParameters.SkipSyncedZHome)
