@@ -576,5 +576,7 @@
       480.0,
       0.7015
     ]
-  ]
+  ],
+  "RoughTouch_X_Pos": 400,
+  "RoughTouch_Y_Pos": 250
 }
