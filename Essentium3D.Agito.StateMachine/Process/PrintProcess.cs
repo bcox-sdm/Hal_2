@@ -152,6 +152,11 @@ namespace Essentium3D.Agito.StateMachine.Process
             public bool InitialHomeComplete { get; set; }
         }
 
+        internal void ResetDoorOpenTask()
+        {
+            _doorLockAbort.Reset();
+        }
+
         public void ToJson(string filename = "AgitoProcessStateSave.json")
         {
             ProcessPackage save = new ProcessPackage
