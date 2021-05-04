@@ -106,7 +106,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             screwCrdnts.Add(zO);
 
             ZhomeRoughTouch();      // Single rough touch with big Z offset to avoid collisions
-            if(!abortBedFind)
+            if (!abortBedFind)
                 StartABL(screwCrdnts);             // ABL routine to get first level.
             if (!abortBedFind)
                 BedMappingWithABL(screwCrdnts, 0);    // Bed map with ABL performed and transform of bed map points. 
@@ -127,12 +127,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
-            
+
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             // Open up negative position limit on Z axis during ABL. 
             Z1.SetPositionLimits(BedFindParameters.RoughTouchMinZ, Z1.InitialConfiguration.MaxPositionLimit); // TODO: Alexi- Make a rough touch softlimit in bedfind params
-            
+
             // Move to Z start postion
             _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: BedFindParameters.BedLevelingZSpeed);
             while (_currentToolhead.Z.IsInMotion)
@@ -146,7 +146,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Move to XY start postion
             _currentToolhead.X.MoveAbsolute(position: BedFindParameters.RoughTouch_X_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
             _currentToolhead.Y.MoveAbsolute(position: BedFindParameters.RoughTouch_Y_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
-            
+
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -252,9 +252,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 ABLPoints.Values.Add(
                     new GoToPoint()
                     {
-                        X = (int) point.X,
-                        Y = (int) point.Y,
-                        Z_Safe = (int) point.Z,
+                        X = (int)point.X,
+                        Y = (int)point.Y,
+                        Z_Safe = (int)point.Z,
                         Measure = 0,
                         Sample = false,
                         Sampling = false
@@ -363,8 +363,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
 
                 // Check that something did not go wrong and the offsets are within a reasonable threshold. 
-                if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit || 
-                    Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit || 
+                if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
+                    Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
                     Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
                 {
                     AbortCalibrationRoutine();
@@ -398,14 +398,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 isIterLimitExceeded = iteration > BedFindParameters.MaxBedLevelingIterations;
                 if (isIterLimitExceeded)
                 {
-                    string message ="Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
+                    string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
                     (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 }
             }
 
             // Write out Bed Level results to json object
             List<double[]> blResults = new List<double[]>();
-            foreach(GoToPoint gtp in ABLPoints.Values)
+            foreach (GoToPoint gtp in ABLPoints.Values)
             {
                 double[] tempPnt = { gtp.X, gtp.Y, gtp.Measure };
                 blResults.Add(tempPnt);
@@ -428,7 +428,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             if (_mreCalibration.WaitOne(100) == false)
                 return;
-            
+
             // Reset position limits after successful ABl.
             SetDefaultLimits();
 
@@ -475,7 +475,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 try
                 {
-                    double[] tempPnt = { pos[0], pos[1], pos[2]};
+                    double[] tempPnt = { pos[0], pos[1], pos[2] };
                     points.Add(tempPnt);
                 }
                 catch
@@ -507,10 +507,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int iteration = 0;
             bool isIterLimitExceeded = false;
 
-                if (_mreCalibration.WaitOne(100) == false)
-                    return;
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
-                List<double[]> results = new List<double[]>();
+            List<double[]> results = new List<double[]>();
 
             // Start ABL. (Only one iteration)
             foreach (double[] point in points)
@@ -861,7 +861,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             List<double[]> adjustedBmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, z_offsets, bmResults, B0);
         }
 
-        List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts, 
+        List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts,
                                           double[] calcOffsets, List<double[]> bmPoints, double B0)
         {
             BedLeveler bl = new BedLeveler();
@@ -890,18 +890,48 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Create the vectors that will make up the transform.
             double[] nvCFz = planeNorm;
-            double[] nvCFx = { screwCrdnts[2][0], 0, (float)calcOffsets[2] };
-            double[] nvCFy = bl.CrossProduct(nvCFz, nvCFx);
+            //double[] nvCFx = { screwCrdnts[2][0], 0, (float)calcOffsets[2] };
+            //double[] nvCFy = bl.CrossProduct(nvCFz, nvCFx);
 
             // Normalize the vectors before putting them into transform.
-            nvCFx = bl.NormalizeArray(nvCFx);
-            nvCFy = bl.NormalizeArray(nvCFy);
+            //nvCFx = bl.NormalizeArray(nvCFx);
+            //nvCFy = bl.NormalizeArray(nvCFy);
             nvCFz = bl.NormalizeArray(nvCFz);
 
+            double[] unitZVec = { 0, 0, 1 };
+            // Get axis of rotation about which entire coordinate frame rotates.
+            // Get angle of that rotation.
+            double[] axisCrdntRotation = bl.NormalizeArray(bl.CrossProduct(nvCFz, unitZVec));
+            double axisRotationAngle = bl.AngleBetweenVectors(nvCFz, unitZVec);
+
+            // set repetative variables up for smaller math equations.
+            double ca = Math.Cos(axisRotationAngle);
+            double sa = Math.Sin(axisRotationAngle);
+            double t = 1 - ca;
+            double xa = axisCrdntRotation[0];
+            double ya = axisCrdntRotation[1];
+            double za = axisCrdntRotation[2];
+
+            // Formulas for each element of the 3x3 rotation matrix
+            // This is axis angle represented as a rotation matrix. 
+            double r11 = (t * xa * xa) + ca;
+            double r12 = (t * xa * ya) - (za * sa);
+            double r13 = (t * xa * za) + (ya * sa);
+            double r21 = (t * xa * ya) + (za * sa);
+            double r22 = (t * ya * ya) + ca;
+            double r23 = (t * ya * za) - (xa * sa);
+            double r31 = (t * xa * za) - (ya * sa);
+            double r32 = (t * ya * za) + (xa * sa);
+            double r33 = (t * za * za) + ca;
+
+            double[] row1 = {r11, r12, r13, 0};
+            double[] row2 = {r21, r22, r23, 0};
+            double[] row3 = {r31, r32, r33, 0};
+
             // Add a zero to each unit vector to get it ready for the 4x4 Transform Mat. 
-            Array.Resize(ref nvCFx, nvCFx.Length + 1);
-            Array.Resize(ref nvCFy, nvCFx.Length + 1);
-            Array.Resize(ref nvCFz, nvCFx.Length + 1);
+            //Array.Resize(ref nvCFx, nvCFx.Length + 1);
+            //Array.Resize(ref nvCFy, nvCFx.Length + 1);
+            //Array.Resize(ref nvCFz, nvCFx.Length + 1);
 
             double[] btmRowTransMat = { 0, 0, 0, 1 };
 
@@ -914,7 +944,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             transToZScrew[2, 3] = d;
 
             // Create transoform matrix based on the norm vector of the plane. 
-            Matrix<double> transMat = DenseMatrix.OfColumnArrays(nvCFx, nvCFy, nvCFz, btmRowTransMat);
+            //Matrix<double> transMat = DenseMatrix.OfColumnArrays(nvCFx, nvCFy, nvCFz, btmRowTransMat);
+            Matrix<double> axisAngleTransform = DenseMatrix.OfRowArrays(row1, row2, row3, btmRowTransMat);
+            // Create transform 
 
             // Create matrix that translates back to origin along the rotated axes. 
             Matrix<double> transBackToOrigin = DenseMatrix.CreateIdentity(4);
@@ -923,7 +955,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             transBackToOrigin[2, 3] = 0;
 
             // Multiply transToZScrew*transMat
-            Matrix<double> tempMat = transToZScrew.Multiply(transMat);
+            //Matrix<double> tempMat = transToZScrew.Multiply(transMat);
+            Matrix<double> tempMat = transToZScrew.Multiply(axisAngleTransform);
 
             // Multiply transToZScrew*transMat*transBackToOrigin
             Matrix<double> fullTransform = tempMat.Multiply(transBackToOrigin);

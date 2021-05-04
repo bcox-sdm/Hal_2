@@ -252,22 +252,31 @@ namespace Essentium3D.Algorithms.BedLeveling
 
         public double[] NormalizeArray(double[] array)
         {
-            double sumSqr = 0;
-            for (int i = 0; i < array.Length; i++)
-            {
-                sumSqr += Math.Pow(array[i], 2);
-            }
+            //double sumSqr = 0;
+            //for (int i = 0; i < array.Length; i++)
+            //{
+            //    sumSqr += Math.Pow(array[i], 2);
+            //}
 
-            sumSqr = Math.Sqrt(sumSqr);
+            //sumSqr = Math.Sqrt(sumSqr);
+
+            double mag = Magnitude(array);
             
             for (int i = 0; i < array.Length; i++)
             {
-                array[i] /= sumSqr;
+                array[i] /= mag;
 
             }
 
             return array;
         }
+
+        /// <summary>
+        /// Returns the cross product of the input vectors
+        /// </summary>
+        /// <param name="vect_A"></param>
+        /// <param name="vect_B"></param>
+        /// <returns></returns>
         public double[] CrossProduct(double[] vect_A, double[] vect_B)
         {
             double[] crossProd = new double[3];
@@ -281,6 +290,59 @@ namespace Essentium3D.Algorithms.BedLeveling
             return crossProd;
         }
 
+        /// <summary>
+        /// Returns the dot product of input vectors. Vectors must be the same size. 
+        /// </summary>
+        /// <param name="vect_A"></param>
+        /// <param name="vect_B"></param>
+        /// <returns></returns>
+        public double DotProduct(double[] vect_A, double[] vect_B)
+        {
+            double mag_A = Magnitude(vect_A);
+            double mag_B = Magnitude(vect_B);
+
+            double dotProd = 0;
+            for (int i = 0; i < vect_A.Length; i++)
+            {
+                dotProd += vect_A[i] * vect_B[i];
+            }
+
+            return dotProd;
+        }
+
+        /// <summary>
+        /// Returns the angle between input vectors. Vectors must be the same size. 
+        /// </summary>
+        /// <param name="vect_A"></param>
+        /// <param name="vect_B"></param>
+        /// <returns></returns>
+        public double AngleBetweenVectors(double[] vect_A, double[] vect_B)
+        {
+            double mag_A = Magnitude(vect_A);
+            double mag_B = Magnitude(vect_B);
+
+            double dotProd = DotProduct(vect_A, vect_B);
+
+            double angle = Math.Acos(dotProd / (mag_A * mag_B));
+
+            return angle;
+        }
+        /// <summary>
+        /// Returns the magnitude of a vector
+        /// </summary>
+        /// <param name="vect_A"></param>
+        /// <returns></returns>
+        public double Magnitude(double [] vect_A)
+        {
+            double sum = 0;
+            for (int i = 0; i < vect_A.Length; i++)
+            {
+                sum += Math.Pow(vect_A[i], 2);
+            }
+            double magnitude = Math.Sqrt(sum);
+
+            return magnitude;
+        }
         /// <summary>
         /// Initialize the Machine State variables from <paramref name="jsonFile"/>
         /// </summary>
