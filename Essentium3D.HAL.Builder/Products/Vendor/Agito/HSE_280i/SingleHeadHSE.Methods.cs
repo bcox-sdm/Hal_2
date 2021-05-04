@@ -844,14 +844,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             // default to active toolhead
             toolhead = toolhead == -1 ? _currentToolhead.getId() : toolhead;
+            double standbyTemp = toolhead == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1;
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
             
             // special case for setpoints that are below temperatures that can be cooled easily
-            if (setpoint < 50)
+            if (setpoint < 100)
             {
-                return temp < 100;
+                return temp < Math.Max(100, standbyTemp);
             }
 
             return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
