@@ -149,6 +149,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Get the current percentage progress through a print
         /// </summary>
         double PrintProgress { get; }
+
+        /// <summary>
+        /// Returns Main Data Logging File (For HSE_280i this only returns Controller101)
+        /// </summary>
+        string DataLoggingFileName { get; }
+
+        /// <summary>
+        /// Returns true if logger is enabled
+        /// </summary>
+        LoggerState LoggerStatus { get; }
         #endregion
 
         /// <summary>

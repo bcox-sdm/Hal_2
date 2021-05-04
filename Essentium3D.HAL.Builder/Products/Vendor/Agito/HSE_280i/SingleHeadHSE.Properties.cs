@@ -171,6 +171,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
+        public string DataLoggingFileName => Controller0.DataLogger.LogFilePath + Controller0.DataLogger.LogFileName;
+
+        public LoggerState LoggerStatus => Controller0.DataLogger.State;
         #region Internal Properties
 
         /// <summary>

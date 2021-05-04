@@ -1012,7 +1012,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StartDataBack()
         {
-            ConfigureLogger(Controller0, addHeaters: true);
+            ConfigureLogger(Controller0, isMainCNC: true);
             Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_101.txt";
             Controller0.DataLogger.LogFilePath = LogDataFilePath;
             Controller0.DataLogger.Enable();
@@ -1037,14 +1037,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
-        private void ConfigureLogger(Controller controller, bool addHeaters = false)
+        private void ConfigureLogger(Controller controller, bool isMainCNC = false)
         {
             controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
             controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
             controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
             //TODO: Make logging configuration more interactive or configurable
-            if (addHeaters)
+            if (isMainCNC)
             {
                 for (int i = 0; i < _toolHeads.Count; i++)
                 {
@@ -1066,11 +1066,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                     if (tempRef != null && temp != null)
                     {
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, i + 1);
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, i + 1);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, 2*i + 1);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, 2*i + 2);
                     }
-
                 }
+                // ADD CNC Segment ID
+                controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group:8, 5);
             }
         }
 

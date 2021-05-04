@@ -446,7 +446,8 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
-
+                    if(cbAutoStartStop.Checked)
+                        product.StartDataBack();
                     product.StartCNC();
                     bool isPrinting = product.IsPrinting;
                     while (isPrinting)
@@ -485,6 +486,8 @@ namespace Essentium3D.AgitoHMI
                             Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                         }
                     }
+                    if (cbAutoStartStop.Checked)
+                        product.StopDataBack();
                     ((SingleHeadHSE)product).CloseGCodeStream();
                 });
 
@@ -918,6 +921,8 @@ namespace Essentium3D.AgitoHMI
                     lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
                     lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
+
+                    lbLoggerEnabled.Text = $@"{miscStatus.LoggerState}";
 
                     if (statusCNC.IsPrinting.Value)
                     {
