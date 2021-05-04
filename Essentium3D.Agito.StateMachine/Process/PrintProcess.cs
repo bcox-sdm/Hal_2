@@ -117,7 +117,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
-            RecoveryStateConfiguration.Configure(_product, Machine);
+            RecoveryStateConfiguration.Configure(_product, Machine, this);
             StandbyStateConfiguration.Configure(_product, Machine, this, _IOBoardHandler);
             DoorOpenStateConfiguration.Configure(_product, Machine);
             StartedStateConfiguration.Configure(_product, Machine);
