@@ -836,7 +836,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            TopoDataWrite(toolHead, true); // Stores the new bed map data on the controller and writes it to the error map as well. 
+            TopoDataWrite(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well. 
         }
 
         public void Trnsfm_ABL_Pnts_Test()
@@ -1157,7 +1157,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
 
-            List<float[]> headMap;
+            List<double[]> headMap;
             int tableStartIndex;
             // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
             if (toolHead == 0)
@@ -1177,7 +1177,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             List<double> bedMapGrid = new List<double>();
-            foreach (float[] point in headMap)
+            foreach (double[] point in headMap)
             {
                 // Store only the Z value in the grid.
                 bedMapGrid.Add(point[2]);
