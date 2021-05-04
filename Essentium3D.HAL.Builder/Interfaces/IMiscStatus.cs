@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.HAL.Builder.Interfaces
+﻿using Essentium3D.Agito.Domain;
+
+namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IMiscStatus : IStatus
     {
@@ -23,5 +25,6 @@
         IStatusItem<bool> MCodeFFRequest { get; }
 
         IStatusItem<int> MCodeFFSetPoint { get; }
+        IStatusItem<LoggerState> LoggerState { get; }
     }
 }

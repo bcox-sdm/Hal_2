@@ -922,6 +922,8 @@ namespace Essentium3D.AgitoHMI
                     lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
 
+                    lbLoggerEnabled.Text = $@"{miscStatus.LoggerState}";
+
                     if (statusCNC.IsPrinting.Value)
                     {
                         if(_UIbuttonsStatus)

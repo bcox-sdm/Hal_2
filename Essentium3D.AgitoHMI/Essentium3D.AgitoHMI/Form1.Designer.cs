@@ -263,6 +263,8 @@
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.btnLoadUserPrograms = new System.Windows.Forms.Button();
             this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
+            this.toolStripStatusLabel4 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbLoggerEnabled = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -770,7 +772,9 @@
             this.lbTouch0,
             this.Touch0Val,
             this.toolStripStatusLabel1,
-            this.lbCalVal});
+            this.lbCalVal,
+            this.toolStripStatusLabel4,
+            this.lbLoggerEnabled});
             this.statusStrip1.Location = new System.Drawing.Point(0, 559);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Size = new System.Drawing.Size(1347, 22);
@@ -901,7 +905,7 @@
             // 
             this.lbCalVal.AutoSize = false;
             this.lbCalVal.Name = "lbCalVal";
-            this.lbCalVal.Size = new System.Drawing.Size(80, 17);
+            this.lbCalVal.Size = new System.Drawing.Size(65, 17);
             // 
             // btnAbort
             // 
@@ -2596,6 +2600,18 @@
             this.cbAutoStartStop.Text = "Auto Start/Stop";
             this.cbAutoStartStop.UseVisualStyleBackColor = true;
             // 
+            // toolStripStatusLabel4
+            // 
+            this.toolStripStatusLabel4.Name = "toolStripStatusLabel4";
+            this.toolStripStatusLabel4.Size = new System.Drawing.Size(51, 17);
+            this.toolStripStatusLabel4.Text = "Logging";
+            // 
+            // lbLoggerEnabled
+            // 
+            this.lbLoggerEnabled.AutoSize = false;
+            this.lbLoggerEnabled.Name = "lbLoggerEnabled";
+            this.lbLoggerEnabled.Size = new System.Drawing.Size(65, 17);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2933,6 +2949,8 @@
         private System.Windows.Forms.Label lblRefTemp1;
         private System.Windows.Forms.RadioButton rbtnEnableTopo;
         private System.Windows.Forms.CheckBox cbAutoStartStop;
+        private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel4;
+        private System.Windows.Forms.ToolStripStatusLabel lbLoggerEnabled;
     }
 }
 
