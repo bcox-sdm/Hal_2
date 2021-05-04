@@ -55,7 +55,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             MCodeFFSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_FF, x => x);
 
 
-            LoggerState = new AgitoStatusItem<LoggerState>(_messengers[0], "LoggerStatus[3]", x => (LoggerState)x);
+            LoggerState = new AgitoStatusItem<LoggerState>(_messengers[0], "ALoggerStatus[3]", x => (LoggerState)x);
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
