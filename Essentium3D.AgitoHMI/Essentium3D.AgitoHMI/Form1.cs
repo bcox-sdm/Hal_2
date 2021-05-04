@@ -446,7 +446,8 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
-
+                    if(cbAutoStartStop.Checked)
+                        product.StartDataBack();
                     product.StartCNC();
                     bool isPrinting = product.IsPrinting;
                     while (isPrinting)
@@ -485,6 +486,8 @@ namespace Essentium3D.AgitoHMI
                             Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                         }
                     }
+                    if (cbAutoStartStop.Checked)
+                        product.StopDataBack();
                     ((SingleHeadHSE)product).CloseGCodeStream();
                 });
 

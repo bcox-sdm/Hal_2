@@ -204,6 +204,8 @@
             this.tbCalStartX = new System.Windows.Forms.TextBox();
             this.tabControl1 = new System.Windows.Forms.TabControl();
             this.tabPage2 = new System.Windows.Forms.TabPage();
+            this.tbAutoRefTemp1 = new System.Windows.Forms.TextBox();
+            this.lblRefTemp1 = new System.Windows.Forms.Label();
             this.btnSaveCalConfig = new System.Windows.Forms.Button();
             this.T1CalType = new System.Windows.Forms.ComboBox();
             this.T0CalType = new System.Windows.Forms.ComboBox();
@@ -260,8 +262,7 @@
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.btnLoadUserPrograms = new System.Windows.Forms.Button();
-            this.tbAutoRefTemp1 = new System.Windows.Forms.TextBox();
-            this.lblRefTemp1 = new System.Windows.Forms.Label();
+            this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1369,9 +1370,9 @@
             this.groupBox3.Controls.Add(this.numUDfirstLayer);
             this.groupBox3.Controls.Add(this.btnDownFirstLayer);
             this.groupBox3.Controls.Add(this.btnUpFirstLayer);
-            this.groupBox3.Location = new System.Drawing.Point(985, 29);
+            this.groupBox3.Location = new System.Drawing.Point(985, 4);
             this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(171, 106);
+            this.groupBox3.Size = new System.Drawing.Size(171, 131);
             this.groupBox3.TabIndex = 75;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Bed Adjustment";
@@ -1539,12 +1540,13 @@
             // 
             // groupBox6
             // 
+            this.groupBox6.Controls.Add(this.cbAutoStartStop);
             this.groupBox6.Controls.Add(this.btnOpenDataBack);
             this.groupBox6.Controls.Add(this.btnStopDataBack);
             this.groupBox6.Controls.Add(this.btnStartDataBack);
-            this.groupBox6.Location = new System.Drawing.Point(1162, 29);
+            this.groupBox6.Location = new System.Drawing.Point(1162, 4);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(173, 105);
+            this.groupBox6.Size = new System.Drawing.Size(173, 130);
             this.groupBox6.TabIndex = 78;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Data Logging";
@@ -2000,6 +2002,23 @@
             this.tabPage2.Text = "Auto Calibration";
             this.tabPage2.UseVisualStyleBackColor = true;
             // 
+            // tbAutoRefTemp1
+            // 
+            this.tbAutoRefTemp1.Location = new System.Drawing.Point(274, 148);
+            this.tbAutoRefTemp1.Name = "tbAutoRefTemp1";
+            this.tbAutoRefTemp1.Size = new System.Drawing.Size(54, 20);
+            this.tbAutoRefTemp1.TabIndex = 97;
+            this.tbAutoRefTemp1.Text = "100";
+            // 
+            // lblRefTemp1
+            // 
+            this.lblRefTemp1.AutoSize = true;
+            this.lblRefTemp1.Location = new System.Drawing.Point(202, 151);
+            this.lblRefTemp1.Name = "lblRefTemp1";
+            this.lblRefTemp1.Size = new System.Drawing.Size(70, 13);
+            this.lblRefTemp1.TabIndex = 98;
+            this.lblRefTemp1.Text = "Ref Temp T1";
+            // 
             // btnSaveCalConfig
             // 
             this.btnSaveCalConfig.Location = new System.Drawing.Point(9, 133);
@@ -2431,7 +2450,7 @@
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(346, 166);
+            this.tabPage1.Size = new System.Drawing.Size(346, 172);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
             this.tabPage1.UseVisualStyleBackColor = true;
@@ -2498,9 +2517,9 @@
             this.bgTopoControls.Controls.Add(this.rbtnEnableT1_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnEnableT0_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnDisableTopo);
-            this.bgTopoControls.Location = new System.Drawing.Point(872, 29);
+            this.bgTopoControls.Location = new System.Drawing.Point(872, 4);
             this.bgTopoControls.Name = "bgTopoControls";
-            this.bgTopoControls.Size = new System.Drawing.Size(107, 117);
+            this.bgTopoControls.Size = new System.Drawing.Size(107, 142);
             this.bgTopoControls.TabIndex = 94;
             this.bgTopoControls.TabStop = false;
             this.bgTopoControls.Text = "Topo Enable";
@@ -2565,22 +2584,17 @@
             this.btnLoadUserPrograms.UseVisualStyleBackColor = true;
             this.btnLoadUserPrograms.Click += new System.EventHandler(this.btnLoadUserPrograms_Click);
             // 
-            // tbAutoRefTemp1
+            // cbAutoStartStop
             // 
-            this.tbAutoRefTemp1.Location = new System.Drawing.Point(274, 148);
-            this.tbAutoRefTemp1.Name = "tbAutoRefTemp1";
-            this.tbAutoRefTemp1.Size = new System.Drawing.Size(54, 20);
-            this.tbAutoRefTemp1.TabIndex = 97;
-            this.tbAutoRefTemp1.Text = "100";
-            // 
-            // lblRefTemp1
-            // 
-            this.lblRefTemp1.AutoSize = true;
-            this.lblRefTemp1.Location = new System.Drawing.Point(202, 151);
-            this.lblRefTemp1.Name = "lblRefTemp1";
-            this.lblRefTemp1.Size = new System.Drawing.Size(70, 13);
-            this.lblRefTemp1.TabIndex = 98;
-            this.lblRefTemp1.Text = "Ref Temp T1";
+            this.cbAutoStartStop.AutoSize = true;
+            this.cbAutoStartStop.Checked = true;
+            this.cbAutoStartStop.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.cbAutoStartStop.Location = new System.Drawing.Point(43, 107);
+            this.cbAutoStartStop.Name = "cbAutoStartStop";
+            this.cbAutoStartStop.Size = new System.Drawing.Size(100, 17);
+            this.cbAutoStartStop.TabIndex = 97;
+            this.cbAutoStartStop.Text = "Auto Start/Stop";
+            this.cbAutoStartStop.UseVisualStyleBackColor = true;
             // 
             // Form1
             // 
@@ -2657,6 +2671,7 @@
             this.groupBox4.PerformLayout();
             this.groupBox5.ResumeLayout(false);
             this.groupBox6.ResumeLayout(false);
+            this.groupBox6.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).EndInit();
             this.groupBox7.ResumeLayout(false);
             this.groupBox7.PerformLayout();
@@ -2917,6 +2932,7 @@
         private System.Windows.Forms.TextBox tbAutoRefTemp1;
         private System.Windows.Forms.Label lblRefTemp1;
         private System.Windows.Forms.RadioButton rbtnEnableTopo;
+        private System.Windows.Forms.CheckBox cbAutoStartStop;
     }
 }
 
