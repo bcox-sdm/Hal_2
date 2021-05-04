@@ -49,6 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public double[] LastEratio { get; set; } = new double[] {0, 0};
         public PrintMode PrintMode { get; set; } = PrintMode.SEQUENTIAL_MODE;
         public double[] CopyModeXOffset { get; set; } = new double[] { 0, 0 };
+        public double MirrorModeCenter { get; set; }
         public int[] LastPosition = new int[(int)PortId.Last];
 
         public void InitializeParameters(CNCParametersType cncParameters, MachineParametersType machineParameters)
@@ -64,11 +65,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 VerticalJerk = cncParameters.VerticalJerk,
                 HomingXYSpeed = cncParameters.HomingXYSpeed,
                 ApplyJumpVelocity = cncParameters.ApplyJumpVelocity,
-                CopyModeXOffset = cncParameters.CopyModeXOffset
+                CopyModeXOffset = cncParameters.CopyModeXOffset,
+                MirrorModeCenter = cncParameters.MirrorModeCenter
+
             };
 
             PrintMode = PrintMode.SEQUENTIAL_MODE;
             CopyModeXOffset = CNCParameters.CopyModeXOffset;
+            MirrorModeCenter = CNCParameters.MirrorModeCenter;
             LastEratio = new double[] { 0, 0 };
             IsLastMotionBlocking = true;
             IsLastZMotion = false;

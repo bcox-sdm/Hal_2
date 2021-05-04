@@ -399,6 +399,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     case PrintMode.SEQUENTIAL_MODE:
                     case PrintMode.COPY_MODE:
                     case PrintMode.INDEPENDENT_MODE:
+                    case PrintMode.MIRROR_MODE:
                         ConversionState.Instance.PrintMode = mode;
                         break;
                     default:

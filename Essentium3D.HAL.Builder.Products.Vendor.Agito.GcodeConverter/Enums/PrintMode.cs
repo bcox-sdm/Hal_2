@@ -10,6 +10,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums
     {
         SEQUENTIAL_MODE = 0,
         COPY_MODE = 2,
-        INDEPENDENT_MODE = 3
+        MIRROR_MODE = 3,
+        INDEPENDENT_MODE = 4
     }
 }
