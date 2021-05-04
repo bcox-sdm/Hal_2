@@ -3,6 +3,7 @@ using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
@@ -19,6 +20,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public IStatusItem<int> MCodeIR2SetPoint { get; private set; }
         public IStatusItem<bool> MCodeFFRequest { get; private set; }
         public IStatusItem<int> MCodeFFSetPoint { get; private set; }
+
+        public IStatusItem<LoggerState> LoggerState { get; private set; }
 
         private List<Messenger> _messengers;
         private readonly IProduct _product;
@@ -51,6 +54,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             MCodeFFRequest = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_FF, x => x != 0);
             MCodeFFSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_FF, x => x);
 
+
+            LoggerState = new AgitoStatusItem<LoggerState>(_messengers[0], "LoggerStatus[3]", x => (LoggerState)x);
+
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
                 CalibrationSensor,
@@ -63,7 +69,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                 MCodeIR2Request,
                 MCodeIR2SetPoint,
                 MCodeFFRequest,
-                MCodeFFSetPoint
+                MCodeFFSetPoint,
+                LoggerState
             };
 
             return statusItems;

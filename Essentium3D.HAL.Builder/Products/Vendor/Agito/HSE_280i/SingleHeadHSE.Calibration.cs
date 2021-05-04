@@ -1077,12 +1077,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            TopoDataWrite(toolHead, true); // Stores the new bed map data on the controller. 
+            TopoDataWrite(toolHead); // Stores the new bed map data on the controller. 
         } 
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
-        public void TopoDataWrite(int toolHead = 0, bool writeToErrMap = false)
+        public void TopoDataWrite(int toolHead = 0)
         {
             ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
             ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
@@ -1157,45 +1157,42 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
 
-            if (writeToErrMap)
+            List<float[]> headMap;
+            int tableStartIndex;
+            // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
+            if (toolHead == 0)
             {
-                List<double[]> headMap;
-                int tableStartIndex;
-                // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
-                if (toolHead == 0)
-                {
-                    headMap = currentBedFindParams.BedMapResultsH0;
-                    tableStartIndex = BedFindParameters.ErrMapStartIndexT0;
-                }
-                else if (toolHead == 1)
-                {
-                    headMap = currentBedFindParams.BedMapResultsH1;
-                    tableStartIndex = BedFindParameters.ErrMapStartIndexT1;
-                }
-                else
-                {
-                    Logger.WriteLine("Invalid head chosen for Topo write.");
-                    return;
-                }
-
-                List<double> bedMapGrid = new List<double>();
-                foreach (double[] point in headMap)
-                {
-                    // Store only the Z value in the grid.
-                    bedMapGrid.Add(point[2]);
-                }
-
-                _currentToolhead._z.ErrorMap.currentHead = toolHead;
-                 
-                // Send the grid values to the controller. 
-                int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, bedMapGrid, tableStartIndex);
-                if (errMapWriteState == 0)
-                    Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
-                if (errMapWriteState == 1)
-                    Logger.WriteLine("All values for error map were not properly defined.");
-                if (errMapWriteState == 2)
-                    Logger.WriteLine("Axis still in motion when trying to write parameters.");
+                headMap = currentBedFindParams.BedMapResultsH0;
+                tableStartIndex = BedFindParameters.ErrMapStartIndexT0;
             }
+            else if (toolHead == 1)
+            {
+                headMap = currentBedFindParams.BedMapResultsH1;
+                tableStartIndex = BedFindParameters.ErrMapStartIndexT1;
+            }
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+
+            List<double> bedMapGrid = new List<double>();
+            foreach (float[] point in headMap)
+            {
+                // Store only the Z value in the grid.
+                bedMapGrid.Add(point[2]);
+            }
+
+            _currentToolhead._z.ErrorMap.currentHead = toolHead;
+                 
+            // Send the grid values to the controller. 
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, bedMapGrid, tableStartIndex);
+            if (errMapWriteState == 0)
+                Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapWriteState == 1)
+                Logger.WriteLine("All values for error map were not properly defined.");
+            if (errMapWriteState == 2)
+                Logger.WriteLine("Axis still in motion when trying to write parameters.");
         }
 
         /// <summary>

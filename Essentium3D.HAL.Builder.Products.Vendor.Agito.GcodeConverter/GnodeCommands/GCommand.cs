@@ -95,10 +95,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 Register registerMotionMode = eAxis.CncMotionMode;
                 Register registerExtSpeed = eAxis.CncSpeed;
 
+
+                double xPosition = node.X + offsets[0];
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[toolHead.getId()] : offsets[0];
-                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
+                    switch (ConversionState.Instance.PrintMode)
+                    {
+                        case PrintMode.SEQUENTIAL_MODE:
+                            break;
+                        case PrintMode.COPY_MODE:
+                            xPosition += ConversionState.Instance.CopyModeXOffset[toolHead.getId()];
+                            break;
+                        case PrintMode.MIRROR_MODE:
+                            switch (toolHead.getId())
+                            {
+                                case 0:
+                                    xPosition = ConversionState.Instance.MirrorModeCenter - ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 - xPosition;
+                                    break;
+                                case 1:
+                                    xPosition = ConversionState.Instance.MirrorModeCenter + ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 + xPosition;
+                                    break;
+                                default:
+                                    break;
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                      
+                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xPosition) });
                 }
                 if (node.Arguments.ContainsKey('Y'))
                 {
@@ -151,14 +176,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         SetERatio(result, registerExtRatio, 0, toolHead.getId());
                         result.Add(eOnlyMotion);
 
+                        if (!node.Arguments.ContainsKey('S'))
+                        {
+                            // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                            CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,
+                                        registerMotionMode.Index,
+                                        TriggerType.EqualTo,
+                                        (int)ExtruderMotionModeType.STANDBY,
+                                        cncAxisId: registerExtTarget.PortId);
+                            postCommands.Add(waitExtruder);
 
-                        // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
-                        CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray( registerExtTarget.ArrayType,
-                                    registerMotionMode.Index,
-                                    TriggerType.EqualTo,
-                                    (int)ExtruderMotionModeType.STANDBY,
-                                    cncAxisId: registerExtTarget.PortId);
-                        postCommands.Add(waitExtruder);
+                        }
                     }
                     else
                     {
@@ -232,21 +260,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 
                 IAxisConvertable xAxis = toolHead.getX();
                 IAxisConvertable yAxis = toolHead.getY();
-                double[] wipePosition = toolHead.WipePosition;
-                int wipeFeedrateCounts = xAxis.ConvertToCounts(toolHead.WipeFeedrate);
-                List<double[]> wipeMoves = toolHead.WipeMoves;
+
+                WipeParameters wp = GetWipeParameters(node, toolHead);
 
                 IExtruderConvertable eAxis = toolHead.getExtruder();
                 Register registerExtRatio = eAxis.CncRatio;
                 SetERatio(result, registerExtRatio, 0, toolHead.getId());
 
-                foreach (double[] move in wipeMoves)
+                foreach (double[] move in wp.wipeMoves)
                 {
 
                     List<AxisMove> axisMotions = new List<AxisMove>();
-                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + move[0] ) });
-                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + move[1] ) });
-                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
+                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wp.wipePosition[0] + move[0] ) });
+                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wp.wipePosition[1] + move[1] ) });
+                    T1LinearMove newSegment = new T1LinearMove(axisMotions, xAxis.ConvertToCounts(wp.wipeFeedrate) , xAxis.ConvertToCounts(wp.wipeFeedrate));
                     result.Add(newSegment.GetSegment());
                 }
             }
@@ -255,23 +282,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 List<IToolHeadConvertable> tools = (from toolhead in toolHeads
                                                     select toolhead as IToolHeadConvertable).ToList();
 
+                WipeParameters wp_test = GetWipeParameters(node, tools[0]);
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(tools[0].WipeFeedrate * feedrateMultiplier);
+                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(wp_test.wipeFeedrate* feedrateMultiplier);
 
-                for (int i = 0; i < tools[0].WipeMoves.Count; ++i)
+                for (int i = 0; i < tools[0].WipeMoves[WipeOptions.Blade].Count; ++i)
                 {
                     List<AxisMove> axisMotions = new List<AxisMove>();
 
                     foreach (IToolHeadConvertable toolHead in tools)
                     {
+                        WipeParameters wp = GetWipeParameters(node, toolHead);
 
                         IExtruderConvertable eAxis = toolHead.getExtruder();
                         Register registerExtRatio = eAxis.CncRatio;
                         SetERatio(result, registerExtRatio, 0, toolHead.getId());
                         IAxisConvertable xAxis = toolHead.getX();
                         IAxisConvertable yAxis = toolHead.getY();
-                        double[] wipePosition = toolHead.WipePosition;
-                        double[] wipeMove = toolHead.WipeMoves[i];
+
+                        double[] wipePosition = wp.wipePosition;
+                        double[] wipeMove = wp.wipeMoves[i];
 
                         axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
                         axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
@@ -289,7 +319,52 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
+        class WipeParameters
+        {
+            public double[] wipePosition;
+            public double wipeFeedrate;
+            public List<double[]> wipeMoves;
+        }
+        private WipeParameters GetWipeParameters(Gnode.Gnode node, IToolHeadConvertable toolHead)
+        {
+            WipeParameters wp = new WipeParameters();
 
+            if (node.Arguments.ContainsKey('P'))
+            {
+                switch ((int)node.Arguments['P'])
+                {
+                    case 0:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
+                        break;
+                    case 1:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Brush];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Brush];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Brush];
+                        break;
+                    case 2:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Both];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Both];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Both];
+                        break;
+                    default:
+                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
+                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
+                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
+                        break;
+                }
+            }
+            else
+            {
+                // Same as default which should be same as P0
+                wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
+                wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
+                wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
+            }
+            
+            return wp;
+        }
         /// <summary>
         /// Park the nozzle at a predefined XYZ position
         /// </summary>
@@ -603,13 +678,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 {
                     int targetPosition = eAxis.ConvertToCounts(node.E);
 
-
-                    CNCSegment setEPosition = CNCSegmentTypes.Get_T17_MultipleWriteToArray (
-                        registerExtTarget.ArrayType, registerExtTarget.Index,
-                        new int[] { targetPosition, 0, 1, (int)ExtruderMotionModeType.SET_POSITION }, // 0 is for extruderSpeed, 1 is for extruderSynchronizationEnabled
-                        cncAxisId: registerExtTarget.PortId);
-                        result.Add(setEPosition);
-
+                    CNCSegment writePosition = CNCSegmentTypes.Get_T9_WriteToUserArray(registerExtTarget.ArrayType, registerExtTarget.Index, targetPosition, registerExtTarget.PortId);
+                    CNCSegment writeSetMode = CNCSegmentTypes.Get_T9_WriteToUserArray(registerMotionMode.ArrayType, registerMotionMode.Index, (int)ExtruderMotionModeType.SET_POSITION, registerMotionMode.PortId);
+                    result.Add(writePosition);
+                    result.Add(writeSetMode);
 
                     // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
                     CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,

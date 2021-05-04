@@ -42,11 +42,22 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             BedMappingDone = false;
 
+            if (!_product.IsSynchronized)
+            {
+                Logger.WriteLine("Axes not synced, error");
+                if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                {
+                    _product.AbortCalibrationRoutine();
+                    _machine.Fire(MainTrigger.CriticalError);
+                }
+                return;
+            }
+
             try
             {
                 _product.ToolHeads[0].Z.SetPositionLimits(_product.MachineParameters.ZMinLimit, _product.MachineParameters.ZMaxLimit);
-                _product.ToolHeads[0].Extruder.Disable();
-                _product.BedMapping();
+                _product.CurrentToolHead.Extruder.Disable();
+                _product.BedMapping(toolHead: (int)_product.CurrentToolHead.ID);
             }
             catch (Exception ex)
             {

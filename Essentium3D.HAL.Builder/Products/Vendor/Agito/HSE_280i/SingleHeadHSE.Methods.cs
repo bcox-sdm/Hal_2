@@ -420,6 +420,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             int i = 0;
 
+            TopoEnable = TopoState.Disabled;
             EnableDynamicJogLimits = false;
             bool syncedHomeFlag = false;
             if (!MachineParameters.SkipSyncedZHome)
@@ -434,9 +435,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 //Synced motion down to first home flag.
 
-                bool z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                bool z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                bool z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z1HomeFlagStatus = Z1.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                 if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
                     syncedHomeFlag = true;
                 else
@@ -449,9 +450,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         return;
                     }
 
-                    z1HomeFlagStatus = Z1.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                    z2HomeFlagStatus = Z2.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
-                    z3HomeFlagStatus = Z3.StatusRegiter.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z1HomeFlagStatus = Z1.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
 
                     i = (i + 1) % 20;
                     if (i == 0)
@@ -600,6 +601,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
+        /// Set z limits to hozzle with max offset if in print, this way both heads print.
+        /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle. 
+        /// </summary>
+        /// <param name="inPrint"></param>
+        public void SetZLimits(bool inPrint = false)
+        {
+            double zLimitOffset;
+            if (inPrint)
+                zLimitOffset = Math.Min(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+            else
+                zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
+
+            Z1.Disable();
+            Z1.SetPositionLimits(MachineParameters.ZMinLimit + zLimitOffset, MachineParameters.ZMaxLimit);
+            Z1.Enable();
+        }
+        /// <summary>
         /// Set all axes back to default axis limits
         /// restricted XY travel to prevent crossover and machine parameter Z1 values
         /// </summary>
@@ -616,13 +634,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.Enable();
             }
 
-            double zLimitOffset = 0;
-            if (ActiveToolHeadId == 1)
-                zLimitOffset = _currentToolhead.Offsets[2];
-
-            Z1.Disable();
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit + zLimitOffset, MachineParameters.ZMaxLimit);
-            Z1.Enable();
+            SetZLimits(false);
         }
 
         public void EnableAll()
@@ -832,9 +844,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             // default to active toolhead
             toolhead = toolhead == -1 ? _currentToolhead.getId() : toolhead;
+            double standbyTemp = toolhead == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1;
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
+            
+            // special case for setpoints that are below temperatures that can be cooled easily
+            if (setpoint < 100)
+            {
+                return temp < Math.Max(100, standbyTemp);
+            }
 
             return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
         }
@@ -993,7 +1012,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StartDataBack()
         {
-            ConfigureLogger(Controller0, addHeaters: true);
+            ConfigureLogger(Controller0, isMainCNC: true);
             Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_101.txt";
             Controller0.DataLogger.LogFilePath = LogDataFilePath;
             Controller0.DataLogger.Enable();
@@ -1018,14 +1037,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
-        private void ConfigureLogger(Controller controller, bool addHeaters = false)
+        private void ConfigureLogger(Controller controller, bool isMainCNC = false)
         {
             controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
             controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
             controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
             //TODO: Make logging configuration more interactive or configurable
-            if (addHeaters)
+            if (isMainCNC)
             {
                 for (int i = 0; i < _toolHeads.Count; i++)
                 {
@@ -1047,11 +1066,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                     if (tempRef != null && temp != null)
                     {
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, i + 1);
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, i + 1);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, 2*i + 1);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, 2*i + 2);
                     }
-
                 }
+                // ADD CNC Segment ID
+                controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group:8, 5);
             }
         }
 

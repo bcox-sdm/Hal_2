@@ -24,6 +24,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 
 namespace Essentium3D.Agito.StateMachine.Process
@@ -54,6 +55,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         private bool _prevHozzle;
 
         private string _defaultPhat;
+
+        private ManualResetEvent _doorLockAbort = new ManualResetEvent(false);
 
         public static object PauseLock = new object();
 
@@ -114,7 +117,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogDistStateConfiguration.Configure(_product, Machine, JogDistTrigger);
             ParkingStateConfiguration.Configure(_product, Machine);
             RunningStateConfiguration.Configure(_product, Machine, _IOBoardHandler);
-            RecoveryStateConfiguration.Configure(_product, Machine);
+            RecoveryStateConfiguration.Configure(_product, Machine, this);
             StandbyStateConfiguration.Configure(_product, Machine, this, _IOBoardHandler);
             DoorOpenStateConfiguration.Configure(_product, Machine);
             StartedStateConfiguration.Configure(_product, Machine);
@@ -147,6 +150,11 @@ namespace Essentium3D.Agito.StateMachine.Process
             public bool SafetyDoor { get; set; }
             public bool ABLDone { get; set; }
             public bool InitialHomeComplete { get; set; }
+        }
+
+        internal void ResetDoorOpenTask()
+        {
+            _doorLockAbort.Reset();
         }
 
         public void ToJson(string filename = "AgitoProcessStateSave.json")
@@ -259,6 +267,9 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR);
             im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR) ? AxesErrorEnum.Position_following_error : 0;
 
+            im.PauseReady = RunningStateConfiguration.PauseReady;
+            im.PrintReady = false;
+
             if (((SingleHeadHSE)_product).IsChecking)
             {
                 im.Hozzle = _prevHozzle;
@@ -337,21 +348,19 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_STOPPING;
                     break;
                 case MainState.JOGGING_DIST:
-                    im.PrintFile = "";
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_DIST;
                     break;
                 case MainState.JOGGING_VEL:
-                    im.PrintFile = "";
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_JOG_VEL;
                     break;
                 case MainState.PARKING:
-                    im.PrintFile = "";
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_PARK;
                     break;
                 default:
+                    im.PrintReady = true;
                     im.Status = StateEnum.ST_READY;
                     im.SubStatus = (ushort)ReadyStatusEnum.ST_STANDBY;
                     break;
@@ -451,6 +460,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void EndUtilityMode()
         {
             Logger.WriteLine("EndUtilityMode");
+            _doorLockAbort.Set();
             _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
@@ -481,7 +491,11 @@ namespace Essentium3D.Agito.StateMachine.Process
 
                         Logger.WriteLine("DoorOpen Check");
 
-                        Thread.Sleep(500);
+                        if(!_doorLockAbort.WaitOne(500))
+                        {
+                            Fire(MainTrigger.CriticalError);
+                            return;
+                        }
                     }
 
                     Thread.Sleep(1000);
@@ -1104,20 +1118,34 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Utility(double ParkX, double ParkY)
         {
             Logger.WriteLine("Utility Exit");
+            _doorLockAbort.Set();
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("Utility Exit in correct state");
 
                 Task.Run(() =>
                 {
-                    while (((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]).StatRegX.Value.HasFlag(StatReg.MIN_VBUS))
+                    while (_product.HAL_EventHandler.ToolHeadAlarmsList.Any(t =>
+                    {
+                        AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
+                        return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegH.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegX.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegY.Value.HasFlag(StatReg.MIN_VBUS) ||
+                                th.StatRegZ.Value.HasFlag(StatReg.MIN_VBUS));
+                    }))
                     {
                         Logger.WriteLine("DoorOpen Check");
                         if (_product.IsAborted)
                         {
                             return;
                         }
-                        Thread.Sleep(100);
+
+                        if (!_doorLockAbort.WaitOne(500))
+                        {
+                            Fire(MainTrigger.CriticalError);
+                            return;
+                        }
                     }
 
                     if (_product.IsAborted)

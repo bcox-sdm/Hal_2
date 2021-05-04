@@ -54,21 +54,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set
             {
                 _ActiveToolHeadId = value;
-                if(IsConnected)
-                {
-                    if (_ActiveToolHeadId == 1)
-                    {
-                        Z1.Disable();
-                        Z1.SetPositionLimits(MachineParameters.ZMinLimit + _currentToolhead.Offsets[2], MachineParameters.ZMaxLimit);
-                        Z1.Enable();
-                    }
-                    else
-                    {
-                        Z1.Disable();
-                        Z1.SetPositionLimits(MachineParameters.ZMinLimit, MachineParameters.ZMaxLimit);
-                        Z1.Enable();
-                    }
-                }
             }
         }
 
@@ -186,6 +171,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
+        public string DataLoggingFileName => Controller0.DataLogger.LogFilePath + Controller0.DataLogger.LogFileName;
+
+        public LoggerState LoggerStatus => Controller0.DataLogger.State;
         #region Internal Properties
 
         /// <summary>

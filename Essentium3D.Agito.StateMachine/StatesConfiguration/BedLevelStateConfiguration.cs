@@ -48,6 +48,17 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             try
             {
                 _product.ToolHeads[0].Heater.Enable();
+                
+                if (!_product.IsSynchronized)
+                {
+                    Logger.WriteLine("Axes not synced, error");
+                    if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
+                    {
+                        _product.AbortCalibrationRoutine();
+                        _machine.Fire(MainTrigger.CriticalError);
+                    }
+                    return;
+                }
 
                 // wait for hozzle heat up or cool down
                 while (Math.Abs(_product.ToolHeads[0].Heater.GetTemp() - _product.ToolHeads[0].Heater.GetSetPoint()) > 10.0)

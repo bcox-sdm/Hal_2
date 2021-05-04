@@ -7,6 +7,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
 using System.Threading;
+using System;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -44,6 +45,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     return Parse_M205(_Node, ToolHeads);
                 case 255:
                     return Parse_M255(_Node, ToolHeads);
+                case 400:
+                    return Parse_M400(_Node, ToolHeads);
                 case 420:
                     return Parse_M420(_Node, ToolHeads);
                 case 605:
@@ -53,6 +56,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
             return null;
         }
+
+        
 
         /// <summary>
         /// Turn off one of the fans. If no fan index is given, the print cooling fan.
@@ -328,14 +333,44 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             result.Add(FFRequest.GetSegment());
             return result;
         }
+
+        private List<CNCSegment> Parse_M400(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+
+            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            {
+                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Register registerExtRatio = eAxis.CncRatio;
+                Register registerExtTarget = eAxis.CncTarget;
+                Register registerMotionMode = eAxis.CncMotionMode;
+                Register registerExtSpeed = eAxis.CncSpeed;
+
+                // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
+                CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,
+                            registerMotionMode.Index,
+                            TriggerType.EqualTo,
+                            (int)ExtruderMotionModeType.STANDBY,
+                            cncAxisId: registerExtTarget.PortId);
+                result.Add(waitExtruder);
+            }
+
+            return result;
+        }
+
         private List<CNCSegment> Parse_M420(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
 
-            double mapNum= node.Arguments['L'].Value;
+            double mapNum = node.Arguments['L'].Value;
             List<CNCSegment> result = new List<CNCSegment>();
-            result.Add(CNCSegmentTypes.Get_T4_DelaySegment(60));
-            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum);
+            T9WriteToArray errMapSwapActive = new T9WriteToArray(ArrayType.GenData, 348, 1); // Set flag for Error map swap active.
+            result.Add(errMapSwapActive.GetSegment());
+            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum); // Write flag to start error map swap in routines UP.
             result.Add(writeToolHeadReg.GetSegment());
+            CNCSegment waitAck = CNCSegmentTypes.Get_T12_WaitUsingArray(ArrayType.GenData, 348, TriggerType.EqualTo, 0); // Create segment to wait for error map flag to set to zero before continuing.
+            result.Add(waitAck);
             return result;
         }
         private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
@@ -367,6 +402,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     case PrintMode.SEQUENTIAL_MODE:
                     case PrintMode.COPY_MODE:
                     case PrintMode.INDEPENDENT_MODE:
+                    case PrintMode.MIRROR_MODE:
                         ConversionState.Instance.PrintMode = mode;
                         break;
                     default:

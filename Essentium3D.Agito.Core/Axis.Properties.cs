@@ -108,7 +108,7 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Status Register
         /// </summary>
-        public StatReg  StatusRegiter => (StatReg)Messenger.GetParameter<int>("StatReg", this.PortIdChar);
+        public StatReg  StatusRegister => (StatReg)Messenger.GetParameter<int>("StatReg", this.PortIdChar);
 
         /// <summary>
         /// Hardware protect bits 
@@ -306,13 +306,12 @@ namespace Essentium3D.Agito.Core
         /// <summary>
         /// Returns the current position of the Axis in UserUnits
         /// </summary>
-        public double Position
-        {
-            get
-            {
-                return ConvertToUserUnits(Messenger.GetParameter<int>("Pos", this.PortIdChar));
-            }
-        }
+        public double Position => ConvertToUserUnits(Messenger.GetParameter<int>("Pos", this.PortIdChar));
+
+        /// <summary>
+        /// Returns the current position of the Axis in UserUnits
+        /// </summary>
+        public double PositionError => ConvertToUserUnits(Messenger.GetParameter<int>("PosErr", this.PortIdChar));
 
         /// <summary> 
         /// MotionStat reports the status of the current motion. Each bit in MotionStat represents a motion state. It is possible that more than one bit will be on in certain cases. When the motor is not in motion MotionStat = 0. 
@@ -348,6 +347,32 @@ namespace Essentium3D.Agito.Core
             get
             {
                 return ConvertToUserUnits(Messenger.GetParameter<int>("Vel[1]", this.PortIdChar));
+            }
+        }
+
+        /// <summary>
+        /// Return 1 if is possible to do MotorOn, for errors that could be catched on Motor Off
+        /// If MotorOn =1 it returns 1
+        /// </summary>
+        public bool CanMotorOn
+        {
+            get
+            {
+                int response = Messenger.GetParameter<int>("CanMotorOn", this.PortIdChar);
+                return response == 1 ? true : false;
+            }
+        }
+
+
+        /// <summary>
+        /// Returns the error code during MotorOff
+        /// </summary>
+        public AgitoErrors CanMotorOnFault
+        {
+            get
+            {
+                int response = Messenger.GetParameter<int>("CanMotorOn", this.PortIdChar);
+                return response == 1 ?  AgitoErrors.NO_ERROR : (AgitoErrors)response;
             }
         }
 
@@ -402,6 +427,10 @@ namespace Essentium3D.Agito.Core
                 Messenger.SetParameter<int>("Jerk", (int)value, this.PortIdChar);
             }
         }
+
+        public double MotorCurrent => Messenger.GetParameter<int>("MotorCurr", PortIdChar) * AuxiliaryConstants.milliA_TO_A_MULTIPLIER;
+
+        public MotionReasonType MotionReason => (MotionReasonType) (Messenger.GetParameter<int>("MotionReason", PortIdChar));
 
         public bool IsCommutating =>  ComtStatus_1 == 1;
 
