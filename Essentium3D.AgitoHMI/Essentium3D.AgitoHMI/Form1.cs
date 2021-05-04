@@ -922,7 +922,22 @@ namespace Essentium3D.AgitoHMI
                     lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
 
-                    lbLoggerEnabled.Text = $@"{miscStatus.LoggerState}";
+                    string loggerStr = "";
+                    switch (miscStatus.LoggerState.Value)
+                    {
+                        case LoggerState.NOT_LOGGING:
+                            loggerStr = "Off";
+                            break;
+                        case LoggerState.LOGGING:
+                            loggerStr = "Enabled";
+                            break;
+                        case LoggerState.TEMPORARY_PAUSED:
+                            loggerStr = "Paused";
+                            break;
+                        default:
+                            break;
+                    }
+                    lbLoggerEnabled.Text = loggerStr;
 
                     if (statusCNC.IsPrinting.Value)
                     {
