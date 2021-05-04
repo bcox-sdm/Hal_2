@@ -363,11 +363,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         private List<CNCSegment> Parse_M420(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
 
-            double mapNum= node.Arguments['L'].Value;
+            double mapNum = node.Arguments['L'].Value;
             List<CNCSegment> result = new List<CNCSegment>();
-            result.Add(CNCSegmentTypes.Get_T4_DelaySegment(60));
-            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum);
+            T9WriteToArray errMapSwapActive = new T9WriteToArray(ArrayType.GenData, 348, 1); // Set flag for Error map swap active.
+            result.Add(errMapSwapActive.GetSegment());
+            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum); // Write flag to start error map swap in routines UP.
             result.Add(writeToolHeadReg.GetSegment());
+            CNCSegment waitAck = CNCSegmentTypes.Get_T12_WaitUsingArray(ArrayType.GenData, 348, TriggerType.EqualTo, 0); // Create segment to wait for error map flag to set to zero before continuing.
+            result.Add(waitAck);
             return result;
         }
         private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
