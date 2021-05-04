@@ -16,6 +16,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             Logger.WriteLine("Abort");
 
+            ResetDoorOpenTask();
+
             if (!Machine.IsInState(MainState.RECOVER) && CanFire(MainTrigger.CriticalError))
             {
                 Fire(MainTrigger.CriticalError);
@@ -25,6 +27,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 Fire(MainTrigger.TurnOff);
             }
         }
+
         public void Cancel()
         {
             _product.IsPrintPaused = false;
@@ -35,7 +38,9 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.CheckSystem();
             _product.TopoEnable = TopoState.DisableHead;
         }
+
         public void Connect() => Fire(MainTrigger.Connect);
+
         public void Halt()
         {
             if (CanFire(MainTrigger.Halt))
