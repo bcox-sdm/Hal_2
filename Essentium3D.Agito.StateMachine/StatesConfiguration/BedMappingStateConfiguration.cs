@@ -56,8 +56,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             try
             {
                 _product.ToolHeads[0].Z.SetPositionLimits(_product.MachineParameters.ZMinLimit, _product.MachineParameters.ZMaxLimit);
-                _product.ToolHeads[0].Extruder.Disable();
-                _product.BedMapping();
+                _product.CurrentToolHead.Extruder.Disable();
+                _product.BedMapping(toolHead: (int)_product.CurrentToolHead.ID);
             }
             catch (Exception ex)
             {

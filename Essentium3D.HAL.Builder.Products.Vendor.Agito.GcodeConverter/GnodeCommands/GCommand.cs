@@ -95,10 +95,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 Register registerMotionMode = eAxis.CncMotionMode;
                 Register registerExtSpeed = eAxis.CncSpeed;
 
+
+                double xPosition = node.X + offsets[0];
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[toolHead.getId()] : offsets[0];
-                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
+                    switch (ConversionState.Instance.PrintMode)
+                    {
+                        case PrintMode.SEQUENTIAL_MODE:
+                            break;
+                        case PrintMode.COPY_MODE:
+                            xPosition += ConversionState.Instance.CopyModeXOffset[toolHead.getId()];
+                            break;
+                        case PrintMode.MIRROR_MODE:
+                            switch (toolHead.getId())
+                            {
+                                case 0:
+                                    xPosition = ConversionState.Instance.MirrorModeCenter - ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 - xPosition;
+                                    break;
+                                case 1:
+                                    xPosition = ConversionState.Instance.MirrorModeCenter + ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 + xPosition;
+                                    break;
+                                default:
+                                    break;
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                      
+                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xPosition) });
                 }
                 if (node.Arguments.ContainsKey('Y'))
                 {
