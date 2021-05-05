@@ -508,7 +508,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 SyncAxes_Home();
                 Z1.Home();
 
-                // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes. 
+                // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
                 if (MachineParameters.SkipSyncedZHome)
                     Thread.Sleep(ProductParameters.HomeWaitZ);
 
@@ -520,7 +520,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     }
                     axis.Home();
                 }
-                
+
                 while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
                 {
                     i = (i + 1) % 20;
@@ -540,8 +540,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return;
                 }
-                    
-                
+
+
                 // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
                 SyncAxes_Reset();
                 HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
@@ -602,7 +602,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         /// <summary>
         /// Set z limits to hozzle with max offset if in print, this way both heads print.
-        /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle. 
+        /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle.
         /// </summary>
         /// <param name="inPrint"></param>
         public void SetZLimits(bool inPrint = false)
@@ -730,7 +730,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         private Axis GetAxisByAxisId(HSE_AxisID axisId)
         {
-            // Modifying to be 
+            // Modifying to be
 
             Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
@@ -811,7 +811,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SafeToolHeadDistance = MachineParameters.ToolHeadSafeDistance;
             EnableDynamicJogLimits = true;
             // Close all relays
-            Logger.WriteLine("Resetting Hozzle Safetty Relay...");
+            Logger.WriteLine("Resetting Hozzle Safety Relay...");
             _toolHeads.ForEach(t =>
             {
                 t.HozzleSafetyRelayClose.Set(true);
@@ -840,7 +840,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return 0.0;
         }
 
-        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1)
+        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
         {
             // default to active toolhead
             toolhead = toolhead == -1 ? _currentToolhead.getId() : toolhead;
@@ -848,14 +848,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
-            
-            // special case for setpoints that are below temperatures that can be cooled easily
-            if (setpoint < 100)
+
+            if (waitCheckCooldown)
             {
-                return temp < Math.Max(100, standbyTemp);
+                // special case for setpoints that are below temperatures that can be cooled easily
+                if (setpoint < 100)
+                {
+                    return temp < Math.Max(100, standbyTemp);
+                }
+
+                return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
+            }
+            else
+            {
+                return temp > (setpoint * (100 - percentThreshold) / 100);
             }
 
-            return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
+
         }
 
         public void StopAxis(HSE_AxisID axisId)
@@ -1023,7 +1032,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller2.DataLogger.LogFilePath = LogDataFilePath;
             Controller2.DataLogger.Enable();
             Controller2.DataLogger.StartUploadTimer();
-           
+
         }
 
         public void StopDataBack()

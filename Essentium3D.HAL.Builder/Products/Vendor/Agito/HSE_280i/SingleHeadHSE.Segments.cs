@@ -255,7 +255,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             foreach (AgitoToolhead t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.getId()), 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.getId(), ProductParameters.WaitForCooldownOnResume), 60 * 1000);
             }
 
             // Do Z motion last
