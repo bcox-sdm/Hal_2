@@ -26,15 +26,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         private Queue<int> SavedRegisterValues;
         public double HomePosition { get; set; }
 
-        public double KValue { 
+        public double KValue {
             get
             {
                 return Messenger.GetRegister<double>(CncKValue.ToString()) / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER;
             }
-            set 
+            set
             {
                 Messenger.SetRegister<double>(CncKValue.ToString(), value * AuxiliaryConstants.K_VALUE_MULTIPLIER);
-            } 
+            }
         }
 
         public HSE_AxisID ID { get; }
@@ -92,11 +92,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             }
             if (usePTP)
             {
-                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)1);
+                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)ExtruderMotionModeType.PTP);
             }
             else
             {
-                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)2);
+                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)ExtruderMotionModeType.SYNC);
             }
         }
     }
