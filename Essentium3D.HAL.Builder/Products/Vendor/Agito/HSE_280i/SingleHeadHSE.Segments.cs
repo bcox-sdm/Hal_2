@@ -117,7 +117,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             foreach (AgitoToolhead t in _toolHeads)
             {
-                t._extruder.PopRegisters();
+                t._extruder.PopRegisters(usePTP: false);
             }
 
             Thread.Sleep(200);
