@@ -725,7 +725,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Bed map for given tool head and perform ABL as well. 
         /// </summary>
         /// <param name="toolHead"></param>
-        public virtual void BedMappingWithABL(List<double[]> screwCrdnts, int toolHead = 0)
+        public virtual void BedMappingWithABL(List<double[]> screwCrdnts, int toolHead = 0, bool skipABLandDataTrans = false)
         {
             _mreCalibration.Set();
 
@@ -748,6 +748,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
+            // Move Z to safe position.
+            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.MappingGridStartZ, UserParameters.ZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
             // Start grid point aquisition. 
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
 
@@ -762,9 +772,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
 
             // Write out Bed Map results to json object
-            List<double[]> bmResults = new List<double[]>();
-            List<Vector3> bmResults4ABL = new List<Vector3>();
-            //List<double[]> bmResultsDoubles = new List<Vector3>();
+            List<double[]> bmResults_B4Trans = new List<double[]>();
             double xVal;
             double yVal = startY; ;
 
@@ -776,27 +784,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {
                     double[] tempPntDouble = { xVal, yVal, (gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
-                    bmResults.Add(tempPntDouble);
+                    bmResults_B4Trans.Add(tempPntDouble);
 
                     xVal += xInc;
                 }
                 yVal += yInc;
-            }
-
-            BedLeveler bedLeveler = new BedLeveler();
-
-            // Perform Z offset calculation and store results in array.
-            double[] z_offsets = bedLeveler.NPointBedLevel(bmResults, screwCrdnts, out double[] planeNorm, out double B0);
-
-            // Check that something did not go wrong and the offsets are within the threshold. 
-            if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
-                Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
-                Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
-            {
-                AbortCalibrationRoutine();
-                string message = $"Bed Leveling Error in Combined Map/ABL Routine: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
-                return;
             }
 
             // Move back to home position before exiting.
@@ -813,11 +805,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            // Apply leveling adjustments calculated from bed map data. 
-            ApplyZOffsets(z_offsets);
+            List<double[]> bmResults = bmResults_B4Trans;
+            if (!skipABLandDataTrans)
+            {
+                BedLeveler bedLeveler = new BedLeveler();
 
-            // Transform the bedmap points taken before ABL, to where they are after the ABL adjustment. 
-            bmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, z_offsets, bmResults, B0);
+                // Perform Z offset calculation and store results in array.
+                double[] z_offsets = bedLeveler.NPointBedLevel(bmResults, screwCrdnts, out double[] planeNorm, out double B0);
+
+                // Check that something did not go wrong and the offsets are within the threshold. 
+                if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
+                    Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
+                    Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
+                {
+                    AbortCalibrationRoutine();
+                    string message = $"Bed Leveling Error in Combined Map/ABL Routine: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
+                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
+                    return;
+                }
+
+                // Apply leveling adjustments calculated from bed map data. 
+                ApplyZOffsets(z_offsets);
+
+                // Transform the bedmap points taken before ABL, to where they are after the ABL adjustment. 
+                bmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, bmResults, B0);
+            }
 
             // Reset position limits.
             SetDefaultLimits();
@@ -839,6 +851,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well. 
         }
 
+        /// <summary>
+        /// Only used for testing!
+        /// </summary>
         public void Trnsfm_ABL_Pnts_Test()
         {
             List<double[]> bmResults = BedFindParameters.BedMapResultsH0;
@@ -858,18 +873,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Perform Z offset calculation and store results in array.
             double[] z_offsets = bedLeveler.NPointBedLevel(bmResults, screwCrdnts, out double[] planeNorm, out double B0);
 
-            List<double[]> adjustedBmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, z_offsets, bmResults, B0);
+            List<double[]> adjustedBmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, bmResults, B0);
         }
 
         List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts,
-                                          double[] calcOffsets, List<double[]> bmPoints, double B0)
+                                          List<double[]> bmPoints, double B0)
         {
             BedLeveler bl = new BedLeveler();
 
             // Break out the Screw Coordinates so math is more legible. 
             double[] z1Screw = screwCrdnts[0];
-            double[] z2Screw = screwCrdnts[1];
-            double[] z3Screw = screwCrdnts[2];
             double[] zOScrew = screwCrdnts[3];
 
             double[] bmPoints_X = new double[bmPoints.Count];
@@ -890,12 +903,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Create the vectors that will make up the transform.
             double[] nvCFz = planeNorm;
-            //double[] nvCFx = { screwCrdnts[2][0], 0, (float)calcOffsets[2] };
-            //double[] nvCFy = bl.CrossProduct(nvCFz, nvCFx);
 
-            // Normalize the vectors before putting them into transform.
-            //nvCFx = bl.NormalizeArray(nvCFx);
-            //nvCFy = bl.NormalizeArray(nvCFy);
+            // Normalize the vector.
             nvCFz = bl.NormalizeArray(nvCFz);
 
             double[] unitZVec = { 0, 0, 1 };
@@ -928,11 +937,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double[] row2 = {r21, r22, r23, 0};
             double[] row3 = {r31, r32, r33, 0};
 
-            // Add a zero to each unit vector to get it ready for the 4x4 Transform Mat. 
-            //Array.Resize(ref nvCFx, nvCFx.Length + 1);
-            //Array.Resize(ref nvCFy, nvCFx.Length + 1);
-            //Array.Resize(ref nvCFz, nvCFx.Length + 1);
-
             double[] btmRowTransMat = { 0, 0, 0, 1 };
 
             double d = B0 + (planeNorm[0] * (z1Screw[0] + zOScrew[0]) + planeNorm[1] * (z1Screw[1] + zOScrew[1])) / planeNorm[2];
@@ -943,10 +947,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             transToZScrew[1, 3] = -zOScrew[1];
             transToZScrew[2, 3] = d;
 
-            // Create transoform matrix based on the norm vector of the plane. 
-            //Matrix<double> transMat = DenseMatrix.OfColumnArrays(nvCFx, nvCFy, nvCFz, btmRowTransMat);
+            // Create transform matrix based on the norm vector of the plane. 
             Matrix<double> axisAngleTransform = DenseMatrix.OfRowArrays(row1, row2, row3, btmRowTransMat);
-            // Create transform 
+            axisAngleTransform = axisAngleTransform.Transpose(); // Used to get ransform in correct direction. 
 
             // Create matrix that translates back to origin along the rotated axes. 
             Matrix<double> transBackToOrigin = DenseMatrix.CreateIdentity(4);
@@ -955,7 +958,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             transBackToOrigin[2, 3] = 0;
 
             // Multiply transToZScrew*transMat
-            //Matrix<double> tempMat = transToZScrew.Multiply(transMat);
             Matrix<double> tempMat = transToZScrew.Multiply(axisAngleTransform);
 
             // Multiply transToZScrew*transMat*transBackToOrigin
@@ -968,9 +970,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             List<double[]> transPntsList = new List<double[]>();
 
-            for (int i = 0; i < transformedPnts.RowCount; i++)
+            for (int i = 0; i < transformedPnts.ColumnCount; i++)
             {
-                double[] tempPnt = { transformedPnts[i, 0], transformedPnts[i, 1], transformedPnts[i, 2] };
+                double[] tempPnt = { points[0, i], points[1, i], transformedPnts[2, i] };
+                // Keep this line. It use the fully transformed data and is more accurate. However, it can only 
+                // be used with the error map can interpolate in shapes more than just grids. 
+                // ******  double[] tempPnt = { transformedPnts[0, i], transformedPnts[1, i], transformedPnts[2, i] }; 
                 transPntsList.Add(tempPnt);
             }
             return transPntsList;
