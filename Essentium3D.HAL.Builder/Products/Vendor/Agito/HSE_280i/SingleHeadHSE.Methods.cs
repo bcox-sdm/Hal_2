@@ -306,7 +306,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 BlPointsFn = "",
                 CoolDownTime = 6, // S model cooldown
                 //DecayHeight = 0,
-                DemandPathVelocity = 0,
+                DemandPathVelocity = statusCNC.FeedRate.Value,
                 DoorPolarity = false,
                 //ElapsedPrintingTime = 0,
                 Enable = false, // should likely get filled by state machine
