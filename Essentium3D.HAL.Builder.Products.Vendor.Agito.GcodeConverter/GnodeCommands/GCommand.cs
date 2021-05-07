@@ -329,9 +329,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
             WipeParameters wp = new WipeParameters();
 
-            if (node.Arguments.ContainsKey('P'))
+            if (node.Arguments.ContainsKey('S'))
             {
-                switch ((int)node.Arguments['P'])
+                switch ((int)node.Arguments['S'])
                 {
                     case 0:
                         wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
