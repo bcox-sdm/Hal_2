@@ -93,13 +93,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             abortBedFind = false;
 
-            ZhomeRoughTouch();      // Single rough touch with big Z offset to avoid collisions
-            if (!abortBedFind)
-                AutoBedLevel(true);             // ABL routine to get first level.
+            //ZhomeRoughTouch();      // Single rough touch with big Z offset to avoid collisions
+            //if (!abortBedFind)
+            //    AutoBedLevel(true);             // ABL routine to get first level.
             if (!abortBedFind)
                 BedMappingWithABL(0);    // Bed map with ABL performed and transform of bed map points. 
-            if (!abortBedFind)
-                BedMappingWithABL(1);    // Bed map with ABL performed and transform of bed map points. 
+            //if (!abortBedFind)
+            //    BedMappingWithABL(1);    // Bed map with ABL performed and transform of bed map points. 
         }
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. 
@@ -122,7 +122,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.SetPositionLimits(BedFindParameters.RoughTouchMinZ, Z1.InitialConfiguration.MaxPositionLimit); // TODO: Alexi- Make a rough touch softlimit in bedfind params
 
             // Move to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: BedFindParameters.BedLevelingZSpeed);
+            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: MachineParameters.ZHomeSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -166,7 +166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             double sample = GetTouchSample();
 
-            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, MachineParameters.ZHomeSpeed);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -491,6 +491,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     });
             }
 
+            // Move Z to safe position.
+            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
             bool isZPhaseGTErrLimit = true;
             int iteration = 0;
             bool isIterLimitExceeded = false;
@@ -787,14 +797,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double xVal;
             double yVal = startY; ;
 
-            gpResults.ProbeMatrix *= -1;
-
             for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
             {
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {
-                    double[] tempPntDouble = { xVal, yVal, (gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
+                    double[] tempPntDouble = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + _currentToolhead.TriggerDistance) };
                     bmResults_B4Trans.Add(tempPntDouble);
 
                     xVal += xInc;
@@ -1077,14 +1085,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double xVal;
             double yVal = startY; ;
 
-            gpResults.ProbeMatrix *= -1;
+            //gpResults.ProbeMatrix *= -1;
 
             for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
             {
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {                    
-                    double[] tempPnt = { xVal, yVal, (gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
+                    double[] tempPnt = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
                     xVal += xInc;
@@ -1209,7 +1217,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             foreach (double[] point in headMap)
             {
                 // Store only the Z value in the grid.
-                bedMapGrid.Add(point[2]);
+                bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction. 
             }
 
             _currentToolhead._z.ErrorMap.currentHead = toolHead;

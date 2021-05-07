@@ -240,9 +240,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnConnect_Click(object sender, EventArgs e)
         {
-            // Just run for testing Delete
-            product.Trnsfm_ABL_Pnts_Test();
-
             //connect code here
             if (connected)
             {
