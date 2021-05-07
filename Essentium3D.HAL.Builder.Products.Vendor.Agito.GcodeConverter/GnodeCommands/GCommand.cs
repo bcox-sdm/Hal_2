@@ -357,7 +357,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
             else
             {
-                // Same as default which should be same as P0
+                // Same as default which should be same as S0
                 wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
                 wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
                 wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
