@@ -327,7 +327,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// </summary>
-        void BedMappingWithABL(int toolHead = 0, bool skipABLandDataTrans = false);
+        void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
         /// </summary>

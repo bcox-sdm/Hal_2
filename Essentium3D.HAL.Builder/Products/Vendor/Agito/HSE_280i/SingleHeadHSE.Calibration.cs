@@ -164,11 +164,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             if (Math.Abs(sample) > BedFindParameters.MaxZOffsetLimit)
             {
-                // Make an abort routine for this and put it here and everywhere else it needs to go!!!!!!!!!!!!!!!!!
+                AbortCalibrationRoutine();
+                string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
+                (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT, message));
+                return;
             }
 
             // Apply the offset 
-            ApplyZOffsets(sample); // Tripple check you are getting and applying the right Z offset in the right DIRECTION!!!
+            ApplyZOffsets(sample);
         }
         /// <summary>
         /// Triggers the Auto Bed Level routine
@@ -733,15 +736,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Bed map for given tool head and perform ABL as well. 
         /// </summary>
         /// <param name="toolHead"></param>
-        public virtual void BedMappingWithABL(int toolHead = 0, bool skipABLandDataTrans = false)
+        public virtual void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false)
         {
             _mreCalibration.Set();
 
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
-
             double startY = BedFindParameters.MappingGridStartY;
-            double startZ = BedFindParameters.MappingGridStartZ;
+            double startZ;
+
+            if (shortZStart)
+                startZ = BedFindParameters.MappingGridStartZShort;
+            else
+                startZ = BedFindParameters.MappingGridStartZTall;
 
             double minZ = BedFindParameters.MappingMinZ;
 
@@ -757,7 +764,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
 
             // Move Z to safe position.
-            ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.MappingGridStartZ, UserParameters.ZSpeed);
+            ToolHeads[toolHead].Z.MoveAbsolute(startZ, UserParameters.ZSpeed);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -1011,7 +1018,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double startX = ToolHeads[toolHead].MappingXStart;
 
             double startY = BedFindParameters.MappingGridStartY;
-            double startZ = BedFindParameters.MappingGridStartZ;
+            double startZ = BedFindParameters.MappingGridStartZTall;
 
             double minZ = BedFindParameters.MappingMinZ;
 

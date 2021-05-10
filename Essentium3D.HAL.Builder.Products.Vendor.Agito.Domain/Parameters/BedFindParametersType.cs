@@ -38,7 +38,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double MappingGridStartY { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double MappingGridStartZ { get; set; }
+        public double MappingGridStartZShort { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public double MappingGridStartZTall { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public double IncrementX { get; set; }
