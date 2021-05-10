@@ -1,4 +1,48 @@
 {
+  "RoughTouch_X_Pos": 400,
+  "RoughTouch_Y_Pos": 250,
+  "RoughTouch_Z_Pos": 25,
+  "RoughTouchMinZ": -5,
+  "BedLevelingErrorLimit": 0.5,
+  "MaxBedLevelingIterations": 8.0,
+  "BedLevelingZSpeed": 10.0,
+  "BedLevelingXYSpeed": 250.0,
+  "BedLevelMinZ": -15.0,
+  "BedLevelingZSafeDistance": 25.0,
+  "MaxZOffsetLimit": 25.0,
+  "MaxPhaseLimit": 8.0,
+  "ZTopoDisipationPos": 10.0,
+  "MappingMinZ": -4.0,
+  "ErrMapStartIndexT0": 1,
+  "ErrMapStartIndexT1": 1000,
+  "MappingGridStartY": 30.0,
+  "MappingGridStartZ": 10.0,
+  "IncrementX": 70.0,
+  "IncrementY": 90.0,
+  "GridN": [
+    9,
+    6
+  ],
+  "z1ScrewCrdnts": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "z2ScrewCrdnts": [
+    719.2,
+    902.3,
+    0.0
+  ],
+  "z3ScrewCrdnts": [
+    1438.5,
+    0.0,
+    0.0
+  ],
+  "h0inScrewCrdnts": [
+    264.23,
+    46.63,
+    0.0
+  ],
   "BedLevelPoints": [
     [
       60.0,
@@ -53,46 +97,6 @@
       0.001
     ]
   ],
-  "BedLevelingErrorLimit": 0.5,
-  "MaxBedLevelingIterations": 8.0,
-  "BedLevelingZSpeed": 10.0,
-  "BedLevelingXYSpeed": 250.0,
-  "BedLevelingZSafeDistance": 25.0,
-  "MaxZOffsetLimit": 25.0,
-  "MaxPhaseLimit": 8.0,
-  "z1ScrewCrdnts": [
-    0.0,
-    0.0,
-    0.0
-  ],
-  "z2ScrewCrdnts": [
-    719.2,
-    902.3,
-    0.0
-  ],
-  "z3ScrewCrdnts": [
-    1438.5,
-    0.0,
-    0.0
-  ],
-  "h0inScrewCrdnts": [
-    264.23,
-    46.63,
-    0.0
-  ],
-  "MappingGridStartY": 30.0,
-  "MappingGridStartZ": 10.0,
-  "IncrementX": 70.0,
-  "IncrementY": 90.0,
-  "GridN": [
-    9,
-    6
-  ],
-  "ZTopoDisipationPos": 10.0,
-  "MappingMinZ": -4.0,
-  "BedLevelMinZ": -15.0,
-  "ErrMapStartIndexT0": 1,
-  "ErrMapStartIndexT1": 1000,
   "BedMapResultsH0": [
     [
       50.0,
@@ -576,7 +580,5 @@
       480.0,
       0.7015
     ]
-  ],
-  "RoughTouch_X_Pos": 400,
-  "RoughTouch_Y_Pos": 250
+  ]
 }

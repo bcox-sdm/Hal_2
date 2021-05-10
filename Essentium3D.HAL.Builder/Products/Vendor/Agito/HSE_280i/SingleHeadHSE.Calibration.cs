@@ -88,23 +88,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
-
-        public virtual void BedFindCombined()
-        {
-            abortBedFind = false;
-
-            //ZhomeRoughTouch();      // Single rough touch with big Z offset to avoid collisions
-            //if (!abortBedFind)
-            //    AutoBedLevel(true);             // ABL routine to get first level.
-            if (!abortBedFind)
-                BedMappingWithABL(0);    // Bed map with ABL performed and transform of bed map points. 
-            //if (!abortBedFind)
-            //    BedMappingWithABL(1);    // Bed map with ABL performed and transform of bed map points. 
-        }
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. 
         /// </summary>
-        public virtual void ZhomeRoughTouch()
+        public virtual void ZHomeRoughTouch()
         {
             ActiveToolHeadId = 0;
             _mreCalibration.Set();
