@@ -90,6 +90,55 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             EnableDynamicJogLimits = true;
         }
 
+        public override void AutoBedLevel(bool runOnce = false)
+        {
+
+            EnableDynamicJogLimits = false;
+            IsABLActive = true;
+            _mreCalibration.Set();
+
+            LoadTriggerDist();
+            T0.TriggerDistance = triggerDist0;
+            T1.TriggerDistance = triggerDist1;
+
+            Logger.WriteLine($"Starting DualHead Homing");
+            X1.Enable();
+            Y1.Enable();
+            Z1.Enable();
+
+            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
+            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1 + MachineParameters.ToolHeadSafeDistance,
+                                 X1.InitialConfiguration.MaxPositionLimit);
+
+            Logger.WriteLine($"Parking T1");
+
+            Logger.WriteLine($"Moving Z down");
+            Z1.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            Logger.WriteLine($"Parking T1 X and Y");
+            T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (T1.IsInMotion || T1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            ActiveToolHeadId = 0;
+            base.AutoBedLevel(runOnce);
+
+            EnableDynamicJogLimits = true;
+        }
+
         public override void BedMapping(int toolHead = 0)
         {
 
@@ -134,6 +183,54 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ActiveToolHeadId = toolHead;
 
             base.BedMapping(toolHead);
+
+            EnableDynamicJogLimits = true;
+        }
+
+        public override void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false)
+        {
+
+            EnableDynamicJogLimits = false;
+            _mreCalibration.Set();
+
+            // Set trig distance.
+            LoadTriggerDist();
+            T0.TriggerDistance = triggerDist0;
+            T1.TriggerDistance = triggerDist1;
+
+            Logger.WriteLine($"Starting DualHead Homing");
+            X1.Enable();
+            Y1.Enable();
+            Z1.Enable();
+
+            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
+            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.InitialConfiguration.MaxPositionLimit);
+            // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences. 
+            if (toolHead > 0)
+                Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit + -2, Z1.InitialConfiguration.MaxPositionLimit);
+
+            Logger.WriteLine($"Moving Z down:{BedFindParameters.BedLevelingZSafeDistance}");
+
+            // Move unused head out of way.
+            ActiveToolHeadId = toolHead == 0 ? 1 : 0;
+            ZSpeed = UserParameters.ZSpeed;
+            MoveToPoint(
+                _currentToolhead._x.HomePosition,
+                _currentToolhead._y.HomePosition,
+                BedFindParameters.BedLevelingZSafeDistance, false);
+
+            while (_currentToolhead.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            // Set active toolhead back to the one being used for bed mapping.
+            ActiveToolHeadId = toolHead;
+
+            base.BedMappingWithABL(toolHead, shortZStart, skipABLandDataTrans);
 
             EnableDynamicJogLimits = true;
         }

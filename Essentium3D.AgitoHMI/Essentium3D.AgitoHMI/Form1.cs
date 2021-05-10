@@ -558,7 +558,7 @@ namespace Essentium3D.AgitoHMI
                     ToolheadDropdown.Invoke((MethodInvoker)delegate {
                         ToolheadDropdown.Enabled = false;
                     });
-                    product.StartABL();
+                    product.AutoBedLevel(true);
                     ToolheadDropdown.Invoke((MethodInvoker)delegate {
                         ToolheadDropdown.Enabled = true;
                     });
@@ -575,7 +575,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
-            Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
+            Task.Run(() => product.BedMappingWithABL(product.ActiveToolHeadId, true));
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)

@@ -7,7 +7,7 @@
   "MaxBedLevelingIterations": 8.0,
   "BedLevelingZSpeed": 10.0,
   "BedLevelingXYSpeed": 250.0,
-  "BedLevelMinZ": -15.0,
+  "BedLevelMinZ": -25.0,
   "BedLevelingZSafeDistance": 25.0,
   "MaxZOffsetLimit": 25.0,
   "MaxPhaseLimit": 8.0,
@@ -16,7 +16,8 @@
   "ErrMapStartIndexT0": 1,
   "ErrMapStartIndexT1": 1000,
   "MappingGridStartY": 30.0,
-  "MappingGridStartZ": 10.0,
+  "MappingGridStartZTall": 10.0,
+  "MappingGridStartZShort": 3.0,
   "IncrementX": 70.0,
   "IncrementY": 90.0,
   "GridN": [
@@ -47,27 +48,27 @@
     [
       60.0,
       30.0,
-      25.0
+      15.0
     ],
     [
       690.0,
       30.0,
-      25.0
+      15.0
     ],
     [
       375.0,
       250.0,
-      25.0
+      15.0
     ],
     [
       690.0,
       470.0,
-      25.0
+      15.0
     ],
     [
       60.0,
       470.0,
-      25.0
+      15.0
     ]
   ],
   "BedLevelResults": [
