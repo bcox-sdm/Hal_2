@@ -15,11 +15,19 @@ namespace Essentium3D.Agito.Core.Features
         {
             lock(lockMe)
             {
-                while(this.FreeSpace < TotalBufferSpace)
+                int iterations = 0;
+                int maxIterations = 5;
+                bool emptyBuffer = false;
+                while(!emptyBuffer && (iterations <= maxIterations))
                 {
                     using (StreamWriter w = File.AppendText($"{LogFilePath}{LogFileName}"))
                     {
                         string rawMessage = Upload();
+                        if(rawMessage == "0,0")
+                        {
+                            emptyBuffer = true;
+                            return;
+                        }
                         List<string> message_split = new List<string>(rawMessage.Split(','));
                         int nMessages = int.Parse(message_split[0]);
                         message_split.RemoveAt(0);
@@ -36,6 +44,7 @@ namespace Essentium3D.Agito.Core.Features
                             w.WriteLine($"{_timeStamp}," + string.Join($",", msg));
                         }
                     }
+                    iterations++;
                 }
             }
             

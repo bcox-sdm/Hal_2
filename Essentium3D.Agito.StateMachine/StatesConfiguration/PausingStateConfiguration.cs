@@ -49,17 +49,17 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             _product.PushPrintState();
             Logger.WriteLine("State Saved");
-            
+
             _product.StopAll();
-            
+
             // Park everything after pausing print
-            
+
             SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
 
             double parkZSpeed = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
 
             _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z], parkZSpeed);
-            
+
             SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
 
             foreach (IToolHeadHSE t in _product.ToolHeads)
