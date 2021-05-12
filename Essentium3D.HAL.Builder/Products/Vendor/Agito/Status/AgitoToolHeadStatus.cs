@@ -48,7 +48,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         public IStatusItem<double> Speed => new AgitoStatusItem<double>(_toolHead._x, "Vel[1]", x =>Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 
-        public IStatusItem<double> KValue { get; private set; } 
+        public IStatusItem<double> KValue { get; private set; }
 
         private readonly AgitoToolhead _toolHead;
 
@@ -67,10 +67,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             PositionY = new AgitoStatusItem<double>(_toolHead._y, "Pos", x => _toolHead._y.ConvertToUserUnits(x));
             PositionZ = new AgitoStatusItem<double>(_toolHead._z, "Pos", x =>_toolHead._z.ConvertToUserUnits(x));
             PositionE = new AgitoStatusItem<double>(_toolHead._extruder, "Pos", x => _toolHead._extruder.ConvertToUserUnits(x));
-            VelX = new AgitoStatusItem<double>(_toolHead._x, "Vel[1]", x =>_toolHead._x.ConvertToUserUnits(x));
-            VelY = new AgitoStatusItem<double>(_toolHead._y, "Vel[1]", x => _toolHead._y.ConvertToUserUnits(x));
-            VelZ = new AgitoStatusItem<double>(_toolHead._z, "Vel[1]", x =>_toolHead._z.ConvertToUserUnits(x));
-            VelE = new AgitoStatusItem<double>(_toolHead._extruder, "Vel[1]", x =>  _toolHead._extruder.ConvertToUserUnits(x));
+            VelX = new AgitoStatusItem<double>(_toolHead._x, "Vel[3]", x =>_toolHead._x.ConvertToUserUnits(x));
+            VelY = new AgitoStatusItem<double>(_toolHead._y, "Vel[3]", x => _toolHead._y.ConvertToUserUnits(x));
+            VelZ = new AgitoStatusItem<double>(_toolHead._z, "Vel[3]", x =>_toolHead._z.ConvertToUserUnits(x));
+            VelE = new AgitoStatusItem<double>(_toolHead._extruder, "Vel[3]", x =>  _toolHead._extruder.ConvertToUserUnits(x));
             HTemperature = new AgitoStatusItem<double>(_toolHead._x.Messenger, _toolHead._heater.Reg_Temperature.ToString(), x => x * AuxiliaryConstants.milliC_TO_C_MULTIPLIER);
             HTargetTemperature = new AgitoStatusItem<double>(_toolHead._x.Messenger, _toolHead._heater.Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.milliC_TO_C_MULTIPLIER);
             HEnable = new AgitoStatusItem<ON_OFF>(_toolHead._heater, "MotorOn", x => (ON_OFF)x);
