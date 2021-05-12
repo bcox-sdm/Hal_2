@@ -236,7 +236,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.BedPlanarizationPoints = ((SingleHeadHSE) _product).BedMappingPoints.Clone();
             im.BedPlanarizationResult = ((SingleHeadHSE)_product).BedMappingResults.Clone();
-            
+
             im.AxeZ2Status = AxesStatus.Synchronized_motion;
             im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
@@ -465,7 +465,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("EndUtilityMode in correct state");
-                
+
                 Task.Run(() =>
                 {
                     _product.ResetLatchedErrors();
@@ -932,7 +932,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             _product.CurrentToolHead.PartFan.DutyCycle = (int)Math.Round(percentage);
         }
-        
+
         /// <summary>
         /// Controls slow sleep ABL on AMC, unused in AGITO
         /// </summary>
@@ -983,7 +983,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="position"></param>
         public void SetParkPositionX(double position)
@@ -1001,7 +1001,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="position"></param>
         public void SetParkPositionY(double position)
@@ -1019,7 +1019,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="position"></param>
         public void SetParkPositionZ(double position)
@@ -1037,7 +1037,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="position"></param>
         public void SetParkPositionE(double position)
@@ -1097,7 +1097,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
 
             // serialize JSON directly to a file
-            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.MachineParameters, Formatting.Indented));
         }
 
