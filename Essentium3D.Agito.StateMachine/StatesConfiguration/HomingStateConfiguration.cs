@@ -6,6 +6,7 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
@@ -41,6 +42,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
+                ((SingleHeadHSE)_product).GoodStateFlag = false;
+
                 if (!_product.IsSynchronized)
                 {
                     Logger.WriteLine("Homing Sequence was not successful! Axes not synced");
@@ -89,7 +92,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             Logger.WriteLine("In Homing OnExit");
-            
+
             _product.Halt();
         }
     }
