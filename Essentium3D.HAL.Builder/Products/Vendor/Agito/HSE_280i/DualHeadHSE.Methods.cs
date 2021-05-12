@@ -108,7 +108,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
             X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.InitialConfiguration.MaxPositionLimit);
-            // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences. 
+            // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences.
             if(toolHead > 0)
                 Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit + -2, Z1.InitialConfiguration.MaxPositionLimit);
 
@@ -129,7 +129,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             if (_mreCalibration.WaitOne(100) == false)
                 return;
-            
+
             // Set active toolhead back to the one being used for bed mapping.
             ActiveToolHeadId = toolHead;
 
@@ -139,9 +139,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         private void LoadTriggerDist()
-        {   
-            MachineParametersType machineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}"));
-            
+        {
+            MachineParametersType machineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}"));
+
             triggerDist0 = machineParameters.TriggerDistance_T0;
             triggerDist1 = machineParameters.TriggerDistance_T1;
 
