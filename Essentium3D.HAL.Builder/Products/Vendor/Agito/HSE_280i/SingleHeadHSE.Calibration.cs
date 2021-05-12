@@ -171,7 +171,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Apply the offset 
-            ApplyZOffsets(sample);
+            double[] zOffsets = { -sample, 0, 0 };
+            ApplyZOffsets(zOffsets);
         }
         /// <summary>
         /// Triggers the Auto Bed Level routine
@@ -700,28 +701,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double newZ2offset = currentZ2offset + z_offsets[1];
             double newZ3offset = currentZ3offset + z_offsets[2];
             SyncAxes_SetOffsets(newZ2offset, newZ3offset);
-        }
-        /// <summary>
-        /// Used for only applying Z offset to Z1 axis.
-        /// </summary>
-        /// <param name="z1_offset"></param>        
-        public void ApplyZOffsets(double z1_offset)
-        {
-
-            //Update Machine Parameters
-            MachineParameters.ZHomePosition -= Math.Round(z1_offset, 3);
-            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + 5, 0); // Set Z max limit to ZHome + 5mm.
-
-            // serialize JSON directly to a file
-            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
-            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
-
-            // Update limits
-            SetDefaultLimits();
-
-            Z1.Disable();
-            Z1.SetPosition(Z1.Position - z1_offset);
-            Z1.Enable();
         }
 
         private double _totalProbeSamples = 1;

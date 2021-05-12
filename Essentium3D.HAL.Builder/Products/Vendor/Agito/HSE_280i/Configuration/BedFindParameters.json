@@ -2,7 +2,7 @@
   "RoughTouch_X_Pos": 400,
   "RoughTouch_Y_Pos": 250,
   "RoughTouch_Z_Pos": 25,
-  "RoughTouchMinZ": -5,
+  "RoughTouchMinZ": -25,
   "BedLevelingErrorLimit": 0.5,
   "MaxBedLevelingIterations": 8.0,
   "BedLevelingZSpeed": 10.0,

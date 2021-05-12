@@ -52,7 +52,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.TriggerDistance = triggerDist0;
             T1.TriggerDistance = triggerDist1;
 
-            Logger.WriteLine($"Starting DualHead Homing");
+            Logger.WriteLine($"Starting Auto Bed Level");
             X1.Enable();
             Y1.Enable();
             Z1.Enable();
@@ -90,6 +90,53 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             EnableDynamicJogLimits = true;
         }
 
+        public override void ZHomeRoughTouch()
+        {
+
+            EnableDynamicJogLimits = false;
+            _mreCalibration.Set();
+
+            LoadTriggerDist();
+            T0.TriggerDistance = triggerDist0;
+            T1.TriggerDistance = triggerDist1;
+
+            Logger.WriteLine($"Starting Z Home Rough Touch");
+            X1.Enable();
+            Y1.Enable();
+            Z1.Enable();
+
+            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
+            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1 + MachineParameters.ToolHeadSafeDistance,
+                                 X1.InitialConfiguration.MaxPositionLimit);
+
+            Logger.WriteLine($"Parking T1");
+
+            Logger.WriteLine($"Moving Z down");
+            Z1.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: MachineParameters.ZHomeSpeed);
+            while (Z1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            Logger.WriteLine($"Parking T1 X and Y");
+            T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (T1.IsInMotion || T1.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
+            ActiveToolHeadId = 0;
+            base.ZHomeRoughTouch();
+
+            EnableDynamicJogLimits = true;
+        }
         public override void AutoBedLevel(bool runOnce = false)
         {
 
@@ -101,7 +148,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.TriggerDistance = triggerDist0;
             T1.TriggerDistance = triggerDist1;
 
-            Logger.WriteLine($"Starting DualHead Homing");
+            Logger.WriteLine($"Starting Auto Bed Level");
             X1.Enable();
             Y1.Enable();
             Z1.Enable();
