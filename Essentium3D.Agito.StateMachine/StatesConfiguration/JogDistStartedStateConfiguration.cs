@@ -82,6 +82,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In JogDistDoorOpen OnExit");
 
             _product.Halt();
+
+            Thread.Sleep(100);
+
+            _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - _product.MachineParameters.ToolHeadSafeDistance);
+            _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + _product.MachineParameters.ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
         }
 
     }
