@@ -51,6 +51,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.Jog(_axisId, JogType.DISTANCE, _direction);
                 //Wait for the messages to be received
                 Thread.Sleep(50);
+
                 while (_product.IsJogging(_axisId))
                 {
                     Thread.Sleep(5);

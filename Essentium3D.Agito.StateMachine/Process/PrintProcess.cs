@@ -181,7 +181,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public bool CanRestoreJson(string filename = "AgitoProcessStateSave.json")
         {
-            return File.Exists(filename) && ((SingleHeadHSE) _product).GoodStateFlag;
+            return File.Exists(filename) && ((SingleHeadHSE) _product).GoodStateFlag && _product.IsSynchronized;
         }
 
         public void DeleteJson(string filename = "AgitoProcessStateSave.json")
@@ -264,8 +264,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.SafetyDoor = _safetyDoor;
 
-            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR);
-            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors == HSE_AxisErrorCodes.POSITION_ERROR) ? AxesErrorEnum.Position_following_error : 0;
+            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR));
+            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR)) ? AxesErrorEnum.Position_following_error : 0;
 
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
@@ -1250,6 +1250,26 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void DisconnectIOBoard()
         {
             _IOBoardHandler.Disconnect();
+        }
+
+        public int IsExtruderJammed()
+        {
+            bool e0Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[0].E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR);
+            bool e1Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[1].E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR);
+
+            switch (e0Jammed)
+            {
+                case false when !e1Jammed:
+                    return -1;
+                case true when !e1Jammed:
+                    return 0;
+                case false when e1Jammed:
+                    return 1;
+                case true when e1Jammed:
+                    return 2;
+            }
+
+            return -1;
         }
 
         /// <summary>
