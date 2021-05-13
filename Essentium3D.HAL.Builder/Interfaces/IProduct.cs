@@ -301,9 +301,17 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
         /// <summary>
-        /// Starts Auto Bed Level Routine
+        /// Starts the rough touch Routine 
+        /// </summary>
+        void ZHomeRoughTouch();
+        /// <summary>
+        /// Starts Auto Bed Level Routine  DEPRECATED
         /// </summary>
         void StartABL();
+        /// <summary>
+        /// Starts Auto Bed Level Routine 
+        /// </summary>
+        void AutoBedLevel(bool runOnce = false);
         /// <summary>
         /// Enables or disables topo
         /// </summary>
@@ -313,9 +321,13 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         double TopoDisipationDistance { get; set; }
         /// <summary>
-        /// Starts Bed Mapping Routine in grid based on config file.
+        /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// </summary>
         void BedMapping(int toolHead = 0);
+        /// <summary>
+        /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
+        /// </summary>
+        void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false);
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
         /// </summary>

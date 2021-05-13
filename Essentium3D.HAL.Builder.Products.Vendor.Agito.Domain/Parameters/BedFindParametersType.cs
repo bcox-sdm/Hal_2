@@ -12,6 +12,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public double RoughTouch_Y_Pos { get; set; }
         [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_Z_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
         public double BedLevelingErrorLimit { get; set; }
 
         [JsonProperty(Required = Required.Always)]
@@ -36,7 +38,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double MappingGridStartY { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double MappingGridStartZ { get; set; }
+        public double MappingGridStartZShort { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public double MappingGridStartZTall { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public double IncrementX { get; set; }
@@ -49,7 +54,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public double ZTopoDisipationPos { get; set; }
-
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouchMinZ { get; set; }
         [JsonProperty(Required = Required.Always)]
         public double MappingMinZ { get; set; }
         [JsonProperty(Required = Required.Always)]
@@ -74,13 +80,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public List<float[]> BedLevelPoints { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public List<float[]> BedLevelResults { get; set; }
+        public List<double[]> BedLevelResults { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public List<float[]> BedMapResultsH0 { get; set; }
+        public List<double[]> BedMapResultsH0 { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public List<float[]> BedMapResultsH1 { get; set; }
+        public List<double[]> BedMapResultsH1 { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
