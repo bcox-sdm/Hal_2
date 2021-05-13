@@ -83,7 +83,7 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
-        
+
         public Form1()
         {
             InitializeComponent();
@@ -138,7 +138,7 @@ namespace Essentium3D.AgitoHMI
                 $"LOCATION: {e.Location}\n" +
                 $"DESCRIPTION: \n {e.Message}";
             string title = $"Critical Event: {e.Event}";
-            
+
             DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, (MessageBoxOptions)0x40000);
             if (result == DialogResult.OK)
             {
@@ -380,7 +380,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine(ex.ToString());
             }
-            
+
         }
 
         private void btnZero_Click(object sender, EventArgs e)
@@ -480,7 +480,7 @@ namespace Essentium3D.AgitoHMI
                             {
                                 product.MCodeFFRequest = false;
                             }
-                            
+
                             Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
                         }
                         catch (Exception ex)
@@ -570,7 +570,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine("ABL not supported on toolheads other than T0, please select T0");
             }
-            
+
             // reset adjustments
             lbTotalAdjustment.Text = "0";
         }
@@ -694,7 +694,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine(ex.Message);
             }
-            
+
         }
 
         private void btnSyncAbort_Click(object sender, EventArgs e)
@@ -831,7 +831,7 @@ namespace Essentium3D.AgitoHMI
                     debugText.SelectionStart = debugText.Text.Length;
                     debugText.ScrollToCaret();
                 }
-                
+
                 if (product?.ToolHeads?.Count >= 2 && product.IsConnected && connected)
                 {
                     X1Val.Text = $@"{statusT1.PositionX.Value}";
@@ -888,7 +888,7 @@ namespace Essentium3D.AgitoHMI
                         else
 
                             lbFeedrate.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHeadId].Speed.Value}";
-                        
+
                     });
 
                     lbFeedrateOverride.Invoke((MethodInvoker)delegate ()
@@ -914,7 +914,7 @@ namespace Essentium3D.AgitoHMI
                             default:
                                 break;
                         }
-                        
+
                     });
 
                     //Sensors
@@ -951,7 +951,7 @@ namespace Essentium3D.AgitoHMI
                         if (!_UIbuttonsStatus)
                             EnableUIButtons(true);
                     }
-                    // Update topo buttons 
+                    // Update topo buttons
                     //CheckTopoState();
 
                 }
@@ -965,7 +965,7 @@ namespace Essentium3D.AgitoHMI
             }
             catch (Exception ex)
             {
-                
+
             }
         }
 
@@ -1234,7 +1234,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CALIBRATION_PARAMS}";
+            string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CALIBRATION_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(product.CalibrationParameters, Formatting.Indented));
         }
 
@@ -1260,7 +1260,7 @@ namespace Essentium3D.AgitoHMI
         private void rbtnEnableTopo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableTopo.Checked)
-                product.TopoEnable = TopoState.Enabled; 
+                product.TopoEnable = TopoState.Enabled;
         }
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
@@ -1410,7 +1410,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine(ex.ToString());
             }
         }
-        
+
         private void btnSaveOffsets_Click(object sender, EventArgs e)
         {
             (product as SingleHeadHSE)?.SaveOffsets((double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text)));

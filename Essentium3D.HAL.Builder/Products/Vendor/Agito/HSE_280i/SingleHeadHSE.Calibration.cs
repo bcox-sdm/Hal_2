@@ -28,13 +28,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
 
-        bool abortBedFind = false;
-
         public void AbortCalibrationRoutine()
         {
             _mreCalibration.Reset();
-
-            abortBedFind = true;  // Skip the rest of the functions. 
 
             // Reset position limits if aborted.
             SetDefaultLimits();
@@ -89,7 +85,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
         /// <summary>
-        /// Triggers ZhomeRoughTouch routine. 
+        /// Triggers ZhomeRoughTouch routine.
         /// </summary>
         public virtual void ZHomeRoughTouch()
         {
@@ -190,7 +186,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
-            // Open up negative position limit on Z axis during ABL. 
+            // Open up negative position limit on Z axis during ABL.
             Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
 
             // Notify HMI to update view
@@ -331,7 +327,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 BedLeveler bedLeveler = new BedLeveler();
 
-                // Read in Z screw coordinates, used for Z offset calculation. 
+                // Read in Z screw coordinates, used for Z offset calculation.
                 List<Vector3> screwCrdnts = new List<Vector3>();
                 screwCrdnts.Add(new Vector3(BedFindParameters.z1ScrewCrdnts[0], BedFindParameters.z1ScrewCrdnts[1], BedFindParameters.z1ScrewCrdnts[2]));
                 screwCrdnts.Add(new Vector3(BedFindParameters.z2ScrewCrdnts[0], BedFindParameters.z2ScrewCrdnts[1], BedFindParameters.z2ScrewCrdnts[2]));
@@ -352,7 +348,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return;
                 }
 
-                // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out. 
+                // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out.
                 isZPhaseGTErrLimit = Math.Abs(z_offsets[0]) > BedFindParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[1]) > BedFindParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[2]) > BedFindParameters.BedLevelingErrorLimit;
@@ -391,7 +387,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             BedFindParameters.BedLevelResults = blResults;
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
             // Move back to home position before exiting.
@@ -674,7 +670,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller2.GetRegister<int>(Controller102_Registers.OFFSET_Z3))}");
         }
         /// <summary>
-        /// Used for applying Z offsets to all 3 z motors. 
+        /// Used for applying Z offsets to all 3 z motors.
         /// </summary>
         /// <param name="z_offsets"></param>
         public void ApplyZOffsets(double[] z_offsets)
@@ -689,7 +685,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + 5, 0); // Set Z max limit to ZHome + 5mm.
 
             // serialize JSON directly to a file
-            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
 
             // Update limits
@@ -986,7 +982,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return transPntsList;
         }
         /// <summary>
-        /// Bed map for given tool head in a grid based on config parameters. 
+        /// Bed map for given tool head in a grid based on config parameters.
         /// </summary>
         /// <param name="toolHead"></param>
         public virtual void BedMapping(int toolHead = 0)
@@ -1012,7 +1008,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
-            
+
             // Move Z to safe position.
             ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
             while (Z1.IsInMotion)
@@ -1023,10 +1019,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            // Start grid point aquisition. 
+            // Start grid point aquisition.
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false,"",true);
 
-            // Move Z down to avoid collision with calibration sensor. 
+            // Move Z down to avoid collision with calibration sensor.
             ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
             while (Z1.IsInMotion)
             {
@@ -1082,13 +1078,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
                 return;
             }
-            
+
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            TopoDataWrite(toolHead); // Stores the new bed map data on the controller. 
-        } 
+            TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
+        }
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
@@ -1169,7 +1165,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             List<double[]> headMap;
             int tableStartIndex;
-            // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
+            // The trigger distance was already taken care of when storing the map in the Json, do not reapply.
             if (toolHead == 0)
             {
                 headMap = currentBedFindParams.BedMapResultsH0;
@@ -1472,7 +1468,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
-        /// Returns the current progress of 
+        /// Returns the current progress of
         /// </summary>
         public double CalibrationProgress => ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
 
@@ -1875,7 +1871,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mreCalibration.WaitOne(100))
                 return (-1, -1, -1);
-            
+
             // Y linear probe
             _currentCalibrationStage = 1;
 
@@ -1888,9 +1884,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double xMaxZ = xResult.Select(p => p.Item3).Max();
             double yMaxZ = yResult.Select(p => p.Item3).Max();
             double maxSample = Math.Max(xMaxZ, yMaxZ);
-            
+
             double xc, yc;
-            
+
             // search for edges
             List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
             List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
@@ -2106,7 +2102,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     default:
                         throw new ArgumentOutOfRangeException();
                 }
-                
+
                 _toolHeads[0]._heater.Disable();
 
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
@@ -2245,7 +2241,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
 
             ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
-            
+
             toolHeadConfig.Offset_X = offsets.Item1;
             toolHeadConfig.Offset_Y = offsets.Item2;
             toolHeadConfig.Offset_Z = offsets.Item3;
@@ -2254,7 +2250,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public double TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
         {
@@ -2424,14 +2420,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (!_mreCalibration.WaitOne(100))
                     return double.NaN;
             }
-            
+
             Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchSample:F3} = {calSample - touchSample:F3}");
 
             return touchSample - calSample;
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         public double TriggerDistanceCalibration(int toolHead = -1)
         {

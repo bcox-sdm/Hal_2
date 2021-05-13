@@ -22,8 +22,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     public partial class SingleHeadHSE : IBuilder
     {
         #region Config Files Namespaces
-        private string configFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}";
-        private string axisFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
+        private string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
+        private string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
         private string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
         //private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
         //private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
@@ -34,7 +34,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
         public CNCParametersType CNCParameters { get; set; }
-        
+
 
         /// <summary>
         /// Calls the build sequence to configure the product from the configuration files
@@ -68,14 +68,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //Messenger2.MessageErrorEvent += _OnAgitoError;
 
         }
-        
+
         public static void Messenger0_MessageErrorEvent(object sender, string error)
         {
             Logger.WriteLine($"MessageErrorEvent_101: {error}");
             Logger.WriteLine("-----------------------------");
 
         }
-        
+
         public static void Messenger2_MessageErrorEvent(object sender, string error)
         {
             Logger.WriteLine($"MessageErrorEvent_103: {error}");
