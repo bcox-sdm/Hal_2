@@ -22,6 +22,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register CncMotionMode { get; set; }
         public Register CncRatio { get; set; }
         public Register CncKValue { get; set; }
+        public Register JamDetectionCounter { get; set; }
 
         private Queue<int> SavedRegisterValues;
         public double HomePosition { get; set; }
@@ -46,6 +47,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             Registers.Add(CncMotionMode);
             Registers.Add(CncRatio);
             Registers.Add(CncKValue);
+            Registers.Add(JamDetectionCounter);
             if ((Registers.Count == 0) || (Registers.FindAll(reg => reg == null).Any()))
             {
                 //TODO: Create Exception for product or HAL builder
@@ -99,5 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
                 Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)ExtruderMotionModeType.SYNC);
             }
         }
+
+        public void ResetJamCounter() => Messenger.SetRegister<int>(JamDetectionCounter.ToString(), 0);
     }
 }

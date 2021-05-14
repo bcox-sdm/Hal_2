@@ -137,6 +137,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             E0.CncRatio = new Register(Controller101_Registers.EXTRUDER_RATIO_E0);
             E0.CncSpeed = new Register(Controller101_Registers.EXTRUDER_SPEED_E0);
             E0.CncSynchronizationEnabled = new Register(Controller101_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.JamDetectionCounter = new Register(Controller101_Registers.JAM_DETECTION_COUNTER_E0);
             E0.SetRegisters();
 
             H0.Reg_AboveTemperature = new Register(Controller101_Registers.ABOVE_TEMPERATURE_H0);

@@ -3,5 +3,7 @@
   "TimeOut_ResetAxis": 800,
   "TimeOut_Desync": 600,
   "TimeOut_ResetPrograms": 8000,
-  "EnableVersionCheck": true
+  "EnableVersionCheck": true,
+  "JamCounterThreshold": 10,
+  "JamTimePeriod":  10 
 }
