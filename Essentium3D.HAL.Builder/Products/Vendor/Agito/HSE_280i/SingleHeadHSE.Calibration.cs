@@ -682,7 +682,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             MachineParameters.ZHomePosition += Math.Round(z_offsets[0], 3);
             MachineParameters.PhaseZ2 += Math.Round(z_offsets[1], 3);
             MachineParameters.PhaseZ3 += Math.Round(z_offsets[2], 3);
-            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + 5, 0); // Set Z max limit to ZHome + 5mm.
+            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + MachineParameters.ZMaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
 
             // serialize JSON directly to a file
             string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";

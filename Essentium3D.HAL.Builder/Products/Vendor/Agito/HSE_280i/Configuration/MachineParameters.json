@@ -6,6 +6,7 @@
   "SkipSyncedZHome": false,
   "ZMinLimit": -5.0,
   "ZMaxLimit": 620.0,
+  "ZMaxLimOffset": 5.0,
   "TouchFastSpeed": 5.0,
   "TouchLowSpeed": 1.0,
   "TriggerDistance_T0": 0.3,
