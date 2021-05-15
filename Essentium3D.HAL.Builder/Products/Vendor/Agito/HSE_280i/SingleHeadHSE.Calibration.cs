@@ -42,6 +42,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StartTouchRoutine(int toolHead = -1)
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Touch Routine";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
@@ -60,6 +69,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
         public void StartCalibrationTouchRoutine()
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Cal Touch Routine";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
             Controller0.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
@@ -2080,6 +2099,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <returns>(x, y,z) offsets</returns>
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Auto Cal Routine";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return (-1, -1, -1);
+            }
+
             _mreCalibration.Set();
             try
             {
