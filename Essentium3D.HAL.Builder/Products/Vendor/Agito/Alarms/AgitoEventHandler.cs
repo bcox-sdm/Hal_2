@@ -38,6 +38,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         private CNC _cnc;
         private readonly List<Controller> _controllers;
         private readonly IProduct _product;
+        private int _jamTimerStart;
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
@@ -217,6 +218,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                     Location = $"ToolHead {thAlarm.ID}.Extruder ";
                     sbMessage.AppendLine($"Current is limited due saturation");
                 }
+
+                if (thAlarm.HozzleSafety.Value)
+                {
+                    Events |= HSE_Events.HOZZLE_SAFETY_BOARD;
+                    StringBuilder sb = new StringBuilder();
+                    sb.Append($"Hozzle {thAlarm.ID}");
+                    Location = sb.ToString();
+                    sbMessage.AppendLine("Hozzle Temperature read is out of limits or disconnected");
+                }
+
+                if (_jamTimerStart == 0)
+                {
+                    if(thAlarm.JammingCounter.Value > 0)
+                        _jamTimerStart = DateTime.Now.Second;
+                }
+                else
+                {
+                    if ((DateTime.Now.Second - _jamTimerStart) >= Configuration.JamTimePeriod)
+                    {
+                        if (thAlarm.JammingCounter.Value >= Configuration.JamCounterThreshold)
+                            Events |= HSE_Events.EXTRUDER_JAM_DETECTION;
+                        //Restart Timer
+                        _jamTimerStart = 0;
+                        //Restart Jam Counter On Controller
+                        _toolHeads.ForEach(th => th._extruder.ResetJamCounter());
+                    }
+                }
             }
 
             if (SyncAxesAlarms.isAxisError)
@@ -257,14 +285,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 sbMessage.AppendLine("Low Pressure detected on Vacuum Bed");
             }
 
-            if (ToolHeadAlarmsList.Any(t => t.HozzleSafety.Value))
-            {
-                Events |= HSE_Events.HOZZLE_SAFETY_BOARD;
-                StringBuilder sb = new StringBuilder();
-                ToolHeadAlarmsList.FindAll(t => t.HozzleSafety.Value).ForEach(t => sb.Append($"Hozzle {t.ID}"));
-                Location = sb.ToString();
-                sbMessage.AppendLine("Hozzle Temperature read is out of limits or disconnected");
-            }
 
             if (CheckEStop())
             {

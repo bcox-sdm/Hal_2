@@ -57,6 +57,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public IStatusItem<CiStatus_1> CiStatus_1_E { get; private set; }
         public IStatusItem<CiStatus_1> CiStatus_1_H { get; private set; }
 
+        public IStatusItem<int> JammingCounter { get; private set; }
+
 
         private readonly AgitoToolhead _toolHead;
 
@@ -100,7 +102,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead._extruder, "CIStatus[1]", x => (CiStatus_1)x);
             CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead._heater, "CIStatus[1]", x => (CiStatus_1)x);
 
-
+            JammingCounter = new AgitoStatusItem<int>(_toolHead._extruder, _toolHead._extruder.JamDetectionCounter.Mnemonic, x => (int)x);
         }
 
         public List<IStatusItemBase> CreateStatusList()
@@ -126,6 +128,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 CiStatus_1_Y,
                 CiStatus_1_E,
                 CiStatus_1_H,
+                JammingCounter
             };
             if (EnableZMonitor)
             {

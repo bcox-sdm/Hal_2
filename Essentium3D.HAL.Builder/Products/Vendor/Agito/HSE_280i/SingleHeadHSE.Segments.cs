@@ -36,6 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Downloading Segments...");
             FillBuffer(ProductParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+            _toolHeads.ForEach(t => t._extruder.ResetJamCounter());
             Controller0.CNCA.Start();
             Controller0.CNCA.Unpause();
         }
@@ -90,7 +91,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Buffer Preparation (without clear)
             Controller0.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             _toolHeads.ForEach(t => t._extruder.Enable());
-
+            _toolHeads.ForEach(t => t._extruder.ResetJamCounter());
             Controller0.CNCA.Start();
 
             //if (lastMovingSegment != null)

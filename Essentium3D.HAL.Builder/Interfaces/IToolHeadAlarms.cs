@@ -19,5 +19,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         bool isAxisError { get; }
         bool EnableZMonitor { get; }
+
+        IStatusItem<int> JammingCounter { get; }
     }
 }
