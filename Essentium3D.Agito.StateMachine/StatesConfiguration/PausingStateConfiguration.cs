@@ -50,7 +50,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product.PushPrintState();
             Logger.WriteLine("State Saved");
 
+            // Some sleeps around the stop to settle the motors
+
+            Thread.Sleep(500);
+
             _product.StopAll();
+
+            Thread.Sleep(500);
 
             // Park everything after pausing print
 
@@ -58,9 +64,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             double parkZSpeed = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
 
-            _product.CurrentToolHead.Z.MoveRelative(Directions.POSITIVE, _product.CurrentToolHead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z], parkZSpeed);
+            double parkZRelativeMove = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int) ParkArgs.Z] < 5.0 ? 5.0 : _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z];
 
-            SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
+            _product.ToolHeads[0].Z.MoveRelative(Directions.POSITIVE, parkZRelativeMove, parkZSpeed);
+
+            SpinWait.SpinUntil(() => !_product.ToolHeads[0].Z.IsInMotion, 10 * 1000);
+
+            // Sleep here to settle Z axis if we do a small motion
+
+            Thread.Sleep(500);
 
             foreach (IToolHeadHSE t in _product.ToolHeads)
             {
