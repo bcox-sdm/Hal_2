@@ -73,6 +73,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     return;
                 }
 
+                _product.SetHomePositions();
                 _product.CheckSystem();
             }
             catch (Exception e)

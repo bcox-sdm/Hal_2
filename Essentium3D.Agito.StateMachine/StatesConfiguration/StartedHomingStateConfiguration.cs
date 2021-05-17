@@ -112,6 +112,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     return;
                 }
 
+                _product.SetHomePositions();
                 _product.CheckSystem();
 
                 InitialHomeComplete = true;

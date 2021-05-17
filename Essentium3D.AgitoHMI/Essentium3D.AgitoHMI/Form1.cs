@@ -326,7 +326,7 @@ namespace Essentium3D.AgitoHMI
                 }
             });
 
-            
+            product.SetHomePositions(); //Home and SetOffsets
 
             LimitValue.Text = "Default";
             product.ToolHeads[0].X.SetPositionLimits(-5, 750);
