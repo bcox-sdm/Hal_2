@@ -2,6 +2,8 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
+using Essentium3D.HAL.Builder.Domain;
 using Newtonsoft.Json;
 using System.IO;
 using System.Threading;
@@ -12,6 +14,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     {
         public override void Park(ParkOptions parkOption = ParkOptions.Purge)
         {
+            if (!IsSynchronized)
+            {
+                string location = "Park";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
             // Retract
             double eSpeed = ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ESpeed];
             ToolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
@@ -43,6 +53,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         double triggerDist0, triggerDist1;
         public override void StartABL()
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Auto Bed Level";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
 
             EnableDynamicJogLimits = false;
             IsABLActive = true;
@@ -92,6 +111,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void ZHomeRoughTouch()
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Z Home Rough Touch";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
 
             EnableDynamicJogLimits = false;
             _mreCalibration.Set();
@@ -139,6 +167,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
         public override void AutoBedLevel(bool runOnce = false)
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Auto Bed Level";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
 
             EnableDynamicJogLimits = false;
             IsABLActive = true;
@@ -188,6 +225,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void BedMapping(int toolHead = 0)
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Bed Mapping";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
 
             EnableDynamicJogLimits = false;
             _mreCalibration.Set();
@@ -236,6 +282,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false)
         {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Bed Mapping";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
 
             EnableDynamicJogLimits = false;
             _mreCalibration.Set();
