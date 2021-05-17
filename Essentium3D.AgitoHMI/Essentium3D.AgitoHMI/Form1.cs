@@ -1092,9 +1092,10 @@ namespace Essentium3D.AgitoHMI
             ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
             product.StartCalibrationTouchRoutine();
+            
             Logger.WriteLine($"Touch Routine on Calibration Sensor started");
             Task t = Task.Run(() => {
-                while (!product.IsCalibrationTouchActive)
+                while (!product.IsCalibrationTouchActive && product.IsSynchronized)
                 {
                     if (!_mreEvent.WaitOne(300))
                         return;
