@@ -545,6 +545,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
                 SyncAxes_Reset();
                 HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+
+                // This sets the max limit to the home position + offset, no matter the max limit was before. 
+                // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
+                MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + MachineParameters.ZMaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+                // serialize JSON directly to a file
+                string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+                File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+
                 SetDefaultLimits();
 
                 EnableDynamicJogLimits = true;

@@ -32,6 +32,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double ZMaxLimit { get; set; }
 
         [JsonProperty(Required = Required.Always)]
+        public double ZMaxLimOffset { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
         public double TouchFastSpeed { get; set; }
 
         [JsonProperty(Required = Required.Always)]
