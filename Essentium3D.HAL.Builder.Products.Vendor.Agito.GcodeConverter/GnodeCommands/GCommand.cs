@@ -433,16 +433,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 int parkAction = (int)node.Arguments['S'];
                 switch (parkAction)
                 {
-                    case 1:
+                    case 0:
                         prkOptions = ParkOptions.G27_M125;
                         break;
-                    case 2:
+                    case 1:
                         prkOptions = ParkOptions.Purge;
                         break;
-                    case 3:
+                    case 2:
                         prkOptions = ParkOptions.Door;
                         break;
-                    case 4:
+                    case 3:
                         prkOptions = ParkOptions.Bellows;
                         break;
                 }
