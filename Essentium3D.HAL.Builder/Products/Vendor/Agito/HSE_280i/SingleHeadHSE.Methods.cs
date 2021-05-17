@@ -557,6 +557,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 SetDefaultLimits();
 
                 EnableDynamicJogLimits = true;
+
+                SetHomePositions(); //Sets the axis values with the home positions.
             }
         }
 
