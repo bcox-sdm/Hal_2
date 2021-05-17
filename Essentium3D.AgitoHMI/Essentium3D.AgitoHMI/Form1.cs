@@ -314,19 +314,19 @@ namespace Essentium3D.AgitoHMI
 
             await Task.Run(() =>
             {
-                product.HomeAll();
+                bool isHomeRoutineSuccesful = product.HomeAll();
                 while (product.IsHoming)
                 {
                     Thread.Sleep(500);
                 }
-                if (!product.IsHomeSuccessful)
+                if (!isHomeRoutineSuccesful)
                 {
                     Logger.WriteLine("Homing Sequence was not successful!");
                     return;
                 }
             });
 
-            product.SetHomePositions(); //Home and SetOffsets
+            product.SetHomePositions();
 
             LimitValue.Text = "Default";
             product.ToolHeads[0].X.SetPositionLimits(-5, 750);

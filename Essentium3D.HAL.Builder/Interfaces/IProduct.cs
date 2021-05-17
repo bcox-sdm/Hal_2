@@ -246,7 +246,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Home all main access from the product
         /// </summary>
-        void HomeAll();
+        bool HomeAll();
         //TODO: REPLACE Jog method
         /// <summary>
         /// Jog Specific axis using the specified JogType

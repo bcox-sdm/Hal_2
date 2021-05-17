@@ -93,15 +93,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 }
 
                 Thread.Sleep(500);
-                
-                _product.HomeAll();
+
+                bool isHomeRoutineSuccesful = _product.HomeAll();
 
                 while (_product.IsHoming)
                 {
                     Thread.Sleep(100);
                 }
 
-                if (!_product.IsHomeSuccessful)
+                if (!isHomeRoutineSuccesful)
                 {
                     Logger.WriteLine("Homing Sequence was not successful!");
                     InitialHomeComplete = false;
