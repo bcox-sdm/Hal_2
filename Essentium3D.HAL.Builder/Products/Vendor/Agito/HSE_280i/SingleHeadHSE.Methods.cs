@@ -421,6 +421,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int i = 0;
 
             TopoEnable = TopoState.Disabled;
+
+            if(!IsSynchronized)
+            {
+                string location = "Homing";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
             EnableDynamicJogLimits = false;
             bool syncedHomeFlag = false;
             if (!MachineParameters.SkipSyncedZHome)
