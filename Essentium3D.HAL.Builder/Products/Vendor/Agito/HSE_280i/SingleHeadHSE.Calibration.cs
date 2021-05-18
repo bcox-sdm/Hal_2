@@ -101,7 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
-            // Open up negative position limit on Z axis during ABL. 
+            // Open up negative position limit on Z axis during ABL.
             Z1.SetPositionLimits(BedFindParameters.RoughTouchMinZ, Z1.InitialConfiguration.MaxPositionLimit); // TODO: Alexi- Make a rough touch softlimit in bedfind params
 
             // Move to Z start postion
@@ -166,7 +166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             }
 
-            // Apply the offset 
+            // Apply the offset
             double[] zOffsets = { -sample, 0, 0 };
             ApplyZOffsets(zOffsets);
         }
@@ -337,7 +337,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Perform Z offset calculation and store results in array.
                 double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
 
-                // Check that something did not go wrong and the offsets are within a reasonable threshold. 
+                // Check that something did not go wrong and the offsets are within a reasonable threshold.
                 if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
                     Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
                     Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
@@ -428,7 +428,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
-            // Open up negative position limit on Z axis during ABL. 
+            // Open up negative position limit on Z axis during ABL.
             Z1.SetPositionLimits(BedFindParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
 
             // Notify HMI to update view
@@ -493,7 +493,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             bool isIterLimitExceeded = false;
 
             while (_mreCalibration.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
-            { 
+            {
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
 
@@ -580,7 +580,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 BedLeveler bedLeveler = new BedLeveler();
 
-                // Read in Z screw coordinates, used for Z offset calculation. 
+                // Read in Z screw coordinates, used for Z offset calculation.
                 List<double[]> screwCrdnts = new List<double[]>();
                 double[] z1 = { BedFindParameters.z1ScrewCrdnts[0], BedFindParameters.z1ScrewCrdnts[1], BedFindParameters.z1ScrewCrdnts[2] };
                 double[] z2 = { BedFindParameters.z2ScrewCrdnts[0], BedFindParameters.z2ScrewCrdnts[1], BedFindParameters.z2ScrewCrdnts[2] };
@@ -596,7 +596,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Perform Z offset calculation and store results in array.
                 double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts, out double[] planeNorm, out double B0);
 
-                // Check that something did not go wrong and the offsets are within the threshold. 
+                // Check that something did not go wrong and the offsets are within the threshold.
                 if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
                     Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
                     Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
@@ -607,7 +607,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return;
                 }
 
-                // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out. 
+                // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out.
                 isZPhaseGTErrLimit = Math.Abs(z_offsets[0]) > BedFindParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[1]) > BedFindParameters.BedLevelingErrorLimit ||
                                 Math.Abs(z_offsets[2]) > BedFindParameters.BedLevelingErrorLimit;
@@ -708,7 +708,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private string resultsDir = "";
 
         /// <summary>
-        /// Bed map for given tool head and perform ABL as well. 
+        /// Bed map for given tool head and perform ABL as well.
         /// </summary>
         /// <param name="toolHead"></param>
         public virtual void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false)
@@ -748,10 +748,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            // Start grid point aquisition. 
+            // Start grid point aquisition.
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
 
-            // Move Z down to avoid collision with calibration sensor. 
+            // Move Z down to avoid collision with calibration sensor.
             ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
             while (Z1.IsInMotion)
             {
@@ -795,7 +795,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             List<double[]> bmResults = bmResults_B4Trans;
 
-            // Read in Z screw coordinates, used for Z offset calculation. 
+            // Read in Z screw coordinates, used for Z offset calculation.
             List<double[]> screwCrdnts = new List<double[]>();
             double[] z1 = { BedFindParameters.z1ScrewCrdnts[0], BedFindParameters.z1ScrewCrdnts[1], BedFindParameters.z1ScrewCrdnts[2] };
             double[] z2 = { BedFindParameters.z2ScrewCrdnts[0], BedFindParameters.z2ScrewCrdnts[1], BedFindParameters.z2ScrewCrdnts[2] };
@@ -814,7 +814,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Perform Z offset calculation and store results in array.
                 double[] z_offsets = bedLeveler.NPointBedLevel(bmResults, screwCrdnts, out double[] planeNorm, out double B0);
 
-                // Check that something did not go wrong and the offsets are within the threshold. 
+                // Check that something did not go wrong and the offsets are within the threshold.
                 if (Math.Abs(z_offsets[0]) > BedFindParameters.MaxZOffsetLimit ||
                     Math.Abs(z_offsets[1]) > BedFindParameters.MaxPhaseLimit ||
                     Math.Abs(z_offsets[2]) > BedFindParameters.MaxPhaseLimit)
@@ -825,10 +825,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return;
                 }
 
-                // Apply leveling adjustments calculated from bed map data. 
+                // Apply leveling adjustments calculated from bed map data.
                 ApplyZOffsets(z_offsets);
 
-                // Transform the bedmap points taken before ABL, to where they are after the ABL adjustment. 
+                // Transform the bedmap points taken before ABL, to where they are after the ABL adjustment.
                 bmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, bmResults, B0);
             }
 
@@ -849,7 +849,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
 
-            TopoDataWrite(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well. 
+            TopoDataWrite(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well.
         }
 
         /// <summary>
@@ -860,7 +860,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             List<double[]> bmResults = BedFindParameters.BedMapResultsH0;
             BedLeveler bedLeveler = new BedLeveler();
 
-            // Read in Z screw coordinates, used for Z offset calculation. 
+            // Read in Z screw coordinates, used for Z offset calculation.
             List<double[]> screwCrdnts = new List<double[]>();
             double[] z1 = { BedFindParameters.z1ScrewCrdnts[0], BedFindParameters.z1ScrewCrdnts[1], BedFindParameters.z1ScrewCrdnts[2] };
             double[] z2 = { BedFindParameters.z2ScrewCrdnts[0], BedFindParameters.z2ScrewCrdnts[1], BedFindParameters.z2ScrewCrdnts[2] };
@@ -882,7 +882,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             BedLeveler bl = new BedLeveler();
 
-            // Break out the Screw Coordinates so math is more legible. 
+            // Break out the Screw Coordinates so math is more legible.
             double[] z1Screw = screwCrdnts[0];
             double[] zOScrew = screwCrdnts[3];
 
@@ -923,7 +923,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double za = axisCrdntRotation[2];
 
             // Formulas for each element of the 3x3 rotation matrix
-            // This is axis angle represented as a rotation matrix. 
+            // This is axis angle represented as a rotation matrix.
             double r11 = (t * xa * xa) + ca;
             double r12 = (t * xa * ya) - (za * sa);
             double r13 = (t * xa * za) + (ya * sa);
@@ -942,17 +942,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             double d = B0 + (planeNorm[0] * (z1Screw[0] + zOScrew[0]) + planeNorm[1] * (z1Screw[1] + zOScrew[1])) / planeNorm[2];
 
-            // Create matrix that is a translation back to Z1 screw in printer coordinates. 
+            // Create matrix that is a translation back to Z1 screw in printer coordinates.
             Matrix<double> transToZScrew = DenseMatrix.CreateIdentity(4);
             transToZScrew[0, 3] = -zOScrew[0];
             transToZScrew[1, 3] = -zOScrew[1];
             transToZScrew[2, 3] = d;
 
-            // Create transform matrix based on the norm vector of the plane. 
+            // Create transform matrix based on the norm vector of the plane.
             Matrix<double> axisAngleTransform = DenseMatrix.OfRowArrays(row1, row2, row3, btmRowTransMat);
-            axisAngleTransform = axisAngleTransform.Transpose(); // Used to get ransform in correct direction. 
+            axisAngleTransform = axisAngleTransform.Transpose(); // Used to get ransform in correct direction.
 
-            // Create matrix that translates back to origin along the rotated axes. 
+            // Create matrix that translates back to origin along the rotated axes.
             Matrix<double> transBackToOrigin = DenseMatrix.CreateIdentity(4);
             transBackToOrigin[0, 3] = zOScrew[0];
             transBackToOrigin[1, 3] = zOScrew[1];
@@ -974,9 +974,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             for (int i = 0; i < transformedPnts.ColumnCount; i++)
             {
                 double[] tempPnt = { points[0, i], points[1, i], transformedPnts[2, i] };
-                // Keep this line for future. It use the fully transformed data and is more accurate. However, it can only 
-                // be used with the error map can interpolate in shapes more than just grids. 
-                // ******  double[] tempPnt = { transformedPnts[0, i], transformedPnts[1, i], transformedPnts[2, i] }; 
+                // Keep this line for future. It use the fully transformed data and is more accurate. However, it can only
+                // be used with the error map can interpolate in shapes more than just grids.
+                // ******  double[] tempPnt = { transformedPnts[0, i], transformedPnts[1, i], transformedPnts[2, i] };
                 transPntsList.Add(tempPnt);
             }
             return transPntsList;
@@ -1060,7 +1060,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
-                {                    
+                {
                     double[] tempPnt = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + _currentToolhead.TriggerDistance) };
 
                     bmResults.Add(tempPnt);
@@ -1121,11 +1121,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
@@ -1141,11 +1141,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
@@ -1186,12 +1186,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             foreach (double[] point in headMap)
             {
                 // Store only the Z value in the grid.
-                bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction. 
+                bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction.
             }
 
             _currentToolhead._z.ErrorMap.currentHead = toolHead;
 
-            // Send the grid values to the controller. 
+            // Send the grid values to the controller.
             int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, bedMapGrid, tableStartIndex);
             if (errMapWriteState == 0)
                 Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");

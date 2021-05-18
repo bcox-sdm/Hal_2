@@ -8,12 +8,13 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
 
-namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
     public class StandbyStateConfiguration : IStateConfiguration
     {
         private static IProduct _product;
@@ -89,6 +90,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
         {
             Logger.WriteLine("In Standby OnPrintDone");
             ((SingleHeadHSE)_product).CloseGCodeStream();
+            _product.TopoEnable = TopoState.DisableHead;
             try
             {
                 foreach (IToolHeadHSE toolHead in _product.ToolHeads)

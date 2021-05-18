@@ -134,7 +134,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _product.StartCNC();
                 }
 
-                
+
                 SpinWait.SpinUntil(() => _product.IsPrinting, 200);
 
                 _product.ResetLatchedErrors();
@@ -158,7 +158,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     {
                         if (segmentsRemain)
                         {
-                            segmentsRemain = _product.FillBuffer();
+                            segmentsRemain = _product.FillBuffer(1000);
                         }
 
                         Logger.WriteLine($"{_product.ReportPrintProgress()}");
@@ -185,7 +185,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 if (!_product.IsAborted && !_product.IsPrintPaused)
                 {
                     _product.ResetLatchedErrors();
-                    //_product.CheckSystem();
 
                     if (_product.CheckAxesErrors())
                     {
