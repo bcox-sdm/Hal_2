@@ -416,7 +416,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             MainAxes.ForEach(a => a.Stop());
         }
 
-        public void HomeAll()
+        public bool HomeAll()
         {
             int i = 0;
 
@@ -426,8 +426,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 string location = "Homing";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
-                return;
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return false;
             }
 
             EnableDynamicJogLimits = false;
@@ -439,7 +439,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Z1.SetPositionLimits(0, 10000);
                 if (_mreCalibration.WaitOne(100) == false)
                 {
-                    return;
+                    return false;
                 }
 
                 //Synced motion down to first home flag.
@@ -456,7 +456,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     if (_mreCalibration.WaitOne(100) == false)
                     {
-                        return;
+                        return false;
                     }
 
                     z1HomeFlagStatus = Z1.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
@@ -486,18 +486,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                             if (_mreCalibration.WaitOne(100) == false)
                             {
-                                return;
+                                return false;
                             }
                         }
                         if (_mreCalibration.WaitOne(100) == false)
                         {
-                            return;
+                            return false;
                         }
                     }
                 }
                 if (_mreCalibration.WaitOne(100) == false)
                 {
-                    return;
+                    return false;
                 }
             }
 
@@ -506,66 +506,67 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 string message = "Error on Synced Homing. Home did not complete Homing.";
                 Logger.WriteLine(message);
-                //(HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNCED_HOMING_ERROR, message));
+                return false;
             }
-            else
+
+            Logger.WriteLine("Starting De-synced homing sequence.");
+            // De-Synced homing routine.
+            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            SyncAxes_Disable();
+            SyncAxes_Home();
+            Z1.Home();
+
+            // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
+            if (MachineParameters.SkipSyncedZHome)
+                Thread.Sleep(ProductParameters.HomeWaitZ);
+
+            foreach (AgitoMainAxis axis in MainAxes)
             {
-                Logger.WriteLine("Starting De-synced homing sequence.");
-                // De-Synced homing routine.
-                HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
-                SyncAxes_Disable();
-                SyncAxes_Home();
-                Z1.Home();
-
-                // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
-                if (MachineParameters.SkipSyncedZHome)
-                    Thread.Sleep(ProductParameters.HomeWaitZ);
-
-                foreach (AgitoMainAxis axis in MainAxes)
+                if (axis == Z1)
                 {
-                    if (axis == Z1)
-                    {
-                        continue;
-                    }
-                    axis.Home();
+                    continue;
                 }
+                axis.Home();
+            }
 
-                while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
+            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
+            {
+                i = (i + 1) % 20;
+                if (i == 0)
                 {
-                    i = (i + 1) % 20;
-                    if (i == 0)
-                    {
-                        Logger.WriteLine("Waiting for axes to stop");
-                    }
-                    if (_mreCalibration.WaitOne(100) == false)
-                    {
-                        HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
-                        return;
-                    }
+                    Logger.WriteLine("Waiting for axes to stop");
                 }
-
                 if (_mreCalibration.WaitOne(100) == false)
                 {
                     HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
-                    return;
+                    return false;
                 }
-
-
-                // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
-                SyncAxes_Reset();
-                HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
-
-                // This sets the max limit to the home position + offset, no matter the max limit was before. 
-                // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-                MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + MachineParameters.ZMaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
-                // serialize JSON directly to a file
-                string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
-                File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
-
-                SetDefaultLimits();
-
-                EnableDynamicJogLimits = true;
             }
+
+            if (_mreCalibration.WaitOne(100) == false)
+            {
+                HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+                return false;
+            }
+
+
+            // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
+            SyncAxes_Reset();
+            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+
+            // This sets the max limit to the home position + offset, no matter the max limit was before. 
+            // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
+            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + MachineParameters.ZMaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+                                                                                                                            // serialize JSON directly to a file
+            string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+
+            SetDefaultLimits();
+
+            EnableDynamicJogLimits = true;
+
+            // If home is successful and we get to the end of the routine, return true.
+            return IsHomeSuccessful;
         }
 
         /// <summary>

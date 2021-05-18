@@ -311,22 +311,26 @@ namespace Essentium3D.AgitoHMI
             product.TopoEnable = TopoState.Disabled;
 
             EnableUIButtons(false);
+            bool isHomeRoutineSuccesful = false;
 
             await Task.Run(() =>
             {
-                product.HomeAll();
+                isHomeRoutineSuccesful = product.HomeAll();
                 while (product.IsHoming)
                 {
                     Thread.Sleep(500);
                 }
-                if (!product.IsHomeSuccessful)
-                {
-                    Logger.WriteLine("Homing Sequence was not successful!");
-                    return;
-                }
             });
 
-            product.SetHomePositions(); //Home and SetOffsets
+            if (isHomeRoutineSuccesful)
+            {
+                product.SetHomePositions();
+            }
+            else
+            {
+                Logger.WriteLine("Homing Sequence was not successful!");
+            }
+            
 
             LimitValue.Text = "Default";
             product.ToolHeads[0].X.SetPositionLimits(-5, 750);
