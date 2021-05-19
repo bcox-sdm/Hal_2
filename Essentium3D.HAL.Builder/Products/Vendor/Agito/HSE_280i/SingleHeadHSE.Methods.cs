@@ -748,7 +748,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
         }
 
-        public virtual void Park(ParkOptions parkOption = ParkOptions.Purge)
+        public virtual void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
 
             EnableDynamicJogLimits = true;
@@ -756,8 +756,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
             double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
 
-            double eSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.ESpeed];
-            CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
+            if (retractExtruder)
+            {
+                double eSpeed = _currentToolhead.ParkParameters[parkOption][(int) ParkArgs.ESpeed];
+                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE,
+                    CurrentToolHead.ParkParameters[parkOption][(int) ParkArgs.E], eSpeed);
+            }
+
             double prevXYSpeed = XYSpeed;
             double prevZSpeed = ZSpeed;
             XYSpeed = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
@@ -779,8 +784,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
             IsChecking = false;
         }
-
-
 
         public void PrepareMachine()
         {

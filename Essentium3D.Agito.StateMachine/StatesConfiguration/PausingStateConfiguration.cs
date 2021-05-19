@@ -74,18 +74,21 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Thread.Sleep(500);
 
-            foreach (IToolHeadHSE t in _product.ToolHeads)
-            {
-                double parkXYSpeed = t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed];
-                double parkESpeed = t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.ESpeed];
-                t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], parkXYSpeed);
-                t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], parkXYSpeed);
-                // this induces a jam sometimes, so lets stop doing it for now
-                //t.Extruder.MoveRelative(Directions.POSITIVE, t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E], parkESpeed);
-            }
+            _product.ToolHeads.ForEach(t => t.X.MoveAbsolute(
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
 
             SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
 
+            Thread.Sleep(500);
+
+            _product.ToolHeads.ForEach(t => t.Y.MoveAbsolute(
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
+                t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed]));
+
+            SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 60 * 1000);
+
+            Thread.Sleep(500);
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
             _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
