@@ -2233,8 +2233,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _toolHeads[1].Offsets = new[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
         }
 
-
-
         public void SaveOffsets((double, double, double) offsets)
         {
             // serialize JSON directly to a file
@@ -2365,7 +2363,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Start zprime routine
             Console.WriteLine("Start ZPrime Probe");
-            StartTouchRoutine();
+            StartTouchRoutine(toolHead=(int)currentToolhead.ID);
             Console.Write("Probing");
 
             // Wait for routine
