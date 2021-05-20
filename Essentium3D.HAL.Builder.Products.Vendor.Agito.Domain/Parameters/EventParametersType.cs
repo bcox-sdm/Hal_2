@@ -26,10 +26,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double TimeOut_ResetPrograms { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double JamCounterThreshold { get; set; }
+        public int JamCounterThreshold { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double JamTimePeriod { get; set; }
+        public int JamTimePeriod { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

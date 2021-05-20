@@ -5,5 +5,5 @@
   "TimeOut_ResetPrograms": 8000,
   "EnableVersionCheck": true,
   "JamCounterThreshold": 10,
-  "JamTimePeriod":  10 
+  "JamTimePeriod":  10000 
 }

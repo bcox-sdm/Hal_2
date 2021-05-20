@@ -38,7 +38,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         private CNC _cnc;
         private readonly List<Controller> _controllers;
         private readonly IProduct _product;
-        private int _jamTimerStart;
+        private double _jamTimerStart;
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
@@ -231,11 +231,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 if (_jamTimerStart == 0)
                 {
                     if(thAlarm.JammingCounter.Value > 0)
-                        _jamTimerStart = DateTime.Now.Second;
+                        _jamTimerStart = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond; 
                 }
                 else
                 {
-                    if ((DateTime.Now.Second - _jamTimerStart) >= Configuration.JamTimePeriod)
+                    double currentTime = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
+                    if ((currentTime - _jamTimerStart) >= Configuration.JamTimePeriod)
                     {
                         if (thAlarm.JammingCounter.Value >= Configuration.JamCounterThreshold)
                             Events |= HSE_Events.EXTRUDER_JAM_DETECTION;
