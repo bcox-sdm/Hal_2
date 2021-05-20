@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class DualHeadHSE : SingleHeadHSE
     {
-        public override void Park(ParkOptions parkOption = ParkOptions.Purge)
+        public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
             if (!IsSynchronized)
             {
@@ -23,11 +23,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Retract
-            double eSpeed = ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ESpeed];
-            ToolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
+            if (retractExtruder)
+            {
+                double eSpeed = ToolHeads[0].ParkParameters[parkOption][(int) ParkArgs.ESpeed];
+                ToolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE,
+                    CurrentToolHead.ParkParameters[parkOption][(int) ParkArgs.E], eSpeed);
 
-            eSpeed = ToolHeads[1].ParkParameters[parkOption][(int)ParkArgs.ESpeed];
-            ToolHeads[1].Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
+                eSpeed = ToolHeads[1].ParkParameters[parkOption][(int) ParkArgs.ESpeed];
+                ToolHeads[1].Extruder.MoveRelative(Directions.NEGATIVE,
+                    CurrentToolHead.ParkParameters[parkOption][(int) ParkArgs.E], eSpeed);
+            }
 
             // Move Bed Down
             if (Z1.Position + ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z] <
@@ -41,6 +46,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(100);
                 }
             }
+
             // Move XY
             double xySpeed = ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.XYSpeed];
             ToolHeads[0].X.MoveAbsolute(ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.X], xySpeed);
@@ -307,7 +313,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
             X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.InitialConfiguration.MaxPositionLimit);
-            // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences. 
+            // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences.
             if (toolHead > 0)
                 Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit + -2, Z1.InitialConfiguration.MaxPositionLimit);
 

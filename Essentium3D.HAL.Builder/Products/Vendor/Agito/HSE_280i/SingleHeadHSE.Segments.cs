@@ -168,6 +168,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
                     int initialFreeMemory = initialLoadCount > 0 ? freeMemory : 0;
 
+                    initialLoadCount = Math.Min(initialLoadCount, initialFreeMemory);
+
                     while (freeMemory > (initialFreeMemory - initialLoadCount + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
                     {
                         if (IsAborted || IsPrintPaused)
