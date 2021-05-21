@@ -4,5 +4,6 @@
   "DefaultTextEditor": "notepad.exe",
   "StreamBufferSize": 50,
   "StatusRefreshPeriod": 200,
-  "WaitForCooldownOnResume":  false
+  "WaitForCooldownOnResume": false,
+  "EnableBeastModeExtrusion": true
 }
