@@ -4,6 +4,6 @@
   "TimeOut_Desync": 600,
   "TimeOut_ResetPrograms": 8000,
   "EnableVersionCheck": true,
-  "JamCounterThreshold": 10,
+  "JamCounterThreshold": 2,
   "JamTimePeriod":  10000 
 }
