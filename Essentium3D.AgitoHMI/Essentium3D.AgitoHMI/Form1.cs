@@ -653,15 +653,30 @@ namespace Essentium3D.AgitoHMI
         private void btnUpFirstLayer_Click(object sender, EventArgs e)
         {
             var z = product.CurrentToolHead.Z;
-            z.Disable();
-            //((SingleHeadHSE)product).Z2.Disable();
-            //((SingleHeadHSE)product).Z3.Disable();
-            z.SetPosition(z.Position + (double)numUDfirstLayer.Value);
-            //((SingleHeadHSE)product).Z3.Enable();
-            //((SingleHeadHSE)product).Z2.Enable();
-            z.Enable();
-            double adj = double.Parse(lbTotalAdjustment.Text);
-            lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
+
+            if (product.IsPrinting || product.IsPrintPaused)
+            {
+                double maxErrOffset = .002;
+                int iter = (int)Math.Floor((double)numUDfirstLayer.Value / maxErrOffset);
+
+                for (int i = 0; i < iter; i++)
+                {
+                    product.CurrentToolHead.Z_MapErrOffset += maxErrOffset; // Max amount we can change in one instance. 
+                }
+
+                double adj = double.Parse(lbTotalAdjustment.Text);
+                lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
+            }
+            else
+            {
+                z.Disable();
+
+                product.ToolHeads[0].Z.SetPosition(z.Position + (double)numUDfirstLayer.Value);
+
+                z.Enable();
+                double adj = double.Parse(lbTotalAdjustment.Text);
+                lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
+            }
         }
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
@@ -670,18 +685,14 @@ namespace Essentium3D.AgitoHMI
 
             if (product.IsPrinting || product.IsPrintPaused)
             {
-                //IAgitoProduct
-                //DoubleHeadHSE
-                //(product as IAgitoProduct).CurrentToolHead.Z.Offset._z.ErrorMap;
+                double maxErrOffset = .002;
+                int iter = (int)Math.Floor((double)numUDfirstLayer.Value / maxErrOffset);
 
-                //product.CurrentToolHead.Extruder.Position
-                //IAxisConvertable zAxis = toolHeads[0].getZ();
+                for(int i = 0; i< iter; i++)
+                {
+                    product.CurrentToolHead.Z_MapErrOffset -= maxErrOffset; // Max amount we can change in one instance. 
+                }
 
-                //product.ToolHeads[product.ActiveToolHeadId].Z
-
-                //_currentToolhead._z.ErrorMap;
-
-                product.CurrentToolHead.Z_MapErrOffset += (double)numUDfirstLayer.Value;
                 double adj = double.Parse(lbTotalAdjustment.Text);
                 lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
             }
