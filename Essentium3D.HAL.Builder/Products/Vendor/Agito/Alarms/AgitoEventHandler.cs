@@ -27,7 +27,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public EventParametersType Configuration { get; set; }
         public HSE_Events Events { get; private set; }
         public HSE_Events DisableEvents { get; set; }
-        public string Location  { get; private set; }
+        public string Location { get; private set; }
         public string EventMessage { get; private set; }
 
         #endregion
@@ -38,7 +38,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         private CNC _cnc;
         private readonly List<Controller> _controllers;
         private readonly IProduct _product;
-        private int _jamTimerStart;
+        private double[] _jamTimerStart = new double[] { 0, 0 };
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
@@ -228,21 +228,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                     sbMessage.AppendLine("Hozzle Temperature read is out of limits or disconnected");
                 }
 
-                if (_jamTimerStart == 0)
+                if (_jamTimerStart[(int)thAlarm.ID] == 0)
                 {
                     if(thAlarm.JammingCounter.Value > 0)
-                        _jamTimerStart = DateTime.Now.Second;
+                        _jamTimerStart[(int)thAlarm.ID] = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond; 
                 }
                 else
                 {
-                    if ((DateTime.Now.Second - _jamTimerStart) >= Configuration.JamTimePeriod)
+                    double currentTime = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
+                    if ((currentTime - _jamTimerStart[(int)thAlarm.ID]) >= Configuration.JamTimePeriod)
                     {
                         if (thAlarm.JammingCounter.Value >= Configuration.JamCounterThreshold)
+                        {
                             Events |= HSE_Events.EXTRUDER_JAM_DETECTION;
+                            StringBuilder sb = new StringBuilder();
+                            sb.Append($"Extruder {thAlarm.ID}");
+                            Location = sb.ToString();
+                            sbMessage.AppendLine("Jam Detected");
+                        }    
                         //Restart Timer
-                        _jamTimerStart = 0;
+                        _jamTimerStart[(int)thAlarm.ID] = 0;
                         //Restart Jam Counter On Controller
-                        _toolHeads.ForEach(th => th._extruder.ResetJamCounter());
+                        _toolHeads[(int)thAlarm.ID]._extruder.ResetJamCounter();
                     }
                 }
             }

@@ -844,6 +844,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine("Recovering Standby Machine Status...");
             RecoverMachine();
             IsChecking = false;
+
+            Messenger0.SetRegister<bool>(Controller101_Registers.BM_ENABLE_E0, ProductParameters.EnableBeastModeExtrusion);
+            Messenger0.SetRegister<bool>(Controller101_Registers.BM_ENABLE_E1, ProductParameters.EnableBeastModeExtrusion);
+
+            string bmEnable = ProductParameters.EnableBeastModeExtrusion ? "Enabled" : "Disabled"; 
+            Logger.WriteLine($"Best Mode Extrusion: {bmEnable}");
+            
             Logger.WriteLine("Done Prepare Machine Routine");
         }
 
