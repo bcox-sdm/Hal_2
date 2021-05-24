@@ -1184,6 +1184,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
 
+            // Get the count of the full data table. Used to offset data index for Zeros tables.
+            int mapCount = ((ErrMapInptsXAxis.NumberOfRows + 2) * ErrMapInptsYAxis.NumberOfRows) * ErrMapInptsZAxis.NumberOfRows;
+            int Map0ZerosStartIndex = BedFindParameters.ErrMapStartIndexT0 + mapCount;
+            int Map1ZerosStartIndex = BedFindParameters.ErrMapStartIndexT1 + mapCount;
+
             if (toolHead == 0)
             {
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
@@ -1203,6 +1208,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
                 Controller0.SetRegister<int>(Controller101_Registers.MAP0_START_INDEX, BedFindParameters.ErrMapStartIndexT0);
+
+                // Set index for zero map at the end of where the current map is stored. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
             }
             else if (toolHead == 1)
             {
@@ -1223,6 +1231,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
                 Controller0.SetRegister<int>(Controller101_Registers.MAP1_START_INDEX, BedFindParameters.ErrMapStartIndexT1);
+
+                // Set index for zero map at the end of where the current map is stored. 
+                Controller0.SetRegister<int>(Controller101_Registers.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
             }
             else
             {
@@ -1231,10 +1242,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             }
 
-
-            List<double[]> headMap;
+            // Create zero map with same length as the actual bed map.
+            List<double> fullBedMapDataTable = new List<double>(mapCount);
             int tableStartIndex;
+
+            // First write zeros to data table on controller
+            if (toolHead == 0)
+                tableStartIndex = Map0ZerosStartIndex;
+            else if (toolHead == 1)
+                tableStartIndex = Map1ZerosStartIndex;
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+            
+            // Send data to controller
+            int errMapZerosWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+
+            if (errMapZerosWriteState == 0)
+                Logger.WriteLine("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapZerosWriteState == 1)
+                Logger.WriteLine("In Writing Zeros Error Map data table: All values for error map were not properly defined.");
+            if (errMapZerosWriteState == 2)
+                Logger.WriteLine("In Writing Zeros Error Map data table: Axis still in motion when trying to write parameters.");
+
+
+            // Now write the actual bed map data to controller
+            List<double[]> headMap;
             // The trigger distance was already taken care of when storing the map in the Json, do not reapply.
+            // Read in the latest bed map data based on current head.
             if (toolHead == 0)
             {
                 headMap = currentBedFindParams.BedMapResultsH0;
@@ -1251,25 +1288,60 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             }
 
+            // Create list of Z component of bed map data. 
             List<double> bedMapGrid = new List<double>();
             foreach (double[] point in headMap)
             {
-                // Store only the Z value in the grid.
                 bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction. 
             }
 
             _currentToolhead._z.ErrorMap.currentHead = toolHead;
 
-            // Send the grid values to the controller. 
-            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, bedMapGrid, tableStartIndex);
-            if (errMapWriteState == 0)
-                Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
-            if (errMapWriteState == 1)
-                Logger.WriteLine("All values for error map were not properly defined.");
-            if (errMapWriteState == 2)
-                Logger.WriteLine("Axis still in motion when trying to write parameters.");
-        }
+            // Create the full data set including row of padded zeros on both ends of the table in the X direction. As well as a second layer of zeros for decay. 
+            fullBedMapDataTable = CreateBedMapDataTable(ErrMapInptsXAxis, ErrMapInptsYAxis, bedMapGrid);
 
+            // Send the grid values to the controller. 
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+            if (errMapWriteState == 0)
+                Logger.WriteLine("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapWriteState == 1)
+                Logger.WriteLine("In Writing Error Map data table: All values for error map were not properly defined.");
+            if (errMapWriteState == 2)
+                Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
+        }
+        /// <summary>
+        /// Creates the full data set for bed mapping including row of padded zeros on both ends of the table in the X direction. 
+        /// As well as a second layer of zeros for decay, if chosen.
+        /// </summary>
+        /// <param name="ErrMapEncoder1"></param>
+        /// <param name="ErrMapEncoder2"></param>
+        /// <param name="bedMapData"></param>
+        /// <param name="decayThirdDim"></param>
+        /// <returns></returns>
+        List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
+        {
+            // Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
+            List<double> errMapList = bedMapData.ToList();
+            List<double> errMapZeroEdge = new List<double>();
+            for (int i = 0; i < ErrMapEncoder2.NumberOfRows; i++)
+            {
+                errMapZeroEdge.Add(0);
+                errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder1.NumberOfRows));
+                errMapZeroEdge.Add(0);
+                errMapList.RemoveRange(0, ErrMapEncoder1.NumberOfRows);
+            }
+
+            if (decayThirdDim)
+            {
+                // Currently, this assumes there is only two layers of the 3D map.
+                //  - First layer is the main 2D map.
+                //  - Second layer is all zeros.
+                //  - Any layer more than that will also be initialized t zeros.
+                errMapZeroEdge.AddRange(Enumerable.Repeat(0.0, errMapZeroEdge.Count));
+            }
+
+            return errMapList;
+        }
         /// <summary>
         /// Probe space in a n*
         /// </summary>

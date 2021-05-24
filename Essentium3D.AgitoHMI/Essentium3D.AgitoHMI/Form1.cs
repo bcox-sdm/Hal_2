@@ -427,6 +427,10 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 try
                 {
+                    // Write out zero map to bed map at start of print.
+                    //    - Need topo on to be able to use hozzle CTE and active thicker thinner. 
+                    product.TopoEnable = TopoState.WriteZeroMap;
+
                     // If Topo is enabled zero out the Z cal parameters for T1.
                     if (product.TopoEnable == TopoState.Enabled)
                         product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text)};
@@ -662,17 +666,35 @@ namespace Essentium3D.AgitoHMI
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
-
             var z = product.CurrentToolHead.Z;
-            z.Disable();
-            //((SingleHeadHSE)product).Z2.Disable();
-            //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(z.Position - (double)numUDfirstLayer.Value);
-            //((SingleHeadHSE)product).Z3.Enable();
-            //((SingleHeadHSE)product).Z2.Enable();
-            z.Enable();
-            double adj = double.Parse(lbTotalAdjustment.Text);
-            lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
+
+            if (product.IsPrinting || product.IsPrintPaused)
+            {
+                //IAgitoProduct
+                //DoubleHeadHSE
+                //(product as IAgitoProduct).CurrentToolHead.Z.Offset._z.ErrorMap;
+
+                //product.CurrentToolHead.Extruder.Position
+                //IAxisConvertable zAxis = toolHeads[0].getZ();
+
+                //product.ToolHeads[product.ActiveToolHeadId].Z
+
+                //_currentToolhead._z.ErrorMap;
+
+                product.CurrentToolHead.Z_MapErrOffset += (double)numUDfirstLayer.Value;
+                double adj = double.Parse(lbTotalAdjustment.Text);
+                lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
+            }
+            else
+            {
+                z.Disable();
+
+                product.ToolHeads[0].Z.SetPosition(z.Position - (double)numUDfirstLayer.Value);
+
+                z.Enable();
+                double adj = double.Parse(lbTotalAdjustment.Text);
+                lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
+            }
         }
 
         private void btnSynceEnable_Click(object sender, EventArgs e)

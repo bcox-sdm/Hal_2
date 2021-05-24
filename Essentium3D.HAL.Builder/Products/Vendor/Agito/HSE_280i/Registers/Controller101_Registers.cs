@@ -139,5 +139,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
 
         public const string MAP1_START_INDEX                    = "AGenData[376]";  //From file: Controller0.Routines.pup2
 
+        public const string MAP0_ZEROS_START_INDEX              = "AGenData[377]";  //From file: Controller0.Routines.pup2
+        public const string MAP1_ZEROS_START_INDEX              = "AGenData[378]";  //From file: Controller0.Routines.pup2
+
     }
 }
