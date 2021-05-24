@@ -368,9 +368,7 @@ namespace Essentium3D.Agito.Core.Features
             if (!decayThirdDim)
                 enc3RowNum = ErrMapEncoder3.NumberOfRows;
 
-            if (RowMajorArr.Count != (ErrMapEncoder1.NumberOfRows * ErrMapEncoder2.NumberOfRows * enc3RowNum))
-                return 0;
-            else if (!ErrMapEncoder1.allValuesSet && !ErrMapEncoder2.allValuesSet && !ErrMapEncoder3.allValuesSet)
+            if (!ErrMapEncoder1.allValuesSet && !ErrMapEncoder2.allValuesSet && !ErrMapEncoder3.allValuesSet)
                 return 1;
             else if (_axis.IsInMotion)
                 return 2;

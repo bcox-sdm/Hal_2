@@ -1243,7 +1243,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Create zero map with same length as the actual bed map.
-            List<double> fullBedMapDataTable = new List<double>(mapCount);
+            List<double> fullBedMapDataTable = new List<double>(new double[mapCount]);
             int tableStartIndex;
 
             // First write zeros to data table on controller
@@ -1340,7 +1340,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 errMapZeroEdge.AddRange(Enumerable.Repeat(0.0, errMapZeroEdge.Count));
             }
 
-            return errMapList;
+            return errMapZeroEdge;
         }
         /// <summary>
         /// Probe space in a n*
