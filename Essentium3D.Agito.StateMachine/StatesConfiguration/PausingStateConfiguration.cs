@@ -58,6 +58,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Thread.Sleep(500);
 
+            Logger.WriteLine($"Paused on segment: {_product.StatusHandler.CNCStatus.InMotionId}");
+
             // Park everything after pausing print
 
             SpinWait.SpinUntil(() => !_product.CurrentToolHead.Z.IsInMotion, 10 * 1000);
