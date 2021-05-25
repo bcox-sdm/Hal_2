@@ -245,9 +245,10 @@ namespace Essentium3D.Agito.Core.Features
             }
         }
 
-
         /// <summary>
+        /// Takes in a relative value in axis units and adds it to the current value.
         /// Thicker is a negative value, thinner positive.
+        /// It ramps changes based on a minumum step value.
         /// </summary>
         public double MapErrOffset
         {
