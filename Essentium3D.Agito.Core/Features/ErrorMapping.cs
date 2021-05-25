@@ -245,6 +245,10 @@ namespace Essentium3D.Agito.Core.Features
             }
         }
 
+
+        /// <summary>
+        /// Thicker is a negative value, thinner positive.
+        /// </summary>
         public double MapErrOffset
         {
             get
@@ -253,7 +257,25 @@ namespace Essentium3D.Agito.Core.Features
             }
             set
             {
-                _messenger.SetParameter<int>($"MapErrOffset", _axis.ConvertToCounts(value), _axis.PortIdChar);
+                // Max amount we can change in one instance.
+                double maxErrOffset;
+                if (value >= 0)
+                    maxErrOffset = .002;
+                else
+                    maxErrOffset = -.002;
+
+                // calculate the number of steps to get to the desired offset. 
+                int iter = (int)Math.Abs(Math.Floor(value / maxErrOffset));
+
+                // Start at current value.
+                double errOffsetOutput = _axis.ConvertToUserUnits(_messenger.GetParameter<int>($"MapErrOffset", _axis.PortIdChar));
+
+                for (int i = 0; i < iter; i++)
+                {
+                    errOffsetOutput += maxErrOffset;
+                    _messenger.SetParameter<int>($"MapErrOffset", _axis.ConvertToCounts(errOffsetOutput), _axis.PortIdChar);
+                    Thread.Sleep(1);
+                }
             }
         }
 
