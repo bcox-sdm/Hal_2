@@ -34,8 +34,5 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double MappingXStart { get; set; }
         double MaxExtruderErrorMMDefault { get; set; }
         double MaxExtruderErrorMMPrinting { get; set; }
-        double X_MapErrOffset { get; set; }
-        double Y_MapErrOffset { get; set; }
-        double Z_MapErrOffset { get; set; }
     }
 }

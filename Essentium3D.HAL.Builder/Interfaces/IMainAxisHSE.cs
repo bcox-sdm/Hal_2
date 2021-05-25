@@ -14,5 +14,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
 	    double MaxPositionLimit{get;}
 	    double MinPositionLimit{get;}
         bool IsCommutated { get; }
+        double MapErrOffset { get; set; }
     }
 }                                                                                                                                                                                                                                                                                                                                                                                             

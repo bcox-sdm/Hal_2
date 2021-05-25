@@ -36,40 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsHomeSuccessful => _x.IsHomeSuccesful && _y.IsHomeSuccesful && _z.IsHomeSuccesful;
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
         public double G27_P0_1_Z { get; set; }
-        
-        public double X_MapErrOffset 
-        {
-            get
-            {
-                return _x.ErrorMap.MapErrOffset;
-            }
-            set
-            {
-                _x.ErrorMap.MapErrOffset = value;
-            }
-        }
-        public double Y_MapErrOffset
-        {
-            get
-            {
-                return _y.ErrorMap.MapErrOffset;
-            }
-            set
-            {
-                _y.ErrorMap.MapErrOffset = value;
-            }
-        }
-        public double Z_MapErrOffset
-        {
-            get
-            {
-                return _z.ErrorMap.MapErrOffset;
-            }
-            set
-            {
-                _z.ErrorMap.MapErrOffset = value;
-            }
-        }
+       
 
         internal AgitoHeater _heater;
         internal AgitoExtruder _extruder;

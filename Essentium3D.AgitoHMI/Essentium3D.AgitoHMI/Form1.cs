@@ -661,7 +661,9 @@ namespace Essentium3D.AgitoHMI
 
                 for (int i = 0; i < iter; i++)
                 {
-                    product.CurrentToolHead.Z_MapErrOffset += maxErrOffset; // Max amount we can change in one instance. 
+                    // Max amount we can change in one instance. 
+                    z.MapErrOffset += maxErrOffset;
+                    //product.CurrentToolHead.Z_MapErrOffset += maxErrOffset; 
                 }
 
                 double adj = double.Parse(lbTotalAdjustment.Text);
@@ -690,7 +692,8 @@ namespace Essentium3D.AgitoHMI
 
                 for(int i = 0; i< iter; i++)
                 {
-                    product.CurrentToolHead.Z_MapErrOffset -= maxErrOffset; // Max amount we can change in one instance. 
+                    // Max amount we can change in one instance. 
+                    z.MapErrOffset -= maxErrOffset;
                 }
 
                 double adj = double.Parse(lbTotalAdjustment.Text);
