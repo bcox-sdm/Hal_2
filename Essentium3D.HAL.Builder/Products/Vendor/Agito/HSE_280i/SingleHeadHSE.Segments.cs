@@ -128,21 +128,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StopCNC()
         {
-
             EnableDynamicJogLimits = true;
             Controller0.CNCA.StopCNC();
         }
 
+        public void AbortCNC()
+        {
+            EnableDynamicJogLimits = true;
+            Controller0.CNCA.Abort();
+        }
+
         public void PauseCNC()
         {
-
             EnableDynamicJogLimits = true;
             Controller0.CNCA.Pause();
         }
 
         public void UnPauseCNC()
         {
-
             EnableDynamicJogLimits = false;
             Controller0.CNCA.Unpause();
         }

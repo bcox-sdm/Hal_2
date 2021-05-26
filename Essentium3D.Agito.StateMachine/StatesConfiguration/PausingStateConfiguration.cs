@@ -42,10 +42,6 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void Pause()
         {
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
-            if (!timedOut)
-            {
-                Logger.WriteLine("Motion Wait TimedOut");
-            }
 
             _product.PushPrintState();
             Logger.WriteLine("State Saved");
@@ -56,7 +52,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             _product.StopAll();
 
+            if (!timedOut)
+            {
+                Logger.WriteLine("Motion Wait TimedOut");
+                _product.AbortCNC();
+            }
+
             Thread.Sleep(500);
+
+            Logger.WriteLine($"Paused on segment: {_product.StatusHandler.CNCStatus.InMotionId}");
 
             // Park everything after pausing print
 

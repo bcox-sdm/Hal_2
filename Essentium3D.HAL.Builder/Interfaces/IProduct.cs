@@ -569,6 +569,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void StopCNC();
 
         /// <summary>
+        /// Abort CNC member axis to immediately stop cnc system
+        /// </summary>
+        void AbortCNC();
+
+        /// <summary>
         /// Decrease speed to 0 along the trajectory of the CNC motion
         /// </summary>
         void PauseCNC();
