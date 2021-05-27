@@ -41,7 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller0.CNCA.Unpause();
         }
 
-        public void RestartCNC()
+        public virtual void RestartCNC()
         {
             PopPrintState();
             PauseCNC();
