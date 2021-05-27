@@ -347,6 +347,12 @@
             
              </summary>
         </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.IsExtruderJammed">
+            <summary>
+            Return an integer indicating the current jams hozzles
+            </summary>
+            <returns>-1 if not jammed, 0 if T0, 1 if T1, 2 if both</returns>
+        </member>
         <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Hozzle(System.Boolean,System.Int32)">
             <summary>
             Enable or disable the heater of the specified toolhead

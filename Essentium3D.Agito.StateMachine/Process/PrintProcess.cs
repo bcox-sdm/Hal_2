@@ -92,10 +92,16 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             // load ioboard defaults from DefaultValues.json
             _defaultPhat = $"{ new FileInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).Directory}\\DefaultValues.json";
-            ThalesDefaults defaultConfig = JsonConvert.DeserializeObject<ThalesDefaults>(File.ReadAllText(_defaultPhat));
-            _bedStandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "BedTargetHmi")["Value"]);
-            _ir1StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir1TargetHmi")["Value"]);
-            _ir2StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir2TargetHmi")["Value"]);
+            if (!File.Exists(_defaultPhat)) return;
+            ThalesDefaults defaultConfig =
+                JsonConvert.DeserializeObject<ThalesDefaults>(File.ReadAllText(_defaultPhat));
+            _bedStandbyTemp =
+                double.Parse(defaultConfig.Controller.First(p => p["Property"] == "BedTargetHmi")["Value"]);
+            _ir1StandbyTemp =
+                double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir1TargetHmi")["Value"]);
+            _ir2StandbyTemp =
+                double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir2TargetHmi")["Value"]);
+
         }
 
         /// <summary>
@@ -267,8 +273,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.SafetyDoor = _safetyDoor;
 
-            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR));
-            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR)) ? AxesErrorEnum.Position_following_error : 0;
+            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.isJammed);
+            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.isJammed) ? AxesErrorEnum.Position_following_error : 0;
 
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
@@ -1280,10 +1286,14 @@ namespace Essentium3D.Agito.StateMachine.Process
             _IOBoardHandler.Disconnect();
         }
 
+        /// <summary>
+        /// Return an integer indicating the current jams hozzles
+        /// </summary>
+        /// <returns>-1 if not jammed, 0 if T0, 1 if T1, 2 if both</returns>
         public int IsExtruderJammed()
         {
-            bool e0Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[0].E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR);
-            bool e1Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[1].E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR);
+            bool e0Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[0].isJammed;
+            bool e1Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[1].isJammed;
 
             switch (e0Jammed)
             {
