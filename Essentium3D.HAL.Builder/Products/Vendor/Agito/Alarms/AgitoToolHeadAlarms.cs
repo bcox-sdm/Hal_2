@@ -59,6 +59,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         public IStatusItem<int> JammingCounter { get; private set; }
 
+        internal bool _jamCounterActivated = false;
+
+        public bool isJammed { get => _jamCounterActivated || E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR); }
 
         private readonly AgitoToolhead _toolHead;
 
@@ -107,7 +110,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         public List<IStatusItemBase> CreateStatusList()
         {
-            
+
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
@@ -138,7 +141,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 statusItems.Add(CiStatus_1_Z);
 
             }
-                
+
             return statusItems;
         }
 

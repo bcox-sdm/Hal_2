@@ -21,5 +21,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         bool EnableZMonitor { get; }
 
         IStatusItem<int> JammingCounter { get; }
+        bool isJammed { get; }
     }
 }
