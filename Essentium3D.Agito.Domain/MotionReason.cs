@@ -27,7 +27,32 @@ namespace Essentium3D.Agito.Domain
         [Description("Motion ended due to a StopFIFO command (for FIFO motions only)")]
         Motion10 = 10,
         [Description("Motion ended due to detected index (for Jogging only)")]
-        Motion11 = 11
-
+        Motion11 = 11,
+        [Description("Motion ended due to a StopCNCA command (for CNCA motions only)")]
+        Motion12 = 12,
+        [Description("Motion ended due to timeout at homing")]
+        Motion13 = 13,
+        [Description("Motion ended due to GoToCurrMode command")]
+        Motion14 = 14,
+        [Description("Motion ended due to hard stop at homing")]
+        Motion15 = 15,
+        [Description("Motion ended due to home switch change")]
+        Motion16 = 16,
+        [Description("Motion ended due to GoToForceMode command")]
+        Motion17 = 17,
+        [Description("Motion ended due to one member of CNCA went motor off")]
+        Motion18 = 18,
+        [Description("Motion ended due to one member of CNCA was stopped")]
+        Motion19 = 19,
+        [Description("Motion ended due to one member of CNCA was aborted")]
+        Motion20 = 20,
+        [Description("Motion ended due to stop by input signal")]
+        Motion21 = 21,
+        [Description("Motion ended due to abort by input signal")]
+        Motion22 = 22,
+        [Description("Motion ended due to one member of CNCA hit the forward/reverse limit switch detection")]
+        Motion23 = 23,
+        [Description("Motion ended due to one member of CNCA hit the forward/reverse software limit")]
+        Motion24 = 24
     }
 }
