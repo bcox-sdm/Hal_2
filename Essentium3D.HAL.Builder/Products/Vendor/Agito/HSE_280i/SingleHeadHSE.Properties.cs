@@ -371,7 +371,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return _currentToolhead.Speed;
             }
         }
-
+        public int activeHead_CNC
+        {
+            get
+            {
+                return Controller0.GetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD);
+            }
+            set
+            {
+                Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD, value);
+            }
+        }
+        public double UserZOffset { 
+            get => _currentToolhead._z.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.USER_Z_OFFSET)); 
+            set => Controller0.SetRegister<int>(Controller101_Registers.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));
+        }
         public TopoState TopoEnable
         {
             get
@@ -399,11 +413,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
                     Thread.Sleep(50);
-                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
+                    Controller0.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, -1);
                 }
                 else if (value == TopoState.DisableHead)
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, -1);
+                    Controller0.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, -1);
                 }
                 else if (value == TopoState.Enabled)
                 {
@@ -413,17 +427,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
                     Thread.Sleep(50);
-                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 0);
+                    Controller0.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 0);
                 }
                 else if (value == TopoState.SetToT1)
                 {
                     Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
                     Thread.Sleep(50);
-                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 1);
+                    Controller0.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 1);
                 }
                 else if(value == TopoState.WriteZeroMap)
                 {
-                    Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOLHEAD, 100);
+                    Controller0.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 100);
                 }
             }
         }

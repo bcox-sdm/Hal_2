@@ -657,7 +657,8 @@ namespace Essentium3D.AgitoHMI
             if (product.IsPrinting || product.IsPrintPaused)
             {
                 // Max amount we can change in one instance. 
-                z.MapErrOffset = (double)numUDfirstLayer.Value;
+                //z.MapErrOffset = (double)numUDfirstLayer.Value;
+                product.UserZOffset = product.UserZOffset + (double)numUDfirstLayer.Value;
 
                 double adj = double.Parse(lbTotalAdjustment.Text);
                 lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
@@ -681,7 +682,9 @@ namespace Essentium3D.AgitoHMI
             if (product.IsPrinting || product.IsPrintPaused)
             {
                 // Max amount we can change in one instance. 
-                z.MapErrOffset = -(double)numUDfirstLayer.Value;
+                // z.MapErrOffset = -(double)numUDfirstLayer.Value; // Need to get rid of all the MapErrOffset code if it works in the UP.
+                product.UserZOffset = product.UserZOffset - (double)numUDfirstLayer.Value;
+
 
                 double adj = double.Parse(lbTotalAdjustment.Text);
                 lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";

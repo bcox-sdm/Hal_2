@@ -23,11 +23,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             switch (_Node.Code)
             {
                 case 0:
+                    return Parse_T0(_Node, _ToolHeads);
                 case 1:
-                    return null;
+                    return Parse_T1(_Node, _ToolHeads);
             }
             return null;
         }
 
+        private List<CNCSegment> Parse_T0(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+
+            int activeHead = (int)node.Arguments['T'].Value;
+            List<CNCSegment> result = new List<CNCSegment>();
+            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, 346, activeHead); // Set flag for Error map swap active.
+            result.Add(activeHeadtoCNC.GetSegment());
+            return result;
+        }
+        private List<CNCSegment> Parse_T1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        {
+
+            int activeHead = (int)node.Arguments['T'].Value;
+            List<CNCSegment> result = new List<CNCSegment>();
+            T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, 346, activeHead); // Set flag for Error map swap active.
+            result.Add(activeHeadtoCNC.GetSegment());
+            return result;
+        }
     }
 }
