@@ -249,6 +249,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AxeZ2Status = AxesStatus.Synchronized_motion;
             im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
+            im.PrintFileDirectory = _product.FileDirectory;
             im.Progress = _product.PrintProgress;
             im.IR2Valid = true;
 
