@@ -60,7 +60,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Thread.Sleep(500);
 
-            Logger.WriteLine($"Paused on segment: {_product.StatusHandler.CNCStatus.InMotionId}");
+            Logger.WriteLine($"Paused on: {_product.ReportPrintProgress()}");
 
             // Park everything after pausing print
 
