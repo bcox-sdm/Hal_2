@@ -314,6 +314,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                             lastMotion.EndVelocity = 0;
                         }
 
+                        // Check if transition from travel to print move
+                        if (currentMotion != null && lastMotion != null && currentMotion.isMotion && lastMotion.isMotion && (currentMotion.GcodeSource.Contains('E') && !currentMotion.GcodeSource.Contains('E')))
+                        {
+                            currentMotion.EndVelocity = 0;
+                        }
+
+                        // Check if is last gcode line
                         if (currentMotion != null && lastline)
                         {
                             currentMotion.EndVelocity = 0;
