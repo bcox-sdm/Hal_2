@@ -321,9 +321,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                         }
 
                         bool condition1 = currentMotion?.GcodeSource.Contains('E') ?? false ;
-                        bool condition2 = !(lastMotion?.GcodeSource.Contains('E') ?? true);
+                        bool condition2 = lastMotion?.GcodeSource.Contains('E') ?? false;
                         // Check if transition from travel to print move
-                        if (currentMotion != null && lastMotion != null && currentMotion.isMotion && lastMotion.isMotion && condition1 && condition2)
+                        if (currentMotion != null && lastMotion != null && currentMotion.isMotion && lastMotion.isMotion && condition1 && !condition2)
+                        {
+                            lastMotion.EndVelocity = 0;
+                        }
+
+                        // Check if transition from travel to print move
+                        if (currentMotion != null && lastMotion != null && currentMotion.isMotion && lastMotion.isMotion && !condition1 && condition2)
                         {
                             lastMotion.EndVelocity = 0;
                         }
