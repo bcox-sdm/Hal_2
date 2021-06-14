@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -23,6 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         public List<CNCSegment> Parse()
         {
+            List<CNCSegment> result = new List<CNCSegment>();
             switch (_Node.Code)
             {
                 case 0: //AMC Codes
@@ -37,18 +39,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                             break;
 
                         case AMCCommands.JERK: //"JERK"
-                            return null;
                             //ConversionState.Instance.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_jerk;
                             break;
 
                         default:
-                            return null;
+                            break;
                     }
+                    int pathVectorUnitsToCounts(double x) => _ToolHeads[0].getX().ConvertToCounts(x);
+                    
+                    //Recover Path Vector Parameters
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
                     break;
                 default:
-                    return null;
+                    break;
             }
-            return null;
+            return result;
         }
     }
 }
