@@ -60,7 +60,17 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     Thread.Sleep(100);
                 }
 
-                Task.Run(TouchTask);
+                if (_product.UserParameters.BypassOpenDoorZPrimeCheck ?? false)
+                {
+                    ActiveTouchDone = true;
+                }
+                else
+                {
+                    if (!ActiveTouchDone)
+                    {
+                        Task.Run(TouchTask);
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -76,7 +86,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void TouchTask()
         {
             Logger.WriteLine($"Open Door Touch Sensor Check Started {_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value}");
-            while (!_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value && !_exited)
+
+            // loop while the sensor is false, we haven't exited the state (critical error or abort), or done it already
+            while (!_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value && !_exited && !ActiveTouchDone)
             {
                 Thread.Sleep(100);
             }
@@ -84,6 +96,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 ActiveTouchDone = true;
             }
+
             Logger.WriteLine($"Open Door Touch Sensor Check Done {_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value}");
         }
 
