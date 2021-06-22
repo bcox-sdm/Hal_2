@@ -130,8 +130,8 @@ namespace Essentium3D.Agito.Core
         /// <param name="segment"></param>
         public void PushSegment(CNCSegment segment)
         {
-            List<string> msgs = new List<string>{$"ACNCAPushType,{segment.EncryptedType}" };
-            segment.Parameters.ForEach(p => msgs.Add($"ACNCAPushParam,{ p}"));
+            List<string> msgs = new List<string>{$"ACNC{Id}PushType,{segment.EncryptedType}" };
+            segment.Parameters.ForEach(p => msgs.Add($"ACNC{Id}PushParam,{ p}"));
 
             if (!_messenger.SendSegmentParts(msgs))
                 throw new AgitoException(AgitoWrapperErrorCodes.SEND_SEGMENT_PART_ERROR, $"Error Sending Single Segment");

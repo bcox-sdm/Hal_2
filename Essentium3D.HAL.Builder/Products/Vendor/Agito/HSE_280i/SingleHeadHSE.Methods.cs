@@ -23,6 +23,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Newtonsoft.Json;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -1244,11 +1245,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void Wipe(int toolhead)
         {
+            var _converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
             var segments = Utilities.GenerateWipeSegments(0, new List<IToolHeadConvertable> { _toolHeads[toolhead] });
-            foreach (var s in segments)
-            {
-                Logger.WriteLine($"s: {s.ToUserProgram()}");
-            }
+            Controller0.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());
             Controller0.CNCB.PushMultipleSegments(segments);
             Controller0.CNCB.Start();
         }
