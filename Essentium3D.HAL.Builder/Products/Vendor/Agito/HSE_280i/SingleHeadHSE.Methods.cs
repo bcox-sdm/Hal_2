@@ -21,6 +21,8 @@ using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -1238,6 +1240,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             toolHeadConfig.ParkParameters = _toolHeads[id].ParkParameters;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
+        }
+
+        public void Wipe(int toolhead)
+        {
+            var segments = Utilities.GenerateWipeSegments(0, new List<IToolHeadConvertable> { _toolHeads[toolhead] });
+            foreach (var s in segments)
+            {
+                Logger.WriteLine($"s: {s.ToUserProgram()}");
+            }
+            Controller0.CNCB.PushMultipleSegments(segments);
+            Controller0.CNCB.Start();
         }
     }
 }
