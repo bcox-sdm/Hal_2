@@ -36,6 +36,7 @@ namespace Essentium3D.Agito.Core
             messenger.ConnectionErrorEvent -= OnConnectionErrorHandler;
             messenger.ConnectionErrorEvent += OnConnectionErrorHandler;
             CNCA = new CNC('A', messenger);
+            CNCB = new CNC('B', messenger);
             AllStatTimer = new System.Timers.Timer();
             AllStatTimer.Elapsed += new System.Timers.ElapsedEventHandler(OnAllStatTimedEvent);
             DataLogger = new SlowDataLogger(this.Messenger);

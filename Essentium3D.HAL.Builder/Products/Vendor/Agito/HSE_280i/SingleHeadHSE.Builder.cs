@@ -154,6 +154,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             //Initialize CNC Axes
             Controller0.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
+            Controller0.CNCB.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
 
         }
 

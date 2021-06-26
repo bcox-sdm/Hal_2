@@ -64,6 +64,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             //Add to Involved Axes using CNCA
             Controller0.CNCA.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
+            Controller0.CNCB.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
         }
 
         public override void CreatePeripherals()
