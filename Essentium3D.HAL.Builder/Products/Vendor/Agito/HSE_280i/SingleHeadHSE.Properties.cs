@@ -382,6 +382,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD, value);
             }
         }
+        public int Hozzle_CTE
+        {
+            get
+            {
+                return Controller0.GetRegister<int>(Controller101_Registers.Hozzle_CTE);
+            }
+            set
+            {
+                Controller0.SetRegister<int>(Controller101_Registers.Hozzle_CTE, value*10000);
+            }
+        }
         public double UserZOffset { 
             get => _currentToolhead._z.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.USER_Z_OFFSET)); 
             set => Controller0.SetRegister<int>(Controller101_Registers.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));

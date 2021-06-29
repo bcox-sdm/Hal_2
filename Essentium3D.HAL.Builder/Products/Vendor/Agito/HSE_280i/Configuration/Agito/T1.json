@@ -62,5 +62,6 @@
   },
   "MappingXStart": 230,
   "MaxExtruderErrorMMDefault": 130.0,
-  "MaxExtruderErrorMMPrinting": 50.0
+  "MaxExtruderErrorMMPrinting": 50.0,
+  "Hozzle_CTE": 0.0005
 }
