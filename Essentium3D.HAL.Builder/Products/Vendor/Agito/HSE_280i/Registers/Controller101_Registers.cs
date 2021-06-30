@@ -78,6 +78,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string EXTRUDER_SPEED_E0			        = "DUserParam[2]";	//From file: controller0.cnc_extruder.pup2
         public const string JAM_DETECTION_COUNTER_E0            = "DUserParam[9]";
         public const string JAM_DETECTION_COUNTER_E1            = "GUserParam[9]";
+        public const string BM_ENABLE_E0                        = "DUserParam[10]";
+        public const string BM_ENABLE_E1                        = "GUserParam[10]";
         // #definevar previousKiValue_E0{D,08}
 
         public const string IS_SIMULATION_T0			        = "AGenData[800]";	//From file: controller0.main.pup2

@@ -99,6 +99,8 @@
             this.Touch0Val = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lbCalVal = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripStatusLabel4 = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lbLoggerEnabled = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnAbort = new System.Windows.Forms.Button();
             this.btnAutoBedLevel = new System.Windows.Forms.Button();
             this.lblRetract = new System.Windows.Forms.Label();
@@ -159,6 +161,7 @@
             this.btnStartDataBack = new System.Windows.Forms.Button();
             this.statusStripWorker = new System.ComponentModel.BackgroundWorker();
             this.groupBox6 = new System.Windows.Forms.GroupBox();
+            this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
             this.btnStopCNC = new System.Windows.Forms.Button();
             this.btnPauseCNC = new System.Windows.Forms.Button();
             this.btnResumeCNC = new System.Windows.Forms.Button();
@@ -262,9 +265,7 @@
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.btnLoadUserPrograms = new System.Windows.Forms.Button();
-            this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
-            this.toolStripStatusLabel4 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lbLoggerEnabled = new System.Windows.Forms.ToolStripStatusLabel();
+            this.btnWipe = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -907,6 +908,18 @@
             this.lbCalVal.Name = "lbCalVal";
             this.lbCalVal.Size = new System.Drawing.Size(65, 17);
             // 
+            // toolStripStatusLabel4
+            // 
+            this.toolStripStatusLabel4.Name = "toolStripStatusLabel4";
+            this.toolStripStatusLabel4.Size = new System.Drawing.Size(51, 17);
+            this.toolStripStatusLabel4.Text = "Logging";
+            // 
+            // lbLoggerEnabled
+            // 
+            this.lbLoggerEnabled.AutoSize = false;
+            this.lbLoggerEnabled.Name = "lbLoggerEnabled";
+            this.lbLoggerEnabled.Size = new System.Drawing.Size(65, 17);
+            // 
             // btnAbort
             // 
             this.btnAbort.BackColor = System.Drawing.Color.Red;
@@ -1401,6 +1414,7 @@
             // 
             // groupBox4
             // 
+            this.groupBox4.Controls.Add(this.btnWipe);
             this.groupBox4.Controls.Add(this.btnPark);
             this.groupBox4.Controls.Add(this.label5);
             this.groupBox4.Controls.Add(this.tbXYJogSpeed);
@@ -1433,7 +1447,7 @@
             // 
             this.btnPark.Location = new System.Drawing.Point(464, 15);
             this.btnPark.Name = "btnPark";
-            this.btnPark.Size = new System.Drawing.Size(75, 60);
+            this.btnPark.Size = new System.Drawing.Size(75, 23);
             this.btnPark.TabIndex = 60;
             this.btnPark.Text = "Park";
             this.btnPark.UseVisualStyleBackColor = true;
@@ -1554,6 +1568,18 @@
             this.groupBox6.TabIndex = 78;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Data Logging";
+            // 
+            // cbAutoStartStop
+            // 
+            this.cbAutoStartStop.AutoSize = true;
+            this.cbAutoStartStop.Checked = true;
+            this.cbAutoStartStop.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.cbAutoStartStop.Location = new System.Drawing.Point(43, 107);
+            this.cbAutoStartStop.Name = "cbAutoStartStop";
+            this.cbAutoStartStop.Size = new System.Drawing.Size(100, 17);
+            this.cbAutoStartStop.TabIndex = 97;
+            this.cbAutoStartStop.Text = "Auto Start/Stop";
+            this.cbAutoStartStop.UseVisualStyleBackColor = true;
             // 
             // btnStopCNC
             // 
@@ -2588,29 +2614,15 @@
             this.btnLoadUserPrograms.UseVisualStyleBackColor = true;
             this.btnLoadUserPrograms.Click += new System.EventHandler(this.btnLoadUserPrograms_Click);
             // 
-            // cbAutoStartStop
+            // btnWipe
             // 
-            this.cbAutoStartStop.AutoSize = true;
-            this.cbAutoStartStop.Checked = true;
-            this.cbAutoStartStop.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.cbAutoStartStop.Location = new System.Drawing.Point(43, 107);
-            this.cbAutoStartStop.Name = "cbAutoStartStop";
-            this.cbAutoStartStop.Size = new System.Drawing.Size(100, 17);
-            this.cbAutoStartStop.TabIndex = 97;
-            this.cbAutoStartStop.Text = "Auto Start/Stop";
-            this.cbAutoStartStop.UseVisualStyleBackColor = true;
-            // 
-            // toolStripStatusLabel4
-            // 
-            this.toolStripStatusLabel4.Name = "toolStripStatusLabel4";
-            this.toolStripStatusLabel4.Size = new System.Drawing.Size(51, 17);
-            this.toolStripStatusLabel4.Text = "Logging";
-            // 
-            // lbLoggerEnabled
-            // 
-            this.lbLoggerEnabled.AutoSize = false;
-            this.lbLoggerEnabled.Name = "lbLoggerEnabled";
-            this.lbLoggerEnabled.Size = new System.Drawing.Size(65, 17);
+            this.btnWipe.Location = new System.Drawing.Point(464, 52);
+            this.btnWipe.Name = "btnWipe";
+            this.btnWipe.Size = new System.Drawing.Size(75, 23);
+            this.btnWipe.TabIndex = 61;
+            this.btnWipe.Text = "Wipe";
+            this.btnWipe.UseVisualStyleBackColor = true;
+            this.btnWipe.Click += new System.EventHandler(this.btnWipe_Click);
             // 
             // Form1
             // 
@@ -2951,6 +2963,7 @@
         private System.Windows.Forms.CheckBox cbAutoStartStop;
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel4;
         private System.Windows.Forms.ToolStripStatusLabel lbLoggerEnabled;
+        private System.Windows.Forms.Button btnWipe;
     }
 }
 

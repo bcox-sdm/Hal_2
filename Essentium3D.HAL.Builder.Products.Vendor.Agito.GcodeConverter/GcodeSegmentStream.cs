@@ -296,6 +296,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
                     if (list != null)
                     {
+                        list.ForEach(s =>
+                        {
+                            s.GcodeSource = $"line {lineNo}: {gnode}";
+                            s.GcodeLine = lineNo;
+                        }); //Tag segment with current gcode line
+
                         // Set end velocity to 0 of last motion (Using Last to cover G12 case where it returns a list of multiple motions using the same involved axes)
                         CNCSegment currentMotion = list.FirstOrDefault(s => s.isMotion); // Get current motion segment (if exists)
                         CNCSegment lastMotion = _segmentBuffer.LastOrDefault(s => s.isMotion); // Pull last movement off buffer
@@ -314,16 +320,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                             lastMotion.EndVelocity = 0;
                         }
 
+                        bool condition1 = currentMotion?.GcodeSource.Contains('E') ?? false ;
+                        bool condition2 = lastMotion?.GcodeSource.Contains('E') ?? false;
+                        // Check if transition from travel to print move
+                        if (currentMotion != null && lastMotion != null && currentMotion.isMotion && lastMotion.isMotion && condition1 && !condition2)
+                        {
+                            lastMotion.EndVelocity = 0;
+                        }
+
+                        // Check if transition from travel to print move
+                        if (currentMotion != null && lastMotion != null && currentMotion.isMotion && lastMotion.isMotion && !condition1 && condition2)
+                        {
+                            lastMotion.EndVelocity = 0;
+                        }
+
+                        // Check if is last gcode line
                         if (currentMotion != null && lastline)
                         {
                             currentMotion.EndVelocity = 0;
                         }
 
-                        list.ForEach(s =>
-                        {
-                            s.GcodeSource = $"line {lineNo}: {gnode}";
-                            s.GcodeLine = lineNo;
-                        }); //Tag segment with current gcode line
+                        
 
                         return list;
                     }

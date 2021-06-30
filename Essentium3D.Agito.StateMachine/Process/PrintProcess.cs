@@ -48,6 +48,9 @@ namespace Essentium3D.Agito.StateMachine.Process
         private double _ir1StandbyTemp;
         private double _ir2StandbyTemp;
 
+        private Queue<double> _rollingMeanExtruder0Velocity = new Queue<double>();
+        private Queue<double> _rollingMeanExtruder1Velocity = new Queue<double>();
+
         // latch and clear edited values to prevent issues with bed map plots
         private bool _bedMapPointsWasEdited;
         private bool _bedMapResultWasEdited;
@@ -89,10 +92,16 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             // load ioboard defaults from DefaultValues.json
             _defaultPhat = $"{ new FileInfo(System.Reflection.Assembly.GetExecutingAssembly().Location).Directory}\\DefaultValues.json";
-            ThalesDefaults defaultConfig = JsonConvert.DeserializeObject<ThalesDefaults>(File.ReadAllText(_defaultPhat));
-            _bedStandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "BedTargetHmi")["Value"]);
-            _ir1StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir1TargetHmi")["Value"]);
-            _ir2StandbyTemp = double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir2TargetHmi")["Value"]);
+            if (!File.Exists(_defaultPhat)) return;
+            ThalesDefaults defaultConfig =
+                JsonConvert.DeserializeObject<ThalesDefaults>(File.ReadAllText(_defaultPhat));
+            _bedStandbyTemp =
+                double.Parse(defaultConfig.Controller.First(p => p["Property"] == "BedTargetHmi")["Value"]);
+            _ir1StandbyTemp =
+                double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir1TargetHmi")["Value"]);
+            _ir2StandbyTemp =
+                double.Parse(defaultConfig.Controller.First(p => p["Property"] == "Ir2TargetHmi")["Value"]);
+
         }
 
         /// <summary>
@@ -207,8 +216,8 @@ namespace Essentium3D.Agito.StateMachine.Process
                 im = (PrinterStatus)_product.GetStatus();
             }
 
-            im.AbIndex = ((ABLPoints)((SingleHeadHSE) _product).ABLIndex);
-            im.AutoBedLevelPoints = ((SingleHeadHSE) _product).ABLPoints.Clone();
+            im.AbIndex = ((ABLPoints)((SingleHeadHSE)_product).ABLIndex);
+            im.AutoBedLevelPoints = ((SingleHeadHSE)_product).ABLPoints.Clone();
             im.AutoBedLevelIterations = ((SingleHeadHSE)_product).ABLIterations.Clone();
             im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
             im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
@@ -234,12 +243,13 @@ namespace Essentium3D.Agito.StateMachine.Process
                 _bedMapResultWasEdited = ((SingleHeadHSE)_product).BedMappingResults.Edited;
             }
 
-            im.BedPlanarizationPoints = ((SingleHeadHSE) _product).BedMappingPoints.Clone();
+            im.BedPlanarizationPoints = ((SingleHeadHSE)_product).BedMappingPoints.Clone();
             im.BedPlanarizationResult = ((SingleHeadHSE)_product).BedMappingResults.Clone();
 
             im.AxeZ2Status = AxesStatus.Synchronized_motion;
             im.AxeZ3Status = AxesStatus.Synchronized_motion;
             im.PrintFile = _product.FileName;
+            im.PrintFileDirectory = _product.FileDirectory;
             im.Progress = _product.PrintProgress;
             im.IR2Valid = true;
 
@@ -264,11 +274,36 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.SafetyDoor = _safetyDoor;
 
-            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR));
-            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR)) ? AxesErrorEnum.Position_following_error : 0;
+            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.isJammed);
+            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.isJammed) ? AxesErrorEnum.Position_following_error : 0;
 
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
+
+            // implement a rolling mean to smooth out extruder velocity curve
+            if (im.TrendVelocityE != null)
+            {
+                if (_product.CurrentToolHead.ID == HSE_ToolHeadID.T0)
+                {
+                    _rollingMeanExtruder0Velocity.Enqueue(im.TrendVelocityE.Value);
+                    if (_rollingMeanExtruder0Velocity.Count > 5)
+                    {
+                        _rollingMeanExtruder0Velocity.Dequeue();
+                    }
+
+                    im.TrendVelocityE.Value = _rollingMeanExtruder0Velocity.Sum() / _rollingMeanExtruder0Velocity.Count;
+                }
+                else if (_product.CurrentToolHead.ID == HSE_ToolHeadID.T1)
+                {
+                    _rollingMeanExtruder1Velocity.Enqueue(im.TrendVelocityE.Value);
+                    if (_rollingMeanExtruder1Velocity.Count > 5)
+                    {
+                        _rollingMeanExtruder1Velocity.Dequeue();
+                    }
+
+                    im.TrendVelocityE.Value = _rollingMeanExtruder1Velocity.Sum() / _rollingMeanExtruder1Velocity.Count;
+                }
+            }
 
             if (((SingleHeadHSE)_product).IsChecking)
             {
@@ -1252,10 +1287,14 @@ namespace Essentium3D.Agito.StateMachine.Process
             _IOBoardHandler.Disconnect();
         }
 
+        /// <summary>
+        /// Return an integer indicating the current jams hozzles
+        /// </summary>
+        /// <returns>-1 if not jammed, 0 if T0, 1 if T1, 2 if both</returns>
         public int IsExtruderJammed()
         {
-            bool e0Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[0].E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR);
-            bool e1Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[1].E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR);
+            bool e0Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[0].isJammed;
+            bool e1Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[1].isJammed;
 
             switch (e0Jammed)
             {

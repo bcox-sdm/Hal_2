@@ -31,6 +31,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public bool WaitForCooldownOnResume { get; set; }
 
+        [JsonProperty(Required = Required.Always)]
+        public bool EnableBeastModeExtrusion { get; set; }
+
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
             new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()

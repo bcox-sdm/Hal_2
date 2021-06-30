@@ -41,7 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller0.CNCA.Unpause();
         }
 
-        public void RestartCNC()
+        public virtual void RestartCNC()
         {
             PopPrintState();
             PauseCNC();
@@ -128,21 +128,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StopCNC()
         {
-
             EnableDynamicJogLimits = true;
             Controller0.CNCA.StopCNC();
         }
 
+        public void AbortCNC()
+        {
+            EnableDynamicJogLimits = true;
+            Controller0.CNCA.Abort();
+        }
+
         public void PauseCNC()
         {
-
             EnableDynamicJogLimits = true;
             Controller0.CNCA.Pause();
         }
 
         public void UnPauseCNC()
         {
-
             EnableDynamicJogLimits = false;
             Controller0.CNCA.Unpause();
         }
@@ -167,6 +170,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     int freeMemory = Controller0.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
                     int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
                     int initialFreeMemory = initialLoadCount > 0 ? freeMemory : 0;
+
+                    initialLoadCount = Math.Min(initialLoadCount, initialFreeMemory);
 
                     while (freeMemory > (initialFreeMemory - initialLoadCount + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
                     {

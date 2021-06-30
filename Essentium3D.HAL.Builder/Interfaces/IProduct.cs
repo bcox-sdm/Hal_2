@@ -263,7 +263,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Execute Park routine using the specified park position
         /// </summary>
-        void Park(ParkOptions parkOptions = ParkOptions.Purge);
+        void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false);
 
         /// <summary>
         /// Routine to initialize the machine
@@ -301,7 +301,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="axisId"></param>
         void StopAxis(HSE_AxisID axisId);
         /// <summary>
-        /// Starts the rough touch Routine 
+        /// Starts the rough touch Routine
         /// </summary>
         void ZHomeRoughTouch();
         /// <summary>
@@ -309,7 +309,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void StartABL();
         /// <summary>
-        /// Starts Auto Bed Level Routine 
+        /// Starts Auto Bed Level Routine
         /// </summary>
         void AutoBedLevel(bool runOnce = false);
         /// <summary>
@@ -575,6 +575,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stops CNC motion at the end of current motion.
         /// </summary>
         void StopCNC();
+
+        /// <summary>
+        /// Abort CNC member axis to immediately stop cnc system
+        /// </summary>
+        void AbortCNC();
 
         /// <summary>
         /// Decrease speed to 0 along the trajectory of the CNC motion

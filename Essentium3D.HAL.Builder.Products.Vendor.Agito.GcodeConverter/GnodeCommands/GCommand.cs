@@ -9,6 +9,7 @@ using System.Linq;
 using System;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
 using Essentium3D.Agito.Domain.Utilities;
+using static Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands.Utilities;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -243,6 +244,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
+            int wipeID = (int)(node.Arguments['S'] ?? 0.0);
+
             if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
@@ -254,6 +257,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 ConversionState.Instance.IsLastZMotion = false;
             }
 
+
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
                 IToolHeadConvertable toolHead = toolHeads[(int)node.Arguments['T']];
@@ -261,7 +265,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 IAxisConvertable xAxis = toolHead.getX();
                 IAxisConvertable yAxis = toolHead.getY();
 
-                WipeParameters wp = GetWipeParameters(node, toolHead);
+                WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
                 IExtruderConvertable eAxis = toolHead.getExtruder();
                 Register registerExtRatio = eAxis.CncRatio;
@@ -282,7 +286,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 List<IToolHeadConvertable> tools = (from toolhead in toolHeads
                                                     select toolhead as IToolHeadConvertable).ToList();
 
-                WipeParameters wp_test = GetWipeParameters(node, tools[0]);
+                WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
                 int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(wp_test.wipeFeedrate* feedrateMultiplier);
 
@@ -292,7 +296,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                     foreach (IToolHeadConvertable toolHead in tools)
                     {
-                        WipeParameters wp = GetWipeParameters(node, toolHead);
+                        WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
                         IExtruderConvertable eAxis = toolHead.getExtruder();
                         Register registerExtRatio = eAxis.CncRatio;
@@ -319,52 +323,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        class WipeParameters
-        {
-            public double[] wipePosition;
-            public double wipeFeedrate;
-            public List<double[]> wipeMoves;
-        }
-        private WipeParameters GetWipeParameters(Gnode.Gnode node, IToolHeadConvertable toolHead)
-        {
-            WipeParameters wp = new WipeParameters();
 
-            if (node.Arguments.ContainsKey('S'))
-            {
-                switch ((int)node.Arguments['S'])
-                {
-                    case 0:
-                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
-                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
-                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
-                        break;
-                    case 1:
-                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Brush];
-                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Brush];
-                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Brush];
-                        break;
-                    case 2:
-                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Both];
-                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Both];
-                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Both];
-                        break;
-                    default:
-                        wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
-                        wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
-                        wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
-                        break;
-                }
-            }
-            else
-            {
-                // Same as default which should be same as S0
-                wp.wipePosition = toolHead.WipePosition[WipeOptions.Blade];
-                wp.wipeFeedrate = toolHead.WipeFeedrate[WipeOptions.Blade];
-                wp.wipeMoves = toolHead.WipeMoves[WipeOptions.Blade];
-            }
-            
-            return wp;
-        }
         /// <summary>
         /// Park the nozzle at a predefined XYZ position
         /// </summary>
@@ -425,6 +384,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
 
         }
+
         private ParkOptions ParkOptions_Scode(Gnode.Gnode node)
         {
             ParkOptions prkOptions = ParkOptions.G27_M125;      // Default park option
@@ -450,6 +410,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             return prkOptions;
         }
+
         private void _G27_XY_Move(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads, List<CNCSegment> result)
         {
             ParkOptions prkOptions = ParkOptions_Scode(node);
@@ -634,7 +595,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
             ConversionState.Instance.LastEratio[toolHeadId] = eRatio;
         }
-
 
         private List<CNCSegment> Parse_G92(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {

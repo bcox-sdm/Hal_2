@@ -5,7 +5,6 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
-using Newtonsoft.Json;
 using System;
 using System.ComponentModel;
 using System.Configuration;
@@ -17,6 +16,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Newtonsoft.Json;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -1505,6 +1505,11 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine(ex.ToString());
             }
+        }
+
+        private void btnWipe_Click(object sender, EventArgs e)
+        {
+            (product as DualHeadHSE)?.Wipe(product.ActiveToolHeadId);
         }
     }
 }

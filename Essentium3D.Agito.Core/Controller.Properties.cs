@@ -40,6 +40,7 @@ namespace Essentium3D.Agito.Core
         /// Object that models the CNC functions inside the Agito Controller
         /// </summary>
         public CNC CNCA { get; internal set; }
+        public CNC CNCB { get; internal set; }
 
         #endregion
 
