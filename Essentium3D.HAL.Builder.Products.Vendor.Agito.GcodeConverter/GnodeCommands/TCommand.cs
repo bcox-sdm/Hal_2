@@ -33,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         private List<CNCSegment> Parse_T0(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
 
-            int activeHead = (int)node.Arguments['T'].Value;
+            int activeHead = (int)node.Code;
             List<CNCSegment> result = new List<CNCSegment>();
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, 346, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
@@ -42,7 +42,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         private List<CNCSegment> Parse_T1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
         {
 
-            int activeHead = (int)node.Arguments['T'].Value;
+            int activeHead = (int)node.Code;
             List<CNCSegment> result = new List<CNCSegment>();
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, 346, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
