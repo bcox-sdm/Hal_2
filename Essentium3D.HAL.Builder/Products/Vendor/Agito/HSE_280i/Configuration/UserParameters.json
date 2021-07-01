@@ -10,5 +10,6 @@
   "ESpeed": 10.0,
   "PrintLoopPeriod": 500,
   "BellowParkThresholdTemp": 150,
-  "BellowParkTimer": 300000
+  "BellowParkTimer": 300000,
+  "BypassOpenDoorZPrimeCheck": false
 }
