@@ -221,6 +221,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.AutoBedLevelIterations = ((SingleHeadHSE)_product).ABLIterations.Clone();
             im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
             im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
+            im.ActiveTouchDone = DoorOpenStateConfiguration.ActiveTouchDone;
 
             // clear bed mapping edited flags after thales has seen them once
             if (((SingleHeadHSE)_product).BedMappingPoints.Edited)
