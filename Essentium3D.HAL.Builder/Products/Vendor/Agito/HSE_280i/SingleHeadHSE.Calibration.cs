@@ -123,7 +123,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             X0.Enable();
             Y0.Enable();
             Z1.Enable();
-            E0.Disable();
+
+            // heat hozzle to reference temp to account for thermal expansion
+            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.Enable();
+            _toolHeads[0]._extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return;
+            }
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
@@ -220,7 +231,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             X0.Enable();
             Y0.Enable();
             Z1.Enable();
-            E0.Disable();
+            // heat hozzle to reference temp to account for thermal expansion
+            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.Enable();
+            _toolHeads[0]._extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return;
+            }
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
@@ -472,7 +493,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             X0.Enable();
             Y0.Enable();
             Z1.Enable();
-            E0.Disable();
+            // heat hozzle to reference temp to account for thermal expansion
+            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.Enable();
+            _toolHeads[0]._extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return;
+            }
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
@@ -774,6 +805,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _mreCalibration.Set();
 
+            // heat hozzle to reference temp to account for thermal expansion
+            _toolHeads[toolHead]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[toolHead]._heater.Enable();
+            _toolHeads[toolHead]._extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return;
+            }
+
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
             double startY = BedFindParameters.MappingGridStartY;
@@ -1057,6 +1100,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             _mreCalibration.Set();
+
+            // heat hozzle to reference temp to account for thermal expansion
+            _toolHeads[toolHead]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[toolHead]._heater.Enable();
+            _toolHeads[toolHead]._extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return;
+            }
 
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;

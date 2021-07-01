@@ -1095,6 +1095,18 @@ namespace Essentium3D.AgitoHMI
             // Set safe minimum z to bottom trigger
             ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
+            // heat hozzle to reference temp to account for thermal expansion
+            product.CurrentToolHead.Heater.SetTemp(product.CalibrationParameters.refTemp);
+            product.CurrentToolHead.Heater.Enable();
+            product.CurrentToolHead.Extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(product.CurrentToolHead.Heater.GetTemp() - product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreEvent.WaitOne(100))
+                    return;
+            }
+
             product.StartCalibrationTouchRoutine();
             Logger.WriteLine($"Touch Routine on Calibration Sensor started");
             Task t = Task.Run(() => {
@@ -1133,6 +1145,20 @@ namespace Essentium3D.AgitoHMI
                     int nSamples = int.Parse(tbCalSamples.Text);
 
                     double minZ = double.Parse(tbCalMinZ.Text);
+
+                    _mreEvent.Set();
+
+                    // heat hozzle to reference temp to account for thermal expansion
+                    product.CurrentToolHead.Heater.SetTemp(product.CalibrationParameters.refTemp);
+                    product.CurrentToolHead.Heater.Enable();
+                    product.CurrentToolHead.Extruder.Disable();
+
+                    // wait for hozzle heat up or cool down
+                    while (Math.Abs(product.CurrentToolHead.Heater.GetTemp() - product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                    {
+                        if (!_mreEvent.WaitOne(100))
+                            return;
+                    }
 
                     var probeResults = product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
                                                                                                             dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
@@ -1326,6 +1352,20 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
+                _mreEvent.Set();
+
+                // heat hozzle to reference temp to account for thermal expansion
+                product.CurrentToolHead.Heater.SetTemp(product.CalibrationParameters.refTemp);
+                product.CurrentToolHead.Heater.Enable();
+                product.CurrentToolHead.Extruder.Disable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(product.CurrentToolHead.Heater.GetTemp() - product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mreEvent.WaitOne(100))
+                        return;
+                }
+
                 Task.Run(() => product.TriggerDistanceCalibration());
             }
         }
