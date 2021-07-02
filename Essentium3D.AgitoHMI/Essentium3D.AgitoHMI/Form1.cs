@@ -582,6 +582,7 @@ namespace Essentium3D.AgitoHMI
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
             Task.Run(() => product.BedMappingWithABL(product.ActiveToolHeadId, true));
+            //Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
         }
 
         private void btnRetract_MouseDown(object sender, MouseEventArgs e)
@@ -1095,9 +1096,30 @@ namespace Essentium3D.AgitoHMI
             // Set safe minimum z to bottom trigger
             ((SingleHeadHSE)product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
-            product.StartCalibrationTouchRoutine();
-            Logger.WriteLine($"Touch Routine on Calibration Sensor started");
+
+            
             Task t = Task.Run(() => {
+                Logger.WriteLine($"Waiting for hozzle to settle at ref temp");
+                
+                double refTemp = product.CalibrationParameters.refTemp;
+                if (product.ActiveToolHeadId == 1)
+                    refTemp = product.CalibrationParameters.refTemp1;
+
+                // heat hozzle to reference temp to account for thermal expansion
+                product.CurrentToolHead.Heater.SetTemp(refTemp);
+                product.CurrentToolHead.Heater.Enable();
+                product.CurrentToolHead.Extruder.Disable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(product.CurrentToolHead.Heater.GetTemp() - product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mreEvent.WaitOne(100))
+                        return;
+                }
+
+                product.StartCalibrationTouchRoutine();
+                Logger.WriteLine($"Touch Routine on Calibration Sensor started");
+
                 while (!product.IsCalibrationTouchActive && product.IsSynchronized)
                 {
                     if (!_mreEvent.WaitOne(300))
@@ -1133,6 +1155,24 @@ namespace Essentium3D.AgitoHMI
                     int nSamples = int.Parse(tbCalSamples.Text);
 
                     double minZ = double.Parse(tbCalMinZ.Text);
+
+                    _mreEvent.Set();
+
+                    double refTemp = product.CalibrationParameters.refTemp;
+                    if (product.ActiveToolHeadId == 1)
+                        refTemp = product.CalibrationParameters.refTemp1;
+
+                    // heat hozzle to reference temp to account for thermal expansion
+                    product.CurrentToolHead.Heater.SetTemp(refTemp);
+                    product.CurrentToolHead.Heater.Enable();
+                    product.CurrentToolHead.Extruder.Disable();
+
+                    // wait for hozzle heat up or cool down
+                    while (Math.Abs(product.CurrentToolHead.Heater.GetTemp() - product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                    {
+                        if (!_mreEvent.WaitOne(100))
+                            return;
+                    }
 
                     var probeResults = product.GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
                                                                                                             dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
@@ -1326,7 +1366,29 @@ namespace Essentium3D.AgitoHMI
             }
             else
             {
-                Task.Run(() => product.TriggerDistanceCalibration());
+                _mreEvent.Set();
+
+                Task.Run(() => 
+                {
+                    double refTemp = product.CalibrationParameters.refTemp;
+                    if (product.ActiveToolHeadId == 1)
+                        refTemp = product.CalibrationParameters.refTemp1;
+
+                    // heat hozzle to reference temp to account for thermal expansion
+                    product.CurrentToolHead.Heater.SetTemp(refTemp);
+                    product.CurrentToolHead.Heater.Enable();
+                    product.CurrentToolHead.Extruder.Disable();
+
+                    // wait for hozzle heat up or cool down
+                    while (Math.Abs(product.CurrentToolHead.Heater.GetTemp() - product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                    {
+                        if (!_mreEvent.WaitOne(100))
+                            return;
+                    }
+
+                    product.TriggerDistanceCalibration();
+                    
+                });
             }
         }
 
