@@ -66,7 +66,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 SyncAxes_Abort();
             }
-
+            TopoEnable = TopoState.DisableHead;
         }
 
         public void StopAll()
