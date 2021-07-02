@@ -139,8 +139,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
-            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
-
             // Open up negative position limit on Z axis during ABL.
             Z1.SetPositionLimits(BedFindParameters.RoughTouchMinZ, Z1.InitialConfiguration.MaxPositionLimit); // TODO: Alexi- Make a rough touch softlimit in bedfind params
 
@@ -252,8 +250,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
             ABLPoints.Edited = true;
-
-            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             List<Vector3> points = new List<Vector3>();
 
@@ -438,6 +434,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             }
 
+            // Park before exiting
+            Park();
+
+            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
             // Write out Bed Level results to json object
             List<double[]> blResults = new List<double[]>();
             foreach (GoToPoint gtp in ABLPoints.Values)
@@ -449,20 +456,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-
-            // Move back to home position before exiting.
-            double xPos = _currentToolhead._x.HomePosition;
-            double yPos = _currentToolhead._y.HomePosition;
-            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
-            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
-            {
-                if (_mreCalibration.WaitOne(100) == false)
-                    return;
-            }
-            if (_mreCalibration.WaitOne(100) == false)
-                return;
 
             // Reset position limits after successful ABl.
             SetDefaultLimits();
@@ -514,8 +507,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
             ABLPoints.Edited = true;
-
-            this.SetHeaterTemp(UserParameters.StanbyTemp_H0);
 
             List<double[]> points = new List<double[]>();
 
@@ -724,6 +715,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     isIterLimitExceeded = true;
             }
 
+            // Park before exiting
+            Park();
+
+            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
+
             // Write out Bed Level results to json object
             List<double[]> blResults = new List<double[]>();
             foreach (GoToPoint gtp in ABLPoints.Values)
@@ -805,8 +807,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _mreCalibration.Set();
 
+            double refTemp = CalibrationParameters.refTemp;
+            if (toolHead == 1)
+                refTemp = CalibrationParameters.refTemp1;
+
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[toolHead]._heater.SetTemp(refTemp);
             _toolHeads[toolHead]._heater.Enable();
             _toolHeads[toolHead]._extruder.Disable();
 
@@ -835,14 +841,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int xN = BedFindParameters.GridN[0];
             int yN = BedFindParameters.GridN[1];
 
-            SetHeaterTemp(UserParameters.StanbyTemp_H0);
-
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
-            // Move Z to safe position.
-            ToolHeads[toolHead].Z.MoveAbsolute(startZ, UserParameters.ZSpeed);
-            while (Z1.IsInMotion)
+            MoveToPoint(
+            startX,
+            startY,
+            BedFindParameters.BedLevelingZSafeDistance, false);
+
+            while (_currentToolhead.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
@@ -882,18 +889,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move back to home position before exiting.
-            double xPos = _currentToolhead._x.HomePosition;
-            double yPos = _currentToolhead._y.HomePosition;
-            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
-            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
-            {
-                if (_mreCalibration.WaitOne(100) == false)
-                    return;
-            }
-            if (_mreCalibration.WaitOne(100) == false)
-                return;
+            //double xPos = _currentToolhead._x.HomePosition;
+            //double yPos = _currentToolhead._y.HomePosition;
+            //Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            //_currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            //_currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            //while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            //{
+            //    if (_mreCalibration.WaitOne(100) == false)
+            //        return;
+            //}
+            //if (_mreCalibration.WaitOne(100) == false)
+            //    return;
 
             List<double[]> bmResults = bmResults_B4Trans;
 
@@ -933,6 +940,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Transform the bedmap points taken before ABL, to where they are after the ABL adjustment.
                 bmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, bmResults, B0);
             }
+
+            // Park before exiting
+            Park();
+
+            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
             // Reset position limits.
             SetDefaultLimits();
@@ -1101,8 +1119,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _mreCalibration.Set();
 
+            double refTemp = CalibrationParameters.refTemp;
+            if (toolHead == 1)
+                refTemp = CalibrationParameters.refTemp1;
+
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[toolHead]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[toolHead]._heater.SetTemp(refTemp);
             _toolHeads[toolHead]._heater.Enable();
             _toolHeads[toolHead]._extruder.Disable();
 
@@ -1127,11 +1149,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int xN = BedFindParameters.GridN[0];
             int yN = BedFindParameters.GridN[1];
 
-            SetHeaterTemp(UserParameters.StanbyTemp_H0);
-
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
+            MoveToPoint(
+            startX,
+            startY,
+            BedFindParameters.BedLevelingZSafeDistance, false);
+
+            while (_currentToolhead.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return;
+            }
+            if (_mreCalibration.WaitOne(100) == false)
+                return;
 
             // Move Z to safe position.
             ToolHeads[toolHead].Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
@@ -1156,13 +1188,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mreCalibration.WaitOne(100) == false)
                 return;
 
-            // Move back to home position before exiting.
-            double xPos = _currentToolhead._x.HomePosition;
-            double yPos = _currentToolhead._y.HomePosition;
-            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
-            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            // Park before exiting
+            Park();
+
+            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
                     return;
