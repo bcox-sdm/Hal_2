@@ -321,10 +321,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         double UserZOffset { get; set; }
         /// <summary>
-        /// Read/Write active head to GenData[]
-        /// </summary>
-        int activeHead_CNC { get; set; }
-        /// <summary>
         /// Set the topo disipation distance.
         /// </summary>
         double TopoDisipationDistance { get; set; }

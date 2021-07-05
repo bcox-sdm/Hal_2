@@ -87,6 +87,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T1);
             T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
+            T1.Reg_HozzleCTE_Num = new Register(Controller101_Registers.HOZZLE_CTE_NUM_T1);
+            T1.Reg_HozzleCTE_Den = new Register(Controller101_Registers.HOZZLE_CTE_DEN_T1);
 
 
         }

@@ -87,7 +87,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double MaxExtruderErrorMMPrinting { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double Hozzle_CTE { get; set; }
+        public int Hozzle_CTE_Num { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public int Hozzle_CTE_Den { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

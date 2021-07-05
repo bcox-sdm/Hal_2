@@ -371,7 +371,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return _currentToolhead.Speed;
             }
         }
-        public int activeHead_CNC
+        /// <summary>
+        /// Gets/Sets the active head to the user program. 
+        /// Register is only used in TCommand so far. Used for hozzle CTE
+        /// </summary>
+        public int activeHead_UP
         {
             get
             {
@@ -380,17 +384,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set
             {
                 Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD, value);
-            }
-        }
-        public int Hozzle_CTE
-        {
-            get
-            {
-                return Controller0.GetRegister<int>(Controller101_Registers.Hozzle_CTE);
-            }
-            set
-            {
-                Controller0.SetRegister<int>(Controller101_Registers.Hozzle_CTE, value*10000);
             }
         }
         public double UserZOffset { 
@@ -445,10 +438,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Controller0.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
                     Thread.Sleep(50);
                     Controller0.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 1);
-                }
-                else if(value == TopoState.WriteZeroMap)
-                {
-                    Controller0.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 100);
                 }
             }
         }

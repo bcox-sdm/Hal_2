@@ -12,7 +12,6 @@ namespace Essentium3D.HAL.Builder.Domain
         DisableHead = 1,
         Enabled = 2,
         SetToT0 = 3,
-        SetToT1 = 4,
-        WriteZeroMap = 5
+        SetToT1 = 4
     }
 }

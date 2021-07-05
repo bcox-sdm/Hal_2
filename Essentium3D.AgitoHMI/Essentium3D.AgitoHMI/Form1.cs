@@ -427,10 +427,6 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 try
                 {
-                    // Write out zero map to bed map at start of print.
-                    //    - Need topo on to be able to use hozzle CTE and active thicker thinner. 
-                    product.TopoEnable = TopoState.WriteZeroMap;
-
                     // If Topo is enabled zero out the Z cal parameters for T1.
                     if (product.TopoEnable == TopoState.Enabled)
                         product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text)};
