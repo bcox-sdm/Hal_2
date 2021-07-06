@@ -146,7 +146,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                 Gnode.Gnode motionGnodeB = _gnodeBuffer[motionB.GcodeLine];
                                 Gnode.Gnode motionGnodeA = _gnodeBuffer[motionA.GcodeLine];
 
+                                // Get StartVelocity for GnodeB and EndVelocity of GnodeA
                                 Utilities.SetCornerVelocity(motionGnodeA, motionGnodeB, VendorType.AGITO);
+
+                                // Smoothed Look-Ahead
+                                // GnodeA has both start and end velocities calculated, GnodeB is new so is missing the end velocity
+                                // If Vmax is less than desired feedrate speed:
+                                // Calculate Maximum Velocity reached with half accel/decel values
+                                // Replace current desired feedrate speed with the new maximum velocity
+                                // If end velocity is higher reduce end velocity 
+                                if(true)
+                                {
+                                    double s = motionGnodeA.Length;
+                                    double amax = motionGnodeA.Machine.CNC_XY_accel;
+                                    double vs = motionGnodeA.StartVelocity;
+                                    double ve = motionGnodeA.EndVelocity;
+                                    double vf = motionGnodeA.Machine.Feedrate;
+                                    double currentVMax = Math.Sqrt(s * amax + (vs * vs + ve * ve) / 2.0);
+                                    
+                                    //Check condition of Smooth Look-ahead, if true replace feedrate with new Vmax with virtual accel
+                                    if (vf >= currentVMax )
+                                    {
+                                        double virtualVMax = Math.Sqrt(s * (0.5* amax) + (vs * vs + ve * ve) / 2.0);
+                                        motionGnodeA.Machine.Feedrate = (float)virtualVMax;
+                                        motionA.Speed = _toolheads[0].getX().ConvertToCounts(virtualVMax);
+                                    }
+                                }
+                                
 
                                 // will be null if we only have A and B, which means B is the last segment
                                 // (and will have a zero end velocity)
