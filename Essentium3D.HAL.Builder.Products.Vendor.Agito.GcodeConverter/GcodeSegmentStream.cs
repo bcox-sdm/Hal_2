@@ -155,7 +155,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                 // Calculate Maximum Velocity reached with half accel/decel values
                                 // Replace current desired feedrate speed with the new maximum velocity
                                 // If end velocity is higher reduce end velocity 
-                                if(true)
+                                if(_cncParameters.UseSmoothLookAhead)
                                 {
                                     double s = motionGnodeA.Length;
                                     double amax = motionGnodeA.Machine.CNC_XY_accel;
