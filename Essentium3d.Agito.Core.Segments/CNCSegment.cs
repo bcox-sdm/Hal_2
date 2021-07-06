@@ -74,6 +74,26 @@ namespace Essentium3D.Agito.Core.Segments
             }
         }
 
+        public int? Speed
+        {
+            get => isMotion ? (int?) Parameters[Size - 2] : null;
+            set
+            {
+                if (isMotion)
+                {
+                    if (Size == 0)
+                        throw new MemberAccessException(
+                            "There are no items on CNCSegment.Parameter list to assign Speed property");
+                    if (!value.HasValue)
+                        throw new ArgumentNullException("Speed do not accept Null as value");
+                    Parameters[Size - 2] = (int) value;
+                }
+                else
+                    throw new InvalidOperationException(
+                        $"Not possible to assign Speed to No Motion type to {Description} segment");
+            }
+        }
+
         public string GcodeSource { get; set; } = "";
 
         public int GcodeLine { get; set; }
