@@ -845,8 +845,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _toolHeads.ForEach(t =>
             {
-                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.DefaultConfiguration.Hozzle_CTE_Num));
-                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), Z1.ConvertToCounts(t.DefaultConfiguration.Hozzle_CTE_Den));
+                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.DefaultConfiguration.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.DefaultConfiguration.Hozzle_CTE_Den));
                 
             });
             // Close all relays
