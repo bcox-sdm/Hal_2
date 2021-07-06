@@ -365,10 +365,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             double mapNum = node.Arguments['L'].Value;
             List<CNCSegment> result = new List<CNCSegment>();
-            T9WriteToArray errMapSwapActive = new T9WriteToArray(ArrayType.GenData, 348, 1); // Set flag for Error map swap active.
-            result.Add(errMapSwapActive.GetSegment());
             T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, 350, (int)mapNum); // Write flag to start error map swap in routines UP.
             result.Add(writeToolHeadReg.GetSegment());
+            T9WriteToArray errMapSwapActive = new T9WriteToArray(ArrayType.GenData, 348, 1); // Set flag for Error map swap active.
+            result.Add(errMapSwapActive.GetSegment());
             CNCSegment waitAck = CNCSegmentTypes.Get_T12_WaitUsingArray(ArrayType.GenData, 348, TriggerType.EqualTo, 0); // Create segment to wait for error map flag to set to zero before continuing.
             result.Add(waitAck);
             return result;
