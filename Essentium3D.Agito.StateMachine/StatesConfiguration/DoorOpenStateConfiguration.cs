@@ -18,6 +18,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static IProduct _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
+        public static bool ActiveTouchDone = false;
+
+        private static bool _exited = false;
         public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
@@ -37,6 +40,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In DoorOpen OnEntry");
 
+
             Task.Run(OpenDoor);
         }
 
@@ -55,6 +59,18 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 {
                     Thread.Sleep(100);
                 }
+
+                if (_product.UserParameters.BypassOpenDoorZPrimeCheck ?? false)
+                {
+                    ActiveTouchDone = true;
+                }
+                else
+                {
+                    if (!ActiveTouchDone)
+                    {
+                        Task.Run(TouchTask);
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -67,10 +83,29 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             }
         }
 
+        private static void TouchTask()
+        {
+            Logger.WriteLine($"Open Door Touch Sensor Check Started {_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value}");
+
+            // loop while the sensor is false, we haven't exited the state (critical error or abort), or done it already
+            while (!_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value && !_exited && !ActiveTouchDone)
+            {
+                Thread.Sleep(100);
+            }
+            if (_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value)
+            {
+                ActiveTouchDone = true;
+            }
+
+            Logger.WriteLine($"Open Door Touch Sensor Check Done {_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value}");
+        }
+
 
         private static void OnExit()
         {
             Logger.WriteLine("In OpenDoor OnExit");
+
+            _exited = false;
 
             _product.Halt();
 
