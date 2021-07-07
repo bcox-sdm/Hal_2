@@ -149,6 +149,7 @@
             this.lbTotalAdjustment = new System.Windows.Forms.Label();
             this.label37 = new System.Windows.Forms.Label();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
+            this.btnWipe = new System.Windows.Forms.Button();
             this.btnPark = new System.Windows.Forms.Button();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
             this.btnCommutateAxes = new System.Windows.Forms.Button();
@@ -265,7 +266,7 @@
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.btnLoadUserPrograms = new System.Windows.Forms.Button();
-            this.btnWipe = new System.Windows.Forms.Button();
+            this.commitDynamicZAdjust = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1380,6 +1381,7 @@
             // 
             // groupBox3
             // 
+            this.groupBox3.Controls.Add(this.commitDynamicZAdjust);
             this.groupBox3.Controls.Add(this.lbTotalAdjustment);
             this.groupBox3.Controls.Add(this.label37);
             this.groupBox3.Controls.Add(this.label7);
@@ -1442,6 +1444,16 @@
             this.groupBox4.TabIndex = 76;
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Jog Controls";
+            // 
+            // btnWipe
+            // 
+            this.btnWipe.Location = new System.Drawing.Point(464, 52);
+            this.btnWipe.Name = "btnWipe";
+            this.btnWipe.Size = new System.Drawing.Size(75, 23);
+            this.btnWipe.TabIndex = 61;
+            this.btnWipe.Text = "Wipe";
+            this.btnWipe.UseVisualStyleBackColor = true;
+            this.btnWipe.Click += new System.EventHandler(this.btnWipe_Click);
             // 
             // btnPark
             // 
@@ -2614,15 +2626,17 @@
             this.btnLoadUserPrograms.UseVisualStyleBackColor = true;
             this.btnLoadUserPrograms.Click += new System.EventHandler(this.btnLoadUserPrograms_Click);
             // 
-            // btnWipe
+            // commitDynamicZAdjust
             // 
-            this.btnWipe.Location = new System.Drawing.Point(464, 52);
-            this.btnWipe.Name = "btnWipe";
-            this.btnWipe.Size = new System.Drawing.Size(75, 23);
-            this.btnWipe.TabIndex = 61;
-            this.btnWipe.Text = "Wipe";
-            this.btnWipe.UseVisualStyleBackColor = true;
-            this.btnWipe.Click += new System.EventHandler(this.btnWipe_Click);
+            this.commitDynamicZAdjust.AutoSize = true;
+            this.commitDynamicZAdjust.Checked = true;
+            this.commitDynamicZAdjust.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.commitDynamicZAdjust.Location = new System.Drawing.Point(15, 100);
+            this.commitDynamicZAdjust.Name = "commitDynamicZAdjust";
+            this.commitDynamicZAdjust.Size = new System.Drawing.Size(127, 17);
+            this.commitDynamicZAdjust.TabIndex = 85;
+            this.commitDynamicZAdjust.Text = "Commit In Print Offset";
+            this.commitDynamicZAdjust.UseVisualStyleBackColor = true;
             // 
             // Form1
             // 
@@ -2964,6 +2978,7 @@
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel4;
         private System.Windows.Forms.ToolStripStatusLabel lbLoggerEnabled;
         private System.Windows.Forms.Button btnWipe;
+        private System.Windows.Forms.CheckBox commitDynamicZAdjust;
     }
 }
 
