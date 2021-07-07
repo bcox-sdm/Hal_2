@@ -244,7 +244,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            int wipeID = (int)(node.Arguments['S'] ?? 0.0);
+            int wipeID = (int)(node.Arguments.ContainsKey('S') ? node.Arguments['S'] : 0);
 
             if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
             {
