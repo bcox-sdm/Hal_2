@@ -12,5 +12,5 @@
   "MirrorModeCenter": 450,
   "UseDecelSmoothing": true,
   "DecelSmoothingLookBack": 15,
-  "UseSmoothLookAhead":  true
+  "UseSmoothLookAhead":  false
 }
