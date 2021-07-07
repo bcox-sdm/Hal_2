@@ -122,41 +122,52 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                     // Swep forward 
                     for (int i =0; i <= _segmentBuffer.Count -1; i++ )
                     {
-                        CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).ToList()[i];
-                        CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).ToList()[i + 1];
-                        Gnode.Gnode motionGnodeA = _gnodeBuffer[motionA.GcodeLine];
-                        Gnode.Gnode motionGnodeB = _gnodeBuffer[motionB.GcodeLine];
+                        CNCSegment motionA = _segmentBuffer.Where(s => s.isMotion).Skip(i).Take(1).SingleOrDefault();
+                        CNCSegment motionB = _segmentBuffer.Where(s => s.isMotion).Skip(i+1).Take(1).SingleOrDefault();
+                        
 
-                        // Get StartVelocity for GnodeB and EndVelocity of GnodeA  A\._B
-                        Utilities.SetCornerVelocity(motionGnodeA, motionGnodeB, VendorType.AGITO);
-                        // Smoothed Look-Ahead
-                        // GnodeA has both start and end velocities calculated, GnodeB is new so is missing the end velocity
-                        // If Vmax is less than desired feedrate speed:
-                        //  Calculate Maximum Velocity reached with half accel/decel values
-                        //  Replace current desired feedrate speed with the new maximum velocity
-                        //  If end velocity is higher than new speed reduce end velocity 
-                        if (_cncParameters.UseSmoothLookAhead)
+
+                        if (motionB != null && motionA != null)
                         {
-                            double s = motionGnodeA.Length;
-                            double amax = motionGnodeA.Machine.CNC_XY_accel;
-                            double vs = motionGnodeA.StartVelocity;
-                            double ve = motionGnodeA.EndVelocity;
-                            double vf = motionGnodeA.Machine.Feedrate;
-                            double currentVMax = Math.Sqrt(s * amax + (vs * vs + ve * ve) / 2.0);
+                            Gnode.Gnode motionGnodeA = _gnodeBuffer[motionA.GcodeLine];
+                            Gnode.Gnode motionGnodeB = _gnodeBuffer[motionB.GcodeLine];
 
-                            //Check condition of Smooth Look-ahead, if true replace feedrate with new Vmax with virtual accel
-                            if (vf >= currentVMax)
+                            if (motionGnodeA.IsPlaneMove && motionGnodeB.IsPlaneMove)
                             {
-                                double virtualVMax = Math.Sqrt(s * (0.5 * amax) + (vs * vs + ve * ve) / 2.0);
-                                motionGnodeA.Machine.Feedrate = (float)virtualVMax;
-                                motionA.Speed = _toolheads[0].getX().ConvertToCounts(virtualVMax);
-                                //Check end velocity matches new speed
-                                motionA.EndVelocity = motionA.EndVelocity > motionA.Speed ? motionA.Speed : motionA.EndVelocity;
-                                motionGnodeA.EndVelocity = motionGnodeA.EndVelocity > motionGnodeA.Machine.Feedrate ? motionGnodeA.Machine.Feedrate : motionGnodeA.EndVelocity;
+                                // Get StartVelocity for GnodeB and EndVelocity of GnodeA  A\._B
+                                Utilities.SetCornerVelocity(motionGnodeA, motionGnodeB, VendorType.AGITO);
+                                // Smoothed Look-Ahead
+                                // GnodeA has both start and end velocities calculated, GnodeB is new so is missing the end velocity
+                                // If Vmax is less than desired feedrate speed:
+                                //  Calculate Maximum Velocity reached with half accel/decel values
+                                //  Replace current desired feedrate speed with the new maximum velocity
+                                //  If end velocity is higher than new speed reduce end velocity 
+                                if (_cncParameters.UseSmoothLookAhead)
+                                {
+                                    double s = motionGnodeA.Length;
+                                    double amax = motionGnodeA.Machine.CNC_XY_accel;
+                                    double vs = motionGnodeA.StartVelocity;
+                                    double ve = motionGnodeA.EndVelocity;
+                                    double vf = motionGnodeA.Machine.Feedrate;
+                                    double currentVMax = Math.Sqrt(s * amax + (vs * vs + ve * ve) / 2.0);
+
+                                    //Check condition of Smooth Look-ahead, if true replace feedrate with new Vmax with virtual accel
+                                    if (vf >= currentVMax)
+                                    {
+                                        double virtualVMax = Math.Sqrt(s * (0.5 * amax) + (vs * vs + ve * ve) / 2.0);
+                                        motionGnodeA.Machine.Feedrate = (float)virtualVMax;
+                                        motionA.Speed = _toolheads[0].getX().ConvertToCounts(virtualVMax);
+                                        //Check end velocity matches new speed
+                                        motionA.EndVelocity = motionA.EndVelocity > motionA.Speed ? motionA.Speed : motionA.EndVelocity;
+                                        motionGnodeA.EndVelocity = motionGnodeA.EndVelocity > motionGnodeA.Machine.Feedrate ? motionGnodeA.Machine.Feedrate : motionGnodeA.EndVelocity;
+                                    }
+                                }
+                                // Other Look-ahead functions
                             }
+
                         }
 
-                        // Other Look-ahead functions
+
                     }
 
                     // TODO: Implement a Look-Back (Decel Smooth, Temperature )
