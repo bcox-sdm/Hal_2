@@ -1331,5 +1331,16 @@ namespace Essentium3D.Agito.StateMachine.Process
                 }
             }
         }
+
+        /// <summary>
+        /// Initiate a wipe motion on the current toolhead
+        /// </summary>
+        public void Wipe()
+        {
+            if (CurrentState == MainState.STANDBY)
+            {
+                (_product as SingleHeadHSE)?.Wipe((int)_product.CurrentToolHead.ID);
+            }
+        }
     }
 }
