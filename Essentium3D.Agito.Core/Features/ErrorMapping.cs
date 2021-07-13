@@ -245,6 +245,40 @@ namespace Essentium3D.Agito.Core.Features
             }
         }
 
+        /// <summary>
+        /// Takes in a relative value in axis units and adds it to the current value.
+        /// Thicker is a negative value, thinner positive.
+        /// It ramps changes based on a minumum step value.
+        /// </summary>
+        public double MapErrOffset
+        {
+            get
+            {
+                return _axis.ConvertToUserUnits(_messenger.GetParameter<int>($"MapErrOffset", _axis.PortIdChar));
+            }
+            set
+            {
+                // Max amount we can change in one instance.
+                double maxErrOffset;
+                if (value >= 0)
+                    maxErrOffset = .002;
+                else
+                    maxErrOffset = -.002;
+
+                // calculate the number of steps to get to the desired offset. 
+                int iter = (int)Math.Abs(Math.Floor(value / maxErrOffset));
+
+                // Start at current value.
+                double errOffsetOutput = _axis.ConvertToUserUnits(_messenger.GetParameter<int>($"MapErrOffset", _axis.PortIdChar));
+
+                for (int i = 0; i < iter; i++)
+                {
+                    errOffsetOutput += maxErrOffset;
+                    _messenger.SetParameter<int>($"MapErrOffset", _axis.ConvertToCounts(errOffsetOutput), _axis.PortIdChar);
+                    Thread.Sleep(1);
+                }
+            }
+        }
 
         #endregion
 
@@ -357,9 +391,7 @@ namespace Essentium3D.Agito.Core.Features
             if (!decayThirdDim)
                 enc3RowNum = ErrMapEncoder3.NumberOfRows;
 
-            if (RowMajorArr.Count != (ErrMapEncoder1.NumberOfRows * ErrMapEncoder2.NumberOfRows * enc3RowNum))
-                return 0;
-            else if (!ErrMapEncoder1.allValuesSet && !ErrMapEncoder2.allValuesSet && !ErrMapEncoder3.allValuesSet)
+            if (!ErrMapEncoder1.allValuesSet && !ErrMapEncoder2.allValuesSet && !ErrMapEncoder3.allValuesSet)
                 return 1;
             else if (_axis.IsInMotion)
                 return 2;
@@ -386,30 +418,32 @@ namespace Essentium3D.Agito.Core.Features
 
                 TableStartIndex = tableStartIndex;
 
-                // Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
-                List<double> errMapList = RowMajorArr.ToList();
-                List<double> errMapZeroEdge = new List<double>();
-                for (int i = 0; i < ErrMapEncoder2.NumberOfRows; i++)
-                {
-                    errMapZeroEdge.Add(0);
-                    errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder1.NumberOfRows));
-                    errMapZeroEdge.Add(0);
-                    errMapList.RemoveRange(0, ErrMapEncoder1.NumberOfRows);
-                }
+                //// Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
+                //List<double> errMapList = RowMajorArr.ToList();
+                //List<double> errMapZeroEdge = new List<double>();
+                //for (int i = 0; i < ErrMapEncoder2.NumberOfRows; i++)
+                //{
+                //    errMapZeroEdge.Add(0);
+                //    errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder1.NumberOfRows));
+                //    errMapZeroEdge.Add(0);
+                //    errMapList.RemoveRange(0, ErrMapEncoder1.NumberOfRows);
+                //}
 
-                if (decayThirdDim)
-                {
-                    // Currently, this assumes there is only two layers of the 3D map.
-                    //  - First layer is the main 2D map.
-                    //  - Second layer is all zeros.
-                    //  - Any layer more than that will also be initialized t zeros.
-                    errMapZeroEdge.AddRange(Enumerable.Repeat(0.0, errMapZeroEdge.Count));
-                    SetMapTable = errMapZeroEdge;
-                }
-                else
-                {
-                    SetMapTable = errMapZeroEdge;
-                }
+                //if (decayThirdDim)
+                //{
+                //    // Currently, this assumes there is only two layers of the 3D map.
+                //    //  - First layer is the main 2D map.
+                //    //  - Second layer is all zeros.
+                //    //  - Any layer more than that will also be initialized t zeros.
+                //    errMapZeroEdge.AddRange(Enumerable.Repeat(0.0, errMapZeroEdge.Count));
+                //    SetMapTable = errMapZeroEdge;
+                //}
+                //else
+                //{
+                //    SetMapTable = errMapZeroEdge;
+                //}
+
+                SetMapTable = RowMajorArr;
 
                 //Type = _desiredMapType; // Enables the map
 

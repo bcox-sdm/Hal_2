@@ -17,6 +17,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 
         public double MinPositionLimit { get; }
 
+        public double MapErrOffset
+        {
+            get
+            {
+                return ErrorMap.MapErrOffset;
+            }
+            set
+            {
+                ErrorMap.MapErrOffset = value;
+            }
+        }
+
         public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, HSE_AxisID axisId) : base(configuration, axisMessenger)
         {
             HomeSensor = new DigitalInput(this, configuration.HomeSensorInput);

@@ -317,6 +317,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         TopoState TopoEnable { get; set;}
         /// <summary>
+        /// Read/Writes regitister for user Z offset, such as thicker/thinner. 
+        /// </summary>
+        double UserZOffset { get; set; }
+        /// <summary>
         /// Set the topo disipation distance.
         /// </summary>
         double TopoDisipationDistance { get; set; }

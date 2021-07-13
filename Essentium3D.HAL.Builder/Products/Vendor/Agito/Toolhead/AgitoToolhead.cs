@@ -36,6 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsHomeSuccessful => _x.IsHomeSuccesful && _y.IsHomeSuccesful && _z.IsHomeSuccesful;
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
         public double G27_P0_1_Z { get; set; }
+       
 
         internal AgitoHeater _heater;
         internal AgitoExtruder _extruder;
@@ -49,6 +50,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public Register Reg_TouchSample { get; internal set; }
         public Register Reg_StartTouchRoutine { get; internal set; }
         public Register Reg_TouchDone { get; internal set; }
+        public Register Reg_HozzleCTE_Num { get; set; }
+        public Register Reg_HozzleCTE_Den { get; set; }
+        public int HozzleCTE_Num { get; set; }
+        public int HozzleCTE_Den { get; set; }
         public Dictionary<WipeOptions, double[]> WipePosition { get; set; }
         public Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
         public Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
@@ -81,6 +86,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MappingXStart = toolHeadConfig.MappingXStart;
             MaxExtruderErrorMMDefault = toolHeadConfig.MaxExtruderErrorMMDefault;
             MaxExtruderErrorMMPrinting = toolHeadConfig.MaxExtruderErrorMMPrinting;
+            HozzleCTE_Num = toolHeadConfig.Hozzle_CTE_Num;
+            HozzleCTE_Den = toolHeadConfig.Hozzle_CTE_Den;
         }
 
         public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelayClose, IDigitalOutput hSafetyRelayOpen)

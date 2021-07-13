@@ -31,6 +31,8 @@ namespace Essentium3D.AgitoHMI
         private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private readonly string[] calTypes = {"Small", "Large", "Flat", "FlatCalcY"};
         private readonly CalibrationType[] calTypesEnum = {CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY};
+        double permanentAdjust;
+        double dynamicAdjust;
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
@@ -279,6 +281,9 @@ namespace Essentium3D.AgitoHMI
                 CheckTopoState();
                 btnConnect.Text = "Disconnect";
 
+                // Initialize the Z offset variables
+                dynamicAdjust = product.UserZOffset;
+
                 product.HAL_EventHandler.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
             }
@@ -495,6 +500,29 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         product.StopDataBack();
                     ((SingleHeadHSE)product).CloseGCodeStream();
+                       
+                    // If checked, commit any dynamic offset accumulated during a print to permanent offset. 
+                    if(commitDynamicZAdjust.Checked)
+                    {
+                        var z = product.CurrentToolHead.Z;
+                        z.Disable();
+
+                        // Set the new permanent z position. 
+                        // The UserZOffset will not be applied at this point because it is zeroed if not in a print.  
+                        product.ToolHeads[0].Z.SetPosition(z.Position + product.UserZOffset);
+
+                        z.Enable();
+
+                        // Update the two adjustment variables 
+                        permanentAdjust += product.UserZOffset;
+                        
+                        product.UserZOffset = 0;
+                        dynamicAdjust = 0;
+
+                        // Update the label
+                        lbTotalAdjustment.Text = $"{dynamicAdjust + permanentAdjust:F3}";
+
+                    }
                 });
 
 
@@ -650,30 +678,62 @@ namespace Essentium3D.AgitoHMI
         private void btnUpFirstLayer_Click(object sender, EventArgs e)
         {
             var z = product.CurrentToolHead.Z;
-            z.Disable();
-            //((SingleHeadHSE)product).Z2.Disable();
-            //((SingleHeadHSE)product).Z3.Disable();
-            z.SetPosition(z.Position + (double)numUDfirstLayer.Value);
-            //((SingleHeadHSE)product).Z3.Enable();
-            //((SingleHeadHSE)product).Z2.Enable();
-            z.Enable();
-            double adj = double.Parse(lbTotalAdjustment.Text);
-            lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
+
+            if (product.IsPrinting || product.IsPrintPaused)
+            {
+                // Max amount we can change in one instance. 
+                //z.MapErrOffset = (double)numUDfirstLayer.Value;
+                product.UserZOffset = product.UserZOffset + (double)numUDfirstLayer.Value;
+
+                dynamicAdjust += (double)numUDfirstLayer.Value;
+
+                //double adj = double.Parse(lbTotalAdjustment.Text);
+                //lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
+            }
+            else
+            {
+                z.Disable();
+
+                product.ToolHeads[0].Z.SetPosition(z.Position + (double)numUDfirstLayer.Value);
+
+                z.Enable();
+
+                permanentAdjust += (double)numUDfirstLayer.Value;
+                //double adj = double.Parse(lbTotalAdjustment.Text);
+                //lbTotalAdjustment.Text = $"{adj + (double)numUDfirstLayer.Value:F3}";
+            }
+            lbTotalAdjustment.Text = $"{dynamicAdjust + permanentAdjust:F3}";
         }
 
         private void btnDownFirstLayer_Click(object sender, EventArgs e)
         {
-
             var z = product.CurrentToolHead.Z;
-            z.Disable();
-            //((SingleHeadHSE)product).Z2.Disable();
-            //((SingleHeadHSE)product).Z3.Disable();
-            product.ToolHeads[0].Z.SetPosition(z.Position - (double)numUDfirstLayer.Value);
-            //((SingleHeadHSE)product).Z3.Enable();
-            //((SingleHeadHSE)product).Z2.Enable();
-            z.Enable();
-            double adj = double.Parse(lbTotalAdjustment.Text);
-            lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
+
+            if (product.IsPrinting || product.IsPrintPaused)
+            {
+                // Max amount we can change in one instance. 
+                // z.MapErrOffset = -(double)numUDfirstLayer.Value; // Need to get rid of all the MapErrOffset code if it works in the UP.
+                product.UserZOffset = product.UserZOffset - (double)numUDfirstLayer.Value;
+
+                dynamicAdjust -= (double)numUDfirstLayer.Value;
+
+                //double adj = double.Parse(lbTotalAdjustment.Text);
+                //lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
+            }
+            else
+            {
+                z.Disable();
+
+                product.ToolHeads[0].Z.SetPosition(z.Position - (double)numUDfirstLayer.Value);
+
+                z.Enable();
+
+                permanentAdjust -= (double)numUDfirstLayer.Value;
+
+                //double adj = double.Parse(lbTotalAdjustment.Text);
+                //lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
+            }
+            lbTotalAdjustment.Text = $"{dynamicAdjust + permanentAdjust:F3}";
         }
 
         private void btnSynceEnable_Click(object sender, EventArgs e)

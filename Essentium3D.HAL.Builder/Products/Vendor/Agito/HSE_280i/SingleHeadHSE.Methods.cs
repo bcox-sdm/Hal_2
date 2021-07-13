@@ -843,6 +843,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 t.HozzleSafetyRelayClose.Set(false);
             });
 
+            _toolHeads.ForEach(t =>
+            {
+                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.DefaultConfiguration.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.DefaultConfiguration.Hozzle_CTE_Den));
+                
+            });
             // Close all relays
             Logger.WriteLine("Recovering Standby Machine Status...");
             RecoverMachine();
