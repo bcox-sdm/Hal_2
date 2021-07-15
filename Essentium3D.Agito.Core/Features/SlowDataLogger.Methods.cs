@@ -13,7 +13,7 @@ namespace Essentium3D.Agito.Core.Features
         /// Starts the Logging Process:
         /// 1) Clear all history
         /// 2) Use definitions of LoggerGap and LogggerParams[] as they are now
-        /// 3) Clear statuses 
+        /// 3) Clear statuses
         /// 4) Start logging.
         /// Also copy into LoggerAbout all the logging definitions as being used for this logging session.
         /// </summary>
@@ -36,7 +36,7 @@ namespace Essentium3D.Agito.Core.Features
         /// 1) Create log header
         /// 2) Clear all history
         /// 3) Use definitions of LoggerGap and LogggerParams[] as they are now
-        /// 4) Clear statuses 
+        /// 4) Clear statuses
         /// 5) Start logging.
         /// Also copy into LoggerAbout all the logging definitions as being used for this logging session.
         /// </summary>
@@ -45,10 +45,10 @@ namespace Essentium3D.Agito.Core.Features
             List<string> header = new List<string>(); // new header
             int[] data = GetAbout().Skip(3).ToArray(); // skip extra info
             CanDescriptionBuilder cdb = new CanDescriptionBuilder(); // use this to parse the can messages
-            header.Add("TimeStamp");
+            header.Add("TimeStamp,id");
             _numberOfVariables = 0;
             _gap = GetAbout()[0];
-            
+
             foreach (int code in data)
             {
                 if (code != 0)
@@ -58,7 +58,7 @@ namespace Essentium3D.Agito.Core.Features
                 }
             }
 
-            
+
             using (StreamWriter w = File.CreateText($"{LogFilePath}{LogFileName}"))
             {
                 w.WriteLine(string.Join(",", header));
@@ -120,7 +120,7 @@ namespace Essentium3D.Agito.Core.Features
         /// <param name="isArray"></param>
         /// <param name="index"></param>
         /// <param name="group"></param>
-        /// <param name="entryNum"></param> 
+        /// <param name="entryNum"></param>
         public void ConfigureLogDataEntry(Axis axis, string mnemonic, bool isArray, int index, int group, int entryNum)
         {
             CanDescriptionBuilder canDescriptionBuilder = new CanDescriptionBuilder();
