@@ -35,7 +35,7 @@ namespace Essentium3D.Agito.Core.Features
                         List<List<string>> messageList = new List<List<string>>();
                         for (int i = 0; i < nMessages; i++)
                         {
-                            messageList.Add(message_split.GetRange(i * (_numberOfVariables + 1) + 1, _numberOfVariables));
+                            messageList.Add(message_split.GetRange(i * (_numberOfVariables + 1), _numberOfVariables + 1));
                         }
 
                         foreach (List<string> msg in messageList)
@@ -47,7 +47,7 @@ namespace Essentium3D.Agito.Core.Features
                     iterations++;
                 }
             }
-            
+
         }
     }
 }
