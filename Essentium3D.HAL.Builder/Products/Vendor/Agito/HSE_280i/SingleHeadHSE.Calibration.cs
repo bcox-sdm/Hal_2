@@ -2360,6 +2360,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     {
                         _toolHeads[0].TriggerDistance = T0TriggerDistance;
                     }
+
+                    SaveStartingCenter(0, (xT0, yT0, zT0));
                 }
 
                 _toolHeads[0]._heater.Disable();
@@ -2421,6 +2423,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     {
                         _toolHeads[0].TriggerDistance = T1TriggerDistance;
                     }
+
+                    SaveStartingCenter(1, (xT1, yT1, zT1));
                 }
 
                 _toolHeads[1]._heater.Disable();
@@ -2511,6 +2515,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             toolHeadConfig.Offset_Z = offsets.Item3;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
+        }
+
+        public void SaveStartingCenter(int toolhead, (double, double, double) center)
+        {
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}";
+
+            CalibrationParametersType calibrationConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(configPath);
+
+            switch (toolhead)
+            {
+                case 0:
+                    calibrationConfig.T0StartX = center.Item1;
+                    calibrationConfig.T0StartY = center.Item2;
+                    calibrationConfig.T0StartZ = center.Item3;
+                    break;
+                case 1:
+                    calibrationConfig.T1StartX = center.Item1;
+                    calibrationConfig.T1StartY = center.Item2;
+                    calibrationConfig.T1StartZ = center.Item3;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(calibrationConfig, Formatting.Indented));
         }
 
         /// <summary>
