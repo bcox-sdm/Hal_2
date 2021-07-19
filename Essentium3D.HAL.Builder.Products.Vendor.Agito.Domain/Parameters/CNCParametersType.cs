@@ -44,6 +44,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int DecelSmoothingLookBack { get; set; }
 
         [JsonProperty(Required = Required.Always)]
+        public bool UseSmoothLookAhead { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
         public double MirrorModeCenter { get; set; }
 
         [JsonIgnore]
