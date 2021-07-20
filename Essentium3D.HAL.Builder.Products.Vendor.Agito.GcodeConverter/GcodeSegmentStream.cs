@@ -154,7 +154,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                     //Check condition of Smooth Look-ahead, if true replace feedrate with new Vmax with virtual accel
                                     if (vf >= currentVMax)
                                     {
-                                        double virtualVMax = Math.Sqrt(s * (0.5 * amax) + (vs * vs + ve * ve) / 2.0);
+                                        double virtualVMax = Math.Sqrt(s * (_cncParameters.AccelRatio_SmoothLookAhead * amax) + (vs * vs + ve * ve) / 2.0);
                                         motionGnodeA.Machine.Feedrate = (float)virtualVMax;
                                         motionA.Speed = _toolheads[0].getX().ConvertToCounts(virtualVMax);
                                         //Check end velocity matches new speed
