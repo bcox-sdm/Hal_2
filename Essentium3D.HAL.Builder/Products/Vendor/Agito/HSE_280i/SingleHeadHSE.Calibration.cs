@@ -2356,9 +2356,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if ((!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0)) && (xT0 != -1 && yT0 != -1 && zT0 != -1))
                 {
                     double T0TriggerDistance = TriggerDistanceCalibration((xT0, yT0, zT0 + 1), minZ: 2, toolHead: 0);
-                    if (T0TriggerDistance > 0 && double.IsNaN(T0TriggerDistance))
+                    if (T0TriggerDistance > 0 && !double.IsNaN(T0TriggerDistance))
                     {
+                        Logger.WriteLine($"Saving T0 Trigger Distance {T0TriggerDistance:F3}");
                         _toolHeads[0].TriggerDistance = T0TriggerDistance;
+                        SaveTriggerDistance(0, T0TriggerDistance);
                     }
 
                     SaveStartingCenter(0, (xT0, yT0, zT0));
@@ -2419,9 +2421,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if ((!double.IsNaN(xT1) && !double.IsNaN(yT1) && !double.IsNaN(zT1)) && (xT1 != -1 && yT1 != -1 && zT1 != -1))
                 {
                     double T1TriggerDistance = TriggerDistanceCalibration((xT1, yT1, zT1 + 1), minZ: 2, toolHead: 1);
-                    if (T1TriggerDistance > 0 && double.IsNaN(T1TriggerDistance))
+                    if (T1TriggerDistance > 0 && !double.IsNaN(T1TriggerDistance))
                     {
+                        Logger.WriteLine($"Saving T1 Trigger Distance {T1TriggerDistance:F3}");
                         _toolHeads[0].TriggerDistance = T1TriggerDistance;
+                        SaveTriggerDistance(1, T1TriggerDistance);
                     }
 
                     SaveStartingCenter(1, (xT1, yT1, zT1));
@@ -2503,6 +2507,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _toolHeads[1].Offsets = new[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
         }
 
+        /// <summary>
+        /// Save the offsets found by the offset calibration routine
+        /// </summary>
+        /// <param name="offsets"></param>
         public void SaveOffsets((double, double, double) offsets)
         {
             // serialize JSON directly to a file
@@ -2517,6 +2525,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
         }
 
+        /// <summary>
+        /// Save the center found by the offset calibration routine
+        /// </summary>
+        /// <param name="toolhead"></param>
+        /// <param name="center"></param>
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
             // serialize JSON directly to a file
@@ -2541,6 +2554,34 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(calibrationConfig, Formatting.Indented));
+        }
+
+        /// <summary>
+        /// Save the trigger distance found by the trigger distance calibration routine
+        /// </summary>
+        /// <param name="toolhead"></param>
+        /// <param name="triggerDistance"></param>
+        public void SaveTriggerDistance(int toolhead, double triggerDistance)
+        {
+            string configPath = $"{configFilePath}{HSEFileNames.MACHINE_PARAMS}";
+
+            MachineParametersType machineParameters = ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(configPath);
+
+            Console.WriteLine(configPath);
+
+            switch(toolhead)
+            {
+                case 0:
+                    machineParameters.TriggerDistance_T0 = triggerDistance;
+                    break;
+                case 1:
+                    machineParameters.TriggerDistance_T1 = triggerDistance;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(machineParameters, Formatting.Indented));
         }
 
         /// <summary>
