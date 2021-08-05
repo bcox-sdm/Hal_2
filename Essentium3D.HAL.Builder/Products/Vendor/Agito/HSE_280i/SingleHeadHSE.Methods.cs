@@ -1252,9 +1252,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void Wipe(int toolhead)
         {
             var _converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
-            var segments = Utilities.GenerateWipeSegments(0, new List<IToolHeadConvertable> { _toolHeads[toolhead] });
+
+            var initialParkSegments = Utilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
+            initialParkSegments.AddRange(Utilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
+            var wipeSegments = Utilities.GenerateWipeSegments(2, new List<IToolHeadConvertable> { _toolHeads[toolhead] });
+            var parkSegments = Utilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
+            parkSegments.AddRange(Utilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
+
+            Controller0.CNCB.PushMultipleSegments(initialParkSegments);
             Controller0.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());
-            Controller0.CNCB.PushMultipleSegments(segments);
+            Controller0.CNCB.PushMultipleSegments(wipeSegments);
+            Controller0.CNCB.PushMultipleSegments(parkSegments);
+
             Controller0.CNCB.Start();
         }
     }

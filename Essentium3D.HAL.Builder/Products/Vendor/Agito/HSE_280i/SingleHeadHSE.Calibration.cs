@@ -67,6 +67,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Z1.ConvertToUserUnits(Controller0.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
+
         public void StartCalibrationTouchRoutine()
         {
             if (!IsSynchronized)
@@ -85,6 +86,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller0.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
             Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        public bool GetIsTouchActive(int toolHead = -1)
+        {
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            return Messenger0.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
         public double GetCalibrationTouchSample() => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
@@ -2100,6 +2108,73 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _totalCalibrationStages = 2;
 
+            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+
+            // Wait for move
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            currentToolhead.Z.MoveAbsolute(10, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            CalibrationMinZ = 0;
+
+            StartCalibrationTouchRoutine();
+            Console.Write("Finding StartZ");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            currentToolhead.Z.MoveAbsolute(10, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            Console.WriteLine("Done");
+
+            double sample = GetCalibrationTouchSample();
+            TriggerSourceType source = GetCalibrationTouchSource();
+            double newStartZ = startZ;
+
+            if (source.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
+            {
+                newStartZ = Math.Round(sample + 0.5, 1);
+
+                Console.WriteLine($"Hit Cal Button: Old StartZ: {startZ} New StartZ {newStartZ}");
+
+                startZ = newStartZ;
+            }
+            else
+            {
+                newStartZ = Math.Round(sample + currentToolhead.TriggerDistance + 1.1, 1);
+
+                Console.WriteLine($"Hit {source}: Old StartZ: {startZ} New StartZ {newStartZ}");
+
+                startZ = newStartZ;
+            }
+
             // X linear probe
             _currentCalibrationStage = 0;
 
@@ -2348,9 +2423,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         throw new ArgumentOutOfRangeException();
                 }
 
-                _toolHeads[0]._heater.Disable();
-
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
+
+                if ((!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0)) && (xT0 != -1 && yT0 != -1 && zT0 != -1))
+                {
+                    double T0TriggerDistance = TriggerDistanceCalibration((xT0, yT0, zT0 + 1), minZ: 2, toolHead: 0);
+                    if (T0TriggerDistance > 0 && !double.IsNaN(T0TriggerDistance))
+                    {
+                        Logger.WriteLine($"Saving T0 Trigger Distance {T0TriggerDistance:F3}");
+                        _toolHeads[0].TriggerDistance = T0TriggerDistance;
+                        SaveTriggerDistance(0, T0TriggerDistance);
+                    }
+
+                    SaveStartingCenter(0, (xT0, yT0, zT0));
+                }
+
+                _toolHeads[0]._heater.Disable();
 
                 Console.WriteLine("Setting Position Limits 2");
                 // restore limits
@@ -2400,6 +2488,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                         break;
                     default:
                         throw new ArgumentOutOfRangeException();
+                }
+
+                if ((!double.IsNaN(xT1) && !double.IsNaN(yT1) && !double.IsNaN(zT1)) && (xT1 != -1 && yT1 != -1 && zT1 != -1))
+                {
+                    double T1TriggerDistance = TriggerDistanceCalibration((xT1, yT1, zT1 + 1), minZ: 2, toolHead: 1);
+                    if (T1TriggerDistance > 0 && !double.IsNaN(T1TriggerDistance))
+                    {
+                        Logger.WriteLine($"Saving T1 Trigger Distance {T1TriggerDistance:F3}");
+                        _toolHeads[0].TriggerDistance = T1TriggerDistance;
+                        SaveTriggerDistance(1, T1TriggerDistance);
+                    }
+
+                    SaveStartingCenter(1, (xT1, yT1, zT1));
                 }
 
                 _toolHeads[1]._heater.Disable();
@@ -2478,6 +2579,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _toolHeads[1].Offsets = new[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
         }
 
+        /// <summary>
+        /// Save the offsets found by the offset calibration routine
+        /// </summary>
+        /// <param name="offsets"></param>
         public void SaveOffsets((double, double, double) offsets)
         {
             // serialize JSON directly to a file
@@ -2490,6 +2595,65 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             toolHeadConfig.Offset_Z = offsets.Item3;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
+        }
+
+        /// <summary>
+        /// Save the center found by the offset calibration routine
+        /// </summary>
+        /// <param name="toolhead"></param>
+        /// <param name="center"></param>
+        public void SaveStartingCenter(int toolhead, (double, double, double) center)
+        {
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}";
+
+            CalibrationParametersType calibrationConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(configPath);
+
+            switch (toolhead)
+            {
+                case 0:
+                    calibrationConfig.T0StartX = center.Item1;
+                    calibrationConfig.T0StartY = center.Item2;
+                    calibrationConfig.T0StartZ = center.Item3;
+                    break;
+                case 1:
+                    calibrationConfig.T1StartX = center.Item1;
+                    calibrationConfig.T1StartY = center.Item2;
+                    calibrationConfig.T1StartZ = center.Item3;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(calibrationConfig, Formatting.Indented));
+        }
+
+        /// <summary>
+        /// Save the trigger distance found by the trigger distance calibration routine
+        /// </summary>
+        /// <param name="toolhead"></param>
+        /// <param name="triggerDistance"></param>
+        public void SaveTriggerDistance(int toolhead, double triggerDistance)
+        {
+            string configPath = $"{configFilePath}{HSEFileNames.MACHINE_PARAMS}";
+
+            MachineParametersType machineParameters = ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(configPath);
+
+            Console.WriteLine(configPath);
+
+            switch(toolhead)
+            {
+                case 0:
+                    machineParameters.TriggerDistance_T0 = triggerDistance;
+                    break;
+                case 1:
+                    machineParameters.TriggerDistance_T1 = triggerDistance;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(machineParameters, Formatting.Indented));
         }
 
         /// <summary>
@@ -2604,6 +2768,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Thread.Sleep(50);
 
             double calSample = GetCalibrationTouchSample();
+            var source = GetCalibrationTouchSource();
 
             _currentToolhead.TriggerDistance = 0;
 
@@ -2622,7 +2787,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Console.Write("Probing");
 
             // Wait for routine
-            while (!IsTouchActive)
+            while (!GetIsTouchActive(toolHead))
             {
                 if (!_mreCalibration.WaitOne(100))
                     return double.NaN;
@@ -2674,9 +2839,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return double.NaN;
             }
 
-            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchSample:F3} = {calSample - touchSample:F3}");
+            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchSample:F3} = {calSample - touchSample - 0.15:F3} : {source}");
 
-            return touchSample - calSample;
+            return calSample - touchSample - 0.15;
         }
 
         /// <summary>
