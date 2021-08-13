@@ -26,6 +26,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using Newtonsoft.Json.Linq;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -280,6 +283,9 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
+
+            im.HozzleCte = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num / (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den;
+            im.ZDisipationPos = _product.TopoDisipationDistance;
 
             // implement a rolling mean to smooth out extruder velocity curve
             if (im.TrendVelocityE != null)
@@ -626,7 +632,6 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             await Task.Run(() =>
             {
-                TimeTrackerSingleton.Instance.Pause();
                 lock (PauseLock)
                 {
                     Fire(MainTrigger.Pause);
@@ -1262,12 +1267,37 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void SetDecayHeight(double value)
         {
-            throw new NotImplementedException();
+            _product.TopoDisipationDistance = value;
+            _product.BedFindParameters.ZTopoDisipationPos = value;
+
+            // serialize JSON directly to a file
+            string paramsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            File.WriteAllText(paramsPath, JsonConvert.SerializeObject(_product.BedFindParameters, Formatting.Indented));
+
+            // serialize JSON directly to a file
+            string configPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+
+            BedFindParametersType config = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText(configPath));
+
+            config.ZTopoDisipationPos = value;
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(config, Formatting.Indented));
         }
 
         public void SetHozzleCTE(double value)
         {
-            throw new NotImplementedException();
+            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den = 10000;
+            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num = (int)(value * 10000);
+
+            // serialize JSON directly to a file
+            string configPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1)}";
+
+            ToolHeadParametersType toolHeadConfig = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText(configPath));
+
+            toolHeadConfig.Hozzle_CTE_Den = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den;
+            toolHeadConfig.Hozzle_CTE_Num = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num;
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
         }
 
         public void ForceNewZPosition(double value)
