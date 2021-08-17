@@ -209,6 +209,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         bool MCodeFFRequest { get; set; }
         int MCodeFFSetpoint { get; }
+        int MCodeFFPotSetpoint { get; }
         #endregion
 
         /// <summary>
