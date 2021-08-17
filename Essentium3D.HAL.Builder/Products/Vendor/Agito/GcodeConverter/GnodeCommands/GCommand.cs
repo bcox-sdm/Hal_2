@@ -1,14 +1,15 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-using System.Collections.Generic;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
-using System.Linq;
-using System;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
-using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using static Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands.Utilities;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
@@ -16,8 +17,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
     public class GCommand : IGnodeConverter
     {
         private Gnode.Gnode _Node;
-        private List<IToolHeadConvertable> ToolHeads;
-        public GCommand(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<AgitoToolhead> ToolHeads;
+        public GCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             _Node = node;
             ToolHeads = toolHeads;
@@ -68,7 +69,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         }
 
 
-        private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_G0_1(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             // Local list to collect all commands
             List<CNCSegment> result = new List<CNCSegment>();
@@ -76,21 +77,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             List<CNCSegment> postCommands = new List<CNCSegment>();
 
             //For Shared Z Axis
-            IAxisConvertable zAxis = toolHeads[0].getZ();
+            Axis zAxis = (Axis)toolHeads[0].Z;
             bool isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
             double feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
                 double[] offsets = toolHead.Offsets;
-                IAxisConvertable xAxis = toolHead.getX();
-                IAxisConvertable yAxis = toolHead.getY();
+                Axis xAxis = toolHead._x;
+                Axis yAxis = toolHead._y;
                 // For Independent Z Axis
-                // IAxisConvertable zAxis = zAxis = toolHead.getZ();
-                IExtruderConvertable eAxis = toolHead.getExtruder();
+                // Axis zAxis = zAxis = toolHead.Z;
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
                 Register registerExtTarget = eAxis.CncTarget;
                 Register registerMotionMode = eAxis.CncMotionMode;
@@ -105,15 +106,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         case PrintMode.SEQUENTIAL_MODE:
                             break;
                         case PrintMode.COPY_MODE:
-                            xPosition += ConversionState.Instance.CopyModeXOffset[toolHead.getId()];
+                            xPosition += ConversionState.Instance.CopyModeXOffset[(int)toolHead.ID];
                             break;
                         case PrintMode.MIRROR_MODE:
-                            switch (toolHead.getId())
+                            switch (toolHead.ID)
                             {
-                                case 0:
+                                case HSE_ToolHeadID.T0:
                                     xPosition = ConversionState.Instance.MirrorModeCenter - ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 - xPosition;
                                     break;
-                                case 1:
+                                case HSE_ToolHeadID.T1:
                                     xPosition = ConversionState.Instance.MirrorModeCenter + ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 + xPosition;
                                     break;
                                 default:
@@ -133,7 +134,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                 if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
                 {
-                    SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                    SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                     if (!isZadded)
                     {   
                         // local function for unit conversion
@@ -174,7 +175,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                                     new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
-                        SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                        SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                         result.Add(eOnlyMotion);
 
                         if (!node.Arguments.ContainsKey('S'))
@@ -193,12 +194,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     {
                         
                         double eRatio = node.ERatio * feedRateFactor;
-                        SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), toolHead.getId());
+                        SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID);
                     }
                 }
                 else
                 {
-                    SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                    SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
                 }
 
             }
@@ -211,7 +212,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             {
 
                 //For XY Vector Parameters Conversions
-                int pathVectorUnitsToCounts(double x) => toolHeads[0].getX().ConvertToCounts(x);
+                int pathVectorUnitsToCounts(double x) => toolHeads[0]._x.ConvertToCounts(x);
 
                 if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
                 {
@@ -240,7 +241,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        private List<CNCSegment> Parse_G12(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_G12(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -250,8 +251,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             {
                 //Recover Path Vector Parameters
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                toolHeads[0].getX().ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                toolHeads[0].getX().ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
+                                                                toolHeads[0]._x.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
+                                                                toolHeads[0]._x.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
                                                                 (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
 
                 ConversionState.Instance.IsLastZMotion = false;
@@ -260,16 +261,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
-                IToolHeadConvertable toolHead = toolHeads[(int)node.Arguments['T']];
+                AgitoToolhead toolHead = toolHeads[(int)node.Arguments['T']];
                 
-                IAxisConvertable xAxis = toolHead.getX();
-                IAxisConvertable yAxis = toolHead.getY();
+                Axis xAxis = toolHead._x;
+                Axis yAxis = toolHead._y;
 
                 WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
-                IExtruderConvertable eAxis = toolHead.getExtruder();
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
 
                 foreach (double[] move in wp.wipeMoves)
                 {
@@ -283,26 +284,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
             else // All Heads move
             {
-                List<IToolHeadConvertable> tools = (from toolhead in toolHeads
-                                                    select toolhead as IToolHeadConvertable).ToList();
+                List<AgitoToolhead> tools = (from toolhead in toolHeads
+                                                    select toolhead as AgitoToolhead).ToList();
 
                 WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(wp_test.wipeFeedrate* feedrateMultiplier);
+                int wipeFeedrateCounts = ((Axis)(tools[0].X)).ConvertToCounts(wp_test.wipeFeedrate* feedrateMultiplier);
 
                 for (int i = 0; i < tools[0].WipeMoves[WipeOptions.Blade].Count; ++i)
                 {
                     List<AxisMove> axisMotions = new List<AxisMove>();
 
-                    foreach (IToolHeadConvertable toolHead in tools)
+                    foreach (AgitoToolhead toolHead in tools)
                     {
                         WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
-                        IExtruderConvertable eAxis = toolHead.getExtruder();
+                        AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                         Register registerExtRatio = eAxis.CncRatio;
-                        SetERatio(result, registerExtRatio, 0, toolHead.getId());
-                        IAxisConvertable xAxis = toolHead.getX();
-                        IAxisConvertable yAxis = toolHead.getY();
+                        SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
+                        Axis xAxis = toolHead._x;
+                        Axis yAxis = toolHead._y;
 
                         double[] wipePosition = wp.wipePosition;
                         double[] wipeMove = wp.wipeMoves[i];
@@ -330,19 +331,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        private List<CNCSegment> Parse_G27(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_G27(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
-            foreach (IToolHeadConvertable toolHead in toolHeads)
+            foreach (AgitoToolhead toolHead in toolHeads)
             {
 
-                IExtruderConvertable eAxis = toolHead.getExtruder();
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
-                SetERatio(result, registerExtRatio, 0, toolHead.getId());
+                SetERatio(result, registerExtRatio, 0, (int)toolHead.ID);
             }
 
-            IAxisConvertable zAxis = toolHeads[0].getZ();
+            Axis zAxis = (Axis)toolHeads[0].Z;
 
             if (node.Arguments.ContainsKey('P'))
             {
@@ -367,7 +368,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 _G27_P2(node, toolHeads, zAxis, result);
 
 
-            int pathVectorUnitsToCounts(double x) => toolHeads[0].getX().ConvertToCounts(x);
+            int pathVectorUnitsToCounts(double x) => ((Axis)(toolHeads[0].X)).ConvertToCounts(x);
             if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
@@ -411,16 +412,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return prkOptions;
         }
 
-        private void _G27_XY_Move(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads, List<CNCSegment> result)
+        private void _G27_XY_Move(Gnode.Gnode node, List<AgitoToolhead> toolHeads, List<CNCSegment> result)
         {
             ParkOptions prkOptions = ParkOptions_Scode(node);
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
-                IToolHeadConvertable toolHead = toolHeads[(int)node.Arguments['T']];
+                AgitoToolhead toolHead = toolHeads[(int)node.Arguments['T']];
 
-                IAxisConvertable xAxis = toolHead.getX();
-                IAxisConvertable yAxis = toolHead.getY();
+                Axis xAxis = toolHead._x;
+                Axis yAxis = toolHead._y;
                 int feedrate = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.XYSpeed]);
 
                 List<AxisMove> axisMotions = new List<AxisMove>();
@@ -431,19 +432,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
             else // All Heads move
             {
-                List<IToolHeadConvertable> tools = (from toolhead in toolHeads
-                                                    select toolhead as IToolHeadConvertable).ToList();
+                List<AgitoToolhead> tools = (from toolhead in toolHeads
+                                                    select toolhead as AgitoToolhead).ToList();
 
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
                 double parkSpeed = tools[0].ParkParameters[prkOptions][(int)ParkArgs.XYSpeed];
-                int feedrate = tools[0].getX().ConvertToCounts(parkSpeed * feedrateMultiplier);
+                int feedrate = ((Axis)tools[0].X).ConvertToCounts(parkSpeed * feedrateMultiplier);
 
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (IToolHeadConvertable toolHead in tools)
+                foreach (AgitoToolhead toolHead in tools)
                 {
-                    IAxisConvertable xAxis = toolHead.getX();
-                    IAxisConvertable yAxis = toolHead.getY();
+                    Axis xAxis = toolHead._x;
+                    Axis yAxis = toolHead._y;
 
                     axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition =  xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
                     axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
@@ -454,7 +455,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             }
         }
 
-        void _G27_P0(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
+        void _G27_P0(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results)
         {
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -480,7 +481,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             ConversionState.Instance.IsLastZMotion = true;
         }
 
-        void _G27_P1(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
+        void _G27_P1(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results)
         {
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -504,7 +505,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             ConversionState.Instance.IsLastZMotion = true;
         }
 
-        void _G27_P2(Gnode.Gnode gnode, List<IToolHeadConvertable> ths, IAxisConvertable z, List<CNCSegment> results)
+        void _G27_P2(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results)
         {
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -530,32 +531,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             ConversionState.Instance.IsLastZMotion = true;
         }
 
-        private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             // Local list to buffer motions
             List<CNCSegment> result = new List<CNCSegment>();
             List<AxisMove> axisMotions = new List<AxisMove>();
 
             // Get involved Tool Heads depending of Print Mode
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             // Buffer Motions
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
                 double[] offsets = toolHead.Offsets;
-                IAxisConvertable xAxis = toolHead.getX();
-                IAxisConvertable yAxis = toolHead.getY();
-                IAxisConvertable zAxis = toolHead.getZ();
-                IExtruderConvertable eAxis = toolHead.getExtruder();
+                AgitoMainAxis xAxis = toolHead._x;
+                AgitoMainAxis yAxis = toolHead._y;
+                Axis zAxis = (Axis)toolHead.Z;
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
 
                 axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.HomePosition) });
                 axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.HomePosition) });
 
-                SetERatio(result, eAxis.CncRatio, 0, toolHead.getId());
+                SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID);
             }
 
             
-            int pathVectorUnitsToCounts(double x) => toolHeads[0].getX().ConvertToCounts(x);
+            int pathVectorUnitsToCounts(double x) => ((Axis)toolHeads[0].X).ConvertToCounts(x);
 
             //Set Path Vector Parameters
             result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
@@ -596,7 +597,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             ConversionState.Instance.LastEratio[toolHeadId] = eRatio;
         }
 
-        private List<CNCSegment> Parse_G92(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_G92(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             List<AxisMove> axis = new List<AxisMove>();
@@ -605,16 +606,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             bool isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
 
             // Buffer Motions
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
 
-                IAxisConvertable xAxis = toolHead.getX();
-                IAxisConvertable yAxis = toolHead.getY();
-                IAxisConvertable zAxis = toolHead.getZ();
-                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Axis xAxis = toolHead._x;
+                Axis yAxis = toolHead._y;
+                Axis zAxis = (Axis)toolHead.Z;
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
                 Register registerExtTarget = eAxis.CncTarget;
                 Register registerMotionMode = eAxis.CncMotionMode;
@@ -622,7 +623,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[toolHead.getId()] : 0;
+                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[(int)toolHead.ID] : 0;
                     axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
                 }
                 if (node.Arguments.ContainsKey('Y'))

@@ -23,6 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
+    <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\AgitoParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller101.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller103.json" />
@@ -40,6 +42,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
+    <EmbeddedResource Include="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\AgitoParameters.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -85,17 +91,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.1.54" />
+    <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.1.55" />
+    <PackageReference Include="Essentium3D.Gnode" Version="0.6.1" />
     <PackageReference Include="MathNet.Numerics" Version="4.15.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="System.Threading.Tasks.Dataflow" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj" />
-    <ProjectReference Include="..\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain\Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.csproj" />
-    <ProjectReference Include="..\Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter\Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.csproj" />
   </ItemGroup>
 
   <ItemGroup>

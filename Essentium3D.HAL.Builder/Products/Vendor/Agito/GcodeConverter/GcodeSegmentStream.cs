@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Domain.Enums;
 using Essentium3D.Gnode;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.Domain.Enums;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -22,13 +22,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
         private readonly CNCParametersType _cncParameters;
-        private readonly List<IToolHeadConvertable> _toolheads;
+        private readonly List<AgitoToolhead> _toolheads;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
         private readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<IToolHeadConvertable> toolheads, CNCParametersType cncParameters, MachineParametersType machineParameters, int bufferSize = 40, bool attachToPrint = false)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CNCParametersType cncParameters, MachineParametersType machineParameters, int bufferSize = 40, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _converter = new AgitoConverter(toolheads, cncParameters, machineParameters);
@@ -43,10 +43,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
             _gnodeFactory.InitializeMachineState();
             //TODO: Need to find a way to initialize specific parameters of the machine state
-            foreach(IToolHeadConvertable th in toolheads)
+            foreach(AgitoToolhead th in toolheads)
             {
-                _gnodeFactory.CreateGnode($"T{th.getId()}");
-                _gnodeFactory.CreateGnode($"M205 X{th.getX().JumpVelocity} Y{th.getY().JumpVelocity} Z{th.getZ().JumpVelocity}");
+                _gnodeFactory.CreateGnode($"T{th.ID}");
+                _gnodeFactory.CreateGnode($"M205 X{th._x.JumpVelocity} Y{th._y.JumpVelocity} Z{th._z.JumpVelocity}");
             }
 
             _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
@@ -156,7 +156,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                     {
                                         double virtualVMax = Math.Sqrt(s * (_cncParameters.AccelRatio_SmoothLookAhead * amax) + (vs * vs + ve * ve) / 2.0);
                                         motionGnodeA.Machine.Feedrate = (float)virtualVMax;
-                                        motionA.Speed = _toolheads[0].getX().ConvertToCounts(virtualVMax);
+                                        motionA.Speed = _toolheads[0]._x.ConvertToCounts(virtualVMax);
                                         //Check end velocity matches new speed
                                         motionA.EndVelocity = motionA.EndVelocity > motionA.Speed ? motionA.Speed : motionA.EndVelocity;
                                         motionGnodeA.EndVelocity = motionGnodeA.EndVelocity > motionGnodeA.Machine.Feedrate ? motionGnodeA.Machine.Feedrate : motionGnodeA.EndVelocity;
@@ -217,14 +217,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                     Utilities.SetCornerVelocity(motionGnodeB, motionGnodeC, VendorType.AGITO);
                                 }
 
-                                double decel = -_toolheads[0].getX().ConvertToCounts(_cncParameters.PathDeceleration);
+                                double decel = -_toolheads[0]._x.ConvertToCounts(_cncParameters.PathDeceleration);
 
                                 int speedA = (int)motionA.Speed;
                                 int speedB = (int)motionB.Speed;
 
                                 // use corner velocities for end velocities
-                                int endSpeedA = _toolheads[0].getX().ConvertToCounts(motionGnodeA.EndVelocity);
-                                int endSpeedB = _toolheads[0].getX().ConvertToCounts(motionGnodeB.EndVelocity);
+                                int endSpeedA = _toolheads[0]._x.ConvertToCounts(motionGnodeA.EndVelocity);
+                                int endSpeedB = _toolheads[0]._x.ConvertToCounts(motionGnodeB.EndVelocity);
 
                                 List<int> endPosA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
                                 List<int> endPosB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
@@ -253,7 +253,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
                                         motionA.EndVelocity = (int) vo;
                                         _gnodeBuffer[motionA.GcodeLine].EndVelocity =
-                                            (float) _toolheads[0].getX().ConvertToUserUnits((int) vo);
+                                            (float) _toolheads[0]._y.ConvertToUserUnits((int) vo);
                                     }
 
                                     // leave a note
@@ -266,7 +266,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                                     {
                                         motionB.Parameters[motionB.Parameters.Count - 2] = (int) vo;
                                         _gnodeBuffer[motionB.GcodeLine].StartVelocity =
-                                            (float) _toolheads[0].getX().ConvertToUserUnits((int) vo);
+                                            (float) _toolheads[0]._x.ConvertToUserUnits((int) vo);
                                     }
                                 }
                                 else

@@ -1,18 +1,15 @@
-﻿using System;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
-using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class AgitoExtruder : Axis, IExtruderHSE, IExtruderConvertable
+    public class AgitoExtruder : Axis, IExtruderHSE
     {
 
         public List<Register> Registers { get; set; }

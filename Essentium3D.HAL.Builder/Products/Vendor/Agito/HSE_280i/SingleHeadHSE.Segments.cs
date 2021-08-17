@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using System;
 using System.Collections.Generic;
@@ -24,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters, ProductParameters.StreamBufferSize ?? 50);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolhead>(), CNCParameters, MachineParameters, ProductParameters.StreamBufferSize ?? 50);
 
             // Buffer Preparation
             Controller0.CNCA.Clear();
@@ -228,9 +227,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.getId()));
+                _axesPrintPositions.Enqueue(GetHeaterSetPoint((int)t.ID));
                 t._extruder.PushRegisters();
-                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z1.Position} H{GetHeaterSetPoint(t.getId())}");
+                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z1.Position} H{GetHeaterSetPoint((int)t.ID)}");
             }
 
             // Save bed position
@@ -261,7 +260,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             foreach (AgitoToolhead t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.getId(), ProductParameters.WaitForCooldownOnResume), 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, ProductParameters.WaitForCooldownOnResume), 60 * 1000);
             }
 
             // Do Z motion last

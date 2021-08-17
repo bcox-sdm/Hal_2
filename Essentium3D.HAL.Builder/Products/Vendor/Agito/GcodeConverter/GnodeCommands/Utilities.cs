@@ -1,13 +1,13 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
@@ -19,9 +19,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        public static List<IToolHeadConvertable> GetInvolvedToolHeads(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        public static List<AgitoToolhead> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
-            List<IToolHeadConvertable> involvedToolHeads = new List<IToolHeadConvertable>();
+            List<AgitoToolhead> involvedToolHeads = new List<AgitoToolhead>();
             switch (ConversionState.Instance.PrintMode)
             {
                 case PrintMode.SEQUENTIAL_MODE:
@@ -48,7 +48,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             public List<double[]> wipeMoves;
         }
 
-        public static WipeParameters GetWipeParameters(int wipeID, IToolHeadConvertable toolHead)
+        public static WipeParameters GetWipeParameters(int wipeID, AgitoToolhead toolHead)
         {
             WipeParameters wp = new WipeParameters();
 
@@ -79,29 +79,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return wp;
         }
 
-        public static List<CNCSegment> GenerateWipeSegments(int wipeID, List<IToolHeadConvertable> toolHeads)
+        public static List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<IToolHeadConvertable> tools = (from toolhead in toolHeads select toolhead).ToList();
+            List<AgitoToolhead> tools = (from toolhead in toolHeads select toolhead).ToList();
 
             WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-            int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
+            int wipeFeedrateCounts = tools[0]._x.ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
 
             for (int i = 0; i < tools[0].WipeMoves[(WipeOptions)wipeID].Count; ++i)
             {
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (IToolHeadConvertable toolHead in tools)
+                foreach (AgitoToolhead toolHead in tools)
                 {
                     WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
-                    IExtruderConvertable eAxis = toolHead.getExtruder();
+                    AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                     Register registerExtRatio = eAxis.CncRatio;
                     //SetERatio(result, registerExtRatio, 0, toolHead.getId());
-                    IAxisConvertable xAxis = toolHead.getX();
-                    IAxisConvertable yAxis = toolHead.getY();
+                    Axis xAxis = (Axis)toolHead.X;
+                    Axis yAxis = (Axis)toolHead.Y;
 
                     double[] wipePosition = wp.wipePosition;
                     double[] wipeMove = wp.wipeMoves[i];
@@ -122,12 +122,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        public static List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolHeadConvertable toolHead, int? feedrateOverride=null)
+        public static List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolHeadHSE toolHead, int? feedrateOverride=null)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            IAxisConvertable xAxis = toolHead.getX();
-            IAxisConvertable yAxis = toolHead.getY();
+            Axis xAxis = (Axis)toolHead.X;
+            Axis yAxis = (Axis)toolHead.Y;
             int feedrate = xAxis.ConvertToCounts(feedrateOverride ?? toolHead.ParkParameters[park][(int)ParkArgs.XYSpeed]);
 
             List<AxisMove> axisMotions = new List<AxisMove>();

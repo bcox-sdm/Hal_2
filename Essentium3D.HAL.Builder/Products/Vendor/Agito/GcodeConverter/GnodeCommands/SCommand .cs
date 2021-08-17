@@ -1,22 +1,18 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
-using Essentium3D.Agito.Core.Segments;
-using Essentium3D.AMC;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.AMC;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using System.Collections.Generic;
+using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
     public class SCommand : IGnodeConverter
     {
         private Gnode.Gnode _Node;
-        private List<IToolHeadConvertable> _ToolHeads;
-        public SCommand(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<AgitoToolhead> _ToolHeads;
+        public SCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             _Node = node;
             _ToolHeads = toolHeads;
@@ -45,7 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         default:
                             break;
                     }
-                    int pathVectorUnitsToCounts(double x) => _ToolHeads[0].getX().ConvertToCounts(x);
+                    int pathVectorUnitsToCounts(double x) => ((Axis)_ToolHeads[0].X).ConvertToCounts(x);
                     
                     //Recover Path Vector Parameters
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,

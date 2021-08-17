@@ -7,9 +7,13 @@ using Essentium3D.HAL.Builder.ErrorHandler;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,12 +22,6 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
-using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -880,7 +878,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
         {
             // default to active toolhead
-            toolhead = toolhead == -1 ? _currentToolhead.getId() : toolhead;
+            toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
             double standbyTemp = toolhead == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1;
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
@@ -1251,11 +1249,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter(_toolHeads.ToList<IToolHeadConvertable>(), CNCParameters, MachineParameters);
+            var _converter = new AgitoConverter(_toolHeads, CNCParameters, MachineParameters);
 
             var initialParkSegments = Utilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
             initialParkSegments.AddRange(Utilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
-            var wipeSegments = Utilities.GenerateWipeSegments(2, new List<IToolHeadConvertable> { _toolHeads[toolhead] });
+            var wipeSegments = Utilities.GenerateWipeSegments(2, new List<AgitoToolhead> { _toolHeads[toolhead] });
             var parkSegments = Utilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
             parkSegments.AddRange(Utilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
 
