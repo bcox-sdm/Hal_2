@@ -89,7 +89,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
             int wipeFeedrateCounts = tools[0].getX().ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
 
-            for (int i = 0; i < tools[0].WipeMoves[WipeOptions.Blade].Count; ++i)
+            for (int i = 0; i < tools[0].WipeMoves[(WipeOptions)wipeID].Count; ++i)
             {
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
@@ -118,6 +118,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             {
                 result.Last().EndVelocity = 0;
             }
+
+            return result;
+        }
+
+        public static List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolHeadConvertable toolHead, int? feedrateOverride=null)
+        {
+            List<CNCSegment> result = new List<CNCSegment>();
+
+            IAxisConvertable xAxis = toolHead.getX();
+            IAxisConvertable yAxis = toolHead.getY();
+            int feedrate = xAxis.ConvertToCounts(feedrateOverride ?? toolHead.ParkParameters[park][(int)ParkArgs.XYSpeed]);
+
+            List<AxisMove> axisMotions = new List<AxisMove>();
+            axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[park][(int)ParkArgs.X]) });
+            axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[park][(int)ParkArgs.Y]) });
+            T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
+
+            result.Add(newSegment.GetSegment());
 
             return result;
         }

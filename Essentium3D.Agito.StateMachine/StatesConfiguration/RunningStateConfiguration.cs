@@ -3,6 +3,7 @@ using Essentium3D.Agito.ErrorHandler;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
+using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.HAL.Builder.Interfaces;
@@ -326,6 +327,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             _product.HAL_EventHandler.NonCriticalEvent -= PauseHandler;
+
+            TimeTrackerSingleton.Instance.Pause();
 
             PauseReady = false;
 
