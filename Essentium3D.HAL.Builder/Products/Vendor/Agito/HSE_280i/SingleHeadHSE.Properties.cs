@@ -348,8 +348,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public int FeedrateOverride
         {
-            get { return Controller0.CNCA.Percents; }
-            set { Controller0.CNCA.Percents = value; }
+            get { return Controller0.CNCA.SpeedPercents; }
+            set { Controller0.CNCA.SpeedPercents = value; }
 
         }
 

@@ -50,7 +50,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="feedrateOverride"> In Percentage </param>
         public void SetFeedRateOverride(int feedrateOverride)
         {
-            Controller0.CNCA.Percents = feedrateOverride;
+            Controller0.CNCA.SpeedPercents = feedrateOverride;
         }
 
         public void AbortAll()
