@@ -71,13 +71,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stores the default speed to move on E
         /// </summary>
         double ESpeed { get; set; }
-        /// <summary>
-        /// Stores the default distance that is used in Z to move before motions of X and Y
-        /// </summary>
-        double SafeZDistance { get; set; }
-        /// <summary>
-        /// Stores the current ID of the Active Tool Head
-        /// </summary>
         #endregion
 
 
@@ -125,10 +118,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Returns true if printer aborted and not recovered
         /// </summary>
         bool IsAborted { get; }
-        /// <summary>
-        /// Return the feedrate of the machine
-        /// </summary>
-        double Feedrate { get; }
 
         /// <summary>
         /// Returns true if the machine is performing AutoBedLevel
@@ -149,16 +138,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Get the current percentage progress through a print
         /// </summary>
         double PrintProgress { get; }
-
-        /// <summary>
-        /// Returns Main Data Logging File (For HSE_280i this only returns Controller101)
-        /// </summary>
-        string DataLoggingFileName { get; }
-
-        /// <summary>
-        /// Returns true if logger is enabled
-        /// </summary>
-        LoggerState LoggerStatus { get; }
         #endregion
 
         /// <summary>
@@ -554,10 +533,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         int FeedrateOverride { get; set; }
 
         /// <summary>
-        /// Returns the Free space on the CNC buffer
-        /// </summary>
-        int CNCFreeSpace { get; }
-        /// <summary>
         /// Starts the printing from CNC
         /// </summary>
         void StartCNC();
@@ -591,14 +566,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Executes a single buffered command on CNC motion
         /// </summary>
         void DoStepCNC();
-        /*
-        /// <summary>
-        /// Returns a string with the cause of the axis error
-        /// </summary>
-        /// <returns></returns>
-        string ReportAxisError();
-        */
-
         /// <summary>
         /// Returns String with the report of the print progress (In Agito Segments)
         /// </summary>

@@ -42,12 +42,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double EDistance { get; set; }
 
         /// <summary>
-        /// Stores the default distance that is used in Z to move before motions of X and Y
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public double SafeZDistance { get; set; }
-
-        /// <summary>
         /// Stores the default speed to move on X and Y
         /// </summary>
         [JsonProperty(Required = Required.Always)]

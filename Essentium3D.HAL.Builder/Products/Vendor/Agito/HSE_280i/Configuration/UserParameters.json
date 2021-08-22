@@ -4,7 +4,6 @@
   "XYDistance": 100.0,
   "ZDistance": 20.0,
   "EDistance": 10.0,
-  "SafeZDistance": 25.0,
   "XYSpeed": 250.0,
   "ZSpeed": 50.0,
   "ESpeed": 10.0,

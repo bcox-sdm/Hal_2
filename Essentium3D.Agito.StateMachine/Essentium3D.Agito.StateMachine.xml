@@ -360,5 +360,10 @@
             <param name="Enable"></param>
             <param name="Toolhead"></param>
         </member>
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.Wipe">
+            <summary>
+            Initiate a wipe motion on the current toolhead
+            </summary>
+        </member>
     </members>
 </doc>
