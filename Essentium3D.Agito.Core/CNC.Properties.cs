@@ -1,5 +1,4 @@
-﻿//using Essentium.Converter.Agito;
-using AAComm.Services;
+﻿using AAComm.Services;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Core.Keywords;
 using Essentium3D.Agito.Domain;
@@ -13,19 +12,26 @@ namespace Essentium3D.Agito.Core
     /// </summary>
     public partial class CNC
     {
+        #region Members
+
+        internal int[] _status = new int[12];
+        private Messenger _messenger;
+
+        #endregion Members
+
+        #region Properties
+
+        #region Parameters
+
         /// <summary>
         /// Contains all the properties but loaded from Allstat, use this for HMI applications
         /// </summary>
         public CNCParameters Parameters { get; internal set; } = new CNCParameters();
 
-        private Messenger _messenger;
-        
         /// <summary>
         /// Contains the list of axis that will get involved in CNC motion
         /// </summary>
         public List<Axis> InvolvedAxes;
-
-        internal int[] status = new int[12];
 
         /// <summary>
         /// To support multiple CNC. Example CNCA, CNCB
@@ -37,7 +43,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         //public bool IsPaused { get; internal set; } = false;
         public bool IsPaused => _messenger.GetParameter<bool>($"CNC{this.Id}Pause");
-
 
         /// <summary>
         /// Status[1] Index to CNC$FIFO[] (CNC FIFO memory buffer) to the entry of the oldest element in the CNC FIFO. 
@@ -79,7 +84,6 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public int FreeSpace => _messenger.GetParameter<int>($"CNC{this.Id}Status[7]");
 
-
         /// <summary>
         /// Status[8] The last ID that was used (or is currently used if a segment was pushed and not yet closed).
         /// </summary>
@@ -116,19 +120,22 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public int DPosRef => _messenger.GetParameter<int>($"CNC{this.Id}DPosRef");
 
-        #region Read Only Parameters
+        #endregion Parameters
+
+        #region Read Only
+
         /// <summary>
         /// Represent the desired vector acceleration along the CNC path, for the currently active segment.
         /// Affected by Speed Factor (Percentage)
         /// </summary>
-        public int Accel =>_messenger.GetParameter<int>($"CNC{this.Id}Accel", InvolvedAxes[0].PortIdChar);
-       
+        public int Accel => _messenger.GetParameter<int>($"CNC{this.Id}Accel", InvolvedAxes[0].PortIdChar);
+
         /// <summary>
         /// Represent the desired vector speed along the CNC path, for the currently active segment. 
         /// Affected by Speed Factor (Percentage)
         /// </summary>
         public int Speed => _messenger.GetParameter<int>($"CNC{this.Id}Speed", InvolvedAxes[0].PortIdChar);
-            
+
         /// <summary>
         /// Represent the desired vector deceleration along the CNC path, for the currently active segment.
         /// Affected by Speed Factor (Percentage)
@@ -152,9 +159,9 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public int AbsTrgt => _messenger.GetParameter<int>($"CNC{this.Id}AbsTrgt", InvolvedAxes[0].PortIdChar);
 
-        #endregion
+        #endregion Read Only
 
-        #region Write/Read Parameters
+        #region Write/Read
 
         /// <summary>
         /// The CNC vector deceleration to use in case of emergency stop (hitting hardware Reverse/Forward Limit Switches, or reaching software RevPLim/FwdPLim position limits).
@@ -172,19 +179,23 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
-        /// FeedRate Override: Used by the user to scale the CNC speed (and acceleration/deceleration) along the CNC path. By affecting the speed and acceleration/deceleration, the CNCAPercents actually affects the duration of time that will be needed to perform the CNC motion.
+        /// Feedrate override: Used by the user to scale the ONLY the CNC speed along the CNC path. By affecting the speed this parameter also affects the duration of time that will be needed to perform the total CNC motion.
         /// A value of 100 (%) means that the motion will be according to the values defined in the CNC FIFO segments.A value of 50 (%), for example, means that the CNC will be performed at twice the time that was needed to perform the nominal CNC motion as defined in the CNC FIFO.
+        /// </summary>
+        public int SpeedPercents
+        {
+            get => _messenger.GetParameter<int>($"CNC{this.Id}SpeedPer", InvolvedAxes[0].PortIdChar);
+            set => _messenger.SetParameter<int>($"CNC{this.Id}SpeedPer", value, InvolvedAxes[0].PortIdChar);
+        }
+
+        /// <summary>
+        /// Speed and Accelleration multiplier in units of percentage. This parameter scales all speed and accel/decel values by the specified percentage. 
+        /// Note that while similar to <see cref="SpeedPercents"/>, the corresponding CNC completion time calculation should consider that the accelerations are affected by this value.
         /// </summary>
         public int Percents
         {
-            get
-            {
-                return _messenger.GetParameter<int>($"CNC{this.Id}Percents", InvolvedAxes[0].PortIdChar);
-            }
-            set
-            {
-                _messenger.SetParameter<int>($"CNC{this.Id}Percents", value, InvolvedAxes[0].PortIdChar);
-            }
+            get => _messenger.GetParameter<int>($"CNC{this.Id}Percents", InvolvedAxes[0].PortIdChar);
+            set => _messenger.SetParameter<int>($"CNC{this.Id}Percents", value, InvolvedAxes[0].PortIdChar);
         }
 
         /// <summary>
@@ -206,7 +217,16 @@ namespace Essentium3D.Agito.Core
             }
         }
 
-        #endregion
+        #endregion  Write/Read
 
+        #endregion Properties
+
+        #region Constructor
+
+        #endregion Constructor
+
+        #region Methods
+
+        #endregion Methods
     }
 }
