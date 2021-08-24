@@ -1061,13 +1061,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ConfigureLogger(Controller0, isMainCNC: true);
             Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_101.txt";
             Controller0.DataLogger.LogFilePath = LogDataFilePath;
-            Controller0.DataLogger.Enable();
             Controller0.DataLogger.StartUploadTimer();
 
            ConfigureLogger(Controller2);
             Controller2.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_103.txt";
             Controller2.DataLogger.LogFilePath = LogDataFilePath;
-            Controller2.DataLogger.Enable();
             Controller2.DataLogger.StartUploadTimer();
 
         }

@@ -5,6 +5,9 @@ namespace Essentium3D.Agito.Core.Features
 {
     public partial class SlowDataLogger
     {
+        #region Constants
+        public const double PERIOD_IN_SECONDS = 16.0 / 16384.0;  // A logging cycle is 16 interrup samples, 1 interrupt is 16.384 kHz
+        #endregion
         /// <summary>
         /// 
         /// </summary>
@@ -20,10 +23,11 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public int UploadRefreshPeriod { get; set; } = 500;
 
-        public const int TotalBufferSpace = 8192;
+        
 
         /// <summary>
-        /// Gap between packets, in msec.
+        /// Gap between packets, number of ‘periods’ to count between data collection points, where each ‘period’ is equal exactly to 16 samples
+        /// 16 samples is 16/16384 [seconds] = 0.0009765625 [sec] = 0.9765.. [msec]
         ///  Range: 10 - 1000000
         /// </summary>
         public int Gap
