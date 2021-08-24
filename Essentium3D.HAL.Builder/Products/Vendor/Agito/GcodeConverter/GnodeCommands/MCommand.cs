@@ -15,10 +15,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
     {
         private Gnode.Gnode _Node;
         private List<AgitoToolhead> ToolHeads;
-        public MCommand(Gnode.Gnode node, List<AgitoToolhead> product)
+        private ConversionState _conversionState;
+        public MCommand(Gnode.Gnode node, List<AgitoToolhead> product, ConversionState conversionState)
         {
             _Node = node;
             ToolHeads = product;
+            _conversionState = conversionState;
         }
 
         public List<CNCSegment> Parse()
@@ -68,7 +70,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         private List<CNCSegment> Parse_M107(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
@@ -92,7 +94,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
@@ -116,7 +118,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         private List<CNCSegment> Parse_M104(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
@@ -142,7 +144,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             List<CNCSegment> result = new List<CNCSegment>();
             List<CNCSegment> postCommands = new List<CNCSegment>();
 
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
@@ -279,7 +281,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
@@ -289,7 +291,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 Axis zAxis = (Axis)toolHead.Z;
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
 
-                if (ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
+                if (_conversionState.CNCParameters.ApplyJumpVelocity)
                 {
                     List<AxisMove> auxMoves = new List<AxisMove>();
                     if (node.Arguments.ContainsKey('X'))
@@ -338,7 +340,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
@@ -376,7 +378,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>(); 
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
@@ -403,7 +405,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     case PrintMode.COPY_MODE:
                     case PrintMode.INDEPENDENT_MODE:
                     case PrintMode.MIRROR_MODE:
-                        ConversionState.Instance.PrintMode = mode;
+                        _conversionState.PrintMode = mode;
                         break;
                     default:
                         //Ignore command

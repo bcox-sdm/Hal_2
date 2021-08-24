@@ -12,10 +12,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
     {
         private Gnode.Gnode _Node;
         private List<AgitoToolhead> _ToolHeads;
-        public SCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
+        private ConversionState _conversionState;
+        public SCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             _Node = node;
             _ToolHeads = toolHeads;
+            _conversionState = conversionState;
         }
 
         public List<CNCSegment> Parse()
@@ -27,15 +29,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     switch ((AMCCommands)_Node.SubCode)
                     {
                         case AMCCommands.ACCEL: //"ACCEL"
-                            ConversionState.Instance.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_accel;
+                            _conversionState.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_accel;
                             break;
 
                         case AMCCommands.DECEL: //"DECEL"
-                            ConversionState.Instance.CNCParameters.PathDeceleration = _Node.Machine.CNC_XY_decel;
+                            _conversionState.CNCParameters.PathDeceleration = _Node.Machine.CNC_XY_decel;
                             break;
 
                         case AMCCommands.JERK: //"JERK"
-                            //ConversionState.Instance.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_jerk;
+                            //_conversionState.CNCParameters.PathAcceleration = _Node.Machine.CNC_XY_jerk;
                             break;
 
                         default:
@@ -44,10 +46,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     int pathVectorUnitsToCounts(double x) => ((Axis)_ToolHeads[0].X).ConvertToCounts(x);
                     
                     //Recover Path Vector Parameters
-                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    pathVectorUnitsToCounts(_conversionState.CNCParameters.PathAcceleration),
+                                                                    pathVectorUnitsToCounts(_conversionState.CNCParameters.PathDeceleration),
+                                                                    (JerkType)(_conversionState.CNCParameters.PathJerk)));
                     break;
                 default:
                     break;

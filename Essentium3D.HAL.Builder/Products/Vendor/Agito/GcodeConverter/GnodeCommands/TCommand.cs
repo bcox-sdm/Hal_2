@@ -10,10 +10,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
     {
         private Gnode.Gnode _Node;
         private List<AgitoToolhead> _ToolHeads;
-        public TCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
+        private ConversionState _conversionState;
+        public TCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             _Node = node;
             _ToolHeads = toolHeads;
+            _conversionState = conversionState;
         }
 
         public List<CNCSegment> Parse()

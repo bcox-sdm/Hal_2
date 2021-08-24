@@ -45,7 +45,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             //TODO: Need to find a way to initialize specific parameters of the machine state
             foreach(AgitoToolhead th in toolheads)
             {
-                _gnodeFactory.CreateGnode($"T{th.ID}");
+                _gnodeFactory.CreateGnode($"T{(int)th.ID}");
                 _gnodeFactory.CreateGnode($"M205 X{th._x.JumpVelocity} Y{th._y.JumpVelocity} Z{th._z.JumpVelocity}");
             }
 

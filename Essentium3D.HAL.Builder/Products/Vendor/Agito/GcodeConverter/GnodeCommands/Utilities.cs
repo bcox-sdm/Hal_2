@@ -19,10 +19,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        public static List<AgitoToolhead> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
+        public static List<AgitoToolhead> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             List<AgitoToolhead> involvedToolHeads = new List<AgitoToolhead>();
-            switch (ConversionState.Instance.PrintMode)
+            switch (conversionState.PrintMode)
             {
                 case PrintMode.SEQUENTIAL_MODE:
                 case PrintMode.INDEPENDENT_MODE:

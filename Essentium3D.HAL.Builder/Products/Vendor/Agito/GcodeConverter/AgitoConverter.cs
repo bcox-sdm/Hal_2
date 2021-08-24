@@ -21,11 +21,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
     {
         List<AgitoToolhead> ToolHeads { get; }
         public int ComputerBufferSize { get; set; } = 10000;
+        
+        private ConversionState _conversionState = new ConversionState();
 
         public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, MachineParametersType machineParamters)
         {
             ToolHeads = toolHeads;
-            ConversionState.Instance.InitializeParameters(cncParameters, machineParamters);
+            _conversionState.InitializeParameters(cncParameters, machineParamters);
         }
 
         /// <summary>
@@ -38,10 +40,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 
             List<CNCSegment> configuration = new List<CNCSegment>();
             Axis axis = (Axis)ToolHeads[0].X;
-            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                        axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                        axis.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                                        (int)ConversionState.Instance.CNCParameters.PathJerk);
+            T5SetVectorParams vectorConfiguration = new T5SetVectorParams(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                        axis.ConvertToCounts(_conversionState.CNCParameters.PathAcceleration),
+                                                                        axis.ConvertToCounts(_conversionState.CNCParameters.PathDeceleration),
+                                                                        (int)_conversionState.CNCParameters.PathJerk);
             CNCSegment vectorParamsSegments = vectorConfiguration.GetSegment();
             vectorParamsSegments.GcodeSource = ";Initial Vector Params";
             configuration.Add(vectorParamsSegments);
@@ -53,7 +55,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             */
             
             
-            if(ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
+            if(_conversionState.CNCParameters.ApplyJumpVelocity)
             {
                 List<AxisMove> auxMoves = new List<AxisMove>();
 
@@ -150,14 +152,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             List<CNCSegment> result = new List<CNCSegment>();
             foreach (Gnode.Gnode node in nodes)
             {
-                IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, toolHeads);
-                List<CNCSegment> segment = converter != null ? converter.Parse() : null;
+                IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, toolHeads, _conversionState);
+                List<CNCSegment> segment = converter?.Parse();
                 if (segment != null)
                 {
                     result.AddRange(segment);
                 }
             }
-            ConversionState.Instance.UpdatePositions(result);
+            _conversionState.UpdatePositions(result);
             return result;
         }
 
@@ -169,9 +171,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         /// <returns></returns>
         public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
-            IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, this.ToolHeads);
-            List<CNCSegment> segmentList = converter != null ? converter.Parse() : null;
-            ConversionState.Instance.UpdatePositions(segmentList);
+            IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, ToolHeads, _conversionState);
+            List<CNCSegment> segmentList = converter?.Parse();
+            _conversionState.UpdatePositions(segmentList);
             return segmentList;
         }
 

@@ -18,10 +18,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
     {
         private Gnode.Gnode _Node;
         private List<AgitoToolhead> ToolHeads;
-        public GCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
+        private ConversionState _conversionState;
+        public GCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             _Node = node;
             ToolHeads = toolHeads;
+            _conversionState = conversionState;
         }
 
         public List<CNCSegment> Parse()
@@ -81,7 +83,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             bool isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
             double feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
@@ -101,21 +103,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 double xPosition = node.X + offsets[0];
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    switch (ConversionState.Instance.PrintMode)
+                    switch (_conversionState.PrintMode)
                     {
                         case PrintMode.SEQUENTIAL_MODE:
                             break;
                         case PrintMode.COPY_MODE:
-                            xPosition += ConversionState.Instance.CopyModeXOffset[(int)toolHead.ID];
+                            xPosition += _conversionState.CopyModeXOffset[(int)toolHead.ID];
                             break;
                         case PrintMode.MIRROR_MODE:
                             switch (toolHead.ID)
                             {
                                 case HSE_ToolHeadID.T0:
-                                    xPosition = ConversionState.Instance.MirrorModeCenter - ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 - xPosition;
+                                    xPosition = _conversionState.MirrorModeCenter - _conversionState.MachineParameters.ToolHeadSafeDistance / 2.0 - xPosition;
                                     break;
                                 case HSE_ToolHeadID.T1:
-                                    xPosition = ConversionState.Instance.MirrorModeCenter + ConversionState.Instance.MachineParameters.ToolHeadSafeDistance / 2.0 + xPosition;
+                                    xPosition = _conversionState.MirrorModeCenter + _conversionState.MachineParameters.ToolHeadSafeDistance / 2.0 + xPosition;
                                     break;
                                 default:
                                     break;
@@ -141,18 +143,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                         int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
 
                         // Add Vertical Vector Params if needed
-                        if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+                        if (!_conversionState.IsLastZMotion) //Check if first Z Motion
                         {
-                            postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                           verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
-                                                                           verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
-                                                                           (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+                            postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                           verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalAcceleration),
+                                                                           verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalDeceleration),
+                                                                           (JerkType)(_conversionState.CNCParameters.VerticalJerk)));
                         }
 
                         // Add Z Motion
                         int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
                         postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0));
-                        ConversionState.Instance.IsLastZMotion = true;
+                        _conversionState.IsLastZMotion = true;
                         isZadded = true;
                     }
                 }
@@ -214,15 +216,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                 //For XY Vector Parameters Conversions
                 int pathVectorUnitsToCounts(double x) => toolHeads[0]._x.ConvertToCounts(x);
 
-                if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
+                if (_conversionState.IsLastZMotion) //Check if last is Z Motion
                 {
                     //Recover Path Vector Parameters
-                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                    pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                                    (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+                    result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                    pathVectorUnitsToCounts(_conversionState.CNCParameters.PathAcceleration),
+                                                                    pathVectorUnitsToCounts(_conversionState.CNCParameters.PathDeceleration),
+                                                                    (JerkType)(_conversionState.CNCParameters.PathJerk)));
 
-                    ConversionState.Instance.IsLastZMotion = false;
+                    _conversionState.IsLastZMotion = false;
                 }
                 int feedRate = pathVectorUnitsToCounts(node.Machine.Feedrate / feedRateFactor);
                 T1LinearMove newSegment = new T1LinearMove(axis, feedRate, feedRate);
@@ -247,15 +249,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             int wipeID = (int)(node.Arguments.ContainsKey('S') ? node.Arguments['S'] : 0);
 
-            if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
+            if (_conversionState.IsLastZMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                toolHeads[0]._x.ConvertToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                toolHeads[0]._x.ConvertToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                                (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                toolHeads[0]._x.ConvertToCounts(_conversionState.CNCParameters.PathAcceleration),
+                                                                toolHeads[0]._x.ConvertToCounts(_conversionState.CNCParameters.PathDeceleration),
+                                                                (JerkType)(_conversionState.CNCParameters.PathJerk)));
 
-                ConversionState.Instance.IsLastZMotion = false;
+                _conversionState.IsLastZMotion = false;
             }
 
 
@@ -369,15 +371,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
 
             int pathVectorUnitsToCounts(double x) => ((Axis)(toolHeads[0].X)).ConvertToCounts(x);
-            if (ConversionState.Instance.IsLastZMotion) //Check if last is Z Motion
+            if (_conversionState.IsLastZMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
-                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                                pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                                (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                pathVectorUnitsToCounts(_conversionState.CNCParameters.PathAcceleration),
+                                                                pathVectorUnitsToCounts(_conversionState.CNCParameters.PathDeceleration),
+                                                                (JerkType)(_conversionState.CNCParameters.PathJerk)));
 
-                ConversionState.Instance.IsLastZMotion = false;
+                _conversionState.IsLastZMotion = false;
             }
 
             _G27_XY_Move(node, toolHeads, result);
@@ -460,16 +462,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
-            if (ConversionState.Instance.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]))
+            if (_conversionState.LastPosition[(int)z.PortId] > verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]))
                 return;
 
             // Add Vertical Vector Params if needed
-            if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+            if (!_conversionState.IsLastZMotion) //Check if first Z Motion
             {
-                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
-                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
-                                                               (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                               verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalAcceleration),
+                                                               verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalDeceleration),
+                                                               (JerkType)(_conversionState.CNCParameters.VerticalJerk)));
             }
 
             // Add Z Motion
@@ -478,7 +480,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));
-            ConversionState.Instance.IsLastZMotion = true;
+            _conversionState.IsLastZMotion = true;
         }
 
         void _G27_P1(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results)
@@ -488,12 +490,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
             // Add Vertical Vector Params if needed
-            if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+            if (!_conversionState.IsLastZMotion) //Check if first Z Motion
             {
-                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
-                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
-                                                               (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                               verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalAcceleration),
+                                                               verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalDeceleration),
+                                                               (JerkType)(_conversionState.CNCParameters.VerticalJerk)));
             }
 
             // Add Z Motion
@@ -502,7 +504,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { verticalVectorUnitsToCounts(newZPosition) },
                 feedRate, endSpeed: 0));
-            ConversionState.Instance.IsLastZMotion = true;
+            _conversionState.IsLastZMotion = true;
         }
 
         void _G27_P2(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results)
@@ -512,23 +514,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             int verticalVectorUnitsToCounts(double x) => z.ConvertToCounts(x);
 
             // Add Vertical Vector Params if needed
-            if (!ConversionState.Instance.IsLastZMotion) //Check if first Z Motion
+            if (!_conversionState.IsLastZMotion) //Check if first Z Motion
             {
-                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalAcceleration),
-                                                               verticalVectorUnitsToCounts(ConversionState.Instance.CNCParameters.VerticalDeceleration),
-                                                               (JerkType)(ConversionState.Instance.CNCParameters.VerticalJerk)));
+                results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                               verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalAcceleration),
+                                                               verticalVectorUnitsToCounts(_conversionState.CNCParameters.VerticalDeceleration),
+                                                               (JerkType)(_conversionState.CNCParameters.VerticalJerk)));
             }
 
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
-            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + ConversionState.Instance.LastPosition[(int)z.PortId];
-            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) ?
-                verticalVectorUnitsToCounts(ConversionState.Instance.MachineParameters.ZMaxLimit) : newZPositionCnts;
+            int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + _conversionState.LastPosition[(int)z.PortId];
+            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(_conversionState.MachineParameters.ZMaxLimit) ?
+                verticalVectorUnitsToCounts(_conversionState.MachineParameters.ZMaxLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));
-            ConversionState.Instance.IsLastZMotion = true;
+            _conversionState.IsLastZMotion = true;
         }
 
         private List<CNCSegment> Parse_G28(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
@@ -538,7 +540,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             List<AxisMove> axisMotions = new List<AxisMove>();
 
             // Get involved Tool Heads depending of Print Mode
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             // Buffer Motions
             foreach (AgitoToolhead toolHead in involvedToolHeads)
@@ -559,20 +561,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             int pathVectorUnitsToCounts(double x) => ((Axis)toolHeads[0].X).ConvertToCounts(x);
 
             //Set Path Vector Parameters
-            result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(ConversionState.Instance.CNCParameters.AgitoInternalFeedRateOverride,
-                                                            pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathAcceleration),
-                                                            pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.PathDeceleration),
-                                                            (JerkType)(ConversionState.Instance.CNCParameters.PathJerk)));
+            result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                            pathVectorUnitsToCounts(_conversionState.CNCParameters.PathAcceleration),
+                                                            pathVectorUnitsToCounts(_conversionState.CNCParameters.PathDeceleration),
+                                                            (JerkType)(_conversionState.CNCParameters.PathJerk)));
 
             // Combine buffered motions into single Linear Motion Command
 
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / involvedToolHeads.Count);
-            int feedRate = pathVectorUnitsToCounts(ConversionState.Instance.CNCParameters.HomingXYSpeed * feedrateMultiplier);
+            int feedRate = pathVectorUnitsToCounts(_conversionState.CNCParameters.HomingXYSpeed * feedrateMultiplier);
             T1LinearMove newSegment = new T1LinearMove(axisMotions, feedRate, 0);
             result.Add(newSegment.GetSegment());
 
             // Update Conversion State
-            ConversionState.Instance.IsLastZMotion = false;
+            _conversionState.IsLastZMotion = false;
             return result;
         }
 
@@ -585,7 +587,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="toolHeadId"></param>
         private void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId)
         {
-            if (ConversionState.Instance.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
+            if (_conversionState.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
             {
                 result.Add(CNCSegmentTypes.Get_T9_WriteToUserArray(
                        registerExtRatio.ArrayType,
@@ -594,7 +596,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                        registerExtRatio.PortId));
 
             }
-            ConversionState.Instance.LastEratio[toolHeadId] = eRatio;
+            _conversionState.LastEratio[toolHeadId] = eRatio;
         }
 
         private List<CNCSegment> Parse_G92(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
@@ -606,7 +608,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             bool isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
             // Buffer Motions
             foreach (AgitoToolhead toolHead in involvedToolHeads)
@@ -623,7 +625,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    double xOffset = ConversionState.Instance.PrintMode == PrintMode.COPY_MODE ? ConversionState.Instance.CopyModeXOffset[(int)toolHead.ID] : 0;
+                    double xOffset = _conversionState.PrintMode == PrintMode.COPY_MODE ? _conversionState.CopyModeXOffset[(int)toolHead.ID] : 0;
                     axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
                 }
                 if (node.Arguments.ContainsKey('Y'))

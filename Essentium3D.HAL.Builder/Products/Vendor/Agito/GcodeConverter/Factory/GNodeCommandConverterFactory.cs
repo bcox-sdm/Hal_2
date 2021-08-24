@@ -27,18 +27,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Factory
         }
         #endregion
 
-        public IGnodeConverter Create(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
+        public IGnodeConverter Create(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             switch (node.Command)
             {
                 case 'G':
-                    return new GCommand(node, toolHeads);
+                    return new GCommand(node, toolHeads, conversionState);
                 case 'M':
-                    return new MCommand(node, toolHeads);
+                    return new MCommand(node, toolHeads, conversionState);
                 case 'S':
-                    return new SCommand(node, toolHeads);
+                    return new SCommand(node, toolHeads, conversionState);
                 case 'T':
-                    return new TCommand(node, toolHeads);
+                    return new TCommand(node, toolHeads, conversionState);
             }
             return null;
         }
