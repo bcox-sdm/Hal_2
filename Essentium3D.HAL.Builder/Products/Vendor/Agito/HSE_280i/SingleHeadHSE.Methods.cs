@@ -1061,12 +1061,41 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ConfigureLogger(Controller0, isMainCNC: true);
             Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_101.txt";
             Controller0.DataLogger.LogFilePath = LogDataFilePath;
-            Controller0.DataLogger.StartUploadTimer();
+            List<string> columnNames = new List<string> { "TimeStamp[sec]", "Logging ID",
+                "X0_PosRef", "X0_Pos", "X0_VelRef", "X0_Vel", "X0_Current",
+                "Y0_PosRef", "Y0_Pos", "Y0_VelRef", "Y0_Vel", "Y0_Current",
+                "Z1_PosRef", "Z1_Pos", "Z1_VelRef", "Z1_Vel", "Z1_Current",
+                "E0_PosRef", "E0_Pos", "E0_VelRef", "E0_Vel", "E0_Current",
+                "X1_PosRef", "X1_Pos", "X1_VelRef", "X1_Vel", "X1_Current",
+                "Y1_PosRef", "Y1_Pos", "Y1_VelRef", "Y1_Vel", "Y1_Current",
+                "E1_PosRef", "E1_Pos", "E1_VelRef", "E1_Vel", "E1_Current",
+                "H0_TempRef", "H0_Temp", "H1_TempRef", "H1_Temp", "CNC_SegmentID",};
+            LoggerHeader loggerHeader = new LoggerHeader
+            {
+                ColumnNames = columnNames,
+                Description = "This file contains Axis data of: X0/1, Y0/1, E0/1, Z1, H0/1, CNC Segment ID",
+                FileName = FileName,
+                MachineID = "000"
+            };
+            Controller0.DataLogger.StartUploadTimer(loggerHeader);
 
            ConfigureLogger(Controller2);
             Controller2.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_103.txt";
             Controller2.DataLogger.LogFilePath = LogDataFilePath;
-            Controller2.DataLogger.StartUploadTimer();
+            columnNames = new List<string> { "TimeStamp[sec]", "Logging ID",
+                "Z2_PosRef", "Z2_Pos", "Z2_VelRef", "Z2_Vel", "Z2_Current",
+                "Z3_PosRef", "Z3_Pos", "Z3_VelRef", "Z3_Vel", "Z3_Current",
+                "H0_PosRef", "H0_Pos", "H0_VelRef", "H0_Vel", "H0_Current",
+                "H1_PosRef", "H1_Pos", "H1_VelRef", "H1_Vel", "H1_Current"};
+
+            loggerHeader = new LoggerHeader
+            {
+                ColumnNames = columnNames,
+                Description = "This file contains Axis data of: Z1, Z2, H0, H1",
+                FileName = FileName,
+                MachineID = "000"
+            };
+            Controller2.DataLogger.StartUploadTimer(loggerHeader);
 
         }
 

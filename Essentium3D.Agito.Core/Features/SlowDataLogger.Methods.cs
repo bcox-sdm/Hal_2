@@ -97,9 +97,9 @@ namespace Essentium3D.Agito.Core.Features
         /// <summary>
         /// Starts pulling AllStat data
         /// </summary>
-        public void StartUploadTimer()
+        public void StartUploadTimer(LoggerHeader customHeader = null)
         {
-            Restart(); //Starts the logger on the controller
+            Restart(customHeader); //Starts the logger on the controller
             UploadTimer.Interval = UploadRefreshPeriod;
             UploadTimer.Start(); //Starts the uploader event
         }
