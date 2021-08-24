@@ -11,37 +11,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
     {
         public CNCParametersType CNCParameters { get; internal set; }
         public MachineParametersType MachineParameters { get; internal set; }
-        #region Singleton
-        private static ConversionState instance = null;
-        private static object padlock = new object();
 
-        ConversionState()
+        public ConversionState()
         {
 
         }
-
-        public static ConversionState Instance
-        {
-            get
-            {
-                lock (padlock)
-                {
-                    if (instance == null)
-                    {
-                        instance = new ConversionState();
-                    }
-                }
-                return instance;
-            }
-            set
-            {
-                lock (padlock)
-                {
-                    instance = value;
-                }
-            }
-        }
-        #endregion
 
 
         public bool IsLastMotionBlocking { get; set; } = true;

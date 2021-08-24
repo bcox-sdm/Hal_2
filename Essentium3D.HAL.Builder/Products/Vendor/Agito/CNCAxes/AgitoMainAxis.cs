@@ -1,13 +1,12 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 {
-    public class AgitoMainAxis : Axis, IMainAxisHSE, IAxisConvertable
+    public class AgitoMainAxis : Axis, IMainAxisHSE
     {
         public HSE_AxisID ID { get; }
         public IDigitalInput HomeSensor { get; }

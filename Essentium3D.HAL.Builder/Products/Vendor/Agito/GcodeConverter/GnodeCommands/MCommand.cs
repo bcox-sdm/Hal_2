@@ -1,24 +1,26 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-using System.Collections.Generic;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Enums;
-using System.Threading;
-using System;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using System.Collections.Generic;
+using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
     public class MCommand : IGnodeConverter
     {
         private Gnode.Gnode _Node;
-        private List<IToolHeadConvertable> ToolHeads;
-        public MCommand(Gnode.Gnode node, List<IToolHeadConvertable> product)
+        private List<AgitoToolhead> ToolHeads;
+        private ConversionState _conversionState;
+        public MCommand(Gnode.Gnode node, List<AgitoToolhead> product, ConversionState conversionState)
         {
             _Node = node;
             ToolHeads = product;
+            _conversionState = conversionState;
         }
 
         public List<CNCSegment> Parse()
@@ -65,14 +67,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        private List<CNCSegment> Parse_M107(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M107(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
-                IPWM_Convertable partFan = toolHead.getPartFan();
+                SlowPWM partFan = (SlowPWM)toolHead.PartFan;
                 Register regEnable = partFan.getRegEnable();
 
                 T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.OFF, regEnable.PortId);
@@ -88,15 +90,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        private List<CNCSegment> Parse_M106(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M106(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
 
             List<CNCSegment> result = new List<CNCSegment>();
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
-                IPWM_Convertable partFan = toolHead.getPartFan();
+                SlowPWM partFan = (SlowPWM)toolHead.PartFan;
                 Register regEnable = partFan.getRegEnable();
                 Register refDutyCycle = partFan.getRegDutyCycle();
 
@@ -113,14 +115,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
         
 
-        private List<CNCSegment> Parse_M104(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M104(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
-                IHeaterConvertable heaterAxis = toolHead.getHeater();
+                AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
                 Register registerTempRef = heaterAxis.Reg_TemperatureReference;
                 Register registerTempSetFlag = heaterAxis.Reg_TemperatureSetFlag;
                 double[] offsets = toolHead.Offsets;
@@ -137,16 +139,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        private List<CNCSegment> Parse_M109(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M109(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             List<CNCSegment> postCommands = new List<CNCSegment>();
 
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
-                var heaterAxis = toolHead.getHeater();
+                AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
                 Register registerTempRef = heaterAxis.Reg_TemperatureReference;
                 Register registerTempSetFlag = heaterAxis.Reg_TemperatureSetFlag;
                 Register registerTemp = heaterAxis.Reg_Temperature;
@@ -190,7 +192,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        private List<CNCSegment> Parse_M14x(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M14x(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -220,7 +222,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        private List<CNCSegment> Parse_M19x(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M19x(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -275,21 +277,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        private List<CNCSegment> Parse_M205(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M205(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
 
-                IAxisConvertable xAxis = toolHead.getX();
-                IAxisConvertable yAxis = toolHead.getY();
-                IAxisConvertable zAxis = toolHead.getZ();
-                IExtruderConvertable eAxis = toolHead.getExtruder();
+                Axis xAxis = (Axis)toolHead.X;
+                Axis yAxis = (Axis)toolHead.Y;
+                Axis zAxis = (Axis)toolHead.Z;
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
 
-                if (ConversionState.Instance.CNCParameters.ApplyJumpVelocity)
+                if (_conversionState.CNCParameters.ApplyJumpVelocity)
                 {
                     List<AxisMove> auxMoves = new List<AxisMove>();
                     if (node.Arguments.ContainsKey('X'))
@@ -320,7 +322,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
         }
 
 
-        private List<CNCSegment> Parse_M255(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M255(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -334,15 +336,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        private List<CNCSegment> Parse_M400(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M400(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
-                IExtruderConvertable eAxis = toolHead.getExtruder();
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
                 Register registerExtTarget = eAxis.CncTarget;
                 Register registerMotionMode = eAxis.CncMotionMode;
@@ -360,7 +362,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        private List<CNCSegment> Parse_M420(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M420(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
 
             double mapNum = node.Arguments['L'].Value;
@@ -373,14 +375,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             result.Add(waitAck);
             return result;
         }
-        private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M900(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>(); 
-            List<IToolHeadConvertable> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads);
+            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, _conversionState);
 
-            foreach (IToolHeadConvertable toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
-                IExtruderConvertable extruder = toolHead.getExtruder();
+                AgitoExtruder extruder = (AgitoExtruder)toolHead.Extruder;
                 Register kValue = extruder.CncKValue;
 
                 T9WriteToArray setKFactor = new T9WriteToArray(kValue.ArrayType, kValue.Index, (int)(node.Machine.KValue * AuxiliaryConstants.K_VALUE_MULTIPLIER), kValue.PortId);
@@ -390,7 +392,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return result;
         }
 
-        private List<CNCSegment> Parse_M605(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_M605(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
@@ -403,7 +405,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                     case PrintMode.COPY_MODE:
                     case PrintMode.INDEPENDENT_MODE:
                     case PrintMode.MIRROR_MODE:
-                        ConversionState.Instance.PrintMode = mode;
+                        _conversionState.PrintMode = mode;
                         break;
                     default:
                         //Ignore command

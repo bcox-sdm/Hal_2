@@ -1,20 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
-using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.IOs;
-using Essentium3D.Agito.Core.Features;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class AgitoToolhead : IToolHeadHSE, IToolHeadConvertable
+    public class AgitoToolhead : IToolHeadHSE
     {
         public HSE_ToolHeadID ID { get; }
         public IHeaterHSE Heater => _heater;
@@ -140,25 +138,5 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             RTD_101.Offset = DefaultConfiguration.OffsetRTD_101;
             RTD_103.Offset = DefaultConfiguration.OffsetRTD_103;
         }
-
-        #region IConvertable Methods
-
-        public IAxisConvertable getX() => _x as IAxisConvertable;
-
-        public IAxisConvertable getY() => _y as IAxisConvertable;
-
-        public IAxisConvertable getZ() => _z as IAxisConvertable;
-
-        public IExtruderConvertable getExtruder() => _extruder as IExtruderConvertable;
-
-        public IHeaterConvertable getHeater() => _heater as IHeaterConvertable;
-
-        public int getId() => (int)ID;
-
-        public IPWM_Convertable getPartFan() => PartFan as IPWM_Convertable;
-        #endregion
-
-
-
     }
 }

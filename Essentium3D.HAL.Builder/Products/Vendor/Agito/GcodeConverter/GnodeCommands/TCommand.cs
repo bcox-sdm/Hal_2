@@ -1,20 +1,21 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
-using Essentium3D.Agito.Core.Segments;
-using System.Collections.Generic;
+﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 {
     public class TCommand : IGnodeConverter
     {
         private Gnode.Gnode _Node;
-        private List<IToolHeadConvertable> _ToolHeads;
-        public TCommand(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<AgitoToolhead> _ToolHeads;
+        private ConversionState _conversionState;
+        public TCommand(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             _Node = node;
             _ToolHeads = toolHeads;
+            _conversionState = conversionState;
         }
 
         public List<CNCSegment> Parse()
@@ -30,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             return null;
         }
 
-        private List<CNCSegment> Parse_T0(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_T0(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
 
             int activeHead = (int)node.Code;
@@ -39,7 +40,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             result.Add(activeHeadtoCNC.GetSegment());
             return result;
         }
-        private List<CNCSegment> Parse_T1(Gnode.Gnode node, List<IToolHeadConvertable> toolHeads)
+        private List<CNCSegment> Parse_T1(Gnode.Gnode node, List<AgitoToolhead> toolHeads)
         {
 
             int activeHead = (int)node.Code;
