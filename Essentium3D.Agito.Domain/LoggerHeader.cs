@@ -25,12 +25,13 @@ namespace Essentium3D.Agito.Domain
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine($"[MetaHeader]");
-            sb.AppendLine($"Machine_ID:\t {MachineID}");
-            sb.AppendLine($"File_Name:\t {FileName}");
-            sb.AppendLine($"Write_Date:\t {DateTime.Now:dd/MM/yyyy}");
-            sb.AppendLine($"Write_Time:\t {DateTime.Now:HH:mm:ss}");
-            sb.AppendLine($"Time_Gap:\t {TimeGap:0.####}");
-            sb.AppendLine($"Description:\t {Description}");
+            sb.AppendLine($"Machine_ID:\t{MachineID}");
+            sb.AppendLine($"File_Name:\t{FileName}");
+            sb.AppendLine($"Write_Date[dd/MM/yyyy]:\t{DateTime.Now:dd/MM/yyyy}");
+            sb.AppendLine($"Write_Time[HH:mm:ss]:\t{DateTime.Now:HH:mm:ss}");
+            sb.AppendLine($"Time_Gap[sec]:\t{TimeGap:0.####}");
+            sb.AppendLine($"Units:\tPos[counts]\tPosRef[counts/sec]\tCurrent[mA]\tTemp[mCelsius]");
+            sb.AppendLine($"Description:\t{Description}");
             sb.AppendLine($"[/MetaHeader]");
             sb.AppendLine($"");
             sb.AppendLine(string.Join(",", ColumnNames));

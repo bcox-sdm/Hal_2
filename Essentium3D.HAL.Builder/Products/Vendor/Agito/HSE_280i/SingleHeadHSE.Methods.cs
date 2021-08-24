@@ -1059,7 +1059,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StartDataBack()
         {
             ConfigureLogger(Controller0, isMainCNC: true);
-            Controller0.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_101.txt";
+            Controller0.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
             Controller0.DataLogger.LogFilePath = LogDataFilePath;
             List<string> columnNames = new List<string> { "TimeStamp[sec]", "Logging ID",
                 "X0_PosRef", "X0_Pos", "X0_VelRef", "X0_Vel", "X0_Current",
@@ -1080,7 +1080,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller0.DataLogger.StartUploadTimer(loggerHeader);
 
            ConfigureLogger(Controller2);
-            Controller2.DataLogger.LogFileName = $"{Path.GetFileNameWithoutExtension(FileName)}_{DateTime.Now.ToString("yyyy-dd-M--HH-mm")}_103.txt";
+            Controller2.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_103.txt";
             Controller2.DataLogger.LogFilePath = LogDataFilePath;
             columnNames = new List<string> { "TimeStamp[sec]", "Logging ID",
                 "Z2_PosRef", "Z2_Pos", "Z2_VelRef", "Z2_Vel", "Z2_Current",
