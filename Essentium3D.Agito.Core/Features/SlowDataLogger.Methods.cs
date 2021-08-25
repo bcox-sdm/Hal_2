@@ -1,4 +1,5 @@
 ﻿using AAComm.Services;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.ErrorHandler;
 using System;
 using System.Collections.Generic;
@@ -9,6 +10,15 @@ namespace Essentium3D.Agito.Core.Features
 {
     public partial class SlowDataLogger
     {
+
+        #region Private fields
+
+        private int _numberOfVariables;
+        private double _timeStamp;
+        private double _timeGap;
+
+        #endregion
+
         /// <summary>
         /// Starts the Logging Process:
         /// 1) Clear all history
@@ -20,7 +30,6 @@ namespace Essentium3D.Agito.Core.Features
         public void Enable()
         {
             _messenger.SetParameter<bool>($"LoggerOn", true);
-            _timeStamp = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
         }
 
         /// <summary>
@@ -40,45 +49,57 @@ namespace Essentium3D.Agito.Core.Features
         /// 5) Start logging.
         /// Also copy into LoggerAbout all the logging definitions as being used for this logging session.
         /// </summary>
-        public void Restart()
+        public void Restart(LoggerHeader customHeader = null)
         {
-            List<string> header = new List<string>(); // new header
+            _timeGap = GetAbout()[0] * PERIOD_IN_SECONDS;
             int[] data = GetAbout().Skip(3).ToArray(); // skip extra info
             CanDescriptionBuilder cdb = new CanDescriptionBuilder(); // use this to parse the can messages
-            header.Add("TimeStamp,id");
+            
+            // Create Default Column Names
+            List<string> headerColumns = new List<string>(); // new header
+            headerColumns.Add("TimeStamp,id");
             _numberOfVariables = 0;
-            _gap = GetAbout()[0];
-
             foreach (int code in data)
             {
                 if (code != 0)
                 {
-                    header.Add(cdb.GetParameterFromCanDescription(code, _messenger.CommAPI.MessagesContainer));
+                    headerColumns.Add(cdb.GetParameterFromCanDescription(code, _messenger.CommAPI.MessagesContainer));
                     _numberOfVariables++;
                 }
             }
 
-
-            using (StreamWriter w = File.CreateText($"{LogFilePath}{LogFileName}"))
+            // Create Default Header 
+            if (customHeader == null)
             {
-                w.WriteLine(string.Join(",", header));
+                customHeader = new LoggerHeader
+                {
+                    ColumnNames = headerColumns,
+                    Description = $"Controller IP Address: {_messenger.IpAddress}",
+                    FileName = LogFileName,
+                    MachineID = "000"
+                };
             }
 
+            customHeader.TimeGap = _timeGap;
+            
             Disable();
+            using (StreamWriter w = File.CreateText($"{LogFilePath}{LogFileName}"))
+            {
+                w.WriteLine(customHeader.ToString());
+            }
+            _timeStamp = 0;
             Enable();
         }
 
-        private int _numberOfVariables;
-        private long _timeStamp;
-        private int _gap;
+        
 
 
         /// <summary>
         /// Starts pulling AllStat data
         /// </summary>
-        public void StartUploadTimer()
+        public void StartUploadTimer(LoggerHeader customHeader = null)
         {
-            Restart(); //Starts the logger on the controller
+            Restart(customHeader); //Starts the logger on the controller
             UploadTimer.Interval = UploadRefreshPeriod;
             UploadTimer.Start(); //Starts the uploader event
         }

@@ -40,8 +40,8 @@ namespace Essentium3D.Agito.Core.Features
 
                         foreach (List<string> msg in messageList)
                         {
-                            _timeStamp += _gap;
-                            w.WriteLine($"{_timeStamp}," + string.Join($",", msg));
+                            _timeStamp += _timeGap;
+                            w.WriteLine($"{_timeStamp:0.###}," + string.Join($",", msg));
                         }
                     }
                     iterations++;
