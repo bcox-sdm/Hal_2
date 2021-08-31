@@ -1537,7 +1537,7 @@
             this.btnOpenDataBack.Name = "btnOpenDataBack";
             this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnOpenDataBack.TabIndex = 53;
-            this.btnOpenDataBack.Text = "OpenDataBack";
+            this.btnOpenDataBack.Text = "OpenLatestDataLog";
             this.btnOpenDataBack.UseVisualStyleBackColor = true;
             this.btnOpenDataBack.Click += new System.EventHandler(this.btnOpenDataBack_Click);
             // 
@@ -1547,7 +1547,7 @@
             this.btnStopDataBack.Name = "btnStopDataBack";
             this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnStopDataBack.TabIndex = 52;
-            this.btnStopDataBack.Text = "StopDataBack";
+            this.btnStopDataBack.Text = "StopDataLogging";
             this.btnStopDataBack.UseVisualStyleBackColor = true;
             this.btnStopDataBack.Click += new System.EventHandler(this.btnStopDataBack_Click);
             // 
@@ -1557,7 +1557,7 @@
             this.btnStartDataBack.Name = "btnStartDataBack";
             this.btnStartDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnStartDataBack.TabIndex = 51;
-            this.btnStartDataBack.Text = "StartDataBack";
+            this.btnStartDataBack.Text = "StartDataLogging";
             this.btnStartDataBack.UseVisualStyleBackColor = true;
             this.btnStartDataBack.Click += new System.EventHandler(this.btnStartDataBack_Click);
             // 

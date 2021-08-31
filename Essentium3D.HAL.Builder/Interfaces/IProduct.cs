@@ -16,7 +16,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Contains the product parameters
         /// </summary>
-        ProductParametersType ProductParameters { get; set; }
+        ProductParametersType ProductParameters { get; set; } // Alexi no HMI or SM ref but wont build, see why.
         /// <summary>
         /// Contains the machine parameters
         /// </summary>
@@ -79,17 +79,18 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contatins all the status variables used for HMI
         /// </summary>
         IStatusHandler StatusHandler { get; set; }
-
         /// <summary>
         /// Manages all events and errors of the HAL layer and below
         /// </summary>
         IHAL_EventHandler HAL_EventHandler { get; set; }
-
         /// <summary>
         /// Returns the index of the current active toolhead
         /// </summary>
         int ActiveToolHeadId { get; set; }
-
+        /// <summary>
+        /// Is the printer paused during a print
+        /// </summary>
+        bool IsPrintPaused { get; set; }
         /// <summary>
         /// Returns true if any of the axis is in motion
         /// </summary>
@@ -103,48 +104,51 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         bool IsPrinting { get; }
         /// <summary>
-        /// Returns true if the homing procedure was succesful
-        /// </summary>
-        bool IsHomeSuccessful { get; }
-        /// <summary>
         /// Returns true if all controllers are connected
         /// </summary>
         bool IsConnected { get; }
         /// <summary>
         /// Returns true if the Z axes are synchronized
         /// </summary>
-        bool IsSynchronized { get; }
+        bool IsSynchronized { get; } // TODO: Move to HSE280
         /// <summary>
         /// Returns true if printer aborted and not recovered
         /// </summary>
         bool IsAborted { get; }
-
         /// <summary>
         /// Returns true if the machine is performing AutoBedLevel
         /// </summary>
-        bool IsABLActive { get; }
-
+        bool IsABLActive { get; }  // Alexi, Generalize to isRoutineActive, Or is cal active, is touch active, is abl active, is homing...
         /// <summary>
         /// Returns true if the touch routine is active
         /// </summary>
-        bool IsTouchActive { get; }
-
+        bool IsTouchActive { get; } 
         /// <summary>
         /// Returns true if the calibration sensor touch routine is active
         /// </summary>
         bool IsCalibrationTouchActive { get; }
-
         /// <summary>
         /// Get the current percentage progress through a print
         /// </summary>
         double PrintProgress { get; }
+        /// <summary>
+        /// Enables or disables topo
+        /// </summary>
+        TopoState TopoEnable { get; set; }
+        /// <summary>
+        /// Read/Writes regitister for user Z offset, such as thicker/thinner. 
+        /// </summary>
+        double DynamicZOffset { get; set; }
+        /// <summary>
+        /// Set the topo disipation distance.
+        /// </summary>
+        double TopoDisipationDistance { get; set; }
         #endregion
 
         /// <summary>
         /// List that contains all the toolheads of the product
         /// </summary>
         List<IToolHeadHSE> ToolHeads { get; }
-
         /// <summary>
         /// Returns current activated ToolHead
         /// </summary>
@@ -152,6 +156,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
 
         #region Peripherals
+        // Peripherals are all going to machine specific Interfaces
         /// <summary>
         /// Sensor used to calibrate X,Y,Z Toolhead offset
         /// </summary>
@@ -175,8 +180,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Sensor for pressure issues
         /// </summary>
-        IDigitalInput PressureAlarm { get; }
+        IDigitalInput PressureAlarm { get; }  
 
+        // Considering making a generalized object that looks at the Mcode argument and does something??
         bool MCodeBedRequest { get; set; }
         int MCodeBedSetpoint { get; }
 
@@ -199,17 +205,17 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="axisId"></param>
         /// <returns></returns>
-        bool IsJogging(HSE_AxisID axisId);
+        bool IsJogging(HSE_AxisID axisId);  // TODO: Removal 
         /// <summary>
         /// Start the refresh rate of pulling parameters from the controllers
         /// </summary>
         /// <param name="refreshRate"></param>
-        void StartRefreshData(int refreshRate = 0);
+        void StartRefreshData(int refreshRate = 0);  // TODO: Move to agitoIProduct
 
         /// <summary>
         /// Stops the refresh of pulling parameters from the controller
         /// </summary>
-        void StopRefreshData();
+        void StopRefreshData();  // TODO: Move to agitoIProduct
         /// <summary>
         /// Connects program with product
         /// </summary>
@@ -234,7 +240,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="id"></param>
         /// <param name="jogType"></param>
         /// <param name="direction"></param>
-        void Jog(HSE_AxisID id, JogType jogType, Directions direction);
+        void Jog(HSE_AxisID id, JogType jogType, Directions direction);  // TODO: Refactor
         /// <summary>
         /// Disable all axes from product
         /// </summary>
@@ -249,18 +255,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void PrepareMachine();
         /// <summary>
-        /// Set Z limits based on if in print.
-        /// </summary>
-        void SetZLimits(bool inPrint = false);
-        /// <summary>
         /// Load the default home positions
         /// </summary>
-        void SetHomePositions();
+        void SetHomePositions();  // TODO: Moving into homeAll and refactor.
         /// <summary>
         /// Set the temperature setpoint for the active heater
         /// </summary>
         /// <param name="temp"></param>
-        void SetHeaterTemp(double temp);
+        void SetHeaterTemp(double temp);  // TODO: Refactor/Removal
         /// <summary>
         /// Enable all axis from the product
         /// </summary>
@@ -278,11 +280,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stop the specified Axis
         /// </summary>
         /// <param name="axisId"></param>
-        void StopAxis(HSE_AxisID axisId);
+        void StopAxis(HSE_AxisID axisId);  // TODO: Refactor/removal
         /// <summary>
         /// Starts the rough touch Routine
         /// </summary>
-        void ZHomeRoughTouch();
+        void ZHomeRoughTouch();  // Not currently in any HMI for this branch but is in the 240
         /// <summary>
         /// Starts Auto Bed Level Routine  DEPRECATED
         /// </summary>
@@ -290,19 +292,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts Auto Bed Level Routine
         /// </summary>
-        void AutoBedLevel(bool runOnce = false);
-        /// <summary>
-        /// Enables or disables topo
-        /// </summary>
-        TopoState TopoEnable { get; set;}
-        /// <summary>
-        /// Read/Writes regitister for user Z offset, such as thicker/thinner. 
-        /// </summary>
-        double UserZOffset { get; set; }
-        /// <summary>
-        /// Set the topo disipation distance.
-        /// </summary>
-        double TopoDisipationDistance { get; set; }
+        void AutoBedLevel(bool runOnce = false);  // TODO: Rename to StartABL and get rid of orignal StartABL
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// </summary>
@@ -310,7 +300,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// </summary>
-        void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false);
+        void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false); // Rename to Bedmapping and set skipABLandDataTrans to default as true 
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
         /// </summary>
@@ -318,23 +308,19 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Enable Synchronized Axes
         /// </summary>
-        void SyncAxes_Enable();
+        void SyncAxes_Enable();  // TODO: Move to HSE280
         /// <summary>
         /// Disable Synchronized Axes
         /// </summary>
-        void SyncAxes_Disable();
+        void SyncAxes_Disable();  // TODO: Move to HSE280
         /// <summary>
         /// Reset Product Axes
         /// </summary>
         void ResetAxes();
         /// <summary>
-        /// Home Synchronizaed Axes
-        /// </summary>
-        void SyncAxes_Home();
-        /// <summary>
         /// Abort Synchronizaed Axes
         /// </summary>
-        void SyncAxes_Abort();
+        void SyncAxes_Abort();  // TODO: Move to HSE280
         /// <summary>
         /// Returns true if one axis is in error state
         /// </summary>
@@ -343,37 +329,25 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Reset Synchronized Axes
         /// </summary>
-        void SyncAxes_Reset();
-        /// <summary>
-        /// Set Offsets for Synchronized Axes
-        /// </summary>
-        /// <param name="z2Offset"></param>
-        /// <param name="z3Offset"></param>
-        void SyncAxes_SetOffsets(double z2Offset, double z3Offset);
+        void SyncAxes_Reset();  // TODO: Move to HSE280
         /// <summary>
         /// Set the standby temperature for the current active Heater
         /// </summary>
         /// <param name="temp"></param>
-        void SetStandbyTemp(double temp);
+        void SetStandbyTemp(double temp); //Alexi, take this out not being used. 
         /// <summary>
         /// Disable current active heater
         /// </summary>
-        void DisableHeater();
-        /// <summary>
-        /// Returns the heater temp of the specified toolhead
-        /// </summary>
-        /// <param name="toolHead"></param>
-        /// <returns></returns>
-        double GetHeaterTemp(int toolHead);
+        void DisableHeater();  // TODO: Removal/refactor
         /// <summary>
         /// Enable the current active heater
         /// </summary>
-        void EnableHeater();
+        void EnableHeater();// TODO: Removal/refactor
         /// <summary>
         /// Routine to move to relative using a <paramref name="distances"/> command
         /// </summary>
         /// <param name="distances"></param>
-        void MoveRelative(MoveRelativeCommand distances);
+        void GroupMoveRelative(MoveRelativeCommand distances);
         /// <summary>
         /// Abort All axis routine, first stop later disable
         /// </summary>
@@ -382,18 +356,14 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Stop all axis without disabling
         /// </summary>
         void StopAll();
-
         /// <summary>
         /// Connects to each of the axis on the product, if disconnected
         /// </summary>
         void ConnectAxes();
-
         /// <summary>
         /// Commutates using the specified method
         /// </summary>
-        void CommutateMainAxes(ComtMode comtMode);
-
-
+        void CommutateMainAxes(ComtMode comtMode); // TODO: Move to AgitoIproduct
         /// <summary>
         /// Initialize Touch Routine
         /// </summary>
@@ -409,50 +379,34 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void ResetLatchedErrors();
         /// <summary>
-        /// Returns heater setpoint of the specified toolhead
-        /// </summary>
-        /// <param name="v"></param>
-        /// <returns></returns>
-        double GetHeaterSetPoint(int toolHead);
-        /// <summary>
         /// Get initial IPrinterImage to pass to IPrinterMethods
         /// for completion
         /// </summary>
-        object GetStatus();
+        object GetStatus();  
         /// <summary>
-        /// Recover agito printer
+        /// Recover printer
         /// </summary>
         void RecoverMachine();
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>
         /// <param name="initialLoadCount">Number of segments to initially load before exiting to allow print to start</param>
-        bool FillBuffer(int initialLoadCount = 0);
-
+        bool FillBuffer(int initialLoadCount = 0);  // TODO: Move to AgitoIproduct
         /// <summary>
         /// Returns the last sample value from the active toolhead
         /// </summary>
         /// <returns></returns>
         double GetTouchSample(int toolHead = -1);
-
         /// <summary>
         /// Returns the last sample value from the calibration sensor
         /// </summary>
         /// <returns></returns>
         double GetCalibrationTouchSample();
-
         /// <summary>
         /// Returns the source of the last calibration probe (t0abl, t1abl, cal button, etc.)
         /// </summary>
         /// <returns>Enum type of which probe was touched</returns>
         TriggerSourceType GetCalibrationTouchSource();
-
-        /// <summary>
-        /// Apply the Z Offsets to the all the Z axes
-        /// </summary>
-        /// <param name="z_offsets"></param>
-        void ApplyZOffsets(double[] z_offsets);
-
         /// <summary>
         /// Probe space in a n*
         /// </summary>
@@ -467,63 +421,45 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
         GridProbeResult GridProbe((double, double, double) startCord,
             (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
-            bool dumpToCsv = false, string filenamePrefix = "", bool inPlanarization = false);
-
-        (double, double, double) ToolHeadAutoCalibration(int toolHead = -1);
-
-        (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1);
-
+            bool dumpToCsv = false, string filenamePrefix = "", bool inPlanarization = false);  // TODO: Removal/refactor
         double TriggerDistanceCalibration(int toolHead = -1);
-
-        (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
-
-        (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1);
-
-        double TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1);
-
-
         /// <summary>
         /// Auto-calibrate both heads.
         /// Long blocking method, use a task and monitor progress
         /// </summary>
         /// <returns></returns>
-        (double, double, double) OffsetsAutoCalibrationRoutine();
-
+        (double, double, double) OffsetsAutoCalibrationRoutine();  // TODO: Move to HSE240 and HSE280 individually.
         /// <summary>
         /// Start Logging Data
         /// </summary>
-        void StartDataBack();
+        void StartDataLogging();
 
         /// <summary>
         /// Stop Logging Data
         /// </summary>
-        void StopDataBack();
+        void StopDataLogging();
 
         /// <summary>
         /// Open Loggind Data File
         /// </summary>
-        void OpenDataBack();
+        void OpenLatestDataLog();
 
         /// <summary>
         /// Close the Relay for the Safety Hozzle
         /// </summary>
-        void CloseSafetyRelay();
+        void CloseSafetyRelay();  // TODO: Removal/Refactor turn into a direct toolhead call include the 100 ms wait.
 
         /// <summary>
         /// Open the Relay for the Safety Hozzle
         /// </summary>
-        void OpenSafetyRelay();
+        void OpenSafetyRelay();  // TODO: Removal/Refactor turn into a direct toolhead call include the 100 ms wait.
 
 
         #region CNC Commands
-
         /// <summary>
         /// Enables or disables the step mode on the CNC
         /// </summary>
         ON_OFF StepMode { get; set; }
-
         /// <summary>
         ///  Used by the user to scale the CNC speed (and acceleration/deceleration) along the CNC path.
         ///  By affecting the speed and acceleration/deceleration, the feedrate override actually affects the duration of time that will be needed to perform the CNC motion.
@@ -531,12 +467,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// A value of 50 (%), for example, means that the CNC will be performed at twice the time that was needed to perform the nominal CNC motion as defined in the CNC FIFO.
         /// </summary>
         int FeedrateOverride { get; set; }
-
         /// <summary>
         /// Starts the printing from CNC
         /// </summary>
         void StartCNC();
-
         /// <summary>
         /// Starts the printing from CNC at last segment or segment specified
         /// </summary>
@@ -561,7 +495,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Resumes paused CNC motion
         /// </summary>
         void UnPauseCNC();
-
         /// <summary>
         /// Executes a single buffered command on CNC motion
         /// </summary>
@@ -571,31 +504,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <returns></returns>
         string ReportPrintProgress();
-
-        /// <summary>
-        /// Is the printer paused during a print
-        /// </summary>
-        bool IsPrintPaused { get; set; }
-
         /// <summary>
         /// Save the print state
         /// </summary>
-        void PushPrintState();
-
-        /// <summary>
-        /// Return the printer to the saved print state
-        /// This will move axes
-        /// </summary>
-        void PopPrintState();
-
-        /// <summary>
-        /// Returns if hozzle is at the setpoint temperature
-        /// </summary>
-        /// <param name="PercentThreshold">0-100 percent hysteresis on temperature check</param>
-        /// <param name="toolhead">toolhead id, -1 for current</param>
-        /// <param name="waitCheckCooldown">specifies if true to return false until temperature is in range of setpoint</param>
-        /// <returns></returns>
-        bool IsHeaterAtTemp(double PercentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false);
+        void PushPrintState(); // TODO: Move to AgitoIProduct
         #endregion
     }
 }
+
+

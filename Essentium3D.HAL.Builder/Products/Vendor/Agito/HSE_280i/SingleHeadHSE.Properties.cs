@@ -360,7 +360,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD, value);
             }
         }
-        public double UserZOffset { 
+        public double DynamicZOffset { 
             get => _currentToolhead._z.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.USER_Z_OFFSET)); 
             set => Controller0.SetRegister<int>(Controller101_Registers.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));
         }
