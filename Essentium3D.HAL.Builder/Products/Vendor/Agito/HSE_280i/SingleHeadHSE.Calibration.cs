@@ -1127,9 +1127,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _mreCalibration.Set();
 
-            double refTemp = CalibrationParameters.refTemp;
+            double refTemp = UserParameters.StanbyTemp_H0;
             if (toolHead == 1)
-                refTemp = CalibrationParameters.refTemp1;
+                refTemp = UserParameters.StanbyTemp_H1;
 
             // heat hozzle to reference temp to account for thermal expansion
             _toolHeads[toolHead]._heater.SetTemp(refTemp);
