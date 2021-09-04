@@ -25,6 +25,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         IStatusItem<bool> MCodeFFRequest { get; }
 
         IStatusItem<int> MCodeFFSetPoint { get; }
+
+        IStatusItem<int> MCodeFFPotSetPoint { get; }
+
         IStatusItem<LoggerState> LoggerState { get; }
     }
 }

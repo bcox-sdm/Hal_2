@@ -299,28 +299,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             get => StatusHandler.MiscStatus.MCodeBedRequest.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_BED, value);
         }
-        public int MCodeBedSetpoint { get => StatusHandler.MiscStatus.MCodeBedSetPoint.Value; }
+        public int MCodeBedSetpoint => StatusHandler.MiscStatus.MCodeBedSetPoint.Value;
 
         public bool MCodeIR1Request
         {
             get => StatusHandler.MiscStatus.MCodeIR1Request.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR1, value);
         }
-        public int MCodeIR1Setpoint { get => StatusHandler.MiscStatus.MCodeIR1SetPoint.Value; }
+        public int MCodeIR1Setpoint => StatusHandler.MiscStatus.MCodeIR1SetPoint.Value;
 
         public bool MCodeIR2Request
         {
             get => StatusHandler.MiscStatus.MCodeIR2Request.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR2, value);
         }
-        public int MCodeIR2Setpoint { get => StatusHandler.MiscStatus.MCodeIR2SetPoint.Value; }
+        public int MCodeIR2Setpoint => StatusHandler.MiscStatus.MCodeIR2SetPoint.Value;
 
         public bool MCodeFFRequest
         {
             get => StatusHandler.MiscStatus.MCodeFFRequest.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_FF, value);
         }
-        public int MCodeFFSetpoint { get => StatusHandler.MiscStatus.MCodeFFSetPoint.Value; }
+        public int MCodeFFSetpoint => StatusHandler.MiscStatus.MCodeFFSetPoint.Value;
+        public int MCodeFFPotSetpoint => StatusHandler.MiscStatus.MCodeFFPotSetPoint.Value;
 
         public double CalibrationMinZ
         {

@@ -330,6 +330,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Ir2Target = RunningStateConfiguration.ThalesIR2Target;
                     im.FlashFuseRequest = RunningStateConfiguration.ThalesFFRequestToggle;
                     im.FlashFuseTarget = RunningStateConfiguration.ThalesFFTarget;
+                    im.FlashFusePotTarget = RunningStateConfiguration.ThalesFFPotTarget;
                     break;
                 case MainState.JOGGING_DIST_STARTED:
                     im.Status = StateEnum.ST_STARTED;

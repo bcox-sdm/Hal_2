@@ -20,6 +20,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         public IStatusItem<int> MCodeIR2SetPoint { get; private set; }
         public IStatusItem<bool> MCodeFFRequest { get; private set; }
         public IStatusItem<int> MCodeFFSetPoint { get; private set; }
+        public IStatusItem<int> MCodeFFPotSetPoint { get; private set; }
 
         public IStatusItem<LoggerState> LoggerState { get; private set; }
 
@@ -53,6 +54,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             MCodeIR2SetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_IR2, x => x);
             MCodeFFRequest = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_FF, x => x != 0);
             MCodeFFSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_FF, x => x);
+            MCodeFFPotSetPoint = new AgitoStatusItem<int>(_messengers[0], Controller101_Registers.MCODE_SETPOINT_POT_FF, x => x);
 
 
             LoggerState = new AgitoStatusItem<LoggerState>(_messengers[0], "ALoggerStatus[3]", x => (LoggerState)x);

@@ -66,6 +66,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string MCODE_SETPOINT_IR2                  = "AGenData[610]";
         public const string MCODE_REQUEST_FF                    = "AGenData[611]";
         public const string MCODE_SETPOINT_FF                   = "AGenData[612]";
+        public const string MCODE_SETPOINT_POT_FF               = "AGenData[613]";
 
 
         public const string EXTRUDER_KVALUE_E0			        = "DUserParam[6]";	//From file: controller0.cnc_extruder.pup2

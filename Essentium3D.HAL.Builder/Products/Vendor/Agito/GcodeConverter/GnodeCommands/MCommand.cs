@@ -328,9 +328,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
 
             int reqIndex = 611;
             int setIndex = 612;
-
-            T9WriteToArray setFF = new T9WriteToArray(ArrayType.GenData, setIndex, (int)node.Arguments['S']);
+            int setPotIndex = 612;
+            
+            T9WriteToArray setPotFF = new T9WriteToArray(ArrayType.GenData, setPotIndex, (int)(node.Arguments['P'] ?? 0.0));
+            T9WriteToArray setFF = new T9WriteToArray(ArrayType.GenData, setIndex, (int)(node.Arguments['S'] ?? 0.0));
             T9WriteToArray FFRequest = new T9WriteToArray(ArrayType.GenData, reqIndex, 1);
+            result.Add(setPotFF.GetSegment());
             result.Add(setFF.GetSegment());
             result.Add(FFRequest.GetSegment());
             return result;

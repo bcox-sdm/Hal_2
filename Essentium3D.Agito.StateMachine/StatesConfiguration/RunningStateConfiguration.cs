@@ -39,6 +39,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         public static double ThalesIR1Target = 0.0;
         public static double ThalesIR2Target = 0.0;
         public static double ThalesFFTarget = 0.0;
+        public static double ThalesFFPotTarget = 0.0;
 
         private static double zOffset;
 
@@ -226,7 +227,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                     if (_product.MCodeBedRequest)
                     {
-                        if (ThalesBedTarget != _product.MCodeBedSetpoint)
+                        // if not equal accounting for double/float weirdness
+                        if (Math.Abs(ThalesBedTarget - _product.MCodeBedSetpoint) > 0.1)
                         {
                             ThalesBedRequestToggleLatch = false;
                         }
@@ -248,7 +250,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                     if (_product.MCodeIR1Request)
                     {
-                        if (ThalesIR1Target != _product.MCodeIR1Setpoint)
+                        // if not equal accounting for double/float weirdness
+                        if (Math.Abs(ThalesIR1Target - _product.MCodeIR1Setpoint) > 0.1)
                         {
                             ThalesIR1RequestToggleLatch = false;
                         }
@@ -270,7 +273,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                     if (_product.MCodeIR2Request)
                     {
-                        if (ThalesIR2Target != _product.MCodeIR2Setpoint)
+                        // if not equal accounting for double/float weirdness
+                        if (Math.Abs(ThalesIR2Target - _product.MCodeIR2Setpoint) > 0.1)
                         {
                             ThalesIR2RequestToggleLatch = false;
                         }
@@ -282,7 +286,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             ThalesIR2RequestToggle = !ThalesIR2RequestToggle;
                             ThalesIR2RequestToggleLatch = true;
                         }
-
+                        
+                        // if not equal accounting for double/float weirdness
                         if ((_product.MCodeIR2Setpoint - status?.IR2Temperature) <= 1.0)
                         {
                             _product.MCodeIR2Request = false;
@@ -301,12 +306,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 {
                     if (_product.MCodeFFRequest)
                     {
-                        if (Math.Abs(ThalesFFTarget - _product.MCodeFFSetpoint) > Double.Epsilon)
+                        // if not equal accounting for double/float weirdness
+                        if ((Math.Abs(ThalesFFTarget - _product.MCodeFFSetpoint) > double.Epsilon) ||
+                            (Math.Abs(ThalesFFPotTarget - _product.MCodeFFPotSetpoint) > double.Epsilon))
                         {
                             ThalesFFRequestToggleLatch = false;
                         }
 
                         ThalesFFTarget = _product.MCodeFFSetpoint;
+                        ThalesFFPotTarget = _product.MCodeFFPotSetpoint;
 
                         if (!ThalesFFRequestToggleLatch)
                         {
