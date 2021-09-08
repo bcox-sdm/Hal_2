@@ -116,6 +116,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         bool IsAborted { get; }
         /// <summary>
+        /// Return the feedrate of the machine
+        /// </summary>
+        double Feedrate { get; }
+        /// <summary>
         /// Returns true if the machine is performing AutoBedLevel
         /// </summary>
         bool IsABLActive { get; }  // Alexi, Generalize to isRoutineActive, Or is cal active, is touch active, is abl active, is homing...

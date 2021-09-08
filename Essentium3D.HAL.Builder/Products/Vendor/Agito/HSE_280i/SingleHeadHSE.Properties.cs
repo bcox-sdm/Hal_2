@@ -345,6 +345,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set { Controller0.CNCA.Percents = value; }
 
         }
+
+        public double Feedrate
+        {
+            get
+            {
+                if (IsPrinting)
+                {
+                    double speed;
+
+                    if (Controller0.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C)
+                        speed = 0;
+                    else
+                        speed = X0.ConvertToUserUnits(Controller0.CNCA.DPosRef);
+                    return speed;
+                }
+                else
+                    return _currentToolhead.Speed;
+            }
+        }
         /// <summary>
         /// Gets/Sets the active head to the user program. 
         /// Register is only used in TCommand so far. Used for hozzle CTE
