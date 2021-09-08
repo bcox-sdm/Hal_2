@@ -940,19 +940,7 @@ namespace Essentium3D.AgitoHMI
 
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
-                        if (statusCNC.IsPrinting.Value)
-                        {
-                            string speed;
-
-                            if (statusCNC.FIFOInvolvedAxes.Value == (int) CNCMemberAxes.C)
-                                speed = "0";
-                            else
-                                speed = $@"{statusCNC.FeedRate.Value}";
-                            lbFeedrate.Text = speed;
-                        }
-                        else
-
-                            lbFeedrate.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHeadId].Speed.Value}";
+                        lbFeedrate.Text = $@"{product.Feedrate}";
 
                     });
 
