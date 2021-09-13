@@ -690,7 +690,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead.Y.MoveAbsolute(y, XYSpeed);
         }
 
-        public void MoveRelative(MoveRelativeCommand distances)
+        public void GroupMoveRelative(MoveRelativeCommand distances)
         {
 
             EnableDynamicJogLimits = true;
@@ -1054,7 +1054,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         }
 
-        public void StartDataBack()
+        public void StartDataLogging()
         {
             ConfigureLogger(Controller0, isMainCNC: true);
             Controller0.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
@@ -1097,13 +1097,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         }
 
-        public void StopDataBack()
+        public void StopDataLogging()
         {
             Controller0.DataLogger.StopUploadTimer();
             Controller2.DataLogger.StopUploadTimer();
         }
 
-        public void OpenDataBack()
+        public void OpenLatestDataLog()
         {
             Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
@@ -1193,7 +1193,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void LoadUserProgram(string upPath101, string upPath103)
         {
-            StopDataBack();
+            StopDataLogging();
             StopRefreshData();
             Controller0.UPManager.HaltAll();
             Controller2.UPManager.HaltAll();

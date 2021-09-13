@@ -40,8 +40,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public double ESpeed { get => UserParameters.ESpeed; set => UserParameters.ESpeed = value; }
 
-        public double SafeZDistance { get => UserParameters.SafeZDistance; set => UserParameters.SafeZDistance = value; }
-
         public string FileDirectory { get; set; }
 
         public string FileName { get; set; }
@@ -86,8 +84,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return connected;
             }
         }
-
-        public int CNCFreeSpace => Controller0.CNCA.FreeSpace;
 
         public bool IsPrinting => Controller0.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
 
@@ -171,9 +167,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
-        public string DataLoggingFileName => Controller0.DataLogger.LogFilePath + Controller0.DataLogger.LogFileName;
-
-        public LoggerState LoggerStatus => Controller0.DataLogger.State;
         #region Internal Properties
 
         /// <summary>
@@ -387,7 +380,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller0.SetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD, value);
             }
         }
-        public double UserZOffset { 
+        public double DynamicZOffset { 
             get => _currentToolhead._z.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.USER_Z_OFFSET)); 
             set => Controller0.SetRegister<int>(Controller101_Registers.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));
         }

@@ -282,7 +282,7 @@ namespace Essentium3D.AgitoHMI
                 btnConnect.Text = "Disconnect";
 
                 // Initialize the Z offset variables
-                dynamicAdjust = product.UserZOffset;
+                dynamicAdjust = product.DynamicZOffset;
 
                 product.HAL_EventHandler.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
@@ -364,7 +364,7 @@ namespace Essentium3D.AgitoHMI
 
                 product.ZSpeed = double.Parse(tbZJogSpeed.Text);
                 product.XYSpeed = double.Parse(tbXYJogSpeed.Text);
-                product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+                product.GroupMoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
             }
             catch(Exception ex)
             {
@@ -458,7 +458,7 @@ namespace Essentium3D.AgitoHMI
                 Task.Run(() =>
                 {
                     if(cbAutoStartStop.Checked)
-                        product.StartDataBack();
+                        product.StartDataLogging();
                     product.StartCNC();
                     bool isPrinting = product.IsPrinting;
                     while (isPrinting)
@@ -498,7 +498,7 @@ namespace Essentium3D.AgitoHMI
                         }
                     }
                     if (cbAutoStartStop.Checked)
-                        product.StopDataBack();
+                        product.StopDataLogging();
                     ((SingleHeadHSE)product).CloseGCodeStream();
                        
                     // If checked, commit any dynamic offset accumulated during a print to permanent offset. 
@@ -508,15 +508,15 @@ namespace Essentium3D.AgitoHMI
                         z.Disable();
 
                         // Set the new permanent z position. 
-                        // The UserZOffset will not be applied at this point because it is zeroed if not in a print.  
-                        product.ToolHeads[0].Z.SetPosition(z.Position + product.UserZOffset);
+                        // The DynamicZOffset will not be applied at this point because it is zeroed if not in a print.  
+                        product.ToolHeads[0].Z.SetPosition(z.Position + product.DynamicZOffset);
 
                         z.Enable();
 
                         // Update the two adjustment variables 
-                        permanentAdjust += product.UserZOffset;
+                        permanentAdjust += product.DynamicZOffset;
                         
-                        product.UserZOffset = 0;
+                        product.DynamicZOffset = 0;
                         dynamicAdjust = 0;
 
                         // Update the label
@@ -683,7 +683,7 @@ namespace Essentium3D.AgitoHMI
             {
                 // Max amount we can change in one instance. 
                 //z.MapErrOffset = (double)numUDfirstLayer.Value;
-                product.UserZOffset = product.UserZOffset + (double)numUDfirstLayer.Value;
+                product.DynamicZOffset = product.DynamicZOffset + (double)numUDfirstLayer.Value;
 
                 dynamicAdjust += (double)numUDfirstLayer.Value;
 
@@ -713,7 +713,7 @@ namespace Essentium3D.AgitoHMI
             {
                 // Max amount we can change in one instance. 
                 // z.MapErrOffset = -(double)numUDfirstLayer.Value; // Need to get rid of all the MapErrOffset code if it works in the UP.
-                product.UserZOffset = product.UserZOffset - (double)numUDfirstLayer.Value;
+                product.DynamicZOffset = product.DynamicZOffset - (double)numUDfirstLayer.Value;
 
                 dynamicAdjust -= (double)numUDfirstLayer.Value;
 
@@ -802,7 +802,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                product.StartDataBack();
+                product.StartDataLogging();
                 Logger.WriteLine("Data Back Started");
             }
             catch (Exception ex)
@@ -815,7 +815,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                product.StopDataBack();
+                product.StopDataLogging();
                 Logger.WriteLine("Data Back Stopped");
             }
             catch (Exception ex)
@@ -828,7 +828,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                product.OpenDataBack();
+                product.OpenLatestDataLog();
             }
             catch (Exception ex)
             {
@@ -940,19 +940,7 @@ namespace Essentium3D.AgitoHMI
 
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
                     {
-                        if (statusCNC.IsPrinting.Value)
-                        {
-                            string speed;
-
-                            if (statusCNC.FIFOInvolvedAxes.Value == (int) CNCMemberAxes.C)
-                                speed = "0";
-                            else
-                                speed = $@"{statusCNC.FeedRate.Value}";
-                            lbFeedrate.Text = speed;
-                        }
-                        else
-
-                            lbFeedrate.Text = $@"{status.ToolHeadStatusList[product.ActiveToolHeadId].Speed.Value}";
+                        lbFeedrate.Text = $@"{product.Feedrate}";
 
                     });
 
