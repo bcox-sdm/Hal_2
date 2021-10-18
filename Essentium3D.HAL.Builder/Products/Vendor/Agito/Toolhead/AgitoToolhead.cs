@@ -75,7 +75,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             RTD_103 = new AnalogInput(_heater, 1);
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;
             TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum); 
-            HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOutputNum);
+            HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, toolHeadConfig.HozzleSafetyInputNum);
             WipePosition = toolHeadConfig.WipePositions;

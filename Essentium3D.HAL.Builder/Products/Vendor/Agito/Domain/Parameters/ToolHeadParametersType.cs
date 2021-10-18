@@ -12,16 +12,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int Id { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double Offset_X { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double Offset_Y { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double Offset_Z { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double Offset_H { get; set; }
+        public double[] Offset { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
@@ -39,22 +30,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int HozzleSafetyInputNum { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public int HozzleSafetyOutputNum { get; set; }
+        public int HozzleSafetyCloseOutputNum { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public int HozzleSafetyOpenOutputNum { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public int OffsetRTD_101 { get; set; }
+        public int[] OffsetRTD { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double GainRTD_101 { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int OffsetRTD_103 { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double GainRTD_103 { get; set; }
+        public double[] GainRTD { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public int HozzleKp { get; set; }
@@ -91,6 +76,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public int Hozzle_CTE_Den { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public double TriggerDistance { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public double[] BedXLimits { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public double[] BedYLimits { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

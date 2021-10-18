@@ -5,14 +5,14 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
-    public class BedFindParametersType : IConfigParameters
+    public class SyncBedConfig : IConfigParameters
     {
         [JsonProperty(Required = Required.Always)]
-        public double RoughTouch_X_Pos { get; set; }
+        public double PhaseZ2 { get; set; }
+
         [JsonProperty(Required = Required.Always)]
-        public double RoughTouch_Y_Pos { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double RoughTouch_Z_Pos { get; set; }
+        public double PhaseZ3 { get; set; }
+
         [JsonProperty(Required = Required.Always)]
         public double BedLevelingErrorLimit { get; set; }
 
@@ -29,33 +29,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double BedLevelingZSafeDistance { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double MaxZOffsetLimit { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
         public double MaxPhaseLimit { get; set; }
 
-        [JsonProperty(Required = Required.Always)]
-        public double MappingGridStartY { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double MappingGridStartZShort { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double MappingGridStartZTall { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double IncrementX { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double IncrementY { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int[] GridN { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double ZTopoDisipationPos { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double RoughTouchMinZ { get; set; }
         [JsonProperty(Required = Required.Always)]
         public double MappingMinZ { get; set; }
         [JsonProperty(Required = Required.Always)]
@@ -81,12 +56,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public List<double[]> BedLevelResults { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public List<double[]> BedMapResultsH0 { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public List<double[]> BedMapResultsH1 { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
