@@ -99,8 +99,8 @@ namespace Essentium3D.Agito.Core
         /// <param name="max"> in UserUnits </param>
         public void SetPositionLimits(double min, double max)
         {
-            Messenger.SetParameter<int>("RevPLim", ConvertToCounts(min), this.PortIdChar);
-            Messenger.SetParameter<int>("FwdPLim", ConvertToCounts(max), this.PortIdChar);
+            MaxPositionLimit = max;
+            MinPositionLimit = min;
         }
 
         /// <summary>

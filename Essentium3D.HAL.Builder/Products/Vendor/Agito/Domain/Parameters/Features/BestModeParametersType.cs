@@ -8,7 +8,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
     /// <summary>
     /// This contains all parameters that are modified often by the common user
     /// </summary>
-    public class BeastModeConfig : IConfigParameters
+    public class BeastModeParametersType : IConfigParameters
     {
         [JsonProperty(Required = Required.Always)]
         public bool EnableBeastModeExtrusion { get; set; }

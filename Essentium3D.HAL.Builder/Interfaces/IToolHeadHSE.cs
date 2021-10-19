@@ -2,6 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using System;
 using System.Collections.Generic;
@@ -13,6 +14,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IToolHeadHSE
     {
+        ToolHeadParametersType Configuration { get; }
         HSE_ToolHeadID ID { get; }
         IHeaterHSE Heater { get; }
         IExtruderHSE Extruder { get; }
@@ -34,5 +36,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double MappingXStart { get; set; }
         double MaxExtruderErrorMMDefault { get; set; }
         double MaxExtruderErrorMMPrinting { get; set; }
+        double[] BedXLimits { get; set; }
+        double[] BedYLimits { get; set; }
     }
 }

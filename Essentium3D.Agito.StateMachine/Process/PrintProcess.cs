@@ -423,7 +423,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 _product.ActiveToolHeadId = toolheadIndex;
 
-                List<double[]> results = toolheadIndex == 0 ? _product.BedFindParameters.BedMapResultsH0 : _product.BedFindParameters.BedMapResultsH1;
+                List<double[]> results = toolheadIndex == 0 ? _product.BedMappingParameters.BedMapResultsH0 : _product.BedMappingParameters.BedMapResultsH1;
 
                 // load existing planarization plot
                 if (results == null) return;
@@ -1126,21 +1126,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetTriggerDistance(double Distance)
         {
             _product.CurrentToolHead.TriggerDistance = Distance;
-            switch (_product.CurrentToolHead.ID)
-            {
-                case HSE_ToolHeadID.T0:
-                    _product.MachineParameters.TriggerDistance_T0 = Distance;
-                    break;
-                case HSE_ToolHeadID.T1:
-                    _product.MachineParameters.TriggerDistance_T1 = Distance;
-                    break;
-                default:
-                    return;
-            }
+            _product.CurrentToolHead.Configuration.TriggerDistance = Distance;
 
             // serialize JSON directly to a file
-            string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
-            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.MachineParameters, Formatting.Indented));
+            string toolheadParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}T{(int)_product.ActiveToolHeadId}.json";
+            File.WriteAllText(toolheadParamsPath, JsonConvert.SerializeObject(_product.CurrentToolHead.Configuration, Formatting.Indented));
         }
 
         /// <summary>
@@ -1269,18 +1259,18 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetDecayHeight(double value)
         {
             _product.TopoDisipationDistance = value;
-            _product.BedFindParameters.ZTopoDisipationPos = value;
+            _product.BedMappingParameters.ZTopoDisipationPosition = value;
 
             // serialize JSON directly to a file
-            string paramsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
-            File.WriteAllText(paramsPath, JsonConvert.SerializeObject(_product.BedFindParameters, Formatting.Indented));
+            string paramsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
+            File.WriteAllText(paramsPath, JsonConvert.SerializeObject(_product.BedMappingParameters, Formatting.Indented));
 
             // serialize JSON directly to a file
-            string configPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            string configPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
 
-            BedFindParametersType config = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText(configPath));
+            BedMappingParametersType config = JsonConvert.DeserializeObject<BedMappingParametersType>(File.ReadAllText(configPath));
 
-            config.ZTopoDisipationPos = value;
+            config.ZTopoDisipationPosition = value;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(config, Formatting.Indented));
         }

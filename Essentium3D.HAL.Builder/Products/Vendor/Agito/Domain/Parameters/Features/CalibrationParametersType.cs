@@ -80,6 +80,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public double HozzleTipDiameter { get; set; }
 
+        /// <summary>
+        /// Safe distance before starting Calibration routine
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double SafeDistance { get; set; }
+
+        /// <summary>
+        /// Default XY Speed for Calibration routine
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double RoutineXYSpeed { get; set; }
+
+        /// <summary>
+        /// Default Z Speed for Calibration routine
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double RoutineZSpeed { get; set; }
+
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
             new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()

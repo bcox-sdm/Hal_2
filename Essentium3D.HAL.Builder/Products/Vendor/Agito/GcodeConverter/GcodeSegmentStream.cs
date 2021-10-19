@@ -28,13 +28,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CNCParametersType cncParameters, MachineParametersType machineParameters, int bufferSize = 40, bool attachToPrint = false)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CNCParametersType cncParameters, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
-            _converter = new AgitoConverter(toolheads, cncParameters, machineParameters);
+            _converter = new AgitoConverter(toolheads, cncParameters);
             _cncParameters = cncParameters;
             _toolheads = toolheads;
-            _bufSize = bufferSize;
+            int bufferSize = cncParameters.StreamBufferSize ?? 50;
+            _bufSize = bufferSize == 0 ? 50 : bufferSize;
             LastProcessedGcodeLine = 0;
 
             _segmentToGcodeLine.Clear();

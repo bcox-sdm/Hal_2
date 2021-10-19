@@ -24,17 +24,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #region Config Files Namespaces
         private string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
         private string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
+        private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
         private string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
         //private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
         //private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
         //private string commonNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.COMMON}";
         #endregion
-
-        /// <summary>
-        /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
-        /// </summary>
-        public CNCParametersType CNCParameters { get; set; }
-
 
         /// <summary>
         /// Calls the build sequence to configure the product from the configuration files
@@ -171,10 +166,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T0);
-            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
             T0.Reg_HozzleCTE_Num = new Register(Controller101_Registers.HOZZLE_CTE_NUM_T0);
             T0.Reg_HozzleCTE_Den = new Register(Controller101_Registers.HOZZLE_CTE_DEN_T0);
-
             _enableDynamicJogLimits = new Register(Controller101_Registers.ENABLE_DYNAMIC_JOG_LIMITS);
             _safeToolHeadDistance = new Register(Controller101_Registers.SAFE_TOOLHEAD_DISTANCE);
 
@@ -182,20 +175,29 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public virtual void CreatePeripherals()
         {
-            Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.CalibrationSensorPort);
-            CalibrationSensor = new DigitalInput(calSensorAxis, AgitoParameters.CalibrationSensorInput);
+            //Configure Calibration Sensor
+            CalibrationSensorConfig calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfig>(($"{featuresPath}{HSEFileNames.CALIBRATION_SENSOR_CONFIG}"));
 
-            Axis buildVolumeLights1Port = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.BuildVolumeLights1Port);
-            BuildVolumeLights1 = new DigitalOutput(buildVolumeLights1Port, AgitoParameters.BuildVolumeLights1Output);
+            Axis calSensorAxis = Controller0Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
+            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
-            Axis buildVolumeLights2Port = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.BuildVolumeLights2Port);
-            BuildVolumeLights2 = new DigitalOutput(buildVolumeLights2Port, AgitoParameters.BuildVolumeLights2Output);
+            //Configure Build Volume Lights
+            BuildVolumeLightsConfig bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfig>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
-            Axis vacuumBedPort = Controller0Axes.First(a => a.PortIdChar == AgitoParameters.VaccumBedPort);
-            VacuumBed = new DigitalOutput(vacuumBedPort, AgitoParameters.VaccumBedOutput);
+            Axis buildVolumeLights1Port = Controller0Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
+            BuildVolumeLights1 = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
 
-            Axis pressureSensorPort = Controller2Axes.First(a => a.PortIdChar == AgitoParameters.PressureSensorPort);
-            PressureAlarm = new DigitalInput(pressureSensorPort, AgitoParameters.PressureSensorInput);
+            Axis buildVolumeLights2Port = Controller0Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
+            BuildVolumeLights2 = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
+
+            // Configure Vacuum Bed
+            VacuumBedConfig vacuumConfig = ConfigurationFileManager.LoadConfigurationFile<VacuumBedConfig>(($"{featuresPath}{HSEFileNames.VACUUM_BED_CONFIG}"));
+
+            Axis vacuumBedPort = Controller0Axes.First(a => a.PortIdChar == vacuumConfig.VaccumBedPort);
+            VacuumBed = new DigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);
+
+            Axis pressureSensorPort = Controller2Axes.First(a => a.PortIdChar == vacuumConfig.PressureSensorPort);
+            PressureAlarm = new DigitalInput(pressureSensorPort, vacuumConfig.PressureSensorInput);
         }
 
         /// <summary>
@@ -205,18 +207,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
             AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            ProductParameters =  ConfigurationFileManager.LoadConfigurationFile<ProductParametersType>(($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
-            MachineParameters =  ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
             UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
             CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
-            BedFindParameters =  ConfigurationFileManager.LoadConfigurationFile<BedFindParametersType>(($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
+            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
+            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
+        
         }
 
 
         public virtual void CreateStatus()
         {
+            StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
+
+
             // Status Handler
-            StatusHandler = new AgitoStatusHandler(Controllers, _toolHeads, new List<Messenger> { Messenger0, Messenger2}, SynchronizedAxes, this);
+            StatusHandler = new AgitoStatusHandler(Controllers, _toolHeads, new List<Messenger> { Messenger0, Messenger2}, SynchronizedAxes, this, statusParameters);
             // Event Handler
             EventParametersType eventParameters =  ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
             HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger0, Messenger2 }, SynchronizedAxes, this, eventParameters);

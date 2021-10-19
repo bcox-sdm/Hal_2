@@ -490,7 +490,7 @@ namespace Essentium3D.AgitoHMI
                                 product.MCodeFFRequest = false;
                             }
 
-                            Thread.Sleep(product.UserParameters.PrintLoopPeriod ?? 1000);
+                            Thread.Sleep(product.CNCParameters.PrintLoopPeriod ?? 1000);
                         }
                         catch (Exception ex)
                         {
@@ -870,6 +870,7 @@ namespace Essentium3D.AgitoHMI
                 PrinterImage imageT1 = (PrinterImage)product.GetStatus();
                 product.ActiveToolHead = initialToolhead;
                 */
+
 
                 IStatusHandler status = product.StatusHandler;
                 IToolHeadStatus statusT0 = product.StatusHandler.ToolHeadStatusList[0];

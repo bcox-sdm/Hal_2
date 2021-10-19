@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int Id { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public double[] Offset { get; set; }
+        public double[] Offsets { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public Dictionary<ParkOptions, double[]> ParkParameters { get; set; }

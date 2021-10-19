@@ -11,40 +11,80 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// Wait time after starting Z home to start XY home
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public int HomeWaitZ { get; set; }
+        public int HomeWait { get; set; }
 
+        /// <summary>
+        /// Controls the speed for fast search touch routines
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
         public double TouchFastSpeed { get; set; }
 
+        /// <summary>
+        /// Controls speed for low search touch routines
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
         public double TouchLowSpeed { get; set; }
 
+        /// <summary>
+        /// Bed Home Position
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double ZHomePosition { get; set; }
+        public double HomePosition { get; set; }
 
+        /// <summary>
+        /// Minimum allowed position for Bed
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double ZHomeSpeed { get; set; }
+        public double MinLimit { get; set; }
 
+        /// <summary>
+        /// Maximum allowed position for Bed
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public bool SkipSyncedZHome { get; set; }
+        public double MaxLimit { get; set; }
 
+        /// <summary>
+        /// Relative distance measured from Home Position to help set MaxLimit
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double ZMinLimit { get; set; }
+        public double MaxLimOffset { get; set; }
 
+        /// <summary>
+        /// X, Y, Z Position for Rough touch Initial Search
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double ZMaxLimit { get; set; }
+        public double[] RoughTouchPosition { get; set; }
 
+        /// <summary>
+        /// Maximum allowed parallel offset compensation during Bed leveling calculations
+        /// Helps to avoid errors on calculation due bad sampling
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double ZMaxLimOffset { get; set; }
+        public double MaxOffsetCompensationLimit { get; set; }
 
-        [JsonProperty(Required = Required.Always)]
-        public double RoughTouchPosition { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double MaxZOffsetLimit { get; set; }
-
+        /// <summary>
+        /// Min Limit for Rough Touch routine
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
         public double RoughTouchMinZ { get; set; }
+
+        /// <summary>
+        /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double SafeDistanceToBeFixed { get; set; }
+
+        /// <summary>
+        /// Default XY Speed for Bed Routines
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double RoutineXYSpeedToBeFixed { get; set; }
+
+        /// <summary>
+        /// Default Z Speed for Bed Routines
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double RoutineZSpeedToBeFixed { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

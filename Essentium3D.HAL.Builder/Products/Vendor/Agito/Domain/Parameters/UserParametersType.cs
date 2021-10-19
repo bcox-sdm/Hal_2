@@ -53,8 +53,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public double ESpeed { get; set; }
 
-
-
         /// <summary>
         /// Temperature in celsius for bellow park to activate on
         /// </summary>
@@ -78,6 +76,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public bool WaitForCooldownOnResume { get; set; }
+
+
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

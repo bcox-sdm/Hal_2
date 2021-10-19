@@ -380,7 +380,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
                     ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = ActiveToolHeadId == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
+                    StandByTempetureH1 = UserParameters.ToolheadStanbyTemps[ActiveToolHeadId],
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
                     UtilityPositionX =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
@@ -433,7 +433,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             EnableDynamicJogLimits = false;
             bool syncedHomeFlag = false;
-            if (!MachineParameters.SkipSyncedZHome)
+            if (!BedParameters.SkipSyncedHome)
             {
                 _mreCalibration.Set();
 
@@ -451,7 +451,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
                     syncedHomeFlag = true;
                 else
-                    Z1.JogVelocity(Directions.POSITIVE, MachineParameters.ZHomeSpeed);
+                    Z1.JogVelocity(Directions.POSITIVE, BedParameters.HomeSpeed);
 
                 while (Z1.IsInMotion)
                 {
@@ -503,7 +503,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
-            if (syncedHomeFlag == false && !MachineParameters.SkipSyncedZHome)
+            if (syncedHomeFlag == false && !BedParameters.SkipSyncedHome)
             {
                 string message = "Error on Synced Homing. Home did not complete Homing.";
                 Logger.WriteLine(message);
@@ -518,8 +518,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Home();
 
             // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
-            if (MachineParameters.SkipSyncedZHome)
-                Thread.Sleep(ProductParameters.HomeWaitZ);
+            if (BedParameters.SkipSyncedHome)
+                Thread.Sleep(BedParameters.HomeWait);
 
             foreach (AgitoMainAxis axis in MainAxes)
             {
@@ -557,10 +557,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-            MachineParameters.ZMaxLimit = Math.Round(MachineParameters.ZHomePosition + MachineParameters.ZMaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+            BedParameters.MaxLimit = Math.Round(BedParameters.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
                                                                                                                             // serialize JSON directly to a file
-            string machineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.MACHINE_PARAMS}";
-            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(MachineParameters, Formatting.Indented));
+            string bedParamsPath = $"{configFilePath}{HSEFileNames.BED_PARAMS}";
+            File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedParameters, Formatting.Indented));
 
             SetDefaultLimits();
 
@@ -577,8 +577,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void SetHomePositions()
         {
 
-            //Reload MachineParameters in case ABL was performed already
-            ReloadMachineParameters();
+            //Reload BedParameters in case ABL was performed already
+            ReloadBedParameters();
 
             //Set Limits
             SetDefaultLimits();
@@ -605,9 +605,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
 
             //Set home positions
-            Z1.SetPosition(MachineParameters.ZHomePosition);
-            Z2.SetPosition(MachineParameters.ZHomePosition);
-            Z3.SetPosition(MachineParameters.ZHomePosition);
+            Z1.SetPosition(BedParameters.HomePosition);
+            Z2.SetPosition(BedParameters.HomePosition);
+            Z3.SetPosition(BedParameters.HomePosition);
 
             // Re-enable everything for sync
             Z1.Enable();
@@ -616,7 +616,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             SyncAxes_Reset();
             HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
-            SyncAxes_SetOffsets(MachineParameters.PhaseZ2, MachineParameters.PhaseZ3);
+            SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
         }
 
         /// <summary>
@@ -633,7 +633,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
 
             Z1.Disable();
-            Z1.SetPositionLimits(MachineParameters.ZMinLimit + zLimitOffset, MachineParameters.ZMaxLimit);
+            Z1.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
             Z1.Enable();
         }
         /// <summary>
@@ -830,7 +830,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
 
             SetDefaultLimits();
-            SafeToolHeadDistance = MachineParameters.ToolHeadSafeDistance;
+            SafeToolHeadDistance = CNCParameters.ToolHeadSafeDistance;
             EnableDynamicJogLimits = true;
             // Close all relays
             Logger.WriteLine("Resetting Hozzle Safety Relay...");
@@ -843,8 +843,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _toolHeads.ForEach(t =>
             {
-                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.DefaultConfiguration.Hozzle_CTE_Num)); // Convert only the numerator to counts.
-                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.DefaultConfiguration.Hozzle_CTE_Den));
+                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.Configuration.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Configuration.Hozzle_CTE_Den));
                 
             });
             // Close all relays
@@ -852,10 +852,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             RecoverMachine();
             IsChecking = false;
 
-            Messenger0.SetRegister<bool>(Controller101_Registers.BM_ENABLE_E0, ProductParameters.EnableBeastModeExtrusion);
-            Messenger0.SetRegister<bool>(Controller101_Registers.BM_ENABLE_E1, ProductParameters.EnableBeastModeExtrusion);
+            Messenger0.SetRegister<bool>(Controller101_Registers.BM_ENABLE_E0, BeastModeParameters.EnableBeastModeExtrusion);
+            Messenger0.SetRegister<bool>(Controller101_Registers.BM_ENABLE_E1, BeastModeParameters.EnableBeastModeExtrusion);
 
-            string bmEnable = ProductParameters.EnableBeastModeExtrusion ? "Enabled" : "Disabled"; 
+            string bmEnable = BeastModeParameters.EnableBeastModeExtrusion ? "Enabled" : "Disabled"; 
             Logger.WriteLine($"Best Mode Extrusion: {bmEnable}");
             
             Logger.WriteLine("Done Prepare Machine Routine");
@@ -879,7 +879,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             // default to active toolhead
             toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
-            double standbyTemp = toolhead == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1;
+            double standbyTemp = UserParameters.ToolheadStanbyTemps[toolhead];
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
@@ -910,11 +910,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void SetStandbyTemp(double temp)
         {
-            //Consider adding Toolhead UserParams
-            if (_currentToolhead.ID == HSE_ToolHeadID.T0)
-                UserParameters.StanbyTemp_H0 = temp;
-            if (_currentToolhead.ID == HSE_ToolHeadID.T1)
-                UserParameters.StanbyTemp_H1 = temp;
+            UserParameters.ToolheadStanbyTemps[(int)_currentToolhead.ID] = temp;
+
         }
 
         public Axis GetToolHeadAxis(string axis, int toolId)
@@ -1042,7 +1039,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             });
             if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
             {
-                SafeToolHeadDistance = MachineParameters.ToolHeadSafeDistance;
+                SafeToolHeadDistance = CNCParameters.ToolHeadSafeDistance;
                 EnableDynamicJogLimits = true;
                 return;
             }
@@ -1105,7 +1102,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void OpenLatestDataLog()
         {
-            Process.Start(ProductParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
+            Process.Start(UserParameters.DefaultTextEditor, $"{Controller0.DataLogger.LogFilePath}{Controller0.DataLogger.LogFileName}");
         }
 
         private void ConfigureLogger(Controller controller, bool isMainCNC = false)
@@ -1243,17 +1240,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
 
-            switch (id)
-            {
-                case 0:
-                    userParameters.StanbyTemp_H0 = temp;
-                    break;
-                case 1:
-                    userParameters.StanbyTemp_H1 = temp;
-                    break;
-                default:
-                    break;
-            }
+            userParameters.ToolheadStanbyTemps[toolhead] = temp;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(userParameters, Formatting.Indented));
         }
@@ -1276,7 +1263,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter(_toolHeads, CNCParameters, MachineParameters);
+            var _converter = new AgitoConverter(_toolHeads, CNCParameters);
 
             var initialParkSegments = Utilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
             initialParkSegments.AddRange(Utilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));

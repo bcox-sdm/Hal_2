@@ -12,10 +12,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public IDigitalInput HomeSensor { get; }
         public double HomePosition { get; set; }
 
-        public double MaxPositionLimit { get; }
-
-        public double MinPositionLimit { get; }
-
         public double MapErrOffset
         {
             get
