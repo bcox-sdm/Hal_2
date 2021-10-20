@@ -204,7 +204,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(100);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetAxis))))
+            if (task.Wait(TimeSpan.FromMilliseconds((SyncBedParameters.TimeOut_ResetAxis))))
                 return;
             else
             {
@@ -249,7 +249,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(100);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_Desync))))
+            if (task.Wait(TimeSpan.FromMilliseconds((SyncBedParameters.TimeOut_Desync))))
                 return false;
             else
             {
@@ -433,7 +433,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             EnableDynamicJogLimits = false;
             bool syncedHomeFlag = false;
-            if (!BedParameters.SkipSyncedHome)
+            if (!SyncBedParameters.SkipSyncedHome)
             {
                 _mreCalibration.Set();
 
@@ -451,7 +451,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
                     syncedHomeFlag = true;
                 else
-                    Z1.JogVelocity(Directions.POSITIVE, BedParameters.HomeSpeed);
+                    Z1.JogVelocity(Directions.POSITIVE, SyncBedParameters.SyncHomeSpeed);
 
                 while (Z1.IsInMotion)
                 {
@@ -503,7 +503,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
-            if (syncedHomeFlag == false && !BedParameters.SkipSyncedHome)
+            if (syncedHomeFlag == false && !SyncBedParameters.SkipSyncedHome)
             {
                 string message = "Error on Synced Homing. Home did not complete Homing.";
                 Logger.WriteLine(message);
@@ -518,7 +518,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Home();
 
             // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
-            if (BedParameters.SkipSyncedHome)
+            if (SyncBedParameters.SkipSyncedHome)
                 Thread.Sleep(BedParameters.HomeWait);
 
             foreach (AgitoMainAxis axis in MainAxes)
@@ -843,7 +843,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _toolHeads.ForEach(t =>
             {
-                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.Configuration.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                Controller0.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.Configuration.Hozzle_CTE)); // Convert only the numerator to counts.
                 Controller0.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Configuration.Hozzle_CTE_Den));
                 
             });
@@ -1263,7 +1263,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter(_toolHeads, CNCParameters);
+            var _converter = new AgitoConverter(_toolHeads, CNCParameters, BedParameters);
 
             var initialParkSegments = Utilities.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
             initialParkSegments.AddRange(Utilities.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
