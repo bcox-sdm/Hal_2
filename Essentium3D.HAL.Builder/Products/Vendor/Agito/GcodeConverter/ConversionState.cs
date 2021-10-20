@@ -10,13 +10,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
     public sealed class ConversionState
     {
         public CNCParametersType CNCParameters { get; internal set; }
+        public BedParametersType BedParameters { get; internal set; }
 
         public ConversionState()
         {
 
         }
 
-
+        public double BedMaxLimit { get; set; } = 600;
         public bool IsLastMotionBlocking { get; set; } = true;
         public bool IsLastZMotion { get; set; } = false;
         public double[] LastEratio { get; set; } = new double[] {0, 0};
@@ -25,7 +26,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public double MirrorModeCenter { get; set; }
         public int[] LastPosition = new int[(int)PortId.Last];
 
-        public void InitializeParameters(CNCParametersType cncParameters)
+        public void InitializeParameters(CNCParametersType cncParameters, BedParametersType bedParameters)
         {
             CNCParameters = new CNCParametersType
             {
@@ -42,6 +43,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 MirrorModeCenter = cncParameters.MirrorModeCenter
 
             };
+
+            BedParameters = bedParameters;
 
             PrintMode = PrintMode.SEQUENTIAL_MODE;
             CopyModeXOffset = CNCParameters.CopyModeXOffset;
