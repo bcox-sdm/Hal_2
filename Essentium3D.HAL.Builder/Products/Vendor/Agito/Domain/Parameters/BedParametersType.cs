@@ -66,7 +66,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// Min Limit for Rough Touch routine
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double RoughTouchMinZ { get; set; }
+        public double MinZ { get; set; }
 
         /// <summary>
         /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)

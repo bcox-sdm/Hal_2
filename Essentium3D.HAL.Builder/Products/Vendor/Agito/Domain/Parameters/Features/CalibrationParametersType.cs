@@ -9,76 +9,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
     public class CalibrationParametersType : IConfigParameters
     {
+        /// <summary>
+        /// Starting point per toolhead defined in X,Y,Z coordiantes
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double T0StartX { get; set; }
+        public double[][] ToolheadStartPoint { get; set; }
 
+        /// <summary>
+        /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double T0StartY { get; set; }
+        public double MinZ { get; set; }
 
+        /// <summary>
+        /// Number of probes
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double T0StartZ { get; set; }
+        public int FlatNumberOfPoints { get; set; }
 
-        [JsonProperty(Required = Required.Always)]
-        public double T1StartX { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double T1StartY { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double T1StartZ { get; set; }
-
-        [JsonConverter(typeof(StringEnumConverter))]
-        [JsonProperty(Required = Required.Always)]
-        public CalibrationType T0CalibrationMethod { get; set; }
-
-        [JsonConverter(typeof(StringEnumConverter))]
-        [JsonProperty(Required = Required.Always)]
-        public CalibrationType T1CalibrationMethod { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double CoarseIncrement { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double FineIncrement { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int CoastGridN { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int FineGridN { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double CoarseIncrementSmall { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double FineIncrementSmall { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int CoastGridNSmall { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int FineGridNSmall { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double minZ { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double refTemp { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double refTemp1 { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int FlatN { get; set; }
-
+        /// <summary>
+        /// Distance between individual probes
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
         public double FlatIncrement { get; set; }
 
+        /// <summary>
+        /// Diameter of Flat Button
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
         public double FlatButtonDiameter { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double HozzleTipDiameter { get; set; }
 
         /// <summary>
         /// Safe distance before starting Calibration routine

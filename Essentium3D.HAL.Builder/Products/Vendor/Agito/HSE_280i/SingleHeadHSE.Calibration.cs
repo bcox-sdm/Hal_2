@@ -172,7 +172,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z1.MinPositionLimit = BedParameters.RoughTouchMinZ;
+            Z1.MinPositionLimit = BedParameters.MinZ;
 
             // Move to Z start postion
             _currentToolhead.Z.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeedToBeFixed);
@@ -205,7 +205,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Starting Touch Routine");
 
             // Sets the fast and slow speeds on the controller registers.
-            CalibrationMinZ = BedParameters.RoughTouchMinZ;
+            CalibrationMinZ = BedParameters.MinZ;
             StartTouchRoutine();
 
             while (Controller0.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
@@ -279,7 +279,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z1.SetPositionLimits(SyncBedParameters.BedLevelMinZ, Z1.InitialConfiguration.MaxPositionLimit);
+            Z1.SetPositionLimits(SyncBedParameters.MinZ, Z1.InitialConfiguration.MaxPositionLimit);
 
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
@@ -536,7 +536,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z1.MinPositionLimit = SyncBedParameters.BedLevelMinZ;
+            Z1.MinPositionLimit = SyncBedParameters.MinZ;
 
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
@@ -868,7 +868,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             startZ = BedMappingParameters.MappingGridStartZ;
 
-            double minZ = BedMappingParameters.MappingMinZ;
+            double minZ = BedMappingParameters.MinZ;
 
             double xInc = BedMappingParameters.IncrementX;
             double yInc = BedMappingParameters.IncrementY;
@@ -1176,7 +1176,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double startY = BedMappingParameters.MappingGridStartY;
             double startZ = BedMappingParameters.MappingGridStartZ;
 
-            double minZ = BedMappingParameters.MappingMinZ;
+            double minZ = BedMappingParameters.MinZ;
 
             double xInc = BedMappingParameters.IncrementX;
             double yInc = BedMappingParameters.IncrementY;
@@ -1756,22 +1756,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
-            double startX;
-            double startY;
-            double startZ;
-
-            if (toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
+            double startX = CalibrationParameters.ToolheadStartPoint[toolHead][0];
+            double startY = CalibrationParameters.ToolheadStartPoint[toolHead][1];
+            double startZ = CalibrationParameters.ToolheadStartPoint[toolHead][2];
 
             double coarseInc = CalibrationParameters.CoarseIncrement;
             double fineInc = CalibrationParameters.FineIncrement;
@@ -1779,7 +1766,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int coarseN = CalibrationParameters.CoastGridN;
             int fineN = CalibrationParameters.FineGridN;
 
-            double minZ = CalibrationParameters.minZ;
+            double minZ = CalibrationParameters.MinZ;
             double refTemp = CalibrationParameters.refTemp;
 
             return ToolHeadAutoCalibration((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN),
@@ -1795,22 +1782,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
-            double startX;
-            double startY;
-            double startZ;
-
-            if (toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
+            double startX = CalibrationParameters.ToolheadStartPoint[toolHead][0];
+            double startY = CalibrationParameters.ToolheadStartPoint[toolHead][1];
+            double startZ = CalibrationParameters.ToolheadStartPoint[toolHead][2];
 
             double coarseInc = CalibrationParameters.CoarseIncrementSmall;
             double fineInc = CalibrationParameters.FineIncrementSmall;
@@ -1818,7 +1792,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int coarseN = CalibrationParameters.CoastGridNSmall;
             int fineN = CalibrationParameters.FineGridNSmall;
 
-            double minZ = CalibrationParameters.minZ;
+            double minZ = CalibrationParameters.MinZ;
             double refTemp = CalibrationParameters.refTemp;
 
             return ToolHeadSmallAutoCalibration((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN),
@@ -1852,9 +1826,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             double inc = CalibrationParameters.FlatIncrement;
-            int n = CalibrationParameters.FlatN;
+            int n = CalibrationParameters.FlatNumberOfPoints;
 
-            double minZ = CalibrationParameters.minZ;
+            double minZ = CalibrationParameters.MinZ;
             double refTemp = CalibrationParameters.refTemp;
 
             return ToolHeadFlatAutoCalibrationDeriveY((startX, startY, startZ), inc, n, refTemp, minZ, toolHead);
@@ -1887,9 +1861,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             double inc = CalibrationParameters.FlatIncrement;
-            int n = CalibrationParameters.FlatN;
+            int n = CalibrationParameters.FlatNumberOfPoints;
 
-            double minZ = CalibrationParameters.minZ;
+            double minZ = CalibrationParameters.MinZ;
             double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
 
             return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
@@ -2901,7 +2875,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 startY = CalibrationParameters.T1StartY;
                 startZ = CalibrationParameters.T1StartZ;
             }
-            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.minZ, _toolHead);
+            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
         }
     }
 }

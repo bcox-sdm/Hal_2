@@ -179,7 +179,7 @@ namespace Essentium3D.AgitoHMI
             tbACSmallGridNCoarse.Text = $"{product.CalibrationParameters.CoastGridNSmall}";
             tbACSmallGridNFine.Text = $"{product.CalibrationParameters.FineGridNSmall}";
 
-            tbAutoMinZ.Text = $"{product.CalibrationParameters.minZ:F3}";
+            tbAutoMinZ.Text = $"{product.CalibrationParameters.MinZ:F3}";
             tbAutoRefTemp0.Text = $"{product.CalibrationParameters.refTemp:F3}";
             tbAutoRefTemp1.Text = $"{product.CalibrationParameters.refTemp1:F3}";
 
@@ -187,7 +187,7 @@ namespace Essentium3D.AgitoHMI
             T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == product.CalibrationParameters.T1CalibrationMethod);
 
             tbACFlatInc.Text = $"{product.CalibrationParameters.FlatIncrement:F3}";
-            tbACFlatN.Text = $"{product.CalibrationParameters.FlatN}";
+            tbACFlatN.Text = $"{product.CalibrationParameters.FlatNumberOfPoints}";
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -1261,7 +1261,7 @@ namespace Essentium3D.AgitoHMI
                 product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
                 product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
                 product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp0.Text);
                 product.CalibrationParameters.refTemp1 = double.Parse(tbAutoRefTemp1.Text);
 
@@ -1269,7 +1269,7 @@ namespace Essentium3D.AgitoHMI
                 product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                product.CalibrationParameters.FlatN = int.Parse(tbACFlatN.Text);
+                product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1312,7 +1312,7 @@ namespace Essentium3D.AgitoHMI
                 product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
                 product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
                 product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp0.Text);
                 product.CalibrationParameters.refTemp1 = double.Parse(tbAutoRefTemp1.Text);
 
@@ -1320,7 +1320,7 @@ namespace Essentium3D.AgitoHMI
                 product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                product.CalibrationParameters.FlatN = int.Parse(tbACFlatN.Text);
+                product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1394,7 +1394,7 @@ namespace Essentium3D.AgitoHMI
                 product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
                 product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                product.CalibrationParameters.minZ = double.Parse(tbAutoMinZ.Text);
+                product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
                 product.CalibrationParameters.refTemp = double.Parse(tbAutoRefTemp0.Text);
                 product.CalibrationParameters.refTemp1 = double.Parse(tbAutoRefTemp1.Text);
 
@@ -1402,7 +1402,7 @@ namespace Essentium3D.AgitoHMI
                 product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                product.CalibrationParameters.FlatN = int.Parse(tbACFlatN.Text);
+                product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {

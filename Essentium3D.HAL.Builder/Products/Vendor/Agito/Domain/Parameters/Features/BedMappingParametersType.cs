@@ -47,7 +47,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double MappingMinZ { get; set; }
+        public double MinZ { get; set; }
 
         /// <summary>
         /// Sets the Index on the ErrorMap Agito array for selected Toolhead
