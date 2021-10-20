@@ -36,6 +36,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Contains parameters related to CNC print routine
         /// </summary>
         CNCParametersType CNCParameters { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        BedMapResultsType BedMapResults { get; set; }
         #endregion
 
         #region User Properties
