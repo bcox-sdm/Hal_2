@@ -10,12 +10,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
     public class CalibrationParametersType : IConfigParameters
     {
         /// <summary>
-        /// Starting point per toolhead defined in X,Y,Z coordiantes
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public double[][] ToolheadStartPoint { get; set; }
-
-        /// <summary>
         /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.
         /// </summary>
         [JsonProperty(Required = Required.Always)]

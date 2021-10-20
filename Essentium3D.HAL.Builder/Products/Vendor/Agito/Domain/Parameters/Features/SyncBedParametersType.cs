@@ -102,6 +102,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public double SyncHomeSpeed { get; set; }
 
+        /// <summary>
+        /// Timeout for user program response to reset sync axes
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public int TimeOut_ResetAxis { get; set; }
+        
+        /// <summary>
+        /// Timeout for user program response to reset desync axes
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double TimeOut_Desync { get; set; }
+
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
             new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()

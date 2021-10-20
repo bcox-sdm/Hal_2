@@ -85,6 +85,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public double[] BedYLimits { get; set; }
+        
+        /// <summary>
+        /// Starting point per toolhead defined in X,Y,Z coordiantes
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public double[] CalibrationStartPoints { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

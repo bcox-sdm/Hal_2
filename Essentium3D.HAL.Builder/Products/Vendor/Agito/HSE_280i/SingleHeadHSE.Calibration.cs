@@ -157,7 +157,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.Enable();
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
             _toolHeads[0]._heater.Enable();
             _toolHeads[0]._extruder.Disable();
 
@@ -264,7 +264,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Y0.Enable();
             Z1.Enable();
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
             _toolHeads[0]._heater.Enable();
             _toolHeads[0]._extruder.Disable();
 
@@ -521,7 +521,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Y0.Enable();
             Z1.Enable();
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
             _toolHeads[0]._heater.Enable();
             _toolHeads[0]._extruder.Disable();
 
@@ -845,9 +845,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _mreCalibration.Set();
 
-            double refTemp = CalibrationParameters.refTemp;
-            if (toolHead == 1)
-                refTemp = CalibrationParameters.refTemp1;
+            double refTemp = UserParameters.ToolheadStandbyTemps[toolHead];
 
             // heat hozzle to reference temp to account for thermal expansion
             _toolHeads[toolHead]._heater.SetTemp(refTemp);
@@ -1155,7 +1153,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _mreCalibration.Set();
 
-            double refTemp = UserParameters.ToolheadStanbyTemps[toolHead];
+            double refTemp = UserParameters.ToolheadStandbyTemps[toolHead];
             
 
             // heat hozzle to reference temp to account for thermal expansion
@@ -1748,93 +1746,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
-        /// Perform a calibration for hozzles with diameters greater than equal to 0.8mm from values in calibration settings
-        /// </summary>
-        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
-        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadAutoCalibration(int toolHead = -1)
-        {
-            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
-
-            double startX = CalibrationParameters.ToolheadStartPoint[toolHead][0];
-            double startY = CalibrationParameters.ToolheadStartPoint[toolHead][1];
-            double startZ = CalibrationParameters.ToolheadStartPoint[toolHead][2];
-
-            double coarseInc = CalibrationParameters.CoarseIncrement;
-            double fineInc = CalibrationParameters.FineIncrement;
-
-            int coarseN = CalibrationParameters.CoastGridN;
-            int fineN = CalibrationParameters.FineGridN;
-
-            double minZ = CalibrationParameters.MinZ;
-            double refTemp = CalibrationParameters.refTemp;
-
-            return ToolHeadAutoCalibration((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN),
-                refTemp, minZ, toolHead);
-        }
-
-        /// <summary>
-        /// Perform a calibration for small diameter hozzles (less than 0.8mm) from values in calibration settings
-        /// </summary>
-        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
-        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadSmallAutoCalibration(int toolHead = -1)
-        {
-            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
-
-            double startX = CalibrationParameters.ToolheadStartPoint[toolHead][0];
-            double startY = CalibrationParameters.ToolheadStartPoint[toolHead][1];
-            double startZ = CalibrationParameters.ToolheadStartPoint[toolHead][2];
-
-            double coarseInc = CalibrationParameters.CoarseIncrementSmall;
-            double fineInc = CalibrationParameters.FineIncrementSmall;
-
-            int coarseN = CalibrationParameters.CoastGridNSmall;
-            int fineN = CalibrationParameters.FineGridNSmall;
-
-            double minZ = CalibrationParameters.MinZ;
-            double refTemp = CalibrationParameters.refTemp;
-
-            return ToolHeadSmallAutoCalibration((startX, startY, startZ), (coarseInc, fineInc), (coarseN, fineN),
-                refTemp, minZ, toolHead);
-        }
-
-        /// <summary>
-        /// Perform a calibration using a flat calibration sensor deriving the Y value from a single X measurement
-        /// </summary>
-        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
-        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibrationDeriveY(int toolHead = -1)
-        {
-            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
-
-            double startX;
-            double startY;
-            double startZ;
-
-            if (toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
-
-            double inc = CalibrationParameters.FlatIncrement;
-            int n = CalibrationParameters.FlatNumberOfPoints;
-
-            double minZ = CalibrationParameters.MinZ;
-            double refTemp = CalibrationParameters.refTemp;
-
-            return ToolHeadFlatAutoCalibrationDeriveY((startX, startY, startZ), inc, n, refTemp, minZ, toolHead);
-        }
-
-        /// <summary>
         /// Perform a calibration using a flat calibration sensor
         /// </summary>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
@@ -1843,22 +1754,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
-            double startX;
-            double startY;
-            double startZ;
-
-            if (toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
+            double startX = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[0];
+            double startY = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[1];
+            double startZ = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[2];
 
             double inc = CalibrationParameters.FlatIncrement;
             int n = CalibrationParameters.FlatNumberOfPoints;
@@ -1867,232 +1765,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
 
             return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
-        }
-
-        /// <summary>
-        /// Get the row, column, and value of the max sample in GridPointResult
-        /// </summary>
-        /// <param name="data">result of a grid probe</param>
-        /// <param name="UseMean">instead of true max, take a mean of the rows and columns and use the intersection of the maxes</param>
-        /// <returns>(row, column, max sample value)</returns>
-        private (int, int, double) MaxPoint(GridProbeResult data, bool UseMean = false)
-        {
-            double maxSample = data.ProbeMatrix.AsColumnMajorArray().Max();
-            if (UseMean)
-            {
-                MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
-                MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
-
-                double maxRowMean = rowMeanV.AsArray().Max();
-                int maxRowMeanPos = Array.IndexOf(rowMeanV.AsArray(), maxRowMean);
-                double maxColMean = colMeanV.AsArray().Max();
-                int maxColMeanPos = Array.IndexOf(colMeanV.AsArray(), maxColMean);
-
-                return (maxRowMeanPos, maxColMeanPos, maxSample);
-            }
-            else
-            {
-                int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), maxSample);
-                (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
-
-                return (r, c, maxSample);
-            }
-        }
-
-        /// <summary>
-        /// Get the row, column, and value of the min sample in GridPointResult
-        /// </summary>
-        /// <param name="data"></param>
-        /// <returns>(row, column, min sample value)</returns>
-        private (int, int, double) MinPoint(GridProbeResult data)
-        {
-            MathNet.Numerics.LinearAlgebra.Vector<double> rowMeanV = CalibrationMath.rowMean(data.ProbeMatrix);
-            MathNet.Numerics.LinearAlgebra.Vector<double> colMeanV = CalibrationMath.colMean(data.ProbeMatrix);
-
-            double minSample = data.ProbeMatrix.AsColumnMajorArray().Min();
-            int samplePos = Array.IndexOf(data.ProbeMatrix.Storage.AsColumnMajorArray(), minSample);
-            (int r, int c) = (samplePos % data.ProbeMatrix.RowCount, samplePos / data.ProbeMatrix.ColumnCount);
-
-            return (r, c, minSample);
-        }
-
-        /// <summary>
-        /// Perform a calibration for hozzles with diameters greater than equal to 0.8mm from values in calibration settings
-        /// </summary>
-        /// <param name="startCord">triplet tuple for starting point coordinate</param>
-        /// <param name="increments">pair tuple for coarse and fine probe distance increments</param>
-        /// <param name="nxn">pair of values for square grid length in the coarse and fine stages</param>
-        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
-        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
-        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
-        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadAutoCalibration((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1)
-        {
-            (double startX, double startY, double startZ) = startCord;
-            (double coarseInc, double fineInc) = increments;
-            (int coarseN, int fineN) = nxn;
-
-            double minSample, maxSample;
-            int r, c;
-            double minX, minY, maxX, maxY;
-
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-
-            _totalCalibrationStages = 3;
-
-            // T0 Coarse Probe
-            _currentCalibrationStage = 0;
-
-            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "LC");
-            if (!_mreCalibration.WaitOne(100))
-                return (-1, -1, -1);
-
-            (r, c, maxSample) = MaxPoint(coarseResult, true); // for initial max use mean to account for noise
-            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{coarseResult.ProbeMatrix.ToMatrixString()}");
-            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
-
-            // T0 Fine Probe
-            _currentCalibrationStage = 1;
-
-            // calculate new probe point from prior results
-            startX = maxX - fineInc * ((fineN - 1) / 2.0);
-            startY = maxY - fineInc * ((fineN - 1) / 2.0);
-
-            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LF");
-            if (!_mreCalibration.WaitOne(100))
-                return (-1, -1, -1);
-
-            (r, c, minSample) = MinPoint(fineResult);
-            (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{fineResult.ProbeMatrix.ToMatrixString()}");
-            Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
-
-            // T0 Validation Probe
-            _currentCalibrationStage = 2;
-
-            // calculate new probe point from prior results
-            startX = minX - fineInc * ((fineN - 1) / 2.0);
-            startY = minY - fineInc * ((fineN - 1) / 2.0);
-
-            GridProbeResult validationResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "LV");
-            if (!_mreCalibration.WaitOne(100))
-                return (-1, -1, -1);
-
-            (r, c, minSample) = MinPoint(validationResult);
-            (_, _, maxSample) = MaxPoint(validationResult); // update max for z offset
-            (minX, minY) = (startX + fineInc * c, startY + fineInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{validationResult.ProbeMatrix.ToMatrixString()}");
-            Console.WriteLine($"Minimum: {minX} {minY} {minSample}");
-
-            // Move Everything Back
-
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
-
-            while (currentToolhead._z.IsInMotion)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
-
-            while (currentToolhead.IsInMotion)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            return (minX, minY, maxSample);
-        }
-
-        /// <summary>
-        /// Perform a calibration for small diameter hozzles (less than 0.8mm)
-        /// </summary>
-        /// <param name="startCord">triplet tuple for starting point coordinate</param>
-        /// <param name="increments">pair tuple for coarse and fine probe distance increments</param>
-        /// <param name="nxn">pair of values for square grid length in the coarse and fine stages</param>
-        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
-        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
-        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
-        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadSmallAutoCalibration((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, double refTemp, double minZ = -1, int toolHead = -1)
-        {
-            (double startX, double startY, double startZ) = startCord;
-            (double coarseInc, double fineInc) = increments;
-            (int coarseN, int fineN) = nxn;
-
-            double maxSample;
-            int r, c;
-            double maxX, maxY;
-
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-
-            _totalCalibrationStages = 2;
-
-            // T0 Coarse Probe
-            _currentCalibrationStage = 0;
-
-            GridProbeResult coarseResult = GridProbe((startX, startY, startZ), (coarseInc, coarseInc), (coarseN, coarseN), 1, minZ, toolHead, true, "SC");
-            if (!_mreCalibration.WaitOne(100))
-                return (-1, -1, -1);
-
-            (r, c, maxSample) = MaxPoint(coarseResult);
-            (maxX, maxY) = (startX + coarseInc * c, startY + coarseInc * r);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{coarseResult.ProbeMatrix.ToMatrixString()}");
-            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
-
-            // T0 Fine Probe
-            _currentCalibrationStage = 1;
-
-            // calculate new probe point from prior results
-            startX = maxX - fineInc * ((fineN - 1) / 2.0);
-            startY = maxY - fineInc * ((fineN - 1) / 2.0);
-
-            GridProbeResult fineResult = GridProbe((startX, startY, startZ), (fineInc, fineInc), (fineN, fineN), 1, minZ, toolHead, true, "SF");
-            if (!_mreCalibration.WaitOne(100))
-                return (-1, -1, -1);
-
-            (r, c, maxSample) = MaxPoint(fineResult);
-            (maxX, maxY) = (startX + fineInc * c, startY + fineInc * r);
-            (double bcx, double bcy) = CalibrationMath.FindBarycenter(fineResult.ProbeList, 0.2);
-
-            Console.WriteLine("Result Matrix");
-            Console.WriteLine($"{fineResult.ProbeMatrix.ToMatrixString()}");
-            Console.WriteLine($"Maximum: {maxX} {maxY} {maxSample}");
-            Console.WriteLine($"Barycenter: {bcx} {bcy}");
-
-            // Move Everything Back
-
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
-
-            while (currentToolhead._z.IsInMotion)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
-
-            while (currentToolhead.IsInMotion)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            return (bcx, bcy, maxSample);
         }
 
         /// <summary>
@@ -2244,93 +1916,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
-        /// Perform a calibration using a flat calibration sensor deriving the Y value from a single X measurement
-        /// </summary>
-        /// <param name="startCord">triplet tuple for starting point coordinate (left to button)</param>
-        /// <param name="increment">distance between probes</param>
-        /// <param name="n">number of points to probe</param>
-        /// <param name="refTemp">temperature to set hozzle to during calibration</param>
-        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
-        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
-        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibrationDeriveY((double, double, double) startCord,
-            double increment, int n, double refTemp, double minZ = -1, int toolHead = -1)
-        {
-            (double startX, double startY, double startZ) = startCord;
-
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-
-            _totalCalibrationStages = 2;
-
-            // X linear probe
-            _currentCalibrationStage = 0;
-
-            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX, startY - 0.25, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
-            if (!_mreCalibration.WaitOne(100))
-                return (-1, -1, -1);
-
-            // calculate results
-            _currentCalibrationStage = 1;
-
-            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
-            double hozzleTipDiameter = CalibrationParameters.HozzleTipDiameter;
-            double psuedoDiameter = sensorDiameter + hozzleTipDiameter;
-            double psuedoRadius = psuedoDiameter / 2.0;
-            double diffCutoff = 0.15;
-
-            double xMaxZ = xResult.Select(p => p.Item3).Max();
-
-            int risingIdx = -1;
-            int fallingIdx = -1;
-            double prev = xResult.First().Item3;
-            for (int i = 0; i < xResult.Count; i++)
-            {
-                double current = xResult[i].Item3;
-
-                // rising edge
-                if ((current - prev) > diffCutoff && risingIdx == -1)
-                {
-                    risingIdx = i - 1;
-                }
-
-                // falling edge
-                if ((prev - current) > diffCutoff && fallingIdx == -1)
-                {
-                    fallingIdx = i;
-                }
-
-                prev = current;
-            }
-
-            double xWidth = xResult[fallingIdx].Item1 - xResult[risingIdx].Item1;
-            double xc = xResult[risingIdx].Item1 + xWidth / 2.0;
-            double yc = startY + Math.Sqrt(Math.Pow(psuedoRadius, 2) - Math.Pow(xWidth / 2, 2));
-
-            double maxSample = xMaxZ;
-
-            // Move Everything Back
-
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
-
-            while (currentToolhead._z.IsInMotion)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            currentToolhead.X.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
-            currentToolhead.Y.MoveAbsolute(currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
-
-            while (currentToolhead.IsInMotion)
-            {
-                if (!_mreCalibration.WaitOne(100))
-                    return (-1, -1, -1);
-            }
-
-            return (xc, yc, maxSample);
-        }
-
-        /// <summary>
         /// Perform total machine hozzle calibration and return offsets
         /// </summary>
         /// <returns>(x, y,z) offsets</returns>
@@ -2350,8 +1935,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             try
             {
                 // Load X starts for limits
-                double startX0 = CalibrationParameters.T0StartX;
-                double startX1 = CalibrationParameters.T0StartX;
+                double startX0 = _toolHeads[0].Configuration.CalibrationStartPoints[0];
+                double startX1 = _toolHeads[1].Configuration.CalibrationStartPoints[0];
 
                 double xT0, yT0, zT0;
                 double xT1, yT1, zT1;
@@ -2395,7 +1980,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Console.WriteLine("Heating T0");
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
                 _toolHeads[0]._heater.Enable();
                 _toolHeads[0]._extruder.Disable();
 
@@ -2411,23 +1996,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 T0._x.SetPositionLimits(T0._x.MinPositionLimit, startX0 + 50);
 
                 Console.WriteLine("Calibrating T0");
-                switch (CalibrationParameters.T0CalibrationMethod)
-                {
-                    case CalibrationType.SmallToolhead:
-                        (xT0, yT0, zT0) = ToolHeadSmallAutoCalibration(0);
-                        break;
-                    case CalibrationType.LargeToolhead:
-                        (xT0, yT0, zT0) = ToolHeadAutoCalibration(0);
-                        break;
-                    case CalibrationType.FlatSensor:
-                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
-                        break;
-                    case CalibrationType.FlatSensorCalcY:
-                        (xT0, yT0, zT0) = ToolHeadFlatAutoCalibrationDeriveY(0);
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
+                (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
 
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
@@ -2465,7 +2034,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Console.WriteLine("Heating T1");
 
                 // heat hozzle to reference temp to account for thermal expansion
-                _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp1);
+                _toolHeads[1]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[1]);
                 _toolHeads[1]._heater.Enable();
                 _toolHeads[1]._extruder.Disable();
 
@@ -2478,23 +2047,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Console.WriteLine("Calibrating T1");
 
-                switch (CalibrationParameters.T1CalibrationMethod)
-                {
-                    case CalibrationType.SmallToolhead:
-                        (xT1, yT1, zT1) = ToolHeadSmallAutoCalibration(1);
-                        break;
-                    case CalibrationType.LargeToolhead:
-                        (xT1, yT1, zT1) = ToolHeadAutoCalibration(1);
-                        break;
-                    case CalibrationType.FlatSensor:
-                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
-                        break;
-                    case CalibrationType.FlatSensorCalcY:
-                        (xT1, yT1, zT1) = ToolHeadFlatAutoCalibrationDeriveY(1);
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
+                (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
 
                 if ((!double.IsNaN(xT1) && !double.IsNaN(yT1) && !double.IsNaN(zT1)) && (xT1 != -1 && yT1 != -1 && zT1 != -1))
                 {
@@ -2610,27 +2163,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
             // serialize JSON directly to a file
-            string configPath = $"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}";
+            string configPath = $"{configFilePath}{HSEFileNames.TOOLHEAD_N(toolhead)}";
 
-            CalibrationParametersType calibrationConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(configPath);
+            ToolHeadParametersType config = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
-            switch (toolhead)
-            {
-                case 0:
-                    calibrationConfig.T0StartX = center.Item1;
-                    calibrationConfig.T0StartY = center.Item2;
-                    calibrationConfig.T0StartZ = center.Item3;
-                    break;
-                case 1:
-                    calibrationConfig.T1StartX = center.Item1;
-                    calibrationConfig.T1StartY = center.Item2;
-                    calibrationConfig.T1StartZ = center.Item3;
-                    break;
-                default:
-                    break;
-            }
+            config.CalibrationStartPoints[0] = center.Item1;
+            config.CalibrationStartPoints[1] = center.Item2;
+            config.CalibrationStartPoints[2] = center.Item3;
 
-            File.WriteAllText(configPath, JsonConvert.SerializeObject(calibrationConfig, Formatting.Indented));
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(config, Formatting.Indented));
         }
 
         /// <summary>
@@ -2709,7 +2250,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
 
             // heat hozzle to reference temp to account for thermal expansion
-            currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
+            currentToolhead._heater.SetTemp(UserParameters.ToolheadStandbyTemps[(int)currentToolhead.ID]);
             currentToolhead._heater.Enable();
 
             // wait for hozzle heat up or cool down
@@ -2854,27 +2395,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return 0;
             }
 
-            double startX;
-            double startY;
-            double startZ;
 
             int _toolHead = toolHead;
 
             if (_toolHead < 0)
                 _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
+            
+            double startX = _toolHeads[_toolHead].Configuration.CalibrationStartPoints[0];
+            double startY = _toolHeads[_toolHead].Configuration.CalibrationStartPoints[1];
+            double startZ = _toolHeads[_toolHead].Configuration.CalibrationStartPoints[2];
 
-            if (_toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
             return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
         }
     }

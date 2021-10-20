@@ -380,7 +380,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
                     ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = UserParameters.ToolheadStanbyTemps[ActiveToolHeadId],
+                    StandByTempetureH1 = UserParameters.ToolheadStandbyTemps[ActiveToolHeadId],
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
                     UtilityPositionX =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
@@ -879,7 +879,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             // default to active toolhead
             toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
-            double standbyTemp = UserParameters.ToolheadStanbyTemps[toolhead];
+            double standbyTemp = UserParameters.ToolheadStandbyTemps[toolhead];
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
@@ -910,7 +910,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void SetStandbyTemp(double temp)
         {
-            UserParameters.ToolheadStanbyTemps[(int)_currentToolhead.ID] = temp;
+            UserParameters.ToolheadStandbyTemps[(int)_currentToolhead.ID] = temp;
 
         }
 
@@ -1240,7 +1240,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
 
-            userParameters.ToolheadStanbyTemps[toolhead] = temp;
+            userParameters.ToolheadStandbyTemps[toolhead] = temp;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(userParameters, Formatting.Indented));
         }

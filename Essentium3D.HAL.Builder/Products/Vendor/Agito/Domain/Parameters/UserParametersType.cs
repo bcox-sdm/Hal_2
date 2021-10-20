@@ -15,7 +15,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// Standby Temperature for H0
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double[] ToolheadStanbyTemps { get; set; }
+        public double[] ToolheadStandbyTemps { get; set; }
 
         /// <summary>
         /// Stores the default distance to move on a relative motion of X and Y
@@ -71,9 +71,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public bool? BypassOpenDoorZPrimeCheck { get; set; }
 
+        /// <summary>
+        /// Default editor for opening logs in AgitoHMI
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
         public string DefaultTextEditor { get; set; }
 
+        /// <summary>
+        /// Deprecated: Used for experimenting with cooldown wait when resuming pause
+        /// </summary>
         [JsonProperty(Required = Required.Always)]
         public bool WaitForCooldownOnResume { get; set; }
 

@@ -24,7 +24,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
         public static object VACUUM_BED_CONFIG = "VacuumBed.json";
         public static object CALIBRATION_SENSOR_CONFIG = "CalibrationSensor.json";
         public static object BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLights.json";
-
+        
+        public static string TOOLHEAD_N(int t) => $"T{t}.json";
         public static string TOOLHEAD_0 = "T0.json";
         public static string TOOLHEAD_1 = "T1.json";
         public static string X0 = "X0.json";
