@@ -44,12 +44,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public double BedLevelMinZ { get; set; }
 
         /// <summary>
-        /// Sets the Index on the ErrorMap Agito array for selected Toolhead
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public int[] ErrMapStartIndexes { get; set; }
-
-        /// <summary>
         /// Coordinates of Z1 Screw with reference to Z1(0,0)
         /// </summary>
         [JsonProperty(Required = Required.Always)]
@@ -74,17 +68,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public float[] T0inScrewCrdnts { get; set; }
 
         /// <summary>
-        /// Sampling Points to perform bed level: TODO: Merge Points and Results
+        /// Z Start position for each ABL position.  
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public List<double[]> BedLevelPoints { get; set; }
-
-        /// <summary>
-        /// Sample results of Bed Leveling: TODO: Save in separate file, folder: ProjectPath\BedLevelResults, file: BedLevelResults.json
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public List<double[]> BedLevelResults { get; set; }
-
+        public double ZStartTouchPosition { get; set; }
         /// <summary>
         /// Safe distance before starting Sync Bed routines
         /// </summary>

@@ -211,7 +211,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
             BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
             BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
-        
+            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+            BedLevelPoints = ConfigurationFileManager.LoadConfigurationFile<BedLevelPointsType>(($"{configFilePath}{HSEFileNames.BED_LEVEL_POINTS}"));
+
         }
 
 

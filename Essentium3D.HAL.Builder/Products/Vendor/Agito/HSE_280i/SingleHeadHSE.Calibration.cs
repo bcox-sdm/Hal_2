@@ -287,7 +287,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             List<Vector3> points = new List<Vector3>();
 
-            List<double[]> blPoints = SyncBedParameters.BedLevelPoints;
+            List<double[]> blPoints = BedLevelPoints.Points;
             foreach (double[] pos in blPoints)
             {
                 if (pos.Length < 3)
@@ -298,7 +298,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 try
                 {
-                    Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(pos[2]));
+                    Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(SyncBedParameters.ZStartTouchPosition));
                     points.Add(tempPnt);
                 }
                 catch
@@ -486,10 +486,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 double[] tempPnt = { gtp.X, gtp.Y, gtp.Measure };
                 blResults.Add(tempPnt);
             }
-            SyncBedParameters.BedLevelResults = blResults;
+            BedLevelPoints.Points = blResults;
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMappingParameters, Formatting.Indented));
+            string bedLevelPointsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_LEVEL_POINTS}";
+            File.WriteAllText(bedLevelPointsPath, JsonConvert.SerializeObject(BedLevelPoints, Formatting.Indented));
 
             // Reset position limits after successful ABl.
             SetDefaultLimits();
@@ -544,7 +544,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             List<double[]> points = new List<double[]>();
 
-            List<double[]> blPoints = SyncBedParameters.BedLevelPoints;
+            // What do I need to do:
+            //  - make a new file, bed level points
+            //    . In there will be the able points and results
+            //  - You need to add a parameter to the Bed find parameters for bed level Z height. 
+            //  - source the points from the new file.
+            //  - write the results to the new file. 
+
+            List<double[]> blPoints = BedLevelPoints.Points;
             foreach (double[] pos in blPoints)
             {
                 if (pos.Length < 3)
@@ -555,7 +562,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 try
                 {
-                    double[] tempPnt = { pos[0], pos[1], pos[2] };
+                    double[] tempPnt = { pos[0], pos[1], Convert.ToInt32(SyncBedParameters.ZStartTouchPosition)};
                     points.Add(tempPnt);
                 }
                 catch
@@ -766,10 +773,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 double[] tempPnt = { gtp.X, gtp.Y, gtp.Measure };
                 blResults.Add(tempPnt);
             }
-            SyncBedParameters.BedLevelResults = blResults;
+            BedLevelPoints.Points = blResults;
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMappingParameters, Formatting.Indented));
+            string bbedLevelPointsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_LEVEL_POINTS}";
+            File.WriteAllText(bbedLevelPointsPath, JsonConvert.SerializeObject(BedLevelPoints, Formatting.Indented));
 
             ABLPoints.Edited = false;
             ABLIterations.Edited = false;
@@ -984,9 +991,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SetDefaultLimits();
 
             if (toolHead == 0)
-                BedMappingParameters.BedMapResultsH0 = bmResults;
+                BedMapResults.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedMappingParameters.BedMapResultsH1 = bmResults;
+                BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -994,8 +1001,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMappingParameters, Formatting.Indented));
+            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAP_RESULTS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well.
         }
@@ -1005,7 +1012,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void Trnsfm_ABL_Pnts_Test()
         {
-            List<double[]> bmResults = BedMappingParameters.BedMapResultsH0;
+            List<double[]> bmResults = BedMapResults.BedMapResultsT0;
             BedLeveler bedLeveler = new BedLeveler();
 
             // Read in Z screw coordinates, used for Z offset calculation.
@@ -1251,9 +1258,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             if (toolHead == 0)
-                BedMappingParameters.BedMapResultsH0 = bmResults;
+                BedMapResults.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedMappingParameters.BedMapResultsH1 = bmResults;
+                BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -1261,8 +1268,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMappingParameters, Formatting.Indented));
+            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAP_RESULTS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
         }
@@ -1277,7 +1284,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            BedMappingParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedMappingParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
+            BedMapResultsType currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultsType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -1387,12 +1394,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Read in the latest bed map data based on current head.
             if (toolHead == 0)
             {
-                headMap = currentBedFindParams.BedMapResultsH0;
+                headMap = currentBedMapValues.BedMapResultsT0;
                 tableStartIndex = BedMappingParameters.ErrMapStartIndexes[0];
             }
             else if (toolHead == 1)
             {
-                headMap = currentBedFindParams.BedMapResultsH1;
+                headMap = currentBedMapValues.BedMapResultsT1;
                 tableStartIndex = BedMappingParameters.ErrMapStartIndexes[1];
             }
             else

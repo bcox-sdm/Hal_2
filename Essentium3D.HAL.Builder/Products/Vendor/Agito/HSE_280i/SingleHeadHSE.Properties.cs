@@ -21,7 +21,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public UserParametersType UserParameters { get; set; }
         public AgitoParametersType AgitoParameters { get; internal set; }
         public BedParametersType BedParameters { get; set; }
-        public BedMappingParametersType BedMappingParameters { get; set; }
+
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
@@ -32,6 +32,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private BeastModeParametersType BeastModeParameters { get; set; }
         public SyncBedParametersType SyncBedParameters { get; set; }
         public CalibrationParametersType CalibrationParameters { get; set; }
+        public BedMappingParametersType BedMappingParameters { get; set; }
+        public BedMapResultsType BedMapResults { get; set; }
+        public BedLevelPointsType BedLevelPoints { get; set; }
 
         #endregion
 

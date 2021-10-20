@@ -56,18 +56,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int[] ErrMapStartIndexes { get; set; }
 
         /// <summary>
-        /// TODO: Move to external file: folder: BedMapResults\\, fileName: BedMapResultT0.json
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public List<double[]> BedMapResultsH0 { get; set; }
-
-        /// <summary>
-        /// TODO: Move to external file: folder: BedMapResults\\, fileName: BedMapResultT1.json
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public List<double[]> BedMapResultsH1 { get; set; }
-
-        /// <summary>
         /// Safe distance before starting Mapping routines
         /// </summary>
         [JsonProperty(Required = Required.Always)]
