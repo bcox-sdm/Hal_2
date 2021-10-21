@@ -39,11 +39,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         private readonly List<Controller> _controllers;
         private readonly IProduct _product;
         private double[] _jamTimerStart = new double[] { 0, 0 };
+        private readonly BeastModeParametersType _beastModeParameters;
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
 
-        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration) : base(messengers, configuration.EventRefreshPeriod)
+        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration, BeastModeParametersType beastModeParameters) : base(messengers, configuration.EventRefreshPeriod)
         {
             Configuration = configuration;
             _toolHeads = toolheads;
@@ -53,6 +54,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _cnc = controllers[0].CNCA;
             //Assign delegate
             OnCycleEnded = CheckSystem;
+            _beastModeParameters = beastModeParameters;
             Build();
         }
 
@@ -237,9 +239,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 else
                 {
                     double currentTime = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
-                    if ((currentTime - _jamTimerStart[(int)thAlarm.ID]) >= Configuration.JamTimePeriod)
+                    if ((currentTime - _jamTimerStart[(int)thAlarm.ID]) >= _beastModeParameters.JamTimePeriod)
                     {
-                        if (thAlarm.JammingCounter.Value >= Configuration.JamCounterThreshold)
+                        if (thAlarm.JammingCounter.Value >= _beastModeParameters.JamCounterThreshold)
                         {
                             Events |= HSE_Events.EXTRUDER_JAM_DETECTION;
                             StringBuilder sb = new StringBuilder();

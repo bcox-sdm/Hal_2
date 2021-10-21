@@ -8,14 +8,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
 {
     public static class HSEFileNames
     {
-        public static string MACHINE_PARAMS = "MachineParameters.json";
         public static string USER_PARAMS = "UserParameters.json";
-        public static string PRODUCT_PARAMS = "ProductParameters.json";
         public static string CNC_PARAMS = "CNCParameters.json";
         public static string AGITO_PARAMS = "AgitoParameters.json";
         public static string CALIBRATION_PARAMS = "CalibrationParameters.json";
         public static string EVENT_PARAMS = "EventParameters.json";
-        public static string BEDFIND_PARAMS = "BedFindParameters.json";
+        public static string STATUS_PARAMS = "StatusParameters.json";
+        public static string BED_PARAMS = "BedParameters.json";
+        public static object SYNC_BED_PARAMS = "SyncBedParameters.json";
+
+        public static string BED_MAPPING_PARAMS = "BedMappingParameters.json";
+        public static object BEAST_MODE_PARAMS = "BeastModeParameters.json";
+        public static string BED_MAP_RESULTS = "BedMapResults.json";
+        public static string BED_LEVEL_POINTS = "BedLevelPoints.json";
+        public static object VACUUM_BED_CONFIG = "VacuumBed.json";
+        public static object CALIBRATION_SENSOR_CONFIG = "CalibrationSensor.json";
+        public static object BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLights.json";
+        
+        public static string TOOLHEAD_N(int t) => $"T{t}.json";
         public static string TOOLHEAD_0 = "T0.json";
         public static string TOOLHEAD_1 = "T1.json";
         public static string X0 = "X0.json";
@@ -33,5 +43,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
         public static string CONTROLLER_103 = "Controller103.json";
         public static string MESSENGER_101 = "Messenger101.json";
         public static string MESSENGER_103 = "Messenger103.json";
+
     }
 }

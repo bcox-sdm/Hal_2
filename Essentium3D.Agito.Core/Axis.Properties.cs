@@ -434,6 +434,35 @@ namespace Essentium3D.Agito.Core
 
         public bool IsCommutating =>  ComtStatus_1 == 1;
 
+        /// <summary>
+        /// Maximum allowed position for the axis
+        /// </summary>
+        public double MaxPositionLimit
+        {
+            get
+            {
+                return Math.Round(ConvertToUserUnits(Messenger.GetParameter<int>("FwdPLim", this.PortIdChar)));
+            }
+            set
+            {
+                Messenger.SetParameter<int>("FwdPLim", ConvertToCounts(value), this.PortIdChar);
+            }
+        }
+        
+        /// <summary>
+        /// Minimum allowed position for the axis
+        /// </summary>
+        public double MinPositionLimit
+        {
+            get
+            {
+                return Math.Round(ConvertToUserUnits(Messenger.GetParameter<int>("RevPLim", this.PortIdChar)));
+            }
+            set
+            {
+                Messenger.SetParameter<int>("RevPLim", ConvertToCounts(value), this.PortIdChar);
+            }
+        }
         #endregion
 
     }

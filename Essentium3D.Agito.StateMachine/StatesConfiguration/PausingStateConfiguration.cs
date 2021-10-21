@@ -94,9 +94,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Thread.Sleep(500);
 
-            // Lower temps last so we don't cool down then drag the print with a stuck hozzle
-            _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
-            _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+            // Lower temps last so we don't cool down then drag the print with a stuck hozzleforeach (IToolHeadHSE toolHead in _product.ToolHeads)
+            foreach (var toolHead in _product.ToolHeads)
+            {
+                toolHead.Heater.SetTemp(_product.UserParameters.ToolheadStandbyTemps[(int)toolHead.ID]);
+            }
 
             _machine.Fire(MainTrigger.PauseDone);
         }

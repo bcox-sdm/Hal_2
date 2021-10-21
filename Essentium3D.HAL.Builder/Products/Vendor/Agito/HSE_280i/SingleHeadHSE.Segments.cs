@@ -23,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolhead>(), CNCParameters, MachineParameters, ProductParameters.StreamBufferSize ?? 50);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolhead>(), CNCParameters, BedParameters);
 
             // Buffer Preparation
             Controller0.CNCA.Clear();
@@ -33,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteLine($"Downloading Segments...");
-            FillBuffer(ProductParameters.ComputerBufferSize);
+            FillBuffer(CNCParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller0.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             _toolHeads.ForEach(t => t._extruder.ResetJamCounter());
             Controller0.CNCA.Start();
@@ -260,7 +260,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             foreach (AgitoToolhead t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, ProductParameters.WaitForCooldownOnResume), 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, UserParameters.WaitForCooldownOnResume), 60 * 1000);
             }
 
             // Do Z motion last

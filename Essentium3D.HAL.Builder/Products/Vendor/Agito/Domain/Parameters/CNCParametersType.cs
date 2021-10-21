@@ -52,6 +52,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         [JsonProperty(Required = Required.Always)]
         public double MirrorModeCenter { get; set; }
 
+        [JsonProperty(Required = Required.Always)]
+        public int ToolHeadSafeDistance { get; set; }
+
+        /// <summary>
+        /// Period in ms for print buffer refill loop
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public int? PrintLoopPeriod { get; set; }
+
+        /// <summary>
+        /// Number of segments that could be stored during conversion
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public int ComputerBufferSize { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public int? StreamBufferSize { get; set; }
+
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
             new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()

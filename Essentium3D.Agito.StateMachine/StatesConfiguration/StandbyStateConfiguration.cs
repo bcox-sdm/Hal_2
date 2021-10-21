@@ -95,8 +95,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
             {
                 foreach (IToolHeadHSE toolHead in _product.ToolHeads)
                 {
-                    _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.StanbyTemp_H0);
-                    _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.StanbyTemp_H1);
+                    toolHead.Heater.SetTemp(_product.UserParameters.ToolheadStandbyTemps[(int)toolHead.ID]);
                 }
             }
             catch (Exception ex)

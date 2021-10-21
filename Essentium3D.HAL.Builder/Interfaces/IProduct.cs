@@ -13,14 +13,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
     {
         #region Parameters
 
-        /// <summary>
-        /// Contains the product parameters
-        /// </summary>
-        ProductParametersType ProductParameters { get; set; } // Alexi no HMI or SM ref but wont build, see why.
-        /// <summary>
-        /// Contains the machine parameters
-        /// </summary>
-        MachineParametersType MachineParameters { get; set; }
+
         /// <summary>
         /// Contains the User parameters
         /// </summary>
@@ -30,9 +23,24 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         CalibrationParametersType CalibrationParameters { get; set; }
         /// <summary>
-        /// Contains the BedFind parameters
+        /// Contains parameters related to Print Bed
         /// </summary>
-        BedFindParametersType BedFindParameters { get; set; }
+        BedParametersType BedParameters { get; set; }
+
+        /// <summary>
+        /// Contains parameters related to Mapping algorithms
+        /// </summary>
+        BedMappingParametersType BedMappingParameters { get; set; }
+
+        /// <summary>
+        /// Contains parameters related to CNC print routine
+        /// </summary>
+        CNCParametersType CNCParameters { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        BedMapResultsType BedMapResults { get; set; }
         #endregion
 
         #region User Properties
@@ -289,7 +297,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts the rough touch Routine
         /// </summary>
-        void ZHomeRoughTouch();  // Not currently in any HMI for this branch but is in the 240
+        void BedHomeRoughTouch();  // Not currently in any HMI for this branch but is in the 240
         /// <summary>
         /// Starts Auto Bed Level Routine  DEPRECATED
         /// </summary>
@@ -305,7 +313,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// </summary>
-        void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false); // Rename to Bedmapping and set skipABLandDataTrans to default as true 
+        void BedMappingWithABL(int toolHead = 0, bool skipABLandDataTrans = false); // Rename to Bedmapping and set skipABLandDataTrans to default as true 
         /// <summary>
         /// Aborts ABL and Offset Calibration Routines
         /// </summary>
@@ -472,6 +480,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// A value of 50 (%), for example, means that the CNC will be performed at twice the time that was needed to perform the nominal CNC motion as defined in the CNC FIFO.
         /// </summary>
         int FeedrateOverride { get; set; }
+
         /// <summary>
         /// Starts the printing from CNC
         /// </summary>

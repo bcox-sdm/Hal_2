@@ -18,12 +18,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     {
         #region Parameters
 
-        public ProductParametersType ProductParameters { get; set; }
-        public MachineParametersType MachineParameters { get; set; }
         public UserParametersType UserParameters { get; set; }
-        public CalibrationParametersType CalibrationParameters { get; set; }
         public AgitoParametersType AgitoParameters { get; internal set; }
-        public BedFindParametersType BedFindParameters { get; set; }
+        public BedParametersType BedParameters { get; set; }
+
+        /// <summary>
+        /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
+        /// </summary>
+        public CNCParametersType CNCParameters { get; set; }
+        #endregion
+
+        #region Features
+        private BeastModeParametersType BeastModeParameters { get; set; }
+        public SyncBedParametersType SyncBedParameters { get; set; }
+        public CalibrationParametersType CalibrationParameters { get; set; }
+        public BedMappingParametersType BedMappingParameters { get; set; }
+        public BedMapResultsType BedMapResults { get; set; }
+        public BedLevelPointsType BedLevelPoints { get; set; }
+
         #endregion
 
         #region UserProperties
@@ -56,7 +68,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
-        public double TopoDisipationDistance { get => BedFindParameters.ZTopoDisipationPos; set => BedFindParameters.ZTopoDisipationPos = value; }
+        public double TopoDisipationDistance { get => BedMappingParameters.ZTopoDisipationPosition; set => BedMappingParameters.ZTopoDisipationPosition = value; }
         #endregion
 
         #region Status Properties

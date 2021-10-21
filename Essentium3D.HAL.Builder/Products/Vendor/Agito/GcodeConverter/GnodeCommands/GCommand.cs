@@ -114,10 +114,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
                             switch (toolHead.ID)
                             {
                                 case HSE_ToolHeadID.T0:
-                                    xPosition = _conversionState.MirrorModeCenter - _conversionState.MachineParameters.ToolHeadSafeDistance / 2.0 - xPosition;
+                                    xPosition = _conversionState.MirrorModeCenter - _conversionState.CNCParameters.ToolHeadSafeDistance / 2.0 - xPosition;
                                     break;
                                 case HSE_ToolHeadID.T1:
-                                    xPosition = _conversionState.MirrorModeCenter + _conversionState.MachineParameters.ToolHeadSafeDistance / 2.0 + xPosition;
+                                    xPosition = _conversionState.MirrorModeCenter + _conversionState.CNCParameters.ToolHeadSafeDistance / 2.0 + xPosition;
                                     break;
                                 default:
                                     break;
@@ -525,8 +525,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeComm
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
             int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + _conversionState.LastPosition[(int)z.PortId];
-            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(_conversionState.MachineParameters.ZMaxLimit) ?
-                verticalVectorUnitsToCounts(_conversionState.MachineParameters.ZMaxLimit) : newZPositionCnts;
+            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(_conversionState.BedParameters.MaxLimit) ?
+                verticalVectorUnitsToCounts(_conversionState.BedParameters.MaxLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));

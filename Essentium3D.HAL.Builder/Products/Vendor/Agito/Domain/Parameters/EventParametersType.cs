@@ -14,22 +14,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         public int EventRefreshPeriod { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public int TimeOut_ResetAxis { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double TimeOut_Desync { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
         public bool EnableVersionCheck { get; set; }
 
         [JsonProperty(Required = Required.Always)]
         public double TimeOut_ResetPrograms { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int JamCounterThreshold { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int JamTimePeriod { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

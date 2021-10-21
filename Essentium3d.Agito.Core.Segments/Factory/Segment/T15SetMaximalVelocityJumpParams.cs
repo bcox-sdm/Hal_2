@@ -10,8 +10,6 @@ namespace Essentium3D.Agito.Core.Segments.Factory
     public class T15SetMaximalVelocityJumpParams : IConverter
     {
         private List<AxisMove> _Moves;
-        private int _Speed;
-        private int _EndSpeed;
         private VelocityJumpMode _velocityJumpMode;
         public T15SetMaximalVelocityJumpParams(List<AxisMove> moves, VelocityJumpMode velocityJumpMode)
         {

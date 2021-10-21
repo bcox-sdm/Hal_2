@@ -34,7 +34,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public bool IsHomeSuccessful => _x.IsHomeSuccesful && _y.IsHomeSuccesful && _z.IsHomeSuccesful;
         public bool IsCommutating => _x.IsCommutating || _y.IsCommutating || _z.IsCommutating;
         public double G27_P0_1_Z { get; set; }
-       
+        public double[] BedXLimits { get; set; }
+        public double[] BedYLimits { get; set; }
+
 
         internal AgitoHeater _heater;
         internal AgitoExtruder _extruder;
@@ -58,15 +60,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double MappingXStart {get; set; }
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
-        internal ToolHeadParametersType DefaultConfiguration { get; set; }
+        public ToolHeadParametersType Configuration { get; set; }
 
         public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
         {
-            DefaultConfiguration = toolHeadConfig;
+            Configuration = toolHeadConfig;
             _x = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             _y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
             _z = mainAxes.First(axis => axis.ID == HSE_AxisID.Z1);
-            Offsets = new[] {toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
+            Offsets = toolHeadConfig.Offsets;
             ParkParameters = toolHeadConfig.ParkParameters;
             G27_P0_1_Z = toolHeadConfig.G27_P0_1_Z;
             _extruder = extruder;
@@ -75,7 +77,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             RTD_103 = new AnalogInput(_heater, 1);
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;
             TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum); 
-            HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOutputNum);
+            HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, toolHeadConfig.HozzleSafetyInputNum);
             WipePosition = toolHeadConfig.WipePositions;
@@ -86,6 +88,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             MaxExtruderErrorMMPrinting = toolHeadConfig.MaxExtruderErrorMMPrinting;
             HozzleCTE_Num = toolHeadConfig.Hozzle_CTE_Num;
             HozzleCTE_Den = toolHeadConfig.Hozzle_CTE_Den;
+            TriggerDistance = toolHeadConfig.TriggerDistance;
+            BedXLimits = toolHeadConfig.BedXLimits;
+            BedYLimits = toolHeadConfig.BedYLimits;
         }
 
         public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelayClose, IDigitalOutput hSafetyRelayOpen)
@@ -133,10 +138,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         internal void ConfigureRTD()
         {
-            RTD_101.Gain = DefaultConfiguration.GainRTD_101;
-            RTD_103.Gain = DefaultConfiguration.GainRTD_103;
-            RTD_101.Offset = DefaultConfiguration.OffsetRTD_101;
-            RTD_103.Offset = DefaultConfiguration.OffsetRTD_103;
+            RTD_101.Gain = Configuration.GainRTD[0];
+            RTD_103.Gain = Configuration.GainRTD[1];
+            RTD_101.Offset = Configuration.OffsetRTD[0];
+            RTD_103.Offset = Configuration.OffsetRTD[1];
         }
     }
 }

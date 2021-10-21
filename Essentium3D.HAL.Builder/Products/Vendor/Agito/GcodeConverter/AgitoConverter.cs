@@ -24,10 +24,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         
         private ConversionState _conversionState = new ConversionState();
 
-        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, MachineParametersType machineParamters)
+        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters)
         {
             ToolHeads = toolHeads;
-            _conversionState.InitializeParameters(cncParameters, machineParamters);
+            _conversionState.InitializeParameters(cncParameters, bedParameters);
         }
 
         /// <summary>

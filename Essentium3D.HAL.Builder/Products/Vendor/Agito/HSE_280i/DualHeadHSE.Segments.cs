@@ -4,17 +4,26 @@
     {
         public override void StartCNC()
         {
+
+            // Disable Dynamic Jog Limits
             EnableDynamicJogLimits = false;
-            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
-            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.MaxPositionLimit);
+
+            //Allow full bed to both toolheads
+            SetFullBed(-1);
+
+            // Start Print Job
             base.StartCNC();
+
+            // Enable Dynamic Jog Limits
             EnableDynamicJogLimits = true;
         }
 
         public override void RestartCNC()
         {
-            X0.SetPositionLimits(X0.MinPositionLimit, MachineParameters.FullBedMaxLimit_X0);
-            X1.SetPositionLimits(MachineParameters.FullBedMinLimit_X1, X1.MaxPositionLimit);
+            //Allow full bed to both toolheads
+            SetFullBed(-1);
+
+            // Restart Print Job
             base.RestartCNC();
         }
     }
