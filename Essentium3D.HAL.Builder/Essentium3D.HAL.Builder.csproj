@@ -76,22 +76,10 @@
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\BedMapResults.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\BedFindParameters.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\CalibrationParameters.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\CNCParameters.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\EventParameters.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\MachineParameters.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\ProductParameters.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\UserParameters.json">

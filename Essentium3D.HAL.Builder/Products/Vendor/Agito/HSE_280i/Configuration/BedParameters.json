@@ -5,7 +5,7 @@
   "HomePosition": 660.0,
   "MinLimit": -5.0,
   "MaxLimit": 620.0,
-  "MaxLimOffset": 5.0,
+  "MaxLimOffset": 25.0,
   "RoughTouchPosition": [
     400.0,
     250.0,
