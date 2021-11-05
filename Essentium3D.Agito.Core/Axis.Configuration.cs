@@ -26,6 +26,8 @@ namespace Essentium3D.Agito.Core
         /// <param name="configuration"></param>
         public void DownloadParameters(AxisConfiguration configuration)
         {
+            MaxPositionLimit = configuration.MaxPositionLimit;
+            MinPositionLimit = configuration.MinPositionLimit;
             UserUnits.Numerator = configuration.UserUnitsNumerator;
             UserUnits.Denominator = configuration.UserUnitsDenominator;
             MaxAcceleration = configuration.MaxAcceleration;

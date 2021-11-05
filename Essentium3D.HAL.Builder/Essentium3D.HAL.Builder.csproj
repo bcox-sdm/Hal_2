@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Products\Vendor\Agito\Domain\ConfigurationFiles\SyncBedParameters.json" />
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\AgitoParameters.json" />
@@ -35,12 +34,21 @@
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\T1.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\BedFindParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\BedLevelPoints.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\BedMappingParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\BedMapResults.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\BedParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\CalibrationParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\CNCParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\EventParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Features\BeastModeParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Features\BuildVolumeLightsConfig.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Features\CalibrationParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Features\CalibrationSensorConfig.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Features\SyncBedParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Features\VacuumBedConfig.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\MachineParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\ProductParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\StatusParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\UserParameters.json" />
   </ItemGroup>
 
@@ -73,15 +81,24 @@
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\BedLevelPoints.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\BedMappingParameters.json" />
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\BedMapResults.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\BedParameters.json" />
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\CNCParameters.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\EventParameters.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\BeastModeParameters.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\BuildVolumeLightsConfig.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\CalibrationParameters.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\CalibrationSensorConfig.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\SyncBedParameters.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\VacuumBedConfig.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\StatusParameters.json" />
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\UserParameters.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -106,8 +123,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Products\Vendor\Agito\Domain\ConfigurationFiles\Features\" />
-    <Folder Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\" />
     <Folder Include="Products\Vendor\Agito\HSE_280i\Domain\" />
   </ItemGroup>
 

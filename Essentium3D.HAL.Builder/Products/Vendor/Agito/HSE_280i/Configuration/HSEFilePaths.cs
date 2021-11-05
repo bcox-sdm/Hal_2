@@ -11,7 +11,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
         public static string ESSENTIUM_FOLDER = "c:\\Essentium\\";
         public static string LOG_DATA_FOLDER = "LoggingData\\";
         public static string CONFIG_BASE_PATH = ESSENTIUM_FOLDER;
-        public static string CONFIG_FOLDER = "ConfigurationFiles\\";
+        public static string CONFIG_FOLDER = "ConfigurationFiles_HSE280i\\";
         public static string FEATURES_FOLDER = "\\Features\\";
         public static string AGITO_FOLDER = "Agito\\";
         public static string AXES_FOLDER = "Axes\\";
