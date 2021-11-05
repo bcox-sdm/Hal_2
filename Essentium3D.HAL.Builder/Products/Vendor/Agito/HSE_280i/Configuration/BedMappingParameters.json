@@ -1,6 +1,6 @@
 {
   "MappingGridStartY": 30.0,
-  "MappingGridStartZ": 10.0,
+  "MappingGridStartZ": 3.0,
   "IncrementX": 70.0,
   "IncrementY": 90.0,
   "GridNxM": [
@@ -15,5 +15,5 @@
   ],
   "SafeDistance": 25.0,
   "RoutineXYSpeed": 700.0,
-  "RoutineZSpeed": 50.0
+  "RoutineZSpeed": 30.0
 }

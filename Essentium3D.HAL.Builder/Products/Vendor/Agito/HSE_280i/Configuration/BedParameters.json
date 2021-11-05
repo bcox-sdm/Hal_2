@@ -2,7 +2,7 @@
   "HomeWait": 3000,
   "TouchFastSpeed": 5.0,
   "TouchLowSpeed": 1.0,
-  "HomePosition": 660.0,
+  "HomePosition": 600.0,
   "MinLimit": -5.0,
   "MaxLimit": 620.0,
   "MaxLimOffset": 25.0,

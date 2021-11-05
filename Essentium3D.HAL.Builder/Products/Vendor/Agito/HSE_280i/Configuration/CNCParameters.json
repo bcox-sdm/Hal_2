@@ -15,7 +15,7 @@
   "UseDecelSmoothing": true,
   "DecelSmoothingLookBack": 15,
   "UseSmoothLookAhead": true,
-  "AccelRatio_SmoothLookAhead": 0.4,
+  "AccelRatio_SmoothLookAhead": 0.5,
   "MirrorModeCenter":450,
   "ToolHeadSafeDistance": 150,
   "PrintLoopPeriod": 500,

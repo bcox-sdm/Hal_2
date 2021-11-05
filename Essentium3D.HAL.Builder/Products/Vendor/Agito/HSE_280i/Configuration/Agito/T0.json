@@ -103,7 +103,7 @@
   "MaxExtruderErrorMMPrinting": 130.0,
   "Hozzle_CTE_Num": 5,
   "Hozzle_CTE_Den": 10000,
-  "TriggerDistance": 0.0,
+  "TriggerDistance": 0.3,
   "BedXLimits": [
     0.0,
     750.0

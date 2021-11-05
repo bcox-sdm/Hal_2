@@ -25,7 +25,7 @@
     46.63,
     0.0
   ],
-  "ZStartTouchPosition": 0.0,
+  "ZStartTouchPosition": 25.0,
   "SkipSyncedHome": true,
   "SyncHomeSpeed": 30.0,
   "TimeOut_ResetAxis": 6000,
