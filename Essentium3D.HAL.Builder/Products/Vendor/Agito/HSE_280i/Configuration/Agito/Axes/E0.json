@@ -1,9 +1,9 @@
 {
   "Port": "D",
   "CNCName": "E0",
-  "MaxAcceleration": 10000,
-  "MaxDeceleration": 10000,
-  "EmergencyDeceleration": 10000,
+  "MaxAcceleration": 1000000,
+  "MaxDeceleration": 1000000,
+  "EmergencyDeceleration": 1000000,
   "MaxJerk": 5,
   "UserUnitsNumerator": 85.678,
   "UserUnitsDenominator": 10000,

@@ -1,68 +1,120 @@
 {
   "Id": 0,
-  "Offset_X": 0.0,
-  "Offset_Y": 0.0,
-  "Offset_Z": 0.0,
-  "Offset_H": 0.0,
+  "Offsets": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
   "ParkParameters": {
-    "G27_M125": [ 0, 0, 10, 5, 600, 30, 30 ],
-    "Purge": [ 20, 1, 10, 5, 600, 50, 30 ],
+    "G27_M125": [ 30, 0, 3, 5, 600, 30, 30 ],
+    "Purge": [ 0, 0, 3, 5, 600, 30, 30 ],
     "Door": [ 20, 1, 150, 5, 600, 50, 30 ],
     "Bellows": [ 100, 250, 200, 0, 50, 5, 30 ]
   },
-  "G27_P0_1_Z": 3.0,
+  "G27_P0_1_Z": 6.5,
   "TouchSensorPort": "A",
   "TouchSensorInputNum": 8,
   "HozzleSafetyInputNum": 5,
-  "HozzleSafetyOutputNum": 1,
+  "HozzleSafetyCloseOutputNum": 1,
   "HozzleSafetyOpenOutputNum": 2,
-  "OffsetRTD_101": 0,
-  "OffsetRTD_103": 0,
-  "GainRTD_101": 1000,
-  "GainRTD_103": 1000,
+  "OffsetRTD": [
+    -75,
+    -115
+  ],
+  "GainRTD": [
+    1000,
+    1000
+  ],
   "HozzleKp": 250,
   "HozzleKi": 1000,
   "HozzleKd": 4,
   "HozzleFFW": 214,
   "WipePositions": {
-    "Blade": [ 9.2, 17.2 ],
-    "Brush": [ 12, 20 ],
-    "Both": [ 14, 20 ]
+    "Blade": [
+      24.5,
+      5
+    ],
+    "Brush": [
+      24.5,
+      5
+    ],
+    "Both": [
+      24.5,
+      5
+    ]
   },
   "WipeFeedrates": {
-    "Blade": 300,
-    "Brush": 300,
-    "Both": 400
+    "Blade": 150.0,
+    "Brush": 150.0,
+    "Both": 150.0
   },
   "WipeMovements": {
     "Blade": [
-      [ 9, -6 ],
-      [ -9, 0 ],
-      [ 9, 0 ],
-      [ 0, -16 ],
-      [ 0, 16 ],
-      [ 9, -6 ]
+      [
+        -9.0,
+        -1.0
+      ],
+      [
+        -8.0,
+        7.5
+      ]
+
     ],
     "Brush": [
-      [ -7, 0 ],
-      [ 5, 0 ],
-      [ -5, 0 ],
-      [ 0, 10 ],
-      [ 0, -10 ],
-      [ 0, 12 ]
+      [
+        -19.5,
+        -1.0
+      ],
+      [
+        -8.0,
+        30.0
+      ],
+      [
+        -19.5,
+        12.0
+      ],
+      [
+        -8.0,
+        20.0
+      ]
     ],
     "Both": [
-      [ -8, 0 ],
-      [ 5, 0 ],
-      [ -5, 0 ],
-      [ 0, 10 ],
-      [ 0, -10 ],
-      [ 0, 14 ]
+      [
+        -9.0,
+        -1.0
+      ],
+      [
+        -8.0,
+        7.5
+      ],
+      [
+        -19.5,
+        30.0
+      ],
+      [
+        -8.0,
+        7.5
+      ]
     ]
   },
   "MappingXStart": 100,
   "MaxExtruderErrorMMDefault": 130.0,
-  "MaxExtruderErrorMMPrinting": 50.0,
+  "MaxExtruderErrorMMPrinting": 130.0,
   "Hozzle_CTE_Num": 5,
-  "Hozzle_CTE_Den": 10000
+  "Hozzle_CTE_Den": 10000,
+  "TriggerDistance": 0.0,
+  "BedXLimits": [
+    0.0,
+    750.0
+  ],
+  "BedYLimits": [
+    0.0,
+    500.0
+  ],
+  "CalibrationStartPoints": [
+    326.5,
+    6.02,
+    7
+  ]
 }

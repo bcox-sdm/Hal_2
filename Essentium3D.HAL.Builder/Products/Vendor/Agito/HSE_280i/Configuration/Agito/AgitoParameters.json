@@ -1,13 +1,3 @@
 {
-  "DisableBulkSegments": false,
-  "CalibrationSensorPort": "C",
-  "CalibrationSensorInput": 5,
-  "BuildVolumeLights1Port": "A",
-  "BuildVolumeLights1Output": 1,
-  "BuildVolumeLights2Port": "A",
-  "BuildVolumeLights2Output": 2,
-  "VaccumBedPort": "C",
-  "VaccumBedOutput": 2,
-  "PressureSensorPort": "A",
-  "PressureSensorInput": 5
+  "DisableBulkSegments": false
 }

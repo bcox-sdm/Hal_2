@@ -7,9 +7,9 @@
   "MaxJerk": 5,
   "UserUnitsNumerator": 1,
   "UserUnitsDenominator": 1000,
-  "HomePosition": 900.0,
+  "HomePosition": 906.5,
   "MinPositionLimit": 150.0,
-  "MaxPositionLimit": 905.0,
-  "JumpVelocity": 15.0,
+  "MaxPositionLimit": 907.4,
+  "JumpVelocity": 7.5,
   "HomeSensorInput": 5
 }

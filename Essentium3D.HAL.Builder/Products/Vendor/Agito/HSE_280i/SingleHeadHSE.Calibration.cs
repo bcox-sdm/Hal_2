@@ -175,7 +175,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.MinPositionLimit = BedParameters.MinZ;
 
             // Move to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeedToBeFixed);
+            _currentToolhead.Z.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -185,8 +185,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
 
             // Move to XY start postion
-            _currentToolhead.X.MoveAbsolute(position: BedParameters.RoughTouchPosition[0], speed: BedParameters.RoutineXYSpeedToBeFixed);
-            _currentToolhead.Y.MoveAbsolute(position: BedParameters.RoughTouchPosition[1], speed: BedParameters.RoutineXYSpeedToBeFixed);
+            _currentToolhead.X.MoveAbsolute(position: BedParameters.RoughTouchPosition[0], speed: BedParameters.RoutineXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: BedParameters.RoughTouchPosition[1], speed: BedParameters.RoutineXYSpeed);
 
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
@@ -220,7 +220,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             double sample = GetTouchSample();
 
-            Z1.MoveAbsolute(BedParameters.SafeDistanceToBeFixed, BedParameters.RoutineZSpeedToBeFixed);
+            Z1.MoveAbsolute(BedParameters.SafeDistance, BedParameters.RoutineZSpeed);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)

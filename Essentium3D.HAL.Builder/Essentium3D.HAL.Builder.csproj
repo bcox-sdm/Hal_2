@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Products\Vendor\Agito\Domain\ConfigurationFiles\SyncBedParameters.json" />
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\AgitoParameters.json" />
@@ -117,6 +118,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Products\Vendor\Agito\Domain\ConfigurationFiles\Features\" />
+    <Folder Include="Products\Vendor\Agito\HSE_280i\Configuration\Features\" />
     <Folder Include="Products\Vendor\Agito\HSE_280i\Domain\" />
   </ItemGroup>
 
