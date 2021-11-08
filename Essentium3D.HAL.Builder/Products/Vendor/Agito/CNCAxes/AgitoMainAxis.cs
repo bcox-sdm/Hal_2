@@ -28,8 +28,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         {
             HomeSensor = new DigitalInput(this, configuration.HomeSensorInput);
             HomePosition = configuration.HomePosition;
-            MaxPositionLimit = configuration.MaxPositionLimit;
-            MinPositionLimit = configuration.MinPositionLimit;
             ID = axisId;
         }
 

@@ -33,6 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 
         public Messenger Create(string configurationPropertiesFile)
         { 
+
             MessagingConfiguration configuration = JsonConvert.DeserializeObject<MessagingConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
             return new Messenger(configuration);

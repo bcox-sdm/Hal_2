@@ -8,8 +8,8 @@
   "UserUnitsNumerator": 1,
   "UserUnitsDenominator": 1000,
   "HomePosition": 0.0,
-  "MinPositionLimit": -5.0,
+  "MinPositionLimit": -1.46,
   "MaxPositionLimit": 500.0,
-  "JumpVelocity": 15.0,
+  "JumpVelocity": 7.5,
   "HomeSensorInput": 5
 }

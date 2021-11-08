@@ -21,9 +21,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
         public static object BEAST_MODE_PARAMS = "BeastModeParameters.json";
         public static string BED_MAP_RESULTS = "BedMapResults.json";
         public static string BED_LEVEL_POINTS = "BedLevelPoints.json";
-        public static object VACUUM_BED_CONFIG = "VacuumBed.json";
-        public static object CALIBRATION_SENSOR_CONFIG = "CalibrationSensor.json";
-        public static object BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLights.json";
+        public static object VACUUM_BED_CONFIG = "VacuumBedConfig.json";
+        public static object CALIBRATION_SENSOR_CONFIG = "CalibrationSensorConfig.json";
+        public static object BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLightsConfig.json";
         
         public static string TOOLHEAD_N(int t) => $"T{t}.json";
         public static string TOOLHEAD_0 = "T0.json";

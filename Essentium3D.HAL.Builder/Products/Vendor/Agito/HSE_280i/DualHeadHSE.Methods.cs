@@ -165,7 +165,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Parking T1");
 
             Logger.WriteLine($"Moving Z down");
-            Z1.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeedToBeFixed);
+            Z1.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeed);
             while (Z1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)
@@ -175,8 +175,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
-            T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedParameters.RoutineXYSpeedToBeFixed);
-            T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedParameters.RoutineXYSpeedToBeFixed);
+            T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedParameters.RoutineXYSpeed);
+            T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
                 if (_mreCalibration.WaitOne(100) == false)

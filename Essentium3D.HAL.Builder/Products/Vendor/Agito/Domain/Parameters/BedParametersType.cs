@@ -72,19 +72,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
         /// Bed Safe distance before starting bed routines (Not include Bed Mapping and ABL)
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double SafeDistanceToBeFixed { get; set; }
+        public double SafeDistance { get; set; }
 
         /// <summary>
         /// Default XY Speed for Bed Routines
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double RoutineXYSpeedToBeFixed { get; set; }
+        public double RoutineXYSpeed { get; set; }
 
         /// <summary>
         /// Default Z Speed for Bed Routines
         /// </summary>
         [JsonProperty(Required = Required.Always)]
-        public double RoutineZSpeedToBeFixed { get; set; }
+        public double RoutineZSpeed { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

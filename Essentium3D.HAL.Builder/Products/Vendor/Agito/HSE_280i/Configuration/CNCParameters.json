@@ -5,13 +5,20 @@
   "VerticalAcceleration": 1000.0,
   "VerticalDeceleration": 1000.0,
   "VerticalJerk": 6.0,
-  "AgitoInternalFeedRateOverride": 100,
+  "HomingXYSpeed": 100.0,
   "ApplyJumpVelocity": true,
-  "HomingXYSpeed": 100,
-  "CopyModeXOffset": [ 0, 400 ],
-  "MirrorModeCenter": 450,
+  "AgitoInternalFeedRateOverride": 100,
+  "CopyModeXOffset": [
+    0.0,
+    400.0
+  ],
   "UseDecelSmoothing": true,
   "DecelSmoothingLookBack": 15,
-  "UseSmoothLookAhead": false,
-  "AccelRatio_SmoothLookAhead": 0.5
+  "UseSmoothLookAhead": true,
+  "AccelRatio_SmoothLookAhead": 0.5,
+  "MirrorModeCenter":450,
+  "ToolHeadSafeDistance": 150,
+  "PrintLoopPeriod": 500,
+  "ComputerBufferSize": 10000,
+  "StreamBufferSize": 50
 }
