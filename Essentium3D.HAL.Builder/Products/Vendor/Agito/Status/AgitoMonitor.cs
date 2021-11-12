@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Interfaces;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,7 +27,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         List<List<IStatusItemBase>> _messengersItemsList = new List<List<IStatusItemBase>>();
         List<string> _BulkMessageList = new List<string>();
 
-
         public AgitoMonitor(List<Messenger> messengers, int refreshTime)
         {
             _messengers = messengers;
@@ -48,9 +48,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         private void Timer_Elapsed(object sender, ElapsedEventArgs e)
         {
             _Timer.Stop();
+
             if (_Stopped || _messengers.Any(m => !m.IsConnected))
                 return;
-
 
             UpdateStatusItems();
             OnCycleEnded();
@@ -66,7 +66,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             SplitListInMessengers();
             CreateBulkMessage();
         }
-
 
         internal abstract void CreateAgitoStatusItems();
 
@@ -98,18 +97,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
                     string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
                     string[] results = response.Split('>');
                     List<IStatusItemBase> items = _messengersItemsList[i];
+
                     for (int j = 0; j < results.Length; j++)
                     {
                         items[j].Update(int.Parse(results[j]));
                     }
-                }
-                );
+                });
             }
             catch (Exception ex)
             {
                 Logger.WriteLine("Error on Update Status: " + ex.Message);
             }
         }
-
     }
 }

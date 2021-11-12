@@ -18,8 +18,48 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
     public class AgitoEventHandler : AgitoMonitor, IHAL_EventHandler
     {
-        #region Interface Properties
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *      
+         *      Undervoltage Errors:
+         *      
+         *      NOT RELEVANT    X
+         *      UnderVoltage	1
+         *      Normal	        0
+         *      
+         *      Errors                 X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+         *      HIGH V T0 Fuse	        1	1	X   X   X   X   X   X	0	0	0
+         *      HIGH V T1 Fuse          X   X   X   X	1	1	X   X	0	0	0
+         *      HIGH V General Fuse	1	1	0	0	1	1	0	0	0	0	0   0
+         *      
+         *		
+         */
+        #endregion Description
 
+        #region Members
+
+        private readonly List<AgitoToolhead> _toolHeads;
+        private readonly List<Axis> _syncAxes;
+        private readonly List<Controller> _controllers;
+        private readonly IProduct _product;
+        private double[] _jamTimerStart = new double[] { 0, 0 };
+        private bool _latchNonCritialError;
+        private bool _latchCritialError;
+        private CNC _cnc;
+
+        #endregion Members
+
+        #region Properties
+
+        public event EventHandler<HAL_EventArgs> NonCriticalEvent;
+        public event EventHandler<HAL_EventArgs> CriticalEvent;
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; private set; } = new List<IToolHeadAlarms>();
         public List<IControllerAlarm> ControllerAlarmList { get; private set; } = new List<IControllerAlarm>();
         public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
@@ -30,21 +70,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         public string Location { get; private set; }
         public string EventMessage { get; private set; }
 
-        #endregion
+        #endregion Properties
 
-        // Product variables
-        private readonly List<AgitoToolhead> _toolHeads;
-        private readonly List<Axis> _syncAxes;
-        private CNC _cnc;
-        private readonly List<Controller> _controllers;
-        private readonly IProduct _product;
-        private double[] _jamTimerStart = new double[] { 0, 0 };
-        private readonly BeastModeParametersType _beastModeParameters;
+        #region Constructor
 
-        public event EventHandler<HAL_EventArgs> NonCriticalEvent;
-        public event EventHandler<HAL_EventArgs> CriticalEvent;
-
-        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration, BeastModeParametersType beastModeParameters) : base(messengers, configuration.EventRefreshPeriod)
+        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration) : base(messengers, configuration.EventRefreshPeriod)
         {
             Configuration = configuration;
             _toolHeads = toolheads;
@@ -52,46 +82,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _product = product;
             _syncAxes = syncAxes;
             _cnc = controllers[0].CNCA;
-            //Assign delegate
             OnCycleEnded = CheckSystem;
             _beastModeParameters = beastModeParameters;
             Build();
         }
 
-        internal override void CreateAgitoStatusItems()
-        {
-            // ToolHead Alarms
-            foreach (AgitoToolhead toolHead in _toolHeads)
-            {
-                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead, toolHead.ID == HSE_ToolHeadID.T0);
-                ToolHeadAlarmsList.Add(toolHeadAlarms);
-                agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-            }
+        #endregion Constructor
 
-            // Controller Alarms
-            foreach (Controller controller in _controllers)
-            {
-                AgitoControllerAlarms controllerAlarm = new AgitoControllerAlarms(controller);
-                ControllerAlarmList.Add(controllerAlarm);
-                agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
-            }
+        #region Methods
 
-            // Sync Axes Alarms
-            SyncAxesAlarms = new AgitoSyncAxesAlarms(_syncAxes);
-            agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
-
-            PeripheralsAlarms = new AgitoPeripheralsAlarms(_product);
-            agitoStatusItems.AddRange((PeripheralsAlarms as AgitoPeripheralsAlarms).CreateStatusList());
-        }
+        #region Public
 
         public string ReportVendorSpecificError()
         {
-            StringBuilder sb = new StringBuilder();
+            var sb = new StringBuilder();
+
             ToolHeadAlarmsList.ForEach(t => sb.Append(t.ReportVendorError()));
             ControllerAlarmList.ForEach(c => sb.Append(c.ReportVendorError()));
+
             sb.Append(SyncAxesAlarms.ReportVendorError());
             sb.Append(PeripheralsAlarms.ReportVendorError());
+
             return sb.ToString();
         }
 
@@ -100,11 +111,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             Events = HSE_Events.NO_EVENT;
             _latchNonCritialError = false;
             _latchCritialError = false;
-            ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms) t)._jamCounterActivated = false);
+            ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms)t)._jamCounterActivated = false);
         }
-
-        private bool _latchNonCritialError;
-        private bool _latchCritialError;
 
         /// <summary>
         /// Trigger Non Critical Event
@@ -122,13 +130,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
-
         /// <summary>
         /// Trigger Critical Event
         /// </summary>
         /// <param name="error"></param>
         public virtual void OnCriticalErrorEvent(HAL_EventArgs args)
         {
+            // JJF -- Can we do something like this later? 
+            // JJF -- if (args.HasEvent(EventCode) && !DisableEvents) 
+
             if ((args.Event & ~DisableEvents) != HSE_Events.NO_EVENT)
             {
                 if (!_latchCritialError)
@@ -186,6 +196,53 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
+        internal void ClassifyEventAndExecute(HSE_Events events, Action criticalErrorAction, Action nonCriticalErrorAction)
+        {
+            bool isCriticalEvent = (events & HSE_Events.CRITICAL_EVENT) != HSE_Events.NO_EVENT;
+            bool isNonCriticalEvent = (events & HSE_Events.NON_CRICITAL_EVENT) != HSE_Events.NO_EVENT;
+            if (isCriticalEvent)
+            {
+                criticalErrorAction();
+                return;
+            }
+            if (isNonCriticalEvent)
+            {
+                nonCriticalErrorAction();
+                return;
+            }
+        }
+
+        internal override void CreateAgitoStatusItems()
+        {
+            // ToolHead Alarms
+            foreach (AgitoToolhead toolHead in _toolHeads)
+            {
+                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+                AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead, toolHead.ID == HSE_ToolHeadID.T0);
+                ToolHeadAlarmsList.Add(toolHeadAlarms);
+                agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+            }
+
+            // Controller Alarms
+            foreach (Controller controller in _controllers)
+            {
+                AgitoControllerAlarms controllerAlarm = new AgitoControllerAlarms(controller);
+                ControllerAlarmList.Add(controllerAlarm);
+                agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
+            }
+
+            // Sync Axes Alarms
+            SyncAxesAlarms = new AgitoSyncAxesAlarms(_syncAxes);
+            agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
+
+            PeripheralsAlarms = new AgitoPeripheralsAlarms(_product);
+            agitoStatusItems.AddRange((PeripheralsAlarms as AgitoPeripheralsAlarms).CreateStatusList());
+        }
+
+        #endregion Public
+
+        #region Private
+
         /// <summary>
         /// Main function to validate system and create Alarms
         /// </summary>
@@ -198,7 +255,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             {
                 if (thAlarm.isAxisError)
                 {
-                    if(thAlarm.isAxisCriticalError)
+                    if (thAlarm.isAxisCriticalError)
                     {
 
                         Events |= HSE_Events.AXES_CRITICAL_ERRORS;
@@ -215,7 +272,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                     }
                 }
 
-                if(((thAlarm as AgitoToolHeadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
+                if (((thAlarm as AgitoToolHeadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
                 {
                     Events |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                     Location = $"ToolHead {thAlarm.ID}.Extruder ";
@@ -233,7 +290,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
                 if (_jamTimerStart[(int)thAlarm.ID] == 0)
                 {
-                    if(thAlarm.JammingCounter.Value > 0)
+                    if (thAlarm.JammingCounter.Value > 0)
                         _jamTimerStart[(int)thAlarm.ID] = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
                 }
                 else
@@ -247,7 +304,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                             StringBuilder sb = new StringBuilder();
                             sb.Append($"Extruder {thAlarm.ID}");
                             Location = sb.ToString();
-                            ((AgitoToolHeadAlarms) thAlarm)._jamCounterActivated = true;
+                            ((AgitoToolHeadAlarms)thAlarm)._jamCounterActivated = true;
                             sbMessage.AppendLine("Jam Detected");
                         }
                         //Restart Timer
@@ -261,7 +318,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             if (SyncAxesAlarms.isAxisError)
             {
                 Events |= HSE_Events.SYNC_AXES_ERROR;
-                Location = $"{((SyncAxesAlarms.Z2_Errors != HSE_AxisErrorCodes.NO_ERROR)? "": "Z2 Axis, ")}" +
+                Location = $"{((SyncAxesAlarms.Z2_Errors != HSE_AxisErrorCodes.NO_ERROR) ? "" : "Z2 Axis, ")}" +
                     $"{((SyncAxesAlarms.Z3_Errors != HSE_AxisErrorCodes.NO_ERROR) ? "" : "Z3 Axis")}";
                 sbMessage.AppendLine(SyncAxesAlarms.ReportVendorError());
             }
@@ -275,7 +332,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
             foreach (IControllerAlarm controller in ControllerAlarmList)
             {
-                if(controller.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR)
+                if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
                     Events |= HSE_Events.USER_PROGRAM_ERROR;
                     Location = $"Controller {controller.ID}";
@@ -289,7 +346,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 }
             }
 
-            if(PeripheralsAlarms.VacuumBed.Value && PeripheralsAlarms.PressureSensor.Value )
+            if (PeripheralsAlarms.VacuumBed.Value && PeripheralsAlarms.PressureSensor.Value)
             {
                 Events |= HSE_Events.VACUUM_BED_PRESSURE;
                 Location = $"Vacuum Bed";
@@ -310,7 +367,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 sbMessage.AppendLine("Check High Voltage Fuse on Chamber board");
             }
 
-            if (CheckSafetySystem() )
+            if (CheckSafetySystem())
             {
                 Events |= HSE_Events.SAFETY_SYSTEM;
                 Location = "Lid or Door";
@@ -343,40 +400,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 () => { OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); });
         }
 
-        internal void ClassifyEventAndExecute(HSE_Events events, Action criticalErrorAction, Action nonCriticalErrorAction)
-        {
-            bool isCriticalEvent = (events & HSE_Events.CRITICAL_EVENT) != HSE_Events.NO_EVENT;
-            bool isNonCriticalEvent = (events & HSE_Events.NON_CRICITAL_EVENT) != HSE_Events.NO_EVENT;
-            if(isCriticalEvent)
-            {
-                criticalErrorAction();
-                return;
-            }
-            if(isNonCriticalEvent)
-            {
-                nonCriticalErrorAction();
-                return;
-            }
-        }
-
-        #region Undervoltage Errors
-
-
-        //  NOT RELEVANT    X
-        //  UnderVoltage	1
-        //  Normal	        0
-
-
-
-        //  Errors                 X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
-        //  HIGH V T0 Fuse	        1	1	X   X   X   X   X   X	0	0	0
-        //  HIGH V T1 Fuse          X   X   X   X	1	1	X   X	0	0	0
-        //  HIGH V General Fuse	1	1	0	0	1	1	0	0	0	0	0   0
-
         /// <summary>
         /// Checks for High Voltage Fuse Error Logic
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// Undervoltage Errors:
+        /// 
+        /// NOT RELEVANT    X
+        /// UnderVoltage	1
+        /// Normal	        0
+        /// 
+        /// Errors                 X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        /// HIGH V T0 Fuse	        1	1	X   X   X   X   X   X	0	0	0
+        /// HIGH V T1 Fuse          X   X   X   X	1	1	X   X	0	0	0
+        /// HIGH V General Fuse	1	1	0	0	1	1	0	0	0	0	0   0
+        /// </remarks>
         private FuseError CheckHighVoltageFuseError()
         {
             FuseError fuseError = FuseError.NO_FUSE_ERROR;
@@ -399,14 +437,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return fuseError;
         }
 
-
-        //  Errors             X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
-        //  Chamber Fuse	    0	0	X   X	0	0	X   X	1	1	1
-
         /// <summary>
         /// Check for Chamber Board Fuse Error
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// Errors             X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        /// Chamber Fuse	    0	0	X   X	0	0	X   X	1	1	1
+        /// </remarks>
         private bool CheckChamberBoard()
         {
             bool isChamberFuse = true;
@@ -424,14 +461,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         }
 
-
-        //     Errors              X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
-        //     Safety system	    1	1	0	0	1	1	0	0	1	1	1
-
         /// <summary>
         /// Check for Safety System error based on Voltage Errors
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// Errors              X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        /// Safety system	    1	1	0	0	1	1	0	0	1	1	1
+        /// </remarks>
         private bool CheckSafetySystem()
         {
             bool isSafetySystem = true;
@@ -450,14 +486,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return isSafetySystem;
         }
 
-
-        //  Errors     X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
-        //  Estop	    1   1	1	1	1	1	1	1	1	1	1
-
         /// <summary>
         /// Check E Stop error based on Voltage Errors
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// Errors     X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        /// Estop	    1   1	1	1	1	1	1	1	1	1	1
+        /// </remarks>
         private bool CheckEStop()
         {
             bool isEstop = true;
@@ -476,7 +511,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return isEstop;
         }
 
-
         //     Errors              X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
         //     MID V T0 Fuse	    0	0	1	1	X	X	X   X   X   X   X
         //     MID V T1 Fuse	    X	X	X   X	0	0	1	1	X   X   X
@@ -485,7 +519,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// <summary>
         /// Checks for High Voltage Fuse Error Logic
         /// </summary>
-        /// <returns></returns>
+        /// <remarks>
+        /// Errors              X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
+        /// MID V T0 Fuse	    0	0	1	1	X	X	X   X   X   X   X
+        /// MID V T1 Fuse	    X	X	X   X	0	0	1	1	X   X   X
+        /// MID V General Fuse	0	0	1	1	0	0	1	1	X   X   X
+        /// </remarks>
         private FuseError CheckMidVoltageFuseError()
         {
             FuseError fuseError = FuseError.NO_FUSE_ERROR;
@@ -506,8 +545,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return fuseError;
         }
 
+        #endregion Private
 
-        #endregion
-
+        #endregion Methods
     }
 }

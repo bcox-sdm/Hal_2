@@ -1,0 +1,116 @@
+﻿using System.Collections.Generic;
+using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
+using System.Threading;
+using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Domain;
+using MathNet.Numerics.LinearAlgebra;
+
+
+// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
+namespace Essentium3D.HAL.Builder.Interfaces
+{
+    /// <summary>
+    /// The absolute most basic/fundamental parameters common to all machines. 
+    /// </summary>
+    public interface IProductBase
+    {
+        /// <summary>
+        /// Returns the index of the current active toolhead
+        /// JJF -- do we need id and current tool head obj? Whats the difference between active and current? 
+        /// </summary>
+        int ActiveToolHeadId { get; set; }
+        /// <summary>
+        /// List that contains all the toolheads of the product
+        /// </summary>
+        List<IToolHeadHSE> ToolHeads { get; }
+        /// <summary>
+        /// Returns current activated ToolHead
+        /// </summary>
+        IToolHeadHSE CurrentToolHead { get; }
+        /// <summary>
+        /// Return the feedrate of the machine
+        /// </summary>
+        double Feedrate { get; }
+        /// <summary>
+        /// Performs a system validation and throws an exception in the case of an error
+        /// </summary>
+        void CheckSystem();
+        /// <summary>
+        /// Connects program with product
+        /// </summary>
+        void Connect();
+        /// <summary>
+        /// Disconnect program from product
+        /// </summary>
+        void Disconnect();
+        /// <summary>
+        /// Home all main access from the product
+        /// JJF -- Rename to Home()
+        /// </summary>
+        bool HomeAll();
+        /// <summary>
+        /// Disable all axes from product
+        /// </summary>
+        void DisableAll();
+        /// <summary>
+        /// Routine to initialize the machine
+        /// JJF -- Rename to initialize()
+        /// </summary>
+        void PrepareMachine();
+        /// <summary>
+        /// Enable all axis from the product
+        /// JJF -- rename to enable()
+        /// </summary>
+        void EnableAll();
+        /// <summary>
+        /// Reset Product Axes
+        /// JJF -- Needs some work before moving to base
+        /// </summary>
+        void ResetAxes();
+        /// <summary>
+        /// Abort All axis routine, first stop later disable
+        /// </summary>
+        void AbortAll();
+        /// <summary>
+        /// Stop all axis without disabling
+        /// </summary>
+        void StopAll();
+        /// <summary>
+        /// Load the default home positions
+        /// </summary>
+        void SetHomePositions();  // TODO: Moving into homeAll and refactor.
+        /// <summary>
+        /// Routine to move to a point
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <param name="z"></param>
+        /// <param name="safeZFirst"></param>
+        void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
+        /// <summary>
+        /// Stop the specified Axis
+        /// </summary>
+        /// <param name="axisId"></param>
+        void StopAxis(HSE_AxisID axisId);  // TODO: Refactor/removal
+        /// <summary>
+        /// Returns true if one axis is in error state
+        /// </summary>
+        /// <returns></returns>
+        bool CheckAxesErrors(); // JJF -- Difference between Checksystem??? Can we get rid of this later? Works as a property as well: HasAxisError
+        /// <summary>
+        /// Recover printer
+        /// </summary>
+        void Recover();
+        /// <summary>
+        /// Get initial IPrinterImage to pass to IPrinterMethods
+        /// for completion
+        /// </summary>
+        object GetStatus();
+        /// <summary>
+        /// Reset the latched axes error flag
+        /// </summary>
+        void ResetLatchedErrors();
+    }
+}

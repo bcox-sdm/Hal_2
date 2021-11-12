@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
@@ -43,7 +44,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
 
-            _product.PushPrintState();
+            if (_product is IAgitoProduct)
+            {
+                (_product as IAgitoProduct).PushPrintState();
+            }
+            else
+            {
+                throw new Exception("Failed to pause. Product is not an Agito Product.");
+            }
+
             Logger.WriteLine("State Saved");
 
             // Some sleeps around the stop to settle the motors

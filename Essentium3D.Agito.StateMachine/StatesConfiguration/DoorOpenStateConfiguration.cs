@@ -85,19 +85,19 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void TouchTask()
         {
-            Logger.WriteLine($"Open Door Touch Sensor Check Started {_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value}");
+            Logger.WriteLine($"Open Door Touch Sensor Check Started {_product.ToolHeadStatusList[0].TouchSensor.Value}");
 
             // loop while the sensor is false, we haven't exited the state (critical error or abort), or done it already
-            while (!_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value && !_exited && !ActiveTouchDone)
+            while (!_product.ToolHeadStatusList[0].TouchSensor.Value && !_exited && !ActiveTouchDone)
             {
                 Thread.Sleep(100);
             }
-            if (_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value)
+            if (_product.ToolHeadStatusList[0].TouchSensor.Value)
             {
                 ActiveTouchDone = true;
             }
 
-            Logger.WriteLine($"Open Door Touch Sensor Check Done {_product.StatusHandler.ToolHeadStatusList[0].TouchSensor.Value}");
+            Logger.WriteLine($"Open Door Touch Sensor Check Done {_product.ToolHeadStatusList[0].TouchSensor.Value}");
         }
 
 
@@ -111,7 +111,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Thread.Sleep(2000);
 
-            _product.RecoverMachine();
+            _product.Recover();
             _product.ResetLatchedErrors();
             _product.CheckSystem();
 

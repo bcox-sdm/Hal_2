@@ -1,29 +1,42 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using System;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
-using MathNet.Numerics.LinearAlgebra;
-using MathNet.Numerics.LinearAlgebra.Double;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Numerics;
 using System.Threading;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.ModelLibrary;
+using MathNet.Numerics.LinearAlgebra;
+using MathNet.Numerics.LinearAlgebra.Double;
+using System.Numerics;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class SingleHeadHSE : IProduct
+    public abstract class SingleHeadCalibration : SingleHeadHseBase
     {
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *      JJF -- Question: Does the product need to expose ALL of this functionality or is there some simplified interface we can use here? 
+         *      JJF -- For example, IProduct.Calibrate(), IsCalibrated(), Recalibrate(), etc. 
+         *      JJF  -- Later split into ToolheadCal, BedMapping, and SynchronizeBed classes. Let's talk about it in detail later. 
+         */
+        #endregion Description
         #region Private Members
         private double _totalProbeSamples = 1;
         private double _currentProbeSample = 0;
@@ -35,6 +48,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         protected ManualResetEvent _mreCalibration = new ManualResetEvent(true);
         #endregion Private Members
+
+        #region Members
 
         #region Public Members
 
@@ -60,7 +75,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Events
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
+        private double _totalProbeSamples = 1;
+        private double _currentProbeSample = 0;
+        private double _totalCalibrationStages = 1;
+        private double _currentCalibrationStage = 0;
+        private double _totalHeadsCalibrating = 1;
+        private double _currentHeadCalibrating = 0;
+        private string resultsDir = "";
+        #endregion Members
 
+        #region Properties
         #endregion Events
 
 
@@ -68,26 +92,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _mreCalibration.Reset();
 
-            // Reset position limits if aborted.
-            SetDefaultLimits();
+        public int ABLIndex;
 
-            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T0, false);
-            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T1, false);
-            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, false);
-        }
+        public double ABLLastSample;
 
-        public void StartTouchRoutine(int toolHead = -1)
-        {
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
+        public FileWatcherList<GoToPoint> ABLPoints = new FileWatcherList<GoToPoint>();
 
-                string location = "Start Touch Routine";
-                string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
-                return;
-            }
+        public FileWatcherList<Iteration> ABLIterations = new FileWatcherList<Iteration>();
 
+        public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
@@ -97,24 +110,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
-        public double GetTouchSample(int toolHead = -1)
-        {
+        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z1.ConvertToUserUnits(Controller0.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
-        }
+        #endregion Properties
 
-        public void StartCalibrationTouchRoutine()
-        {
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
+        #region Constructor
 
-                string location = "Start Cal Touch Routine";
-                string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
-                return;
-            }
 
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
@@ -124,16 +125,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
-        public bool GetIsTouchActive(int toolHead = -1)
-        {
+        #endregion Constructor
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Messenger0.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
-        }
+        #region Events
 
-        public double GetCalibrationTouchSample() => Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
 
-        public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller0.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL);
 
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. Single sample in center of bed to compensate the offset from homing
@@ -245,7 +241,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
-        public virtual void StartABL()
+        public virtual void AutoBedLevel()
         {
             if (!IsSynchronized)
             {
@@ -1030,8 +1026,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             List<double[]> adjustedBmResults = Transform_ABL_Pnts(planeNorm, screwCrdnts, bmResults, B0);
         }
 
-        List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts,
-                                          List<double[]> bmPoints, double B0)
+        /// <summary>
+        /// Transform ALB Prints
+        /// </summary>
+        /// <param name="planeNorm"></param>
+        /// <param name="screwCrdnts"></param>
+        /// <param name="bmPoints"></param>
+        /// <param name="B0"></param>
+        /// <returns></returns>
+        protected List<double[]> Transform_ABL_Pnts(double[] planeNorm, List<double[]> screwCrdnts, List<double[]> bmPoints, double B0)
         {
             BedLeveler bl = new BedLeveler();
 
@@ -1437,7 +1440,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="bedMapData"></param>
         /// <param name="decayThirdDim"></param>
         /// <returns></returns>
-        List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
+        protected List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
         {
             // Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
             List<double> errMapList = bedMapData.ToList();
@@ -1777,8 +1780,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
-        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord,
-            double increment, int n, double sensorDiameter, double minZ = -1, int toolHead = -1)
+        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord, double increment, int n, double sensorDiameter, double minZ = -1, int toolHead = -1)
         {
             (double startX, double startY, double startZ) = startCord;
 
@@ -2407,5 +2409,120 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
         }
+
+        /// <summary>
+        /// StartTouchRoutine
+        /// </summary>
+        /// <param name="toolHead"></param>
+        public void StartTouchRoutine(int toolHead = -1)
+        {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Touch Routine";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            Logger.WriteLine($"Starting Touch Routine");
+            Z1.Enable();
+            Controller0.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller0.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller0.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        /// <summary>
+        /// GetTouchSample
+        /// </summary>
+        /// <param name="toolHead"></param>
+        /// <returns></returns>
+        public double GetTouchSample(int toolHead = -1)
+        {
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            return Z1.ConvertToUserUnits(Controller0.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
+        }
+
+        /// <summary>
+        /// StartCalibrationTouchRoutine
+        /// </summary>
+        public void StartCalibrationTouchRoutine()
+        {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Cal Touch Routine";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
+            Logger.WriteLine($"Starting Touch Routine");
+            Z1.Enable();
+            Controller0.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller0.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller0.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        /// <summary>
+        /// GetIsTouchActive
+        /// </summary>
+        /// <param name="toolHead"></param>
+        /// <returns></returns>
+        public bool GetIsTouchActive(int toolHead = -1)
+        {
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            return Messenger0.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
+        }
+
+        /// <summary>
+        /// GetCalibrationTouchSample
+        /// </summary>
+        /// <returns></returns>
+        public double GetCalibrationTouchSample()
+        {
+            return Z1.ConvertToUserUnits(Controller0.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
+        }
+
+        /// <summary>
+        /// GetCalibrationTouchSource
+        /// </summary>
+        /// <returns></returns>
+        public TriggerSourceType GetCalibrationTouchSource()
+        {
+            return (TriggerSourceType)(object)Controller0.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL);
+        }
+
+        #endregion Public
+
+        #region Protected
+
+
+
+        #endregion Protected
+
+        #region Private
+
+        private double GetCalibrationStatus()
+        {
+            return ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
+        }
+
+        #endregion Private
+
+        #endregion Methods
+
+        #region Nested
+
+
+
+        #endregion Nested
     }
 }

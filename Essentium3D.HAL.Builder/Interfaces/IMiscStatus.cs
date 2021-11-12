@@ -2,14 +2,8 @@
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IMiscStatus : IStatus
+    public interface IMiscStatus : IStatus, IIoStatus
     {
-        IStatusItem<bool> CalibrationSensor { get; }
-
-        IStatusItem<bool> BuildVolumeLights1 { get; }
-
-        IStatusItem<bool> BuildVolumeLights2 { get; }
-
         IStatusItem<bool> MCodeBedRequest { get; }
 
         IStatusItem<int> MCodeBedSetPoint { get; }

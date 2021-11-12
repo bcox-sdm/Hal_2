@@ -60,7 +60,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.Set(false));
 
             // Recover
-            _product.RecoverMachine();
+            _product.Recover();
             _product.ResetLatchedErrors();
             Thread.Sleep(500);
             Logger.WriteLine("In Recovery OnExit");

@@ -154,13 +154,21 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 bool segmentsRemain = true;
                 bool isPrinting = true;
+
                 while (isPrinting)
                 {
                     try
                     {
                         if (segmentsRemain)
                         {
-                            segmentsRemain = _product.FillBuffer(1000);
+                            if (_product is IAgitoProduct)
+                            {
+                                segmentsRemain = (_product as IAgitoProduct).FillBuffer(1000);
+                            }
+                            else
+                            {
+                                throw new Exception("Failed to print. Product is not an Agito Product.");
+                            }
                         }
 
                         Logger.WriteLine($"{_product.ReportPrintProgress()}");
@@ -194,6 +202,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         {
                             _machine.Fire(MainTrigger.NonCriticalError);
                         }
+
                         Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
                     }
                     else

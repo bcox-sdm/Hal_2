@@ -14,6 +14,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <DebugType>full</DebugType>
     <DebugSymbols>true</DebugSymbols>
+    <NoWarn>1701;1702;IDE0008</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -123,6 +124,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Controllers\" />
     <Folder Include="Products\Vendor\Agito\HSE_280i\Domain\" />
   </ItemGroup>
 

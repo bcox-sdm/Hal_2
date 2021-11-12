@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IDigitalOutput
+    public interface IDigitalOutput : IDigitalIo
     {
         void Set(bool state);
         void Toggle();

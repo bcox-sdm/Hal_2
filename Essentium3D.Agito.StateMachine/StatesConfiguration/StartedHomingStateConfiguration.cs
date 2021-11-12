@@ -53,7 +53,15 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     !thAlarm1.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
                 {
                     Logger.WriteLine("Commutating Axes");
-                    _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+
+                    if (_product is IAgitoProduct)
+                    {
+                        (_product as IAgitoProduct).CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                    }
+                    else
+                    {
+                        throw new Exception("Failed to home. Product is not an Agito Product.");
+                    }
 
                     while (((DualHeadHSE)_product).IsCommutating)
                     {

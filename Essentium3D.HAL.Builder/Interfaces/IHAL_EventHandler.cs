@@ -34,6 +34,5 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void ValidateVersions();
         string ReportVendorSpecificError();
         void ClearLatchedErrors();
-
     }
 }

@@ -4,33 +4,34 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
     public class AgitoMiscStatus : IMiscStatus
     {
-        public IStatusItem<bool> CalibrationSensor { get; private set; }
-        public IStatusItem<bool> BuildVolumeLights1 { get; private set; }
-        public IStatusItem<bool> BuildVolumeLights2 { get; private set; }
-        public IStatusItem<bool> MCodeBedRequest { get; private set; }
-        public IStatusItem<int> MCodeBedSetPoint { get; private set; }
-        public IStatusItem<bool> MCodeIR1Request { get; private set; }
-        public IStatusItem<int> MCodeIR1SetPoint { get; private set; }
-        public IStatusItem<bool> MCodeIR2Request { get; private set; }
-        public IStatusItem<int> MCodeIR2SetPoint { get; private set; }
-        public IStatusItem<bool> MCodeFFRequest { get; private set; }
-        public IStatusItem<int> MCodeFFSetPoint { get; private set; }
-        public IStatusItem<int> MCodeFFPotSetPoint { get; private set; }
+        public IStatusItem<bool> CalibrationSensor { get; private set; }    
+        public IStatusItem<bool> BuildVolumeLights1 { get; private set; }   
+        public IStatusItem<bool> BuildVolumeLights2 { get; private set; }   
+        public IStatusItem<bool> MCodeBedRequest { get; private set; }      // Alexi -- Move to own interface
+        public IStatusItem<int> MCodeBedSetPoint { get; private set; }      // Alexi -- Move to own interface
+        public IStatusItem<bool> MCodeIR1Request { get; private set; }      // Alexi -- Move to own interface
+        public IStatusItem<int> MCodeIR1SetPoint { get; private set; }      // Alexi -- Move to own interface
+        public IStatusItem<bool> MCodeIR2Request { get; private set; }      // Alexi -- Move to own interface
+        public IStatusItem<int> MCodeIR2SetPoint { get; private set; }      // Alexi -- Move to own interface
+        public IStatusItem<bool> MCodeFFRequest { get; private set; }       // Alexi -- Move to own interface
+        public IStatusItem<int> MCodeFFSetPoint { get; private set; }       // Alexi -- Move to own interface
+        public IStatusItem<int> MCodeFFPotSetPoint { get; private set; }    // Alexi -- Move to own interface
 
         public IStatusItem<LoggerState> LoggerState { get; private set; }
 
         private List<Messenger> _messengers;
         private readonly IProduct _product;
 
-        public AgitoMiscStatus(List<Messenger> messengers, IProduct product)
+        public AgitoMiscStatus(List<Messenger> messengers)
         {
+            _product = DataManager.Instance.Product;
             _messengers = messengers;
-            _product = product;
         }
 
         public List<IStatusItemBase> CreateStatusList()

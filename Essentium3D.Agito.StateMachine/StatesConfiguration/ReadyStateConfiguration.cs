@@ -40,7 +40,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             
             try
             {
-                _product.RecoverMachine();
+                _product.Recover();
                 _product.CheckSystem();
 
                 if (_product.IsPrinting)

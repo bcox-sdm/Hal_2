@@ -203,7 +203,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public IPrinterStatus GetStatus()
         {
-            IMiscStatus miscStatus = _product.StatusHandler.MiscStatus;
+            IMiscStatus miscStatus = _product.MiscStatus;
             IPeripheralsAlarms peripheralsAlarms = _product.HAL_EventHandler.PeripheralsAlarms;
             PrinterStatus im = new PrinterStatus();
 

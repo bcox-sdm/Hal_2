@@ -132,7 +132,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
-
         /// <summary>
         /// Downloads RTD parameters to controller
         /// </summary>

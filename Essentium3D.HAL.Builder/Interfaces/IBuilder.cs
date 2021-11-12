@@ -17,6 +17,5 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void CreateCncAxes();
         void CreateToolHead();
         void CreatePeripherals();
-
     }
 }

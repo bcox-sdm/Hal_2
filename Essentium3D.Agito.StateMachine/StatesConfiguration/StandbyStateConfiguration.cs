@@ -55,7 +55,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
 
             try
             {
-                _product.RecoverMachine();
+                _product.Recover();
                 _product.CheckSystem();
             }
             catch (Exception ex)

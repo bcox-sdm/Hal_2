@@ -10,7 +10,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
     public class AgitoPeripheralsAlarms : IPeripheralsAlarms
     {
-
         public IStatusItem<bool> PressureSensor { get; private set; }
 
         public IStatusItem<bool> VacuumBed { get; private set; }

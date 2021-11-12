@@ -12,7 +12,6 @@ namespace Essentium3D.HAL.Builder.Domain
     [Flags]
     public enum HSE_Events
     {
-
         NO_EVENT = 0,
         USER_ABORT = 1 << 0,
         E_STOP = 1 << 1,
