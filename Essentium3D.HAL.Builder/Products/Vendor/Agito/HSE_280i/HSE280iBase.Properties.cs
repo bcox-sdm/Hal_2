@@ -23,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class SingleHeadHseBase : HseBase
+    public abstract partial class HSE280iBase : HseBase
     {
 
         #region IMPORTED FROM HSE_BASE
@@ -35,7 +35,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// BedStatus
         /// </summary>
-        public ISyncBedStatus BedStatus { get; private set; }
+        public ISyncBedStatus SyncBedStatus { get; private set; }
 
         /// <summary>
         /// Bed Axes
@@ -117,7 +117,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #endregion IMPORTED FROM HSE_BASE
 
-        public bool IsSynchronized => Messenger103.GetRegister<bool>(Controller102_Registers.AXES_SYNCHRONIZE_Z);
+        public bool IsSynchronized => Messenger103.GetRegister<bool>(Controller103_Registers.AXES_SYNCHRONIZE_Z);
 
         public bool up101Done { get; internal set; }
 
@@ -128,7 +128,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public string FileName { get; set; }
 
 
-        public double TopoDisipationDistance { get => BedMapParameters.ZTopoDisipationPos; set => BedFindParameters.ZTopoDisipationPos = value; }
+        public double TopoDisipationDistance { get => BedMappingParameters.ZTopoDisipationPosition; set => BedMappingParameters.ZTopoDisipationPosition = value; }
 
 
         public override bool IsHoming

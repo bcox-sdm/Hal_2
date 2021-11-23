@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Essentium3D.HAL.Builder.Interfaces
 {
     /// <summary>
-    /// Represents the state schema of the machine. <seealso cref="IHSE280_StatusHandler"/>.
+    /// Represents the state schema of the machine. <seealso cref="IHSE280_StatusMonitor"/>.
     /// </summary>
     /// <remarks>JJF -- Remove product-specific peripherals.</remarks>
     public interface IMachineStatus

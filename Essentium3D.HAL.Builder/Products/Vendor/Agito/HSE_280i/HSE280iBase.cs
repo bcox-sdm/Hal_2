@@ -23,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class SingleHeadHseBase : HseBase
+    public abstract partial class HSE280iBase : HseBase
     {
         #region Description
         /*
@@ -42,7 +42,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
 
         #region Members
-        protected ManualResetEvent _mreCalibration = new ManualResetEvent(true);
+        protected ManualResetEvent _mreRoutines = new ManualResetEvent(true);
         protected Stopwatch _trendStopWatch = new Stopwatch();
         protected GcodeSegmentStreamer _gcodeSegmentStreamer;
         protected int _gcodeTotal = 0;
@@ -56,7 +56,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Constructor
 
-        public SingleHeadHseBase()
+        public HSE280iBase()
         {
 
         }

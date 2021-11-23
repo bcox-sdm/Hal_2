@@ -10,19 +10,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProductDepricated
     {
-        /// <summary>
-        /// Contains the product parameters
-        /// </summary>
-        ProductParametersType ProductParameters { get; set; } // Alexi no HMI or SM ref but wont build, see why.
-        /// <summary>
-        /// Contains the machine parameters
-        /// </summary>
-        MachineParametersType MachineParameters { get; set; }
-
-        /// <summary>
-        /// Contains the BedFind parameters
-        /// </summary>
-        BedFindParametersType BedFindParameters { get; set; }
 
         // -------------------------------------------
         // JJF -- AMC style needs to go away? 

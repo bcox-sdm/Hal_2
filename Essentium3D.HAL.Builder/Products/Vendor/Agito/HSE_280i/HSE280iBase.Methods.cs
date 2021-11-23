@@ -19,13 +19,16 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.ErrorHandler;
 using System.Text;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class SingleHeadHseBase : HseBase
+    public abstract partial class HSE280iBase : HseBase
     {
 
         #region Public
@@ -77,13 +80,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void SyncAxes_Enable()
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
         }
 
         public void SyncAxes_Disable()
 
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
+            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
             Logger.WriteLine($"Disabling Sync Axes...");
             SyncAxes_WaitDeSync();
         }
@@ -93,7 +96,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void SyncAxes_Home()
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_HOME_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers.AXES_HOME_Z}", ON_OFF.ON);
         }
 
         /// <summary>
@@ -101,12 +104,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void SyncAxes_Reset()
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_RESET_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers.AXES_RESET_Z}", ON_OFF.ON);
             //TODO: Remove while loop
             Logger.WriteLine($"Resetting Sync Axes...");
             Task task = Task.Run(() =>
             {
-                while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller103.GetRegister<bool>($"{Controller102_Registers.AXES_RESET_Z}"))
+                while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller103.GetRegister<bool>($"{Controller103_Registers.AXES_RESET_Z}"))
                 {
                     Thread.Sleep(100);
                 }
@@ -128,8 +131,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
         {
             //TODO: Replace for configuration files
-            Controller103.SetRegister<int>(Controller102_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
-            Controller103.SetRegister<int>(Controller102_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
+            Controller103.SetRegister<int>(Controller103_Registers.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
+            Controller103.SetRegister<int>(Controller103_Registers.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
             Logger.WriteLine($"Applying Sync Axes Offsets...");
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
             {
@@ -139,9 +142,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void SyncAxes_Abort()
         {
-            if (Controller103.GetRegister<bool>(Controller102_Registers.AXES_HOME_Z))
+            if (Controller103.GetRegister<bool>(Controller103_Registers.AXES_HOME_Z))
                 SynchronizedAxes.ForEach(a => a.Abort());
-            Controller103.SetRegister<ON_OFF>($"{Controller102_Registers.AXES_ABORT_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers.AXES_ABORT_Z}", ON_OFF.ON);
         }
 
         /// <summary>
@@ -174,10 +177,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
 
 
-            IHSE280_StatusHandler status = StatusHandler;
-            IToolHeadStatus statusToolHead = StatusHandler.ToolHeadStatusList[ActiveToolHeadId];
-            ICNCStatus statusCNC = StatusHandler.CNCStatus;
-            ISyncBedStatus statusBed = StatusHandler.BedStatus;
+            IHSE280_StatusMonitor status = _statusMonitor as IHSE280_StatusMonitor;
+            IToolHeadStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
+            ICNCStatus statusCNC = CNCStatus;
+            ISyncBedStatus statusBed = SyncBedStatus;
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
@@ -338,10 +341,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             bool syncedHomeFlag = false;
             if (!SyncBedParameters.SkipSyncedHome)
             {
-                _mreCalibration.Set();
+                _mreRoutines.Set();
 
                 Z1.SetPositionLimits(0, 10000);
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                 {
                     return false;
                 }
@@ -358,7 +361,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 while (Z1.IsInMotion)
                 {
-                    if (_mreCalibration.WaitOne(100) == false)
+                    if (_mreRoutines.WaitOne(100) == false)
                     {
                         return false;
                     }
@@ -388,18 +391,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                                 Logger.WriteLine("Waiting for Z to stop");
                             }
 
-                            if (_mreCalibration.WaitOne(100) == false)
+                            if (_mreRoutines.WaitOne(100) == false)
                             {
                                 return false;
                             }
                         }
-                        if (_mreCalibration.WaitOne(100) == false)
+                        if (_mreRoutines.WaitOne(100) == false)
                         {
                             return false;
                         }
                     }
                 }
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                 {
                     return false;
                 }
@@ -440,14 +443,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     Logger.WriteLine("Waiting for axes to stop");
                 }
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                 {
                     HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return false;
                 }
             }
 
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
             {
                 HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                 return false;
@@ -520,16 +523,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Reset();
             HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
-        }
-
-
-        /// <summary>
-        /// Reloads the MachineParameters settings from JSON file
-        /// </summary>
-        public void ReloadBedParameters()
-        {
-            BedParameters = JsonConvert.DeserializeObject<BedParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
-            SyncBedParameters = JsonConvert.DeserializeObject<SyncBedParametersType>(File.ReadAllText($"{featuresPath}{HSEFileNames.SYNC_BED_PARAMS}"));
         }
 
         /// <summary>
@@ -777,7 +770,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="refreshRate"> In milliseconds </param>
         public void StartRefreshData(int refreshRate = 0)
         {
-            StatusHandler.Start();
+            _statusMonitor.Start();
             HAL_EventHandler.Start();
         }
 
@@ -1002,9 +995,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             this.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
 
         }
-
-        public bool up101Done { get; internal set; }
-        public bool up103Done { get; internal set; }
 
         public void LoadUserProgram(string upPath101, string upPath103)
         {
