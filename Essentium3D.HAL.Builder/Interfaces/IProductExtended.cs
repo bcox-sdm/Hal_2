@@ -57,7 +57,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Starts the rough touch Routine
         /// </summary>
-        void ZHomeRoughTouch();  // Not currently in any HMI for this branch but is in the 240
+        void BedHomeRoughTouch();  // Not currently in any HMI for this branch but is in the 240
         /// <summary>
         /// Start Logging Data
         /// </summary>

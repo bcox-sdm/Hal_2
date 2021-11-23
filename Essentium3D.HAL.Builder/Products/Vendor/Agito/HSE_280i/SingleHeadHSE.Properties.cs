@@ -6,6 +6,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -73,7 +74,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Status Properties
 
-        public IHSE280_StatusHandler StatusHandler { get; set; }
+        public AgitoStatusHandler StatusHandler { get; set; }
+
 
         public IHAL_EventHandler HAL_EventHandler { get; set; }
 
@@ -126,7 +128,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool IsAborted { get; private set; }
         public bool IsChecking { get; private set; }
 
-        public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller102_Registers.AXES_SYNCHRONIZE_Z);
+        public bool IsSynchronized => Messenger2.GetRegister<bool>(Controller103_Registers.AXES_SYNCHRONIZE_Z);
 
         public bool IsABLActive { get; internal set; }
 

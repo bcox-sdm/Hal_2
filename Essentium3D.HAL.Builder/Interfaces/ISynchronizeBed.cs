@@ -24,17 +24,16 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         void SyncAxes_Reset();
         /// <summary>
-        /// Starts Auto Bed Level Routine  DEPRECATED
-        /// </summary>
-        void AutoBedLevel();
-        /// <summary>
         /// Starts Auto Bed Level Routine
         /// </summary>
         void AutoBedLevel(bool runOnce = false);  // TODO: Rename to StartABL and get rid of orignal StartABL
+        //TODO: JM: Ask Alexi, Commented to build
+        /*
         /// <summary>
         /// Starts Bed Mapping Routine in grid based on config file. DEPRECATED
         /// JJF -- Not common to all FDM. Remove later
         /// </summary>
         void BedMappingWithABL(int toolHead = 0, bool shortZStart = false, bool skipABLandDataTrans = false); // Rename to Bedmapping and set skipABLandDataTrans to default as true 
+        */
     }
 }

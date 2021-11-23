@@ -141,10 +141,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             H0.Reg_MinLimit = new Register(Controller101_Registers.TEMPERATURE_MIN_LIMIT_H0);
             H0.Reg_Temperature = new Register(Controller101_Registers.TEMPERATURE_H0);
             H0.Reg_TemperatureReference = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
-            H0.Reg_Kp = new Register(Controller102_Registers.KP_H0);
-            H0.Reg_Ki = new Register(Controller102_Registers.KI_H0);
-            H0.Reg_Kd = new Register(Controller102_Registers.KD_H0);
-            H0.Reg_FFW = new Register(Controller102_Registers.FEED_FORWARD_COMPENSATION_H0);
+            H0.Reg_Kp = new Register(Controller103_Registers.KP_H0);
+            H0.Reg_Ki = new Register(Controller103_Registers.KI_H0);
+            H0.Reg_Kd = new Register(Controller103_Registers.KD_H0);
+            H0.Reg_FFW = new Register(Controller103_Registers.FEED_FORWARD_COMPENSATION_H0);
             H0.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H0);
             H0.SetRegisters();
 

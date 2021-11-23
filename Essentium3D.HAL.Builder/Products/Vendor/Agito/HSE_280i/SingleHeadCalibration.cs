@@ -791,8 +791,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private void ReportZOffsets()
         {
             Logger.WriteLine($"Z1 Position: {Z1.Position }");
-            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller103.GetRegister<int>(Controller102_Registers.OFFSET_Z2))}");
-            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller102_Registers.OFFSET_Z3))}");
+            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers.OFFSET_Z2))}");
+            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers.OFFSET_Z3))}");
         }
 
         /// <summary>
@@ -801,8 +801,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="z_offsets"></param>
         public void ApplyZOffsets(double[] z_offsets)
         {
-            double currentZ2offset = Z2.ConvertToUserUnits(Controller103.GetRegister<int>(Controller102_Registers.OFFSET_Z2));
-            double currentZ3offset = Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller102_Registers.OFFSET_Z3));
+            double currentZ2offset = Z2.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers.OFFSET_Z2));
+            double currentZ3offset = Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers.OFFSET_Z3));
 
             //Update Bed and Sync Bed Parameters
             BedParameters.HomePosition += Math.Round(z_offsets[0], 3);

@@ -53,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected Register _safeToolHeadDistance;
         protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
         protected AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
-        internal StatusMonitor _statusMonitor { get; private set; }
+        internal StatusMonitor _statusMonitor { get;  set; }
 
         #endregion Members
 

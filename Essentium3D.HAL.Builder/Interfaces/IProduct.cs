@@ -12,35 +12,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
     {
 
     }
-    #region Parameters
-        /// <summary>
-        /// Contains the User parameters
-        /// </summary>
-        UserParametersType UserParameters { get; set; }
-        /// <summary>
-        /// Contains the Calibration parameters
-        /// </summary>
-        CalibrationParametersType CalibrationParameters { get; set; }
-        /// <summary>
-        /// Contains parameters related to Print Bed
-        /// </summary>
-        BedParametersType BedParameters { get; set; }
-
-        /// <summary>
-        /// Contains parameters related to Mapping algorithms
-        /// </summary>
-        BedMappingParametersType BedMappingParameters { get; set; }
-
-        /// <summary>
-        /// Contains parameters related to CNC print routine
-        /// </summary>
-        CNCParametersType CNCParameters { get; set; }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        BedMapResultsType BedMapResults { get; set; }
-        #endregion
 
     public interface IHse280Peripherals : IPeripheralsBase
     {

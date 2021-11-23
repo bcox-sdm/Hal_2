@@ -22,12 +22,15 @@ namespace Essentium3D.HAL.Builder.Data
             _product = product ?? throw new ArgumentNullException($"{typeof(IProduct).Name} cannot be null.");
         }
 
+        //TODO: JM: //Commented to Build
+        /*
         private DataManager GetDataManager()
         {
             if (_instance == null)
             {
-                _instance = new DataManager()
+                _instance = new DataManager(); // Need to pass argument to ctor
             }
         }
+        */
     }
 }

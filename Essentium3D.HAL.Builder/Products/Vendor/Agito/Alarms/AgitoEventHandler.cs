@@ -53,6 +53,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         private bool _latchNonCritialError;
         private bool _latchCritialError;
         private CNC _cnc;
+        private BeastModeParametersType _beastModeParameters;
 
         #endregion Members
 
@@ -74,7 +75,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         #region Constructor
 
-        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration) : base(messengers, configuration.EventRefreshPeriod)
+        public AgitoEventHandler(List<Controller> controllers, List<AgitoToolhead> toolheads, List<Messenger> messengers, List<Axis> syncAxes, IProduct product, EventParametersType configuration, BeastModeParametersType beastModeParameters) : base(messengers, configuration.EventRefreshPeriod)
         {
             Configuration = configuration;
             _toolHeads = toolheads;

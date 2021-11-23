@@ -133,10 +133,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="temp"></param>
         void SetHeaterTemp(double temp);  // TODO: Refactor/Removal
 
-        /// <summary>
-        /// Halt all motion from the product
-        /// </summary>
-        void StopAll();
 
         /// <summary>
         /// Disable current active heater

@@ -14,8 +14,28 @@ namespace Essentium3D.HAL.Builder.Interfaces
     /// <summary>
     /// The absolute most basic/fundamental parameters common to all machines. 
     /// </summary>
-    public interface IProductBase
+    interface IProductBase
     {
+        /// <summary>
+        /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
+        /// </summary>
+        CNCParametersType CNCParameters { get; set; }
+
+        /// <summary>
+        /// AgitoParameters
+        /// </summary>
+        AgitoParametersType AgitoParameters { get; }
+
+        /// <summary>
+        /// UserParameters
+        /// </summary>
+        UserParametersType UserParameters { get; set; }
+
+        /// <summary>
+        /// Contains all parameters related to bed control
+        /// </summary>
+        BedParametersType BedParameters { get; set; }
+
         /// <summary>
         /// Returns the index of the current active toolhead
         /// JJF -- do we need id and current tool head obj? Whats the difference between active and current? 
