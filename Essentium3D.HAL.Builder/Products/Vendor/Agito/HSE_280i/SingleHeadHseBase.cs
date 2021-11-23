@@ -84,13 +84,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         internal Messenger Messenger103 { get; set; }
 
-        public static void Messenger103_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"MessageErrorEvent_103: {error}");
-            Logger.WriteLine("-----------------------------");
-
-        }
-
         // TODO: Replace with Alexis new Mcode list
         /// <summary>
         /// MiscStatus

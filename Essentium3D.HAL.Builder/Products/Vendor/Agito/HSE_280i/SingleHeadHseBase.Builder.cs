@@ -19,6 +19,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -27,39 +28,34 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// </summary>
     public abstract partial class SingleHeadHseBase : HseBase
     {
-        /// <summary>
-        /// Calls the build sequence to configure the product from the configuration files
-        /// </summary>
-        public void Build()
-        {
-            CreateConfigurations();
-            CreateCommunicationPorts();
-            CreateAxes();
-            CreateAxesList();
-            CreateControllers();
-            CreateCncAxes();
-            CreatePeripherals();
-            CreateToolHead();
-            CreateStatus();
-        }
+
+
+        private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
 
         /// <summary>
         /// Method to load the Messenger modules
         /// </summary>
-        public virtual void CreateCommunicationPorts()
+        public override void CreateCommunicationPorts()
         {
             Messenger101 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
 
-            //Messenger0.MessageErrorEvent += _OnAgitoError;
-            //Messenger103.MessageErrorEvent += _OnAgitoError;
+            Messenger103 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_103}");
+            Messenger103.MessageErrorEvent += Messenger103_MessageErrorEvent;
+
+        }
+
+        public static void Messenger103_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent_103: {error}");
+            Logger.WriteLine("-----------------------------");
 
         }
 
         /// <summary>
         /// Method to load the axis parameters and link them to the messenger
         /// </summary>
-        public virtual void CreateAxes()
+        public override void CreateAxes()
         {
             X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X0}", Messenger101); //X xml configuration file
             Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y0}", Messenger101); //Y xml configuration file
@@ -69,7 +65,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z2 = AxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z2}", Messenger103); //Z2 xml configuration file
             Z3 = AxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z3}", Messenger103); //Z3 xml configuration file
 
-            // Messenger0 is the CNC messenger
+            // Messenger101 is the CNC messenger
             // Messenger103 is the default messenger used by non-cnc mode
             H0 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H0}", Messenger103, Messenger101); //H xml configuration file
         }
@@ -77,7 +73,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Populates the lists of axes: Controller#Axes, MainAxes, SynchronizedAxes, Heaters and Extruders.
         /// </summary>
-        public virtual void CreateAxesList()
+        public override void CreateAxesList()
         {
             Controller101Axes = new List<Axis> { X0, Y0, Z1, E0 };
             Controller103Axes = new List<Axis> { Z2, Z3, H0 };
@@ -92,7 +88,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Create controllers using the axes lists, registers and messenger components
         /// </summary>
-        public virtual void CreateControllers()
+        public override void CreateControllers()
         {
             Controller101 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
             Controller103 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller103Axes, Messenger103);
@@ -102,7 +98,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Create CNC axes: E0, H0
         /// </summary>
-        public virtual void CreateCncAxes()
+        public override void CreateCncAxes()
         {
             E0.CncTarget = new Register(Controller101_Registers.EXTRUDER_TARGET_E0);
             E0.CncKValue = new Register(Controller101_Registers.EXTRUDER_KVALUE_E0);
@@ -134,7 +130,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Create Toolhead using Axis and CNCAxes
         /// </summary>
-        public virtual void CreateToolHead()
+        public override void CreateToolHead()
         {
             T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z1 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
             _toolHeads.Add(T0);
@@ -144,7 +140,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T0);
-            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
             T0.Reg_HozzleCTE_Num = new Register(Controller101_Registers.HOZZLE_CTE_NUM_T0);
             T0.Reg_HozzleCTE_Den = new Register(Controller101_Registers.HOZZLE_CTE_DEN_T0);
 
@@ -156,28 +151,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Create peripherals.
         /// </summary>
-        public virtual void CreatePeripherals()
+        public override void CreatePeripherals()
         {
-            Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == AgitoParameters.CalibrationSensorPort);
-            CalibrationSensor = new DigitalInput(calSensorAxis, AgitoParameters.CalibrationSensorInput);
+            //Configure Calibration Sensor
+            CalibrationSensorConfig calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfig>(($"{featuresPath}{HSEFileNames.CALIBRATION_SENSOR_CONFIG}"));
 
-            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == AgitoParameters.BuildVolumeLights1Port);
-            BuildVolumeLights1 = new DigitalOutput(buildVolumeLights1Port, AgitoParameters.BuildVolumeLights1Output);
+            Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
+            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
-            Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == AgitoParameters.BuildVolumeLights2Port);
-            BuildVolumeLights2 = new DigitalOutput(buildVolumeLights2Port, AgitoParameters.BuildVolumeLights2Output);
+            //Configure Build Volume Lights
+            BuildVolumeLightsConfig bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfig>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
-            Axis vacuumBedPort = Controller101Axes.First(a => a.PortIdChar == AgitoParameters.VaccumBedPort);
-            VacuumBed = new DigitalOutput(vacuumBedPort, AgitoParameters.VaccumBedOutput);
+            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
+            BuildVolumeLights1 = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
 
-            Axis pressureSensorPort = Controller103Axes.First(a => a.PortIdChar == AgitoParameters.PressureSensorPort);
-            PressureAlarm = new DigitalInput(pressureSensorPort, AgitoParameters.PressureSensorInput);
+            Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
+            BuildVolumeLights2 = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
+
+            // Configure Vacuum Bed
+            VacuumBedConfig vacuumConfig = ConfigurationFileManager.LoadConfigurationFile<VacuumBedConfig>(($"{featuresPath}{HSEFileNames.VACUUM_BED_CONFIG}"));
+
+            Axis vacuumBedPort = Controller101Axes.First(a => a.PortIdChar == vacuumConfig.VaccumBedPort);
+            VacuumBed = new DigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);
+
+            Axis pressureSensorPort = Controller103Axes.First(a => a.PortIdChar == vacuumConfig.PressureSensorPort);
+            PressureAlarm = new DigitalInput(pressureSensorPort, vacuumConfig.PressureSensorInput);
         }
 
         /// <summary>
         /// Method to load high level configurations (cnc, machine, product, calibration, etc)
         /// </summary>
-        public virtual void CreateConfigurations()
+        public override void CreateConfigurations()
         {
             Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
             Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.FEATURES_FOLDER}");
@@ -186,24 +190,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
             UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
             CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames.CALIBRATION_PARAMS}"));
-            //BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
+            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
             BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
-            //BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
-            //BedLevelPoints = ConfigurationFileManager.LoadConfigurationFile<BedLevelPointsType>(($"{configFilePath}{HSEFileNames.BED_LEVEL_POINTS}"));
+            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+            BedLevelPoints = ConfigurationFileManager.LoadConfigurationFile<BedLevelPointsType>(($"{configFilePath}{HSEFileNames.BED_LEVEL_POINTS}"));
             BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>(($"{featuresPath}{HSEFileNames.BEAST_MODE_PARAMS}"));
-            //SyncBedParameters = ConfigurationFileManager.LoadConfigurationFile<SyncBedParametersType>(($"{featuresPath}{HSEFileNames.SYNC_BED_PARAMS}"));
+            SyncBedParameters = ConfigurationFileManager.LoadConfigurationFile<SyncBedParametersType>(($"{featuresPath}{HSEFileNames.SYNC_BED_PARAMS}"));
 
         }
 
         /// <summary>
         /// Create status
         /// </summary>
-        public virtual void CreateStatus()
+        public override void CreateStatus()
         {
 
             StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
 
-            _statusMonitor = new base.StatusMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
+            _statusMonitor = new StatusMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
             foreach (AgitoToolhead toolHead in _toolHeads)
             {
                 AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
@@ -212,19 +216,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            CNCStatus = new AgitoCNCStatus(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
+            _statusMonitor.agitoStatusItems.AddRange((new AgitoCNCStatus(Controller101)).CreateStatusList());
 
-            //SyncBedStatus = new AgitoBedStatus(_syncAxes);
-            //agitoStatusItems.AddRange((SyncBedStatus as AgitoBedStatus).CreateStatusList());
+            _statusMonitor.agitoStatusItems.AddRange((new AgitoSyncBedStatus(SynchronizedAxes)).CreateStatusList());
 
             //MiscStatus = new AgitoMiscStatus(_messengers, _product);
             //agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
-            _statusHandler = new StatusMonitor(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this);
 
             EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
-            HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters);
+            //TODO: JM: Restructure EventHandler to avoid using IProduct as parameter
+            //HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters);
         }
     }
 }

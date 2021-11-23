@@ -344,12 +344,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             CNCStatus = new AgitoCNCStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
-
-            //SyncBedStatus = new AgitoBedStatus(_syncAxes);
-            //agitoStatusItems.AddRange((SyncBedStatus as AgitoBedStatus).CreateStatusList());
-
-            //MiscStatus = new AgitoMiscStatus(_messengers, _product);
-            //agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
         }
 
         #endregion Public
