@@ -12,11 +12,11 @@ using System.Timers;
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
 
-    public class AgitoStatusHandler : AgitoMonitor, IStatusHandler
+    public class AgitoStatusHandler : AgitoMonitor, IHSE280_StatusHandler
     {
         public List<IToolHeadStatus> ToolHeadStatusList { get; private set; } = new List<IToolHeadStatus>();
         public ICNCStatus CNCStatus { get; private set; }
-        public IBedStatus BedStatus { get; private set; }
+        public ISyncBedStatus SyncBedStatus { get; private set; }
         public IMiscStatus MiscStatus { get; private set; }
 
         public StatusParametersType Parameters { get; set; }
@@ -56,8 +56,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
 
             //BedStatus
-            BedStatus = new AgitoBedStatus(_syncAxes);
-            agitoStatusItems.AddRange((BedStatus as AgitoBedStatus).CreateStatusList());
+            SyncBedStatus = new AgitoBedStatus(_syncAxes);
+            agitoStatusItems.AddRange((SyncBedStatus as AgitoBedStatus).CreateStatusList());
 
             MiscStatus = new AgitoMiscStatus(_messengers, _product);
             agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());

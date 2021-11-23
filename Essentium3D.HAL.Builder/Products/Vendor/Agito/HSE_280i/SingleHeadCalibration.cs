@@ -75,13 +75,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Events
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
-        private double _totalProbeSamples = 1;
-        private double _currentProbeSample = 0;
-        private double _totalCalibrationStages = 1;
-        private double _currentCalibrationStage = 0;
-        private double _totalHeadsCalibrating = 1;
-        private double _currentHeadCalibrating = 0;
-        private string resultsDir = "";
         #endregion Members
 
         #region Properties
@@ -92,25 +85,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _mreCalibration.Reset();
 
-        public int ABLIndex;
+            // Reset position limits if aborted.
+            SetDefaultLimits();
 
-        public double ABLLastSample;
+            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T0, false);
+            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T1, false);
+            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, false);
+        }
 
-        public FileWatcherList<GoToPoint> ABLPoints = new FileWatcherList<GoToPoint>();
 
-        public FileWatcherList<Iteration> ABLIterations = new FileWatcherList<Iteration>();
+        public void StartTouchRoutine(int toolHead = -1)
+        {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
 
-        public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
+                string location = "Start Touch Routine";
+                string message = $"Z axis not syncronized.";
+                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
             Z1.Enable();
-            Controller0.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(BedParameters.TouchFastSpeed));
-            Controller0.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(BedParameters.TouchLowSpeed));
-            Controller0.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(BedParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(BedParameters.TouchLowSpeed));
+            Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
-        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
         #endregion Properties
 

@@ -877,7 +877,7 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadStatus statusT0 = _product.ToolHeadStatusList[0];
                 IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
                 ICNCStatus statusCNC = _product.CNCStatus;
-                IBedStatus statusBed = _product.BedStatus;
+                ISyncBedStatus statusBed = _product.BedStatus;
                 IMiscStatus miscStatus = _product.MiscStatus;
 
                 //Alarms

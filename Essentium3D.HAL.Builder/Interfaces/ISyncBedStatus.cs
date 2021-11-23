@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IBedStatus : IStatus
+    public interface ISyncBedStatus : IStatus
     {
         IStatusItem<HomingStatType> HomingStatZ3 { get; }
         IStatusItem<HomingStatType> HomingStatZ2 { get; }

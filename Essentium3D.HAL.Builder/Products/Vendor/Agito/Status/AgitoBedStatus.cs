@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
-    public class AgitoBedStatus : IBedStatus
+    public class AgitoBedStatus : ISyncBedStatus
     {
 
         public IStatusItem<HomingStatType> HomingStatZ3 { get; private set; }
