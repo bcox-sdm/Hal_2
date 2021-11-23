@@ -14,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
     /// <summary>
     /// The absolute most basic/fundamental parameters common to all machines. 
     /// </summary>
-    interface IProductBase
+    public interface IProductBase
     {
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments

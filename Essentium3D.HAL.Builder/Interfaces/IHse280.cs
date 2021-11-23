@@ -5,7 +5,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
     /// Machine parameters specific to the 280. 
     /// // JJF -- Create new ISyncBed interface and move all sync methods there. 
     /// </summary>
-    public interface IHse280 : IProductExtended, ISynchronizeBed
+    public interface IHse280 : IProductExtended, ISynchronizeBed, IHse280Peripherals
     {
 
     }

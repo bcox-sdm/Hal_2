@@ -613,7 +613,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
-            Task.Run(() => _product.BedMappingWithABL(_product.ActiveToolHeadId, true));
+            Task.Run(() => (_product as DualHeadHSE).BedMappingWithABL(_product.ActiveToolHeadId, true));
             //Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
         }
 
@@ -793,7 +793,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine("Preparing Machine...");
                 await Task.Run(() =>
                 {
-                    _product.PrepareMachine();
+                    (_product as DualHeadHSE).PrepareMachine();
                 });
                 Logger.WriteLine("Machine Ready");
             }
@@ -877,7 +877,7 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadStatus statusT0 = _product.ToolHeadStatusList[0];
                 IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
                 ICNCStatus statusCNC = _product.CNCStatus;
-                ISyncBedStatus statusBed = _product.BedStatus;
+                ISyncBedStatus statusBed = _product.SyncBedStatus;
                 IMiscStatus miscStatus = _product.MiscStatus;
 
                 //Alarms
@@ -1153,9 +1153,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine($"Waiting for hozzle to settle at ref temp");
 
-                double refTemp = _product.CalibrationParameters.refTemp;
-                if (_product.ActiveToolHeadId == 1)
-                    refTemp = _product.CalibrationParameters.refTemp1;
+                double refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                 // heat hozzle to reference temp to account for thermal expansion
                 _product.CurrentToolHead.Heater.Enable();

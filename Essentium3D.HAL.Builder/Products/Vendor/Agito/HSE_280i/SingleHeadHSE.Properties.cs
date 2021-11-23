@@ -76,7 +76,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public AgitoStatusHandler StatusHandler { get; set; }
 
-
+        public ISyncBedStatus SyncBedStatus => StatusHandler.SyncBedStatus;
+        public IMiscStatus MiscStatus => StatusHandler.MiscStatus;
         public IHAL_EventHandler HAL_EventHandler { get; set; }
 
         public bool IsMoving
