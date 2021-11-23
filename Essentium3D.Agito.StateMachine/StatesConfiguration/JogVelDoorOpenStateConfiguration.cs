@@ -48,7 +48,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception ex)
             {
                 Logger.WriteLine("Error JogVel State OnEntry");
-                _product.Halt();
+                _product.StopAll();
                 _machine.Fire(MainTrigger.CriticalError);
             }
         }
@@ -58,7 +58,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In JogVel OnExit");
 
             _product.StopAxis(_axisId);
-            _product.Halt();
+            _product.StopAll();
         }
 
     }

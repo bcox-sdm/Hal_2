@@ -149,7 +149,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Halt all motion from the product
         /// </summary>
-        void Halt();
+        void StopAll();
 
         /// <summary>
         /// Disable current active heater

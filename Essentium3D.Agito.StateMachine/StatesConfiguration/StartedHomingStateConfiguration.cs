@@ -82,7 +82,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _product.IsAborted)
                 {
                     Logger.WriteLine("Commutation was not successful!");
-                    _product.Halt();
+                    _product.StopAll();
                     _machine.Fire(MainTrigger.CriticalError);
                     return;
                 }
@@ -129,7 +129,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine("Error OnEntry of Homing Routine");
-                _product.Halt();
+                _product.StopAll();
                 InitialHomeComplete = false;
                 _machine.Fire(MainTrigger.CriticalError);
             }
@@ -139,7 +139,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Started Homing OnExit");
             
-            _product.Halt();
+            _product.StopAll();
         }
     }
 }

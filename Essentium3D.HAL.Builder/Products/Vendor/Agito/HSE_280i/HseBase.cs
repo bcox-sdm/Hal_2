@@ -16,13 +16,15 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using System;
 using Essentium3D.Agito.Domain.Extensions;
 using System.IO;
+using System.Threading;
+using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
-    public abstract class HseBase : IBuilder, IMachineStatus
+    public abstract class HseBase : IBuilder, IProductBase, IMachineStatus
     {
         #region Description
         /*
@@ -49,11 +51,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected List<AgitoToolhead> _toolHeads = new List<AgitoToolhead>();
         protected Register _enableDynamicJogLimits;
         protected Register _safeToolHeadDistance;
-        internal StatusMonitor _statusMonitor { get; set; }
+        protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
+        protected AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
+        internal StatusMonitor _statusMonitor { get; private set; }
 
         #endregion Members
 
         #region Properties
+        public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
+        public IToolHeadHSE CurrentToolHead => _currentToolhead;
+        public  abstract IHAL_EventHandler HAL_EventHandler { get; internal set; }
+
+        public double Feedrate => GetFeedRate();
+
+
+
 
         /// <summary>
         /// Agito controllers used for single head product
@@ -156,7 +168,66 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         protected List<AgitoExtruder> Extruders { get; set; }
 
+        public double XYDistance { get => UserParameters.XYDistance; set => UserParameters.XYDistance = value; }
 
+        public double ZDistance { get => UserParameters.ZDistance; set => UserParameters.ZDistance = value; }
+
+        public double EDistance { get => UserParameters.EDistance; set => UserParameters.EDistance = value; }
+
+        public double XYSpeed { get => UserParameters.XYSpeed; set => UserParameters.XYSpeed = value; }
+
+        public double ZSpeed { get => UserParameters.ZSpeed; set => UserParameters.ZSpeed = value; }
+
+        public double ESpeed { get => UserParameters.ESpeed; set => UserParameters.ESpeed = value; }
+
+        public int ActiveToolHeadId { get; set; }
+
+        public bool IsAborted { get; protected set; }
+
+        public bool IsChecking { get; protected set; }
+        public bool IsMoving
+        {
+            get
+            {
+                var flag = false;
+                _toolHeads.ForEach(t => flag |= t.IsInMotion);
+                return flag;
+            }
+        }
+
+        public bool IsConnected
+        {
+            get
+            {
+                bool connected = true;
+                Controllers.ForEach(c => connected &= c.IsConnected);
+                return connected;
+            }
+        }
+
+        public bool IsPrinting => Controller101.CNCA.CNC_FIFO_MotionStatus == CNCFIFOMotionStatus.IN_MOTION;
+
+        public bool IsCNCPaused => Controller101.CNCA.IsPaused;
+
+        public virtual bool IsHoming
+        {
+            get
+            {
+                bool isHoming = false;
+                _toolHeads.ForEach(t => isHoming |= t.IsHoming);
+                return isHoming;
+            }
+        }
+
+        public virtual bool IsHomeSuccessful
+        {
+            get
+            {
+                bool isHomeSuccessful = true;
+                _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
+                return isHomeSuccessful;
+            }
+        }
 
         #endregion Properties
 
@@ -203,147 +274,299 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Method to load the Messenger modules
         /// </summary>
-        public virtual void CreateCommunicationPorts()
-        {
-            Messenger101 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
-            Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
-
-            //Messenger0.MessageErrorEvent += _OnAgitoError;
-            //Messenger2.MessageErrorEvent += _OnAgitoError;
-
-        }
+        public abstract void CreateCommunicationPorts();
 
         /// <summary>
         /// Method to load the axis parameters and link them to the messenger
         /// </summary>
-        public virtual void CreateAxes()
-        {
-            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X0}", Messenger101); //X xml configuration file
-            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y0}", Messenger101); //Y xml configuration file
-            Z1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z1}", Messenger101); //Z1 xml configuration file
-            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E0}", Messenger101); //E xml configuration file
-
-            // Messenger0 is the CNC messenger
-            // Messenger2 is the default messenger used by non-cnc mode
-            H0 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H0}", Messenger101, Messenger101); //H xml configuration file
-        }
+        public abstract void CreateAxes();
 
         /// <summary>
         /// Populates the lists of axes: Controller#Axes, MainAxes, SynchronizedAxes, Heaters and Extruders.
         /// </summary>
-        public virtual void CreateAxesList()
-        {
-            Controller101Axes = new List<Axis> { X0, Y0, Z1, E0 };
-
-            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z1 };
-
-            Heaters = new List<AgitoHeater> { H0 };
-            Extruders = new List<AgitoExtruder> { E0 };
-        }
+        public abstract void CreateAxesList();
 
         /// <summary>
         /// Create controllers using the axes lists, registers and messenger components
         /// </summary>
-        public virtual void CreateControllers()
-        {
-            Controller101 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
-            Controllers = new List<Controller> { Controller101 };
-        }
+        public abstract void CreateControllers();
 
         /// <summary>
         /// Create CNC axes: E0, H0
         /// </summary>
-        public virtual void CreateCncAxes()
-        {
-            E0.CncTarget = new Register(Controller101_Registers.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(Controller101_Registers.EXTRUDER_KVALUE_E0);
-            E0.CncMotionMode = new Register(Controller101_Registers.EXTRUDER_MOTION_MODE_E0);
-            E0.CncRatio = new Register(Controller101_Registers.EXTRUDER_RATIO_E0);
-            E0.CncSpeed = new Register(Controller101_Registers.EXTRUDER_SPEED_E0);
-            E0.CncSynchronizationEnabled = new Register(Controller101_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
-            E0.JamDetectionCounter = new Register(Controller101_Registers.JAM_DETECTION_COUNTER_E0);
-            E0.SetRegisters();
-
-            H0.Reg_AboveTemperature = new Register(Controller101_Registers.ABOVE_TEMPERATURE_H0);
-            H0.Reg_MaxLimit = new Register(Controller101_Registers.TEMPERATURE_MAX_LIMIT_H0);
-            H0.Reg_MinLimit = new Register(Controller101_Registers.TEMPERATURE_MIN_LIMIT_H0);
-            H0.Reg_Temperature = new Register(Controller101_Registers.TEMPERATURE_H0);
-            H0.Reg_TemperatureReference = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
-            H0.Reg_Kp = new Register(Controller102_Registers.KP_H0);
-            H0.Reg_Ki = new Register(Controller102_Registers.KI_H0);
-            H0.Reg_Kd = new Register(Controller102_Registers.KD_H0);
-            H0.Reg_FFW = new Register(Controller102_Registers.FEED_FORWARD_COMPENSATION_H0);
-            H0.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H0);
-            H0.SetRegisters();
-
-            //Initialize CNC Axes
-            Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
-            Controller101.CNCB.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
-
-        }
+        public abstract void CreateCncAxes();
 
         /// <summary>
         /// Create Toolhead using Axis and CNCAxes
         /// </summary>
-        public virtual void CreateToolHead()
-        {
-            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z1 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
-            _toolHeads.Add(T0);
-            T0._partFan = new SlowPWM(Messenger101,
-                                new Register(Controller101_Registers.PART_FAN_T0_ENABLE),
-                                new Register(Controller101_Registers.PART_FAN_T0_DUTY));
-            T0.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T0);
-            T0.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T0);
-            T0.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T0);
-            T0.Reg_HozzleCTE_Num = new Register(Controller101_Registers.HOZZLE_CTE_NUM_T0);
-            T0.Reg_HozzleCTE_Den = new Register(Controller101_Registers.HOZZLE_CTE_DEN_T0);
-
-            _enableDynamicJogLimits = new Register(Controller101_Registers.ENABLE_DYNAMIC_JOG_LIMITS);
-            _safeToolHeadDistance = new Register(Controller101_Registers.SAFE_TOOLHEAD_DISTANCE);
-
-        }
+        public abstract void CreateToolHead();
 
         /// <summary>
         /// Create peripherals.
         /// </summary>
-        public virtual void CreatePeripherals()
-        {
-        }
+        public abstract void CreatePeripherals();
 
         /// <summary>
         /// Method to load high level configurations (cnc, machine, product, calibration, etc)
         /// </summary>
-        public virtual void CreateConfigurations()
-        {
-            Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
-            Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.FEATURES_FOLDER}");
-
-            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
-            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
-            //BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
-            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
-
-        }
+        public abstract void CreateConfigurations();
 
         /// <summary>
         /// Create status
         /// </summary>
-        public virtual void CreateStatus()
+        public abstract void CreateStatus();
+
+
+        public abstract void SetHomePositions();
+        public abstract void PrepareMachine();
+        public abstract void Recover();
+        public abstract dynamic GetStatus();
+
+        public void ResetLatchedErrors()
         {
-            StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
+            IsAborted = false;
+            HAL_EventHandler.ClearLatchedErrors();
+        }
 
-            _statusMonitor = new StatusMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
-            foreach (AgitoToolhead toolHead in _toolHeads)
+        private double GetFeedRate()
+        {
+            if (IsPrinting)
             {
-                AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
-
-                ToolHeadStatusList.Add(toolHeadStatus);
-                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
+                return Controller101.CNCA.CNC_FIFO_Involved_Axes == CNCMemberAxes.C ? 0 : X0.ConvertToUserUnits(Controller101.CNCA.DPosRef);
             }
 
-            CNCStatus = new AgitoCNCStatus(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
+            return _currentToolhead.Speed;
+        }
+
+        public virtual void AbortAll()
+        {
+            MainAxes.ForEach(a => a.Abort());
+            MainAxes.ForEach(a => a.Disable());
+            Extruders.ForEach(e => e.Abort());
+            Extruders.ForEach(e => e.Disable());
+            Heaters.ForEach(h => h.Disable());
+        }
+
+        public void StopAll()
+        {
+            MainAxes.ForEach(a => a.Stop());
+            Extruders.ForEach(e => e.Stop());
+        }
+        public virtual bool HomeAll()
+        {
+            Z1.Home();
+
+            Thread.Sleep(BedParameters.HomeWait);
+
+            foreach (AgitoMainAxis axis in MainAxes)
+            {
+                if (axis == Z1)
+                {
+                    continue;
+                }
+                axis.Home();
+            }
+
+            int i = 0;
+            while (ToolHeads.Any(t => t.IsInMotion))
+            {
+                i = (i + 1) % 20;
+                if (i == 0)
+                {
+                    Logger.WriteLine("Waiting for axes to stop");
+                }
+            }
+
+
+            // This sets the max limit to the home position + offset, no matter the max limit was before. 
+            // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
+            BedParameters.MaxLimit = Math.Round(BedParameters.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+                                                                                                             // serialize JSON directly to a file
+            string bedParamsPath = $"{configFilePath}{HSEFileNames.BED_PARAMS}";
+            File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedParameters, Formatting.Indented));
+
+            SetDefaultLimits();
+
+            // If home is successful and we get to the end of the routine, return true.
+            return IsHomeSuccessful;
+        }
+
+
+        /// <summary>
+        /// Set all axes back to default axis limits
+        /// restricted XY travel to prevent crossover and machine parameter Z1 values
+        /// </summary>
+        void SetDefaultLimits()
+        {
+            //Set Limits,
+            foreach (AgitoToolhead th in _toolHeads)
+            {
+                th._x.Disable();
+                th._y.Disable();
+                th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
+                th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
+                th._x.Enable();
+                th._y.Enable();
+            }
+
+            SetZLimits(false);
+
+        }
+
+
+        /// <summary>
+        /// Set z limits to hozzle with max offset if in print, this way both heads print.
+        /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle.
+        /// </summary>
+        /// <param name="inPrint"></param>
+        public virtual void SetZLimits(bool inPrint = false)
+        {
+            double zLimitOffset;
+            zLimitOffset = _toolHeads[0].Offsets[2];
+
+            Z1.Disable();
+            Z1.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
+            Z1.Enable();
+        }
+
+        public virtual void EnableAll()
+        {
+            MainAxes.ForEach(a => a.Enable());
+            Extruders.ForEach(e => e.Enable());
+            Heaters.ForEach(h => h.Enable());
+        }
+
+
+        public void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
+        {
+            _currentToolhead.Z.MoveAbsolute(z, ZSpeed);
+            while (safeZFirst & _currentToolhead.Z.IsInMotion)
+            {
+                Thread.Sleep(50);
+                if (IsAborted)
+                {
+                    return;
+                }
+            }
+            if (IsAborted)
+            {
+                return;
+            }
+            _currentToolhead.X.MoveAbsolute(x, XYSpeed);
+            _currentToolhead.Y.MoveAbsolute(y, XYSpeed);
+        }
+
+        public void GroupMoveRelative(MoveRelativeCommand distances)
+        {
+            _currentToolhead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
+            _currentToolhead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
+            _currentToolhead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? this.ZSpeed : distances.ZSpeed);
+        }
+
+        public virtual void DisableAll()
+        {
+            MainAxes.ForEach(a => a.Disable());
+            Extruders.ForEach(a => a.Disable());
+            Heaters.ForEach(a => a.Disable());
+        }
+
+        /// <summary>
+        /// Returns true if there is an Axes in Error State
+        /// </summary>
+        /// <returns></returns>
+        public bool CheckAxesErrors() => Controllers.Any(c => c.AxesError);
+
+        /// <summary>
+        /// Connect to control system
+        /// </summary>
+        public virtual void Connect()
+        {
+            bool successful = true;
+            foreach (Controller controller in Controllers)
+            {
+                successful = controller.Connect();
+                if (!successful)
+                {
+                    (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.COMMUNICATION,
+                        $"Controller {controller.Messenger.IpAddress}",
+                        "Not possible to Connect, Check connection and configuration"));
+                }
+            }
+            if (successful)
+            {
+                if (HAL_EventHandler.Configuration.EnableVersionCheck)
+                {
+                    Logger.WriteLine("\n***** Checking Versions ****");
+                    HAL_EventHandler.ValidateVersions();
+                }
+            }
+            else
+            {
+                Disconnect();
+            }
+        }
+
+
+        /// <summary>
+        /// Disconnect control system
+        /// </summary>
+        public void Disconnect()
+        {
+            _statusMonitor.Stop();
+            HAL_EventHandler.Stop();
+            foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
+            {
+                controller.Disconnect();
+            }
+        }
+
+
+        /// <summary>
+        /// Routine that checks commutation and Errors
+        /// </summary>
+        public void CheckSystem()
+        {
+            IsChecking = true;
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                if (!axis.IsCommutated)
+                {
+                    axis.StartCommutation();
+                    Thread.Sleep(1000);
+                }
+                if (!axis.IsCommutated)
+                    (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
+            }
+
+            ResetAxes();
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                if (!axis.NoFault)
+                    (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
+            }
+            IsChecking = false;
+        }
+
+        /// <summary>
+        /// Reset all axes
+        /// </summary>
+        public virtual void ResetAxes()
+        {
+            MainAxes.ForEach(a => a.Reset());
+            Extruders.ForEach(a => a.Reset());
+            List<bool> heaterEnables = ToolHeadStatusList.Select(th => th.HEnable.Value == ON_OFF.ON).ToList();
+            foreach ((AgitoHeater agitoHeater, bool b) in Heaters.Zip(heaterEnables, (heater, b) => (heater, b)))
+            {
+                agitoHeater.Reset();
+                if (!b)
+                {
+                    agitoHeater.Disable();
+                }
+            }
         }
 
         #endregion Public

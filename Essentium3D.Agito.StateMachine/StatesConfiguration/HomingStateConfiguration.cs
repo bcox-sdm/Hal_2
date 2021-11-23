@@ -79,7 +79,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine("Error OnEntry of Homing Routine");
-                _product.Halt();
+                _product.StopAll();
                 if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
                 {
                     _machine.Fire(MainTrigger.CriticalError);
@@ -93,7 +93,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Homing OnExit");
 
-            _product.Halt();
+            _product.StopAll();
         }
     }
 }

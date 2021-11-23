@@ -91,7 +91,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine("Error OnEntry of BedLevel Routine");
-                _product.Halt();
+                _product.StopAll();
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
@@ -110,7 +110,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 ABLDone = false;
             }
 
-            _product.Halt();
+            _product.StopAll();
         }
     }
 }

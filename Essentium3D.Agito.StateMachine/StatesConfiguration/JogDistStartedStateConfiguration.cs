@@ -72,7 +72,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 Logger.WriteLine("Error JogDistDoorOpen State OnEntry");
                 Logger.WriteLine($"{ex}");
-                _product.Halt();
+                _product.StopAll();
                 _machine.Fire(MainTrigger.CriticalError);
             }
         }
@@ -81,7 +81,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In JogDistDoorOpen OnExit");
 
-            _product.Halt();
+            _product.StopAll();
 
             Thread.Sleep(100);
 

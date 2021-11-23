@@ -52,7 +52,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             }
             else
             {
-                _product.Halt();
+                _product.StopAll();
             }
         }
 

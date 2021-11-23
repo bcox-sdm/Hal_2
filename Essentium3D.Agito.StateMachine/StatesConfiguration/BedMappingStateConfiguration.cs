@@ -62,7 +62,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception ex)
             {
                 Logger.WriteLine($"Error OnEntry of BedLevel Routine {ex}");
-                _product.Halt();
+                _product.StopAll();
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
@@ -74,7 +74,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             Logger.WriteLine("In BedMapping OnExit");
-            _product.Halt();
+            _product.StopAll();
         }
     }
 }

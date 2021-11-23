@@ -89,11 +89,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <param name="z"></param>
         /// <param name="safeZFirst"></param>
         void MoveToPoint(double x, double y, double z, bool safeZFirst = false);
-        /// <summary>
-        /// Stop the specified Axis
-        /// </summary>
-        /// <param name="axisId"></param>
-        void StopAxis(HSE_AxisID axisId);  // TODO: Refactor/removal
+
         /// <summary>
         /// Returns true if one axis is in error state
         /// </summary>
