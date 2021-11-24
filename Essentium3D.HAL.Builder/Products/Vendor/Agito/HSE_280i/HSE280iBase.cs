@@ -39,8 +39,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
          */
         #endregion Description
 
-
-
         #region Members
         protected ManualResetEvent _mreRoutines = new ManualResetEvent(true);
         protected Stopwatch _trendStopWatch = new Stopwatch();

@@ -28,8 +28,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// </summary>
     public abstract partial class HSE280iBase : HseBase
     {
-
-
         private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
 
         /// <summary>
@@ -217,7 +215,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             _statusMonitor.agitoStatusItems.AddRange((new AgitoCNCStatus(Controller101)).CreateStatusList());
-
             _statusMonitor.agitoStatusItems.AddRange((new AgitoSyncBedStatus(SynchronizedAxes)).CreateStatusList());
 
             //MiscStatus = new AgitoMiscStatus(_messengers, _product);
