@@ -229,7 +229,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
             //TODO: JM: Restructure EventHandler to avoid using IProduct as parameter
-            //HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters);
+            //HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters, beastModeParameters);
         }
     }
 }
