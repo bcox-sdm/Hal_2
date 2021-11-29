@@ -61,10 +61,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
+        // Move to IHSEBAse
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; private set; } = new List<IToolHeadAlarms>();
+
+        // Move to IHSEBAse
         public List<IControllerAlarm> ControllerAlarmList { get; private set; } = new List<IControllerAlarm>();
+        // Move to ISyncBed
         public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
+
+        // Move to IHSE280_iPeripherals
         public IPeripheralsAlarms PeripheralsAlarms { get; private set; }
+
+        // Move to HSE_Base
         public EventParametersType Configuration { get; set; }
         public HSE_Events Events { get; private set; }
         public HSE_Events DisableEvents { get; set; }
@@ -83,7 +91,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _product = product;
             _syncAxes = syncAxes;
             _cnc = controllers[0].CNCA;
-            OnCycleEnded = CheckSystem;
+            OnCycleEnded = CheckSystem;  //TODO: JM: Move to HSE280iBAse.Builder.CreateStatus()
             _beastModeParameters = beastModeParameters;
             Build();
         }
@@ -93,7 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         #region Methods
 
         #region Public
-
+        // Move to HSEBase abstract and explicit to HSE280iBAse
         public string ReportVendorSpecificError()
         {
             var sb = new StringBuilder();
@@ -107,6 +115,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return sb.ToString();
         }
 
+
+        // Move to iHSEBase
         public void ClearLatchedErrors()
         {
             Events = HSE_Events.NO_EVENT;
@@ -115,6 +125,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms)t)._jamCounterActivated = false);
         }
 
+
+        // Move to iHSEBase
         /// <summary>
         /// Trigger Non Critical Event
         /// </summary>
@@ -131,6 +143,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
+
+        // Move to iHSEBase
         /// <summary>
         /// Trigger Critical Event
         /// </summary>
@@ -150,6 +164,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
+        // Move to HSEBAse
         /// <summary>
         /// Routine to validate FW and User Programs versions
         /// </summary>
@@ -197,6 +212,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
+        //Move to HSEBAse
         internal void ClassifyEventAndExecute(HSE_Events events, Action criticalErrorAction, Action nonCriticalErrorAction)
         {
             bool isCriticalEvent = (events & HSE_Events.CRITICAL_EVENT) != HSE_Events.NO_EVENT;
@@ -213,6 +229,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             }
         }
 
+        // Remove method and move contect to HSE280iBAse.Build.CreateStatus()
         internal override void CreateAgitoStatusItems()
         {
             // ToolHead Alarms
@@ -244,6 +261,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         #region Private
 
+
+        // Move to HSEBase as abstract and HSE280iBAse as explicit ALL BELOW this line
         /// <summary>
         /// Main function to validate system and create Alarms
         /// </summary>

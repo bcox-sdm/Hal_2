@@ -96,14 +96,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// ToolHeadStatusList
         /// </summary>
-        public List<IToolHeadStatus> ToolHeadStatusList { get; private set; } = new List<IToolHeadStatus>();
+        public List<IToolHeadStatus> ToolHeadStatusList { get; protected set; } = new List<IToolHeadStatus>();
 
 
 
         /// <summary>
         /// CNCStatus
         /// </summary>
-        public ICNCStatus CNCStatus { get; private set; }
+        public ICNCStatus CNCStatus { get; protected set; }
 
 
         /// <summary>
