@@ -58,12 +58,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Members
 
         #region Properties
-
         public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
         public  abstract IHAL_EventHandler HAL_EventHandler { get; internal set; }
 
         public double Feedrate => GetFeedRate();
+
+
+
 
         /// <summary>
         /// Agito controllers used for single head product
@@ -90,15 +92,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public BedParametersType BedParameters { get; set; }
 
+
         /// <summary>
         /// ToolHeadStatusList
         /// </summary>
         public List<IToolHeadStatus> ToolHeadStatusList { get; private set; } = new List<IToolHeadStatus>();
 
+
+
         /// <summary>
         /// CNCStatus
         /// </summary>
         public ICNCStatus CNCStatus { get; private set; }
+
 
         /// <summary>
         /// Main T0 Gantry Axes
@@ -114,6 +120,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Main T0 Gantry Axes
         /// </summary>
         protected AgitoMainAxis Z1 { get; set; }
+
 
         /// <summary>
         /// T0 Extruder
