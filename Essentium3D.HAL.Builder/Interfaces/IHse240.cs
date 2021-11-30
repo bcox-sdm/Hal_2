@@ -4,7 +4,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
     /// <summary>
     /// Machine parameters specific to the 240. 
     /// </summary>
-    public interface IHse240 : IProductExtended
+    public interface IHse240 : IHseBase
     {
 
     }

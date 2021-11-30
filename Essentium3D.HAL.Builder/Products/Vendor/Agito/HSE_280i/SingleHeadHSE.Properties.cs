@@ -162,7 +162,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
         #endregion
 
+        #region Alarms
 
+        public List<IToolHeadAlarms> ToolHeadAlarmsList { get; }
+        public List<IControllerAlarm> ControllerAlarmList { get; } 
+
+        #endregion Alarms
 
         public double SafeToolHeadDistance
         {

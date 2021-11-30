@@ -9,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     // JJF -- Separate IProduct into sub-interfaces. Some sub-interfaces can be product specific without forcing all products to conform. 
     // JJF -- See examples below.
-    public interface IProduct : IPeripheralsBase, IProductDepricated, IProductExtended, IProductCnc, IToolheadCalibration, IHse280 // JJF -- Remove IHse280. This is just for compilation. 
+    public interface IProduct : IPeripheralsBase, IProductDepricated, IHseBase, IProductCnc, IToolheadCalibration, IHse280 // JJF -- Remove IHse280. This is just for compilation. 
     {
         /// <summary>
         /// Manages all events and errors of the HAL layer and below

@@ -65,12 +65,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #endregion
 
-
         #region Events
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
 
         #endregion Events
-
 
         public void AbortCalibrationRoutine()
         {

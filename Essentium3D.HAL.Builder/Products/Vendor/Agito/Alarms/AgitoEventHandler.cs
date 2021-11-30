@@ -65,8 +65,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         // Move to IHSEBAse
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; private set; } = new List<IToolHeadAlarms>();
 
-        // Move to IH
-        // SEBAse
+        // Move to IHSEBAse
         public List<IControllerAlarm> ControllerAlarmList { get; private set; } = new List<IControllerAlarm>();
 
         // Move to ISyncBed
@@ -77,6 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         // Move to HSE_Base
         public EventParametersType Configuration { get; set; }
+
         public HSE_Events Events { get; private set; }
         public HSE_Events DisableEvents { get; set; }
         public string Location { get; private set; }
