@@ -53,19 +53,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected Register _safeToolHeadDistance;
         protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
         protected AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
-        internal StatusMonitor _statusMonitor { get;  set; }
+        internal AgitoMonitor _statusMonitor { get;  set; }
 
         #endregion Members
 
         #region Properties
+
         public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
         public  abstract IHAL_EventHandler HAL_EventHandler { get; internal set; }
 
         public double Feedrate => GetFeedRate();
-
-
-
 
         /// <summary>
         /// Agito controllers used for single head product
@@ -92,19 +90,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public BedParametersType BedParameters { get; set; }
 
-
         /// <summary>
         /// ToolHeadStatusList
         /// </summary>
         public List<IToolHeadStatus> ToolHeadStatusList { get; protected set; } = new List<IToolHeadStatus>();
 
-
-
         /// <summary>
         /// CNCStatus
         /// </summary>
         public ICNCStatus CNCStatus { get; protected set; }
-
 
         /// <summary>
         /// Main T0 Gantry Axes
@@ -120,7 +114,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Main T0 Gantry Axes
         /// </summary>
         protected AgitoMainAxis Z1 { get; set; }
-
 
         /// <summary>
         /// T0 Extruder
@@ -316,10 +309,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public abstract void CreateStatus();
 
-
         public abstract void SetHomePositions();
+
         public abstract void PrepareMachine();
+        
         public abstract void Recover();
+        
         public abstract dynamic GetStatus();
 
         public void ResetLatchedErrors()
@@ -352,6 +347,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             MainAxes.ForEach(a => a.Stop());
             Extruders.ForEach(e => e.Stop());
         }
+        
         public virtual bool HomeAll()
         {
             Z1.Home();
@@ -413,7 +409,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         }
 
-
         /// <summary>
         /// Set z limits to hozzle with max offset if in print, this way both heads print.
         /// Set z limits to hozzle with min offset otherwise, this way you can not jog into either hozzle.
@@ -435,7 +430,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Extruders.ForEach(e => e.Enable());
             Heaters.ForEach(h => h.Enable());
         }
-
 
         public void MoveToPoint(double x, double y, double z, bool safeZFirst = false)
         {
@@ -506,7 +500,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
-
         /// <summary>
         /// Disconnect control system
         /// </summary>
@@ -519,7 +512,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 controller.Disconnect();
             }
         }
-
 
         /// <summary>
         /// Routine that checks commutation and Errors
@@ -581,36 +573,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Nested
 
-        //TODO: Eliminate StatusMonitor and convert AgitoMonitor to concrete class
-        internal class StatusMonitor : AgitoMonitor
-        {
-            #region Members
-
-            #endregion Members
-
-            #region Properties
-
-            #endregion Properties
-
-            #region Constructor
-
-            public StatusMonitor(List<Messenger> messengers, int statusRefreshPeriod) : base(messengers, statusRefreshPeriod)
-            {
-                Build();
-            }
-
-            #endregion Constructor
-
-            #region Methods
-
-            //TODO: Replace for Dependancy injection to eliminate StatusMonitorclass and convert AgitoMonitor to concrete class instead of abstract
-            internal override void CreateAgitoStatusItems()
-            {
-                
-            }
-
-            #endregion Methods
-        }
 
         #endregion Nested
     }

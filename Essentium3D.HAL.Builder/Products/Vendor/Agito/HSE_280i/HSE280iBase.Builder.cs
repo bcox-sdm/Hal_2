@@ -28,8 +28,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// </summary>
     public abstract partial class HSE280iBase : HseBase
     {
-
-
         private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
 
         /// <summary>
@@ -206,8 +204,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             // Load Configuration 
             StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
+
             // create a monitor
-            _statusMonitor = new StatusMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
+            _statusMonitor = new AgitoMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
 
             // Instiate
             ToolHeadStatusList =  new List<IToolHeadStatus>();
@@ -230,6 +229,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             //TODO: JM: Restructure EventHandler to avoid using IProduct as parameter
             //HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters, beastModeParameters);
+
+            CreateAgitoEventHandler();
+        }
+
+        // Remove method and move contect to HSE280iBAse.Build.CreateStatus()
+        private void CreateAgitoEventHandler()
+        {
+            // ToolHead Alarms
+            foreach (AgitoToolhead toolHead in _toolHeads)
+            {
+                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+                AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead, toolHead.ID == HSE_ToolHeadID.T0);
+                ToolHeadAlarmsList.Add(toolHeadAlarms);
+                agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+            }
+
+            // Controller Alarms
+            foreach (Controller controller in _controllers)
+            {
+                AgitoControllerAlarms controllerAlarm = new AgitoControllerAlarms(controller);
+                ControllerAlarmList.Add(controllerAlarm);
+                agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
+            }
+
+            // Sync Axes Alarms
+            SyncAxesAlarms = new AgitoSyncAxesAlarms(_syncAxes);
+            agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
+
+            PeripheralsAlarms = new AgitoPeripheralsAlarms(_product);
+            agitoStatusItems.AddRange((PeripheralsAlarms as AgitoPeripheralsAlarms).CreateStatusList());
         }
     }
 }

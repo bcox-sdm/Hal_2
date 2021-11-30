@@ -61,11 +61,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
+
         // Move to IHSEBAse
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; private set; } = new List<IToolHeadAlarms>();
 
-        // Move to IHSEBAse
+        // Move to IH
+        // SEBAse
         public List<IControllerAlarm> ControllerAlarmList { get; private set; } = new List<IControllerAlarm>();
+
         // Move to ISyncBed
         public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
 
@@ -94,6 +97,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             OnCycleEnded = CheckSystem;  //TODO: JM: Move to HSE280iBAse.Builder.CreateStatus()
             _beastModeParameters = beastModeParameters;
             Build();
+            CreateAgitoStatusItems();
         }
 
         #endregion Constructor
@@ -101,6 +105,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         #region Methods
 
         #region Public
+
         // Move to HSEBase abstract and explicit to HSE280iBAse
         public string ReportVendorSpecificError()
         {
@@ -115,7 +120,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return sb.ToString();
         }
 
-
         // Move to iHSEBase
         public void ClearLatchedErrors()
         {
@@ -124,7 +128,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _latchCritialError = false;
             ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms)t)._jamCounterActivated = false);
         }
-
 
         // Move to iHSEBase
         /// <summary>
@@ -142,7 +145,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 }
             }
         }
-
 
         // Move to iHSEBase
         /// <summary>
@@ -230,7 +232,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         }
 
         // Remove method and move contect to HSE280iBAse.Build.CreateStatus()
-        internal override void CreateAgitoStatusItems()
+        internal void CreateAgitoStatusItems()
         {
             // ToolHead Alarms
             foreach (AgitoToolhead toolHead in _toolHeads)

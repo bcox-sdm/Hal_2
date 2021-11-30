@@ -37,10 +37,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             _cnc = controllers[0].CNCA;
             Parameters = statusParameters;
             Build();
+            CreateAgitoStatusItems();
         }
 
-
-        internal override void CreateAgitoStatusItems()
+        internal void CreateAgitoStatusItems()
         {
             //ToolHead Status
             foreach (AgitoToolhead toolHead in _toolHeads)
