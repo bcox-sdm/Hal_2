@@ -222,43 +222,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
             _statusMonitor.agitoStatusItems.AddRange((new AgitoSyncBedStatus(SynchronizedAxes)).CreateStatusList());
 
-            MiscStatus = new AgitoMiscStatus(new List<Messenger> { Messenger101 , Messenger103});
-            _statusMonitor.agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
+            //MiscStatus = new AgitoMiscStatus(new List<Messenger> { Messenger101 , Messenger103}, this);
+            //_statusMonitor.agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
 
             EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
             //TODO: JM: Restructure EventHandler to avoid using IProduct as parameter
             //HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters, beastModeParameters);
-
-            CreateAgitoEventHandler();
-        }
-
-        // Remove method and move contect to HSE280iBAse.Build.CreateStatus()
-        private void CreateAgitoEventHandler()
-        {
-            // ToolHead Alarms
-            foreach (AgitoToolhead toolHead in _toolHeads)
-            {
-                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
-                AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead, toolHead.ID == HSE_ToolHeadID.T0);
-                ToolHeadAlarmsList.Add(toolHeadAlarms);
-                agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
-            }
-
-            // Controller Alarms
-            foreach (Controller controller in _controllers)
-            {
-                AgitoControllerAlarms controllerAlarm = new AgitoControllerAlarms(controller);
-                ControllerAlarmList.Add(controllerAlarm);
-                agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
-            }
-
-            // Sync Axes Alarms
-            SyncAxesAlarms = new AgitoSyncAxesAlarms(_syncAxes);
-            agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
-
-            PeripheralsAlarms = new AgitoPeripheralsAlarms(_product);
-            agitoStatusItems.AddRange((PeripheralsAlarms as AgitoPeripheralsAlarms).CreateStatusList());
         }
     }
 }

@@ -37,7 +37,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             _cnc = controllers[0].CNCA;
             Parameters = statusParameters;
             Build();
-            CreateAgitoStatusItems();
+            CreateAgitoStatusItems(); 
         }
 
         internal void CreateAgitoStatusItems()
@@ -49,8 +49,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
                 ToolHeadStatusList.Add(toolHeadStatus);
                 base.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-
             }
+
             //CNC status
             CNCStatus = new AgitoCNCStatus(_controllers[0]);
             agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
@@ -59,7 +59,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             SyncBedStatus = new AgitoSyncBedStatus(_syncAxes);
             agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus).CreateStatusList());
 
-            MiscStatus = new AgitoMiscStatus(_messengers);
+            MiscStatus = new AgitoMiscStatus(_messengers, _product);
             agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
         }
 

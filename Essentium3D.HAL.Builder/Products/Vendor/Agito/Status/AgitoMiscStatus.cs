@@ -4,7 +4,6 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
@@ -28,10 +27,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         private List<Messenger> _messengers;
         private readonly IProduct _product;
 
-        public AgitoMiscStatus(List<Messenger> messengers)
+        public AgitoMiscStatus(List<Messenger> messengers, IProduct product)
         {
-            _product = DataManager.Instance.Product;
             _messengers = messengers;
+            _product =product;
         }
 
         public List<IStatusItemBase> CreateStatusList()
