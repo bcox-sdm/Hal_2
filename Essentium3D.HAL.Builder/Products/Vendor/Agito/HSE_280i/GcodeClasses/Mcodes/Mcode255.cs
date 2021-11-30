@@ -3,13 +3,13 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Mcodes
 {
     /// <summary>
     /// Sets Flash Fuse power.
     /// Need to ask scott for a more indepth description. 
     /// </summary>
-    public class Mcode255 : MCode
+    public class Mcode255 : Mcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {

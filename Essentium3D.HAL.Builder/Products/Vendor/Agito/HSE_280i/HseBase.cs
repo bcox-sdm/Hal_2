@@ -18,6 +18,9 @@ using Essentium3D.Agito.Domain.Extensions;
 using System.IO;
 using System.Threading;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Blocking.Mcodes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -55,6 +58,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
         internal StatusMonitor _statusMonitor { get;  set; }
 
+        public Dictionary<int, ICode> _mCodes = new Dictionary<int, ICode>();
         #endregion Members
 
         #region Properties
@@ -63,8 +67,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public  abstract IHAL_EventHandler HAL_EventHandler { get; internal set; }
 
         public double Feedrate => GetFeedRate();
-
-
 
 
         /// <summary>
@@ -568,11 +570,52 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             }
         }
-
         #endregion Public
 
         #region Protected
+        void CreateBaseGcodes()
+        {
+            Mcode104 M104 = new Mcode104();
+            Mcode106 M106 = new Mcode106();
+            Mcode107 M107 = new Mcode107();
+            Mcode140 M140 = new Mcode140();
+            Mcode141 M141 = new Mcode141();
+            Mcode142 M142 = new Mcode142();
+            Mcode190 M190 = new Mcode190();
+            Mcode191 M191 = new Mcode191();
+            Mcode192 M192 = new Mcode192();
+            Mcode900 M900 = new Mcode900();
 
+            // Mcode420 M420 = new Mcode420(); move to machine specific?
+            //_mCodes.Add(420, M420);
+
+            _mCodes.Add(104, M104);
+            _mCodes.Add(106, M106);
+            _mCodes.Add(107, M107);
+            _mCodes.Add(140, M140);
+            _mCodes.Add(141, M141);
+            _mCodes.Add(142, M142);
+            _mCodes.Add(190, M190);
+            _mCodes.Add(191, M191);
+            _mCodes.Add(192, M192);
+            _mCodes.Add(900, M900);
+
+            int[] m140Registers = new int[] { M140.RequestReg, M140.SetReg };
+            int[] m141Registers = new int[] { M141.RequestReg, M141.SetReg };
+            int[] m142Registers = new int[] { M142.RequestReg, M142.SetReg };
+            int[] m190Registers = new int[] { M190.RequestReg, M190.SetReg };
+            int[] m191Registers = new int[] { M191.RequestReg, M191.SetReg };
+            int[] m192Registers = new int[] { M192.RequestReg, M192.SetReg };
+
+
+            Dictionary<int, int[]> peripheralMcodeRegisters = new Dictionary<int, int[]>();
+            peripheralMcodeRegisters.Add(140, m140Registers);
+            peripheralMcodeRegisters.Add(141, m141Registers);
+            peripheralMcodeRegisters.Add(142, m142Registers);
+            peripheralMcodeRegisters.Add(190, m190Registers);
+            peripheralMcodeRegisters.Add(191, m191Registers);
+            peripheralMcodeRegisters.Add(192, m192Registers);
+        }
 
 
         #endregion Protected

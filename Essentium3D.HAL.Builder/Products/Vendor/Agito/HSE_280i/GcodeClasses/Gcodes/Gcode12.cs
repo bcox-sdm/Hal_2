@@ -9,14 +9,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Gcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gcodes
 {
     /// <summary>
     /// Cleaning Routine: 
     /// G12: Both heads perform cleaning routine
     /// G12 T[0-9]: Selected T[0-9] performs cleaning routine
     /// </summary>
-    class Gcode12 : GCode
+    class Gcode12 : Gcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {

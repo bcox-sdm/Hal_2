@@ -9,12 +9,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Gcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gcodes
 {
     /// <summary>
     /// Park the nozzle at a predefined XYZ position
     /// </summary>
-    class Gcode27 : GCode
+    class Gcode27 : Gcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {

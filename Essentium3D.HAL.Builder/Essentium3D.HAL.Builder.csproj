@@ -126,7 +126,6 @@
   <ItemGroup>
     <Folder Include="Controllers\" />
     <Folder Include="Products\Vendor\Agito\HSE_280i\Domain\" />
-    <Folder Include="Products\Vendor\Agito\HSE_280i\GcodeClasses\" />
   </ItemGroup>
 
   <ItemGroup>

@@ -11,12 +11,12 @@ using System.Text;
 using System.Threading.Tasks;
 
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Mcodes
 {
     /// <summary>
     /// Sets Hozzle temp.
     /// </summary>
-    public class Mcode104 : MCode
+    public class Mcode104 : Mcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {

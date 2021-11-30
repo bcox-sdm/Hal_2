@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Blocking.Mcodes
 {
     public abstract class McodeBlocking : ICode
     {

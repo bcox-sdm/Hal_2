@@ -10,13 +10,12 @@ using System.Text;
 using System.Threading.Tasks;
 
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Mcodes
 {
     /// <summary>
-    /// Turn on one of the fans and set its speed.
-    /// M106 [S<speed>]
+    /// Turn off one of the fans. If no fan index is given, the print cooling fan.
     /// </summary>
-    public class Mcode106 : MCode
+    public class Mcode107 : Mcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
@@ -27,16 +26,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Mcodes
             {
                 SlowPWM partFan = (SlowPWM)toolHead.PartFan;
                 Register regEnable = partFan.getRegEnable();
-                Register refDutyCycle = partFan.getRegDutyCycle();
 
-                T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.ON, regEnable.PortId);
+                T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.OFF, regEnable.PortId);
                 result.Add(enableFan.GetSegment());
-
-                int normDuty = (int)(node.Machine.FanSpeed * 100 / 255);
-                T9WriteToArray setDuty = new T9WriteToArray(refDutyCycle.ArrayType, refDutyCycle.Index, normDuty, refDutyCycle.PortId);
-                result.Add(setDuty.GetSegment());
             }
-
             return result;
         }
     }

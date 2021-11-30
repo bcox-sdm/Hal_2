@@ -7,18 +7,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Mcodes
 {
     /// <summary>
-    /// **MCode MUST use S argument for value of Set parameter. **
+    /// **Mcode MUST use S argument for value of Set parameter. **
     /// 
     /// Basic Mcode class that will write to two GenData registers. 
     /// Meant to be inheated and have RequestReg and SetReg, written from class that inherited this one. 
     /// </summary>
-    public class McodeRequestSet : MCode
+    public class McodeRequestSet : Mcode
     {
-        protected int RequestReg { get; set; }
-        protected int SetReg{ get; set; }
+        public int RequestReg { get; protected set; }
+        public int SetReg{ get; protected set; }
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {

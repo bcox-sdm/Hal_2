@@ -12,7 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Mcodes
 {
     /// <summary>
     /// Set Advance Settings as defined in MarlinFW: https://marlinfw.org/docs/gcode/M205.html
@@ -37,7 +37,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Mcodes
     /// <param name="node"></param>
     /// <param name="toolHeads"></param>
     /// <returns></returns>
-    public class Mcode205 : MCode
+    public class Mcode205 : Mcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
