@@ -5,8 +5,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface ISynchronizeBed 
     {
+        //TODO: JM: Product dependancy
         SyncBedParametersType SyncBedParameters { get; set; }
         BedLevelPointsType BedLevelPoints { get; set; }
+
+        ISyncAxesAlarms SyncAxesAlarms { get; }
         ISyncBedStatus SyncBedStatus { get; }
         /// <summary>
         /// Returns true if the Z axes are synchronized

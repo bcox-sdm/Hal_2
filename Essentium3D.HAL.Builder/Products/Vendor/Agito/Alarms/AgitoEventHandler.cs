@@ -59,27 +59,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         #region Properties
 
+        // Moved to IHSEBAse
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
+
         public event EventHandler<HAL_EventArgs> CriticalEvent;
 
-        // Move to IHSEBAse
+        // Moved to IHSEBAse
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; private set; } = new List<IToolHeadAlarms>();
 
-        // Move to IHSEBAse
+        // Moved to IHSEBAse
         public List<IControllerAlarm> ControllerAlarmList { get; private set; } = new List<IControllerAlarm>();
 
-        // Move to ISyncBed
+        // Moved to ISyncBed
         public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
 
-        // Move to IHSE280_iPeripherals
+        // Moved to IHSE280_iPeripherals
         public IPeripheralsAlarms PeripheralsAlarms { get; private set; }
 
-        // Move to HSE_Base
+        // Moved to HSE_Base
         public EventParametersType Configuration { get; set; }
 
         public HSE_Events Events { get; private set; }
+      
         public HSE_Events DisableEvents { get; set; }
+        
         public string Location { get; private set; }
+        
         public string EventMessage { get; private set; }
 
         #endregion Properties
@@ -170,7 +175,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// <summary>
         /// Routine to validate FW and User Programs versions
         /// </summary>
-        public void ValidateVersions()
+        internal void ValidateVersions()
         {
             for (int i = 0; i < ControllerAlarmList.Count; i++)
             {

@@ -4,5 +4,7 @@
     {
         //TODO: To be broken in individual Status: VacuumBed, Lights, Mcodes
         IMiscStatus MiscStatus { get; }
+        
+        IPeripheralsAlarms PeripheralsAlarms { get; }
     }
 }

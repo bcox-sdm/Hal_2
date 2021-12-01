@@ -21,10 +21,57 @@ using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
+
+    public abstract class HseBase : ProductExtended, IHseBase
+    {
+
+        public List<IToolHeadAlarms> ToolHeadAlarmsList { get; }
+        public List<IControllerAlarm> ControllerAlarmList { get; }
+        public EventParametersType Configuration { get; set; }
+
+        public HSE_Events Events { get; set; }
+        public HSE_Events DisableEvents { get; set; }
+        public string Location { get; set; }
+        public string EventMessage { get; set; }
+
+        public event EventHandler<HAL_EventArgs> NonCriticalEvent;
+        public event EventHandler<HAL_EventArgs> CriticalEvent;
+    }
+
+    public abstract class ProductExtended : ProductExtendedBase, IProductExtended
+    {
+        public abstract double PrintProgress { get; }
+        public abstract TopoState TopoEnable { get; set; }
+        public abstract double DynamicZOffset { get; set; }
+        public abstract double TopoDisipationDistance { get; set; }
+
+        public abstract void AbortCalibrationRoutine();
+        public abstract void BedHomeRoughTouch();
+        public abstract void BedMapping(int toolHead = 0);
+        public abstract void CloseSafetyRelay();
+        public abstract void OpenLatestDataLog();
+        public abstract void OpenSafetyRelay();
+        public abstract void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false);
+        public abstract void StartDataLogging();
+        public abstract void StopDataLogging();
+    }
+
+    public abstract class ProductExtendedBase : ProductBase
+    {
+        public string FileDirectory { get; set; }
+       
+        public string FileName { get; set; }
+
+        protected BedMappingParametersType BedMappingParameters { get; set; }
+        
+        protected BedMapResultsType BedMapResults { get; set; }
+    }
+
+
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
-    public abstract class HseBase : IBuilder, IProductBase, IMachineStatus
+    public abstract class ProductBase : IBuilder, IProductBase, IMachineStatus
     {
         #region Description
         /*
@@ -226,7 +273,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Constructor
 
-        public HseBase()
+        public ProductBase()
         {
 
         }
@@ -386,7 +433,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // If home is successful and we get to the end of the routine, return true.
             return IsHomeSuccessful;
         }
-
 
         /// <summary>
         /// Set all axes back to default axis limits

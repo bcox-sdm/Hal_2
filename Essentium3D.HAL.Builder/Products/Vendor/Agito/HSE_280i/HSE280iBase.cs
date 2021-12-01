@@ -23,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase
+    public abstract partial class HSE280iBase : HseBase, IHse280
     {
         #region Description
         /*
@@ -49,6 +49,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Properties
 
+        public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
+        public IPeripheralsAlarms PeripheralsAlarms { get; }
+
 
         #endregion Properties
 
@@ -65,6 +68,53 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Public
 
+        // Move to HSEBAse
+        /// <summary>
+        /// Routine to validate FW and User Programs versions
+        /// </summary>
+        private void ValidateVersions()
+        {
+            for (int i = 0; i < ControllerAlarmList.Count; i++)
+            {
+                Logger.WriteLine($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
+                if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
+                {
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
+                        $"Controller {ControllerAlarmList[i].ID}",
+                        $"Firmware needs to be upgraded to " + HSEVersions.MIN_FW_VERSION.ToString()));
+                    Logger.WriteLine("Firmware Version: Older than expected or error parsing version");
+                }
+                else
+                {
+                    if (ControllerAlarmList[i].CheckFirmwareVersion() == 0)
+                    {
+                        Logger.WriteLine("Firmware Version: OK");
+                    }
+                    if (ControllerAlarmList[i].CheckFirmwareVersion() > 0)
+                    {
+                        Logger.WriteLine("Firmware Version: Newer than expected");
+                    }
+                }
+                if (ControllerAlarmList[i].CheckUserProgramVersion() < 0)
+                {
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
+                        $"Controller {ControllerAlarmList[i].ID}",
+                        $"UP version needs to be upgraded to " + HSEVersions.MIN_UP_VERSION.ToString()));
+                    Logger.WriteLine("User Program Version: Older than expected or error parsing version");
+                }
+                else
+                {
+                    if (ControllerAlarmList[i].CheckUserProgramVersion() == 0)
+                    {
+                        Logger.WriteLine("User Program Version: OK");
+                    }
+                    if (ControllerAlarmList[i].CheckUserProgramVersion() > 0)
+                    {
+                        Logger.WriteLine("User Program Version: Newer than expected");
+                    }
+                }
+            }
+        }
         #endregion Private
 
         #endregion Methods

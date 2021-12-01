@@ -23,9 +23,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase
+    public abstract partial class HSE280iBase
     {
-
         #region IMPORTED FROM HSE_BASE
 
 
@@ -123,13 +122,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool up103Done { get; internal set; }
 
-        public string FileDirectory { get; set; }
-
-        public string FileName { get; set; }
-
-
-        public double TopoDisipationDistance { get => BedMappingParameters.ZTopoDisipationPosition; set => BedMappingParameters.ZTopoDisipationPosition = value; }
-
+        public override double TopoDisipationDistance { get => BedMappingParameters.ZTopoDisipationPosition; set => BedMappingParameters.ZTopoDisipationPosition = value; }
 
         public override bool IsHoming
         {
@@ -160,7 +153,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Controller101_Registers.TOUCH_DONE_CAL);
 
-        public double PrintProgress
+        public override double PrintProgress
         {
             get
             {
@@ -242,13 +235,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set => Controller101.SetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD, value);
         }
 
-        public double DynamicZOffset
+        public override double DynamicZOffset
         {
             get => _currentToolhead._z.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.USER_Z_OFFSET));
             set => Controller101.SetRegister<int>(Controller101_Registers.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));
         }
 
-        public TopoState TopoEnable
+        public override TopoState TopoEnable
         {
             get => GetTopoState();
             set => SetTopoState(value);
