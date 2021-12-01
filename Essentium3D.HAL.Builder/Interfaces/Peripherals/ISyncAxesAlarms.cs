@@ -2,7 +2,7 @@
 using Essentium3D.HAL.Builder.Domain;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.HAL.Builder.Interfaces.Peripherals
 {
     public interface ISyncAxesAlarms : IStatus , IAlarm
     {
