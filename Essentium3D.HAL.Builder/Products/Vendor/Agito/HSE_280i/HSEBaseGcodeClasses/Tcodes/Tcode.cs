@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Core.Segments;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Interfaces;
 using System;
 using System.Collections.Generic;
