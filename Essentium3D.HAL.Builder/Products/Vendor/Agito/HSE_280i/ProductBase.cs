@@ -18,6 +18,7 @@ using Essentium3D.Agito.Domain.Extensions;
 using System.IO;
 using System.Threading;
 using Newtonsoft.Json;
+using System.Text;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -25,9 +26,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     public abstract class HseBase : ProductExtended, IHseBase
     {
 
+        protected AgitoMonitor _statusMonitor { get; set; }
+        protected AgitoMonitor _alarmsMonitor { get; set; }
+        private bool _latchNonCritialError;
+        private bool _latchCritialError;
+
+        // TODO: JM: Find the best place for BeastMode
+        protected BeastModeParametersType BeastModeParameters;
+        protected double[] _jamTimerStart = new double[] { 0, 0 };
+
+
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; }
         public List<IControllerAlarm> ControllerAlarmList { get; }
-        public EventParametersType Configuration { get; set; }
+        public EventParametersType EventConfiguration { get; set; }
 
         public HSE_Events Events { get; set; }
         public HSE_Events DisableEvents { get; set; }
@@ -36,7 +47,308 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
+
+        /// <summary>
+        /// Main function to validate system and create Alarms
+        /// </summary>
+        protected virtual void CheckAlarms()
+        {
+            StringBuilder sbMessage = new StringBuilder();
+
+            // General Axes Errors
+            foreach (IToolHeadAlarms thAlarm in ToolHeadAlarmsList)
+            {
+                if (thAlarm.isAxisError)
+                {
+                    if (thAlarm.isAxisCriticalError)
+                    {
+
+                        Events |= HSE_Events.AXES_CRITICAL_ERRORS;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                        continue;
+                    }
+                    if (thAlarm.isAxisNonCriticalError)
+                    {
+
+                        Events |= HSE_Events.AXES_NON_CRITICAL_ERROR;
+                        Location = $"ToolHead {thAlarm.ID}";
+                        sbMessage.AppendLine(thAlarm.ReportVendorError());
+                    }
+                }
+
+                if (((thAlarm as AgitoToolHeadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
+                {
+                    Events |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                    Location = $"ToolHead {thAlarm.ID}.Extruder ";
+                    sbMessage.AppendLine($"Current is limited due saturation");
+                }
+
+                if (thAlarm.HozzleSafety.Value)
+                {
+                    Events |= HSE_Events.HOZZLE_SAFETY_BOARD;
+                    StringBuilder sb = new StringBuilder();
+                    sb.Append($"Hozzle {thAlarm.ID}");
+                    Location = sb.ToString();
+                    sbMessage.AppendLine("Hozzle Temperature read is out of limits or disconnected");
+                }
+
+            }
+
+
+            foreach (IControllerAlarm controller in ControllerAlarmList)
+            {
+                if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR)
+                {
+                    Events |= HSE_Events.USER_PROGRAM_ERROR;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+                if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.DISCONNECTION)
+                {
+                    Events |= HSE_Events.COMMUNICATION;
+                    Location = $"Controller {controller.ID}";
+                    sbMessage.AppendLine($"{controller.ControllerErrorCode}");
+                }
+            }
+
+            EventMessage = sbMessage.ToString();
+            // Filted DisabledEvents
+            Events &= ~DisableEvents;
+
+            // Trigger Events
+            ClassifyEventAndExecute(Events,
+                () => { OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); },
+                () => { OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); });
+        }
+
+        public override void CreateStatus()
+        {
+
+            // Load Configuration 
+            StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
+
+            // create a monitor
+            _statusMonitor = new AgitoMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
+
+            // Instiate
+            ToolHeadStatusList =  new List<IToolHeadStatus>();
+            foreach (AgitoToolhead toolHead in _toolHeads)
+            {
+                AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
+
+                ToolHeadStatusList.Add(toolHeadStatus);
+                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
+            }
+
+            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
+
+            _alarmsMonitor = new AgitoMonitor(new List<Messenger> { Messenger101 }, eventParameters.EventRefreshPeriod);
+
+            _alarmsMonitor.OnCycleEnded = CheckAlarms;
+            // ToolHead Alarms
+            foreach (AgitoToolhead toolHead in _toolHeads)
+            {
+                //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
+                AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead, toolHead.ID == HSE_ToolHeadID.T0);
+                ToolHeadAlarmsList.Add(toolHeadAlarms);
+                _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
+            }
+
+            // Controller Alarms
+            foreach (Controller controller in Controllers)
+            {
+                AgitoControllerAlarms controllerAlarm = new AgitoControllerAlarms(controller);
+                ControllerAlarmList.Add(controllerAlarm);
+                _alarmsMonitor.agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
+            }
+        }
+
+
+        public override void Connect()
+        {
+            bool successful = true;
+            foreach (Controller controller in Controllers)
+            {
+                successful = controller.Connect();
+                if (!successful)
+                {
+                    OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.COMMUNICATION,
+                        $"Controller {controller.Messenger.IpAddress}",
+                        "Not possible to Connect, Check connection and configuration"));
+                }
+            }
+            if (successful)
+            {
+                if (EventConfiguration.EnableVersionCheck)
+                {
+                    Logger.WriteLine("\n***** Checking Versions ****");
+                   ValidateVersions();
+                }
+            }
+            else
+            {
+                Disconnect();
+            }
+        }
+
+        /// <summary>
+        /// Routine that checks commutation and Errors
+        /// </summary>
+        public override void CheckSystem()
+        {
+            IsChecking = true;
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                if (!axis.IsCommutated)
+                {
+                    axis.StartCommutation();
+                    Thread.Sleep(1000);
+                }
+                if (!axis.IsCommutated)
+                    OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
+            }
+
+            ResetAxes();
+            foreach (var axis in from Controller cntrl in Controllers
+                                 from Axis axis in cntrl.AxesList
+                                 select axis)
+            {
+                if (!axis.NoFault)
+                    OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
+            }
+            IsChecking = false;
+        }
+
+        public abstract string ReportVendorSpecificError();
+        public override void ResetLatchedErrors()
+        {
+            IsAborted = false;
+            ClearLatchedErrors();
+        }
+
+        // Move to iHSEBase
+        protected void ClearLatchedErrors()
+        {
+            Events = HSE_Events.NO_EVENT;
+            _latchNonCritialError = false;
+            _latchCritialError = false;
+            ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms)t)._jamCounterActivated = false);
+        }
+
+        // Move to iHSEBase
+        /// <summary>
+        /// Trigger Non Critical Event
+        /// </summary>
+        /// <param name="error"></param>
+        public virtual void OnNonCriticalErrorEvent(HAL_EventArgs args)
+        {
+            if ((args.Event & ~DisableEvents) != HSE_Events.NO_EVENT)
+            {
+                if (!_latchNonCritialError)
+                {
+                    _latchNonCritialError = true;
+                    NonCriticalEvent?.Invoke(this, args);
+                }
+            }
+        }
+
+        // Move to iHSEBase
+        /// <summary>
+        /// Trigger Critical Event
+        /// </summary>
+        /// <param name="error"></param>
+        public virtual void OnCriticalErrorEvent(HAL_EventArgs args)
+        {
+            // JJF -- Can we do something like this later? 
+            // JJF -- if (args.HasEvent(EventCode) && !DisableEvents) 
+
+            if ((args.Event & ~DisableEvents) != HSE_Events.NO_EVENT)
+            {
+                if (!_latchCritialError)
+                {
+                    _latchCritialError = true;
+                    CriticalEvent?.Invoke(this, args);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Routine to validate FW and User Programs versions
+        /// </summary>
+        protected void ValidateVersions()
+        {
+            for (int i = 0; i < ControllerAlarmList.Count; i++)
+            {
+                Logger.WriteLine($"Checking Controller with IP: {ControllerAlarmList[i].ID} ");
+                if (ControllerAlarmList[i].CheckFirmwareVersion() < 0)
+                {
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
+                        $"Controller {ControllerAlarmList[i].ID}",
+                        $"Firmware needs to be upgraded to " + HSEVersions.MIN_FW_VERSION.ToString()));
+                    Logger.WriteLine("Firmware Version: Older than expected or error parsing version");
+                }
+                else
+                {
+                    if (ControllerAlarmList[i].CheckFirmwareVersion() == 0)
+                    {
+                        Logger.WriteLine("Firmware Version: OK");
+                    }
+                    if (ControllerAlarmList[i].CheckFirmwareVersion() > 0)
+                    {
+                        Logger.WriteLine("Firmware Version: Newer than expected");
+                    }
+                }
+                if (ControllerAlarmList[i].CheckUserProgramVersion() < 0)
+                {
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
+                        $"Controller {ControllerAlarmList[i].ID}",
+                        $"UP version needs to be upgraded to " + HSEVersions.MIN_UP_VERSION.ToString()));
+                    Logger.WriteLine("User Program Version: Older than expected or error parsing version");
+                }
+                else
+                {
+                    if (ControllerAlarmList[i].CheckUserProgramVersion() == 0)
+                    {
+                        Logger.WriteLine("User Program Version: OK");
+                    }
+                    if (ControllerAlarmList[i].CheckUserProgramVersion() > 0)
+                    {
+                        Logger.WriteLine("User Program Version: Newer than expected");
+                    }
+                }
+            }
+        }
+
+        protected void ClassifyEventAndExecute(HSE_Events events, Action criticalErrorAction, Action nonCriticalErrorAction)
+        {
+            bool isCriticalEvent = (events & HSE_Events.CRITICAL_EVENT) != HSE_Events.NO_EVENT;
+            bool isNonCriticalEvent = (events & HSE_Events.NON_CRICITAL_EVENT) != HSE_Events.NO_EVENT;
+            if (isCriticalEvent)
+            {
+                criticalErrorAction();
+                return;
+            }
+            if (isNonCriticalEvent)
+            {
+                nonCriticalErrorAction();
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Disconnect control system
+        /// </summary>
+        public override void Disconnect()
+        {
+            _statusMonitor.Stop();
+            _alarmsMonitor.Stop();
+            base.Disconnect();
+        }
     }
+
 
     public abstract class ProductExtended : ProductExtendedBase, IProductExtended
     {
@@ -59,11 +371,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     public abstract class ProductExtendedBase : ProductBase
     {
         public string FileDirectory { get; set; }
-       
+
         public string FileName { get; set; }
 
         protected BedMappingParametersType BedMappingParameters { get; set; }
-        
+
         protected BedMapResultsType BedMapResults { get; set; }
     }
 
@@ -100,7 +412,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected Register _safeToolHeadDistance;
         protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
         protected AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
-        internal AgitoMonitor _statusMonitor { get;  set; }
 
         #endregion Members
 
@@ -108,7 +419,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
-        public  abstract IHAL_EventHandler HAL_EventHandler { get; internal set; }
 
         public double Feedrate => GetFeedRate();
 
@@ -359,16 +669,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public abstract void SetHomePositions();
 
         public abstract void PrepareMachine();
-        
+
         public abstract void Recover();
-        
+
         public abstract dynamic GetStatus();
 
-        public void ResetLatchedErrors()
-        {
-            IsAborted = false;
-            HAL_EventHandler.ClearLatchedErrors();
-        }
+        public abstract void ResetLatchedErrors();
 
         private double GetFeedRate()
         {
@@ -394,7 +700,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             MainAxes.ForEach(a => a.Stop());
             Extruders.ForEach(e => e.Stop());
         }
-        
+
         public virtual bool HomeAll()
         {
             Z1.Home();
@@ -519,40 +825,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Connect to control system
         /// </summary>
-        public virtual void Connect()
-        {
-            bool successful = true;
-            foreach (Controller controller in Controllers)
-            {
-                successful = controller.Connect();
-                if (!successful)
-                {
-                    (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.COMMUNICATION,
-                        $"Controller {controller.Messenger.IpAddress}",
-                        "Not possible to Connect, Check connection and configuration"));
-                }
-            }
-            if (successful)
-            {
-                if (HAL_EventHandler.Configuration.EnableVersionCheck)
-                {
-                    Logger.WriteLine("\n***** Checking Versions ****");
-                    HAL_EventHandler.ValidateVersions();
-                }
-            }
-            else
-            {
-                Disconnect();
-            }
-        }
+        public abstract void Connect();
 
         /// <summary>
         /// Disconnect control system
         /// </summary>
-        public void Disconnect()
+        public virtual void Disconnect()
         {
-            _statusMonitor.Stop();
-            HAL_EventHandler.Stop();
             foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
             {
                 controller.Disconnect();
@@ -562,32 +841,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Routine that checks commutation and Errors
         /// </summary>
-        public void CheckSystem()
-        {
-            IsChecking = true;
-            foreach (var axis in from Controller cntrl in Controllers
-                                 from Axis axis in cntrl.AxesList
-                                 select axis)
-            {
-                if (!axis.IsCommutated)
-                {
-                    axis.StartCommutation();
-                    Thread.Sleep(1000);
-                }
-                if (!axis.IsCommutated)
-                    (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", "Missing Commutation"));
-            }
-
-            ResetAxes();
-            foreach (var axis in from Controller cntrl in Controllers
-                                 from Axis axis in cntrl.AxesList
-                                 select axis)
-            {
-                if (!axis.NoFault)
-                    (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_CRITICAL_ERRORS, $"{axis.CNCName}", $"{AgitoErrorMapper.ConFltToHSEAxisErrors(axis.ConFlt)}"));
-            }
-            IsChecking = false;
-        }
+        public abstract void CheckSystem();
 
         /// <summary>
         /// Reset all axes

@@ -204,22 +204,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateStatus()
         {
-            // Load Configuration 
-            StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
+            base.CreateStatus();
 
-            // create a monitor
-            _statusMonitor = new AgitoMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
-
-            // Instiate
-            ToolHeadStatusList =  new List<IToolHeadStatus>();
-            foreach (AgitoToolhead toolHead in _toolHeads)
-            {
-                AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
-
-                ToolHeadStatusList.Add(toolHeadStatus);
-                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-            }
-
+            // Add all product specific Status
             CNCStatus = new AgitoCNCStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
             _statusMonitor.agitoStatusItems.AddRange((new AgitoSyncBedStatus(SynchronizedAxes)).CreateStatusList());
@@ -227,10 +214,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //MiscStatus = new AgitoMiscStatus(new List<Messenger> { Messenger101 , Messenger103}, this);
             //_statusMonitor.agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
 
-            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
-            //TODO: JM: Restructure EventHandler to avoid using IProduct as parameter
-            //HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters, beastModeParameters);
+            // TODO: JM: add all Product specific Alarms
+            // Sync Axes Alarms
+            SyncAxesAlarms = new AgitoSyncAxesAlarms(SynchronizedAxes);
+            _alarmsMonitor.agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
+
+            // TODO: JM: Work in progress 
+            //PeripheralsAlarms = new AgitoPeripheralsAlarms(_product);
+            //_alarmsMonitor.agitoStatusItems.AddRange((PeripheralsAlarms as AgitoPeripheralsAlarms).CreateStatusList());
         }
+
     }
 }

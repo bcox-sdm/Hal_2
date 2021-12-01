@@ -16,7 +16,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         List<IControllerAlarm> ControllerAlarmList { get; }
 
-        EventParametersType Configuration { get; set; }
+        EventParametersType EventConfiguration { get; set; }
 
         HSE_Events Events { get; set; }
         
@@ -25,5 +25,13 @@ namespace Essentium3D.HAL.Builder.Interfaces
         string Location { get; set; }
         
         string EventMessage { get; set; }
+
+
+        string ReportVendorSpecificError();
+        void OnCriticalErrorEvent(HAL_EventArgs args);
+        void OnNonCriticalErrorEvent(HAL_EventArgs args);
+
+
+
     }
 }

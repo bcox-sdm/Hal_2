@@ -33,14 +33,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Public
 
-        public void CloseSafetyRelay()
+        public override void CloseSafetyRelay()
         {
             _currentToolhead.HozzleSafetyRelayClose.Set(true);
             Thread.Sleep(100);
             _currentToolhead.HozzleSafetyRelayClose.Set(false);
         }
 
-        public void OpenSafetyRelay()
+        public override void OpenSafetyRelay()
         {
             _currentToolhead.HozzleSafetyRelayOpen.Set(true);
             Thread.Sleep(100);
@@ -118,7 +118,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             else
             {
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
                 return;
             }
         }
@@ -163,7 +163,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return false;
             else
             {
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
                 return true;
             }
         }
@@ -333,7 +333,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 string location = "Homing";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -418,7 +418,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             Logger.WriteLine("Starting De-synced homing sequence.");
             // De-Synced homing routine.
-            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
             SyncAxes_Home();
             Z1.Home();
@@ -445,21 +445,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
                 if (_mreRoutines.WaitOne(100) == false)
                 {
-                    HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+                    DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return false;
                 }
             }
 
             if (_mreRoutines.WaitOne(100) == false)
             {
-                HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+                DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                 return false;
             }
 
 
             // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
             SyncAxes_Reset();
-            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
@@ -499,7 +499,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 th._y.Enable();
             }
 
-            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
@@ -521,7 +521,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z3.Enable();
 
             SyncAxes_Reset();
-            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
         }
 
@@ -613,7 +613,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
         }
 
-        public virtual void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
+        public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
             double X = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.X];
             double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
@@ -644,7 +644,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
             IsAborted = false;
-            HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
             IsChecking = false;
         }
 
@@ -657,7 +657,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
             MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
-            HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Abort();
             //Wait For SyncAxes Desync
             if (SyncAxes_WaitDeSync())
@@ -771,7 +771,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StartRefreshData(int refreshRate = 0)
         {
             _statusMonitor.Start();
-            HAL_EventHandler.Start();
+            _alarmsMonitor.Start();
         }
 
         /// <summary>
@@ -780,7 +780,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void StopRefreshData()
         {
             _statusMonitor.Stop();
-            HAL_EventHandler.Stop();
+            _alarmsMonitor.Stop();
         }
 
 
@@ -848,7 +848,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventConfiguration.TimeOut_ResetPrograms))))
             {
                 SafeToolHeadDistance = CNCParameters.ToolHeadSafeDistance;
                 EnableDynamicJogLimits = true;
@@ -856,13 +856,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             else
             {
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
                 return;
             }
 
         }
 
-        public void StartDataLogging()
+        public override void StartDataLogging()
         {
             ConfigureLogger(Controller101, isMainCNC: true);
             Controller101.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
@@ -905,13 +905,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         }
 
-        public void StopDataLogging()
+        public override void StopDataLogging()
         {
             Controller101.DataLogger.StopUploadTimer();
             Controller103.DataLogger.StopUploadTimer();
         }
 
-        public void OpenLatestDataLog()
+        public override void OpenLatestDataLog()
         {
             Process.Start(UserParameters.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
@@ -970,7 +970,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void CommutateMainAxes(ComtMode mode)
         {
-            this.HAL_EventHandler.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
+            this.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolhead th in _toolHeads)
             {
                 th._x.CommutationMode = mode;
@@ -986,13 +986,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((HAL_EventHandler.Configuration.TimeOut_ResetPrograms))))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventConfiguration.TimeOut_ResetPrograms))))
                 return;
             else
             {
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
             }
-            this.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
+            this.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
 
         }
 

@@ -175,7 +175,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         /// <summary>
         /// Routine to validate FW and User Programs versions
         /// </summary>
-        internal void ValidateVersions()
+        public void ValidateVersions()
         {
             for (int i = 0; i < ControllerAlarmList.Count; i++)
             {
