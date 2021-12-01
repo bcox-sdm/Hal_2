@@ -1,10 +1,12 @@
-﻿namespace Essentium3D.HAL.Builder.Interfaces
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+
+namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IHse280Peripherals : IPeripheralsBase
+    public interface IHse280Peripherals : IPeripheralsBase, ISynchronizedBed, IVacuumBed, IBuildVolumeLights, ICalibrationSensor
     {
-        //TODO: To be broken in individual Status: VacuumBed, Lights, Mcodes
-        IMiscStatus MiscStatus { get; }
-        
-        IPeripheralsAlarms PeripheralsAlarms { get; }
+        // TODO: JM: Move to Base after refactoring StatusHandler
+        IStatusItem<LoggerState> LoggerState { get; }
+        IMcodeStatus McodeStatus { get; }
     }
 }
