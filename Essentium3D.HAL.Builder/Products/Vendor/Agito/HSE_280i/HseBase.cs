@@ -63,9 +63,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
         internal StatusMonitor _statusMonitor { get;  set; }
 
-        public Dictionary<int, ICode> mCodes = new Dictionary<int, ICode>();
-        public Dictionary<int, ICode> gCodes = new Dictionary<int, ICode>();
-        public Dictionary<int, ICode> tCodes = new Dictionary<int, ICode>();
+        public Dictionary<string, ICode> codes = new Dictionary<string, ICode>();
         #endregion Members
 
         #region Properties
@@ -278,6 +276,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             CreatePeripherals();
             CreateToolHead();
             CreateStatus();
+            CreateBaseGcodes();
         }
 
         /// <summary>
@@ -589,16 +588,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Gcode28 G28 = new Gcode28();
             Gcode92 G92 = new Gcode92();
             // Add base gcodes to dictionary
-            gCodes.Add(1, G1);
-            gCodes.Add(4, G4);
-            gCodes.Add(28, G28);
-            gCodes.Add(92, G92);
+            codes.Add("G1", G1);
+            codes.Add("G4", G4);
+            codes.Add("G28", G28);
+            codes.Add("G92", G92);
             // Create insances of machine specific gcode classes
             Gcode12 G12 = new Gcode12();
             Gcode27 G27 = new Gcode27();
             // Add machine specific gcodes to dictionary
-            gCodes.Add(12, G12);
-            gCodes.Add(27, G27);
+            codes.Add("G12", G12);
+            codes.Add("G27", G27);
 
             // ------- Create Mcodes --------------//
             // Create insances of base mcode classes
@@ -613,30 +612,30 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Mcode192 M192 = new Mcode192();
             Mcode900 M900 = new Mcode900();
             // Add base mcodes to dictionary
-            mCodes.Add(104, M104);
-            mCodes.Add(106, M106);
-            mCodes.Add(107, M107);
-            mCodes.Add(140, M140);
-            mCodes.Add(141, M141);
-            mCodes.Add(142, M142);
-            mCodes.Add(190, M190);
-            mCodes.Add(191, M191);
-            mCodes.Add(192, M192);
-            mCodes.Add(900, M900);
+            codes.Add("M104", M104);
+            codes.Add("M106", M106);
+            codes.Add("M107", M107);
+            codes.Add("M140", M140);
+            codes.Add("M141", M141);
+            codes.Add("M142", M142);
+            codes.Add("M190", M190);
+            codes.Add("M191", M191);
+            codes.Add("M192", M192);
+            codes.Add("M900", M900);
             // Create instances of machine specific mcode classes  
             Mcode420 M420 = new Mcode420(); //move to machine specific?
             Mcode255 M255 = new Mcode255(); //move to machine specific?
             // Add machine specific mcodes to dictionary
-            mCodes.Add(420, M420);
-            mCodes.Add(255, M255);
+            codes.Add("M420", M420);
+            codes.Add("M255", M255);
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
             Tcode0 T0 = new Tcode0();
             Tcode1 T1 = new Tcode1();
             // Add machine specific mcodes to dictionary
-            tCodes.Add(0, T0);
-            tCodes.Add(1, T1);
+            codes.Add("T0", T0);
+            codes.Add("T1", T1);
 
             // ----------- Peripheral Mcode register dictionary -----------// 
             // Create and store registers

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -29,10 +30,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CNCParametersType cncParameters, BedParametersType bedParameters, bool attachToPrint = false)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
-            _converter = new AgitoConverter(toolheads, cncParameters, bedParameters);
+            _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);
             _cncParameters = cncParameters;
             _bedParameters = bedParameters;
             _toolheads = toolheads;

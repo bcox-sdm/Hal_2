@@ -24,13 +24,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public int ComputerBufferSize { get; set; } = 10000;
         
         private ConversionState _conversionState = new ConversionState();
-        private Dictionary<int, ICode> _mCodes = new Dictionary<int, ICode>();
+        private Dictionary<string, ICode> _Codes = new Dictionary<string, ICode>();
 
-        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<int, ICode> mCodes) // Update all instances of AgitoConverter to intake a codes dictionary. Alexi
+        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);
-            _mCodes = mCodes;  // Change the pass in to be all inclusive codes dictionary. Alexi
+            _Codes = codes;  // Change the pass in to be all inclusive codes dictionary. Alexi
         }
 
         /// <summary>
@@ -180,8 +180,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             _conversionState.UpdatePositions(segmentList);
 
             // New way
-            List<CNCSegment> alexisSEgmentList = _mCodes[node.Code].Convert(node, ToolHeads, _conversionState); // Probablyy want to change to all inclusive codes dictionary
-            _conversionState.UpdatePositions(alexisSEgmentList);
+            List<CNCSegment> gcodeSegments = _Codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
+            _conversionState.UpdatePositions(gcodeSegments);
             return segmentList;
         }
 
