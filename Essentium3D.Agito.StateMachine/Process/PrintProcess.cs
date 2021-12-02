@@ -41,7 +41,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
         protected IIOBoardHandler _IOBoardHandler;
-        private readonly IHse280 _product;
+        private readonly IHseBase _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         public event EventHandler PrinterStateChanged;
@@ -82,13 +82,13 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// Constructor
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IHse280 product) : this(product, null) { }
+        public PrintProcess(IHseBase product) : this(product, null) { }
 
         /// <summary>
         /// Constructor for IOBoard use
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IHse280 product, IIOBoardHandler ioboard)
+        public PrintProcess(IHseBase product, IIOBoardHandler ioboard)
         {
             _IOBoardHandler = ioboard;
             _product = product;
@@ -119,7 +119,6 @@ namespace Essentium3D.Agito.StateMachine.Process
             JogVelTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogVel);
 
             ErrorHandlers.Configure(_product, Machine, this);
-
             OffStateConfiguration.Configure(_product, Machine);
             ConnectStateConfiguration.Configure(_product, Machine, this);
             ReadyStateConfiguration.Configure(_product, Machine);
@@ -204,7 +203,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public IPrinterStatus GetStatus()
         {
-            IPeripheralsAlarms peripheralsAlarms = _product.HAL_EventHandler.PeripheralsAlarms;
             PrinterStatus im = new PrinterStatus();
 
             // kludge to latch HMI methods to display nicely
@@ -268,8 +266,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = _ir1StandbyTemp;
             im.Ir2Target = _ir2StandbyTemp;
 
-            im.VacuumError = peripheralsAlarms.VacuumBed.Value && peripheralsAlarms.PressureSensor.Value;
-            im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
+            im.VacuumError = _product.VacuumBedStatus.Value && _product.PressureSensorStatus.Value;
+            im.VacuumOnOff = _product.VacuumBedStatus.Value;
             im.lightOnOff = _product.BuildVolumeLightsStatus[0].Value && _product.BuildVolumeLightsStatus[1].Value;
             
             im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.Enabled;
@@ -278,8 +276,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.SafetyDoor = _safetyDoor;
 
-            im.Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.isJammed);
-            im.Axe4Warnings = _product.HAL_EventHandler.ToolHeadAlarmsList.Any(t => t.isJammed) ? AxesErrorEnum.Position_following_error : 0;
+            im.Warnings = _product.ToolHeadAlarmsList.Any(t => t.isJammed);
+            im.Axe4Warnings = _product.ToolHeadAlarmsList.Any(t => t.isJammed) ? AxesErrorEnum.Position_following_error : 0;
 
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
@@ -369,8 +367,8 @@ namespace Essentium3D.Agito.StateMachine.Process
                     im.Status = StateEnum.ST_HOMING;
                     break;
                 case MainState.RECOVER:
-                    im.Error.Id = (int)_product.HAL_EventHandler.Events;
-                    im.Error.Description = _product.HAL_EventHandler.EventMessage;
+                    im.Error.Id = (int)_product.Events;
+                    im.Error.Description = _product.EventMessage;
                     im.Status = StateEnum.ST_RECOVERY;
                     break;
                 case MainState.BED_LEVELING:
@@ -504,7 +502,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             Logger.WriteLine("EndUtilityMode");
             _doorLockAbort.Set();
-            _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            _product.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("EndUtilityMode in correct state");
@@ -513,7 +511,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 {
                     _product.ResetLatchedErrors();
 
-                    if (_product.HAL_EventHandler.ControllerAlarmList.Any(p =>
+                    if (_product.ControllerAlarmList.Any(p =>
                         p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
                     {
                         (_product as IAgitoProduct)?.ResetControllerPrograms();
@@ -521,7 +519,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                         Thread.Sleep(6500);
                     }
 
-                    while (_product.HAL_EventHandler.ToolHeadAlarmsList.Any(t =>
+                    while (_product.ToolHeadAlarmsList.Any(t =>
                     {
                         AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
                         return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
@@ -1157,7 +1155,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
                 Task.Run(() =>
                 {
-                    while (_product.HAL_EventHandler.ToolHeadAlarmsList.Any(t =>
+                    while (_product.ToolHeadAlarmsList.Any(t =>
                     {
                         AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
                         return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
@@ -1315,8 +1313,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <returns>-1 if not jammed, 0 if T0, 1 if T1, 2 if both</returns>
         public int IsExtruderJammed()
         {
-            bool e0Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[0].isJammed;
-            bool e1Jammed = _product.HAL_EventHandler.ToolHeadAlarmsList[1].isJammed;
+            bool e0Jammed = _product.ToolHeadAlarmsList[0].isJammed;
+            bool e1Jammed = _product.ToolHeadAlarmsList[1].isJammed;
 
             switch (e0Jammed)
             {

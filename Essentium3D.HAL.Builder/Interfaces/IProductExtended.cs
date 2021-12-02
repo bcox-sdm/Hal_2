@@ -14,10 +14,15 @@ namespace Essentium3D.HAL.Builder.Interfaces
     /// </summary>
     public interface IProductExtended : IProductBase, IMachineStatus // JJF -- Change IMachineStatus from is a to has a in IProduct[Extended]
     {
-
+        /// <summary>
+        /// BedMapResultsType
+        /// </summary>
         BedMapResultsType BedMapResults { get; set; }
-        BedMappingParametersType BedMappingParameters { get; set; }
 
+        /// <summary>
+        /// BedMappingParametersType
+        /// </summary>
+        BedMappingParametersType BedMappingParameters { get; set; }
 
         /// <summary>
         /// Stores the File Directory that will be used to construct the File Path together with FileName

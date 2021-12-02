@@ -10,18 +10,19 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     class BedLevelStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Task _bedLevelTask;
 
         public static bool ABLDone = false;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -48,7 +49,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             try
             {
                 _product.ToolHeads[0].Heater.Enable();
-                
+
                 if (!_product.IsSynchronized)
                 {
                     Logger.WriteLine("Axes not synced, error");
@@ -72,7 +73,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 _product.ToolHeads[0].Z.SetPositionLimits(_product.BedParameters.MinLimit, _product.BedParameters.MaxLimit);
                 _product.ToolHeads[0].Extruder.Disable();
-                _bedLevelTask = Task.Run(() => _product.AutoBedLevel()); 
+                _bedLevelTask = Task.Run(() => _product.AutoBedLevel());
 
                 Thread.Sleep(50);
 
