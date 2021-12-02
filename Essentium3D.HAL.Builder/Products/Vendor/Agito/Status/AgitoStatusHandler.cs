@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using System;
 using System.Collections.Generic;

@@ -1226,8 +1226,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Lights(bool Enable)
         {
-            _product.BuildVolumeLights1.Set(Enable);
-            _product.BuildVolumeLights2.Set(Enable);
+            _product.BuildVolumeLights[0].Set(Enable);
+            _product.BuildVolumeLights[1].Set(Enable);
         }
 
         public void Vacuum(bool Enable)

@@ -39,11 +39,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
             CalibrationSensor = new AgitoStatusItem<bool>(calibrationSensor.Axis, "DInPort", x => (x & (1 << calibrationSensor.InputNum - 1)) != 0);
 
 
-            DigitalOutput buildVolumeLights1 = _product.BuildVolumeLights1 as DigitalOutput;
+            DigitalOutput buildVolumeLights1 = _product.BuildVolumeLights[0] as DigitalOutput;
             BuildVolumeLights1 = new AgitoStatusItem<bool>(buildVolumeLights1.Axis, "DOutPort", x => (x & (1 << buildVolumeLights1.OutputNum - 1)) != 0);
 
 
-            DigitalOutput buildVolumeLights2 = _product.BuildVolumeLights2 as DigitalOutput;
+            DigitalOutput buildVolumeLights2 = _product.BuildVolumeLights[1] as DigitalOutput;
             BuildVolumeLights2 = new AgitoStatusItem<bool>(buildVolumeLights2.Axis, "DOutPort", x => (x & (1 << buildVolumeLights2.OutputNum - 1)) != 0);
 
             MCodeBedRequest = new AgitoStatusItem<bool>(_messengers[0], Controller101_Registers.MCODE_REQUEST_BED, x => x != 0);

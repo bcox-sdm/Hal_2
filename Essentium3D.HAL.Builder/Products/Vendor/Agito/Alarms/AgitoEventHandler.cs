@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using System.Timers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {

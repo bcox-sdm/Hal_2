@@ -163,10 +163,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             BuildVolumeLightsConfig bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfig>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
-            BuildVolumeLights1 = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
+            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
 
             Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
-            BuildVolumeLights2 = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
+            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             // Configure Vacuum Bed
             VacuumBedConfig vacuumConfig = ConfigurationFileManager.LoadConfigurationFile<VacuumBedConfig>(($"{featuresPath}{HSEFileNames.VACUUM_BED_CONFIG}"));
@@ -211,15 +211,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
             _statusMonitor.agitoStatusItems.AddRange((new AgitoSyncBedStatus(SynchronizedAxes)).CreateStatusList());
 
-            //MiscStatus = new AgitoMiscStatus(new List<Messenger> { Messenger101 , Messenger103}, this);
-            //_statusMonitor.agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
 
-
-            // TODO: JM: add all Product specific Alarms
-            // Sync Axes Alarms
-            SyncAxesAlarms = new AgitoSyncAxesAlarms(SynchronizedAxes);
-            _alarmsMonitor.agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
-
+            
             // TODO: JM: Work in progress 
             //PeripheralsAlarms = new AgitoPeripheralsAlarms(_product);
             //_alarmsMonitor.agitoStatusItems.AddRange((PeripheralsAlarms as AgitoPeripheralsAlarms).CreateStatusList());

@@ -8,6 +8,7 @@ namespace Essentium3D.HAL.Builder.Interfaces.Peripherals
         SyncBedParametersType SyncBedParameters { get; set; }
         BedLevelPointsType BedLevelPoints { get; set; }
         ISyncBedStatus SyncBedStatus { get; }
+        ISyncAxesAlarms SyncAxesAlarms { get; }
         /// <summary>
         /// Returns true if the Z axes are synchronized
         /// </summary>

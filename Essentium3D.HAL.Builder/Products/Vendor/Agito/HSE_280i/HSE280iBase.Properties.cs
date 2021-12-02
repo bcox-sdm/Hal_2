@@ -31,10 +31,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #region FOR PRODUCTS WITH SYNC BED 
 
         public SyncBedParametersType SyncBedParameters { get; set; }
-        /// <summary>
-        /// BedStatus
-        /// </summary>
-        public ISyncBedStatus SyncBedStatus { get; private set; }
 
         /// <summary>
         /// Bed Axes
@@ -85,12 +81,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Controls the Build Volume Lights 
         /// </summary>
-        public IDigitalOutput BuildVolumeLights1 { get; set; }
-
-        /// <summary>
-        /// Controls the Build Volume Lights 
-        /// </summary>
-        public IDigitalOutput BuildVolumeLights2 { get; set; }
+        public IDigitalOutput[] BuildVolumeLights { get; set; } = new IDigitalOutput[2];
 
         /// <summary>
         /// Controls the Vacuum Bed Pump 

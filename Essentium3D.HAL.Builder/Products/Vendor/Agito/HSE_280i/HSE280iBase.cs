@@ -18,6 +18,7 @@ using System.Threading;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
 using System.Threading.Tasks;
 using System.Text;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -46,13 +47,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected GcodeSegmentStreamer _gcodeSegmentStreamer;
         protected int _gcodeTotal = 0;
 
+
         #endregion Members
 
         #region Properties
-
-        public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
-        public IPeripheralsAlarms PeripheralsAlarms { get; }
-
 
         #endregion Properties
 
@@ -76,7 +74,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ControllerAlarmList.ForEach(c => sb.Append(c.ReportVendorError()));
 
             sb.Append(SyncAxesAlarms.ReportVendorError());
-            sb.Append(PeripheralsAlarms.ReportVendorError());
 
             return sb.ToString();
         }
@@ -185,7 +182,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
             }
 
-            if (PeripheralsAlarms.VacuumBed.Value && PeripheralsAlarms.PressureSensor.Value)
+            if (VacuumBedStatus.Value && PressureSensorStatus.Value)
             {
                 Events |= HSE_Events.VACUUM_BED_PRESSURE;
                 Location = $"Vacuum Bed";

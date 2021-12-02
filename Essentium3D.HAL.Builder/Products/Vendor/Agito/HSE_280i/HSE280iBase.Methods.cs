@@ -22,6 +22,7 @@ using System.Text;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {

@@ -9,12 +9,9 @@ namespace Essentium3D.HAL.Builder.Interfaces.Peripherals
 {
     public interface IVacuumBed
     {
-        /// <summary>
-        /// Needed parameters to configure a VacuumBed Inputs Outputs
-        /// </summary>
-        //VacuumBedConfig VacuumBedConfig { get; set; }  //Only Needed at Build time, no need to be exposed
 
-        IVacuumBedStatus VacuumBedStatus { get;}
+        IStatusItem<bool> PressureSensorStatus { get; }
+        IStatusItem<bool> VacuumBedStatus { get; }
 
         /// <summary>
         /// Controls the Vacuum Bed Pump

@@ -3,6 +3,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
@@ -473,5 +474,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set => Messenger0.SetRegister<bool>(Controller101_Registers.GOOD_STATE_FLAG, value);
         }
 
+        public IStatusItem<LoggerState> LoggerState => throw new System.NotImplementedException();
+
+        public IMcodeStatus McodeStatus => throw new System.NotImplementedException();
+
+        public IStatusItem<bool> PressureSensorStatus => throw new System.NotImplementedException();
+
+        public IStatusItem<bool> VacuumBedStatus => throw new System.NotImplementedException();
+
+        public IDigitalOutput[] BuildVolumeLights { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+
+        public IStatusItem<bool>[] BuildVolumeLightsStatus => throw new System.NotImplementedException();
+
+        public IStatusItem<bool> CalibrationSensorStatus => throw new System.NotImplementedException();
     }
 }
