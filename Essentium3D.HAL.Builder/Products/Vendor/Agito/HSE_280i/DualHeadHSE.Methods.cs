@@ -11,7 +11,7 @@ using System;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class DualHeadHSE : SingleHeadHSE
+    public partial class Hse280i
     {
         public override void Park(ParkOptions parkOption = ParkOptions.Purge, bool retractExtruder = false)
         {
@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 string location = "Park";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -65,13 +65,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
             EnableDynamicJogLimits = false;
             IsABLActive = true;
-            _mreCalibration.Set();
+            _mreRoutines.Set();
 
             // Load Trigger distance from configuration files
             LoadTriggerDistances();
@@ -89,10 +89,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
             while (Z1.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
@@ -100,10 +100,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             ActiveToolHeadId = 0;
@@ -146,12 +146,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Z Home Rough Touch";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
             EnableDynamicJogLimits = false;
-            _mreCalibration.Set();
+            _mreRoutines.Set();
 
             LoadTriggerDistances();
 
@@ -168,10 +168,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeed);
             while (Z1.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
@@ -179,10 +179,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             ActiveToolHeadId = 0;
@@ -198,13 +198,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
             EnableDynamicJogLimits = false;
             IsABLActive = true;
-            _mreCalibration.Set();
+            _mreRoutines.Set();
 
             LoadTriggerDistances();
 
@@ -221,10 +221,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z1.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
             while (Z1.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
@@ -232,10 +232,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             ActiveToolHeadId = 0;
@@ -252,12 +252,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
             EnableDynamicJogLimits = false;
-            _mreCalibration.Set();
+            _mreRoutines.Set();
 
             // Set trig distance.
             LoadTriggerDistances();
@@ -285,10 +285,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_currentToolhead.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             // Set active toolhead back to the one being used for bed mapping.
@@ -307,12 +307,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
             EnableDynamicJogLimits = false;
-            _mreCalibration.Set();
+            _mreRoutines.Set();
 
             // Set trig distance.
             LoadTriggerDistances();
@@ -341,10 +341,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_currentToolhead.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mreRoutines.WaitOne(100) == false)
                     return;
             }
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mreRoutines.WaitOne(100) == false)
                 return;
 
             // Set active toolhead back to the one being used for bed mapping.

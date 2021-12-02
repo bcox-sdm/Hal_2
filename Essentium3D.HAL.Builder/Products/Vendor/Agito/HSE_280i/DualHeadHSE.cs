@@ -2,9 +2,9 @@
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class DualHeadHSE : SingleHeadHSE
+    public partial class Hse280i : HSE280iBase
     {
-        public DualHeadHSE()
+        public Hse280i()
         {
             //Build();
         }

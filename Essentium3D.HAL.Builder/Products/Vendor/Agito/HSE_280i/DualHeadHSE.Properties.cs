@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class DualHeadHSE : SingleHeadHSE
+    public partial class Hse280i
     {
 
         public AgitoMainAxis X1, Y1; // gantry and head 
