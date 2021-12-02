@@ -10,7 +10,7 @@ using Essentium3D.Agito.Core;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class DualHeadHSE : SingleHeadHSE
+    public partial class Hse280i 
     {
         private string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
         private string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
@@ -20,17 +20,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public override void CreateAxes()
         {
             base.CreateAxes();
-            X1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X1}", Messenger0);
-            Y1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y1}", Messenger0);
-            E1 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E1}", Messenger0);
-            H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H1}", Messenger2, Messenger0);
+            X1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X1}", Messenger101);
+            Y1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y1}", Messenger101);
+            E1 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E1}", Messenger101);
+            H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H1}", Messenger103, Messenger101);
         }
 
         public override void CreateAxesList()
         {
             base.CreateAxesList();
-            Controller0Axes.AddRange(new List<Axis> { X1, Y1, E1});
-            Controller2Axes.AddRange(new List<Axis> { H1 });
+            Controller101Axes.AddRange(new List<Axis> { X1, Y1, E1});
+            Controller103Axes.AddRange(new List<Axis> { H1 });
             MainAxes.AddRange(new List<AgitoMainAxis> { X1, Y1 });
             Heaters.Add(H1);
             Extruders.Add(E1);
@@ -63,8 +63,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             H1.SetRegisters();
 
             //Add to Involved Axes using CNCA
-            Controller0.CNCA.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
-            Controller0.CNCB.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
+            Controller101.CNCA.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
+            Controller101.CNCB.InvolvedAxes.AddRange(new List<Axis> { X1, Y1 });
         }
 
         public override void CreatePeripherals()
@@ -80,7 +80,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             base.CreateToolHead();
             T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X1, Y1, Z1 }, E1, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads.Add(T1);
-            T1._partFan = new SlowPWM(Messenger0,
+            T1._partFan = new SlowPWM(Messenger101,
                                 new Register(Controller101_Registers.PART_FAN_T1_ENABLE),
                                 new Register(Controller101_Registers.PART_FAN_T1_DUTY));
             T1.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T1);

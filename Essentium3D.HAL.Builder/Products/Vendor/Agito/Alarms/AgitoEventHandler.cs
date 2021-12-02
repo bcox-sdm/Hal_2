@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using System.Timers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
@@ -59,24 +60,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 
         #region Properties
 
+        // Moved to IHSEBAse
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
+
         public event EventHandler<HAL_EventArgs> CriticalEvent;
-        // Move to IHSEBAse
+
+        // Moved to IHSEBAse
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; private set; } = new List<IToolHeadAlarms>();
 
-        // Move to IHSEBAse
+        // Moved to IHSEBAse
         public List<IControllerAlarm> ControllerAlarmList { get; private set; } = new List<IControllerAlarm>();
-        // Move to ISyncBed
+
+        // Moved to ISyncBed
         public ISyncAxesAlarms SyncAxesAlarms { get; private set; }
 
-        // Move to IHSE280_iPeripherals
+        // Moved to IHSE280_iPeripherals
         public IPeripheralsAlarms PeripheralsAlarms { get; private set; }
 
-        // Move to HSE_Base
+        // Moved to HSE_Base
         public EventParametersType Configuration { get; set; }
+
         public HSE_Events Events { get; private set; }
+      
         public HSE_Events DisableEvents { get; set; }
+        
         public string Location { get; private set; }
+        
         public string EventMessage { get; private set; }
 
         #endregion Properties
@@ -94,6 +103,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             OnCycleEnded = CheckSystem;  //TODO: JM: Move to HSE280iBAse.Builder.CreateStatus()
             _beastModeParameters = beastModeParameters;
             Build();
+            CreateAgitoStatusItems();
         }
 
         #endregion Constructor
@@ -101,6 +111,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         #region Methods
 
         #region Public
+
         // Move to HSEBase abstract and explicit to HSE280iBAse
         public string ReportVendorSpecificError()
         {
@@ -115,7 +126,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             return sb.ToString();
         }
 
-
         // Move to iHSEBase
         public void ClearLatchedErrors()
         {
@@ -124,7 +134,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
             _latchCritialError = false;
             ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms)t)._jamCounterActivated = false);
         }
-
 
         // Move to iHSEBase
         /// <summary>
@@ -142,7 +151,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 }
             }
         }
-
 
         // Move to iHSEBase
         /// <summary>
@@ -230,7 +238,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         }
 
         // Remove method and move contect to HSE280iBAse.Build.CreateStatus()
-        internal override void CreateAgitoStatusItems()
+        internal void CreateAgitoStatusItems()
         {
             // ToolHead Alarms
             foreach (AgitoToolhead toolHead in _toolHeads)

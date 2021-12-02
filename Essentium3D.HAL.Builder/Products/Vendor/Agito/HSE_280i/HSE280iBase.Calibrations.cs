@@ -31,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase
+    public abstract partial class HSE280iBase
     {
         #region Private Members
         private double _totalProbeSamples = 1;
@@ -65,14 +65,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #endregion
 
-
         #region Events
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
 
         #endregion Events
 
-
-        public void AbortCalibrationRoutine()
+        public override void AbortCalibrationRoutine()
         {
             _mreRoutines.Reset();
 
@@ -92,7 +90,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Start Touch Routine";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -120,7 +118,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Start Cal Touch Routine";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -146,7 +144,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. Single sample in center of bed to compensate the offset from homing
         /// </summary>
-        public virtual void BedHomeRoughTouch()
+        public override void BedHomeRoughTouch()
         {
             if (!IsSynchronized)
             {
@@ -154,7 +152,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Z Home Rough Touch";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -241,7 +239,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
-                (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT, message));
+                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT, message));
                 return;
             }
 
@@ -261,7 +259,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -442,7 +440,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -472,7 +470,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 }
             }
 
@@ -518,7 +516,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -722,7 +720,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -756,7 +754,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 }
 
                 if (runOnce)
@@ -847,7 +845,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -971,7 +969,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     AbortCalibrationRoutine();
                     string message = $"Bed Leveling Error in Combined Map/ABL Routine: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    (HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
+                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
                     return;
                 }
 
@@ -1147,7 +1145,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Bed map for given tool head in a grid based on config parameters.
         /// </summary>
         /// <param name="toolHead"></param>
-        public virtual void BedMapping(int toolHead = 0)
+        public override void BedMapping(int toolHead = 0)
         {
             if (!IsSynchronized)
             {
@@ -1155,7 +1153,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -1364,7 +1362,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             else
             {
                 Logger.WriteLine("Invalid head used for Topo Store Data. Data NOT stored");
-                //(HAL_EventHandler as AgitoEventHandler).OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
                 return;
             }
 
@@ -1503,7 +1501,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Grid Probe";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
 
@@ -1935,7 +1933,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Auto Cal Routine";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return (-1, -1, -1);
             }
 
@@ -2211,7 +2209,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Trigger Distance Calibration";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return 0;
             }
 
@@ -2399,7 +2397,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 string location = "Trigger Distance Calibration";
                 string message = $"Z axis not syncronized.";
-                (HAL_EventHandler as AgitoEventHandler).OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
                 return 0;
             }
 

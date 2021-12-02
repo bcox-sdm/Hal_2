@@ -26,11 +26,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase
+    public abstract partial class HSE280iBase
     {
-
-
         private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
+
+
 
         /// <summary>
         /// Method to load the Messenger modules
@@ -163,10 +163,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             BuildVolumeLightsConfig bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfig>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
-            BuildVolumeLights1 = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
+            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
 
             Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
-            BuildVolumeLights2 = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
+            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             // Configure Vacuum Bed
             VacuumBedConfig vacuumConfig = ConfigurationFileManager.LoadConfigurationFile<VacuumBedConfig>(($"{featuresPath}{HSEFileNames.VACUUM_BED_CONFIG}"));
@@ -204,32 +204,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateStatus()
         {
-            // Load Configuration 
-            StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
-            // create a monitor
-            _statusMonitor = new StatusMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
+            base.CreateStatus();
 
-            // Instiate
-            ToolHeadStatusList =  new List<IToolHeadStatus>();
-            foreach (AgitoToolhead toolHead in _toolHeads)
-            {
-                AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
-
-                ToolHeadStatusList.Add(toolHeadStatus);
-                _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
-            }
-
+            // Add all product specific Status
             CNCStatus = new AgitoCNCStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
-            _statusMonitor.agitoStatusItems.AddRange((new AgitoSyncBedStatus(SynchronizedAxes)).CreateStatusList());
 
-            MiscStatus = new AgitoMiscStatus(new List<Messenger> { Messenger101 , Messenger103});
-            _statusMonitor.agitoStatusItems.AddRange((MiscStatus as AgitoMiscStatus).CreateStatusList());
-
-            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
-
-            //TODO: JM: Restructure EventHandler to avoid using IProduct as parameter
-            //HAL_EventHandler = new AgitoEventHandler(Controllers, _toolHeads, new List<Messenger> { Messenger101, Messenger103 }, SynchronizedAxes, this, eventParameters, beastModeParameters);
+            CreatePeripheralStatus();
         }
+
     }
 }

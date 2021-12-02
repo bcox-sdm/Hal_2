@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IMiscStatus : IStatus, IIoStatus
+    public interface IMcodeStatus
     {
         IStatusItem<bool> MCodeBedRequest { get; }
 
@@ -21,7 +21,5 @@ namespace Essentium3D.HAL.Builder.Interfaces
         IStatusItem<int> MCodeFFSetPoint { get; }
 
         IStatusItem<int> MCodeFFPotSetPoint { get; }
-
-        IStatusItem<LoggerState> LoggerState { get; }
     }
 }

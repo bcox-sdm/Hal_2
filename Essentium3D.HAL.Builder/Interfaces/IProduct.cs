@@ -7,21 +7,9 @@ using MathNet.Numerics.LinearAlgebra;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-
-    public interface IHse240Peripherals : IPeripheralsBase
-    {
-
-    }
-
-    public interface IHse280Peripherals : IPeripheralsBase
-    {
-        //TODO: To be broken in individual Status: VacuumBed, Lights, Mcodes
-        IMiscStatus MiscStatus { get; }
-    }
-
     // JJF -- Separate IProduct into sub-interfaces. Some sub-interfaces can be product specific without forcing all products to conform. 
     // JJF -- See examples below.
-    public interface IProduct : IPeripheralsBase, IProductDepricated, IProductExtended, IProductCnc, IToolheadCalibration, IHse280 // JJF -- Remove IHse280. This is just for compilation. 
+    public interface IProduct : IPeripheralsBase, IProductDepricated, IHseBase, IProductCnc, IToolheadCalibration, IHse280 // JJF -- Remove IHse280. This is just for compilation. 
     {
         /// <summary>
         /// Manages all events and errors of the HAL layer and below

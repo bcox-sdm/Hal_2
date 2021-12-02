@@ -11,7 +11,7 @@ using System.Timers;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 {
-    public abstract class AgitoMonitor : IMonitor
+    public class AgitoMonitor : IMonitor
     {
         // IMonitor Properties
         public int RefreshCycle { get; set; }
@@ -62,12 +62,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         internal void Build()
         {
-            CreateAgitoStatusItems();
+            //CreateAgitoStatusItems();
             SplitListInMessengers();
             CreateBulkMessage();
         }
 
-        internal abstract void CreateAgitoStatusItems();
+        // JJF -- Move to concrete implementation in product then remove status handler. 
+        //internal abstract void CreateAgitoStatusItems();
 
         private void SplitListInMessengers()
         {
@@ -80,6 +81,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
         private void CreateBulkMessage()
         {
             _BulkMessageList = new List<string>();
+
             foreach (List<IStatusItemBase> itemList in _messengersItemsList)
             {
                 StringBuilder sb = new StringBuilder();

@@ -57,7 +57,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     return;
                 }
 
-                (_product as DualHeadHSE)?.Park(park);
+                (_product as Hse280i)?.Park(park);
 
                 while (_product.IsMoving)
                 {

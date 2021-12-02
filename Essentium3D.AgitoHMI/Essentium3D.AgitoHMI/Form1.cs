@@ -95,7 +95,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product = new DualHeadHSE();
+                _product = new Hse280i();
             }
             catch (Exception ex)
             {
@@ -613,7 +613,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
-            Task.Run(() => (_product as DualHeadHSE).BedMappingWithABL(_product.ActiveToolHeadId, true));
+            Task.Run(() => (_product as Hse280i).BedMappingWithABL(_product.ActiveToolHeadId, true));
             //Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
         }
 
@@ -793,7 +793,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine("Preparing Machine...");
                 await Task.Run(() =>
                 {
-                    (_product as DualHeadHSE).PrepareMachine();
+                    (_product as Hse280i).PrepareMachine();
                 });
                 Logger.WriteLine("Machine Ready");
             }
@@ -1594,7 +1594,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnWipe_Click(object sender, EventArgs e)
         {
-            (_product as DualHeadHSE)?.Wipe(_product.ActiveToolHeadId);
+            (_product as Hse280i)?.Wipe(_product.ActiveToolHeadId);
         }
     }
 }

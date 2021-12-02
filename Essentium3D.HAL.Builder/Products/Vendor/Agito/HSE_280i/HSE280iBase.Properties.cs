@@ -23,19 +23,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase
+    public abstract partial class HSE280iBase
     {
-
         #region IMPORTED FROM HSE_BASE
 
 
         #region FOR PRODUCTS WITH SYNC BED 
 
         public SyncBedParametersType SyncBedParameters { get; set; }
-        /// <summary>
-        /// BedStatus
-        /// </summary>
-        public ISyncBedStatus SyncBedStatus { get; private set; }
 
         /// <summary>
         /// Bed Axes
@@ -71,11 +66,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         internal Messenger Messenger103 { get; set; }
 
-        // TODO: Replace with Alexis new Mcode list
-        /// <summary>
-        /// MiscStatus
-        /// </summary>
-        public IMiscStatus MiscStatus { get; private set; }
 
         #region HSE 280 Peripherals
         /// <summary>
@@ -86,12 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Controls the Build Volume Lights 
         /// </summary>
-        public IDigitalOutput BuildVolumeLights1 { get; set; }
-
-        /// <summary>
-        /// Controls the Build Volume Lights 
-        /// </summary>
-        public IDigitalOutput BuildVolumeLights2 { get; set; }
+        public IDigitalOutput[] BuildVolumeLights { get; set; } = new IDigitalOutput[2];
 
         /// <summary>
         /// Controls the Vacuum Bed Pump 
@@ -123,13 +108,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool up103Done { get; internal set; }
 
-        public string FileDirectory { get; set; }
-
-        public string FileName { get; set; }
-
-
-        public double TopoDisipationDistance { get => BedMappingParameters.ZTopoDisipationPosition; set => BedMappingParameters.ZTopoDisipationPosition = value; }
-
+        public override double TopoDisipationDistance { get => BedMappingParameters.ZTopoDisipationPosition; set => BedMappingParameters.ZTopoDisipationPosition = value; }
 
         public override bool IsHoming
         {
@@ -160,7 +139,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Controller101_Registers.TOUCH_DONE_CAL);
 
-        public double PrintProgress
+        public override double PrintProgress
         {
             get
             {
@@ -242,13 +221,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set => Controller101.SetRegister<int>(Controller101_Registers.ACTIVE_TOOL_HEAD, value);
         }
 
-        public double DynamicZOffset
+        public override double DynamicZOffset
         {
             get => _currentToolhead._z.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.USER_Z_OFFSET));
             set => Controller101.SetRegister<int>(Controller101_Registers.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));
         }
 
-        public TopoState TopoEnable
+        public override TopoState TopoEnable
         {
             get => GetTopoState();
             set => SetTopoState(value);
@@ -256,37 +235,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool MCodeBedRequest
         {
-            get => MiscStatus.MCodeBedRequest.Value;
+            get => McodeStatus.MCodeBedRequest.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_BED, value);
         }
 
-        public int MCodeBedSetpoint => MiscStatus.MCodeBedSetPoint.Value;
+        public int MCodeBedSetpoint => McodeStatus.MCodeBedSetPoint.Value;
 
         public bool MCodeIR1Request
         {
-            get => MiscStatus.MCodeIR1Request.Value;
+            get => McodeStatus.MCodeIR1Request.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR1, value);
         }
 
-        public int MCodeIR1Setpoint => MiscStatus.MCodeIR1SetPoint.Value;
+        public int MCodeIR1Setpoint => McodeStatus.MCodeIR1SetPoint.Value;
 
         public bool MCodeIR2Request
         {
-            get => MiscStatus.MCodeIR2Request.Value;
+            get => McodeStatus.MCodeIR2Request.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR2, value);
         }
 
-        public int MCodeIR2Setpoint => MiscStatus.MCodeIR2SetPoint.Value;
+        public int MCodeIR2Setpoint => McodeStatus.MCodeIR2SetPoint.Value;
 
         public bool MCodeFFRequest
         {
-            get => MiscStatus.MCodeFFRequest.Value;
+            get => McodeStatus.MCodeFFRequest.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_FF, value);
         }
 
-        public int MCodeFFSetpoint => MiscStatus.MCodeFFSetPoint.Value;
+        public int MCodeFFSetpoint => McodeStatus.MCodeFFSetPoint.Value;
 
-        public int MCodeFFPotSetpoint => MiscStatus.MCodeFFPotSetPoint.Value;
+        public int MCodeFFPotSetpoint => McodeStatus.MCodeFFPotSetPoint.Value;
 
         public double CalibrationMinZ
         {

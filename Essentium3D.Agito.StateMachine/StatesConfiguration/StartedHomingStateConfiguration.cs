@@ -63,7 +63,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         throw new Exception("Failed to home. Product is not an Agito Product.");
                     }
 
-                    while (((DualHeadHSE)_product).IsCommutating)
+                    while (((Hse280i)_product).IsCommutating)
                     {
                         Thread.Sleep(500);
                     }
