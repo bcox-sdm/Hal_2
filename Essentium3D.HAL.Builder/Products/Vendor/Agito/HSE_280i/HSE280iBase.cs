@@ -25,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase, IHse280
+    public abstract partial class HSE280iBase : HseBase
     {
         #region Description
         /*

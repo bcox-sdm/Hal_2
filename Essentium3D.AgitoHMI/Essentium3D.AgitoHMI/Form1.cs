@@ -17,6 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -25,7 +26,7 @@ namespace Essentium3D.AgitoHMI
         private string filePath = string.Empty;
         private bool connected;
         private bool _UIbuttonsStatus;
-        private readonly IProduct _product;
+        private readonly IHse280 _product;
         private readonly bool[] heaterEnabled = { false, false };
         private readonly int[] heaterTemps = { 220, 220 };
         private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
@@ -106,8 +107,8 @@ namespace Essentium3D.AgitoHMI
 
             }
 
-            _product.HAL_EventHandler.CriticalEvent += HAL_EventHandler_CriticalEvent;
-            _product.HAL_EventHandler.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
+            _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
+            _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
 
             ToolheadDropdown.DataSource = toolheads;
             T0CalType.DataSource = calTypes.Clone();
@@ -250,7 +251,15 @@ namespace Essentium3D.AgitoHMI
                 if (_product.IsConnected)
                 {
                     _product.Disconnect();
-                    _product.StopRefreshData();
+
+                    if (_product is IAgitoProduct)
+                    {
+                        (_product as IAgitoProduct).StopRefreshData();
+                    }
+                    else
+                    {
+                        throw new Exception($"Product is not an agito product.");
+                    }
                 }
 
                 connected = false;
@@ -260,7 +269,9 @@ namespace Essentium3D.AgitoHMI
             else
             {
                 Logger.WriteLine("Connecting ...");
+
                 _product.Connect();
+
                 if (!_product.IsConnected)
                 {
                     //throw new Exception("Communication Failed");
@@ -268,7 +279,14 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                _product.StartRefreshData();
+                if (_product is IAgitoProduct)
+                {
+                    (_product as IAgitoProduct).StartRefreshData();
+                }
+                else
+                {
+                    throw new Exception($"Product is not an agito product.");
+                }
 
                 connected = true;
 
@@ -285,7 +303,7 @@ namespace Essentium3D.AgitoHMI
                 // Initialize the Z offset variables
                 dynamicAdjust = _product.DynamicZOffset;
 
-                _product.HAL_EventHandler.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
             }
 
@@ -349,7 +367,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -399,11 +417,11 @@ namespace Essentium3D.AgitoHMI
         {
             var z = _product.CurrentToolHead.Z;
             z.Disable();
-            //((SingleHeadHSE)product).Z2.Disable();
-            //((SingleHeadHSE)product).Z3.Disable();
+            //((HSE280iBase)product).Z2.Disable();
+            //((HSE280iBase)product).Z3.Disable();
             z.SetPosition(0);
-            //((SingleHeadHSE)product).Z3.Enable();
-            //((SingleHeadHSE)product).Z2.Enable();
+            //((HSE280iBase)product).Z3.Enable();
+            //((HSE280iBase)product).Z2.Enable();
             z.Enable();
 
             // reset adjustments
@@ -501,7 +519,7 @@ namespace Essentium3D.AgitoHMI
                     }
                     if (cbAutoStartStop.Checked)
                         _product.StopDataLogging();
-                    ((SingleHeadHSE)_product).CloseGCodeStream();
+                    ((HSE280iBase)_product).CloseGCodeStream();
 
                     // If checked, commit any dynamic offset accumulated during a print to permanent offset. 
                     if (commitDynamicZAdjust.Checked)
@@ -860,7 +878,7 @@ namespace Essentium3D.AgitoHMI
             e.Cancel = true;
         }
 
-        private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
+        private void updateStatusBar(object sender, ProgressChangedEventArgs e)
         {
             try
             {
@@ -882,13 +900,12 @@ namespace Essentium3D.AgitoHMI
 
                 //Alarms
                 //IHAL_EventHandler alarms = (_product.HAL_EventHandler as HSE240EventHandler); // For now. 
-                IHAL_EventHandler alarms = _product.HAL_EventHandler;
-                ISyncAxesAlarms alarmsSyncAxes = _product.HAL_EventHandler.SyncAxesAlarms;
-                IToolHeadAlarms alarmsT0 = _product.HAL_EventHandler.ToolHeadAlarmsList[0];
-                IToolHeadAlarms alarmsT1 = _product.HAL_EventHandler.ToolHeadAlarmsList[1];
-                IControllerAlarm alarmsController101 = _product.HAL_EventHandler.ControllerAlarmList[0];
-                IControllerAlarm alarmsController103 = _product.HAL_EventHandler.ControllerAlarmList[1];
-                IPeripheralsAlarms alarmsPeripherals = _product.HAL_EventHandler.PeripheralsAlarms;
+                ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms;
+                IToolHeadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
+                IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
+                IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
+                IPeripheralsAlarms alarmsPeripherals = _product.PeripheralsAlarms;
 
                 string sbText = stringBuilder.ToString();
 
@@ -954,7 +971,7 @@ namespace Essentium3D.AgitoHMI
 
                     lbRelay.Invoke((MethodInvoker)delegate ()
                     {
-                        lbRelay.Text = $@"{alarms.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
+                        lbRelay.Text = $@"{_product.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
                     });
 
                     lbKValue.Invoke((MethodInvoker)delegate ()
@@ -976,7 +993,7 @@ namespace Essentium3D.AgitoHMI
                     //Sensors
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
-                    lbCalVal.Text = $@"{miscStatus.CalibrationSensor.Value}";
+                    lbCalVal.Text = $@"{_product.CalibrationSensor.Get()}";
                     lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
                     lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
 
@@ -1145,7 +1162,7 @@ namespace Essentium3D.AgitoHMI
             _product.TopoEnable = TopoState.Disabled;
 
             // Set safe minimum z to bottom trigger
-            ((SingleHeadHSE)_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
+            ((HSE280iBase)_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
 
 
@@ -1182,7 +1199,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnStartGridProbe_Click(object sender, EventArgs e)
         {
-            SingleHeadHSE shh = (SingleHeadHSE)_product;
+            var shh = (HSE280iBase)_product;
 
             Task t = Task.Run(() =>
             {
@@ -1436,7 +1453,7 @@ namespace Essentium3D.AgitoHMI
             //        }
 
             //        product.TriggerDistanceCalibration();
-                    
+
             //    });
             //}
         }
@@ -1445,8 +1462,8 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.BuildVolumeLights1.Set(cbBVLights.Checked);
-                _product.BuildVolumeLights2.Set(cbBVLights.Checked);
+                _product.BuildVolumeLights[0].Set(cbBVLights.Checked);
+                _product.BuildVolumeLights[1].Set(cbBVLights.Checked);
                 string state = cbBVLights.Checked ? "Enabled" : "Disabled";
                 Logger.WriteLine($"Build Volume Lights {state}");
             }
@@ -1528,7 +1545,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSaveOffsets_Click(object sender, EventArgs e)
         {
-            (_product as SingleHeadHSE)?.SaveOffsets((double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text)));
+            (_product as HSE280iBase)?.SaveOffsets((double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text)));
 
             _product.ToolHeads[1].Offsets = new[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
         }
@@ -1554,7 +1571,7 @@ namespace Essentium3D.AgitoHMI
                 Console.WriteLine($"{file101} {file103}");
                 connected = false;
                 Thread.Sleep(1000);
-                (_product as SingleHeadHSE)?.LoadUserProgram(file101, file103);
+                (_product as HSE280iBase)?.LoadUserProgram(file101, file103);
             }
             else
             {
@@ -1563,12 +1580,19 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                while (!(_product as SingleHeadHSE).up101Done || !(_product as SingleHeadHSE).up103Done)
+                while (!(_product as HSE280iBase).up101Done || !(_product as HSE280iBase).up103Done)
                 {
                     Thread.Sleep(500);
                 }
 
-                _product.StartRefreshData();
+                if (_product is IAgitoProduct)
+                {
+                    (_product as IAgitoProduct).StartRefreshData();
+                }
+                else
+                {
+                    throw new Exception($"Product is not an agito product.");
+                }
 
                 connected = true;
 
