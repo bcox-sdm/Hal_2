@@ -42,7 +42,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
-                ((SingleHeadHSE)_product).GoodStateFlag = false;
+                ((HSE280iBase)_product).GoodStateFlag = false;
 
                 if (!_product.IsSynchronized)
                 {

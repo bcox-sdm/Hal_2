@@ -29,6 +29,7 @@ using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Newtonsoft.Json.Linq;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -193,7 +194,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public bool CanRestoreJson(string filename = "AgitoProcessStateSave.json")
         {
-            return File.Exists(filename) && ((SingleHeadHSE) _product).GoodStateFlag && _product.IsSynchronized;
+            return File.Exists(filename) && ((HSE280iBase) _product).GoodStateFlag && _product.IsSynchronized;
         }
 
         public void DeleteJson(string filename = "AgitoProcessStateSave.json")
@@ -203,7 +204,6 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public IPrinterStatus GetStatus()
         {
-            IMiscStatus miscStatus = _product.MiscStatus;
             IPeripheralsAlarms peripheralsAlarms = _product.HAL_EventHandler.PeripheralsAlarms;
             PrinterStatus im = new PrinterStatus();
 
@@ -219,36 +219,36 @@ namespace Essentium3D.Agito.StateMachine.Process
                 im = (PrinterStatus)_product.GetStatus();
             }
 
-            im.AbIndex = ((ABLPoints)((SingleHeadHSE)_product).ABLIndex);
-            im.AutoBedLevelPoints = ((SingleHeadHSE)_product).ABLPoints.Clone();
-            im.AutoBedLevelIterations = ((SingleHeadHSE)_product).ABLIterations.Clone();
-            im.ProbeDistance = ((SingleHeadHSE)_product).ABLLastSample;
+            im.AbIndex = ((ABLPoints)((HSE280iBase)_product).ABLIndex);
+            im.AutoBedLevelPoints = ((HSE280iBase)_product).ABLPoints.Clone();
+            im.AutoBedLevelIterations = ((HSE280iBase)_product).ABLIterations.Clone();
+            im.ProbeDistance = ((HSE280iBase)_product).ABLLastSample;
             im.ActiveAblDone = BedLevelStateConfiguration.ABLDone;
             im.ActiveTouchDone = DoorOpenStateConfiguration.ActiveTouchDone;
 
             // clear bed mapping edited flags after thales has seen them once
-            if (((SingleHeadHSE)_product).BedMappingPoints.Edited)
+            if (((HSE280iBase)_product).BedMappingPoints.Edited)
             {
                 if (_bedMapPointsWasEdited)
                 {
-                    ((SingleHeadHSE)_product).BedMappingPoints.Edited = false;
+                    ((HSE280iBase)_product).BedMappingPoints.Edited = false;
                 }
 
-                _bedMapPointsWasEdited = ((SingleHeadHSE)_product).BedMappingPoints.Edited;
+                _bedMapPointsWasEdited = ((HSE280iBase)_product).BedMappingPoints.Edited;
             }
 
-            if (((SingleHeadHSE)_product).BedMappingResults.Edited)
+            if (((HSE280iBase)_product).BedMappingResults.Edited)
             {
                 if (_bedMapResultWasEdited)
                 {
-                    ((SingleHeadHSE)_product).BedMappingResults.Edited = false;
+                    ((HSE280iBase)_product).BedMappingResults.Edited = false;
                 }
 
-                _bedMapResultWasEdited = ((SingleHeadHSE)_product).BedMappingResults.Edited;
+                _bedMapResultWasEdited = ((HSE280iBase)_product).BedMappingResults.Edited;
             }
 
-            im.BedPlanarizationPoints = ((SingleHeadHSE)_product).BedMappingPoints.Clone();
-            im.BedPlanarizationResult = ((SingleHeadHSE)_product).BedMappingResults.Clone();
+            im.BedPlanarizationPoints = ((HSE280iBase)_product).BedMappingPoints.Clone();
+            im.BedPlanarizationResult = ((HSE280iBase)_product).BedMappingResults.Clone();
 
             im.AxeZ2Status = AxesStatus.Synchronized_motion;
             im.AxeZ3Status = AxesStatus.Synchronized_motion;
@@ -270,8 +270,8 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.VacuumError = peripheralsAlarms.VacuumBed.Value && peripheralsAlarms.PressureSensor.Value;
             im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
-            im.lightOnOff = miscStatus.BuildVolumeLights1.Value && miscStatus.BuildVolumeLights2.Value;
-
+            im.lightOnOff = (_product.BuildVolumeLights[0] as DigitalOutput).Value && (_product.BuildVolumeLights[1] as DigitalOutput).Value;
+            
             im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.Enabled;
 
             im.SubStatus = null;
@@ -312,7 +312,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 }
             }
 
-            if (((SingleHeadHSE)_product).IsChecking)
+            if (((HSE280iBase)_product).IsChecking)
             {
                 im.Hozzle = _prevHozzle;
             }
@@ -428,10 +428,10 @@ namespace Essentium3D.Agito.StateMachine.Process
                 // load existing planarization plot
                 if (results == null) return;
                 _bedMapResultWasEdited = false; // kludge to reset latch if double called
-                ((SingleHeadHSE)_product).BedMappingResults.Values.Clear();
+                ((HSE280iBase)_product).BedMappingResults.Values.Clear();
                 foreach (double[] t in results)
                 {
-                    ((SingleHeadHSE)_product).BedMappingResults.Values.Add(new Point3D()
+                    ((HSE280iBase)_product).BedMappingResults.Values.Add(new Point3D()
                     {
                         X = t[0],
                         Y = t[1],
@@ -439,7 +439,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     });
                 }
 
-                ((SingleHeadHSE)_product).BedMappingResults.Edited = true;
+                ((HSE280iBase)_product).BedMappingResults.Edited = true;
             }
         }
 
@@ -991,7 +991,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             Logger.WriteLine("SetStandByTempetureH1");
             _product.SetStandbyTemp(Temp);
             _product.SetHeaterTemp(Temp);
-            (_product as SingleHeadHSE)?.SaveStandbyTemp(Temp);
+            (_product as HSE280iBase)?.SaveStandbyTemp(Temp);
         }
 
         /// <summary>
@@ -1039,7 +1039,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetParkPositionX(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
             _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.X] = Position;
-            (_product as SingleHeadHSE)?.SavePark();
+            (_product as HSE280iBase)?.SavePark();
         }
 
         /// <summary>
@@ -1057,7 +1057,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetParkPositionY(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
             _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.Y] = Position;
-            (_product as SingleHeadHSE)?.SavePark();
+            (_product as HSE280iBase)?.SavePark();
         }
 
         /// <summary>
@@ -1075,7 +1075,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetParkPositionZ(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
             _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.Z] = Position;
-            (_product as SingleHeadHSE)?.SavePark();
+            (_product as HSE280iBase)?.SavePark();
         }
 
         /// <summary>
@@ -1093,7 +1093,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetParkPositionE(double Position, ParkOptions parkOptions = ParkOptions.Purge)
         {
             _product.CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E] = Position;
-            (_product as SingleHeadHSE)?.SavePark();
+            (_product as HSE280iBase)?.SavePark();
         }
 
         /// <summary>
@@ -1360,7 +1360,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             if (CurrentState == MainState.STANDBY)
             {
-                (_product as SingleHeadHSE)?.Wipe((int)_product.CurrentToolHead.ID);
+                (_product as HSE280iBase)?.Wipe((int)_product.CurrentToolHead.ID);
             }
         }
     }

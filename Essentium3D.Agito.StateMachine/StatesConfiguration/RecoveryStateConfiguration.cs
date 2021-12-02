@@ -46,10 +46,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _printProcess.ResetDoorOpenTask();
 
             _product.IsPrintPaused = false;
-            (_product as SingleHeadHSE)?.ResetProgress();
-            ((SingleHeadHSE)_product).CloseGCodeStream();
+            (_product as HSE280iBase)?.ResetProgress();
+            ((HSE280iBase)_product).CloseGCodeStream();
 
-            ((SingleHeadHSE)_product).GoodStateFlag = false;
+            ((HSE280iBase)_product).GoodStateFlag = false;
         }
 
         private static void OnExit()

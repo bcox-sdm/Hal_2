@@ -896,7 +896,6 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
                 ICNCStatus statusCNC = _product.CNCStatus;
                 ISyncBedStatus statusBed = _product.SyncBedStatus;
-                IMiscStatus miscStatus = _product.MiscStatus;
 
                 //Alarms
                 //IHAL_EventHandler alarms = (_product.HAL_EventHandler as HSE240EventHandler); // For now. 
@@ -998,7 +997,7 @@ namespace Essentium3D.AgitoHMI
                     lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
 
                     string loggerStr = "";
-                    switch (miscStatus.LoggerState.Value)
+                    switch (_product.LoggerState.Value)
                     {
                         case LoggerState.NOT_LOGGING:
                             loggerStr = "Off";

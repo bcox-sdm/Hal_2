@@ -82,14 +82,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            ((SingleHeadHSE) _product).GoodStateFlag = true;
+            ((HSE280iBase) _product).GoodStateFlag = true;
             _printProcess.ToJson();
         }
 
         private static void OnPrintDone()
         {
             Logger.WriteLine("In Standby OnPrintDone");
-            ((SingleHeadHSE)_product).CloseGCodeStream();
+            ((HSE280iBase)_product).CloseGCodeStream();
             _product.TopoEnable = TopoState.DisableHead;
             try
             {
@@ -104,7 +104,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            ((SingleHeadHSE) _product).GoodStateFlag = true;
+            ((HSE280iBase) _product).GoodStateFlag = true;
             _printProcess.ToJson();
         }
 

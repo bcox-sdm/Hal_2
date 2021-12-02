@@ -31,8 +31,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Cancel()
         {
             _product.IsPrintPaused = false;
-            (_product as SingleHeadHSE)?.ResetProgress();
-            (_product as SingleHeadHSE)?.CloseGCodeStream();
+            (_product as HSE280iBase)?.ResetProgress();
+            (_product as HSE280iBase)?.CloseGCodeStream();
             _product.StopCNC();
             Stop();
             _product.TopoEnable = TopoState.DisableHead;

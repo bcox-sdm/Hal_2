@@ -68,7 +68,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 foreach (double[] t in _product.BedMapResults.BedMapResultsT0)
                 {
-                    ((SingleHeadHSE) _product).BedMappingResults.Values.Add(new Point3D()
+                    ((HSE280iBase) _product).BedMappingResults.Values.Add(new Point3D()
                     {
                         X = t[0],
                         Y = t[1],
@@ -76,7 +76,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     });
                 }
 
-                ((SingleHeadHSE) _product).BedMappingResults.Edited = true;
+                ((HSE280iBase) _product).BedMappingResults.Edited = true;
             }
 
             try

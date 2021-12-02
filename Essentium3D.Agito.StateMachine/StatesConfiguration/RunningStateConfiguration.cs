@@ -72,7 +72,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Running OnEntry");
 
-            (_product as SingleHeadHSE)?.ReloadOffsets();
+            (_product as HSE280iBase)?.ReloadOffsets();
             _product.ToolHeads.ForEach(t => t.Heater.Enable());
 
             PauseReady = false;
