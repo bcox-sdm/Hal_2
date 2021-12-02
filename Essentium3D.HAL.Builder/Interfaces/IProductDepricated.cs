@@ -59,25 +59,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         bool IsPrintPaused { get; set; }
         /// <summary>
-        /// Returns true if any of the axis is in motion
-        /// </summary>
-        bool IsMoving { get; }
-        /// <summary>
-        /// Returns true if any of the axis is homing
-        /// </summary>
-        bool IsHoming { get; }
-        /// <summary>
         /// Returns true if the controller is in CNC mode
         /// </summary>
         bool IsPrinting { get; }
-        /// <summary>
-        /// Returns true if all controllers are connected
-        /// </summary>
-        bool IsConnected { get; }
-        /// <summary>
-        /// Returns true if printer aborted and not recovered
-        /// </summary>
-        bool IsAborted { get; }
+
+        // ---------------------------
 
         // Considering making a generalized object that looks at the Mcode argument and does something??
         bool MCodeBedRequest { get; set; }
