@@ -8,8 +8,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public string FileName { get; set; }
 
-        protected BedMappingParametersType BedMappingParameters { get; set; }
+        public BedMappingParametersType BedMappingParameters { get; set; }
 
-        protected BedMapResultsType BedMapResults { get; set; }
+        public BedMapResultsType BedMapResults { get; set; }
     }
 }

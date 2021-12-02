@@ -41,7 +41,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
         protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
         protected IIOBoardHandler _IOBoardHandler;
-        private readonly IProduct _product;
+        private readonly IHse280 _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         public event EventHandler PrinterStateChanged;
@@ -82,13 +82,13 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// Constructor
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IProduct product) : this(product, null) { }
+        public PrintProcess(IHse280 product) : this(product, null) { }
 
         /// <summary>
         /// Constructor for IOBoard use
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IProduct product, IIOBoardHandler ioboard)
+        public PrintProcess(IHse280 product, IIOBoardHandler ioboard)
         {
             _IOBoardHandler = ioboard;
             _product = product;
@@ -270,7 +270,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             im.VacuumError = peripheralsAlarms.VacuumBed.Value && peripheralsAlarms.PressureSensor.Value;
             im.VacuumOnOff = peripheralsAlarms.VacuumBed.Value;
-            im.lightOnOff = (_product.BuildVolumeLights[0] as DigitalOutput).Value && (_product.BuildVolumeLights[1] as DigitalOutput).Value;
+            im.lightOnOff = _product.BuildVolumeLightsStatus[0].Value && _product.BuildVolumeLightsStatus[1].Value;
             
             im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.Enabled;
 

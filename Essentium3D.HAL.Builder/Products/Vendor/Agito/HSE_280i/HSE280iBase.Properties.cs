@@ -91,10 +91,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
 
         #region Feature Parameters
-        private BeastModeParametersType BeastModeParameters { get; set; }
         public CalibrationParametersType CalibrationParameters { get; set; }
-        public BedMappingParametersType BedMappingParameters { get; set; }
-        public BedMapResultsType BedMapResults { get; set; }
         public BedLevelPointsType BedLevelPoints { get; set; }
 
         #endregion
@@ -131,6 +128,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return isHomeSuccessful;
             }
         }
+
 
 
         public bool IsABLActive { get; protected set; }

@@ -904,7 +904,6 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
                 IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
-                IPeripheralsAlarms alarmsPeripherals = _product.PeripheralsAlarms;
 
                 string sbText = stringBuilder.ToString();
 
@@ -993,8 +992,8 @@ namespace Essentium3D.AgitoHMI
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{_product.CalibrationSensor.Get()}";
-                    lbPressureVal.Text = $@"{alarmsPeripherals.PressureSensor.Value}";
-                    lbVacuumVal.Text = $@"{alarmsPeripherals.VacuumBed.Value}";
+                    lbPressureVal.Text = $@"{_product.PressureSensorStatus.Value}";
+                    lbVacuumVal.Text = $@"{_product.VacuumBedStatus.Value}";
 
                     string loggerStr = "";
                     switch (_product.LoggerState.Value)
