@@ -109,7 +109,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void Disconnect()
         {
-            StatusHandler.Stop();
+            _statusMonitor.Stop();
             HAL_EventHandler.Stop();
             foreach (Controller controller in Controllers.Where(controller => controller.IsConnected))
             {
@@ -154,7 +154,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             MainAxes.ForEach(a => a.Reset());
             Extruders.ForEach(a => a.Reset());
-            List<bool> heaterEnables = StatusHandler.ToolHeadStatusList.Select(th => th.HEnable.Value == ON_OFF.ON).ToList();
+            List<bool> heaterEnables = ToolHeadStatusList.Select(th => th.HEnable.Value == ON_OFF.ON).ToList();
             foreach ((AgitoHeater agitoHeater, bool b) in Heaters.Zip(heaterEnables, (heater, b) => (heater, b)))
             {
                 agitoHeater.Reset();
@@ -266,9 +266,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public dynamic GetStatus()
         {
-            IToolHeadStatus statusToolHead = StatusHandler.ToolHeadStatusList[ActiveToolHeadId];
-            ICNCStatus statusCNC = StatusHandler.CNCStatus;
-            ISyncBedStatus statusBed = StatusHandler.SyncBedStatus;
+            IToolHeadStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
+            ICNCStatus statusCNC = CNCStatus;
+            ISyncBedStatus statusBed = SyncBedStatus;
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
@@ -941,7 +941,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="refreshRate"> In milliseconds </param>
         public void StartRefreshData(int refreshRate = 0)
         {
-            StatusHandler.Start();
+            _statusMonitor.Start();
             HAL_EventHandler.Start();
         }
 
@@ -950,7 +950,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void StopRefreshData()
         {
-            StatusHandler.Stop();
+            _statusMonitor.Stop();
             HAL_EventHandler.Stop();
         }
 
@@ -962,10 +962,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public string ReportPrintProgress()
         {
-            return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / " +
-                   $"Last Loaded Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: " +
-                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / " +
-                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / " +
+            return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
+                   $"Last Loaded Segment {CNCStatus.LastInBufferId.RawValue} :: " +
+                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
+                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
                    $"Total Gcode {_gcodeTotal}";
         }
 
@@ -1186,7 +1186,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool up101Done { get; internal set; }
         public bool up103Done { get; internal set; }
 
-        public List<IToolHeadStatus> ToolHeadStatusList => StatusHandler.ToolHeadStatusList;
+        public List<IToolHeadStatus> ToolHeadStatusList;
 
         public ICNCStatus CNCStatus => throw new NotImplementedException();
 

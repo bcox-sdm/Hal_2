@@ -177,8 +177,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public override dynamic GetStatus()
         {
 
-
-            IHSE280_StatusMonitor status = _statusMonitor as IHSE280_StatusMonitor;
             IToolHeadStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
             ICNCStatus statusCNC = CNCStatus;
             ISyncBedStatus statusBed = SyncBedStatus;

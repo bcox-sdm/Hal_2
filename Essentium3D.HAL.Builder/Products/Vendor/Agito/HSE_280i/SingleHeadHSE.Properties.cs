@@ -75,11 +75,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Status Properties
 
-        public AgitoStatusHandler StatusHandler { get; set; }
-
-        public ISyncBedStatus SyncBedStatus => StatusHandler.SyncBedStatus;
-        public IMiscStatus MiscStatus => StatusHandler.MiscStatus;
         public IHAL_EventHandler HAL_EventHandler { get; set; }
+
+        private AgitoMonitor _statusMonitor;
 
         public bool IsMoving
         {
@@ -146,7 +144,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     return 0.0;
                 }
-                return _gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0;
+                return _gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.Value) / (double)_gcodeTotal * 100.0;
             }
         }
 
@@ -310,32 +308,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool MCodeBedRequest
         {
-            get => StatusHandler.MiscStatus.MCodeBedRequest.Value;
+            get => McodeStatus.MCodeBedRequest.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_BED, value);
         }
-        public int MCodeBedSetpoint => StatusHandler.MiscStatus.MCodeBedSetPoint.Value;
+        public int MCodeBedSetpoint => McodeStatus.MCodeBedSetPoint.Value;
 
         public bool MCodeIR1Request
         {
-            get => StatusHandler.MiscStatus.MCodeIR1Request.Value;
+            get => McodeStatus.MCodeIR1Request.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR1, value);
         }
-        public int MCodeIR1Setpoint => StatusHandler.MiscStatus.MCodeIR1SetPoint.Value;
+        public int MCodeIR1Setpoint => McodeStatus.MCodeIR1SetPoint.Value;
 
         public bool MCodeIR2Request
         {
-            get => StatusHandler.MiscStatus.MCodeIR2Request.Value;
+            get => McodeStatus.MCodeIR2Request.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR2, value);
         }
-        public int MCodeIR2Setpoint => StatusHandler.MiscStatus.MCodeIR2SetPoint.Value;
+        public int MCodeIR2Setpoint => McodeStatus.MCodeIR2SetPoint.Value;
 
         public bool MCodeFFRequest
         {
-            get => StatusHandler.MiscStatus.MCodeFFRequest.Value;
+            get => McodeStatus.MCodeFFRequest.Value;
             set => Controller0.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_FF, value);
         }
-        public int MCodeFFSetpoint => StatusHandler.MiscStatus.MCodeFFSetPoint.Value;
-        public int MCodeFFPotSetpoint => StatusHandler.MiscStatus.MCodeFFPotSetPoint.Value;
+        public int MCodeFFSetpoint => McodeStatus.MCodeFFSetPoint.Value;
+        public int MCodeFFPotSetpoint => McodeStatus.MCodeFFPotSetPoint.Value;
 
         public double CalibrationMinZ
         {
@@ -487,5 +485,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public IStatusItem<bool>[] BuildVolumeLightsStatus => throw new System.NotImplementedException();
 
         public IStatusItem<bool> CalibrationSensorStatus => throw new System.NotImplementedException();
+
+        public ISyncBedStatus SyncBedStatus => throw new System.NotImplementedException();
+
+        List<IToolHeadStatus> IMachineStatus.ToolHeadStatusList => throw new System.NotImplementedException();
     }
 }

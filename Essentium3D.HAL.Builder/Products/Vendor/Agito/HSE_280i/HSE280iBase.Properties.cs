@@ -66,11 +66,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         internal Messenger Messenger103 { get; set; }
 
-        // TODO: Replace with Alexis new Mcode list
-        /// <summary>
-        /// MiscStatus
-        /// </summary>
-        public IMiscStatus MiscStatus { get; private set; }
 
         #region HSE 280 Peripherals
         /// <summary>
@@ -240,37 +235,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool MCodeBedRequest
         {
-            get => MiscStatus.MCodeBedRequest.Value;
+            get => McodeStatus.MCodeBedRequest.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_BED, value);
         }
 
-        public int MCodeBedSetpoint => MiscStatus.MCodeBedSetPoint.Value;
+        public int MCodeBedSetpoint => McodeStatus.MCodeBedSetPoint.Value;
 
         public bool MCodeIR1Request
         {
-            get => MiscStatus.MCodeIR1Request.Value;
+            get => McodeStatus.MCodeIR1Request.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR1, value);
         }
 
-        public int MCodeIR1Setpoint => MiscStatus.MCodeIR1SetPoint.Value;
+        public int MCodeIR1Setpoint => McodeStatus.MCodeIR1SetPoint.Value;
 
         public bool MCodeIR2Request
         {
-            get => MiscStatus.MCodeIR2Request.Value;
+            get => McodeStatus.MCodeIR2Request.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR2, value);
         }
 
-        public int MCodeIR2Setpoint => MiscStatus.MCodeIR2SetPoint.Value;
+        public int MCodeIR2Setpoint => McodeStatus.MCodeIR2SetPoint.Value;
 
         public bool MCodeFFRequest
         {
-            get => MiscStatus.MCodeFFRequest.Value;
+            get => McodeStatus.MCodeFFRequest.Value;
             set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_FF, value);
         }
 
-        public int MCodeFFSetpoint => MiscStatus.MCodeFFSetPoint.Value;
+        public int MCodeFFSetpoint => McodeStatus.MCodeFFSetPoint.Value;
 
-        public int MCodeFFPotSetpoint => MiscStatus.MCodeFFPotSetPoint.Value;
+        public int MCodeFFPotSetpoint => McodeStatus.MCodeFFPotSetPoint.Value;
 
         public double CalibrationMinZ
         {
