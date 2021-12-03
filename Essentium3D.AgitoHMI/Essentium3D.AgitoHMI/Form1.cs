@@ -254,7 +254,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (_product is IAgitoProduct)
                     {
-                        (_product as IAgitoProduct).StopRefreshData();
+                        (_product ).StopRefreshData();
                     }
                     else
                     {
@@ -281,7 +281,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product is IAgitoProduct)
                 {
-                    (_product as IAgitoProduct).StartRefreshData();
+                    (_product ).StartRefreshData();
                 }
                 else
                 {
@@ -485,12 +485,12 @@ namespace Essentium3D.AgitoHMI
                     {
                         try
                         {
-                            (_product as IAgitoProduct).FillBuffer();
+                            (_product ).FillBuffer();
                             if (_product.IsAborted)
                             {
                                 break;
                             }
-                            Logger.WriteLine($"{(_product as IAgitoProduct)?.ReportPrintProgress()}");
+                            Logger.WriteLine($"{(_product )?.ReportPrintProgress()}");
                             isPrinting = _product.IsPrinting;
 
                             if (_product.MCodeBedRequest)
@@ -693,7 +693,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnResetUP_Click(object sender, EventArgs e)
         {
-            (_product as IAgitoProduct).ResetControllerPrograms();
+            _product.ResetControllerPrograms();
             Logger.WriteLine("Reseting User Programs");
 
         }
@@ -1238,7 +1238,7 @@ namespace Essentium3D.AgitoHMI
                             return;
                     }
 
-                    var probeResults = (_product as IAgitoProduct).GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
+                    var probeResults = (_product ).GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
                                                                                                             dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
                     Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
@@ -1488,7 +1488,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                (_product as IAgitoProduct).ConnectAxes();
+                (_product ).ConnectAxes();
                 Logger.WriteLine($"Connecting All Axes...");
             }
             catch (Exception ex)
@@ -1503,7 +1503,7 @@ namespace Essentium3D.AgitoHMI
             {
                 EnableUIButtons(false);
                 Logger.WriteLine($"Commutating X Y Axes...");
-                (_product as IAgitoProduct).CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                (_product ).CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
                 Thread.Sleep(1000);
 
                 bool comtSuccessful = true;
@@ -1585,7 +1585,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product is IAgitoProduct)
                 {
-                    (_product as IAgitoProduct).StartRefreshData();
+                    (_product ).StartRefreshData();
                 }
                 else
                 {

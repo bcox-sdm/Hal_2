@@ -18,9 +18,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Controllers\**" />
+    <Compile Remove="Data\**" />
     <Compile Remove="Products\Vendor\Agito\EventHandler\**" />
+    <EmbeddedResource Remove="Controllers\**" />
+    <EmbeddedResource Remove="Data\**" />
     <EmbeddedResource Remove="Products\Vendor\Agito\EventHandler\**" />
+    <None Remove="Controllers\**" />
+    <None Remove="Data\**" />
     <None Remove="Products\Vendor\Agito\EventHandler\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Products\Vendor\Agito\HSE_280i\SingleHeadCalibration.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -124,8 +134,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-    <Folder Include="Data\" />
     <Folder Include="Products\Vendor\Agito\HSE_280i\Domain\" />
   </ItemGroup>
 

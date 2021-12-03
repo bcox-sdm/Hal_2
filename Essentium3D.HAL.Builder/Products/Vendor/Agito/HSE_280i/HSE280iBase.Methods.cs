@@ -847,7 +847,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((EventConfiguration.TimeOut_ResetPrograms))))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventParameters.TimeOut_ResetPrograms))))
             {
                 SafeToolHeadDistance = CNCParameters.ToolHeadSafeDistance;
                 EnableDynamicJogLimits = true;
@@ -985,7 +985,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((EventConfiguration.TimeOut_ResetPrograms))))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventParameters.TimeOut_ResetPrograms))))
                 return;
             else
             {

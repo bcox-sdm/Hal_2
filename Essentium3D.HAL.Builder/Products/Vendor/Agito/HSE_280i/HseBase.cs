@@ -17,20 +17,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public abstract class HseBase : ProductExtended, IHseBase
     {
-
+        public HseBase()
+        {
+        }
         protected AgitoMonitor _statusMonitor { get; set; }
         protected AgitoMonitor _alarmsMonitor { get; set; }
         private bool _latchNonCritialError;
         private bool _latchCritialError;
+        protected List<Messenger> _messengers;
+        protected List<Controller> _controllers;
 
         // TODO: JM: Find the best place for BeastMode
         protected BeastModeParametersType BeastModeParameters;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
 
 
-        public List<IToolHeadAlarms> ToolHeadAlarmsList { get; }
-        public List<IControllerAlarm> ControllerAlarmList { get; }
-        public EventParametersType EventConfiguration { get; set; }
+        public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
+        public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
+        public EventParametersType EventParameters { get; set; }
 
         public HSE_Events Events { get; set; }
         public HSE_Events DisableEvents { get; set; }
@@ -114,6 +118,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 () => { OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); });
         }
 
+        //public void Template()
+        //{
+        //    // do stuff 
+
+        //    derrivedImplementation();
+
+        //    baseImplementation();
+        //}
+
+        //private virtual void derivedImplementation()
+        //{
+
+        //}
+
         public override void CreateStatus()
         {
 
@@ -121,7 +139,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
 
             // create a monitor
-            _statusMonitor = new AgitoMonitor(new List<Messenger> { Messenger101 }, statusParameters.StatusRefreshPeriod);
+            _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
 
             // Instiate
             ToolHeadStatusList =  new List<IToolHeadStatus>();
@@ -135,10 +153,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
-            _alarmsMonitor = new AgitoMonitor(new List<Messenger> { Messenger101 }, eventParameters.EventRefreshPeriod);
+            _alarmsMonitor = new AgitoMonitor(_messengers, eventParameters.EventRefreshPeriod);
 
             _alarmsMonitor.OnCycleEnded = CheckAlarms;
             // ToolHead Alarms
+
             foreach (AgitoToolhead toolHead in _toolHeads)
             {
                 //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
@@ -154,6 +173,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 ControllerAlarmList.Add(controllerAlarm);
                 _alarmsMonitor.agitoStatusItems.AddRange(controllerAlarm.CreateStatusList());
             }
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+
         }
 
 
@@ -172,7 +195,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             if (successful)
             {
-                if (EventConfiguration.EnableVersionCheck)
+                if (EventParameters.EnableVersionCheck)
                 {
                     Logger.WriteLine("\n***** Checking Versions ****");
                    ValidateVersions();

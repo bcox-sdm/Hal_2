@@ -72,10 +72,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         private void SplitListInMessengers()
         {
-            foreach (Messenger msgr in _messengers)
+            _messengersItemsList = new List<List<IStatusItemBase>>();
+            for (int i = 0; i < _messengers.Count; i++)
             {
-                _messengersItemsList.Add(agitoStatusItems.Where(items => ((IAgitoStatusItemBase)items).Messenger == msgr).ToList());
+                _messengersItemsList.Add(agitoStatusItems.Where(items => ((IAgitoStatusItemBase)items).Messenger == _messengers[i]).ToList());
             }
+        }
+
+        public void UpdateBulkMessage()
+        {
+            Build();
         }
 
         private void CreateBulkMessage()

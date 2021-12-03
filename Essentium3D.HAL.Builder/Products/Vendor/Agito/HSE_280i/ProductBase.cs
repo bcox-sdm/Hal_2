@@ -226,7 +226,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public ProductBase()
         {
-
+            Build();
         }
 
         #endregion Constructor
@@ -251,7 +251,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void Build()
         {
-            CreateConfigurations();
+            CreateParameters();
             CreateCommunicationPorts();
             CreateAxes();
             CreateAxesList();
@@ -300,7 +300,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Method to load high level configurations (cnc, machine, product, calibration, etc)
         /// </summary>
-        public abstract void CreateConfigurations();
+        public abstract void CreateParameters();
 
         /// <summary>
         /// Create status

@@ -20,7 +20,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public IMcodeStatus McodeStatus { get; set; }
 
-        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; set; }
+        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; set; } = new IStatusItem<bool>[2];
 
         public IStatusItem<bool> CalibrationSensorStatus { get; set; }
 
@@ -59,7 +59,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
             SyncBedStatus =  new AgitoSyncBedStatus(SynchronizedAxes);
-            _statusMonitor.agitoStatusItems.AddRange((McodeStatus as AgitoMcodeStatus).CreateStatusList());
+            _statusMonitor.agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus).CreateStatusList());
 
             DigitalInput pressureSensor = PressureAlarm as DigitalInput;
             PressureSensorStatus = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);

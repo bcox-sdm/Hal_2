@@ -9,8 +9,25 @@ using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IAgitoProduct : IProduct
+    public interface IAgitoProduct
     {
+        /// <summary>
+        /// Start the refresh rate of pulling parameters from the controllers
+        /// </summary>
+        /// <param name="refreshRate"></param>
+        void StartRefreshData(int refreshRate = 0);  // TODO: Move to agitoIProduct
+
+        /// <summary>
+        /// Stops the refresh of pulling parameters from the controller
+        /// </summary>
+        void StopRefreshData();  // TODO: Move to agitoIProduct
+
+        /// <summary>
+        /// Returns String with the report of the print progress (In Agito Segments)
+        /// </summary>
+        /// <returns></returns>
+        string ReportPrintProgress();
+
         AgitoParametersType AgitoParameters { get; }
         /// <summary>
         /// Returns string reporting the extruder registers needed to troubleshoot Essentium Function on Agito Controllers

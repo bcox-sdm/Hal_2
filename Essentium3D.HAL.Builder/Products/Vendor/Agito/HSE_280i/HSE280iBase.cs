@@ -58,7 +58,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public HSE280iBase()
         {
-
         }
 
         #endregion Constructor

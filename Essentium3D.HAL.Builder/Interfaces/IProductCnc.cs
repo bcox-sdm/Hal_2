@@ -46,10 +46,5 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Executes a single buffered command on CNC motion
         /// </summary>
         void DoStepCNC();
-        /// <summary>
-        /// Returns String with the report of the print progress (In Agito Segments)
-        /// </summary>
-        /// <returns></returns>
-        string ReportPrintProgress();
     }
 }

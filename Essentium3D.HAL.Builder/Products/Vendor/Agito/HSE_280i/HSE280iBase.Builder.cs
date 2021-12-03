@@ -43,6 +43,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Messenger103 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_103}");
             Messenger103.MessageErrorEvent += Messenger103_MessageErrorEvent;
 
+            _messengers = new List<Messenger> { Messenger101, Messenger103 };
         }
 
         public static void Messenger103_MessageErrorEvent(object sender, string error)
@@ -181,7 +182,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Method to load high level configurations (cnc, machine, product, calibration, etc)
         /// </summary>
-        public override void CreateConfigurations()
+        public override void CreateParameters()
         {
             Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
             Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.FEATURES_FOLDER}");
@@ -196,7 +197,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             BedLevelPoints = ConfigurationFileManager.LoadConfigurationFile<BedLevelPointsType>(($"{configFilePath}{HSEFileNames.BED_LEVEL_POINTS}"));
             BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>(($"{featuresPath}{HSEFileNames.BEAST_MODE_PARAMS}"));
             SyncBedParameters = ConfigurationFileManager.LoadConfigurationFile<SyncBedParametersType>(($"{featuresPath}{HSEFileNames.SYNC_BED_PARAMS}"));
-
+            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
         }
 
         /// <summary>
@@ -211,6 +212,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
 
             CreatePeripheralStatus();
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
         }
 
     }

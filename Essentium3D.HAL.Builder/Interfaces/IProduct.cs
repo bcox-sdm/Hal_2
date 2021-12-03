@@ -15,16 +15,5 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Manages all events and errors of the HAL layer and below
         /// </summary>
         IHAL_EventHandler HAL_EventHandler { get; set; }
-
-        /// <summary>
-        /// Start the refresh rate of pulling parameters from the controllers
-        /// </summary>
-        /// <param name="refreshRate"></param>
-        void StartRefreshData(int refreshRate = 0);  // TODO: Move to agitoIProduct
-
-        /// <summary>
-        /// Stops the refresh of pulling parameters from the controller
-        /// </summary>
-        void StopRefreshData();  // TODO: Move to agitoIProduct
     }
 }
