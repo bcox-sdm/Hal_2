@@ -12,6 +12,14 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using System;
 using System.Threading;
 using System.Text;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Blocking.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Blocking.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Tcodes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -43,6 +51,86 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
+
+        public Dictionary<string, ICode> codes = new Dictionary<string, ICode>();
+
+
+        void CreateBaseGcodes()
+        {
+            // ------- Create Gcodes --------------//
+            // Create insances of base gcode classes
+            Gcode1 G1 = new Gcode1();
+            Gcode4 G4 = new Gcode4();
+            Gcode28 G28 = new Gcode28();
+            Gcode92 G92 = new Gcode92();
+            // Add base gcodes to dictionary
+            codes.Add("G1", G1);
+            codes.Add("G4", G4);
+            codes.Add("G28", G28);
+            codes.Add("G92", G92);
+            // Create insances of machine specific gcode classes
+            Gcode12 G12 = new Gcode12();
+            Gcode27 G27 = new Gcode27();
+            // Add machine specific gcodes to dictionary
+            codes.Add("G12", G12);
+            codes.Add("G27", G27);
+
+            // ------- Create Mcodes --------------//
+            // Create insances of base mcode classes
+            Mcode104 M104 = new Mcode104();
+            Mcode106 M106 = new Mcode106();
+            Mcode107 M107 = new Mcode107();
+            Mcode140 M140 = new Mcode140();
+            Mcode141 M141 = new Mcode141();
+            Mcode142 M142 = new Mcode142();
+            Mcode190 M190 = new Mcode190();
+            Mcode191 M191 = new Mcode191();
+            Mcode192 M192 = new Mcode192();
+            Mcode900 M900 = new Mcode900();
+            // Add base mcodes to dictionary
+            codes.Add("M104", M104);
+            codes.Add("M106", M106);
+            codes.Add("M107", M107);
+            codes.Add("M140", M140);
+            codes.Add("M141", M141);
+            codes.Add("M142", M142);
+            codes.Add("M190", M190);
+            codes.Add("M191", M191);
+            codes.Add("M192", M192);
+            codes.Add("M900", M900);
+            // Create instances of machine specific mcode classes  
+            Mcode420 M420 = new Mcode420(); //move to machine specific?
+            Mcode255 M255 = new Mcode255(); //move to machine specific?
+            // Add machine specific mcodes to dictionary
+            codes.Add("M420", M420);
+            codes.Add("M255", M255);
+
+            // ------- Create Tcodes --------------//
+            // Create insances of machine specific tcode classes
+            Tcode0 T0 = new Tcode0();
+            Tcode1 T1 = new Tcode1();
+            // Add machine specific mcodes to dictionary
+            codes.Add("T0", T0);
+            codes.Add("T1", T1);
+
+            // ----------- Peripheral Mcode register dictionary -----------// 
+            // Create and store registers
+            int[] m140Registers = new int[] { M140.RequestReg, M140.SetReg };
+            int[] m141Registers = new int[] { M141.RequestReg, M141.SetReg };
+            int[] m142Registers = new int[] { M142.RequestReg, M142.SetReg };
+            int[] m190Registers = new int[] { M190.RequestReg, M190.SetReg };
+            int[] m191Registers = new int[] { M191.RequestReg, M191.SetReg };
+            int[] m192Registers = new int[] { M192.RequestReg, M192.SetReg };
+
+            // Add registers to dictionary
+            Dictionary<int, int[]> peripheralMcodeRegisters = new Dictionary<int, int[]>();  // Make sure Iproduct is linked to this some way. Alexi
+            peripheralMcodeRegisters.Add(140, m140Registers);
+            peripheralMcodeRegisters.Add(141, m141Registers);
+            peripheralMcodeRegisters.Add(142, m142Registers);
+            peripheralMcodeRegisters.Add(190, m190Registers);
+            peripheralMcodeRegisters.Add(191, m191Registers);
+            peripheralMcodeRegisters.Add(192, m192Registers);
+        }
 
         /// <summary>
         /// Main function to validate system and create Alarms
