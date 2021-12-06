@@ -1,25 +1,24 @@
-﻿//using Essentium3D.Agito.PrintControllers;
-
-using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary;
 using Stateless;
 using System;
-using Essentium3D.HAL.Builder.Domain;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class ReadyStateConfiguration : IStateConfiguration
     {
 
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
         {
 
             _product = routines;
@@ -37,18 +36,18 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnNonCriticalError()
         {
             Logger.WriteLine("In Ready OnEntryFromNonCriticalError");
-            
+
             try
             {
                 _product.Recover();
                 _product.CheckSystem();
 
-                if (_product.IsPrinting)
+                if (_product.IsPrinting())
                 {
                     _product.StopCNC();
                 }
 
-                _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+                _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
 
                 _machine.Fire(MainTrigger.GoToStandby);
             }
@@ -68,7 +67,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 foreach (double[] t in _product.BedMapResults.BedMapResultsT0)
                 {
-                    ((HSE280iBase) _product).BedMappingResults.Values.Add(new Point3D()
+                    ((HSE280iBase)_product).BedMappingResults.Values.Add(new Point3D()
                     {
                         X = t[0],
                         Y = t[1],
@@ -76,7 +75,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     });
                 }
 
-                ((HSE280iBase) _product).BedMappingResults.Edited = true;
+                ((HSE280iBase)_product).BedMappingResults.Edited = true;
             }
 
             try

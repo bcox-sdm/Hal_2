@@ -1,29 +1,26 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using EnumsNET;
-using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
-using Newtonsoft.Json;
 using Stateless;
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class ConnectStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Process.PrintProcess _printProcess;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
         {
             _product = routines;
             _machine = machine;
@@ -61,7 +58,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Logger.WriteLine("Connected");
 
-                if (_product.HAL_EventHandler.ControllerAlarmList.Any(p =>
+                if (_product.ControllerAlarmList.Any(p =>
                     p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
                 {
                     Logger.WriteLine("Resetting User Programs");
@@ -71,22 +68,22 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     Thread.Sleep(6500);
                 }
 
-                _product.HAL_EventHandler.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
-                _product.HAL_EventHandler.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
-                _product.HAL_EventHandler.CriticalEvent += ErrorHandlers.CriticalErrorHandler;
-                _product.HAL_EventHandler.NonCriticalEvent += ErrorHandlers.NonCriticalErrorHandler;
+                _product.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                _product.CriticalEvent += ErrorHandlers.CriticalErrorHandler;
+                _product.NonCriticalEvent += ErrorHandlers.NonCriticalErrorHandler;
 
                 Logger.WriteLine("Added Handler");
 
 
                 if (_printProcess.CanRestoreJson())
                 {
-                    if (_product.IsPrinting)
+                    if (_product.IsPrinting())
                     {
                         _product.StopCNC();
                     }
 
-                    _product.IsPrintPaused = false;
+                    _product.SetPrintPaused(false);
 
                     _printProcess.FromJson();
                     _printProcess.DeleteJson();

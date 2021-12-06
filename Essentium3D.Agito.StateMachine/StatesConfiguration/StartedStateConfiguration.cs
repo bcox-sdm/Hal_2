@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
@@ -14,12 +15,12 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class StartedStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
         public static bool StartupComplete = false;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -49,7 +50,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Thread.Sleep(500);
 
-                _product.IsPrintPaused = false;
+                _product.SetPrintPaused(false);
                 
                 // Setup topo
                 _product.ToolHeads.ForEach(t => (_product as HSE280iBase)?.TopoDataWrite((int)t.ID));

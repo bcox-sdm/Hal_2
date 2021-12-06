@@ -1,23 +1,24 @@
-﻿using System;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class PausingStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -34,7 +35,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Pausing OnEntry");
 
-            _product.IsPrintPaused = true;
+            _product.SetPrintPaused(true);
             _product.StopCNC();
 
             Task.Run(Pause);
@@ -77,7 +78,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             double parkZSpeed = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed];
 
-            double parkZRelativeMove = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int) ParkArgs.Z] < 5.0 ? 5.0 : _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z];
+            double parkZRelativeMove = _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z] < 5.0 ? 5.0 : _product.ToolHeads[0].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z];
 
             _product.ToolHeads[0].Z.MoveRelative(Directions.POSITIVE, parkZRelativeMove, parkZSpeed);
 

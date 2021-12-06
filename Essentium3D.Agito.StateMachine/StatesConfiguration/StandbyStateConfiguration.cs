@@ -17,7 +17,7 @@ using Stateless;
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
     public class StandbyStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static IIOBoardHandler _ioboard;
         private static PrintProcess _printProcess;
@@ -25,7 +25,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
         private static double _prevBVTemp;
         private static Timer _bellowTimer;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, PrintProcess printProcess, IIOBoardHandler ioboard)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, PrintProcess printProcess, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;

@@ -3,6 +3,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.StatesConfiguration;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
@@ -193,7 +194,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public bool CanRestoreJson(string filename = "AgitoProcessStateSave.json")
         {
-            return File.Exists(filename) && ((HSE280iBase) _product).GoodStateFlag && _product.IsSynchronized;
+            return File.Exists(filename) && ((HSE280iBase) _product).GoodStateFlag && (((_product as IHse280)?.IsSynchronized) ?? true);
         }
 
         public void DeleteJson(string filename = "AgitoProcessStateSave.json")
@@ -266,9 +267,20 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.Ir1Target = _ir1StandbyTemp;
             im.Ir2Target = _ir2StandbyTemp;
 
-            im.VacuumError = _product.VacuumBedStatus.Value && _product.PressureSensorStatus.Value;
-            im.VacuumOnOff = _product.VacuumBedStatus.Value;
-            im.lightOnOff = _product.BuildVolumeLightsStatus[0].Value && _product.BuildVolumeLightsStatus[1].Value;
+            if (_product.IsHse280())
+            {
+                var product280 = _product as IHse280;
+                im.VacuumError = product280.VacuumBedStatus.Value && product280.PressureSensorStatus.Value;
+                im.VacuumOnOff = product280.VacuumBedStatus.Value;
+                im.lightOnOff = product280.BuildVolumeLightsStatus[0].Value && product280.BuildVolumeLightsStatus[1].Value;
+            }
+            else
+            {
+                var product240 = _product as IHse240;
+                im.VacuumError = false;
+                im.VacuumOnOff = true;
+                im.lightOnOff = true; // TODO: check 240 BVL situation
+            }
             
             im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.Enabled;
 
@@ -573,11 +585,11 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 if (Enable)
                 {
-                    _product.EnableHeater();
+                    _product.CurrentToolHead.Heater.Enable();
                 }
                 else
                 {
-                    _product.DisableHeater();
+                    _product.CurrentToolHead.Heater.Disable();
                 }
             }
         }
@@ -756,7 +768,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SetHozzleRefTemp(double temp) => _product.SetStandbyTemp(temp);
+        public void SetHozzleRefTemp(double temp) => _product.CurrentToolHead.Heater.SetTemp(temp);
 
         /// <summary>
         ///
@@ -765,7 +777,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             if (!(CurrentState == MainState.OFF || CurrentState == MainState.CONNECTING || CurrentState == MainState.RECOVER))
             {
-                _product.SetHeaterTemp(temp);
+                _product.CurrentToolHead.Heater.SetTemp(temp);
             }
         }
 
@@ -922,39 +934,44 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// <summary>
         ///
         /// </summary>
-        public void SetJogVelocity(double velocity) => _product.XYSpeed = velocity;
+        public void SetJogVelocity(double velocity) => _product.SetXYSpeed(velocity);
 
         /// <summary>
         ///
         /// </summary>
-        public void SetJogZVelocity(double velocity) => _product.ZSpeed = velocity;
+        public void SetJogZVelocity(double velocity) => _product.SetZSpeed(velocity);
 
         /// <summary>
         ///
         /// </summary>
-        public void SetJogEVelocity(double velocity) => _product.ESpeed = velocity;
+        public void SetJogEVelocity(double velocity) => _product.SetESpeed(velocity);
 
         /// <summary>
         ///
         /// </summary>
-        public void SetJogDistance(double distance) => _product.XYDistance = _product.ZDistance = distance; // because thales wants everything under one distance method
+        public void SetJogDistance(double distance)
+        { 
+            _product.SetXYDistance(distance);
+            _product.SetZDistance(distance);
+        } // because thales wants everything under one distance method
 
         /// <summary>
         ///
         /// </summary>
-        public void SetJogZDistance(double distance) => _product.ZDistance = distance;
+        public void SetJogZDistance(double distance) => _product.SetZDistance(distance);
 
         /// <summary>
         ///
         /// </summary>
-        public void SetJogEDistance(double distance) => _product.EDistance = distance;
+        public void SetJogEDistance(double distance) => _product.SetEDistance(distance);
 
         /// <summary>
         ///
         /// </summary>
         public void SetOverride(double percentage)
         {
-            _product.FeedrateOverride = (int)percentage; //need to do some testing to figure out how to handle this cast properly
+            // TODO: Check about this on 240, should be there too
+            (_product as IHse280).FeedrateOverride = (int)percentage; //need to do some testing to figure out how to handle this cast properly
         }
 
         /// <summary>
@@ -987,8 +1004,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetStandByTempetureH1(double Temp)
         {
             Logger.WriteLine("SetStandByTempetureH1");
-            _product.SetStandbyTemp(Temp);
-            _product.SetHeaterTemp(Temp);
+            _product.CurrentToolHead.Heater.SetTemp(Temp);
+            (_product as IHse280)?.SetStandbyTemp(Temp); // TODO: Check for extension way to do standby temps better
             (_product as HSE280iBase)?.SaveStandbyTemp(Temp);
         }
 
@@ -1224,13 +1241,14 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Lights(bool Enable)
         {
-            _product.BuildVolumeLights[0].Set(Enable);
-            _product.BuildVolumeLights[1].Set(Enable);
+            // TODO: check 240 BVL stuff
+            (_product as IHse280)?.BuildVolumeLights[0].Set(Enable);
+            (_product as IHse280)?.BuildVolumeLights[1].Set(Enable);
         }
 
         public void Vacuum(bool Enable)
         {
-            _product.VacuumBed.Set(Enable);
+            (_product as IHse280)?.VacuumBed.Set(Enable);
         }
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)

@@ -15,13 +15,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class DoorOpenStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
         public static bool ActiveTouchDone = false;
 
         private static bool _exited = false;
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -50,9 +50,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 _product.ToolHeads[0].Heater.Disable();
                 _product.ToolHeads[1].Heater.Disable();
-                _product.HAL_EventHandler.DisableEvents |= HSE_Events.CRITICAL_EVENT;
-                _product.HAL_EventHandler.DisableEvents |= HSE_Events.SAFETY_SYSTEM;
-                _product.HAL_EventHandler.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+                _product.DisableEvents |= HSE_Events.CRITICAL_EVENT;
+                _product.DisableEvents |= HSE_Events.SAFETY_SYSTEM;
+                _product.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
                 (_product as Hse280i)?.Park(ParkOptions.Door);
 
                 while (_product.IsMoving)
@@ -115,9 +115,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product.ResetLatchedErrors();
             _product.CheckSystem();
 
-            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
-            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.SAFETY_SYSTEM;
-            _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.CRITICAL_EVENT;
+            _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~HSE_Events.SAFETY_SYSTEM;
+            _product.DisableEvents &= ~HSE_Events.CRITICAL_EVENT;
         }
     }
 }

@@ -1,27 +1,27 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
 using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static IIOBoardHandler _ioboard;
 
@@ -45,7 +45,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         public static bool PauseReady = false;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
@@ -137,11 +137,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 }
 
 
-                SpinWait.SpinUntil(() => _product.IsPrinting, 200);
+                SpinWait.SpinUntil(() => _product.IsPrinting(), 200);
 
                 _product.ResetLatchedErrors();
 
-                _product.HAL_EventHandler.NonCriticalEvent += PauseHandler;
+                _product.NonCriticalEvent += PauseHandler;
 
                 Thread.Sleep(100);
 
@@ -178,7 +178,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             break;
                         }
 
-                        isPrinting = _product.IsPrinting;
+                        isPrinting = _product.IsPrinting();
                     }
                     catch (AgitoException aex)
                     {
@@ -192,7 +192,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 PauseReady = false;
 
-                if (!_product.IsAborted && !_product.IsPrintPaused)
+                if (!_product.IsAborted && !_product.IsPrintPaused())
                 {
                     _product.ResetLatchedErrors();
 
@@ -203,7 +203,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             _machine.Fire(MainTrigger.NonCriticalError);
                         }
 
-                        Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
+                        Logger.WriteLine($"NonCriticalError: {_product.ReportVendorSpecificError()}");
                     }
                     else
                     {
@@ -218,14 +218,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine($"NonCriticalError: {e}");
-                Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
+                Logger.WriteLine($"NonCriticalError: {_product.ReportVendorSpecificError()}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
         }
 
         private static void PrintIOBoardMCodeHandling()
         {
-            while (_product.IsPrinting && !_product.IsAborted)
+            while (_product.IsPrinting() && !_product.IsAborted)
             {
                 // Logic for IOBoard MCodes
                 if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
@@ -343,7 +343,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
-            _product.HAL_EventHandler.NonCriticalEvent -= PauseHandler;
+            _product.NonCriticalEvent -= PauseHandler;
 
             TimeTrackerSingleton.Instance.Pause();
 

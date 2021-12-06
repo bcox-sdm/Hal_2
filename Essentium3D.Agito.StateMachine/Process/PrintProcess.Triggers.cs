@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Domain;
-using System;
-using System.IO;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
-using Newtonsoft.Json;
+using System;
+using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -30,13 +30,13 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void Cancel()
         {
-            _product.IsPrintPaused = false;
+            _product.SetPrintPaused(false);
             (_product as HSE280iBase)?.ResetProgress();
             (_product as HSE280iBase)?.CloseGCodeStream();
             _product.StopCNC();
             Stop();
             _product.TopoEnable = TopoState.DisableHead;
-            if (!_product.IsSynchronized)
+            if (!(((_product as IHse280)?.IsSynchronized) ?? true))
             {
                 Fire(MainTrigger.CriticalError);
             }
@@ -60,11 +60,12 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void BedLevel() => Fire(MainTrigger.BedLevel);
         public void Start() => Fire(MainTrigger.Run);
         public void TurnOff() => Fire(MainTrigger.TurnOff);
-        public void Jog(HSE_AxisID axisId, JogType jogType, Directions direction) {
+        public void Jog(HSE_AxisID axisId, JogType jogType, Directions direction)
+        {
             switch (jogType)
             {
                 case JogType.DISTANCE:
-                    if(CanFire(MainTrigger.JogDist))
+                    if (CanFire(MainTrigger.JogDist))
                     {
                         Machine.Fire(JogDistTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
                     }
