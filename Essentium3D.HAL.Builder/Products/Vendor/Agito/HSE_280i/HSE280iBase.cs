@@ -1,24 +1,17 @@
 ﻿using System;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
-using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
 using System.Threading.Tasks;
 using System.Text;
-using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {

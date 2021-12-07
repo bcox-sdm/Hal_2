@@ -13,7 +13,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses
 {
     class GCodeUtilities
     {
@@ -24,7 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses
         /// <returns></returns>
         public int GetRegisterIntFromString(string register)
         {
-            return Int32.Parse(Regex.Match(register, @"\d+").Value);
+            return int.Parse(Regex.Match(register, @"\d+").Value);
         }
         /// <summary>
         /// Returns involved toolheads depending of the current Print Mode 

@@ -12,11 +12,10 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using System;
 using System.Threading;
 using System.Text;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Mcodes.Blocking;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Gcodes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Mcodes;
-
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {

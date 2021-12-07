@@ -1,11 +1,10 @@
 ﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Mcodes.Blocking
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking
 {
     /// <summary>
     /// Finish Moves
@@ -16,7 +15,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Mcod
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<AgitoToolhead> involvedToolHeads = Utilities.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            GCodeUtilities gcu = new GCodeUtilities();
+
+            List<AgitoToolhead> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
             foreach (AgitoToolhead toolHead in involvedToolHeads)
             {

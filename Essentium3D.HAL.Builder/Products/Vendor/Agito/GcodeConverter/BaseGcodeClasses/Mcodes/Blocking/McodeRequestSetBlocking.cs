@@ -8,15 +8,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking
 {
     /// <summary>
     /// **Mcode MUST use S argument for value of Set parameter. **
     /// 
-    /// Basic Mcode class that will write to two GenData registers. 
+    /// Basic Mcode class that will write to two GenData registers and setup blocking registers. 
     /// Meant to be inheated and have RequestReg and SetReg, written from class that inherited this one. 
     /// </summary>
-    public class McodeRequestSet : Mcode
+    public class McodeRequestSetBlocking : McodeBlocking
     {
         public int RequestReg { get; protected set; }
         public int SetReg { get; protected set; }

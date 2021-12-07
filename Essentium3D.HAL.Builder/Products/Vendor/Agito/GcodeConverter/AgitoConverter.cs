@@ -3,8 +3,6 @@ using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Gnode;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Factory;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,7 +12,7 @@ using System.Threading.Tasks.Dataflow;
 using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -148,41 +146,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         /// <summary>
         /// Convert a sequence of <paramref name="nodes"/> to a list of Agito CNC segments
         /// </summary>
-        /// <param name="nodes"> Gnode list</param>
-        /// <returns></returns>
-        public List<CNCSegment> ParseGnodeToSegment(List<Gnode.Gnode> nodes, List<AgitoToolhead> toolHeads)
-        {
-            List<CNCSegment> result = new List<CNCSegment>();
-            foreach (Gnode.Gnode node in nodes)
-            {
-                IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, toolHeads, _conversionState);
-                List<CNCSegment> segment = converter?.Parse();
-                if (segment != null)
-                {
-                    result.AddRange(segment);
-                }
-            }
-            _conversionState.UpdatePositions(result);
-            return result;
-        }
-
-
-        /// <summary>
-        /// Convert a sequence of <paramref name="nodes"/> to a list of Agito CNC segments
-        /// </summary>
         /// <param name="node"> Gnode, Essentium structure that represents a line of gcode </param>
         /// <returns></returns>
         public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
-            // Old way
-            IGnodeConverter converter = GnodeCommandsConverterFactory.Instance.Create(node, ToolHeads, _conversionState);
-            List<CNCSegment> segmentList = converter?.Parse();
-            _conversionState.UpdatePositions(segmentList);
-
             // New way
             List<CNCSegment> gcodeSegments = _Codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
             _conversionState.UpdatePositions(gcodeSegments);
-            return segmentList;
+            return gcodeSegments;
         }
 
         /// <summary>
