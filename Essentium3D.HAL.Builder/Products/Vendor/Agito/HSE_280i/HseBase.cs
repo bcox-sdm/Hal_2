@@ -54,6 +54,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public Dictionary<string, ICode> codes = new Dictionary<string, ICode>();
 
+        // TODO: Temporary location of property for peripheral registers
+        public Dictionary<int, int[]> PeripheralMcodeRegisters { get; set; }
+
 
         void CreateBaseGcodes()
         {
@@ -123,13 +126,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int[] m192Registers = new int[] { M192.RequestReg, M192.SetReg };
 
             // Add registers to dictionary
-            Dictionary<int, int[]> peripheralMcodeRegisters = new Dictionary<int, int[]>();  // Make sure Iproduct is linked to this some way. Alexi
-            peripheralMcodeRegisters.Add(140, m140Registers);
-            peripheralMcodeRegisters.Add(141, m141Registers);
-            peripheralMcodeRegisters.Add(142, m142Registers);
-            peripheralMcodeRegisters.Add(190, m190Registers);
-            peripheralMcodeRegisters.Add(191, m191Registers);
-            peripheralMcodeRegisters.Add(192, m192Registers);
+            PeripheralMcodeRegisters = new Dictionary<int, int[]>();  // Make sure Iproduct is linked to this some way. Alexi
+            PeripheralMcodeRegisters.Add(140, m140Registers);
+            PeripheralMcodeRegisters.Add(141, m141Registers);
+            PeripheralMcodeRegisters.Add(142, m142Registers);
+            PeripheralMcodeRegisters.Add(190, m190Registers);
+            PeripheralMcodeRegisters.Add(191, m191Registers);
+            PeripheralMcodeRegisters.Add(192, m192Registers);
         }
 
         /// <summary>

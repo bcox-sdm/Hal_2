@@ -9,6 +9,7 @@ using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.Agito.Domain.Extensions;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -16,6 +17,7 @@ using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -227,22 +229,36 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             while (_product.IsPrinting() && !_product.IsAborted)
             {
+                HseBase hseBase = _product as HseBase;
+                
+                bool bedRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[140][0]);
+                bool ir1Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[141][0]);
+                bool ir2Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[142][0]);
+                bool ffRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[255][0]);
+
                 // Logic for IOBoard MCodes
-                if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
+                if (hseBase.PeripheralMcodeRegisters[140][0] == 1 ||
+                    hseBase.PeripheralMcodeRegisters[141][0] == 1||
+                    hseBase.PeripheralMcodeRegisters[142][0] == 1)
                 {
                     IOBoardStatus status = new IOBoardStatus();
 
                     _ioboard?.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
 
-                    if (_product.MCodeBedRequest)
+
+                    double bedSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140][1]);
+                    double ir1Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141][1]);
+                    double ir2Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[142][1]);
+
+                    if (bedRequest)
                     {
                         // if not equal accounting for double/float weirdness
-                        if (Math.Abs(ThalesBedTarget - _product.MCodeBedSetpoint) > 0.1)
+                        if (Math.Abs(ThalesBedTarget - hseBase.PeripheralMcodeRegisters[140][1]) > 0.1)
                         {
                             ThalesBedRequestToggleLatch = false;
                         }
 
-                        ThalesBedTarget = _product.MCodeBedSetpoint;
+                        ThalesBedTarget = bedSetpoint;
 
                         if (!ThalesBedRequestToggleLatch)
                         {
@@ -250,22 +266,22 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             ThalesBedRequestToggleLatch = true;
                         }
 
-                        if ((_product.MCodeBedSetpoint - status?.BedInTemperature) <= 1.0)
+                        if ((bedSetpoint - status?.BedInTemperature) <= 1.0)
                         {
-                            _product.MCodeBedRequest = false;
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140][0], false);
                             ThalesBedRequestToggleLatch = false;
                         }
                     }
 
-                    if (_product.MCodeIR1Request)
+                    if (ir1Request)
                     {
                         // if not equal accounting for double/float weirdness
-                        if (Math.Abs(ThalesIR1Target - _product.MCodeIR1Setpoint) > 0.1)
+                        if (Math.Abs(ThalesIR1Target - ir1Setpoint) > 0.1)
                         {
                             ThalesIR1RequestToggleLatch = false;
                         }
 
-                        ThalesIR1Target = _product.MCodeIR1Setpoint;
+                        ThalesIR1Target = ir1Setpoint;
 
                         if (!ThalesIR1RequestToggleLatch)
                         {
@@ -273,22 +289,22 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             ThalesIR1RequestToggleLatch = true;
                         }
 
-                        if ((_product.MCodeIR1Setpoint - status?.IR1Temperature) <= 1.0)
+                        if ((ir1Setpoint - status?.IR1Temperature) <= 1.0)
                         {
-                            _product.MCodeIR1Request = false;
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[141][0], false);
                             ThalesIR1RequestToggleLatch = false;
                         }
                     }
 
-                    if (_product.MCodeIR2Request)
+                    if (ir2Request)
                     {
                         // if not equal accounting for double/float weirdness
-                        if (Math.Abs(ThalesIR2Target - _product.MCodeIR2Setpoint) > 0.1)
+                        if (Math.Abs(ThalesIR2Target - ir2Setpoint) > 0.1)
                         {
                             ThalesIR2RequestToggleLatch = false;
                         }
 
-                        ThalesIR2Target = _product.MCodeIR2Setpoint;
+                        ThalesIR2Target = ir2Setpoint;
 
                         if (!ThalesIR2RequestToggleLatch)
                         {
@@ -297,9 +313,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         }
                         
                         // if not equal accounting for double/float weirdness
-                        if ((_product.MCodeIR2Setpoint - status?.IR2Temperature) <= 1.0)
+                        if ((ir2Setpoint - status?.IR2Temperature) <= 1.0)
                         {
-                            _product.MCodeIR2Request = false;
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[142][0], false);
                             ThalesIR2RequestToggleLatch = false;
                         }
                     }
@@ -311,28 +327,27 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     ThalesIR2RequestToggleLatch = false;
                 }
 
-                if (_product.MCodeFFRequest)
+                if (ffRequest)
                 {
-                    if (_product.MCodeFFRequest)
+                    double ffDutySetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140][0]);
+                    double ffPotenSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141][0]);
+                    // if not equal accounting for double/float weirdness
+                    if ((Math.Abs(ThalesFFTarget - ffDutySetpoint) > double.Epsilon) ||
+                        (Math.Abs(ThalesFFPotTarget - ffPotenSetpoint) > double.Epsilon))
                     {
-                        // if not equal accounting for double/float weirdness
-                        if ((Math.Abs(ThalesFFTarget - _product.MCodeFFSetpoint) > double.Epsilon) ||
-                            (Math.Abs(ThalesFFPotTarget - _product.MCodeFFPotSetpoint) > double.Epsilon))
-                        {
-                            ThalesFFRequestToggleLatch = false;
-                        }
-
-                        ThalesFFTarget = _product.MCodeFFSetpoint;
-                        ThalesFFPotTarget = _product.MCodeFFPotSetpoint;
-
-                        if (!ThalesFFRequestToggleLatch)
-                        {
-                            ThalesFFRequestToggle = !ThalesFFRequestToggle;
-                            ThalesFFRequestToggleLatch = true;
-                        }
-
-                        _product.MCodeFFRequest = false;
+                        ThalesFFRequestToggleLatch = false;
                     }
+
+                    ThalesFFTarget = ffDutySetpoint;
+                    ThalesFFPotTarget = ffPotenSetpoint;
+
+                    if (!ThalesFFRequestToggleLatch)
+                    {
+                        ThalesFFRequestToggle = !ThalesFFRequestToggle;
+                        ThalesFFRequestToggleLatch = true;
+                    }
+
+                    hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140][0], false);
                 }
                 else
                 {
