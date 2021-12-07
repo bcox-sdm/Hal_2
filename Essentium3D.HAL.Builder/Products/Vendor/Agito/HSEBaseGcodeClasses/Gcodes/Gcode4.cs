@@ -1,12 +1,13 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Gcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Gcodes
 {
     /// <summary>
     /// Wait
@@ -24,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeCla
             }
             else
             {
-                if (node.Arguments.ContainsKey('P') && (node.Arguments['P'] != null)) // Check miliseconds command
+                if (node.Arguments.ContainsKey('P') && node.Arguments['P'] != null) // Check miliseconds command
                 {
                     msTime = (int)node.Arguments['P'];
                 }

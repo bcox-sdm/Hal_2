@@ -9,10 +9,10 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Mcodes
 {
     abstract public class Mcode : ICode
     {

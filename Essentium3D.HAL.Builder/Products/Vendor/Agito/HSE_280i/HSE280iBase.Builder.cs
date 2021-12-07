@@ -20,6 +20,12 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Mcodes.Blocking;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Tcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Mcodes.Blocking;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -215,6 +221,63 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
+        }
+
+        public override void CreateGcodes()
+        {
+            // Create base G/M/Tcodes
+            base.CreateGcodes();
+
+            // Create insances of machine specific gcode classes
+            Gcode12 G12 = new Gcode12();
+            Gcode27 G27 = new Gcode27();
+            // Add machine specific gcodes to dictionary
+            Codes.Add("G12", G12);
+            Codes.Add("G27", G27);
+            // Create instances of machine specific mcode classes  
+            Mcode140 M140 = new Mcode140();
+            Mcode141 M141 = new Mcode141();
+            Mcode142 M142 = new Mcode142();
+            Mcode190 M190 = new Mcode190();
+            Mcode191 M191 = new Mcode191();
+            Mcode192 M192 = new Mcode192();
+            Mcode255 M255 = new Mcode255();
+            Mcode420 M420 = new Mcode420();
+
+            // Add machine specific mcodes to dictionary
+            Codes.Add("M140", M140);
+            Codes.Add("M141", M141);
+            Codes.Add("M142", M142);
+            Codes.Add("M190", M190);
+            Codes.Add("M191", M191);
+            Codes.Add("M192", M192);
+            Codes.Add("M255", M255);
+            Codes.Add("M420", M420);
+            
+            // ------- Create Tcodes --------------//
+            // Create insances of machine specific tcode classes
+            Tcode0 T0 = new Tcode0();
+            Tcode1 T1 = new Tcode1();
+            // Add machine specific mcodes to dictionary
+            Codes.Add("T0", T0);
+            Codes.Add("T1", T1);
+
+            // ----------- Peripheral Mcode register dictionary -----------// 
+            // Create and store registers
+            int[] m140Registers = new int[] { M140.RequestReg, M140.SetReg };
+            int[] m141Registers = new int[] { M141.RequestReg, M141.SetReg };
+            int[] m142Registers = new int[] { M142.RequestReg, M142.SetReg };
+            int[] m190Registers = new int[] { M190.RequestReg, M190.SetReg };
+            int[] m191Registers = new int[] { M191.RequestReg, M191.SetReg };
+            int[] m192Registers = new int[] { M192.RequestReg, M192.SetReg };
+
+            // Add registers to dictionary
+            PeripheralMcodeRegisters.Add(140, m140Registers);
+            PeripheralMcodeRegisters.Add(141, m141Registers);
+            PeripheralMcodeRegisters.Add(142, m142Registers);
+            PeripheralMcodeRegisters.Add(190, m190Registers);
+            PeripheralMcodeRegisters.Add(191, m191Registers);
+            PeripheralMcodeRegisters.Add(192, m192Registers);
         }
 
     }

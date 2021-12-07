@@ -3,14 +3,16 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Gcodes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
 {
     /// <summary>
     /// Park the nozzle at a predefined XYZ position
@@ -54,14 +56,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
                 _G27_P2(node, toolHeads, zAxis, result, conversionState);
 
 
-            int pathVectorUnitsToCounts(double x) => ((Axis)(toolHeads[0].X)).ConvertToCounts(x);
+            int pathVectorUnitsToCounts(double x) => ((Axis)toolHeads[0].X).ConvertToCounts(x);
             if (conversionState.IsLastZMotion) //Check if last is Z Motion
             {
                 //Recover Path Vector Parameters
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                                 pathVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration),
                                                                 pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
-                                                                (JerkType)(conversionState.CNCParameters.PathJerk)));
+                                                                (JerkType)conversionState.CNCParameters.PathJerk));
 
                 conversionState.IsLastZMotion = false;
             }
@@ -128,7 +130,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
                 results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                                verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
                                                                verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
-                                                               (JerkType)(conversionState.CNCParameters.VerticalJerk)));
+                                                               (JerkType)conversionState.CNCParameters.VerticalJerk));
             }
 
             // Add Z Motion
@@ -152,7 +154,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
                 results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                                verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
                                                                verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
-                                                               (JerkType)(conversionState.CNCParameters.VerticalJerk)));
+                                                               (JerkType)conversionState.CNCParameters.VerticalJerk));
             }
 
             // Add Z Motion
@@ -176,7 +178,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
                 results.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                                verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
                                                                verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
-                                                               (JerkType)(conversionState.CNCParameters.VerticalJerk)));
+                                                               (JerkType)conversionState.CNCParameters.VerticalJerk));
             }
 
             // Add Z Motion

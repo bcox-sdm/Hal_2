@@ -14,7 +14,7 @@ using System.Threading.Tasks.Dataflow;
 using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
@@ -26,11 +26,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private ConversionState _conversionState = new ConversionState();
         private Dictionary<string, ICode> _Codes = new Dictionary<string, ICode>();
 
-        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a codes dictionary. Alexi
+        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);
-            _Codes = codes;  // Change the pass in to be all inclusive codes dictionary. Alexi
+            _Codes = codes;  // Change the pass in to be all inclusive Codes dictionary. Alexi
         }
 
         /// <summary>

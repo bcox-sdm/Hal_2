@@ -12,12 +12,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Gcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Gcodes
 {
     /// <summary>
     /// Linear Move
     /// </summary>
-    class Gcode1: Gcode
+    class Gcode1 : Gcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
@@ -97,7 +97,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeCla
                             postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                                            verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
                                                                            verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
-                                                                           (JerkType)(conversionState.CNCParameters.VerticalJerk)));
+                                                                           (JerkType)conversionState.CNCParameters.VerticalJerk));
                         }
 
                         // Add Z Motion
@@ -171,7 +171,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeCla
                     result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                                     pathVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration),
                                                                     pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
-                                                                    (JerkType)(conversionState.CNCParameters.PathJerk)));
+                                                                    (JerkType)conversionState.CNCParameters.PathJerk));
 
                     conversionState.IsLastZMotion = false;
                 }

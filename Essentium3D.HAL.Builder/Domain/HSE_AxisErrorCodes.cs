@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Essentium3D.HAL.Builder.Domain
 {
     /// <summary>
-    /// Enumeration that contains the Axis codes of the machine
+    /// Enumeration that contains the Axis Codes of the machine
     /// </summary>
     [Flags]
     public enum HSE_AxisErrorCodes

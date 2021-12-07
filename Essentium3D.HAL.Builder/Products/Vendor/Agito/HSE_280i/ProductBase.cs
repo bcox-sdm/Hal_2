@@ -306,6 +306,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Create status
         /// </summary>
         public abstract void CreateStatus();
+        public abstract void CreateGcodes();
 
         public abstract void SetHomePositions();
 

@@ -3,9 +3,13 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.GnodeCommands
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Blocking.Mcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Mcodes.Blocking
 {
+    /// <summary>
+    /// Finish Moves
+    /// </summary>
     public class Mcode400 : McodeBlocking
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)

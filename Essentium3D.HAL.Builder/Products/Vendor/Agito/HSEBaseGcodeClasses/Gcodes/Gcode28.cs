@@ -3,13 +3,14 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Gcodes
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Gcodes
 {
     /// <summary>
     /// Auto Home
@@ -48,7 +49,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeCla
             result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                             pathVectorUnitsToCounts(conversionState.CNCParameters.PathAcceleration),
                                                             pathVectorUnitsToCounts(conversionState.CNCParameters.PathDeceleration),
-                                                            (JerkType)(conversionState.CNCParameters.PathJerk)));
+                                                            (JerkType)conversionState.CNCParameters.PathJerk));
 
             // Combine buffered motions into single Linear Motion Command
 

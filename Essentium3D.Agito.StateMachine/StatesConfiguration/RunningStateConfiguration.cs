@@ -231,29 +231,29 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 HseBase hseBase = _product as HseBase;
                 
-                bool bedRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[140][0]);
-                bool ir1Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[141][0]);
-                bool ir2Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[142][0]);
-                bool ffRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[255][0]);
+                bool bedRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[140][(int)PeripheralRegister.Request]);
+                bool ir1Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[141][(int)PeripheralRegister.Request]);
+                bool ir2Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[142][(int)PeripheralRegister.Request]);
+                bool ffRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[255][(int)PeripheralRegister.Request]);
 
                 // Logic for IOBoard MCodes
-                if (hseBase.PeripheralMcodeRegisters[140][0] == 1 ||
-                    hseBase.PeripheralMcodeRegisters[141][0] == 1||
-                    hseBase.PeripheralMcodeRegisters[142][0] == 1)
+                if (hseBase.PeripheralMcodeRegisters[140][(int)PeripheralRegister.Request] == 1 ||
+                    hseBase.PeripheralMcodeRegisters[141][(int)PeripheralRegister.Request] == 1||
+                    hseBase.PeripheralMcodeRegisters[142][(int)PeripheralRegister.Request] == 1)
                 {
                     IOBoardStatus status = new IOBoardStatus();
 
                     _ioboard?.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
 
 
-                    double bedSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140][1]);
-                    double ir1Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141][1]);
-                    double ir2Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[142][1]);
+                    double bedSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140][(int)PeripheralRegister.Set]);
+                    double ir1Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141][(int)PeripheralRegister.Set]);
+                    double ir2Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[142][(int)PeripheralRegister.Set]);
 
                     if (bedRequest)
                     {
                         // if not equal accounting for double/float weirdness
-                        if (Math.Abs(ThalesBedTarget - hseBase.PeripheralMcodeRegisters[140][1]) > 0.1)
+                        if (Math.Abs(ThalesBedTarget - hseBase.PeripheralMcodeRegisters[140][(int)PeripheralRegister.Set]) > 0.1)
                         {
                             ThalesBedRequestToggleLatch = false;
                         }
@@ -268,7 +268,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                         if ((bedSetpoint - status?.BedInTemperature) <= 1.0)
                         {
-                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140][0], false);
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140][(int)PeripheralRegister.Request], false);
                             ThalesBedRequestToggleLatch = false;
                         }
                     }
@@ -291,7 +291,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                         if ((ir1Setpoint - status?.IR1Temperature) <= 1.0)
                         {
-                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[141][0], false);
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[141][(int)PeripheralRegister.Request], false);
                             ThalesIR1RequestToggleLatch = false;
                         }
                     }
@@ -315,7 +315,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         // if not equal accounting for double/float weirdness
                         if ((ir2Setpoint - status?.IR2Temperature) <= 1.0)
                         {
-                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[142][0], false);
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[142][(int)PeripheralRegister.Request], false);
                             ThalesIR2RequestToggleLatch = false;
                         }
                     }
@@ -329,8 +329,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 if (ffRequest)
                 {
-                    double ffDutySetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140][0]);
-                    double ffPotenSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141][0]);
+                    double ffDutySetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140][(int)PeripheralRegister.Request]);
+                    double ffPotenSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141][(int)PeripheralRegister.Request]);
                     // if not equal accounting for double/float weirdness
                     if ((Math.Abs(ThalesFFTarget - ffDutySetpoint) > double.Epsilon) ||
                         (Math.Abs(ThalesFFPotTarget - ffPotenSetpoint) > double.Epsilon))
@@ -347,7 +347,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         ThalesFFRequestToggleLatch = true;
                     }
 
-                    hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140][0], false);
+                    hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140][(int)PeripheralRegister.Request], false);
                 }
                 else
                 {

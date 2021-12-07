@@ -3,7 +3,9 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.HSEBaseGcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSEBaseGcodeClasses.Gcodes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,7 +34,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
                                                                 toolHeads[0]._x.ConvertToCounts(conversionState.CNCParameters.PathAcceleration),
                                                                 toolHeads[0]._x.ConvertToCounts(conversionState.CNCParameters.PathDeceleration),
-                                                                (JerkType)(conversionState.CNCParameters.PathJerk)));
+                                                                (JerkType)conversionState.CNCParameters.PathJerk));
 
                 conversionState.IsLastZMotion = false;
             }
@@ -68,7 +70,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
 
                 WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                int wipeFeedrateCounts = ((Axis)(tools[0].X)).ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
+                int wipeFeedrateCounts = ((Axis)tools[0].X).ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
 
                 for (int i = 0; i < tools[0].WipeMoves[WipeOptions.Blade].Count; ++i)
                 {
