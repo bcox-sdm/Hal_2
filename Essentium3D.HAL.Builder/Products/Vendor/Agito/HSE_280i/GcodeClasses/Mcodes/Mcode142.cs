@@ -18,8 +18,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Mc
         {
             GCodeUtilities gcu = new GCodeUtilities();
 
+            // Define request register.
             RequestReg = gcu.GetRegisterIntFromString(Controller101_Registers.MCODE_REQUEST_IR2);
-            SetReg = gcu.GetRegisterIntFromString(Controller101_Registers.MCODE_SETPOINT_IR2);
+
+            // Define a dictionary of arguments for this Mcode and their corresponding setpoint registers. 
+            SetPointReg.Add('S', gcu.GetRegisterIntFromString(Controller101_Registers.MCODE_SETPOINT_IR2));
         }
     }
 }

@@ -17,19 +17,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Mcodes.Bloc
     /// Swaps between Error maps. 
     /// L argument represents the head of the error map we swap to.
     /// </summary>
-    public class Mcode420 : McodeBlocking
+    public class Mcode420 : McodeRequestSetBlocking
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
+        public Mcode420()
         {
             GCodeUtilities gcu = new GCodeUtilities();
 
-            List<CNCSegment> result = new List<CNCSegment>();
-            int regInt = gcu.GetRegisterIntFromString(Controller101_Registers.ERRMAP_TOOLHEAD);
-            double mapNum = node.Arguments['L'].Value;
-            T9WriteToArray writeToolHeadReg = new T9WriteToArray(ArrayType.GenData, regInt, (int)mapNum); // Write flag to start error map swap in routines UP.
-            result.Add(writeToolHeadReg.GetSegment());
+            // Define request register.
+            RequestReg = gcu.GetRegisterIntFromString(Controller101_Registers.ERR_MAP_SWAP_ACTIVE);
 
-            return result;
+            // Define a dictionary of arguments for this Mcode and their corresponding setpoint registers. 
+            SetPointReg.Add('L', gcu.GetRegisterIntFromString(Controller101_Registers.ERRMAP_TOOLHEAD));
         }
     }
 }

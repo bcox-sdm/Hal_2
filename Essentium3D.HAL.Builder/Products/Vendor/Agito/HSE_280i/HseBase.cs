@@ -51,13 +51,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public Dictionary<string, ICode> Codes { get; set; }
 
         // TODO: Temporary location of property for peripheral registers
-        public Dictionary<int, int[]> PeripheralMcodeRegisters { get; set; }
+        public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; }
+        // public Dictionary<int, int[]> PeripheralMcodeRegisters { get; set; }
 
 
         public override void CreateGcodes()
         {
             Codes = new Dictionary<string, ICode>();
-            PeripheralMcodeRegisters = new Dictionary<int, int[]>();
+            PeripheralMcodeRegisters = new Dictionary<int, PeripheralRegister>();
 
             // ------- Create Gcodes --------------//
             // Create insances of base gcode classes
@@ -84,6 +85,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Codes.Add("M107", M107);
             Codes.Add("M400", M400);
             Codes.Add("M900", M900);
+        }
+
+        public class PeripheralRegister
+        {
+            public int requestReg;
+            public Dictionary<char, int> setPointReg;
         }
 
         /// <summary>

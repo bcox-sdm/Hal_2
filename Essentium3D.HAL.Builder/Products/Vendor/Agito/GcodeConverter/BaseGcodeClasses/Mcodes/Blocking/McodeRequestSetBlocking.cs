@@ -19,16 +19,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
     public class McodeRequestSetBlocking : McodeBlocking
     {
         public int RequestReg { get; protected set; }
-        public int SetReg { get; protected set; }
+        public Dictionary<char, int> SetPointReg { get; protected set; }
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
+            T9WriteToArray setPointSeg;
 
-            T9WriteToArray setSeg = new T9WriteToArray(ArrayType.GenData, SetReg, (int)node.Arguments['S']);
+            // Create single segment to write to request register
             T9WriteToArray requestSeg = new T9WriteToArray(ArrayType.GenData, RequestReg, 1);
-            result.Add(setSeg.GetSegment());
             result.Add(requestSeg.GetSegment());
+
+            // Create as many segments as there are predefined arguments to the Mcode. Write to each setpoint register. 
+            foreach (KeyValuePair<char, int> setPoint in SetPointReg)
+            {
+                setPointSeg = new T9WriteToArray(ArrayType.GenData, setPoint.Value, (int)node.Arguments[setPoint.Key]);
+                result.Add(setPointSeg.GetSegment());
+            }
+
             return result;
         }
     }

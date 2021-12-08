@@ -262,22 +262,37 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Codes.Add("T1", T1);
 
             // ----------- Peripheral Mcode register dictionary -----------// 
-            // Create and store registers
-            int[] m140Registers = new int[] { M140.RequestReg, M140.SetReg };
-            int[] m141Registers = new int[] { M141.RequestReg, M141.SetReg };
-            int[] m142Registers = new int[] { M142.RequestReg, M142.SetReg };
-            int[] m190Registers = new int[] { M190.RequestReg, M190.SetReg };
-            int[] m191Registers = new int[] { M191.RequestReg, M191.SetReg };
-            int[] m192Registers = new int[] { M192.RequestReg, M192.SetReg };
+            // Create the class structures to store registers
+            PeripheralRegister M140Reg = new PeripheralRegister();
+            PeripheralRegister M141Reg = new PeripheralRegister();
+            PeripheralRegister M142Reg = new PeripheralRegister();
+            PeripheralRegister M190Reg = new PeripheralRegister();
+            PeripheralRegister M191Reg = new PeripheralRegister();
+            PeripheralRegister M192Reg = new PeripheralRegister();
+            PeripheralRegister M255Reg = new PeripheralRegister();
+
+            // Store request and set registers. 
+            M140Reg.requestReg = M140.RequestReg;
+            M140Reg.setPointReg = M140.SetPointReg;
+            M141Reg.requestReg = M141.RequestReg;
+            M141Reg.setPointReg = M141.SetPointReg;
+            M142Reg.requestReg = M142.RequestReg;
+            M142Reg.setPointReg = M142.SetPointReg;
+            M190Reg.requestReg = M190.RequestReg;
+            M190Reg.setPointReg = M190.SetPointReg;
+            M191Reg.requestReg = M191.RequestReg;
+            M191Reg.setPointReg = M191.SetPointReg;
+            M192Reg.requestReg = M192.RequestReg;
+            M192Reg.setPointReg = M192.SetPointReg;
 
             // Add registers to dictionary
-            PeripheralMcodeRegisters.Add(140, m140Registers);
-            PeripheralMcodeRegisters.Add(141, m141Registers);
-            PeripheralMcodeRegisters.Add(142, m142Registers);
-            PeripheralMcodeRegisters.Add(190, m190Registers);
-            PeripheralMcodeRegisters.Add(191, m191Registers);
-            PeripheralMcodeRegisters.Add(192, m192Registers);
+            PeripheralMcodeRegisters.Add(140, M140Reg);
+            PeripheralMcodeRegisters.Add(141, M141Reg);
+            PeripheralMcodeRegisters.Add(142, M142Reg);
+            PeripheralMcodeRegisters.Add(190, M190Reg);
+            PeripheralMcodeRegisters.Add(191, M191Reg);
+            PeripheralMcodeRegisters.Add(192, M192Reg);
+            PeripheralMcodeRegisters.Add(255, M255Reg);
         }
-
     }
 }
