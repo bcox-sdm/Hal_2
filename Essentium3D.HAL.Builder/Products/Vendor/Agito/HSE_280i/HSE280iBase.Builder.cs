@@ -284,6 +284,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             M191Reg.setPointReg = M191.SetPointReg;
             M192Reg.requestReg = M192.RequestReg;
             M192Reg.setPointReg = M192.SetPointReg;
+            M255Reg.requestReg = M255.RequestReg;
+            M255Reg.setPointReg = M255.SetPointReg;
 
             // Add registers to dictionary
             PeripheralMcodeRegisters.Add(140, M140Reg);

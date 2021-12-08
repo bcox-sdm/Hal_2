@@ -329,8 +329,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 if (ffRequest)
                 {
-                    double ffDutySetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140].requestReg);
-                    double ffPotenSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141].requestReg);
+                    double ffDutySetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[255].setPointReg['S']);
+                    double ffPotenSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[255].setPointReg['P']);
+
                     // if not equal accounting for double/float weirdness
                     if ((Math.Abs(ThalesFFTarget - ffDutySetpoint) > double.Epsilon) ||
                         (Math.Abs(ThalesFFPotTarget - ffPotenSetpoint) > double.Epsilon))
