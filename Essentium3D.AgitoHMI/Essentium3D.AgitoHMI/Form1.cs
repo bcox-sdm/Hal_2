@@ -221,7 +221,7 @@ namespace Essentium3D.AgitoHMI
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            _product.SetHeaterTemp((double)HozzleSetTemp.Value);
+            _product.CurrentToolHead.Heater.SetTemp((double)HozzleSetTemp.Value);
             heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
@@ -540,7 +540,7 @@ namespace Essentium3D.AgitoHMI
                         dynamicAdjust = 0;
 
                         // Update the label
-                        lbTotalAdjustment.Text = $"{dynamicAdjust + permanentAdjust:F3}";
+                        //lbTotalAdjustment.Text = $"{dynamicAdjust + permanentAdjust:F3}";
 
                     }
                 });
