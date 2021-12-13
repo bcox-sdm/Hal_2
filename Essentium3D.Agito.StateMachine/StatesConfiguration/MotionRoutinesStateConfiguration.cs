@@ -7,10 +7,10 @@ using Stateless;
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
     class MotionRoutinesStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;

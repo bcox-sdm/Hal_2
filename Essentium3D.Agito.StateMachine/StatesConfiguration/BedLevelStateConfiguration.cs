@@ -18,7 +18,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
     {
         private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
-        private static Task _bedLevelTask;
+        private static Task _task;
 
         public static bool ABLDone = false;
 
@@ -50,7 +50,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 _product.ToolHeads[0].Heater.Enable();
 
-                if (!_product.IsSynchronized)
+                if (!_product.IsSynchronized())
                 {
                     Logger.WriteLine("Axes not synced, error");
                     if (!_machine.IsInState(MainState.RECOVER) && _machine.CanFire(MainTrigger.CriticalError))
@@ -73,21 +73,45 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 _product.ToolHeads[0].Z.SetPositionLimits(_product.BedParameters.MinLimit, _product.BedParameters.MaxLimit);
                 _product.ToolHeads[0].Extruder.Disable();
-                _bedLevelTask = Task.Run(() => _product.AutoBedLevel());
 
-                Thread.Sleep(50);
-
-                ABLDone = false;
-
-                while (_product.IsABLActive)
+                if (_product.IsHse240())
                 {
-                    if (_product.IsAborted)
-                    {
-                        _product.AbortCalibrationRoutine();
-                        return;
-                    }
-                    Thread.Sleep(100);
+                    _task = Task.Run(() => (_product as IHse240).BedHomeRoughTouch());
+
+                    // TODO: Implement equivalent for 240
+                    //Thread.Sleep(50);
+
+                    //ABLDone = false;
+
+                    //while (_product.IsABLActive)
+                    //{
+                    //    if (_product.IsAborted)
+                    //    {
+                    //        _product.AbortCalibrationRoutine();
+                    //        return;
+                    //    }
+                    //    Thread.Sleep(100);
+                    //}
                 }
+                else if (_product.IsHse280())
+                {
+                    _task = Task.Run(() => (_product as IHse280).AutoBedLevel());
+
+                    Thread.Sleep(50);
+
+                    ABLDone = false;
+
+                    while ((_product as IHse280).IsABLActive)
+                    {
+                        if (_product.IsAborted)
+                        {
+                            _product.AbortCalibrationRoutine();
+                            return;
+                        }
+                        Thread.Sleep(100);
+                    }
+                }
+
             }
             catch (Exception e)
             {
@@ -105,7 +129,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In BedLevel OnExit");
 
-            if (!_bedLevelTask.IsCompleted)
+            if (!_task.IsCompleted)
             {
                 _product.AbortCalibrationRoutine();
                 ABLDone = false;

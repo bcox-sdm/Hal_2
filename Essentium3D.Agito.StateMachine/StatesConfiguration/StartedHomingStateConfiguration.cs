@@ -1,26 +1,27 @@
-﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class StartedHomingStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         public static bool InitialHomeComplete { get; set; }
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -44,8 +45,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
-                AgitoToolHeadAlarms thAlarm0 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[0]);
-                AgitoToolHeadAlarms thAlarm1 = ((AgitoToolHeadAlarms)_product.HAL_EventHandler.ToolHeadAlarmsList[1]);
+                AgitoToolHeadAlarms thAlarm0 = ((AgitoToolHeadAlarms)_product.ToolHeadAlarmsList[0]);
+                AgitoToolHeadAlarms thAlarm1 = ((AgitoToolHeadAlarms)_product.ToolHeadAlarmsList[1]);
 
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
@@ -71,7 +72,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Thread.Sleep(1000);
 
-                _product.HAL_EventHandler.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
                 _product.ResetLatchedErrors();
                 _product.CheckSystem();
 
@@ -89,7 +90,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 
                 Thread.Sleep(500);
 
-                if (!_product.IsSynchronized)
+                if (!_product.IsSynchronized())
                 {
                     Logger.WriteLine("Homing Sequence was not successful! Axes not synced");
                     InitialHomeComplete = false;

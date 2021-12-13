@@ -1,10 +1,8 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.StateMachine.Extensions
 {
@@ -28,6 +26,317 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
 
             return false;
+        }
+
+        public static void StopCNC(this IHseBase hseBase)
+        {
+            (hseBase as IHse240)?.StopCNC();
+            (hseBase as IHse280)?.StopCNC();
+        }
+
+        public static void StartCNC(this IHseBase hseBase)
+        {
+            (hseBase as IHse240)?.StartCNC();
+            (hseBase as IHse280)?.StartCNC();
+        }
+
+        public static void RestartCNC(this IHseBase hseBase)
+        {
+            (hseBase as IHse240)?.RestartCNC();
+            (hseBase as IHse280)?.RestartCNC();
+        }
+
+        public static void AbortCNC(this IHseBase hseBase)
+        {
+            (hseBase as IHse240)?.AbortCNC();
+            (hseBase as IHse280)?.AbortCNC();
+        }
+
+        public static string ReportPrintProgress(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse240())
+            {
+                return (hseBase as IHse240).ReportPrintProgress();
+            }
+            else if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).ReportPrintProgress();
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public static void SetPrintPaused(this IHseBase hseBase, bool paused)
+        {
+            if (hseBase.IsHse280())
+            {
+                (hseBase as IHse280).IsPrintPaused = paused;
+            }
+            else // TODO: 240 version
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public static bool IsPrintPaused(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).IsPrintPaused;
+            }
+            else // TODO: 240 version
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public static bool IsPrinting(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).IsPrinting;
+            }
+            else // TODO: 240 version
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public static bool IsSynchronized(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse240())
+            {
+                return true;
+            }
+            else if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).IsSynchronized();
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public static bool IsJogging(this IHseBase hseBase, HSE_AxisID id)
+        {
+            if (hseBase.IsHse240())
+            {
+                return (hseBase as IHse240).IsJogging(id);
+            }
+            else if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).IsJogging(id);
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public static void Jog(this IHseBase hseBase, HSE_AxisID id, JogType jogType, Directions direction)
+        {
+            //(hseBase as IHse240)?.Jog(id, jogType, direction);
+            (hseBase as IHse280)?.Jog(id, jogType, direction);
+        }
+
+        public static double XYSpeed(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).XYSpeed;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static double ZSpeed(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).ZSpeed;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static double ESpeed(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).ESpeed;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static double XYDistance(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).XYDistance;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static double ZDistance(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).ZDistance;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static double EDistance(this IHseBase hseBase)
+        {
+            if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).EDistance;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static void SetXYSpeed(this IHseBase hseBase, double val)
+        {
+            if (hseBase.IsHse280())
+            {
+                (hseBase as IHse280).XYSpeed = val;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static void SetZSpeed(this IHseBase hseBase, double val)
+        {
+            if (hseBase.IsHse280())
+            {
+                (hseBase as IHse280).ZSpeed = val;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static void SetESpeed(this IHseBase hseBase, double val)
+        {
+            if (hseBase.IsHse280())
+            {
+                (hseBase as IHse280).ESpeed = val;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static void SetXYDistance(this IHseBase hseBase, double val)
+        {
+            if (hseBase.IsHse280())
+            {
+                (hseBase as IHse280).XYDistance = val;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static void SetZDistance(this IHseBase hseBase, double val)
+        {
+            if (hseBase.IsHse280())
+            {
+                (hseBase as IHse280).ZDistance = val;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        
+        public static void SetEDistance(this IHseBase hseBase, double val)
+        {
+            if (hseBase.IsHse280())
+            {
+                (hseBase as IHse280).EDistance = val;
+            }
+            //else if (hseBase.IsHse240())
+            //{
+            //    return (hseBase as IHse240).ZSpeed;
+            //}
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public static void StartRefreshData(this IHseBase hseBase)
+        {
+            (hseBase as IAgitoProduct)?.StartRefreshData();
         }
     }
 }

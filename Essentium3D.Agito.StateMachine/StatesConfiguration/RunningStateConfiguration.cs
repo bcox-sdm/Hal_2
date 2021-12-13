@@ -1,27 +1,29 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
+using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.Agito.Domain.Extensions;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
 using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.Agito.Domain;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static IIOBoardHandler _ioboard;
 
@@ -45,7 +47,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         public static bool PauseReady = false;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
@@ -137,11 +139,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 }
 
 
-                SpinWait.SpinUntil(() => _product.IsPrinting, 200);
+                SpinWait.SpinUntil(() => _product.IsPrinting(), 200);
 
                 _product.ResetLatchedErrors();
 
-                _product.HAL_EventHandler.NonCriticalEvent += PauseHandler;
+                _product.NonCriticalEvent += PauseHandler;
 
                 Thread.Sleep(100);
 
@@ -178,7 +180,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             break;
                         }
 
-                        isPrinting = _product.IsPrinting;
+                        isPrinting = _product.IsPrinting();
                     }
                     catch (AgitoException aex)
                     {
@@ -192,7 +194,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 PauseReady = false;
 
-                if (!_product.IsAborted && !_product.IsPrintPaused)
+                if (!_product.IsAborted && !_product.IsPrintPaused())
                 {
                     _product.ResetLatchedErrors();
 
@@ -203,7 +205,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             _machine.Fire(MainTrigger.NonCriticalError);
                         }
 
-                        Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
+                        Logger.WriteLine($"NonCriticalError: {_product.ReportVendorSpecificError()}");
                     }
                     else
                     {
@@ -218,31 +220,45 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             catch (Exception e)
             {
                 Logger.WriteLine($"NonCriticalError: {e}");
-                Logger.WriteLine($"NonCriticalError: {_product.HAL_EventHandler.ReportVendorSpecificError()}");
+                Logger.WriteLine($"NonCriticalError: {_product.ReportVendorSpecificError()}");
                 _machine.Fire(MainTrigger.NonCriticalError);
             }
         }
 
         private static void PrintIOBoardMCodeHandling()
         {
-            while (_product.IsPrinting && !_product.IsAborted)
+            while (_product.IsPrinting() && !_product.IsAborted)
             {
+                HseBase hseBase = _product as HseBase;
+                
+                bool bedRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[140].requestReg );
+                bool ir1Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[141].requestReg);
+                bool ir2Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[142].requestReg);
+                bool ffRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[255].requestReg);
+
                 // Logic for IOBoard MCodes
-                if (_product.MCodeBedRequest || _product.MCodeIR1Request || _product.MCodeIR2Request)
+                if (hseBase.PeripheralMcodeRegisters[140].requestReg == 1 ||
+                    hseBase.PeripheralMcodeRegisters[141].requestReg == 1||
+                    hseBase.PeripheralMcodeRegisters[142].requestReg == 1)
                 {
                     IOBoardStatus status = new IOBoardStatus();
 
                     _ioboard?.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
 
-                    if (_product.MCodeBedRequest)
+
+                    double bedSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140].setPointReg['S']);
+                    double ir1Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141].setPointReg['S']);
+                    double ir2Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[142].setPointReg['S']);
+
+                    if (bedRequest)
                     {
                         // if not equal accounting for double/float weirdness
-                        if (Math.Abs(ThalesBedTarget - _product.MCodeBedSetpoint) > 0.1)
+                        if (Math.Abs(ThalesBedTarget - hseBase.PeripheralMcodeRegisters[140].setPointReg['S']) > 0.1)
                         {
                             ThalesBedRequestToggleLatch = false;
                         }
 
-                        ThalesBedTarget = _product.MCodeBedSetpoint;
+                        ThalesBedTarget = bedSetpoint;
 
                         if (!ThalesBedRequestToggleLatch)
                         {
@@ -250,22 +266,22 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             ThalesBedRequestToggleLatch = true;
                         }
 
-                        if ((_product.MCodeBedSetpoint - status?.BedInTemperature) <= 1.0)
+                        if ((bedSetpoint - status?.BedInTemperature) <= 1.0)
                         {
-                            _product.MCodeBedRequest = false;
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140].requestReg, false);
                             ThalesBedRequestToggleLatch = false;
                         }
                     }
 
-                    if (_product.MCodeIR1Request)
+                    if (ir1Request)
                     {
                         // if not equal accounting for double/float weirdness
-                        if (Math.Abs(ThalesIR1Target - _product.MCodeIR1Setpoint) > 0.1)
+                        if (Math.Abs(ThalesIR1Target - ir1Setpoint) > 0.1)
                         {
                             ThalesIR1RequestToggleLatch = false;
                         }
 
-                        ThalesIR1Target = _product.MCodeIR1Setpoint;
+                        ThalesIR1Target = ir1Setpoint;
 
                         if (!ThalesIR1RequestToggleLatch)
                         {
@@ -273,22 +289,22 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                             ThalesIR1RequestToggleLatch = true;
                         }
 
-                        if ((_product.MCodeIR1Setpoint - status?.IR1Temperature) <= 1.0)
+                        if ((ir1Setpoint - status?.IR1Temperature) <= 1.0)
                         {
-                            _product.MCodeIR1Request = false;
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[141].requestReg, false);
                             ThalesIR1RequestToggleLatch = false;
                         }
                     }
 
-                    if (_product.MCodeIR2Request)
+                    if (ir2Request)
                     {
                         // if not equal accounting for double/float weirdness
-                        if (Math.Abs(ThalesIR2Target - _product.MCodeIR2Setpoint) > 0.1)
+                        if (Math.Abs(ThalesIR2Target - ir2Setpoint) > 0.1)
                         {
                             ThalesIR2RequestToggleLatch = false;
                         }
 
-                        ThalesIR2Target = _product.MCodeIR2Setpoint;
+                        ThalesIR2Target = ir2Setpoint;
 
                         if (!ThalesIR2RequestToggleLatch)
                         {
@@ -297,9 +313,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         }
                         
                         // if not equal accounting for double/float weirdness
-                        if ((_product.MCodeIR2Setpoint - status?.IR2Temperature) <= 1.0)
+                        if ((ir2Setpoint - status?.IR2Temperature) <= 1.0)
                         {
-                            _product.MCodeIR2Request = false;
+                            hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[142].requestReg, false);
                             ThalesIR2RequestToggleLatch = false;
                         }
                     }
@@ -311,28 +327,28 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     ThalesIR2RequestToggleLatch = false;
                 }
 
-                if (_product.MCodeFFRequest)
+                if (ffRequest)
                 {
-                    if (_product.MCodeFFRequest)
+                    double ffDutySetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[255].setPointReg['S']);
+                    double ffPotenSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[255].setPointReg['P']);
+
+                    // if not equal accounting for double/float weirdness
+                    if ((Math.Abs(ThalesFFTarget - ffDutySetpoint) > double.Epsilon) ||
+                        (Math.Abs(ThalesFFPotTarget - ffPotenSetpoint) > double.Epsilon))
                     {
-                        // if not equal accounting for double/float weirdness
-                        if ((Math.Abs(ThalesFFTarget - _product.MCodeFFSetpoint) > double.Epsilon) ||
-                            (Math.Abs(ThalesFFPotTarget - _product.MCodeFFPotSetpoint) > double.Epsilon))
-                        {
-                            ThalesFFRequestToggleLatch = false;
-                        }
-
-                        ThalesFFTarget = _product.MCodeFFSetpoint;
-                        ThalesFFPotTarget = _product.MCodeFFPotSetpoint;
-
-                        if (!ThalesFFRequestToggleLatch)
-                        {
-                            ThalesFFRequestToggle = !ThalesFFRequestToggle;
-                            ThalesFFRequestToggleLatch = true;
-                        }
-
-                        _product.MCodeFFRequest = false;
+                        ThalesFFRequestToggleLatch = false;
                     }
+
+                    ThalesFFTarget = ffDutySetpoint;
+                    ThalesFFPotTarget = ffPotenSetpoint;
+
+                    if (!ThalesFFRequestToggleLatch)
+                    {
+                        ThalesFFRequestToggle = !ThalesFFRequestToggle;
+                        ThalesFFRequestToggleLatch = true;
+                    }
+
+                    hseBase.SetAGenData101(hseBase.PeripheralMcodeRegisters[140].requestReg, false);
                 }
                 else
                 {
@@ -343,7 +359,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
-            _product.HAL_EventHandler.NonCriticalEvent -= PauseHandler;
+            _product.NonCriticalEvent -= PauseHandler;
 
             TimeTrackerSingleton.Instance.Pause();
 

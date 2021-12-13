@@ -1,24 +1,23 @@
-﻿using System.Linq;
-using Essentium3D.Agito.Domain.Utilities;
+﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
+using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Stateless;
 using System.Threading;
-using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class RecoveryStateConfiguration : IStateConfiguration
     {
 
-        private static IProduct _product;
+        private static IHseBase _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Process.PrintProcess _printProcess;
 
-        public static void Configure(IProduct routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
+        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
         {
             _product = routines;
             _machine = machine;
@@ -45,7 +44,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             _printProcess.ResetDoorOpenTask();
 
-            _product.IsPrintPaused = false;
+            _product.SetPrintPaused(false);
             (_product as HSE280iBase)?.ResetProgress();
             ((HSE280iBase)_product).CloseGCodeStream();
 

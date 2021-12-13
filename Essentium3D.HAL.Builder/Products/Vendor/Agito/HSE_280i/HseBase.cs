@@ -12,6 +12,10 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using System;
 using System.Threading;
 using System.Text;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -43,6 +47,51 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
+
+        public Dictionary<string, ICode> Codes { get; set; }
+
+        // TODO: Temporary location of property for peripheral registers
+        public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; }
+        // public Dictionary<int, int[]> PeripheralMcodeRegisters { get; set; }
+
+
+        public override void CreateGcodes()
+        {
+            Codes = new Dictionary<string, ICode>();
+            PeripheralMcodeRegisters = new Dictionary<int, PeripheralRegister>();
+
+            // ------- Create Gcodes --------------//
+            // Create insances of base gcode classes
+            Gcode1 G1 = new Gcode1();
+            Gcode4 G4 = new Gcode4();
+            Gcode28 G28 = new Gcode28();
+            Gcode92 G92 = new Gcode92();
+            // Add base gcodes to dictionary
+            Codes.Add("G1", G1);
+            Codes.Add("G4", G4);
+            Codes.Add("G28", G28);
+            Codes.Add("G92", G92);
+
+            // ------- Create Mcodes --------------//
+            // Create insances of base mcode classes
+            Mcode104 M104 = new Mcode104();
+            Mcode106 M106 = new Mcode106();
+            Mcode107 M107 = new Mcode107();
+            Mcode400 M400 = new Mcode400();
+            Mcode900 M900 = new Mcode900();
+            // Add base mcodes to dictionary
+            Codes.Add("M104", M104);
+            Codes.Add("M106", M106);
+            Codes.Add("M107", M107);
+            Codes.Add("M400", M400);
+            Codes.Add("M900", M900);
+        }
+
+        public class PeripheralRegister
+        {
+            public int requestReg;
+            public Dictionary<char, int> setPointReg;
+        }
 
         /// <summary>
         /// Main function to validate system and create Alarms
