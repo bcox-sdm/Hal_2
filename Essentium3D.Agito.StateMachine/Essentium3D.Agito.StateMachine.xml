@@ -9,13 +9,13 @@
             
             </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.HAL.Builder.Interfaces.IProduct)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.HAL.Builder.Interfaces.IHseBase)">
             <summary>
             Constructor
             </summary>
             <param name="product"></param>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.HAL.Builder.Interfaces.IProduct,Essentium3D.Framework.ModelLibrary.Printer.Interface.IIOBoardHandler)">
+        <member name="M:Essentium3D.Agito.StateMachine.Process.PrintProcess.#ctor(Essentium3D.HAL.Builder.Interfaces.IHseBase,Essentium3D.Framework.ModelLibrary.Printer.Interface.IIOBoardHandler)">
             <summary>
             Constructor for IOBoard use
             </summary>

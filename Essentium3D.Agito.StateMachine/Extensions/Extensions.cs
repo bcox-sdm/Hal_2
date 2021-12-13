@@ -120,35 +120,28 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        //public static bool IsJogging(this IHseBase hseBase, HSE_AxisID id)
-        //{
-        //    if (hseBase.IsHse240())
-        //    {
-        //        return (hseBase as IHse240).IsJogging(id);
-        //    }
-        //    else if (hseBase.IsHse280())
-        //    {
-        //        return (hseBase as IHse280).IsJogging(id);
-        //    }
-        //    else
-        //    {
-        //        throw new NotImplementedException();
-        //    }
-        //}
+        public static bool IsJogging(this IHseBase hseBase, HSE_AxisID id)
+        {
+            if (hseBase.IsHse240())
+            {
+                return (hseBase as IHse240).IsJogging(id);
+            }
+            else if (hseBase.IsHse280())
+            {
+                return (hseBase as IHse280).IsJogging(id);
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
 
-        //public static void Jog(this IHseBase hseBase, HSE_AxisID id, JogType jogType, Directions direction)
-        //{
-        //    //(hseBase as IHse240)?.Jog(id, jogType, direction);
-        //    (hseBase as IHse280)?.Jog(id, jogType, direction);
-        //}
+        public static void Jog(this IHseBase hseBase, HSE_AxisID id, JogType jogType, Directions direction)
+        {
+            //(hseBase as IHse240)?.Jog(id, jogType, direction);
+            (hseBase as IHse280)?.Jog(id, jogType, direction);
+        }
 
-        //public static void StartRefreshData(this IHseBase hseBase, int refreshRate = 0)
-        //{
-        //    // TODO: Check 240 on this
-        //    //(hseBase as IHse240)?.StartRefreshData();
-        //    (hseBase as IHse280)?.StartRefreshData(refreshRate);
-        //}
-        
         public static double XYSpeed(this IHseBase hseBase)
         {
             if (hseBase.IsHse280())
@@ -339,6 +332,11 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             {
                 throw new NotImplementedException();
             }
+        }
+
+        public static void StartRefreshData(this IHseBase hseBase)
+        {
+            (hseBase as IAgitoProduct)?.StartRefreshData();
         }
     }
 }
