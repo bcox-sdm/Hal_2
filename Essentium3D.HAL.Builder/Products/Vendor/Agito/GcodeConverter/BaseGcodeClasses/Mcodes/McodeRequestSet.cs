@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
     public class McodeRequestSet : Mcode
     {
         public int RequestReg { get; protected set; }
-        public Dictionary<char, int> SetPointReg { get; protected set; }
+        public Dictionary<char, int> SetPointReg { get; protected set; } = new Dictionary<char, int>();
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {

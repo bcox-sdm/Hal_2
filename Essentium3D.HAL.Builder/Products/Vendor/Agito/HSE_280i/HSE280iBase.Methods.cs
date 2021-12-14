@@ -1040,21 +1040,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void SaveStandbyTemp(double temp, int toolhead = -1)
         {
-            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+            int id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
 
             // serialize JSON directly to a file
             string configPath = $"{configFilePath}{HSEFileNames.USER_PARAMS}";
 
             UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
 
-            userParameters.ToolheadStandbyTemps[toolhead] = temp;
+            userParameters.ToolheadStandbyTemps[id] = temp;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(userParameters, Formatting.Indented));
         }
 
         public void SavePark(int toolhead = -1)
         {
-            int id = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+            int id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
 
             string configFile = id == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1;
 
