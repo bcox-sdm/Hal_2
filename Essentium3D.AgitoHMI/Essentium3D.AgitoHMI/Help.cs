@@ -1,0 +1,68 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.IO;
+
+namespace Essentium3D.AgitoHMI
+{
+    public partial class Help : Form
+    {
+        private static string _file = $@"C:\Users\EM_IDEX_PVT_010\Desktop\AgitoHmi-Readme.cs";
+
+        public Help()
+        {
+            InitializeComponent();
+        }
+
+        private void Help_Load(object sender, EventArgs e)
+        {
+            if (File.Exists(_file))
+            {
+                var text = File.ReadAllText(_file);
+
+                if (text.Length > 0)
+                {
+                    richTextBox1.Text = text;
+                }
+            }
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            TopLevel = true;
+            TopMost = true;
+
+            BringToFront();
+
+            base.OnShown(e);
+        }
+
+        private void buttonSave_Click(object sender, EventArgs e)
+        {
+            if (!File.Exists(_file))
+            {
+                File.Create(_file);
+
+                if (!File.Exists(_file))
+                {
+                    throw new Exception($"Failed to create file");
+                }
+            }
+
+            File.WriteAllText(_file, richTextBox1.Text);
+
+            MessageBox.Show($"Saved to: {_file}", "Success!", MessageBoxButtons.OK);
+        }
+
+        private void buttonRead_Click(object sender, EventArgs e)
+        {
+            Help_Load(this, new EventArgs());
+        }
+    }
+}

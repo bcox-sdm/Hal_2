@@ -104,8 +104,6 @@
             this.btnAbort = new System.Windows.Forms.Button();
             this.btnAutoBedLevel = new System.Windows.Forms.Button();
             this.lblRetract = new System.Windows.Forms.Label();
-            this.btnRetract = new System.Windows.Forms.Button();
-            this.btnExtrude = new System.Windows.Forms.Button();
             this.lblExtrude = new System.Windows.Forms.Label();
             this.lblExtrusionSpeed = new System.Windows.Forms.Label();
             this.extruderUpDown = new System.Windows.Forms.NumericUpDown();
@@ -124,8 +122,6 @@
             this.label4 = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
             this.tbXYJogSpeed = new System.Windows.Forms.TextBox();
-            this.btnDownFirstLayer = new System.Windows.Forms.Button();
-            this.btnUpFirstLayer = new System.Windows.Forms.Button();
             this.numUDfirstLayer = new System.Windows.Forms.NumericUpDown();
             this.label6 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
@@ -146,6 +142,7 @@
             this.label15 = new System.Windows.Forms.Label();
             this.tbHoffsetT1 = new System.Windows.Forms.TextBox();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.commitDynamicZAdjust = new System.Windows.Forms.CheckBox();
             this.lbTotalAdjustment = new System.Windows.Forms.Label();
             this.label37 = new System.Windows.Forms.Label();
             this.groupBox4 = new System.Windows.Forms.GroupBox();
@@ -266,7 +263,11 @@
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.btnLoadUserPrograms = new System.Windows.Forms.Button();
-            this.commitDynamicZAdjust = new System.Windows.Forms.CheckBox();
+            this.btnDownFirstLayer = new System.Windows.Forms.Button();
+            this.btnUpFirstLayer = new System.Windows.Forms.Button();
+            this.btnExtrude = new System.Windows.Forms.Button();
+            this.btnRetract = new System.Windows.Forms.Button();
+            this.buttonHelp = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -324,7 +325,7 @@
             this.lbPressureVal,
             this.lbVacuum,
             this.lbVacuumVal});
-            this.statusStrip.Location = new System.Drawing.Point(0, 581);
+            this.statusStrip.Location = new System.Drawing.Point(0, 641);
             this.statusStrip.Name = "statusStrip";
             this.statusStrip.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip.SizingGrip = false;
@@ -416,7 +417,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 17);
+            this.lblT1.Size = new System.Drawing.Size(17, 17);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -428,7 +429,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 17);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -777,7 +778,7 @@
             this.lbCalVal,
             this.toolStripStatusLabel4,
             this.lbLoggerEnabled});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 559);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 619);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Size = new System.Drawing.Size(1347, 22);
             this.statusStrip1.SizingGrip = false;
@@ -876,7 +877,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 17);
+            this.lblT0.Size = new System.Drawing.Size(17, 17);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -888,7 +889,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 17);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 17);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -950,28 +951,6 @@
             this.lblRetract.Size = new System.Drawing.Size(42, 13);
             this.lblRetract.TabIndex = 38;
             this.lblRetract.Text = "Retract";
-            // 
-            // btnRetract
-            // 
-            this.btnRetract.Image = global::Essentium3D.AgitoHMI.Properties.Resources.up;
-            this.btnRetract.Location = new System.Drawing.Point(598, 82);
-            this.btnRetract.Name = "btnRetract";
-            this.btnRetract.Size = new System.Drawing.Size(61, 49);
-            this.btnRetract.TabIndex = 39;
-            this.btnRetract.UseVisualStyleBackColor = true;
-            this.btnRetract.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnRetract_MouseDown);
-            this.btnRetract.MouseUp += new System.Windows.Forms.MouseEventHandler(this.btnRetract_MouseUp);
-            // 
-            // btnExtrude
-            // 
-            this.btnExtrude.Image = global::Essentium3D.AgitoHMI.Properties.Resources.down;
-            this.btnExtrude.Location = new System.Drawing.Point(679, 82);
-            this.btnExtrude.Name = "btnExtrude";
-            this.btnExtrude.Size = new System.Drawing.Size(61, 49);
-            this.btnExtrude.TabIndex = 40;
-            this.btnExtrude.UseVisualStyleBackColor = true;
-            this.btnExtrude.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnExtrude_MouseDown);
-            this.btnExtrude.MouseUp += new System.Windows.Forms.MouseEventHandler(this.btnExtrude_MouseUp);
             // 
             // lblExtrude
             // 
@@ -1147,26 +1126,6 @@
             this.tbXYJogSpeed.Size = new System.Drawing.Size(54, 20);
             this.tbXYJogSpeed.TabIndex = 58;
             this.tbXYJogSpeed.Text = "50";
-            // 
-            // btnDownFirstLayer
-            // 
-            this.btnDownFirstLayer.Image = global::Essentium3D.AgitoHMI.Properties.Resources.down;
-            this.btnDownFirstLayer.Location = new System.Drawing.Point(120, 51);
-            this.btnDownFirstLayer.Name = "btnDownFirstLayer";
-            this.btnDownFirstLayer.Size = new System.Drawing.Size(22, 16);
-            this.btnDownFirstLayer.TabIndex = 61;
-            this.btnDownFirstLayer.UseVisualStyleBackColor = true;
-            this.btnDownFirstLayer.Click += new System.EventHandler(this.btnDownFirstLayer_Click);
-            // 
-            // btnUpFirstLayer
-            // 
-            this.btnUpFirstLayer.Image = global::Essentium3D.AgitoHMI.Properties.Resources.up;
-            this.btnUpFirstLayer.Location = new System.Drawing.Point(29, 51);
-            this.btnUpFirstLayer.Name = "btnUpFirstLayer";
-            this.btnUpFirstLayer.Size = new System.Drawing.Size(22, 16);
-            this.btnUpFirstLayer.TabIndex = 60;
-            this.btnUpFirstLayer.UseVisualStyleBackColor = true;
-            this.btnUpFirstLayer.Click += new System.EventHandler(this.btnUpFirstLayer_Click);
             // 
             // numUDfirstLayer
             // 
@@ -1395,6 +1354,18 @@
             this.groupBox3.TabIndex = 75;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Bed Adjustment";
+            // 
+            // commitDynamicZAdjust
+            // 
+            this.commitDynamicZAdjust.AutoSize = true;
+            this.commitDynamicZAdjust.Checked = true;
+            this.commitDynamicZAdjust.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.commitDynamicZAdjust.Location = new System.Drawing.Point(15, 100);
+            this.commitDynamicZAdjust.Name = "commitDynamicZAdjust";
+            this.commitDynamicZAdjust.Size = new System.Drawing.Size(127, 17);
+            this.commitDynamicZAdjust.TabIndex = 85;
+            this.commitDynamicZAdjust.Text = "Commit In Print Offset";
+            this.commitDynamicZAdjust.UseVisualStyleBackColor = true;
             // 
             // lbTotalAdjustment
             // 
@@ -2626,23 +2597,64 @@
             this.btnLoadUserPrograms.UseVisualStyleBackColor = true;
             this.btnLoadUserPrograms.Click += new System.EventHandler(this.btnLoadUserPrograms_Click);
             // 
-            // commitDynamicZAdjust
+            // btnDownFirstLayer
             // 
-            this.commitDynamicZAdjust.AutoSize = true;
-            this.commitDynamicZAdjust.Checked = true;
-            this.commitDynamicZAdjust.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.commitDynamicZAdjust.Location = new System.Drawing.Point(15, 100);
-            this.commitDynamicZAdjust.Name = "commitDynamicZAdjust";
-            this.commitDynamicZAdjust.Size = new System.Drawing.Size(127, 17);
-            this.commitDynamicZAdjust.TabIndex = 85;
-            this.commitDynamicZAdjust.Text = "Commit In Print Offset";
-            this.commitDynamicZAdjust.UseVisualStyleBackColor = true;
+            this.btnDownFirstLayer.Image = global::Essentium3D.AgitoHMI.Properties.Resources.down;
+            this.btnDownFirstLayer.Location = new System.Drawing.Point(120, 51);
+            this.btnDownFirstLayer.Name = "btnDownFirstLayer";
+            this.btnDownFirstLayer.Size = new System.Drawing.Size(22, 16);
+            this.btnDownFirstLayer.TabIndex = 61;
+            this.btnDownFirstLayer.UseVisualStyleBackColor = true;
+            this.btnDownFirstLayer.Click += new System.EventHandler(this.btnDownFirstLayer_Click);
+            // 
+            // btnUpFirstLayer
+            // 
+            this.btnUpFirstLayer.Image = global::Essentium3D.AgitoHMI.Properties.Resources.up;
+            this.btnUpFirstLayer.Location = new System.Drawing.Point(29, 51);
+            this.btnUpFirstLayer.Name = "btnUpFirstLayer";
+            this.btnUpFirstLayer.Size = new System.Drawing.Size(22, 16);
+            this.btnUpFirstLayer.TabIndex = 60;
+            this.btnUpFirstLayer.UseVisualStyleBackColor = true;
+            this.btnUpFirstLayer.Click += new System.EventHandler(this.btnUpFirstLayer_Click);
+            // 
+            // btnExtrude
+            // 
+            this.btnExtrude.Image = global::Essentium3D.AgitoHMI.Properties.Resources.down;
+            this.btnExtrude.Location = new System.Drawing.Point(679, 82);
+            this.btnExtrude.Name = "btnExtrude";
+            this.btnExtrude.Size = new System.Drawing.Size(61, 49);
+            this.btnExtrude.TabIndex = 40;
+            this.btnExtrude.UseVisualStyleBackColor = true;
+            this.btnExtrude.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnExtrude_MouseDown);
+            this.btnExtrude.MouseUp += new System.Windows.Forms.MouseEventHandler(this.btnExtrude_MouseUp);
+            // 
+            // btnRetract
+            // 
+            this.btnRetract.Image = global::Essentium3D.AgitoHMI.Properties.Resources.up;
+            this.btnRetract.Location = new System.Drawing.Point(598, 82);
+            this.btnRetract.Name = "btnRetract";
+            this.btnRetract.Size = new System.Drawing.Size(61, 49);
+            this.btnRetract.TabIndex = 39;
+            this.btnRetract.UseVisualStyleBackColor = true;
+            this.btnRetract.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnRetract_MouseDown);
+            this.btnRetract.MouseUp += new System.Windows.Forms.MouseEventHandler(this.btnRetract_MouseUp);
+            // 
+            // buttonHelp
+            // 
+            this.buttonHelp.Location = new System.Drawing.Point(13, 562);
+            this.buttonHelp.Name = "buttonHelp";
+            this.buttonHelp.Size = new System.Drawing.Size(128, 45);
+            this.buttonHelp.TabIndex = 96;
+            this.buttonHelp.Text = "Help";
+            this.buttonHelp.UseVisualStyleBackColor = true;
+            this.buttonHelp.Click += new System.EventHandler(this.buttonHelp_Click);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1347, 603);
+            this.ClientSize = new System.Drawing.Size(1347, 663);
+            this.Controls.Add(this.buttonHelp);
             this.Controls.Add(this.btnLoadUserPrograms);
             this.Controls.Add(this.bgTopoControls);
             this.Controls.Add(this.btnBedMapping);
@@ -2694,6 +2706,7 @@
             this.MaximizeBox = false;
             this.Name = "Form1";
             this.Text = "Agito HAL HMI Version: 0.0.0";
+            this.Load += new System.EventHandler(this.Form1_Load);
             this.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseDoubleClick);
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
@@ -2979,6 +2992,7 @@
         private System.Windows.Forms.ToolStripStatusLabel lbLoggerEnabled;
         private System.Windows.Forms.Button btnWipe;
         private System.Windows.Forms.CheckBox commitDynamicZAdjust;
+        private System.Windows.Forms.Button buttonHelp;
     }
 }
 

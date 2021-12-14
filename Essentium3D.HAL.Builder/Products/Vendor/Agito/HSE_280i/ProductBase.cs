@@ -260,6 +260,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             CreatePeripherals();
             CreateToolHead();
             CreateStatus();
+            CreateGcodes(); // JJF -- TAG-MCODE_TEST Resolve HseBase::Codes is null error during print
         }
 
         /// <summary>

@@ -1618,5 +1618,27 @@ namespace Essentium3D.AgitoHMI
         {
             (_product as Hse280i)?.Wipe(_product.ActiveToolHeadId);
         }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            buttonHelp_Click(this, e);
+        }
+
+        private void buttonHelp_Click(object sender, EventArgs e)
+        {
+            var help = new Help()
+            {
+                TopMost = true,
+                TopLevel = true,
+            };
+
+            help.Show();
+            help.BringToFront();
+            help.FormClosed += (s, ee) => 
+            {
+                WindowState = FormWindowState.Normal;
+                BringToFront(); 
+            };
+        }
     }
 }
