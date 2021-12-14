@@ -18,6 +18,8 @@ namespace Essentium3D.AgitoHMI
         public Help()
         {
             InitializeComponent();
+
+            richTextBox1.Enabled = false;
         }
 
         private void Help_Load(object sender, EventArgs e)
@@ -58,11 +60,18 @@ namespace Essentium3D.AgitoHMI
             File.WriteAllText(_file, richTextBox1.Text);
 
             MessageBox.Show($"Saved to: {_file}", "Success!", MessageBoxButtons.OK);
+
+            richTextBox1.Enabled = false;
         }
 
         private void buttonRead_Click(object sender, EventArgs e)
         {
             Help_Load(this, new EventArgs());
+        }
+
+        private void buttonEdit_Click(object sender, EventArgs e)
+        {
+            richTextBox1.Enabled = true;
         }
     }
 }

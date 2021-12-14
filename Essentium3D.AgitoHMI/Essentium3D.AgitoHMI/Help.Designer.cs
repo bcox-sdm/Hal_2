@@ -34,6 +34,7 @@ namespace Essentium3D.AgitoHMI
             this.panel1 = new System.Windows.Forms.Panel();
             this.buttonRead = new System.Windows.Forms.Button();
             this.buttonSave = new System.Windows.Forms.Button();
+            this.button1 = new System.Windows.Forms.Button();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -50,6 +51,7 @@ namespace Essentium3D.AgitoHMI
             // 
             this.panel1.Controls.Add(this.buttonRead);
             this.panel1.Controls.Add(this.buttonSave);
+            this.panel1.Controls.Add(this.button1);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel1.Location = new System.Drawing.Point(0, 400);
             this.panel1.Name = "panel1";
@@ -59,7 +61,7 @@ namespace Essentium3D.AgitoHMI
             // buttonRead
             // 
             this.buttonRead.Dock = System.Windows.Forms.DockStyle.Left;
-            this.buttonRead.Location = new System.Drawing.Point(108, 0);
+            this.buttonRead.Location = new System.Drawing.Point(216, 0);
             this.buttonRead.Name = "buttonRead";
             this.buttonRead.Size = new System.Drawing.Size(108, 50);
             this.buttonRead.TabIndex = 1;
@@ -70,13 +72,24 @@ namespace Essentium3D.AgitoHMI
             // buttonSave
             // 
             this.buttonSave.Dock = System.Windows.Forms.DockStyle.Left;
-            this.buttonSave.Location = new System.Drawing.Point(0, 0);
+            this.buttonSave.Location = new System.Drawing.Point(108, 0);
             this.buttonSave.Name = "buttonSave";
             this.buttonSave.Size = new System.Drawing.Size(108, 50);
             this.buttonSave.TabIndex = 0;
             this.buttonSave.Text = "Save";
             this.buttonSave.UseVisualStyleBackColor = true;
             this.buttonSave.Click += new System.EventHandler(this.buttonSave_Click);
+            // 
+            // button1
+            // 
+            this.button1.Dock = System.Windows.Forms.DockStyle.Left;
+            this.button1.Location = new System.Drawing.Point(0, 0);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(108, 50);
+            this.button1.TabIndex = 2;
+            this.button1.Text = "Edit";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.buttonEdit_Click);
             // 
             // Help
             // 
@@ -99,5 +112,6 @@ namespace Essentium3D.AgitoHMI
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Button buttonSave;
         private System.Windows.Forms.Button buttonRead;
+        private System.Windows.Forms.Button button1;
     }
 }
