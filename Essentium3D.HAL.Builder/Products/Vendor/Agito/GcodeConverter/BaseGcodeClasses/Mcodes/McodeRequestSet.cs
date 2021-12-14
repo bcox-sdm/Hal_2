@@ -33,8 +33,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
             // Create as many segments as there are predefined arguments to the Mcode. Write to each setpoint register. 
             foreach (KeyValuePair<char, int> setPoint in SetPointReg)
             {
-                setPointSeg = new T9WriteToArray(ArrayType.GenData, setPoint.Value, (int)node.Arguments[setPoint.Key]);
-                result.Add(setPointSeg.GetSegment());
+                if (node.Arguments.ContainsKey(setPoint.Key))
+                {
+                    setPointSeg = new T9WriteToArray(ArrayType.GenData, setPoint.Value, (int)node.Arguments[setPoint.Key]);
+                    result.Add(setPointSeg.GetSegment());
+                }
             }
 
             return result;
