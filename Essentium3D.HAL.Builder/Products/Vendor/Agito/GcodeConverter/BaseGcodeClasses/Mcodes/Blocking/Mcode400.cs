@@ -9,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
     /// <summary>
     /// Finish Moves
     /// </summary>
-    public class Mcode400 : McodeBlocking
+    public class Mcode400 : Mcode
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
