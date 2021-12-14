@@ -112,7 +112,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
             else if (hseBase.IsHse280())
             {
-                return (hseBase as IHse280).IsSynchronized();
+                return (hseBase as IHse280).IsSynchronized;
             }
             else
             {

@@ -237,9 +237,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 bool ffRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[255].requestReg);
 
                 // Logic for IOBoard MCodes
-                if (hseBase.PeripheralMcodeRegisters[140].requestReg == 1 ||
-                    hseBase.PeripheralMcodeRegisters[141].requestReg == 1||
-                    hseBase.PeripheralMcodeRegisters[142].requestReg == 1)
+                if (bedRequest || ir1Request || ir2Request)
                 {
                     IOBoardStatus status = new IOBoardStatus();
 

@@ -23,6 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
+            blockingRegister = RequestReg;
             List<CNCSegment> result = new List<CNCSegment>();
             T9WriteToArray setPointSeg;
 

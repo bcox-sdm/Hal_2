@@ -151,9 +151,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
             // New way
-            List<CNCSegment> gcodeSegments = _Codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
-            _conversionState.UpdatePositions(gcodeSegments);
-            return gcodeSegments;
+            if (_Codes.ContainsKey(node.Command.ToString() + node.Code.ToString()))
+            {
+                List<CNCSegment> gcodeSegments = _Codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
+                _conversionState.UpdatePositions(gcodeSegments);
+
+                return gcodeSegments;
+            }
+
+            return null;
         }
 
         /// <summary>

@@ -13,7 +13,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
 {
     public abstract class McodeBlocking : ICode
     {
-        int blockingRegister = -999;
+        protected int blockingRegister = -999;
 
         protected abstract List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState);
         public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
