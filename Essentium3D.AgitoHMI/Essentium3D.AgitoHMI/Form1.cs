@@ -21,7 +21,7 @@ using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class Form1 : Form
+    public partial class AgitoTest : Form
     {
         private string filePath = string.Empty;
         private bool connected;
@@ -34,7 +34,7 @@ namespace Essentium3D.AgitoHMI
         private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
         double permanentAdjust;
         double dynamicAdjust;
-
+        private bool _helpOpen;
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
 
@@ -87,7 +87,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        public Form1()
+        public AgitoTest()
         {
             InitializeComponent();
             Console.SetOut(new FormTextWriter(stringBuilder));
@@ -1626,6 +1626,13 @@ namespace Essentium3D.AgitoHMI
 
         private void buttonHelp_Click(object sender, EventArgs e)
         {
+            if (_helpOpen)
+            {
+                return;
+            }
+
+            _helpOpen = true;
+
             var help = new Help()
             {
                 TopMost = true,
@@ -1637,7 +1644,10 @@ namespace Essentium3D.AgitoHMI
             help.FormClosed += (s, ee) => 
             {
                 WindowState = FormWindowState.Normal;
-                BringToFront(); 
+              
+                _helpOpen = false;
+
+                BringToFront();
             };
         }
     }
