@@ -77,12 +77,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Mcode104 M104 = new Mcode104();
             Mcode106 M106 = new Mcode106();
             Mcode107 M107 = new Mcode107();
+            Mcode109 M109 = new Mcode109();
             Mcode400 M400 = new Mcode400();
             Mcode900 M900 = new Mcode900();
             // Add base mcodes to dictionary
             Codes.Add("M104", M104);
             Codes.Add("M106", M106);
             Codes.Add("M107", M107);
+            Codes.Add("M109", M109);
             Codes.Add("M400", M400);
             Codes.Add("M900", M900);
         }
