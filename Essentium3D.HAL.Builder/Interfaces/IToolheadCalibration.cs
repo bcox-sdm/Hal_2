@@ -46,5 +46,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <returns></returns>
         (double, double, double) OffsetsAutoCalibrationRoutine();  // TODO: Move to HSE240 and HSE280 individually.
+        /// <summary>
+        /// Returns true if the touch routine is active
+        /// </summary>
+        bool IsTouchActive { get; }
     }
 }

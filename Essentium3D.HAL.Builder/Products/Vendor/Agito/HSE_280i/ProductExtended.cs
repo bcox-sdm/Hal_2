@@ -1,11 +1,17 @@
 ﻿using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public abstract class ProductExtended : ProductExtendedBase, IProductExtended
     {
+        public string FileDirectory { get; set; }
+        public string FileName { get; set; }
+        public BedMappingParametersType BedMappingParameters { get; set; }
+        public BedMapResultsType BedMapResults { get; set; }
+
         public abstract double PrintProgress { get; }
         public abstract TopoState TopoEnable { get; set; }
         public abstract double DynamicZOffset { get; set; }

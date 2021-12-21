@@ -10,7 +10,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IProductDepricated
     {
-
         // -------------------------------------------
         // JJF -- AMC style needs to go away? 
 
@@ -22,12 +21,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Stores the default distance to move on a relative motion of Z
         /// JJF -- obsolete? work to depricate
-        /// 
         /// </summary>
         double ZDistance { get; set; }
         /// <summary>
         /// Stores the default distance to move on a relative motion of E
-        /// 
         /// </summary>
         double EDistance { get; set; }
         /// <summary>
@@ -67,14 +64,9 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         // Considering making a generalized object that looks at the Mcode argument and does something??
         bool MCodeBedRequest { get; set; }
-        int MCodeBedSetpoint { get; }
         bool MCodeIR1Request { get; set; }
-        int MCodeIR1Setpoint { get; }
         bool MCodeIR2Request { get; set; }
-        int MCodeIR2Setpoint { get; }
         bool MCodeFFRequest { get; set; }
-        int MCodeFFSetpoint { get; }
-        int MCodeFFPotSetpoint { get; }
 
         // ----------------------------------------------------------
         // Refactored Out
@@ -85,10 +77,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// Alexi, Generalize to isRoutineActive, Or is cal active, is touch active, is abl active, is homing...
         /// Once we make isRoutineActive we will depricate
         bool IsABLActive { get; }
-        /// <summary>
-        /// Returns true if the touch routine is active
-        /// </summary>
-        bool IsTouchActive { get; }
         /// <summary>
         /// Returns true if the calibration sensor touch routine is active
         /// </summary>
@@ -118,8 +106,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         /// <param name="temp"></param>
         void SetHeaterTemp(double temp);  // TODO: Refactor/Removal
-
-
         /// <summary>
         /// Disable current active heater
         /// </summary>

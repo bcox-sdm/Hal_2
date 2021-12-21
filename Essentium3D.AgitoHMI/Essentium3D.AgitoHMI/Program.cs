@@ -16,7 +16,7 @@ namespace Essentium3D.AgitoHMI
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new AgitoTest());
+            Application.Run(new AgitoTestForm());
         }
     }
 }

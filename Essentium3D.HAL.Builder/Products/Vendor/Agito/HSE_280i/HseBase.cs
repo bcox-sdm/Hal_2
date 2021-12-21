@@ -24,8 +24,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public HseBase()
         {
         }
-        protected AgitoMonitor _statusMonitor { get; set; }
-        protected AgitoMonitor _alarmsMonitor { get; set; }
+
+        protected AgitoMonitor _statusMonitor;
+        protected AgitoMonitor _alarmsMonitor;
         private bool _latchNonCritialError;
         private bool _latchCritialError;
         protected List<Messenger> _messengers;
@@ -34,7 +35,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         // TODO: JM: Find the best place for BeastMode
         protected BeastModeParametersType BeastModeParameters;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
-
 
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
@@ -53,7 +53,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         // TODO: Temporary location of property for peripheral registers
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; }
         // public Dictionary<int, int[]> PeripheralMcodeRegisters { get; set; }
-
 
         public override void CreateGcodes()
         {
@@ -87,12 +86,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Codes.Add("M109", M109);
             Codes.Add("M400", M400);
             Codes.Add("M900", M900);
-        }
-
-        public class PeripheralRegister
-        {
-            public int requestReg;
-            public Dictionary<char, int> setPointReg;
         }
 
         /// <summary>
@@ -230,7 +223,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         }
 
-
         public override void Connect()
         {
             bool successful = true;
@@ -289,6 +281,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         public abstract string ReportVendorSpecificError();
+
         public override void ResetLatchedErrors()
         {
             IsAborted = false;
@@ -412,6 +405,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _statusMonitor.Stop();
             _alarmsMonitor.Stop();
             base.Disconnect();
+        }
+
+        public class PeripheralRegister
+        {
+            public int requestReg;
+            public Dictionary<char, int> setPointReg;
         }
     }
 }

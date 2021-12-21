@@ -21,7 +21,7 @@ using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class AgitoTest : Form
+    public partial class AgitoTestForm : Form
     {
         private string filePath = string.Empty;
         private bool connected;
@@ -87,7 +87,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        public AgitoTest()
+        public AgitoTestForm()
         {
             InitializeComponent();
             Console.SetOut(new FormTextWriter(stringBuilder));
@@ -480,17 +480,22 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
                     _product.StartCNC();
+                    
                     bool isPrinting = _product.IsPrinting;
+                    
                     while (isPrinting)
                     {
                         try
                         {
                             (_product ).FillBuffer();
+
                             if (_product.IsAborted)
                             {
                                 break;
                             }
+
                             Logger.WriteLine($"{(_product )?.ReportPrintProgress()}");
+                    
                             isPrinting = _product.IsPrinting;
 
                             if (_product.MCodeBedRequest)
@@ -673,22 +678,29 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteLine("Machine Recovered");
         }
 
-        private void btnStartTouch_Click(object sender, EventArgs e)
+        private async void btnStartTouch_Click(object sender, EventArgs e)
         {
             _mreEvent.Set();
             _product.StartTouchRoutine();
+
             Logger.WriteLine($"Touch Routine on T{_product.ActiveToolHeadId} started");
-            Task t = Task.Run(() =>
+
+            var t = await Task.Run(() =>
             {
                 while (_product.IsTouchActive)
                 {
                     if (!_mreEvent.WaitOne(300))
-                        return;
+                    {
+                        return true;
+                    }
+
                     Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
                 }
-                Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
-            });
 
+                Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
+
+                return true;
+            });
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)
