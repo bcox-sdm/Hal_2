@@ -80,23 +80,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
                 auxMoves.Clear();
             }
             
-
-            /*
-            foreach (IToolHeadConvertable toolHead in ToolHeads)
-            {
-                axis = toolHead.getX();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxAcceleration) });
-                axis = toolHead.getY();
-                auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxAcceleration) });
-                if (toolHead.getId() == 0)
-                {
-                    axis = toolHead.getZ();
-                    auxMoves.Add(new AxisMove() { Port = axis.PortId, MaxAcceleration = axis.ConvertToCounts(axis.MaxAcceleration) });
-                }
-            }
-            T16SetAxesMaximalAccelerations maximalAccelerationsConfiguration = new T16SetAxesMaximalAccelerations(auxMoves);
-            configuration.Add(maximalAccelerationsConfiguration.GetSegment());
-            */
             return configuration;
         }
 

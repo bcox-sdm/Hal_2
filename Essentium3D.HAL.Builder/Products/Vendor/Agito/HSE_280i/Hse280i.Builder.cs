@@ -12,10 +12,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class Hse280i 
     {
-        private string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
-        private string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
-
-
+        //private string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
+        //private string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
 
         public override void CreateAxes()
         {
@@ -29,13 +27,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public override void CreateAxesList()
         {
             base.CreateAxesList();
+
             Controller101Axes.AddRange(new List<Axis> { X1, Y1, E1});
             Controller103Axes.AddRange(new List<Axis> { H1 });
             MainAxes.AddRange(new List<AgitoMainAxis> { X1, Y1 });
             Heaters.Add(H1);
             Extruders.Add(E1);
         }
-
 
         public override void CreateCncAxes()
         {
@@ -78,7 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public override void CreateToolHead()
         {
             base.CreateToolHead();
-            T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X1, Y1, Z1 }, E1, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X1, Y1, Z0 }, E1, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads.Add(T1);
             T1._partFan = new SlowPWM(Messenger101,
                                 new Register(Controller101_Registers.PART_FAN_T1_ENABLE),
@@ -88,9 +86,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T1);
             T1.Reg_HozzleCTE_Num = new Register(Controller101_Registers.HOZZLE_CTE_NUM_T1);
             T1.Reg_HozzleCTE_Den = new Register(Controller101_Registers.HOZZLE_CTE_DEN_T1);
-
-
         }
-
     }
 }

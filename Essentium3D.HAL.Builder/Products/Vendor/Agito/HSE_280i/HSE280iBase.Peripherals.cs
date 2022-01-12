@@ -13,9 +13,10 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class HSE280iBase 
+    public partial class HSE280iBase
     {
         #region Peripheral Status
+
         public IStatusItem<LoggerState> LoggerState { get; set; }
 
         public IMcodeStatus McodeStatus { get; set; }
@@ -40,7 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         void CreatePeripheralStatus()
         {
             // Status 
-
+            
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
 

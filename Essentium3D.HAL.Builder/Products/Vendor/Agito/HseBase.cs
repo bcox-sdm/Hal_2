@@ -16,14 +16,31 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClas
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using MathNet.Numerics.LinearAlgebra;
+using System.IO;
+using MathNet.Numerics.LinearAlgebra.Double;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
     public abstract class HseBase : ProductExtended, IHseBase
     {
-        public HseBase()
-        {
-        }
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *		[None]
+         *		
+         */
+        #endregion Description
+
+        #region Members
 
         protected AgitoMonitor _statusMonitor;
         protected AgitoMonitor _alarmsMonitor;
@@ -31,28 +48,47 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private bool _latchCritialError;
         protected List<Messenger> _messengers;
         protected List<Controller> _controllers;
-
-        // TODO: JM: Find the best place for BeastMode
         protected BeastModeParametersType BeastModeParameters;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
+        public event EventHandler<HAL_EventArgs> NonCriticalEvent;
+        public event EventHandler<HAL_EventArgs> CriticalEvent;
+        protected ManualResetEvent _mre = new ManualResetEvent(true);
+        protected GcodeSegmentStreamer _gcodeSegmentStreamer;
+        protected int _gcodeTotal = 0;
+
+        #endregion Members
+
+        #region Properties
 
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public EventParametersType EventParameters { get; set; }
-
         public HSE_Events Events { get; set; }
         public HSE_Events DisableEvents { get; set; }
         public string Location { get; set; }
         public string EventMessage { get; set; }
-
-        public event EventHandler<HAL_EventArgs> NonCriticalEvent;
-        public event EventHandler<HAL_EventArgs> CriticalEvent;
-
         public Dictionary<string, ICode> Codes { get; set; }
 
         // TODO: Temporary location of property for peripheral registers
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; }
-        // public Dictionary<int, int[]> PeripheralMcodeRegisters { get; set; }
+
+        #endregion Properties
+
+        #region Constructor
+
+
+
+        #endregion Constructor
+
+        #region Events
+
+
+
+        #endregion Events
+
+        #region Methods
+
+        #region Public
 
         public override void CreateGcodes()
         {
@@ -186,7 +222,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
 
             // Instiate
-            ToolHeadStatusList =  new List<IToolHeadStatus>();
+            ToolHeadStatusList = new List<IToolHeadStatus>();
             foreach (AgitoToolhead toolHead in _toolHeads)
             {
                 AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
@@ -241,7 +277,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 if (EventParameters.EnableVersionCheck)
                 {
                     Logger.WriteLine("\n***** Checking Versions ****");
-                   ValidateVersions();
+                    ValidateVersions();
                 }
             }
             else
@@ -288,16 +324,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ClearLatchedErrors();
         }
 
-        // Move to iHSEBase
-        protected void ClearLatchedErrors()
-        {
-            Events = HSE_Events.NO_EVENT;
-            _latchNonCritialError = false;
-            _latchCritialError = false;
-            ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms)t)._jamCounterActivated = false);
-        }
-
-        // Move to iHSEBase
         /// <summary>
         /// Trigger Non Critical Event
         /// </summary>
@@ -314,7 +340,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
-        // Move to iHSEBase
         /// <summary>
         /// Trigger Critical Event
         /// </summary>
@@ -332,6 +357,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     CriticalEvent?.Invoke(this, args);
                 }
             }
+        }
+
+        /// <summary>
+        /// Disconnect control system
+        /// </summary>
+        public override void Disconnect()
+        {
+            _statusMonitor.Stop();
+            _alarmsMonitor.Stop();
+            base.Disconnect();
+        }
+
+        #endregion Public
+
+        #region Protected
+
+        protected void ClearLatchedErrors()
+        {
+            Events = HSE_Events.NO_EVENT;
+            _latchNonCritialError = false;
+            _latchCritialError = false;
+            ToolHeadAlarmsList.ForEach(t => ((AgitoToolHeadAlarms)t)._jamCounterActivated = false);
         }
 
         /// <summary>
@@ -397,20 +444,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
-        /// <summary>
-        /// Disconnect control system
-        /// </summary>
-        public override void Disconnect()
-        {
-            _statusMonitor.Stop();
-            _alarmsMonitor.Stop();
-            base.Disconnect();
-        }
+        #endregion Protected
+
+        #region Private
+
+
+
+        #endregion Private
+
+        #endregion Methods
+
+        #region Nested
 
         public class PeripheralRegister
         {
             public int requestReg;
             public Dictionary<char, int> setPointReg;
         }
+
+        #endregion Nested
     }
 }

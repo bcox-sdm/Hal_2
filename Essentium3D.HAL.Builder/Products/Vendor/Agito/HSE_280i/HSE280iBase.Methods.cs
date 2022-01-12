@@ -340,32 +340,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             bool syncedHomeFlag = false;
             if (!SyncBedParameters.SkipSyncedHome)
             {
-                _mreRoutines.Set();
+                _mre.Set();
 
-                Z1.SetPositionLimits(0, 10000);
-                if (_mreRoutines.WaitOne(100) == false)
+                Z0.SetPositionLimits(0, 10000);
+                if (_mre.WaitOne(100) == false)
                 {
                     return false;
                 }
 
                 //Synced motion down to first home flag.
 
-                bool z1HomeFlagStatus = Z1.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z1HomeFlagStatus = Z0.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                 bool z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                 bool z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                 if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
                     syncedHomeFlag = true;
                 else
-                    Z1.JogVelocity(Directions.POSITIVE, SyncBedParameters.SyncHomeSpeed);
+                    Z0.JogVelocity(Directions.POSITIVE, SyncBedParameters.SyncHomeSpeed);
 
-                while (Z1.IsInMotion)
+                while (Z0.IsInMotion)
                 {
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                     {
                         return false;
                     }
 
-                    z1HomeFlagStatus = Z1.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z1HomeFlagStatus = Z0.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                     z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
                     z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
 
@@ -381,8 +381,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     {
                         Logger.WriteLine("Hit flag, Stopped");
                         syncedHomeFlag = true;
-                        Z1.Stop();
-                        while (Z1.IsInMotion)
+                        Z0.Stop();
+                        while (Z0.IsInMotion)
                         {
                             i = (i + 1) % 20;
                             if (i == 0)
@@ -390,18 +390,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                                 Logger.WriteLine("Waiting for Z to stop");
                             }
 
-                            if (_mreRoutines.WaitOne(100) == false)
+                            if (_mre.WaitOne(100) == false)
                             {
                                 return false;
                             }
                         }
-                        if (_mreRoutines.WaitOne(100) == false)
+                        if (_mre.WaitOne(100) == false)
                         {
                             return false;
                         }
                     }
                 }
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                 {
                     return false;
                 }
@@ -420,7 +420,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
             SyncAxes_Home();
-            Z1.Home();
+            Z0.Home();
 
             // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
             if (SyncBedParameters.SkipSyncedHome)
@@ -428,7 +428,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             foreach (AgitoMainAxis axis in MainAxes)
             {
-                if (axis == Z1)
+                if (axis == Z0)
                 {
                     continue;
                 }
@@ -442,14 +442,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 {
                     Logger.WriteLine("Waiting for axes to stop");
                 }
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                 {
                     DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                     return false;
                 }
             }
 
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
             {
                 DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
                 return false;
@@ -502,7 +502,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
-            Z1.Disable();
+            Z0.Disable();
             Z2.Disable();
             Z3.Disable();
 
@@ -510,12 +510,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
 
             //Set home positions
-            Z1.SetPosition(BedParameters.HomePosition);
+            Z0.SetPosition(BedParameters.HomePosition);
             Z2.SetPosition(BedParameters.HomePosition);
             Z3.SetPosition(BedParameters.HomePosition);
 
             // Re-enable everything for sync
-            Z1.Enable();
+            Z0.Enable();
             Z2.Enable();
             Z3.Enable();
 
@@ -537,9 +537,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             else
                 zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
 
-            Z1.Disable();
-            Z1.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
-            Z1.Enable();
+            Z0.Disable();
+            Z0.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
+            Z0.Enable();
         }
 
         public override void EnableAll()
@@ -687,7 +687,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             _toolHeads.ForEach(t =>
             {
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z1.ConvertToCounts(t.Configuration.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Configuration.Hozzle_CTE_Num)); // Convert only the numerator to counts.
                 Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Configuration.Hozzle_CTE_Den));
 
             });

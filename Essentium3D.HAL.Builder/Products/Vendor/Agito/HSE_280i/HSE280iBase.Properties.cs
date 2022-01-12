@@ -83,7 +83,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Sensor for pressure issues
         /// </summary>
-        public IDigitalInput PressureAlarm { get; internal set; }
+        public IDigitalInput PressureAlarm { get; protected set; }
+
         #endregion HSE 280 Peripherals
 
 
@@ -264,14 +265,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public double CalibrationMinZ
         {
-            get => Z1.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.MIN_Z_CAL));
-            set => Controller101.SetRegister(Controller101_Registers.MIN_Z_CAL, Z1.ConvertToCounts(value));
+            get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.MIN_Z_CAL));
+            set => Controller101.SetRegister(Controller101_Registers.MIN_Z_CAL, Z0.ConvertToCounts(value));
         }
 
         /// <summary>
         /// Returns which sensor was activaded
         /// </summary>
-        public double CalibrationProbeSource => Z1.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL));
+        public double CalibrationProbeSource => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL));
 
         
 

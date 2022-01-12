@@ -1,0 +1,242 @@
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
+{
+    public class Hse240Base : HseBase
+    {
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *		[None]
+         *		
+         */
+        #endregion Description
+
+        #region Members
+
+        #endregion Members
+
+        #region Properties
+
+        public IDigitalOutput[] BuildVolumeLights { get; set; }
+
+        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; }
+
+        public IStatusItem<int> MCodeBedSetPoint { get; }
+
+        public IStatusItem<int> MCodeIR1SetPoint { get; }
+
+        public IStatusItem<int> MCodeIR2SetPoint { get; }
+
+        public IStatusItem<int> MCodeFFSetPoint { get; }
+
+        public IStatusItem<int> MCodeFFPotSetPoint { get; }
+
+        public IDigitalInput CalibrationSensor { get; protected set; }
+
+        public IStatusItem<bool> CalibrationSensorStatus { get; }
+
+        public IMcodeStatus McodeStatus { get; set; }
+
+        public IStatusItem<bool> MCodeBedRequest { get => McodeStatus.MCodeBedRequest; set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_BED, value.Value); }
+
+        public IStatusItem<bool> MCodeIR1Request { get => McodeStatus.MCodeIR1Request; set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR1, value.Value); }
+
+        public IStatusItem<bool> MCodeIR2Request { get => McodeStatus.MCodeIR2Request; set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_IR2, value.Value); }
+
+        public IStatusItem<bool> MCodeFFRequest { get => McodeStatus.MCodeFFRequest; set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_FF, value.Value); }
+
+        public override double PrintProgress { get; }
+        
+        public override TopoState TopoEnable { get; set; }
+        
+        public override double DynamicZOffset { get; set; }
+        
+        public override double TopoDisipationDistance { get; set; }
+        
+        #endregion Properties
+
+        #region Constructor
+
+
+        #endregion Constructor
+
+        #region Events
+
+
+
+        #endregion Events
+
+        #region Methods
+
+        #region Public
+
+        public override void AbortCalibrationRoutine()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void BedHomeRoughTouch()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void BedMapping(int toolHead = 0)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool CanisterLoad(int canisterNum, string canisterMaterial)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool CanisterUnload(int canisterNum, string canisterMaterial)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CloseSafetyRelay()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateAxes()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateAxesList()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateCncAxes()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateCommunicationPorts()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateControllers()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateParameters()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreatePeripherals()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateToolHead()
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool FillamentSwap(int activeCanBeforeSwap)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override dynamic GetStatus()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void OpenLatestDataLog()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void OpenSafetyRelay()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void PrepareMachine()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Recover()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override string ReportVendorSpecificError()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void SendMessagetoClearCore(string msg)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void SetHomePositions()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void StartDataLogging()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void StopDataLogging()
+        {
+            throw new NotImplementedException();
+        }
+
+        #endregion Public
+
+        #region Protected
+
+
+
+        #endregion Protected
+
+        #region Private
+
+
+
+        #endregion Private
+
+        #endregion Methods
+
+        #region Nested
+
+
+
+        #endregion Nested
+    }
+}

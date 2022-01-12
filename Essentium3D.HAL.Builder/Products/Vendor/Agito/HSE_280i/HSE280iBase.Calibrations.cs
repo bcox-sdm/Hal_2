@@ -68,7 +68,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void AbortCalibrationRoutine()
         {
-            _mreRoutines.Reset();
+            _mre.Reset();
 
             // Reset position limits if aborted.
             SetDefaultLimits();
@@ -92,9 +92,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
-            Z1.Enable();
-            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(BedParameters.TouchFastSpeed));
-            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(BedParameters.TouchLowSpeed));
+            Z0.Enable();
+            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z0.ConvertToCounts(BedParameters.TouchLowSpeed));
             Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -103,7 +103,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
 
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z1.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
 
         public void StartCalibrationTouchRoutine()
@@ -119,9 +119,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             Logger.WriteLine($"Starting Touch Routine");
-            Z1.Enable();
-            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z1.ConvertToCounts(BedParameters.TouchFastSpeed));
-            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z1.ConvertToCounts(BedParameters.TouchLowSpeed));
+            Z0.Enable();
+            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z0.ConvertToCounts(BedParameters.TouchLowSpeed));
             Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -133,7 +133,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return Messenger101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
-        public double GetCalibrationTouchSample() => Z1.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
+        public double GetCalibrationTouchSample() => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
 
         public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL);
 
@@ -153,10 +153,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             ActiveToolHeadId = 0;
-            _mreRoutines.Set();
+            _mre.Set();
             X0.Enable();
             Y0.Enable();
-            Z1.Enable();
+            Z0.Enable();
 
             // heat hozzle to reference temp to account for thermal expansion
             _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
@@ -166,7 +166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // wait for hozzle heat up or cool down
             while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return;
             }
 
@@ -174,16 +174,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z1.MinPositionLimit = BedParameters.MinZ;
+            Z0.MinPositionLimit = BedParameters.MinZ;
 
             // Move to Z start postion
             _currentToolhead.Z.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Move to XY start postion
@@ -192,10 +192,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             if (_currentToolhead.TouchSensor.Get())
@@ -212,23 +212,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
                 Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
             }
 
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             double sample = GetTouchSample();
 
-            Z1.MoveAbsolute(BedParameters.SafeDistance, BedParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            Z0.MoveAbsolute(BedParameters.SafeDistance, BedParameters.RoutineZSpeed);
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             if (Math.Abs(sample) > BedParameters.MaxOffsetCompensationLimit)
@@ -261,10 +261,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             IsABLActive = true;
             ActiveToolHeadId = 0;
-            _mreRoutines.Set();
+            _mre.Set();
             X0.Enable();
             Y0.Enable();
-            Z1.Enable();
+            Z0.Enable();
             // heat hozzle to reference temp to account for thermal expansion
             _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
             _toolHeads[0]._heater.Enable();
@@ -273,7 +273,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // wait for hozzle heat up or cool down
             while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return;
             }
 
@@ -281,7 +281,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z1.SetPositionLimits(SyncBedParameters.MinZ, Z1.InitialConfiguration.MaxPositionLimit);
+            Z0.SetPositionLimits(SyncBedParameters.MinZ, Z0.InitialConfiguration.MaxPositionLimit);
 
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
@@ -332,9 +332,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int iteration = 0;
             bool isIterLimitExceeded = false;
 
-            while (_mreRoutines.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
+            while (_mre.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
 
                 List<Vector3> results = new List<Vector3>();
@@ -342,17 +342,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 foreach (Vector3 point in points)
                 {
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
                     Logger.WriteLine($"Moving to Z:{point.Z}");
-                    Z1.MoveAbsolute(position: point.Z, speed: SyncBedParameters.RoutineZSpeed);
-                    while (Z1.IsInMotion)
+                    Z0.MoveAbsolute(position: point.Z, speed: SyncBedParameters.RoutineZSpeed);
+                    while (Z0.IsInMotion)
                     {
-                        if (_mreRoutines.WaitOne(100) == false)
+                        if (_mre.WaitOne(100) == false)
                             return;
                     }
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
                     Thread.Sleep(100); // Extra sleep for safety
@@ -362,10 +362,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                     {
-                        if (_mreRoutines.WaitOne(100) == false)
+                        if (_mre.WaitOne(100) == false)
                             return;
                     }
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
 
@@ -384,12 +384,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                     while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
                     {
-                        if (_mreRoutines.WaitOne(100) == false)
+                        if (_mre.WaitOne(100) == false)
                             return;
                         Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
                     }
 
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
                     double sample = GetTouchSample();
@@ -406,13 +406,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Thread.Sleep(100); // Extra sleep for safety
 
                 // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); - Alexi
-                Z1.MoveAbsolute(points[0].Z, SyncBedParameters.RoutineXYSpeed);
-                while (Z1.IsInMotion)
+                Z0.MoveAbsolute(points[0].Z, SyncBedParameters.RoutineXYSpeed);
+                while (Z0.IsInMotion)
                 {
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
                 }
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
 
                 Logger.WriteLine("RESULTS = ");
@@ -475,10 +475,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Write out Bed Level results to json object
@@ -518,10 +518,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             IsABLActive = true;
             ActiveToolHeadId = 0;
-            _mreRoutines.Set();
+            _mre.Set();
             X0.Enable();
             Y0.Enable();
-            Z1.Enable();
+            Z0.Enable();
             // heat hozzle to reference temp to account for thermal expansion
             _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
             _toolHeads[0]._heater.Enable();
@@ -530,7 +530,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // wait for hozzle heat up or cool down
             while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return;
             }
 
@@ -538,7 +538,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
-            Z1.MinPositionLimit = SyncBedParameters.MinZ;
+            Z0.MinPositionLimit = SyncBedParameters.MinZ;
 
             // Notify HMI to update view
             ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
@@ -593,22 +593,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move Z to safe position.
-            Z1.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            Z0.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             bool isZPhaseGTErrLimit = true;
             int iteration = 0;
             bool isIterLimitExceeded = false;
 
-            while (_mreRoutines.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
+            while (_mre.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
 
                 List<double[]> results = new List<double[]>();
@@ -616,17 +616,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Start ABL. (Only one iteration)
                 foreach (double[] point in points)
                 {
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
                     Logger.WriteLine($"Moving to Z:{point[2]}");
-                    Z1.MoveAbsolute(position: point[2], speed: SyncBedParameters.RoutineZSpeed);
-                    while (Z1.IsInMotion)
+                    Z0.MoveAbsolute(position: point[2], speed: SyncBedParameters.RoutineZSpeed);
+                    while (Z0.IsInMotion)
                     {
-                        if (_mreRoutines.WaitOne(100) == false)
+                        if (_mre.WaitOne(100) == false)
                             return;
                     }
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
                     Thread.Sleep(100); // Extra sleep for safety
@@ -636,10 +636,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     _currentToolhead.Y.MoveAbsolute(position: point[1], speed: SyncBedParameters.RoutineXYSpeed);
                     while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
                     {
-                        if (_mreRoutines.WaitOne(100) == false)
+                        if (_mre.WaitOne(100) == false)
                             return;
                     }
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
 
@@ -658,12 +658,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                     while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
                     {
-                        if (_mreRoutines.WaitOne(100) == false)
+                        if (_mre.WaitOne(100) == false)
                             return;
                         Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
                     }
 
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
 
                     double sample = GetTouchSample();
@@ -679,14 +679,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 Thread.Sleep(100); // Extra sleep for safety
 
-                Z1.MoveAbsolute(points[0][2], SyncBedParameters.RoutineZSpeed);
+                Z0.MoveAbsolute(points[0][2], SyncBedParameters.RoutineZSpeed);
 
-                while (Z1.IsInMotion)
+                while (Z0.IsInMotion)
                 {
-                    if (_mreRoutines.WaitOne(100) == false)
+                    if (_mre.WaitOne(100) == false)
                         return;
                 }
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
 
                 Logger.WriteLine("RESULTS = ");
@@ -762,10 +762,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Write out Bed Level results to json object
@@ -790,7 +790,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         private void ReportZOffsets()
         {
-            Logger.WriteLine($"Z1 Position: {Z1.Position }");
+            Logger.WriteLine($"Z1 Position: {Z0.Position }");
             Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers.OFFSET_Z2))}");
             Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers.OFFSET_Z3))}");
         }
@@ -821,9 +821,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Update limits
             SetDefaultLimits();
 
-            Z1.Disable();
-            Z1.SetPosition(Z1.Position + z_offsets[0]);
-            Z1.Enable();
+            Z0.Disable();
+            Z0.SetPosition(Z0.Position + z_offsets[0]);
+            Z0.Enable();
             double newZ2offset = currentZ2offset + z_offsets[1];
             double newZ3offset = currentZ3offset + z_offsets[2];
             SyncAxes_SetOffsets(newZ2offset, newZ3offset);
@@ -845,7 +845,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             }
 
-            _mreRoutines.Set();
+            _mre.Set();
 
             double refTemp = UserParameters.ToolheadStandbyTemps[toolHead];
 
@@ -857,7 +857,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // wait for hozzle heat up or cool down
             while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead]._heater.GetSetPoint()) > 10.0)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return;
             }
 
@@ -886,10 +886,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_currentToolhead.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Start grid point aquisition.
@@ -897,12 +897,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z down to avoid collision with calibration sensor.
             ToolHeads[toolHead].Z.MoveAbsolute(BedMappingParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Write out Bed Map results to json object
@@ -981,10 +981,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Reset position limits.
@@ -1153,7 +1153,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             }
 
-            _mreRoutines.Set();
+            _mre.Set();
 
             double refTemp = UserParameters.ToolheadStandbyTemps[toolHead];
 
@@ -1166,7 +1166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // wait for hozzle heat up or cool down
             while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead]._heater.GetSetPoint()) > 10.0)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return;
             }
 
@@ -1194,20 +1194,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_currentToolhead.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Move Z to safe position.
             ToolHeads[toolHead].Z.MoveAbsolute(BedMappingParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Start grid point aquisition.
@@ -1215,12 +1215,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z down to avoid collision with calibration sensor.
             ToolHeads[toolHead].Z.MoveAbsolute(BedMappingParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Park before exiting
@@ -1228,10 +1228,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Reset position limits.
@@ -1465,289 +1465,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         /// <summary>
-        /// Probe space in a n*
-        /// </summary>
-        /// <param name="startCord">Initial coordinates for probe</param>
-        /// <param name="increments">Tuple for x and y increment distance</param>
-        /// <param name="nxn">Tuple for the number of probes in x and y</param>
-        /// <param name="nSamples">integer for how many sample probes to take at each location and average</param>
-        /// <param name="minZ">distance to end probe and return min height</param>
-        /// <param name="toolHead">toolhead to perform probe on</param>
-        /// <param name="dumpToCsv">if specified, a csv will be output to the LoggingData folder with the formatted data</param>
-        /// <param name="filenamePrefix">a string which will be prepended to csv filename</param>
-        /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
-        public GridProbeResult GridProbe((double, double, double) startCord,
-            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
-            bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
-        {
-            (double startX, double startY, double startZ) = startCord;
-            (double incX, double incY) = increments;
-            (int numX, int numY) = nxn;
-
-            List<(double, double, double, TriggerSourceType)> rawSamples = new List<(double, double, double, TriggerSourceType)>();
-            List<(double, double, double, TriggerSourceType)> avgSamples = new List<(double, double, double, TriggerSourceType)>();
-
-            Matrix<double> samples = new DenseMatrix(numY, numX);
-
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
-
-                string location = "Grid Probe";
-                string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
-                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-            }
-
-            _mreRoutines.Set();
-
-            double safeDistance, routineZSpeed, routineXYSpeed;
-            // Set safe minimum z to bottom trigger
-            if (isBedMapping)
-            {
-                CalibrationMinZ = minZ;
-                safeDistance    = BedMappingParameters.SafeDistance;
-                routineXYSpeed  = BedMappingParameters.RoutineXYSpeed;
-                routineZSpeed   = BedMappingParameters.RoutineZSpeed;
-            }
-            else
-            {
-                CalibrationMinZ = startZ - minZ;
-                safeDistance    = CalibrationParameters.SafeDistance;
-                routineXYSpeed  = CalibrationParameters.RoutineXYSpeed;
-                routineZSpeed   = CalibrationParameters.RoutineZSpeed;
-            }
-
-            // If not called from bed mapping, move away in Z
-            if (!isBedMapping)
-            {
-                currentToolhead.Z.MoveRelative(Directions.POSITIVE, safeDistance,
-                routineZSpeed);
-
-                while (currentToolhead.Z.IsInMotion)
-                {
-                    if (!_mreRoutines.WaitOne(100))
-                        return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                }
-            }
-            else
-            {
-                // Setup information to hand to Thales
-                BedMappingPoints.Edited = true;
-                BedMappingPoints.Values.Clear();
-                BedMappingResults.Values.Clear();
-                for (int x = 0; x < numX; x++)
-                {
-                    for (int y = 0; y < numY; y++)
-                    {
-                        double xc = startX + incX * x;
-                        double yc = startY + incY * y;
-
-                        if (x % 2 != 0 && y < numY)
-                        {
-                            yc = startY + incY * (numY - y - 1);
-                        }
-
-                        BedMappingPoints.Values.Add(new GoToPoint()
-                        {
-                            X = (int)xc,
-                            Y = (int)yc,
-                            Z_Safe = (int)safeDistance,
-                            Sample = false
-                        });
-                    }
-                }
-            }
-
-            Logger.WriteLine($"Starting At: {startX} {startY}");
-
-            // Move to first X Y position
-            currentToolhead.X.MoveAbsolute(startX, routineXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, routineXYSpeed);
-
-            while (currentToolhead.IsInMotion)
-            {
-                if (!_mreRoutines.WaitOne(100))
-                    return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-            }
-
-            Thread.Sleep(500);
-
-            // point count
-            int n = 0;
-
-            _currentProbeSample = 0;
-            _totalProbeSamples = numX * numY * nSamples;
-            OnRaiseCalibrationProgressUpdate();
-
-            // Do X points slow
-            for (int x = 0; x < numX; x++)
-            {
-                // Do Y points fast
-                for (int y = 0; y < numY; y++)
-                {
-                    // Move to safe Z
-                    currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
-
-                    while (currentToolhead._z.IsInMotion)
-                    {
-                        if (!_mreRoutines.WaitOne(100))
-                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                    }
-
-                    // calculated coordinates to avoid noise from servo system
-                    double xc = startX + incX * x;
-                    double yc = startY + incY * y;
-
-                    if (x % 2 != 0 && y < numY)
-                    {
-                        yc = startY + incY * (numY - y - 1);
-                    }
-
-                    double cumsum = 0.0;
-                    TriggerSourceType source = default;
-                    // multi-sample point
-                    for (int s = 0; s < nSamples; s++)
-                    {
-                        n += 1;
-                        _currentProbeSample = n;
-                        OnRaiseCalibrationProgressUpdate();
-
-                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
-                        // Start routine
-                        StartCalibrationTouchRoutine();
-                        Console.Write("Probing");
-
-                        // Wait for routine
-                        while (!IsCalibrationTouchActive)
-                        {
-                            if (!_mreRoutines.WaitOne(100))
-                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                            //Console.Write(".");
-                        }
-
-                        while (currentToolhead._z.IsInMotion)
-                        {
-                            if (!_mreRoutines.WaitOne(100))
-                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                        }
-
-                        Console.WriteLine("Done");
-
-                        double sample = GetCalibrationTouchSample();
-                        source = GetCalibrationTouchSource();
-
-                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
-
-                        // add to cumulative sum
-                        cumsum += sample;
-
-                        // add to sample list
-                        rawSamples.Add((xc, yc, sample, source));
-
-                        if (x % 2 == 0)
-                        {
-
-                            samples[y, x] = sample;
-                        }
-                        else
-                        {
-                            samples[numY - y - 1, x] = sample;
-                        }
-
-                        while (currentToolhead._z.IsInMotion)
-                        {
-                            if (!_mreRoutines.WaitOne(100))
-                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                        }
-
-                        // Move to safe Z
-                        currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
-
-                        while (currentToolhead._z.IsInMotion)
-                        {
-                            if (!_mreRoutines.WaitOne(100))
-                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                        }
-                    }
-
-                    if (isBedMapping)
-                    {
-                        BedMappingResults.Values.Add(new Point3D()
-                        {
-                            X = xc,
-                            Y = yc,
-                            Z = rawSamples.Last().Item3 + currentToolhead.TriggerDistance
-                        });
-
-                        BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
-                    }
-
-                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
-
-                    // Don't shift on last point
-                    if (y < (numY - 1))
-                    {
-                        // Zigzag for minimal horizontal movement between points
-                        currentToolhead.Y.MoveRelative(x % 2 == 0 ? Directions.POSITIVE : Directions.NEGATIVE,
-                            incY, routineXYSpeed);
-                    }
-
-                    while (currentToolhead.IsInMotion)
-                    {
-                        if (!_mreRoutines.WaitOne(100))
-                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                    }
-                }
-
-                bool skipLastXMove = ((numX - x) <= 1);  //inPlanarization &&
-                if (!skipLastXMove)
-                {
-                    // Move to next X row
-                    currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,
-                        routineXYSpeed);
-
-                    while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
-                    {
-                        if (!_mreRoutines.WaitOne(100))
-                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
-                    }
-                }
-            }
-
-            BedMappingResults.Edited = true;
-
-            StringWriter results = new StringWriter();
-
-            results.WriteLine("Results:");
-            foreach ((double px, double py, double pz, TriggerSourceType s) in avgSamples)
-            {
-                results.WriteLine($"{px:F3},{py:F3},{pz:F3},{s}");
-            }
-
-            Logger.WriteLine(results.ToString());
-
-            if (dumpToCsv)
-            {
-                Directory.CreateDirectory($@"C:\Essentium\LoggingData\{resultsDir}");
-                string logPath = Path.Combine($@"C:\Essentium\LoggingData\{resultsDir}", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
-
-                using (StreamWriter outputFile = new StreamWriter(logPath, true))
-                {
-                    outputFile.WriteLine("x,y,z,s");
-                    foreach ((double px, double py, double pz, TriggerSourceType s) in avgSamples)
-                    {
-                        outputFile.WriteLine($"{px:F3},{py:F3},{pz:F3},{(int)s}");
-                    }
-                }
-            }
-
-            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
-        }
-
-        /// <summary>
         /// Perform a calibration using a flat calibration sensor
         /// </summary>
         /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
@@ -1794,7 +1511,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Wait for move
             while (currentToolhead.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -1802,7 +1519,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (currentToolhead._z.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -1814,13 +1531,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Wait for routine
             while (!IsCalibrationTouchActive)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return (-1, -1, -1);
             }
 
             while (currentToolhead._z.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -1828,7 +1545,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (currentToolhead._z.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -1859,14 +1576,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentCalibrationStage = 0;
 
             List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
-            if (!_mreRoutines.WaitOne(100))
+            if (!_mre.WaitOne(100))
                 return (-1, -1, -1);
 
             // Y linear probe
             _currentCalibrationStage = 1;
 
             List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
-            if (!_mreRoutines.WaitOne(100))
+            if (!_mre.WaitOne(100))
                 return (-1, -1, -1);
 
             // calculate results
@@ -1901,7 +1618,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (currentToolhead._z.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -1910,7 +1627,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (currentToolhead.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return (-1, -1, -1);
             }
 
@@ -1933,7 +1650,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return (-1, -1, -1);
             }
 
-            _mreRoutines.Set();
+            _mre.Set();
             try
             {
                 // Load X starts for limits
@@ -1958,11 +1675,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Move Everything Back
 
                 Console.WriteLine("Moving Z Down");
-                Z1.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+                Z0.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
-                while (Z1.IsInMotion)
+                while (Z0.IsInMotion)
                 {
-                    if (!_mreRoutines.WaitOne(100))
+                    if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
                 }
 
@@ -1975,7 +1692,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 while (_toolHeads.All(t => t.IsInMotion))
                 {
-                    if (!_mreRoutines.WaitOne(100))
+                    if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
                 }
 
@@ -1989,7 +1706,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // wait for hozzle heat up or cool down
                 while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
                 {
-                    if (!_mreRoutines.WaitOne(100))
+                    if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
                 }
 
@@ -2021,7 +1738,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // restore limits
                 SetDefaultLimits();
 
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                 {
                     Logger.WriteLine("Aborting");
                     return (-1, -1, -1);
@@ -2043,7 +1760,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // wait for hozzle heat up or cool down
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1]._heater.GetSetPoint()) > 10.0)
                 {
-                    if (!_mreRoutines.WaitOne(100))
+                    if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
                 }
 
@@ -2069,7 +1786,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // restore limits
                 SetDefaultLimits();
 
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                 {
                     Logger.WriteLine("Aborting");
                     return (-1, -1, -1);
@@ -2209,7 +1926,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return 0;
             }
 
-            _mreRoutines.Set();
+            _mre.Set();
 
             (double startX, double startY, double startZ) = startCord;
 
@@ -2228,11 +1945,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Everything to park
             Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeDistance:F2}");
-            Z1.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Z0.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2245,7 +1962,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_toolHeads.Any(t => t.IsInMotion))
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2258,7 +1975,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // wait for hozzle heat up or cool down
             while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) > 10.0)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2270,16 +1987,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (currentToolhead.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            Z1.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            Z0.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2291,13 +2008,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Wait for routine
             while (!IsCalibrationTouchActive)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
             while (currentToolhead._z.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2311,11 +2028,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead.TriggerDistance = 0;
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            Z1.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            Z0.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2327,13 +2044,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Wait for routine
             while (!GetIsTouchActive(toolHead))
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
             while (currentToolhead._z.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2346,21 +2063,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SetDefaultLimits();
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            Z1.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            Z0.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
             // Move Everything to park
             Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeDistance:F2}");
-            Z1.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Z0.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
-            while (Z1.IsInMotion)
+            while (Z0.IsInMotion)
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
@@ -2373,7 +2090,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_toolHeads.Any(t => t.IsInMotion))
             {
-                if (!_mreRoutines.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 

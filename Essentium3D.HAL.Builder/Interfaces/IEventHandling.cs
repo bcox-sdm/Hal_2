@@ -26,12 +26,10 @@ namespace Essentium3D.HAL.Builder.Interfaces
         
         string EventMessage { get; set; }
 
-
         string ReportVendorSpecificError();
+        
         void OnCriticalErrorEvent(HAL_EventArgs args);
+        
         void OnNonCriticalErrorEvent(HAL_EventArgs args);
-
-
-
     }
 }

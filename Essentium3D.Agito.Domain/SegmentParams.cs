@@ -3,7 +3,7 @@ using System.ComponentModel;
 
 namespace Essentium3D.Agito.Domain
 {
-        public enum ArrayType
+    public enum ArrayType
     {
         GenData = 0,
         UserParam = 1

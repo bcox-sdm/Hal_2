@@ -2,11 +2,14 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.Agito.Domain.Utilities;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public abstract class ProductExtended : ProductExtendedBase, IProductExtended
+    public abstract class ProductExtended : ProductBase, IProductExtended
     {
+        #region Properties
+
         public string FileDirectory { get; set; }
         public string FileName { get; set; }
         public BedMappingParametersType BedMappingParameters { get; set; }
@@ -26,5 +29,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public abstract void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false);
         public abstract void StartDataLogging();
         public abstract void StopDataLogging();
+
+        #endregion Properties
+
+        #region Events
+
+        public void Messenger103_MessageErrorEvent(object sender, string error)
+        {
+            Logger.WriteLine($"MessageErrorEvent_101: {error}");
+            Logger.WriteLine("-----------------------------");
+        }
+
+        #endregion Events
     }
 }

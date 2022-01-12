@@ -17,10 +17,8 @@ using System.IO;
 using System.Threading;
 using Newtonsoft.Json;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-
-
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
@@ -111,7 +109,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Main T0 Gantry Axes
         /// </summary>
-        protected AgitoMainAxis Z1 { get; set; }
+        protected AgitoMainAxis Z0 { get; set; }
 
         /// <summary>
         /// T0 Extruder
@@ -237,7 +235,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             Logger.WriteLine($"MessageErrorEvent_101: {error}");
             Logger.WriteLine("-----------------------------");
-
         }
 
         #endregion Events
@@ -346,13 +343,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public virtual bool HomeAll()
         {
-            Z1.Home();
+            Z0.Home();
 
             Thread.Sleep(BedParameters.HomeWait);
 
             foreach (AgitoMainAxis axis in MainAxes)
             {
-                if (axis == Z1)
+                if (axis == Z0)
                 {
                     continue;
                 }
@@ -387,7 +384,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// Set all axes back to default axis limits
         /// restricted XY travel to prevent crossover and machine parameter Z1 values
         /// </summary>
-        void SetDefaultLimits()
+        protected void SetDefaultLimits()
         {
             //Set Limits,
             foreach (AgitoToolhead th in _toolHeads)
@@ -401,7 +398,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             SetZLimits(false);
-
         }
 
         /// <summary>
@@ -414,9 +410,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double zLimitOffset;
             zLimitOffset = _toolHeads[0].Offsets[2];
 
-            Z1.Disable();
-            Z1.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
-            Z1.Enable();
+            Z0.Disable();
+            Z0.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
+            Z0.Enable();
         }
 
         public virtual void EnableAll()

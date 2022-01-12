@@ -36,13 +36,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move Bed Down
-            if (Z1.Position + ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z] <
-                Z1.MaxPositionLimit)
+            if (Z0.Position + ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z] <
+                Z0.MaxPositionLimit)
             {
                 double zSpeed = ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ZSpeed];
-                Z1.MoveRelative(Directions.POSITIVE, ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z], zSpeed);
+                Z0.MoveRelative(Directions.POSITIVE, ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.Z], zSpeed);
 
-                while (Z1.IsInMotion)
+                while (Z0.IsInMotion)
                 {
                     Thread.Sleep(100);
                 }
@@ -71,7 +71,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             EnableDynamicJogLimits = false;
             IsABLActive = true;
-            _mreRoutines.Set();
+            _mre.Set();
 
             // Load Trigger distance from configuration files
             LoadTriggerDistances();
@@ -79,20 +79,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Starting Auto Bed Level");
             X1.Enable();
             Y1.Enable();
-            Z1.Enable();
+            Z0.Enable();
 
             SetFullBed(toolhead: 0);
 
             Logger.WriteLine($"Parking T1");
 
             Logger.WriteLine($"Moving Z down");
-            Z1.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            Z0.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
@@ -100,10 +100,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             ActiveToolHeadId = 0;
@@ -151,27 +151,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             EnableDynamicJogLimits = false;
-            _mreRoutines.Set();
+            _mre.Set();
 
             LoadTriggerDistances();
 
             Logger.WriteLine($"Starting Z Home Rough Touch");
             X1.Enable();
             Y1.Enable();
-            Z1.Enable();
+            Z0.Enable();
 
             SetFullBed(toolhead: 0);
 
             Logger.WriteLine($"Parking T1");
 
             Logger.WriteLine($"Moving Z down");
-            Z1.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            Z0.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeed);
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
@@ -179,10 +179,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             ActiveToolHeadId = 0;
@@ -204,27 +204,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             EnableDynamicJogLimits = false;
             IsABLActive = true;
-            _mreRoutines.Set();
+            _mre.Set();
 
             LoadTriggerDistances();
 
             Logger.WriteLine($"Starting Auto Bed Level");
             X1.Enable();
             Y1.Enable();
-            Z1.Enable();
+            Z0.Enable();
 
             SetFullBed(toolhead: 0);
 
             Logger.WriteLine($"Parking T1");
 
             Logger.WriteLine($"Moving Z down");
-            Z1.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
-            while (Z1.IsInMotion)
+            Z0.MoveAbsolute(SyncBedParameters.SafeDistance, SyncBedParameters.RoutineZSpeed);
+            while (Z0.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
@@ -232,10 +232,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: SyncBedParameters.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             ActiveToolHeadId = 0;
@@ -257,7 +257,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             EnableDynamicJogLimits = false;
-            _mreRoutines.Set();
+            _mre.Set();
 
             // Set trig distance.
             LoadTriggerDistances();
@@ -265,13 +265,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Starting DualHead Homing");
             X1.Enable();
             Y1.Enable();
-            Z1.Enable();
+            Z0.Enable();
 
             SetFullBed(-1);
 
             // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences.
             if(toolHead > 0)
-                Z1.SetPositionLimits(BedParameters.MinLimit - 2, BedParameters.MaxLimit);
+                Z0.SetPositionLimits(BedParameters.MinLimit - 2, BedParameters.MaxLimit);
 
             Logger.WriteLine($"Moving Z down:{BedMappingParameters.SafeDistance}");
 
@@ -285,10 +285,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_currentToolhead.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Set active toolhead back to the one being used for bed mapping.
@@ -312,7 +312,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             EnableDynamicJogLimits = false;
-            _mreRoutines.Set();
+            _mre.Set();
 
             // Set trig distance.
             LoadTriggerDistances();
@@ -320,14 +320,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Starting DualHead Homing");
             X1.Enable();
             Y1.Enable();
-            Z1.Enable();
+            Z0.Enable();
 
             // Set full bed access to both toolheads
             SetFullBed(-1);
 
             // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences.
             if (toolHead > 0)
-                Z1.SetPositionLimits(Z1.InitialConfiguration.MinPositionLimit + -2, Z1.InitialConfiguration.MaxPositionLimit);
+                Z0.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit + -2, Z0.InitialConfiguration.MaxPositionLimit);
 
             Logger.WriteLine($"Moving Z down:{BedMappingParameters.SafeDistance}");
 
@@ -341,10 +341,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             while (_currentToolhead.IsInMotion)
             {
-                if (_mreRoutines.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return;
             }
-            if (_mreRoutines.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return;
 
             // Set active toolhead back to the one being used for bed mapping.

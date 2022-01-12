@@ -1,0 +1,3352 @@
+﻿using Essentium3D.Agito;
+using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain;
+//using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using System.Collections.Generic;
+using System.Linq;
+using System;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240;
+using Essentium3D.Agito.Domain.Utilities;
+using System.IO;
+using Newtonsoft.Json;
+using System.Net.Sockets;
+using System.Net;
+using System.Diagnostics;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
+using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+{
+    public class Hse240 : Hse240Base, IHse240Peripherals
+    {
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *		[None]
+         *		
+         */
+        #endregion Description
+
+        #region Members
+
+        private static int clearCorePort = 8888;
+        private IPEndPoint RemoteEndPoint = new IPEndPoint(IPAddress.Parse("192.168.1.8"), clearCorePort);
+        private Socket server = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+        private string _clearCoreMsg = "";
+        private readonly object _lock = new object();
+        private Stopwatch trendStopWatch = new Stopwatch();
+        private double _totalProbeSamples = 1;
+        private double _currentProbeSample = 0;
+        private double _totalCalibrationStages = 1;
+        private double _currentCalibrationStage = 0;
+        private double _totalHeadsCalibrating = 1;
+        private double _currentHeadCalibrating = 0;
+        private string resultsDir = "";
+        protected Register _toolHeadTrigger_Reg;
+        protected Register _toolHeadState_Reg;
+
+        #endregion Members
+
+        #region Properties
+
+        public PeripheralParametersType PeripheralParameters { get; internal set; }
+
+        public CanisterParametersType CanisterParameters { get; internal set; }
+
+        protected SwapAxis SwapAxis { get; set; }
+
+        public bool zWasManuallyZeroed { get; set; }
+
+        public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
+
+        public bool IsSynchronized => true;
+
+        public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
+
+        public bool IsTouchDone => Messenger101.GetRegister<bool>(_currentToolhead.Reg_TouchDone.ToString());
+
+        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Controller101_Registers.TOUCH_DONE_CAL);
+
+        public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
+
+        public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
+
+        public ToolHeadMode ToolHeadMode_Reg => (ToolHeadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
+
+        protected AgitoHeater H1 { get; set; }
+
+        protected AgitoToolhead T1 { get; set; }
+
+        public IStatusItem<int> MCodeFFSetpoint { get => McodeStatus.MCodeFFSetPoint; }
+
+        public IStatusItem<int> MCodeIR2Setpoint { get => McodeStatus.MCodeIR2SetPoint; }
+
+        public IStatusItem<int> MCodeIR1Setpoint { get => McodeStatus.MCodeIR1SetPoint; }
+
+        public IStatusItem<int> MCodeBedSetpoint { get => McodeStatus.MCodeBedSetPoint; }
+
+        public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.MIN_Z_CAL)); set => Controller101.SetRegister(Controller101_Registers.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
+
+        public double CalibrationProbeSource { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL)); }
+
+        public ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
+
+        public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
+
+        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+
+        public bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Controller101_Registers.PRINT_PAUSED); set => Messenger101.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value); }
+
+        public List<Axis> SynchronizedAxes { get; private set; }
+
+        public string ClearCoreMessage => GetClearCoreMessage();
+
+        public CalibrationParametersType CalibrationParameters { get; set; }
+        public BedFindParametersType BedFindParameters { get; private set; }
+        protected Messenger Messenger103 { get; set; }
+        public IStatusItem<bool> PressureSensorStatus { get; }
+        public IStatusItem<bool> VacuumBedStatus { get; }
+        public IDigitalOutput VacuumBed { get; set; }
+        public IDigitalInput PressureAlarm { get; private set; }
+        public ProductParametersType ProductParameters { get; private set; }
+        public MachineParametersType MachineParameters { get; private set; }
+
+        #endregion Properties
+
+        #region Constructor
+
+        public Hse240()
+        {
+
+        }
+
+        #endregion Constructor
+
+        #region Methods
+
+        #region Public
+
+        #region Build
+
+        // JJF -- TODO: Fix register porting. 
+
+        public override void CreateCommunicationPorts()
+        {
+            Messenger101 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
+            Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
+            Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
+
+            Messenger103 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_103}");
+            Messenger103.MessageErrorEvent -= Messenger103_MessageErrorEvent;
+            Messenger103.MessageErrorEvent += Messenger103_MessageErrorEvent;
+        }
+
+        public override void CreateAxes()
+        {
+            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X0}", Messenger101); //X xml configuration file
+            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y0}", Messenger101); //Y xml configuration file
+            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z1}", Messenger101); //Z1 xml configuration file
+            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E0}", Messenger101); //E xml configuration file
+            H0 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H0}", Messenger101, Messenger101); //H xml configuration file
+            H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H1}", Messenger101, Messenger101); //H xml configuration file
+        }
+
+        public override void CreateAxesList()
+        {
+            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0, H0, H1 };
+
+            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
+            SynchronizedAxes = new List<Axis>();
+
+            Heaters = new List<AgitoHeater> { H0, H1 };
+            Extruders = new List<AgitoExtruder> { E0 };
+        }
+
+        public override void CreateControllers()
+        {
+            Controller101 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controllers = new List<Controller> { Controller101 };
+        }
+
+        public override void CreateCncAxes()
+        {
+            E0.CncTarget = new Register(Controller101_Registers.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(Controller101_Registers.EXTRUDER_KVALUE_E0);
+            E0.CncMotionMode = new Register(Controller101_Registers.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(Controller101_Registers.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(Controller101_Registers.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(Controller101_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.SetRegisters();
+
+            H0.Reg_AboveTemperature = new Register(Controller101_Registers.ABOVE_TEMPERATURE_H0);
+            H0.Reg_MaxLimit = new Register(Controller101_Registers.TEMPERATURE_MAX_LIMIT_H0);
+            H0.Reg_MinLimit = new Register(Controller101_Registers.TEMPERATURE_MIN_LIMIT_H0);
+            H0.Reg_Temperature = new Register(Controller101_Registers.TEMPERATURE_H0);
+            H0.Reg_TemperatureReference = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
+            H0.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H0);
+            H0.Reg_Kp = new Register(Controller101_Registers.KP_H0);
+            H0.Reg_Ki = new Register(Controller101_Registers.KI_H0);
+            H0.Reg_Kd = new Register(Controller101_Registers.KD_H0);
+            H0.Reg_FFW = new Register(Controller101_Registers.FEED_FORWARD_COMPENSATION_H0);
+            H0.SetRegisters();
+
+            H1.Reg_AboveTemperature = new Register(Controller101_Registers.ABOVE_TEMPERATURE_H1);
+            H1.Reg_MaxLimit = new Register(Controller101_Registers.TEMPERATURE_MAX_LIMIT_H1);
+            H1.Reg_MinLimit = new Register(Controller101_Registers.TEMPERATURE_MIN_LIMIT_H1);
+            H1.Reg_Temperature = new Register(Controller101_Registers.TEMPERATURE_H1);
+            H1.Reg_TemperatureReference = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H1);
+            H1.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H1);
+            H1.Reg_Kp = new Register(Controller101_Registers.KP_H1);
+            H1.Reg_Ki = new Register(Controller101_Registers.KI_H1);
+            H1.Reg_Kd = new Register(Controller101_Registers.KD_H1);
+            H1.Reg_FFW = new Register(Controller101_Registers.FEED_FORWARD_COMPENSATION_H1);
+            H1.SetRegisters();
+
+            //Initialize CNC Axes
+            Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+        }
+
+        public override void CreateToolHead()
+        {
+            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            _toolHeads.Add(T0);
+            T0._partFan = new SlowPWM(Messenger101,
+                                new Register(Controller101_Registers.PART_FAN_T0_ENABLE),
+                                new Register(Controller101_Registers.PART_FAN_T0_DUTY));
+            T0.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T0);
+            T0.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T0);
+            T0.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T0);
+            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
+
+            T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            _toolHeads.Add(T1);
+            T1._partFan = new SlowPWM(Messenger101,
+                                new Register(Controller101_Registers.PART_FAN_T1_ENABLE),
+                                new Register(Controller101_Registers.PART_FAN_T1_DUTY));
+            T1.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T1);
+            T1.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T1);
+            T1.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T1);
+            T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
+
+            SwapToolHead swapT0 = new SwapToolHead(Messenger101)
+            {
+                PrintPosition_Reg = new Register(Controller101_Registers.T0_PrintPosition),
+                StartHome_Reg = new Register(Controller101_Registers.T0_StartHome),
+                StartPrintMode_Reg = new Register(Controller101_Registers.T0_StartPrintMode),
+                StartTouchMode_Reg = new Register(Controller101_Registers.T0_StartTouchMode),
+                TouchDistance_Reg = new Register(Controller101_Registers.T0_TouchDistance),
+                TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Configuration.TouchSensorPort.ToString()), Messenger101), T0.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+            };
+
+            SwapToolHead swapT1 = new SwapToolHead(Messenger101)
+            {
+                PrintPosition_Reg = new Register(Controller101_Registers.T1_PrintPosition),
+                StartHome_Reg = new Register(Controller101_Registers.T1_StartHome),
+                StartPrintMode_Reg = new Register(Controller101_Registers.T1_StartPrintMode),
+                StartTouchMode_Reg = new Register(Controller101_Registers.T1_StartTouchMode),
+                TouchDistance_Reg = new Register(Controller101_Registers.T1_TouchDistance),
+                TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Configuration.TouchSensorPort.ToString()), Messenger101), T1.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+            };
+
+            SwapAxis = new SwapAxis(Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
+            {
+                _fastHome_Reg = new Register(Controller101_Registers.FastHome),
+                _slowHome_Reg = new Register(Controller101_Registers.SlowHome),
+                _swapSpeed_Reg = new Register(Controller101_Registers.SwapSpeed),
+                _T0ToReference_Reg = new Register(Controller101_Registers.T0ToReference),
+                _ActiveHead_Reg = new Register(Controller101_Registers.ActiveHead)
+            };
+        }
+
+        public override void CreatePeripherals()
+        {
+            McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101, Messenger103 });
+            Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.CalibrationSensorPort);
+            CalibrationSensor = new DigitalInput(calSensorAxis, PeripheralParameters.CalibrationSensorInput);
+            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.BuildVolumeLights1Port);
+            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, PeripheralParameters.BuildVolumeLights1Output);
+            Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.BuildVolumeLights2Port);
+            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, PeripheralParameters.BuildVolumeLights2Output);
+            VacuumBed = null;
+            PressureAlarm = null;
+
+            _toolHeadTrigger_Reg = new Register(Controller101_Registers.TOOL_HEAD_TRIGGER);
+            _toolHeadState_Reg = new Register(Controller101_Registers.HEAD_STATE);
+
+            StartListening(); // Kick off thread to listen to the clear core for UDP packets
+        }
+
+        public override void CreateParameters()
+        {
+            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
+            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
+            ProductParameters = ConfigurationFileManager.LoadConfigurationFile<ProductParametersType>(($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
+            MachineParameters = ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
+            UserParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
+            CalibrationParameters = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
+            BedFindParameters = ConfigurationFileManager.LoadConfigurationFile<BedFindParametersType>(($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
+            PeripheralParameters = ConfigurationFileManager.LoadConfigurationFile<PeripheralParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.PERIPHERALS_PARAMS}"));
+            CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CANISTER_PARAMS}"));
+        }
+
+        #endregion Build
+
+        #region Sync
+
+        public void SyncAxes_Enable()
+        {
+
+        }
+
+        public void SyncAxes_Disable()
+        {
+
+        }
+
+        public void SyncAxes_Home()
+        {
+
+        }
+
+        public void SyncAxes_Reset()
+        {
+
+        }
+
+        public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
+        {
+
+        }
+
+        public void SyncAxes_Abort()
+        {
+
+        }
+
+        protected bool SyncAxes_WaitDeSync()
+        {
+            return false;
+        }
+
+        #endregion Sync
+
+        #region Calibrate
+
+        public override void AbortCalibrationRoutine()
+        {
+            _mre.Reset();
+
+            // Reset position limits if aborted.
+            SetDefaultLimits();
+
+            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T0, false);
+            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T1, false);
+            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, false);
+        }
+
+        public void StartTouchRoutine(int toolHead = -1)
+        {
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            // If the tool head is not in touch mode, exit out. 
+            //if(ToolHeadMode_Reg != ToolHeadMode.TOUCH_MODE)
+            //{
+            //    Logger.WriteLine("Toolhead not in Touch Mode!");
+            //    return;
+            //}
+            Logger.WriteLine($"Starting Touch Routine");
+            Z0.Enable();
+            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        public double GetTouchSample(int toolHead = -1)
+        {
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));// + currentToolhead.TriggerDistance;
+        }
+
+        public void StartCalibrationTouchRoutine()
+        {
+            Logger.WriteLine($"Starting Touch Routine");
+            // If the tool head is not in touch mode, exit out. 
+            //if (ToolHeadMode_Reg != ToolHeadMode.TOUCH_MODE)
+            //{
+            //    Logger.WriteLine("Toolhead not in Touch Mode!");
+            //    return;
+            //}
+            Z0.Enable();
+            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+
+        public bool GetIsTouchActive(int toolHead = -1)
+        {
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            return Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
+        }
+
+        public double GetCalibrationTouchSample()
+        {
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
+        }
+
+        public TriggerSourceType GetCalibrationTouchSource()
+        {
+            return (TriggerSourceType)(object)Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL);
+        }
+
+        public void StartABL()
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public void ApplyZOffsets(double z_offsets)
+        {
+            //AxisConfiguration AxisParameters = new AxisConfiguration();
+            string ZParamsFP = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}{HSEFileNames.Z0}";
+            AxisConfiguration Zconfiguration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(ZParamsFP));
+
+            //Update Machine Parameters
+            _currentToolhead.Z.HomePosition += Math.Round(z_offsets, 3);
+            double newZmaxLimt = Math.Round(_currentToolhead.Z.HomePosition + ProductParameters.ZMaxLimitOffset, 0); // Set Z max limit to ZHome + 1mm.
+            _currentToolhead.Z.SetPositionLimits(_currentToolhead.Z.MinPositionLimit, newZmaxLimt);
+
+            Zconfiguration.HomePosition = _currentToolhead.Z.HomePosition;
+            Zconfiguration.MaxPositionLimit = newZmaxLimt;
+
+            // serialize JSON directly to a file
+
+            File.WriteAllText(ZParamsFP, JsonConvert.SerializeObject(Zconfiguration, Formatting.Indented));
+
+            // Update limits
+            SetDefaultLimits();
+
+            _currentToolhead.Z.Disable();
+            _currentToolhead.Z.SetPosition(_currentToolhead.Z.Position + z_offsets);
+            _currentToolhead.Z.Enable();
+        }
+
+        /// <summary>
+        /// Does a single touch in center of bed to update Z zero, home position and limits.
+        /// </summary>
+        public void ZHomeRoughTouch()
+        {
+            if (zWasManuallyZeroed)
+            {
+                Logger.WriteLine("You must home before performing Find Z Zero because you manually zeroed the bed.");
+                return;
+            }
+
+            _mre.Set();
+            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode.TOUCH_MODE);
+
+            Logger.WriteLine($"Tool now in touch mode");
+
+            _currentToolhead.X.Enable();
+            _currentToolhead.Y.Enable();
+            _currentToolhead.Z.Enable();
+
+            Logger.WriteLine($"X, Y, and Z motors enabled");
+
+            // heat hozzle to reference temp to account for thermal expansion
+            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.Enable();
+            _toolHeads[0]._extruder.Disable();
+
+            Logger.WriteLine($"Tool heating up");
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mre.WaitOne(100))
+                    return;
+            }
+
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+
+            Logger.WriteLine($"Topo Disabled");
+
+            // Open up negative position limit on Z axis during ABL.
+            _currentToolhead.Z.SetPositionLimits(BedFindParameters.RoughTouchMinZ, _currentToolhead.Z.MaxPositionLimit);
+
+            // Move to Z start postion
+            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: UserParameters.ZSpeed);
+            while (_currentToolhead.Z.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Move to XY start postion
+            _currentToolhead.X.MoveAbsolute(position: BedFindParameters.RoughTouch_X_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: BedFindParameters.RoughTouch_Y_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
+
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            if (ActiveToolHeadTrigger)
+            {
+                Logger.WriteLine("Sensor is already pressed please check the system");
+                return;
+            }
+
+            Logger.WriteLine($"Starting Touch Routine");
+
+            // Sets the fast and slow speeds on the controller registers.
+            StartTouchRoutine();
+
+            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+
+                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+            }
+
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            double sample = GetTouchSample() + _currentToolhead.TriggerDistance;
+
+            _currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);// UserParameters.ZSpeed);
+            while (_currentToolhead.Z.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            if (Math.Abs(sample) > BedFindParameters.MaxZOffsetLimit)
+            {
+                AbortCalibrationRoutine();
+                string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
+                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT, message));
+
+                return;
+            }
+
+            // Apply the offset
+            double zOffsets = -sample;
+            ApplyZOffsets(zOffsets);
+        }
+
+        public override void BedMapping(int toolHead = 0)
+        {
+            SetToolhead((HSE_ToolHeadID)toolHead, ToolHeadMode.TOUCH_MODE);
+
+            base.BedMapping(toolHead);
+        }
+
+        // JJF -- This method is called as abstract in the core
+        public override void TopoDataWrite(int toolHead = 0)
+        {
+            // All code is generic  except for the configFilePath and the HSEFileNames
+            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
+
+            // Deserialize Json to read any updated map values.
+            BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
+
+            ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
+            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX);
+
+            ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
+            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
+            ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];
+            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY);
+
+            ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
+            ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsZAxis.StartPos = 0;
+            ErrMapInptsZAxis.NumberOfRows = 2;
+            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
+
+            List<float[]> headMap;
+
+            // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
+            if (toolHead == 0)
+                headMap = currentBedFindParams.BedMapResultsH0;
+            else if (toolHead == 1)
+                headMap = currentBedFindParams.BedMapResultsH1;
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+
+            // Account for the second layer of the grid with the size of the array.
+            double[] planarGrid = new double[headMap.Count];
+
+            // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
+            int ii = 0;
+            foreach (float[] point in headMap)
+            {
+                // Store only the Z value in the grid.
+                planarGrid[ii] = point[2];
+                ii++;
+            }
+
+
+            // Send the grid values to the controller. 
+            // int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
+            if (errMapWriteState == 0)
+                Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapWriteState == 1)
+                Logger.WriteLine("All values for error map were not properly defined.");
+            if (errMapWriteState == 2)
+                Logger.WriteLine("Axis still in motion when trying to write parameters.");
+        }
+
+        public (double, double, double) OffsetsAutoCalibrationRoutine()
+        {
+            _mre.Set();
+
+            try
+            {
+                // Load X starts for limits (do we still need these?)
+                double startX0 = CalibrationParameters.T0StartX;
+                double startX1 = CalibrationParameters.T1StartX;
+
+                double xT0, yT0, zT0;
+                double xT1, yT1, zT1;
+
+                // Start stopwatch so we can time calibration routine
+                Stopwatch sw = new Stopwatch();
+                sw.Start();
+
+                resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
+
+                _totalHeadsCalibrating = 2;
+                _currentProbeSample = 0;
+                _currentCalibrationStage = 0;
+                _currentHeadCalibrating = 0;
+                OnRaiseCalibrationProgressUpdate();
+
+                // Move Z down to safe distance to avoid crashing
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+
+                // Wait for Z movement to finish
+                while (CurrentToolHead.Z.IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                // Park Head in X&Y 
+                Console.WriteLine("Parking Heads");
+                CurrentToolHead.X.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+                CurrentToolHead.Y.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+
+                // Wait for park X&Y movement to finish
+                while (CurrentToolHead.IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                // Preheat T0 to reference temp to account for thermal expansion
+                Console.WriteLine("Heating T0");
+                _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[0]._heater.Enable();
+                _toolHeads[0]._extruder.Disable();
+
+                // Set T0 to touch mode 
+                Console.WriteLine($"Setting T0 to TOUCH MODE");
+                SetToolhead(HSE_ToolHeadID.T0, ToolHeadMode.TOUCH_MODE);
+
+                // Wait for T0 to reach temp
+                while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mre.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                // Run TO calibration routine
+                Console.WriteLine("Starting ToolHeadFlatAutoCalibration for T0");
+                (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
+
+                // This was manually found and accounts for the trigger deflection distance and an average bed squishiness. Should be found for different bed surfaces.
+                double deflectionConstant = .06;
+
+                // T0 routine done
+                Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
+
+                // Run T0 lock trigger distance routine
+                Console.WriteLine($"Starting TriggerDistanceCalibration for T0");
+                double lockAndTrigMinZ = CalibrationParameters.minZ;
+                if ((!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0)) && (xT0 != -1 && yT0 != -1 && zT0 != -1))
+                {
+                    double T0TriggerDistance = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
+                    Logger.WriteLine("T0 Trigger Distance: " + T0TriggerDistance.ToString());
+                    if (T0TriggerDistance <= 0 || double.IsNaN(T0TriggerDistance))
+                    {
+                        Logger.WriteLine("T0 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
+                        return (-1, -1, -1);
+                    }
+                    double fullTriggerOffset = T0TriggerDistance + deflectionConstant;
+                    _toolHeads[0].TriggerDistance = fullTriggerOffset;
+                    SaveTriggerDistance(0, fullTriggerOffset);
+                    SaveStartingCenter(0, (xT0, yT0, (zT0 + fullTriggerOffset)));
+                }
+
+                // Disable T0 heater to avoid degredation of material
+                _toolHeads[0]._heater.Disable();
+
+                // Wait for T0 to cool before moving to T1
+                if (!_mre.WaitOne(100))
+                {
+                    Logger.WriteLine("Aborting");
+                    return (-1, -1, -1);
+                }
+
+
+                // Start prepping T1 for cal routine
+                _currentHeadCalibrating = 1;
+
+                // Heat T1 to reference temp to account for thermal expansion
+                Console.WriteLine("Heating T1");
+                _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp1);
+                _toolHeads[1]._heater.Enable();
+                _toolHeads[1]._extruder.Disable();
+
+                // Move down to safe Z distance
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+
+                // Wait for Z movement to finish
+                while (CurrentToolHead.Z.IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                // Set T1 to touch mode 
+                Console.WriteLine($"Setting T1 to TOUCH MODE");
+                SetToolhead(HSE_ToolHeadID.T1, ToolHeadMode.TOUCH_MODE);
+
+                // Wait for T1 to reach temp
+                while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1]._heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mre.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                // Run T1 calibration routine
+                Console.WriteLine($"Starting ToolHeadFlatAutoCalibration for T1");
+                (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+
+                // Run T1 lock trigger distance routine
+                Console.WriteLine($"Starting TriggerDistanceCalibration for T1");
+                if ((!double.IsNaN(xT1) && !double.IsNaN(yT1) && !double.IsNaN(zT1)) && (xT1 != -1 && yT1 != -1 && zT1 != -1))
+                {
+                    double T1TriggerDistance = TriggerDistanceCalibration((xT1, yT1, zT1 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 1);
+                    Logger.WriteLine("T1 Trigger Distance: " + T1TriggerDistance.ToString());
+                    if (T1TriggerDistance <= 0 || double.IsNaN(T1TriggerDistance))
+                    {
+                        Logger.WriteLine("T1 Trigger Distance was calculated as less than 0 or NAN. Exiting Cal routine.");
+                        return (-1, -1, -1);
+                    }
+
+                    double fullTriggerOffset = T1TriggerDistance + deflectionConstant;
+                    _toolHeads[1].TriggerDistance = fullTriggerOffset;
+                    SaveTriggerDistance(1, fullTriggerOffset);
+                    SaveStartingCenter(1, (xT1, yT1, (zT1 + fullTriggerOffset)));
+                }
+
+                // Disable T1 heater to avoid degredation of material
+                _toolHeads[1]._heater.Disable();
+
+                // Wait for heater to cool
+                if (!_mre.WaitOne(100))
+                {
+                    Logger.WriteLine("Aborting");
+                    return (-1, -1, -1);
+                }
+
+                // Move Z down to safe distance to avoid crashing
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+
+                // Wait for Z movement to finish
+                while (CurrentToolHead.Z.IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                // Park Head in X&Y 
+                Console.WriteLine("Routine over, parking head");
+                CurrentToolHead.X.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+                CurrentToolHead.Y.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+
+                // Wait for park X&Y movement to finish
+                while (CurrentToolHead.IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                        return (-1, -1, -1);
+                }
+
+                // Stop timer, routine done
+                sw.Stop();
+
+                // Print offset results of calibration routine
+                Console.WriteLine("Centers:");
+                Console.WriteLine($"T0: {xT0:F3} {yT0:F3} {zT0:F3}");
+                Console.WriteLine($"T1: {xT1:F3} {yT1:F3} {zT1:F3}");
+                Console.WriteLine("Offsets (T1 - T0):");
+                Console.WriteLine($"x: {xT1 - xT0}");
+                Console.WriteLine($"y: {yT1 - yT0}");
+                Console.WriteLine($"z: {zT1 - zT0}");
+                Console.WriteLine($"Time to calibrate: {sw.Elapsed:g}");
+
+                resultsDir = "";
+
+                // Return offsets
+                // Saves offsets to variable used by Gcode converter and configs
+                (double, double, double) T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
+                _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0 };
+                SaveOffsets(T1Offsets);
+                ; return T1Offsets;
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine($"{ex}");
+                Logger.WriteLine("Error");
+                return (-1, -1, -1);
+            }
+        }
+
+        /// <summary>
+        /// Save the trigger distance found by the trigger distance calibration routine
+        /// </summary>
+        /// <param name="toolhead"></param>
+        /// <param name="triggerDistance"></param>
+        public void SaveTriggerDistance(int toolhead, double triggerDistance)
+        {
+            string configPath = $"{configFilePath}{HSEFileNames.MACHINE_PARAMS}";
+
+            MachineParametersType machineParameters = ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(configPath);
+
+            Console.WriteLine(configPath);
+
+            switch (toolhead)
+            {
+                case 0:
+                    machineParameters.TriggerDistance_T0 = triggerDistance;
+                    break;
+                case 1:
+                    machineParameters.TriggerDistance_T1 = triggerDistance;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(machineParameters, Formatting.Indented));
+        }
+
+        /// <summary>
+        /// Save the center found by the offset calibration routine
+        /// </summary>
+        /// <param name="toolhead"></param>
+        /// <param name="center"></param>
+        public void SaveStartingCenter(int toolhead, (double, double, double) center)
+        {
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}";
+
+            CalibrationParametersType calibrationConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(configPath);
+
+            switch (toolhead)
+            {
+                case 0:
+                    calibrationConfig.T0StartX = center.Item1;
+                    calibrationConfig.T0StartY = center.Item2;
+                    calibrationConfig.T0StartZ = center.Item3;
+                    break;
+                case 1:
+                    calibrationConfig.T1StartX = center.Item1;
+                    calibrationConfig.T1StartY = center.Item2;
+                    calibrationConfig.T1StartZ = center.Item3;
+                    break;
+                default:
+                    break;
+            }
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(calibrationConfig, Formatting.Indented));
+        }
+
+        /// <summary>
+        /// Probe space in a n*
+        /// </summary>
+        /// <param name="startCord">Initial coordinates for probe</param>
+        /// <param name="increments">Tuple for x and y increment distance</param>
+        /// <param name="nxn">Tuple for the number of probes in x and y</param>
+        /// <param name="nSamples">integer for how many sample probes to take at each location and average</param>
+        /// <param name="minZ">distance to end probe and return min height</param>
+        /// <param name="toolHead">toolhead to perform probe on</param>
+        /// <param name="dumpToCsv">if specified, a csv will be output to the LoggingData folder with the formatted data</param>
+        /// <param name="filenamePrefix">a string which will be prepended to csv filename</param>
+        /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
+        public GridProbeResult GridProbe((double, double, double) startCord,
+            (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
+            bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
+        {
+            (double startX, double startY, double startZ) = startCord;
+            (double incX, double incY) = increments;
+            (int numX, int numY) = nxn;
+
+            List<(double, double, double, TriggerSourceType)> rawSamples = new List<(double, double, double, TriggerSourceType)>();
+            List<(double, double, double, TriggerSourceType)> avgSamples = new List<(double, double, double, TriggerSourceType)>();
+
+            Matrix<double> samples = new DenseMatrix(numY, numX);
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Grid Probe";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+            }
+
+            _mre.Set();
+
+            double safeDistance, routineZSpeed, routineXYSpeed;
+            // Set safe minimum z to bottom trigger
+            if (isBedMapping)
+            {
+                CalibrationMinZ = minZ;
+                safeDistance = BedMappingParameters.SafeDistance;
+                routineXYSpeed = BedMappingParameters.RoutineXYSpeed;
+                routineZSpeed = BedMappingParameters.RoutineZSpeed;
+            }
+            else
+            {
+                CalibrationMinZ = startZ - minZ;
+                safeDistance = CalibrationParameters.SafeDistance;
+                routineXYSpeed = CalibrationParameters.RoutineXYSpeed;
+                routineZSpeed = CalibrationParameters.RoutineZSpeed;
+            }
+
+            // If not called from bed mapping, move away in Z
+            if (!isBedMapping)
+            {
+                currentToolhead.Z.MoveRelative(Directions.POSITIVE, safeDistance,
+                routineZSpeed);
+
+                while (currentToolhead.Z.IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                        return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                }
+            }
+            else
+            {
+                // Setup information to hand to Thales
+                BedMappingPoints.Edited = true;
+                BedMappingPoints.Values.Clear();
+                BedMappingResults.Values.Clear();
+                for (int x = 0; x < numX; x++)
+                {
+                    for (int y = 0; y < numY; y++)
+                    {
+                        double xc = startX + incX * x;
+                        double yc = startY + incY * y;
+
+                        if (x % 2 != 0 && y < numY)
+                        {
+                            yc = startY + incY * (numY - y - 1);
+                        }
+
+                        BedMappingPoints.Values.Add(new GoToPoint()
+                        {
+                            X = (int)xc,
+                            Y = (int)yc,
+                            Z_Safe = (int)safeDistance,
+                            Sample = false
+                        });
+                    }
+                }
+            }
+
+            Logger.WriteLine($"Starting At: {startX} {startY}");
+
+            // Move to first X Y position
+            currentToolhead.X.MoveAbsolute(startX, routineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, routineXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+            }
+
+            Thread.Sleep(500);
+
+            // point count
+            int n = 0;
+
+            _currentProbeSample = 0;
+            _totalProbeSamples = numX * numY * nSamples;
+            OnRaiseCalibrationProgressUpdate();
+
+            // Do X points slow
+            for (int x = 0; x < numX; x++)
+            {
+                // Do Y points fast
+                for (int y = 0; y < numY; y++)
+                {
+                    // Move to safe Z
+                    currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
+
+                    while (currentToolhead._z.IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+
+                    // calculated coordinates to avoid noise from servo system
+                    double xc = startX + incX * x;
+                    double yc = startY + incY * y;
+
+                    if (x % 2 != 0 && y < numY)
+                    {
+                        yc = startY + incY * (numY - y - 1);
+                    }
+
+                    double cumsum = 0.0;
+                    TriggerSourceType source = default;
+                    // multi-sample point
+                    for (int s = 0; s < nSamples; s++)
+                    {
+                        n += 1;
+                        _currentProbeSample = n;
+                        OnRaiseCalibrationProgressUpdate();
+
+                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
+                        // Start routine
+                        StartCalibrationTouchRoutine();
+                        Console.Write("Probing");
+
+                        // Wait for routine
+                        while (!IsCalibrationTouchActive)
+                        {
+                            if (!_mre.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                            //Console.Write(".");
+                        }
+
+                        while (currentToolhead._z.IsInMotion)
+                        {
+                            if (!_mre.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+
+                        Console.WriteLine("Done");
+
+                        double sample = GetCalibrationTouchSample();
+                        source = GetCalibrationTouchSource();
+
+                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
+
+                        // add to cumulative sum
+                        cumsum += sample;
+
+                        // add to sample list
+                        rawSamples.Add((xc, yc, sample, source));
+
+                        if (x % 2 == 0)
+                        {
+
+                            samples[y, x] = sample;
+                        }
+                        else
+                        {
+                            samples[numY - y - 1, x] = sample;
+                        }
+
+                        while (currentToolhead._z.IsInMotion)
+                        {
+                            if (!_mre.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+
+                        // Move to safe Z
+                        currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
+
+                        while (currentToolhead._z.IsInMotion)
+                        {
+                            if (!_mre.WaitOne(100))
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+                    }
+
+                    if (isBedMapping)
+                    {
+                        BedMappingResults.Values.Add(new Point3D()
+                        {
+                            X = xc,
+                            Y = yc,
+                            Z = rawSamples.Last().Item3 + currentToolhead.TriggerDistance
+                        });
+
+                        BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
+                    }
+
+                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
+
+                    // Don't shift on last point
+                    if (y < (numY - 1))
+                    {
+                        // Zigzag for minimal horizontal movement between points
+                        currentToolhead.Y.MoveRelative(x % 2 == 0 ? Directions.POSITIVE : Directions.NEGATIVE,
+                            incY, routineXYSpeed);
+                    }
+
+                    while (currentToolhead.IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+                }
+
+                bool skipLastXMove = ((numX - x) <= 1);  //inPlanarization &&
+                if (!skipLastXMove)
+                {
+                    // Move to next X row
+                    currentToolhead.X.MoveRelative(Directions.POSITIVE, incX,
+                        routineXYSpeed);
+
+                    while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+                }
+            }
+
+            BedMappingResults.Edited = true;
+
+            StringWriter results = new StringWriter();
+
+            results.WriteLine("Results:");
+            foreach ((double px, double py, double pz, TriggerSourceType s) in avgSamples)
+            {
+                results.WriteLine($"{px:F3},{py:F3},{pz:F3},{s}");
+            }
+
+            Logger.WriteLine(results.ToString());
+
+            if (dumpToCsv)
+            {
+                Directory.CreateDirectory($@"C:\Essentium\LoggingData\{resultsDir}");
+                string logPath = Path.Combine($@"C:\Essentium\LoggingData\{resultsDir}", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
+
+                using (StreamWriter outputFile = new StreamWriter(logPath, true))
+                {
+                    outputFile.WriteLine("x,y,z,s");
+                    foreach ((double px, double py, double pz, TriggerSourceType s) in avgSamples)
+                    {
+                        outputFile.WriteLine($"{px:F3},{py:F3},{pz:F3},{(int)s}");
+                    }
+                }
+            }
+
+            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
+        }
+
+        /// <summary>
+        /// Perform a calibration using a flat calibration sensor
+        /// </summary>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibration(int toolHead = -1)
+        {
+            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
+
+            double startX;
+            double startY;
+            double startZ;
+
+            if (toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+
+            double inc = CalibrationParameters.FlatIncrement;
+            int n = CalibrationParameters.FlatN;
+
+            double minZ = CalibrationParameters.minZ;
+            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
+
+            return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
+        }
+
+        /// <summary>
+        /// Perform a calibration using a flat calibration sensor
+        /// </summary>
+        /// <param name="startCord">triplet tuple for starting point coordinate (center button)</param>
+        /// <param name="increment">distance between probes</param>
+        /// <param name="n">number of points to probe</param>
+        /// <param name="sensorDiameter">temperature to set hozzle to during calibration</param>
+        /// <param name="minZ">optional parameter specifying the minimum Z height to probe to</param>
+        /// <param name="toolHead">optional parameter specifying toolhead, defaults to current</param>
+        /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
+        public (double, double, double) ToolHeadFlatAutoCalibration((double, double, double) startCord, double increment, int n, double sensorDiameter, double minZ = -1, int toolHead = -1)
+        {
+            (double startX, double startY, double startZ) = startCord;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            // Move Z down to a safe distance
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
+            CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+            // Wait for Z move to finish
+            while (CurrentToolHead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            // Set current tool head to touch mode. 
+            Console.WriteLine($"Setting tool to TOUCH MODE");
+            SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
+
+            _totalCalibrationStages = 2;
+
+            // Go to center of button
+            Console.WriteLine($"Moving to center of button");
+            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+
+            // Wait for move to finish
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            CalibrationMinZ = 0;
+
+            // Calibrate current toolhead
+            Console.WriteLine($"Starting StartCalibrationTouchRoutine");
+            StartCalibrationTouchRoutine();
+            Console.Write("Finding StartZ");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mre.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            Console.WriteLine("Done");
+
+            double sample = GetCalibrationTouchSample();
+            TriggerSourceType source = GetCalibrationTouchSource();
+            double newStartZ = startZ;
+
+            if (source.HasFlag(TriggerSourceType.SOURCE_CALIBRATION))
+            {
+                newStartZ = Math.Round(sample + 0.5, 1);
+
+                Console.WriteLine($"Hit Cal Button: Old StartZ: {startZ} New StartZ {newStartZ}");
+
+                startZ = newStartZ;
+            }
+            else
+            {
+                newStartZ = Math.Round(sample + currentToolhead.TriggerDistance + 1.1, 1);
+
+                Console.WriteLine($"Hit {source}: Old StartZ: {startZ} New StartZ {newStartZ}");
+
+                startZ = newStartZ;
+            }
+
+            Console.WriteLine($"Start XY probing");
+            // X linear probe
+            _currentCalibrationStage = 0;
+
+            // Writing MinZ to be slim to avoid angled hozzle contact. 
+            minZ = CalibrationParameters.minZ;
+
+            List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
+            if (!_mre.WaitOne(100))
+                return (-1, -1, -1);
+
+            // Y linear probe
+            _currentCalibrationStage = 1;
+
+            List<(double, double, double, TriggerSourceType)> yResult = GridProbe((startX, startY - sensorDiameter, startZ), (0, increment), (1, n), 1, minZ, toolHead, true, "Y").ProbeList;
+            if (!_mre.WaitOne(100))
+                return (-1, -1, -1);
+
+            // Calculate results
+            double xMaxZ = xResult.Select(p => p.Item3).Max();
+            double yMaxZ = yResult.Select(p => p.Item3).Max();
+            double maxSample = Math.Max(xMaxZ, yMaxZ);
+
+            double xc, yc;
+
+            //Search for edges
+            List<(double, double, double, TriggerSourceType)> xButtonProbes = xResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
+            List<(double, double, double, TriggerSourceType)> yButtonProbes = yResult.Where(p => p.Item4.HasFlag(TriggerSourceType.SOURCE_CALIBRATION)).ToList();
+
+            if (xButtonProbes.Count >= 2 && yButtonProbes.Count >= 2)
+            {
+                double xWidth = xButtonProbes.Select(p => p.Item1).Max() - xButtonProbes.Select(p => p.Item1).Min();
+                xc = xButtonProbes.Select(p => p.Item1).Min() + xWidth / 2.0;
+
+                double yWidth = yButtonProbes.Select(p => p.Item2).Max() - yButtonProbes.Select(p => p.Item2).Min();
+                yc = yButtonProbes.Select(p => p.Item2).Min() + yWidth / 2.0;
+            }
+            else
+            {
+                Logger.WriteLine("Calibration Failed to find sensor edge");
+                xc = double.NaN;
+                yc = double.NaN;
+            }
+
+            // Move Z down to safe distance
+            Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+
+            // Wait for Z move to finish
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return (-1, -1, -1);
+            }
+
+            return (xc, yc, maxSample);
+        }
+
+        public double TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
+        {
+            _mre.Set();
+
+            (double startX, double startY, double startZ) = startCord;
+
+            CalibrationMinZ = startZ + minZ;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Set current tool head to print mode. 
+            Console.WriteLine($"Set tool to PRINT MODE");
+            SetToolhead(currentToolhead.ID, ToolHeadMode.PRINT_MODE);
+
+            // heat hozzle to reference temp to account for thermal expansion
+            Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
+            currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
+            currentToolhead._heater.Enable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Disable Extruder
+            currentToolhead.Extruder.Disable();
+
+            // Moze to start XYZ over button
+            Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
+            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine($"Moving Z to start position {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Start CalTouch
+            Console.WriteLine("Start CalTouch in PRINT MODE");
+            StartCalibrationTouchRoutine();
+            Console.WriteLine("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Done");
+
+            Thread.Sleep(50);
+
+            double calSample = GetCalibrationTouchSample();
+            TriggerSourceType source = GetCalibrationTouchSource();
+
+            // Move Z to safe distance
+            Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationParameters.SafeZ:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            //_currentToolhead.TriggerDistance = 0;
+
+            // Set current tool head to touch mode.
+            Console.WriteLine($"Set tool to TOUCH MODE");
+            SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
+
+            Console.WriteLine($"Move Z to start position {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Start CalTouch
+            Console.WriteLine("Start CalTouch in TOUCH MODE");
+            StartCalibrationTouchRoutine();
+            Console.WriteLine("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Done");
+
+            Thread.Sleep(50);
+
+            double touchCalSample = GetCalibrationTouchSample();
+            TriggerSourceType touchSource = GetCalibrationTouchSource();
+
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
+            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            // Wait for Z move to finish
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {calSample - touchCalSample:F3} : {Enum.GetName(typeof(TriggerSourceType), source)}");
+
+            // Save results
+            return calSample - touchCalSample;
+        }
+
+        public double LockDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
+        {
+            _mre.Set();
+
+            (double startX, double startY, double startZ) = startCord;
+
+            CalibrationMinZ = startZ + minZ;
+
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            // Set current tool head to print mode. 
+            SetToolhead(currentToolhead.ID, ToolHeadMode.PRINT_MODE);
+
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeZ:F2}");
+            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+
+            // Wait for Z move to finish
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Park
+            Console.WriteLine("Parking Heads");
+            CurrentToolHead.X.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+            CurrentToolHead.Y.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+
+            // Wait for park move to finish
+            while (_toolHeads.Any(t => t.IsInMotion))
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // heat hozzle to reference temp to account for thermal expansion
+            Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
+            currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
+            currentToolhead._heater.Enable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            currentToolhead.Extruder.Disable();
+
+            // Move tool to center of button
+            Console.WriteLine($"Moving head to start {startX:F2} {startY:F2}");
+            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+
+            // Wait for move to finish
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Move Z down
+            Console.WriteLine($"Moving Z to start {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            // Wait for Z move to finish
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Start probe 
+            Console.WriteLine("Start Cal Probe");
+            StartCalibrationTouchRoutine();
+            Console.Write("Probing");
+
+            // Wait for routine to run
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Done");
+
+            Thread.Sleep(50);
+
+            double printModeSample = GetCalibrationTouchSample();
+            TriggerSourceType source_PrintMode = GetCalibrationTouchSource();
+
+            _currentToolhead.TriggerDistance = 0;
+
+            Console.WriteLine($"Moving Z to start {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Set current tool head to touch mode. 
+            SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
+
+            // Start cal routine
+            Console.WriteLine("Start ZPrime Probe");
+            StartCalibrationTouchRoutine();
+            Console.Write("Probing");
+
+            // Wait for routine
+            while (!IsCalibrationTouchActive)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            while (currentToolhead._z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Done");
+
+            Thread.Sleep(50);
+
+            double touchModeSample = GetCalibrationTouchSample();
+            TriggerSourceType source_TouchMode = GetCalibrationTouchSource();
+
+            SetDefaultLimits();
+
+            Console.WriteLine($"Moving Z to start {startZ:F3}");
+            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Move Z to safe distance
+            Console.WriteLine($"Moving Z Down by {BedFindParameters.BedLevelingZSafeDistance:F2}");
+            currentToolhead.Z.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+
+            while (currentToolhead.Z.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            Console.WriteLine("Parking Heads");
+            CurrentToolHead.X.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+            CurrentToolHead.Y.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+
+            while (_toolHeads.Any(t => t.IsInMotion))
+            {
+                if (!_mre.WaitOne(100))
+                    return double.NaN;
+            }
+
+            double lockOffset = printModeSample - touchModeSample;
+            Console.WriteLine($"Lock Distance Calibration Done: {printModeSample:F3} - {touchModeSample:F3} = {lockOffset:F3} TouchMode Source: {Enum.GetName(typeof(TriggerSourceType), source_TouchMode)} PrintMode Source: {Enum.GetName(typeof(TriggerSourceType), source_PrintMode)}");
+
+            return lockOffset;
+        }
+
+        public double TriggerDistanceCalibration(int toolHead = -1)
+        {
+            double startX;
+            double startY;
+            double startZ;
+
+            int _toolHead = toolHead;
+
+            if (_toolHead < 0)
+                _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
+
+            if (_toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.minZ, _toolHead);
+        }
+
+        public double LockDistanceCalibration(int toolHead = -1)
+        {
+            double startX;
+            double startY;
+            double startZ;
+
+            int _toolHead = toolHead;
+
+            if (_toolHead < 0)
+                _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
+
+            if (_toolHead == 0)
+            {
+                startX = CalibrationParameters.T0StartX;
+                startY = CalibrationParameters.T0StartY;
+                startZ = CalibrationParameters.T0StartZ;
+            }
+            else
+            {
+                startX = CalibrationParameters.T1StartX;
+                startY = CalibrationParameters.T1StartY;
+                startZ = CalibrationParameters.T1StartZ;
+            }
+            return LockDistanceCalibration((startX, startY, startZ), CalibrationParameters.minZ, _toolHead);
+        }
+
+        public void SaveOffsets((double, double, double) offsets)
+        {
+
+            // serialize JSON directly to a file
+            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
+
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+
+            toolHeadConfig.Offset_X = offsets.Item1;
+            toolHeadConfig.Offset_Y = offsets.Item2;
+            toolHeadConfig.Offset_Z = offsets.Item3;
+
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
+
+        }
+
+        #endregion Calibrate
+
+        #region Segments
+
+        public void StartCNC()
+        {
+            // Could be on Core but probably we need to pass the CNC as a parameter to avoid calling the controller 101, this is probably needed for Independent mode
+
+            SetToolhead((HSE_ToolHeadID)_currentToolhead.ID, ToolHeadMode.PRINT_MODE);
+            IsPrintPaused = false;
+            // File Conversion
+            Logger.WriteLine("Converting Gcode...");
+            string fileToProcess = Path.Combine(FileDirectory, FileName);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CNCParameters, MachineParameters, 50);
+
+            // Buffer Preparation
+            Controller101.CNCA.Clear();
+            Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            Logger.WriteLine($"Initial Buffer size: {CNCFreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
+            _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
+
+            Logger.WriteLine($"Downloading Segments...");
+            FillBuffer(ProductParameters.ComputerBufferSize);
+            Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+
+            _toolHeads.ForEach(t => t._extruder.RptWait = CNCParameters.ToolSwapDitherWait);
+            
+            Controller101.CNCA.Start();
+        }
+
+        public void RestartCNC()
+        {
+            PopPrintState();
+            PauseCNC();
+
+            IsPrintPaused = false;
+
+            // Buffer Preparation (without clear)
+            Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            _toolHeads.ForEach(t => t._extruder.Enable());
+            //_toolHeads.ForEach(t => t._extruder.ResetJamCounter());
+            Controller101.CNCA.Start();
+
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                t._extruder.PopRegisters(usePTP: false);
+            }
+
+            Thread.Sleep(200);
+
+            UnPauseCNC();
+        }
+
+        public void ReloadOffsets()
+        {
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            _toolHeads[1].Offsets = new[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
+        }
+
+        public void AbortCNC()
+        {
+            Controller101.CNCA.Abort();
+        }
+
+        public void StopCNC()
+        {
+            Controller101.CNCA.StopCNC();
+        }
+
+        public void PauseCNC()
+        {
+            Controller101.CNCA.Pause();
+        }
+
+        public void UnPauseCNC()
+        {
+            Controller101.CNCA.Unpause();
+        }
+
+        public void DoStepCNC()
+        {
+            Controller101.CNCA.DoStep();
+        }
+
+        public bool FillBuffer(int initialLoadCount = 0)
+        {
+            if (_gcodeSegmentStreamer.SegmentAvailable())
+            {
+                try
+                {
+                    int counter = 0;
+                    //TODO: Move Constants to AgitoParameters
+                    List<CNCSegment> subSegments = new List<CNCSegment>();
+                    int freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                    int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                    int initialFreeMemory = initialLoadCount > 0 ? freeMemory : 0;
+
+                    while (freeMemory > (initialFreeMemory - initialLoadCount + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
+                    {
+                        if (IsAborted || IsPrintPaused)
+                            break;
+                        int usedMemory = 0;
+                        while (usedMemory < (freeMemory - nextMemory) &&
+                               ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
+                               _gcodeSegmentStreamer.SegmentAvailable())
+                        {
+                            CNCSegment seg = _gcodeSegmentStreamer.GetSegment();
+                            subSegments.Add(seg);
+                            usedMemory += seg.Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                            if (_gcodeSegmentStreamer.SegmentAvailable())
+                                nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
+                                             AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                        }
+
+                        if (subSegments.Count > 0)
+                        {
+                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoParameters.DisableBulkSegments);
+                            subSegments.Clear();
+                        }
+
+                        if (_gcodeSegmentStreamer.SegmentAvailable())
+                            nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
+                                         AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                        freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                        if (counter++ > 100)
+                        {
+                            counter = 0;
+                            Logger.WriteLine(
+                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+                        }
+                        Thread.Sleep(1);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"Error downloading segments: \n{ex.Message}");
+                }
+            }
+
+            return _gcodeSegmentStreamer.SegmentAvailable();
+        }
+
+        public void PushPrintState()
+        {
+            // Save toolhead position
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                _axesPrintPositions.Enqueue(t.X.Position);
+                _axesPrintPositions.Enqueue(t.Y.Position);
+                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.getId()));
+                t._extruder.PushRegisters();
+            }
+
+            // Save bed position
+            _axesPrintPositions.Enqueue(Z0.Position);
+        }
+
+        public void PopPrintState()
+        {
+            // Do XY motions first
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                double xPos = _axesPrintPositions.Dequeue();
+                double yPos = _axesPrintPositions.Dequeue();
+                double hSet = _axesPrintPositions.Dequeue();
+
+                // Heat up
+                t._heater.SetTemp(hSet);
+
+                // Move
+                t.X.MoveAbsolute(xPos, XYSpeed);
+                t.Y.MoveAbsolute(yPos, XYSpeed);
+            }
+
+            // Wait for everything
+            foreach (AgitoToolhead t in _toolHeads)
+            {
+                SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.getId()), 60 * 1000);
+            }
+
+            // Do Z motion last
+            Z0.MoveAbsolute(_axesPrintPositions.Dequeue(), ZSpeed);
+            SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
+        }
+
+        #endregion Segments
+
+        #region Other
+
+        public override dynamic GetStatus()
+        {
+            IStatusHandler status = StatusHandler;
+            IToolHeadStatus statusToolHead = StatusHandler.ToolHeadStatusList[ActiveToolHeadId];
+            ICNCStatus statusCNC = StatusHandler.CNCStatus;
+
+            // start stopwatch on first poll
+            if (!trendStopWatch.IsRunning)
+                trendStopWatch.Start();
+
+            long ts = trendStopWatch.ElapsedTicks;
+            PrinterStatus im = new PrinterStatus()
+            {
+                lightOnOff = false,
+                AbIndex = 0,
+                AblTouchSensor = StatusHandler.SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
+                ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
+                ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
+                AutoBedLevelIterations = null,
+                AutoBedLevelPoints = null,
+                Axe1Warnings = 0,
+                Axe2Warnings = 0,
+                Axe3Warnings = 0,
+                Axe4Warnings = 0,
+                Axe5Warnings = 0,
+                Axe6Warnings = 0,
+                Axe7Warnings = 0,
+                AxeEStatus = 0,
+                AxeHStatus = 0,
+                AxeXStatus = 0,
+                AxeYStatus = 0,
+                AxeZ1Status = 0,
+                AxeZ2Status = 0,
+                AxeZ3Status = 0,
+                BedPlanarizationPoints = null,
+                BedPlanarizationResult = null,
+                BedRequest = false,
+                BedTarget = 0,
+                BlPointsFn = "",
+                CoolDownTime = 6, // S model cooldown
+                //DecayHeight = 0,
+                DemandPathVelocity = 0,
+                DoorPolarity = false,
+                //ElapsedPrintingTime = 0,
+                Enable = false, // should likely get filled by state machine
+                EnableTopo = false,
+                Error = new ErrorInformation(), // no errors
+                FanDuty = statusToolHead.PartFanDuty.Value,
+                //FirstLayerOffset = 0,
+                Hozzle = statusToolHead.HEnable.Value == ON_OFF.ON,
+                //HozzleCTE = 0,
+                HozzleCte = 0,
+                HozzleTargetTemperature = statusToolHead.HTargetTemperature.Value,
+                HozzleTemperature = statusToolHead.HTemperature.Value,
+                HozzleTemperatureRef = statusToolHead.HTargetTemperature.Value,
+                InPhaseX = true, // we aren't out of phase
+                IOBoardStatus = null,
+                Ir1Request = false,
+                Ir1Target = 0,
+                Ir2Request = false,
+                Ir2Target = 0,
+                IR2Valid = false,
+                JogDistanceE = EDistance,
+                JogDistanceXY = XYDistance,
+                JogDistanceZ = ZDistance,
+                JogMaxVelocityE = 250, // TODO: load from config
+                JogMaxVelocityXY = 100, // TODO: load from config
+                JogMaxVelocityZ = 100, // TODO: load from config
+                JogVelocityE = ESpeed,
+                JogVelocityXY = XYSpeed,
+                JogVelocityZ = ZSpeed,
+                MidasVersion = "Agito",
+                Model = ModelLibrary.Printer.Enums.ModelsEnum.HT,
+                OffSet = _currentToolhead.TriggerDistance,
+                Override = FeedrateOverride,
+                PartFan = statusToolHead.PartFanEnable.Value == ON_OFF.ON,
+                Pause = IsPrintPaused,
+                PositionE = statusToolHead.PositionE.Value,
+                PositionLimits = new List<LimitValues>(new LimitValues[] {
+                    new LimitValues {
+                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
+                        MaxMeasuredValue = _currentToolhead.X.MaxPositionLimit,
+                        MinMeasuredValue = _currentToolhead.X.MinPositionLimit,
+                        MaxTargetValue = _currentToolhead.X.MaxPositionLimit,
+                        MinTargetValue = _currentToolhead.X.MinPositionLimit
+                    },
+                    new LimitValues {
+                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
+                        MaxMeasuredValue = _currentToolhead.Y.MaxPositionLimit,
+                        MinMeasuredValue = _currentToolhead.Y.MinPositionLimit,
+                        MaxTargetValue = _currentToolhead.Y.MaxPositionLimit,
+                        MinTargetValue = _currentToolhead.Y.MinPositionLimit
+                    },
+                    new LimitValues {
+                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
+                        MaxMeasuredValue = _currentToolhead.Z.MaxPositionLimit,
+                        MinMeasuredValue = _currentToolhead.Z.MinPositionLimit,
+                        MaxTargetValue = _currentToolhead.Z.MaxPositionLimit,
+                        MinTargetValue = _currentToolhead.Z.MinPositionLimit
+                    }
+                }),
+                PositionX = statusToolHead.PositionX.Value,
+                PositionY = statusToolHead.PositionY.Value,
+                PositionZ1 = statusToolHead.PositionZ.Value,
+                PrinterParameters = new ParametersConfiguration() // possibly fill this in from IProcess
+                {
+                    ExtrucionCompensation = 1,
+                    LayerCorrectionAmount = 0,
+                    ParkPositionE = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.E],
+                    ParkPositionX = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X],
+                    ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
+                    ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
+                    StandByTempetureBed = 60,
+                    StandByTempetureH1 = ActiveToolHeadId == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
+                    StandByTempetureIR1 = 20,
+                    StandByTempetureIR2 = 20,
+                    UtilityPositionX = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
+                    UtilityPositionY = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Y],
+                    UtilityPositionZ = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Z]
+                },
+                PrintFile = "",
+                ProbeDistance = 0,
+                Progress = 0,
+                SafetyDoor = false, // ?
+                SpeedMode = false, // ?
+                Status = 0,
+                SubStatus = 0, // also needs to be set in process, may not be applicable
+                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.ECurrent.Value },
+                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HCurrent.Value },
+                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTargetTemperature.Value },
+                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTemperature.Value },
+                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.PositionZ.Value },
+                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelZ.Value },
+                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelE.Value },
+                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelX.Value },
+                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelY.Value },
+                VacuumError = false,
+                VacuumOnOff = false,
+                Warnings = false,
+                ZHomeLearnedDone = true // Not sure if agito needs this anymore with the new bed level
+            };
+
+            return im;
+        }
+
+        public void SetSwapAxisParameters()
+        {
+            // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
+            SwapAxis.SwapToolHeadList[0].TouchDistance = CalibrationParameters.TouchDistance_T0;
+            SwapAxis.SwapToolHeadList[1].TouchDistance = CalibrationParameters.TouchDistance_T1;
+            SwapAxis.T0ToReference = CalibrationParameters.RefDistance_T0;
+        }
+
+        public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode)
+        {
+            StartDither();
+            Logger.WriteLine($"Changing toolhead to {toolHeadID}, {mode}");
+            switch (mode)
+            {
+                case ToolHeadMode.PRINT_MODE:
+                    SwapAxis.SwapToolHeadList[(int)toolHeadID].SetPrintMode();
+                    SwapAxis.ActiveHead = (int)toolHeadID;
+                    break;
+                case ToolHeadMode.TOUCH_MODE:
+                    SwapAxis.SwapToolHeadList[(int)toolHeadID].SetTouchMode();
+                    SwapAxis.ActiveHead = (int)toolHeadID;
+                    break;
+                default:
+                    break;
+            }
+
+
+            while (ToolHeadToggling)
+            {
+                Logger.WriteLine("Waiting for toggle to finish");
+            }
+            CurrentToolHead.Extruder.Stop();
+
+            Logger.WriteLine("Tool Swap Complete");
+        }
+
+        public bool HomeAll()
+        {
+            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            SyncAxes_Disable();
+            SyncAxes_Home();
+            Z0.Home();
+            Thread.Sleep(ProductParameters.HomeWaitZ);
+            foreach (AgitoMainAxis axis in MainAxes)
+            {
+                if (axis == Z0)
+                    continue;
+                axis.Home();
+            }
+            zWasManuallyZeroed = false;
+        }
+
+        public string ReportPrintProgress()
+        {
+            return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / " +
+                   $"Last PrintReady Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: " +
+                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / " +
+                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / " +
+                   $"Total Gcode {_gcodeTotal}";
+        }
+
+        public override void SetHomePositions()
+        {
+            //Reload MachineParameters in case ABL was performed already
+            ReloadMachineParameters();
+
+            //Set Limits
+            SetDefaultLimits();
+
+            foreach (AgitoToolhead th in _toolHeads)
+            {
+                //th._x.Disable();
+                //th._y.Disable();
+                th._x.SetPosition(th.X.HomePosition);
+                th._y.SetPosition(th.Y.HomePosition);
+                th._z.SetPosition(th.Z.HomePosition);
+                th._x.Enable();
+                th._y.Enable();
+                th._z.Enable();
+            }
+
+        }
+
+        public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
+        {
+            //EnableDynamicJogLimits = true;
+            Axis axis = this.GetAxisByAxisId(id);
+            double distance, speed;
+            switch (id)
+            {
+                case HSE_AxisID.X0:
+                case HSE_AxisID.Y0:
+                case HSE_AxisID.X1:
+                case HSE_AxisID.Y1:
+                    distance = XYDistance;
+                    speed = XYSpeed;
+                    break;
+
+                case HSE_AxisID.E0:
+                case HSE_AxisID.E1:
+                    distance = EDistance;
+                    speed = ESpeed;
+                    break;
+
+                case HSE_AxisID.Z1:
+                    distance = ZDistance;
+                    speed = ZSpeed;
+                    break;
+
+                default:
+                    distance = 0;
+                    speed = 0;
+                    break;
+            }
+
+            switch (jogType)
+            {
+                case JogType.DISTANCE:
+                    axis.MoveRelative(direction, distance, speed);
+                    break;
+
+                case JogType.VELOCITY:
+                    axis.JogVelocity(direction, speed);
+                    break;
+
+                default:
+                    break;
+            }
+        }
+
+        public string ReportExtruderRegisters(int extruderId = 0)
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
+            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
+            sb.Append($"MotionMode: {(MotionModeType)Extruders[extruderId].MotionMode} | ");
+            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
+            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
+            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
+            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Controller101_Registers.PREVIOUS_CNC_VELOCITY_E0)}");
+            return sb.ToString();
+        }
+
+        public void StartDataBack()
+        {
+
+            ConfigureLogger(Controller101);
+            Controller101.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
+            Controller101.DataLogger.LogFilePath = LogDataFilePath;
+            List<string> columnNames = new List<string> { "TimeStamp[sec]", "Logging ID",
+                "X_PosRef", "X_Pos", "X_VelRef", "X_Vel", "X_Current",
+                "Y_PosRef", "Y_Pos", "Y_VelRef", "Y_Vel", "Y_Current",
+                "Z_PosRef", "Z_Pos", "Z_VelRef", "Z_Vel", "Z_Current",
+                "E_PosRef", "E_Pos", "E_VelRef", "E_Vel", "E_Current",
+                "H0_TempRef", "H0_Temp", "T0_PartFanDuty", "T0_PartFanEnable",  "H0_Current",
+                "H1_TempRef", "H1_Temp", "T1_PartFanDuty", "T1_PartFanEnable",  "H1_Current",
+                "S_PosRef", "S_Pos", "S_VelRef", "S_Vel", "S_Current",
+                "CNC_SegmentID", "SwapState"};
+            LoggerHeader loggerHeader = new LoggerHeader
+            {
+                ColumnNames = columnNames,
+                Description = $"This file contains Axis data of: X, Y, E, Z, H0/1, CNC Segment ID, ActiveToolHead\n" +
+                $"Convertions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
+                FileName = FileName,
+                MachineID = "000",
+                Agito_Rev = Assembly.GetExecutingAssembly().GetName().Version,
+
+            };
+            Controller101.DataLogger.StartUploadTimer(loggerHeader);
+
+        }
+
+        public void StopDataBack()
+        {
+            Controller101.DataLogger.StopUploadTimer();
+        }
+
+        public void OpenDataBack()
+        {
+            Process.Start(ProductParameters.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+        }
+
+        public void SendMessagetoClearCore(string msg)
+        {
+            // Send command to load filament to clearcore. 
+            byte[] data = Encoding.ASCII.GetBytes(msg);
+            server.SendTo(data, data.Length, SocketFlags.None, RemoteEndPoint);
+        }
+
+        public bool CanisterLoad(int canisterNum, string canisterMaterial)
+        {
+            HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
+            try
+            {
+                _mre.Set();
+
+                // Check to see that the canister called to load is in the preload state. 
+                if (canisterNum == 1 && CanisterParameters.CanisterState1 != CanisterState.Preloaded)
+                {
+                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
+                    return false;
+                }
+                else if (canisterNum == 2 && CanisterParameters.CanisterState2 != CanisterState.Preloaded)
+                {
+                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
+                    return false;
+                }
+                else if (canisterNum == 3 && CanisterParameters.CanisterState3 != CanisterState.Preloaded)
+                {
+                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
+                    return false;
+                }
+                else if (canisterNum == 4 && CanisterParameters.CanisterState4 != CanisterState.Preloaded)
+                {
+                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
+                    return false;
+                }
+
+                // Writes the active canister to the ClearCore. 
+                Logger.WriteLine("Sending Active canister " + canisterNum.ToString() + "To CleareCore");
+                SendMessagetoClearCore(canisterNum.ToString());
+
+                double EPurgeVel = 5;
+                double xPurge;
+                double yPurge = 383;
+
+                // set head based on active canister
+                ToolHeadMode thMode = ToolHeadMode.PRINT_MODE;
+                if (canisterNum == 0 || canisterNum == 1)
+                {
+                    thID = HSE_ToolHeadID.T0;
+                    xPurge = 215;
+                }
+                else if (canisterNum == 2 || canisterNum == 3)
+                {
+                    thID = HSE_ToolHeadID.T1;
+                    xPurge = 268;
+                }
+                else
+                {
+                    LoadUnloadAbort(canisterNum, true, thID);
+                    return false;
+                }
+
+                // Set temp for hozzle
+                ToolHeads[(int)thID].Heater.SetTemp(280);  //decimal.ToDouble(HozzleSetTemp.Value)
+                ToolHeads[(int)thID].Heater.Enable();
+
+
+                // Move Z down before moving XY
+                double relativeZMove = 20;
+                if (ToolHeads[(int)thID].Z.Position < (ToolHeads[(int)thID].Z.HomePosition - relativeZMove))
+                {
+                    ToolHeads[(int)thID].Z.MoveRelative(Directions.POSITIVE, relativeZMove, _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed]);
+                    while (ToolHeads[(int)thID].IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                        {
+                            LoadUnloadAbort(canisterNum, true, thID);
+                            return false;
+                        }
+                    }
+                }
+
+                // Move hozzle to bucket for perge
+                double purgeXYSpeed = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed];
+                ToolHeads[(int)thID].X.MoveAbsolute(xPurge, purgeXYSpeed);
+                ToolHeads[(int)thID].Y.MoveAbsolute(yPurge, purgeXYSpeed);
+                while (ToolHeads[(int)thID].IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                    {
+                        LoadUnloadAbort(canisterNum, true, thID);
+                        return false;
+                    }
+                }
+
+                SetToolhead(thID, thMode);    // Command to swap to proper head.
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(ToolHeads[(int)thID].Heater.GetTemp() - ToolHeads[(int)thID].Heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mre.WaitOne(100))
+                    {
+                        LoadUnloadAbort(canisterNum, true, thID);
+                        return false;
+                    }
+                }
+
+                // Send command to load filament to clearcore. 
+                SendMessagetoClearCore("L");
+
+                double ELoadVel = 5;//(double)extruderUpDown.Value; 
+                                    //Start running the E axis
+                ToolHeads[(int)thID].Extruder.Stop();
+                ToolHeads[(int)thID].Extruder.SetPosition(0);
+                if (thID == HSE_ToolHeadID.T1)
+                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
+                if (thID == HSE_ToolHeadID.T0)
+                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
+
+                // Start timer for max time to complete loading filament.
+                Stopwatch stopLoadWatch = new Stopwatch();
+                stopLoadWatch.Start();
+
+                double ECurrentThreshold = .75; //0.12;
+                double ECurrentSmoothed = 0;
+                int maxTimeThreshold = 60;
+                bool filamentLoaded = false;
+                int instancesToAverage = 10;
+
+                // Check if filament was loaded for set period of time.
+                while (stopLoadWatch.Elapsed.TotalSeconds < maxTimeThreshold)
+                {
+                    // Average the raw current read to avoid peaks.
+                    for (int i = 0; i < instancesToAverage; i++)
+                    {
+                        ECurrentSmoothed += Math.Abs(StatusHandler.ToolHeadStatusList[(int)thID].ECurrent.Value);
+                        Thread.Sleep(5);
+                        if (!_mre.WaitOne(100))
+                        {
+                            LoadUnloadAbort(canisterNum, true, thID);
+                            return false;
+                        }
+                    }
+
+                    ECurrentSmoothed = ECurrentSmoothed / instancesToAverage;
+                    Logger.WriteLine("Smoothed Current: " + ECurrentSmoothed.ToString());
+
+                    // If current is higher than threshold marking load, exit loop with filamentLoaded true.
+                    if (ECurrentSmoothed > ECurrentThreshold)
+                    {
+                        filamentLoaded = true;
+                        UpdateCanisterState(canisterNum, true, true); // Update the state of the canister. 
+                        break;
+                    }
+
+                    ECurrentSmoothed = 0; //reset for average. 
+                    if (!_mre.WaitOne(100))
+                    {
+                        LoadUnloadAbort(canisterNum, true, thID);
+                        return false;
+                    }
+                }
+
+                ///////////// ----- Change this to a G12 ----------------//////////////////////
+                ///////////////////////////////////////////////////////////////////////////////
+                // If loaded set new temp and speed and start purge. TODO: figure out how we set purge temp/time/speed
+                if (filamentLoaded)
+                {
+                    int purgeTime = 30;
+                    double purgeTemp = 260; // decimal.ToDouble(HozzleSetTemp.Value)
+
+                    ToolHeads[(int)thID].Heater.SetTemp(purgeTemp);
+
+                    //Start running the E axis
+                    ToolHeads[(int)thID].Extruder.Stop();
+                    while (ToolHeads[(int)thID].Extruder.IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                        {
+                            LoadUnloadAbort(canisterNum, true, thID);
+                            Logger.WriteLine("Fillament succesfully loaded but failed during purge.");
+                            return true;
+                        }
+                    }
+                    if (thID == HSE_ToolHeadID.T1)
+                        ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
+                    if (thID == HSE_ToolHeadID.T0)
+                        ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
+
+                    Stopwatch purgeStopWatch = new Stopwatch();
+                    purgeStopWatch.Start();
+                    while (purgeStopWatch.Elapsed.TotalSeconds < purgeTime)
+                    {
+                        if (!_mre.WaitOne(100))
+                        {
+                            LoadUnloadAbort(canisterNum, true, thID);
+                            Logger.WriteLine("Fillament succesfully loaded but failed during purge.");
+                            return true;
+                        }
+                    }
+
+                    Logger.WriteLine("Fillament succesfully loaded and purged.");
+                }
+                else
+                {
+                    LoadUnloadAbort(canisterNum, true, thID);
+                    Logger.WriteLine("Fillament did NOT load correctly. Do something different...");
+                    return false;
+                }
+
+                if (filamentLoaded)
+                    return true;
+                else
+                    return false;
+                // Set temp to standby and stop extruder axis. TODO: Put this in a FUNCTION and put in all the mreReset events!
+
+            }
+            catch (Exception ex)
+            {
+                LoadUnloadAbort(canisterNum, true, thID);
+                Logger.WriteLine(ex.ToString());
+                return false;
+            }
+        }
+
+        public bool CanisterUnload(int canisterNum, string canisterMaterial)
+        {
+            HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
+
+            try
+            {
+                _mre.Set();
+
+                // Send unload canister to clear core. 
+                SendMessagetoClearCore(canisterNum.ToString());
+
+                _clearCoreMsg = ""; // Reset CC message before starting routine.
+                double EPurgeVel = 5;
+                double xUnload;
+                double yUnload = 383;
+                // set head based on active canister
+                ToolHeadMode thMode = ToolHeadMode.PRINT_MODE;
+                if (canisterNum == 0 || canisterNum == 1)
+                {
+                    thID = HSE_ToolHeadID.T0;
+                    xUnload = 215;
+                }
+                else if (canisterNum == 2 || canisterNum == 3)
+                {
+                    thID = HSE_ToolHeadID.T1;
+                    xUnload = 268;
+                }
+                else
+                {
+                    LoadUnloadAbort(canisterNum, false, thID);
+                    return false;
+                }
+
+                // Set temp for hozzle
+                double unloadTemp = UserParameters.Materials[canisterMaterial][(int)Material.UnloadTemp];
+                ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
+                ToolHeads[(int)thID].Heater.Enable();
+
+                // Move Z down before moving XY
+                double relativeZMove = 20;
+                if (ToolHeads[(int)thID].Z.Position < (ToolHeads[(int)thID].Z.HomePosition - relativeZMove))
+                {
+                    ToolHeads[(int)thID].Z.MoveRelative(Directions.POSITIVE, relativeZMove, _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.ZSpeed]);
+                    while (ToolHeads[(int)thID].IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                        {
+                            LoadUnloadAbort(canisterNum, false, thID);
+                            return false;
+                        }
+                    }
+                }
+
+                // Move hozzle to bucket for perge
+                double purgeXYSpeed = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.XYSpeed];
+                ToolHeads[(int)thID].X.MoveAbsolute(xUnload, purgeXYSpeed);
+                ToolHeads[(int)thID].Y.MoveAbsolute(yUnload, purgeXYSpeed);
+                while (ToolHeads[(int)thID].IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                    {
+                        LoadUnloadAbort(canisterNum, false, thID);
+                        return false;
+                    }
+                }
+
+                SetToolhead(thID, thMode);    // Command to swap to proper head.
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(ToolHeads[(int)thID].Heater.GetTemp() - ToolHeads[(int)thID].Heater.GetSetPoint()) > 10.0)
+                {
+                    if (!_mre.WaitOne(100))
+                    {
+                        LoadUnloadAbort(canisterNum, false, thID);
+                        return false;
+                    }
+                }
+
+
+                // Send unload command to clear core
+                SendMessagetoClearCore("U");
+
+                ToolHeads[(int)thID].Extruder.Stop();
+                ToolHeads[(int)thID].Extruder.SetPosition(0);
+                if (thID == HSE_ToolHeadID.T1)
+                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
+                if (thID == HSE_ToolHeadID.T0)
+                    ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
+
+                // Start timer for max time to complete loading filament.
+                Stopwatch stopWatch = new Stopwatch();
+                stopWatch.Start();
+
+                int maxTimeThreshold = 70;
+                bool filamentUnloaded = false;
+
+                List<double> currentBuff = new List<double>();
+                string canUpperSensor = "UPT_" + canisterNum.ToString(); // Upper triger x, released. 
+                                                                         // Check if filament was loaded for set period of time.
+                while (stopWatch.Elapsed.TotalSeconds < maxTimeThreshold)
+                {
+                    if (_clearCoreMsg == canUpperSensor)
+                    {
+                        filamentUnloaded = true;
+                        UpdateCanisterState(canisterNum, false, true);
+                        _clearCoreMsg = ""; // Reset CC message.
+                        Logger.WriteLine("Filament Successfully Unloaded.");
+                        break;
+                    }
+
+                    // Break out if there is an error
+                    if (!_mre.WaitOne(100))
+                    {
+                        LoadUnloadAbort(canisterNum, false, thID);
+                        return false;
+                    }
+
+                }
+
+                // Set temp to standby and stop extruder axis. TODO: Put this in a FUNCTION and put in all the mreReset events!
+                double standByTemp = UserParameters.StanbyTemp_H0;
+                if ((int)thID == 1)
+                    standByTemp = UserParameters.StanbyTemp_H1;
+
+                ToolHeads[(int)thID].Heater.SetTemp(standByTemp);
+                ToolHeads[(int)thID].Extruder.Stop();
+
+                if (!filamentUnloaded)
+                {
+                    LoadUnloadAbort(canisterNum, false, thID);
+                    Logger.WriteLine("Filament did NOT unload. Check system and try again.");
+                    return false;
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LoadUnloadAbort(canisterNum, false, thID);
+                Logger.WriteLine(ex.ToString());
+                return false;
+            }
+        }
+
+        public bool FillamentSwap(int activeCanBeforeSwap)
+        {
+            int loadCan;
+            string loadingMaterial;
+            string unLoadingMaterial;
+            if (activeCanBeforeSwap == 1)
+            {
+                if (CanisterParameters.CanisterState2 == CanisterState.Preloaded)
+                {
+                    loadCan = 2;
+                    unLoadingMaterial = CanisterParameters.Can1_CurrentMaterial;
+                    loadingMaterial = CanisterParameters.Can2_CurrentMaterial;
+                }
+
+                else
+                {
+                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    return false;
+                }
+            }
+            else if (activeCanBeforeSwap == 2)
+            {
+                if (CanisterParameters.CanisterState1 == CanisterState.Preloaded)
+                {
+                    loadCan = 1;
+                    unLoadingMaterial = CanisterParameters.Can2_CurrentMaterial;
+                    loadingMaterial = CanisterParameters.Can1_CurrentMaterial;
+                }
+                else
+                {
+                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    return false;
+                }
+            }
+            else if (activeCanBeforeSwap == 3)
+            {
+                if (CanisterParameters.CanisterState4 == CanisterState.Preloaded)
+                {
+                    loadCan = 4;
+                    unLoadingMaterial = CanisterParameters.Can3_CurrentMaterial;
+                    loadingMaterial = CanisterParameters.Can4_CurrentMaterial;
+                }
+                else
+                {
+                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    return false;
+                }
+            }
+            else if (activeCanBeforeSwap == 4)
+            {
+                if (CanisterParameters.CanisterState3 == CanisterState.Preloaded)
+                {
+                    loadCan = 3;
+                    unLoadingMaterial = CanisterParameters.Can4_CurrentMaterial;
+                    loadingMaterial = CanisterParameters.Can3_CurrentMaterial;
+                }
+                else
+                {
+                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    return false;
+                }
+            }
+            else
+            {
+                Logger.WriteLine("Invalid canister passed into to swap filament function.");
+                return false;
+            }
+
+            bool isCanUnloaded = CanisterUnload(activeCanBeforeSwap, loadingMaterial);
+            if (isCanUnloaded)
+            {
+                bool isCanLoaded = CanisterLoad(loadCan, unLoadingMaterial);
+                if (isCanLoaded)
+                    return true;
+            }
+            else
+            {
+                Logger.WriteLine("Swap Aborted. Unload was not succesful.");
+                return false;
+            }
+            return false;
+        }
+
+        #endregion Other
+
+        #endregion Public
+
+        #region Private
+
+        private string GetClearCoreMessage()
+        {
+            lock (_lock)
+            {
+                // Reset clearCore message after reading so we dont read the same string twice. 
+                var msg = _clearCoreMsg;
+                _clearCoreMsg = "";
+
+                return msg;
+            }
+        }
+
+        private void StartListening()
+        {
+            // Change to Thread
+            var task = new Task(() =>
+            {
+                // Setup listener for packets from ClearCore.
+                IPEndPoint ServerEndPoint = new IPEndPoint(IPAddress.Parse("192.168.1.23"), 8889); //IPAddress.Any
+                Socket WinSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                WinSocket.Bind(ServerEndPoint);
+                //public readonly IProduct product = new IProduct;
+                while (true)
+                {
+                    byte[] listenerData = new byte[50];
+                    string clearCoreMessage;
+                    //Console.Write("Waiting for client");
+                    IPEndPoint sender1 = new IPEndPoint(IPAddress.Any, 0);
+                    EndPoint Remote = (EndPoint)(sender1);
+                    int recv = WinSocket.ReceiveFrom(listenerData, ref Remote);
+                    //Console.WriteLine("Message received from {0}:", Remote.ToString());
+                    clearCoreMessage = Encoding.ASCII.GetString(listenerData, 0, recv);
+                    //Console.WriteLine(clearCoreMessage);
+
+                    _clearCoreMsg = clearCoreMessage;
+
+                    if (clearCoreMessage == "H")
+                    {
+                        Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
+                    }
+                }
+            });
+        }
+
+        private void LoadUnloadAbort(int canister, bool loading, HSE_ToolHeadID thID)
+        {
+            UpdateCanisterState(canister, loading, false);
+            double standByTemp = UserParameters.StanbyTemp_H0;
+            if ((int)thID == 1)
+                standByTemp = UserParameters.StanbyTemp_H1;
+
+            ToolHeads[(int)thID].Heater.SetTemp(standByTemp);
+            ToolHeads[(int)thID].Extruder.Stop();
+        }
+
+        /// <summary>
+        /// Updates canister state parameters.False value for loading is an unload
+        /// </summary>
+        /// <param name="canister"></param>
+        /// <param name="loading"></param>
+        /// <param name="succeeded"></param>
+        private void UpdateCanisterState(int canister, bool loading, bool succeeded)
+        {
+            CanisterState canState = CanisterState.Error;
+            // If loading and succeeded that canister is print ready. 
+            // !loading is equivalent to "unloading"
+            if (loading && succeeded)
+            {
+                canState = CanisterState.PrintReady;
+            }
+            else if (loading && !succeeded)
+            {
+                canState = CanisterState.Error;
+            }
+            else if (!loading && succeeded)
+            {
+                canState = CanisterState.Preloaded;
+            }
+            else if (!loading && !succeeded)
+            {
+                canState = CanisterState.Error;
+            }
+
+
+            if (canister == 1)
+            {
+                CanisterParameters.CanisterState1 = canState;
+            }
+            else if (canister == 2)
+            {
+                CanisterParameters.CanisterState2 = canState;
+            }
+            else if (canister == 3)
+            {
+                CanisterParameters.CanisterState3 = canState;
+            }
+            else if (canister == 4)
+            {
+                CanisterParameters.CanisterState4 = canState;
+            }
+
+            // serialize JSON directly to a file
+            string canisterParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CANISTER_PARAMS}";
+            File.WriteAllText(canisterParamsPath, JsonConvert.SerializeObject(CanisterParameters, Formatting.Indented));
+
+        }
+
+        /// <summary>
+        /// Reloads the MachineParameters settings from JSON file
+        /// </summary>
+        private void ReloadMachineParameters()
+        {
+            MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
+        }
+
+        private void StartDither()
+        {
+            double distance = CNCParameters.ToolSwapDitherAmplitude;
+            double speed = CNCParameters.ToolSwapDitherRate;
+            int wait = CNCParameters.ToolSwapDitherWait;
+            Logger.WriteLine($"Start Repetitive Motion: Distance:{distance} | Rate:{speed} | Wait:{wait}");
+            CurrentToolHead.Extruder.MoveRelativeRepetitive(Directions.POSITIVE,
+                distance,
+                speed,
+                wait);
+        }
+
+        protected override void ConfigureLogger(Controller controller)
+        {
+            // Port     A B C D E  F  G    H
+            // Group    1 2 3 4 5  6  7    8
+            // Axis     X Y Z E H0 H1 Swap
+
+            controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
+            controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
+            controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
+            controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
+
+            // H0
+            Register tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
+            Register temp = new Register(Controller101_Registers.TEMPERATURE_H0);
+            Register partFanDuty = new Register(Controller101_Registers.PART_FAN_T0_DUTY);
+            Register partFanEnable = new Register(Controller101_Registers.PART_FAN_T0_ENABLE);
+            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
+            int group = (int)_toolHeads[0]._heater.PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+
+            // H1
+            tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H1);
+            temp = new Register(Controller101_Registers.TEMPERATURE_H1);
+            partFanDuty = new Register(Controller101_Registers.PART_FAN_T1_DUTY);
+            partFanEnable = new Register(Controller101_Registers.PART_FAN_T1_ENABLE);
+            fanAxis = new Axis(partFanDuty.PortId, Messenger101);
+            group = (int)_toolHeads[1]._heater.PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+
+            // Swap Axis
+            Axis SwapAxis = new Axis(PortId.G, Messenger101);
+
+            group = (int)SwapAxis.PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "PosRef", false, 0, group, entryNum: 1);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "Pos", false, 0, group, entryNum: 2);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "dPosRef", false, 0, group, entryNum: 3);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "Vel", true, 3, group, entryNum: 4);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "MotorCurr", false, 0, group, entryNum: 5);
+
+            // ADD CNC Segment ID
+            group = 8;
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group: group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
+        }
+
+        private TopoState GetTopoState()
+        {
+            // Read the current map type
+            MapType mType = _currentToolhead._z.ErrorMap.Type;
+
+            if (mType == MapType.NoMapping)    // If no mapping return disabled. 
+            {
+                return TopoState.Disabled;
+            }
+            else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
+            {
+                return TopoState.T0_Enabled;
+            }
+            else
+            {
+                Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+                TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+
+                return TopoState.Error;
+            }
+        }
+
+        private TopoState SetTopoState(TopoState value)
+        {
+            string bedFineParamsPath = $"{Configuration.HSEFilePaths.ESSENTIUM_FOLDER}{Configuration.HSEFilePaths.CONFIG_FOLDER}{Configuration.HSEFileNames.BEDFIND_PARAMS}";
+
+            if (value == TopoState.T0_Enabled)
+            {
+                _currentToolhead._z.ErrorMap.Enable(MapType.Mapping_3D);
+            }
+            else if (value == TopoState.T1_Enabled)
+            {
+                //TopoDataWrite(1);
+                //BedFindParameters.isT0_TopoEnabled = false;
+                //BedFindParameters.isT1_TopoEnabled = true;
+                //File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+            }
+            else if (value == TopoState.Disabled)
+            {
+                _currentToolhead._z.ErrorMap.Disable();
+                BedFindParameters.isT0_TopoEnabled = false;
+                BedFindParameters.isT1_TopoEnabled = false;
+                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+            }
+            else
+            {
+                Logger.WriteLine("TopoEnable property got sent an error state.");
+                _currentToolhead._z.ErrorMap.Disable();
+            }
+        }
+
+        #endregion Private
+
+        #endregion Methods
+    }
+
+    #region Types
+
+    // JJF -- Consider that Jorge created a new config architecture.
+    // JJF -- We may not need some of the classes below that were copied from the 240 branch. 
+
+    #region Unsure
+
+    //public interface IAxisConvertable
+    //{
+    //    double JumpVelocity { get; set; }
+    //    PortId PortId { get; }
+    //    char PortIdChar { get; }
+    //    UserUnits UserUnits { get; }
+
+    //    int ConvertToCounts(double userUnits);
+    //    double ConvertToUserUnits(int counts);
+    //}
+
+    //public interface IExtruderConvertable : IAxisConvertable
+    //{
+    //    Register CncKValue { get; set; }
+    //    Register CncMotionMode { get; set; }
+    //    Register CncRatio { get; set; }
+    //    Register CncSpeed { get; set; }
+    //    Register CncSynchronizationEnabled { get; set; }
+    //    Register CncTarget { get; set; }
+    //}
+
+    //public interface IHeaterConvertable : IAxisConvertable
+    //{
+    //    Register Reg_AboveTemperature { get; }
+    //    Register Reg_MaxLimit { get; }
+    //    Register Reg_MinLimit { get; }
+    //    Register Reg_Temperature { get; }
+    //    Register Reg_TemperatureReference { get; }
+    //    Register Reg_TemperatureSetFlag { get; }
+    //    Register Reg_Kp { get; }
+    //    Register Reg_Ki { get; }
+    //    Register Reg_Kd { get; }
+    //    Register Reg_FFW { get; }
+    //}
+
+    //public interface IPWM_Convertable
+    //{
+    //    Register getRegEnable();
+    //    Register getRegDutyCycle();
+    //}
+
+    //public interface IToolHeadConvertable
+    //{
+    //    IAxisConvertable getX();
+    //    IAxisConvertable getY();
+    //    IAxisConvertable getZ();
+    //    IExtruderConvertable getExtruder();
+    //    IHeaterConvertable getHeater();
+    //    int getId();
+    //    double[] Offsets { get; set; }
+    //    Dictionary<WipeOptions, double[]> WipePosition { get; set; }
+    //    Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
+    //    Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
+    //    Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
+    //    double G27_P0_1_Z { get; set; }
+
+    //    IPWM_Convertable getPartFan();
+    //}
+
+    #endregion Unsure
+
+    public class AxisConfiguration
+    {
+        public string Port { get; set; }
+        public string CNCName { get; set; }
+        public int MaxAcceleration { get; set; }
+
+        public int MaxDeceleration { get; set; }
+
+        public int EmergencyDeceleration { get; set; }
+
+        public int MaxJerk { get; set; }
+        public double UserUnitsNumerator { get; set; }
+        public int UserUnitsDenominator { get; set; }
+        public double HomePosition { get; set; }
+        public double MinPositionLimit { get; set; }
+        public double MaxPositionLimit { get; set; }
+        public double JumpVelocity { get; set; }
+        public int HomeSensorInput { get; set; }
+    }
+
+    public class ProductParametersType : IConfigParameters
+    {
+        /// <summary>
+        /// Wait time after starting Z home to start XY home
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public int HomeWaitZ { get; set; }
+        /// <summary>
+        /// Number of segments that could be stored during conversion
+        /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        public int ComputerBufferSize { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string DefaultTextEditor { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int? StreamBufferSize { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int StatusRefreshPeriod { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int ZMaxLimitOffset { get; set; }
+    }
+
+    public class MachineParametersType : IConfigParameters
+    {
+        [JsonProperty(Required = Required.Always)]
+        public double TouchFastSpeed { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double TouchLowSpeed { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double TriggerDistance_T0 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double TriggerDistance_T1 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double ZMaxLimit { get; set; }  // added this in for the G27 commands to axis the limit. It was too much of a pain to add in the axis limit for now. 
+    }
+
+    public class BedFindParametersType : IConfigParameters
+    {
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_X_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_Y_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouch_Z_Pos { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double RoughTouchMinZ { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double BedLevelingErrorLimit { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double MaxBedLevelingIterations { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double BedLevelingZSpeed { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double BedLevelingXYSpeed { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double BedLevelingZSafeDistance { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double MaxZOffsetLimit { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double MaxPhaseLimit { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double MappingGridStartY { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double MappingGridStartZ { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double IncrementX { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double IncrementY { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int[] GridN { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double ZTopoDisipationPos { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double MappingMinZ { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public double BedLevelMinZ { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public bool isT0_TopoEnabled { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public bool isT1_TopoEnabled { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public float[] z1ScrewCrdnts { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public float[] z2ScrewCrdnts { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public float[] z3ScrewCrdnts { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public float[] h0inScrewCrdnts { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public List<float[]> BedLevelPoints { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public List<float[]> BedLevelResults { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public List<float[]> BedMapResultsH0 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public List<float[]> BedMapResultsH1 { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public double HozzleTemp { get; set; }
+    }
+
+    public class PeripheralParametersType : IConfigParameters
+    {
+        [JsonProperty(Required = Required.Always)]
+        public char CalibrationSensorPort { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int CalibrationSensorInput { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public char BuildVolumeLights1Port { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int BuildVolumeLights1Output { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public char BuildVolumeLights2Port { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public int BuildVolumeLights2Output { get; set; }
+    }
+
+    public class CanisterParametersType : IConfigParameters
+    {
+        [JsonProperty(Required = Required.Always)]
+        public CanisterState CanisterState1 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public CanisterState CanisterState2 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public CanisterState CanisterState3 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public CanisterState CanisterState4 { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string Can1_CurrentMaterial { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string Can2_CurrentMaterial { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string Can3_CurrentMaterial { get; set; }
+        [JsonProperty(Required = Required.Always)]
+        public string Can4_CurrentMaterial { get; set; }
+    }
+
+    public class SwapAxis
+    {
+        Messenger _messenger;
+
+        public Register _fastHome_Reg { get; internal set; }
+        public Register _slowHome_Reg { get; internal set; }
+        public Register _swapSpeed_Reg { get; internal set; }
+        public Register _T0ToReference_Reg { get; internal set; }
+        public Register _ActiveHead_Reg { get; internal set; }
+        public List<SwapToolHead> SwapToolHeadList { get; }
+
+        public int FastHome
+        {
+            get => _messenger.GetRegister<int>(_fastHome_Reg.ToString());
+            set => _messenger.SetRegister<int>(_fastHome_Reg.ToString(), value);
+        }
+        public int SlowHome
+        {
+            get => _messenger.GetRegister<int>(_slowHome_Reg.ToString());
+            set => _messenger.SetRegister<int>(_slowHome_Reg.ToString(), value);
+        }
+        public int SwapSpeed
+        {
+            get => _messenger.GetRegister<int>(_swapSpeed_Reg.ToString());
+            set => _messenger.SetRegister<int>(_swapSpeed_Reg.ToString(), value);
+        }
+        public int T0ToReference
+        {
+            get => _messenger.GetRegister<int>(_T0ToReference_Reg.ToString());
+            set => _messenger.SetRegister<int>(_T0ToReference_Reg.ToString(), value);
+        }
+        public int ActiveHead
+        {
+            get => _messenger.GetRegister<int>(_ActiveHead_Reg.ToString());
+            set => _messenger.SetRegister<int>(_ActiveHead_Reg.ToString(), value);
+        }
+
+        public SwapAxis(Messenger messenger, List<SwapToolHead> swapToolHeads)
+        {
+            _messenger = messenger;
+            SwapToolHeadList = swapToolHeads;
+        }
+    }
+
+    public class SwapToolHead
+    {
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *		[None]
+         *		
+         */
+        #endregion Description
+
+        #region Members
+
+        Messenger _messenger;
+        #endregion Members
+
+        #region Properties
+
+        public Register StartPrintMode_Reg { get; internal set; }
+        public Register StartTouchMode_Reg { get; internal set; }
+        public Register StartHome_Reg { get; internal set; }
+        public Register PrintPosition_Reg { get; internal set; }
+        public Register TouchDistance_Reg { get; internal set; }
+        public DigitalInput TouchSensor { get; internal set; }
+
+        public int PrintPosition
+        {
+            get => _messenger.GetRegister<int>(PrintPosition_Reg.ToString());
+            set => _messenger.SetRegister<int>(PrintPosition_Reg.ToString(), value);
+        }
+        public int TouchDistance
+        {
+            get => _messenger.GetRegister<int>(TouchDistance_Reg.ToString());
+            set => _messenger.SetRegister<int>(TouchDistance_Reg.ToString(), value);
+        }
+
+        public bool IsMoving
+        {
+            get
+            {
+                return _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartTouchMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartHome_Reg.ToString());
+            }
+        }
+
+        #endregion Properties
+
+        #region Constructor
+
+        public SwapToolHead(Messenger messenger)
+        {
+            _messenger = messenger;
+
+        }
+
+        #endregion Constructor
+
+        #region Methods
+
+        #region Public
+        public void SetPrintMode() => _messenger.SetRegister<int>(StartPrintMode_Reg.ToString(), 1);
+        public void SetTouchMode() => _messenger.SetRegister<int>(StartTouchMode_Reg.ToString(), 1);
+        public void Home() => _messenger.SetRegister<int>(StartHome_Reg.ToString(), 1);
+
+        #endregion Public
+
+
+        #endregion Methods
+    }
+
+    public class TrendValue<T>
+    {
+        public long TimeStamp { get; set; }
+        public T Value { get; set; }
+    }
+
+    public enum CanisterState
+    {
+        PrintReady = 1,
+        Preloaded = 2,
+        Error = 3,
+        Empty = 4
+    }
+
+    public enum ToolHeadMode
+    {
+        PRINT_MODE = 1, //0 
+        TOUCH_MODE = 0  //1 
+    }
+
+    #endregion Types
+}

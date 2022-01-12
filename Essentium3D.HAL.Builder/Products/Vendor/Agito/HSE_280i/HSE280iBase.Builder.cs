@@ -63,7 +63,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X0}", Messenger101); //X xml configuration file
             Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y0}", Messenger101); //Y xml configuration file
-            Z1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z1}", Messenger101); //Z1 xml configuration file
+            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z1}", Messenger101); //Z1 xml configuration file
             E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E0}", Messenger101); //E xml configuration file
 
             Z2 = AxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z2}", Messenger103); //Z2 xml configuration file
@@ -79,10 +79,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateAxesList()
         {
-            Controller101Axes = new List<Axis> { X0, Y0, Z1, E0 };
+            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0 };
             Controller103Axes = new List<Axis> { Z2, Z3, H0 };
 
-            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z1 };
+            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
 
             Heaters = new List<AgitoHeater> { H0 };
@@ -126,8 +126,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             H0.SetRegisters();
 
             //Initialize CNC Axes
-            Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
-            Controller101.CNCB.InvolvedAxes = new List<Axis> { X0, Y0, Z1 };
+            Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+            Controller101.CNCB.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
 
         }
 
@@ -136,7 +136,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateToolHead()
         {
-            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z1 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
             _toolHeads.Add(T0);
             T0._partFan = new SlowPWM(Messenger101,
                                 new Register(Controller101_Registers.PART_FAN_T0_ENABLE),

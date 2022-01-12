@@ -6,9 +6,8 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
 {
-    class Controller103_Registers
+    public class Controller103_Registers
     {
-
         public const string FEED_FORWARD_COMPENSATION_H0 = "CUserParam[14]";	//From file: Controller103.tempcontrol.pup2
         public const string FEED_FORWARD_COMPENSATION_H1 = "DUserParam[14]";	//From file: Controller103.tempcontrol.pup2
         public const string TEMPERATURE_REFERENCE_H1 = "AGenData[302]";	//From file: Controller103.tempcontrol.pup2
@@ -64,7 +63,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers
         public const string KI_H1 = "DUserParam[6]";	//From file: Controller103.tempcontrol.pup2
         public const string KP_H0 = "CUserParam[5]";	//From file: Controller103.tempcontrol.pup2
         public const string KD_H0 = "CUserParam[7]";	//From file: Controller103.tempcontrol.pup2
-        public const string LOCK = "AGenData[806]";	//From file: Controller103.main.pup2
-
+        public const string LOCK = "AGenData[806]";	    //From file: Controller103.main.pup2
     }
 }
+
+// JJF -- Is this how we want to handle different 
+//public class Controller101_240
+//{
+
+//}
+
+//public class Controller101_280
+//{
+
+//}
+
+//public class Controller103_280
+//{
+
+//}

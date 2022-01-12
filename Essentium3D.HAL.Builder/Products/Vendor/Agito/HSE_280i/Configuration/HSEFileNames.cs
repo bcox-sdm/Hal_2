@@ -44,5 +44,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
         public static string MESSENGER_101 = "Messenger101.json";
         public static string MESSENGER_103 = "Messenger103.json";
 
+
+        // JJF -- Copied from 240 Branch. 
+        public static string MACHINE_PARAMS = "MachineParameters.json";
+        public static string PRODUCT_PARAMS = "ProductParameters.json";
+        public static string BEDFIND_PARAMS = "BedFindParameters.json";
+        public static string PERIPHERALS_PARAMS = "PeripheralsParameters.json";
+        public static string CANISTER_PARAMS = "CanisterParameters.json";
     }
 }

@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase
+    public abstract partial class HSE280iBase : HseBase, IHse280Peripherals
     {
         #region Description
         /*
@@ -35,11 +35,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Description
 
         #region Members
-        protected ManualResetEvent _mreRoutines = new ManualResetEvent(true);
-        protected Stopwatch _trendStopWatch = new Stopwatch();
-        protected GcodeSegmentStreamer _gcodeSegmentStreamer;
-        protected int _gcodeTotal = 0;
 
+        protected Stopwatch _trendStopWatch = new Stopwatch();
 
         #endregion Members
 
@@ -58,6 +55,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #region Methods
 
         #region Public
+
         public override string ReportVendorSpecificError()
         {
             var sb = new StringBuilder();
@@ -181,13 +179,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 sbMessage.AppendLine("Low Pressure detected on Vacuum Bed");
             }
 
-
             if (CheckEStop())
             {
                 Events |= HSE_Events.E_STOP;
                 Location = "E-Stop";
                 sbMessage.AppendLine("E-stop has been pressed");
             }
+
             if (CheckChamberBoard())
             {
                 Events |= HSE_Events.FUSE_ERROR;
