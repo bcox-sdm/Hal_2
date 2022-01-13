@@ -41,9 +41,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         #region Members
 
         protected string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
-        // private string cncExtruderNamespace = $"{XMLFileNamespaces.CNC_EXTRUDER}/{XMLFileNamespaces.REGISTERS}";
-        // private string cncHeaterNamespace = $"{XMLFileNamespaces.CNC_HEATER}/{XMLFileNamespaces.REGISTERS}";
-        // private string commonNamespace = $"{XMLFileNames.HSE}.{XMLFileNames.COMMON}";
         protected string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
         protected string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
         protected List<AgitoToolhead> _toolHeads = new List<AgitoToolhead>();
@@ -188,7 +185,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             get
             {
-                bool connected = true;
+                var connected = true;
                 Controllers.ForEach(c => connected &= c.IsConnected);
                 return connected;
             }
@@ -202,8 +199,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             get
             {
-                bool isHoming = false;
+                var isHoming = false;
                 _toolHeads.ForEach(t => isHoming |= t.IsHoming);
+               
                 return isHoming;
             }
         }
@@ -212,8 +210,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         {
             get
             {
-                bool isHomeSuccessful = true;
+                var isHomeSuccessful = true;
                 _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
+                
                 return isHomeSuccessful;
             }
         }

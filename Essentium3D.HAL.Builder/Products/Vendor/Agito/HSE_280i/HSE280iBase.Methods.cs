@@ -705,35 +705,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine("Done Prepare Machine Routine");
         }
 
-
-        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
-        {
-            // default to active toolhead
-            toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
-            double standbyTemp = UserParameters.ToolheadStandbyTemps[toolhead];
-
-            double temp = ToolHeads[toolhead].Heater.GetTemp();
-            double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
-
-            if (waitCheckCooldown)
-            {
-                // special case for setpoints that are below temperatures that can be cooled easily
-                if (setpoint < 100)
-                {
-                    return temp < Math.Max(100, standbyTemp);
-                }
-
-                return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
-            }
-            else
-            {
-                return temp > (setpoint * (100 - percentThreshold) / 100);
-            }
-
-
-        }
-
-
         public void SetStandbyTemp(double temp)
         {
             UserParameters.ToolheadStandbyTemps[(int)_currentToolhead.ID] = temp;
@@ -818,18 +789,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void EnableHeater()
         {
             _currentToolhead.Heater.Enable();
-        }
-
-
-
-        public double GetHeaterSetPoint(int toolHead)
-        {
-            if (_toolHeads.Count > toolHead)
-            {
-                return _toolHeads[toolHead].Heater.GetSetPoint();
-
-            }
-            return 0.0;
         }
 
         public void ResetControllerPrograms()
@@ -1157,7 +1116,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 1);
             }
         }
-
 
         #endregion Private
     }

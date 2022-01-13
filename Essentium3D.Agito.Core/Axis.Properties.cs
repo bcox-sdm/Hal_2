@@ -428,7 +428,7 @@ namespace Essentium3D.Agito.Core
             }
         }
 
-        public double MotorCurrent => Messenger.GetParameter<int>("MotorCurr", PortIdChar) * AuxiliaryConstants.milliA_TO_A_MULTIPLIER;
+        public double MotorCurrent => Messenger.GetParameter<int>("MotorCurr", PortIdChar) * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER;
 
         public MotionReasonType MotionReason => (MotionReasonType) (Messenger.GetParameter<int>("MotionReason", PortIdChar));
 

@@ -33,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
                 double[] offsets = toolHead.Offsets;
 
                 T9WriteToArray setTemp = new T9WriteToArray(registerTempRef.ArrayType, registerTempRef.Index,
-                    (int)((node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_milliC_MULTIPLIER), registerTempRef.PortId);
+                    (int)((node.Machine.ExtruderTemp + offsets[3]) * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER), registerTempRef.PortId);
                 
                 result.Add(setTemp.GetSegment());
 

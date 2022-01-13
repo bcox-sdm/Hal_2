@@ -15,5 +15,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
         public static string FEATURES_FOLDER = "\\Features\\";
         public static string AGITO_FOLDER = "Agito\\";
         public static string AXES_FOLDER = "Axes\\";
+
+        // JJF -- Copied from 240
+        public static string BedMapLogFolder = "C:\\Essentium\\BedMapLog\\";
     }
 }

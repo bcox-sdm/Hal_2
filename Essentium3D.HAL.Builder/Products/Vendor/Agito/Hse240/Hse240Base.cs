@@ -1,7 +1,10 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
 
 using System;
 using System.Collections.Generic;
@@ -12,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 {
-    public class Hse240Base : HseBase
+    public class Hse240Base : HseCommon
     {
         #region Description
         /*
@@ -69,7 +72,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
         public override double DynamicZOffset { get; set; }
         
         public override double TopoDisipationDistance { get; set; }
-        
+
+        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
+
+        public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
+
         #endregion Properties
 
         #region Constructor
@@ -99,17 +106,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         public override void BedMapping(int toolHead = 0)
         {
-            throw new NotImplementedException();
-        }
-
-        public bool CanisterLoad(int canisterNum, string canisterMaterial)
-        {
-            throw new NotImplementedException();
-        }
-
-        public bool CanisterUnload(int canisterNum, string canisterMaterial)
-        {
-            throw new NotImplementedException();
+     
         }
 
         public override void CloseSafetyRelay()
@@ -157,11 +154,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
             throw new NotImplementedException();
         }
 
-        public bool FillamentSwap(int activeCanBeforeSwap)
-        {
-            throw new NotImplementedException();
-        }
-
         public override dynamic GetStatus()
         {
             throw new NotImplementedException();
@@ -197,11 +189,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
             throw new NotImplementedException();
         }
 
-        public void SendMessagetoClearCore(string msg)
-        {
-            throw new NotImplementedException();
-        }
-
         public override void SetHomePositions()
         {
             throw new NotImplementedException();
@@ -221,7 +208,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         #region Protected
 
+        /// <summary>
+        /// Event wrapper for progress updates during calibration
+        /// </summary>
+        protected virtual void OnRaiseCalibrationProgressUpdate()
+        {
+            // Make a temporary copy of the event to avoid possibility of
+            // a race condition if the last subscriber unsubscribes
+            // immediately after the null check and before the event is raised.
+            EventHandler<double> raiseEvent = RaiseCalibrationProgressUpdate;
 
+            // Event will be null if there are no subscribers
+            raiseEvent?.Invoke(this, CalibrationProgress);
+        }
 
         #endregion Protected
 

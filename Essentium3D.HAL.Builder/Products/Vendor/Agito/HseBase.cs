@@ -444,13 +444,43 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             }
         }
 
+        protected double GetHeaterSetPoint(int toolHead)
+        {
+            if (_toolHeads.Count > toolHead)
+            {
+                return _toolHeads[toolHead].Heater.GetSetPoint();
+
+            }
+
+            return 0;
+        }
+
+        public bool IsHeaterAtTemp(double percentThreshold = 5, int toolhead = -1, bool waitCheckCooldown = false)
+        {
+            // default to active toolhead
+            toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
+            double standbyTemp = UserParameters.ToolheadStandbyTemps[toolhead];
+
+            double temp = ToolHeads[toolhead].Heater.GetTemp();
+            double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();
+
+            if (waitCheckCooldown)
+            {
+                // special case for setpoints that are below temperatures that can be cooled easily
+                if (setpoint < 100)
+                {
+                    return temp < Math.Max(100, standbyTemp);
+                }
+
+                return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
+            }
+            else
+            {
+                return temp > (setpoint * (100 - percentThreshold) / 100);
+            }
+        }
+
         #endregion Protected
-
-        #region Private
-
-
-
-        #endregion Private
 
         #endregion Methods
 

@@ -65,18 +65,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public void SetTemp(double temp)
         {
             CncMessenger.SetRegister<int>(Reg_TemperatureReference.ToString(),
-                (int) (temp * AuxiliaryConstants.C_TO_milliC_MULTIPLIER));
+                (int) (temp * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER));
             CncMessenger.SetRegister(Reg_TemperatureSetFlag.ToString(), 1);
         }
 
         public double GetTemp()
         {
-            return CncMessenger.GetRegister<int>(Reg_Temperature.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+            return CncMessenger.GetRegister<int>(Reg_Temperature.ToString()) * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER;
         }
 
         public double GetSetPoint()
         {
-            return CncMessenger.GetRegister<int>(Reg_TemperatureReference.ToString()) * AuxiliaryConstants.milliC_TO_C_MULTIPLIER;
+            return CncMessenger.GetRegister<int>(Reg_TemperatureReference.ToString()) * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER;
         }
     }
 }

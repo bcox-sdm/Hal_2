@@ -29,6 +29,9 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.HAL.Builder.Interfaces.Peripherals;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.ModelLibrary;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -114,8 +117,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
-        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
-
         public bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Controller101_Registers.PRINT_PAUSED); set => Messenger101.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value); }
 
         public List<Axis> SynchronizedAxes { get; private set; }
@@ -123,7 +124,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public string ClearCoreMessage => GetClearCoreMessage();
 
         public CalibrationParametersType CalibrationParameters { get; set; }
-        public BedFindParametersType BedFindParameters { get; private set; }
         protected Messenger Messenger103 { get; set; }
         public IStatusItem<bool> PressureSensorStatus { get; }
         public IStatusItem<bool> VacuumBedStatus { get; }
@@ -570,74 +570,94 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             SetToolhead((HSE_ToolHeadID)toolHead, ToolHeadMode.TOUCH_MODE);
 
-            base.BedMapping(toolHead);
-        }
+            _mre.Set();
 
-        // JJF -- This method is called as abstract in the core
-        public override void TopoDataWrite(int toolHead = 0)
-        {
-            // All code is generic  except for the configFilePath and the HSEFileNames
-            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
-            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
-            ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
+            ActiveToolHeadId = toolHead;
+            // Set X grid start parameter based on head
+            double startX = _currentToolhead.MappingXStart;
 
-            // Deserialize Json to read any updated map values.
-            BedFindParametersType currentBedFindParams = JsonConvert.DeserializeObject<BedFindParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
+            double startY = BedFindParameters.MappingGridStartY;
+            double startZ = BedFindParameters.MappingGridStartZ;
 
-            ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
-            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
-            ErrMapInptsXAxis.NumberOfRows = BedFindParameters.GridN[0];
-            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedFindParameters.IncrementX);
+            double minZ = BedFindParameters.MappingMinZ;
 
-            ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
-            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.MappingGridStartY);
-            ErrMapInptsYAxis.NumberOfRows = BedFindParameters.GridN[1];
-            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedFindParameters.IncrementY);
+            double xInc = BedFindParameters.IncrementX;
+            double yInc = BedFindParameters.IncrementY;
 
-            ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
-            ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsZAxis.StartPos = 0;
-            ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedFindParameters.ZTopoDisipationPos);
+            int xN = BedFindParameters.GridN[0];
+            int yN = BedFindParameters.GridN[1];
 
-            List<float[]> headMap;
-
-            // The trigger distance was already taken care of when storing the map in the Json, do not reapply. 
-            if (toolHead == 0)
-                headMap = currentBedFindParams.BedMapResultsH0;
-            else if (toolHead == 1)
-                headMap = currentBedFindParams.BedMapResultsH1;
-            else
+            //Check valid parameters
+            if (startX + (xInc * (xN - 1)) > _currentToolhead._x.MaxPositionLimit)
             {
-                Logger.WriteLine("Invalid head chosen for Topo write.");
+                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT,
+                        $"Bed Mapping Routine",
+                        $"Parameters for Sampling X distance exceeds X limits"));
+                Logger.WriteLine("Bed Map Error: Parameters for Sampling x distance exceeds X limits");
                 return;
             }
 
-            // Account for the second layer of the grid with the size of the array.
-            double[] planarGrid = new double[headMap.Count];
-
-            // Remember to TEST that how we store the matrix to the Json matches how we read it in and write to the controller. 
-            int ii = 0;
-            foreach (float[] point in headMap)
+            if (startY + (yInc * (yN - 1)) > _currentToolhead._y.MaxPositionLimit)
             {
-                // Store only the Z value in the grid.
-                planarGrid[ii] = point[2];
-                ii++;
+                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT,
+                        $"Bed Mapping Routine",
+                        $"Parameters for Sampling X distance exceeds Y limits"));
+                Logger.WriteLine("Bed Map Error: Parameters for Sampling Y distance exceeds Y limits");
+                return;
             }
 
+            _toolHeads[toolHead]._heater.SetTemp(BedFindParameters.HozzleTemp);
+            //SetHeaterTemp(BedFindParameters.HozzleTemp);
 
-            // Send the grid values to the controller. 
-            // int errMapWriteState = _currentToolhead._z.ErrorMap.TwoD(ErrMapInptsXAxis, ErrMapInptsYAxis, planarGrid);
-            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, planarGrid);
-            if (errMapWriteState == 0)
-                Logger.WriteLine("number of elements of error map grid do not match the set number of rows and columns for the grid");
-            if (errMapWriteState == 1)
-                Logger.WriteLine("All values for error map were not properly defined.");
-            if (errMapWriteState == 2)
-                Logger.WriteLine("Axis still in motion when trying to write parameters.");
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+
+            // Move Z to safe position.
+            _currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
+            while (_currentToolhead.Z.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Start grid point aquisition. 
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
+
+            // Move Z down to avoid collision with calibration sensor. 
+            _currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
+            while (_currentToolhead.Z.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Move back to home position before exiting.
+            double xPos = _currentToolhead._x.HomePosition;
+            double yPos = _currentToolhead._y.HomePosition;
+            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
+            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Reset position limits.
+            SetDefaultLimits();
+
+            // Write out Bed Map results to json object
+            WriteBedMapResults(toolHead, startX, startY, xInc, yInc, gpResults);
+            TopoDataWrite();
         }
+
+        
 
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
@@ -648,7 +668,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Load X starts for limits (do we still need these?)
                 double startX0 = CalibrationParameters.T0StartX;
                 double startX1 = CalibrationParameters.T1StartX;
-
                 double xT0, yT0, zT0;
                 double xT1, yT1, zT1;
 
@@ -1780,14 +1799,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StartCNC()
         {
-            // Could be on Core but probably we need to pass the CNC as a parameter to avoid calling the controller 101, this is probably needed for Independent mode
-
             SetToolhead((HSE_ToolHeadID)_currentToolhead.ID, ToolHeadMode.PRINT_MODE);
             IsPrintPaused = false;
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CNCParameters, MachineParameters, 50);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CNCParameters, BedParameters, Codes);
 
             // Buffer Preparation
             Controller101.CNCA.Clear();
@@ -1800,7 +1817,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
             _toolHeads.ForEach(t => t._extruder.RptWait = CNCParameters.ToolSwapDitherWait);
-            
+
             Controller101.CNCA.Start();
         }
 
@@ -1814,7 +1831,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Buffer Preparation (without clear)
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
             _toolHeads.ForEach(t => t._extruder.Enable());
-            //_toolHeads.ForEach(t => t._extruder.ResetJamCounter());
             Controller101.CNCA.Start();
 
             foreach (AgitoToolhead t in _toolHeads)
@@ -1824,7 +1840,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             Thread.Sleep(200);
 
-            UnPauseCNC();
+            ResumeCNC();
         }
 
         public void ReloadOffsets()
@@ -1848,7 +1864,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller101.CNCA.Pause();
         }
 
-        public void UnPauseCNC()
+        public void ResumeCNC()
         {
             Controller101.CNCA.Unpause();
         }
@@ -1923,7 +1939,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.getId()));
+                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
                 t._extruder.PushRegisters();
             }
 
@@ -1952,7 +1968,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             foreach (AgitoToolhead t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.getId()), 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.GetId()), 60 * 1000);
             }
 
             // Do Z motion last
@@ -1966,9 +1982,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override dynamic GetStatus()
         {
-            IStatusHandler status = StatusHandler;
-            IToolHeadStatus statusToolHead = StatusHandler.ToolHeadStatusList[ActiveToolHeadId];
-            ICNCStatus statusCNC = StatusHandler.CNCStatus;
+            var statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
+            var statusCNC = CNCStatus;
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
@@ -2044,27 +2059,28 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 PositionE = statusToolHead.PositionE.Value,
                 PositionLimits = new List<LimitValues>(new LimitValues[] {
                     new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
+                        Axe = Essentium3D.Framework.ModelLibrary.Printer.Enums.AxesEnum.X,
                         MaxMeasuredValue = _currentToolhead.X.MaxPositionLimit,
                         MinMeasuredValue = _currentToolhead.X.MinPositionLimit,
                         MaxTargetValue = _currentToolhead.X.MaxPositionLimit,
                         MinTargetValue = _currentToolhead.X.MinPositionLimit
                     },
                     new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
+                        Axe = Essentium3D.Framework.ModelLibrary.Printer.Enums.AxesEnum.Y,
                         MaxMeasuredValue = _currentToolhead.Y.MaxPositionLimit,
                         MinMeasuredValue = _currentToolhead.Y.MinPositionLimit,
                         MaxTargetValue = _currentToolhead.Y.MaxPositionLimit,
                         MinTargetValue = _currentToolhead.Y.MinPositionLimit
                     },
                     new LimitValues {
-                        Axe = Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
+                        Axe = Essentium3D.Framework.ModelLibrary.Printer.Enums.AxesEnum.Z,
                         MaxMeasuredValue = _currentToolhead.Z.MaxPositionLimit,
                         MinMeasuredValue = _currentToolhead.Z.MinPositionLimit,
                         MaxTargetValue = _currentToolhead.Z.MaxPositionLimit,
                         MinTargetValue = _currentToolhead.Z.MinPositionLimit
                     }
                 }),
+
                 PositionX = statusToolHead.PositionX.Value,
                 PositionY = statusToolHead.PositionY.Value,
                 PositionZ1 = statusToolHead.PositionZ.Value,
@@ -2091,15 +2107,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 SpeedMode = false, // ?
                 Status = 0,
                 SubStatus = 0, // also needs to be set in process, may not be applicable
-                TrendCurrentExtruder = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.ECurrent.Value },
-                TrendCurrentHozzle = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HCurrent.Value },
-                TrendHozzleSetTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTargetTemperature.Value },
-                TrendHozzleTemperature = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTemperature.Value },
-                TrendPositionZ = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.PositionZ.Value },
-                TrendVelocity = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelZ.Value },
-                TrendVelocityE = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelE.Value },
-                TrendVelocityX = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelX.Value },
-                TrendVelocityY = new TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelY.Value },
+                TrendCurrentExtruder = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.ECurrent.Value },
+                TrendCurrentHozzle = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HCurrent.Value },
+                TrendHozzleSetTemperature = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTargetTemperature.Value },
+                TrendHozzleTemperature = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.HTemperature.Value },
+                TrendPositionZ = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.PositionZ.Value },
+                TrendVelocity = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelZ.Value },
+                TrendVelocityE = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelE.Value },
+                TrendVelocityX = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelX.Value },
+                TrendVelocityY = new ModelLibrary.Printer.Client.TrendValue<double> { TimeStamp = ts, Value = statusToolHead.VelY.Value },
                 VacuumError = false,
                 VacuumOnOff = false,
                 Warnings = false,
@@ -2145,7 +2161,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine("Tool Swap Complete");
         }
 
-        public bool HomeAll()
+        public override bool HomeAll()
         {
             DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
@@ -2159,14 +2175,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 axis.Home();
             }
             zWasManuallyZeroed = false;
+
+            return IsHomeSuccessful;
         }
 
         public string ReportPrintProgress()
         {
-            return $"Printing Segment: {StatusHandler.CNCStatus.InMotionId.RawValue} / " +
-                   $"Last PrintReady Segment {StatusHandler.CNCStatus.LastInBufferId.RawValue} :: " +
-                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.InMotionId.RawValue)} / " +
-                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(StatusHandler.CNCStatus.LastInBufferId.RawValue)} / " +
+            return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
+                   $"Last PrintReady Segment {CNCStatus.LastInBufferId.RawValue} :: " +
+                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
+                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
                    $"Total Gcode {_gcodeTotal}";
         }
 
@@ -2302,7 +2320,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool CanisterLoad(int canisterNum, string canisterMaterial)
         {
-            HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
+            var thID = HSE_ToolHeadID.T0;
+
             try
             {
                 _mre.Set();
@@ -2403,8 +2422,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 // Send command to load filament to clearcore. 
                 SendMessagetoClearCore("L");
 
-                double ELoadVel = 5;//(double)extruderUpDown.Value; 
-                                    //Start running the E axis
+                //Start running the E axis
                 ToolHeads[(int)thID].Extruder.Stop();
                 ToolHeads[(int)thID].Extruder.SetPosition(0);
                 if (thID == HSE_ToolHeadID.T1)
@@ -2428,7 +2446,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     // Average the raw current read to avoid peaks.
                     for (int i = 0; i < instancesToAverage; i++)
                     {
-                        ECurrentSmoothed += Math.Abs(StatusHandler.ToolHeadStatusList[(int)thID].ECurrent.Value);
+                        ECurrentSmoothed += Math.Abs(ToolHeadStatusList[(int)thID].ECurrent.Value);
                         Thread.Sleep(5);
                         if (!_mre.WaitOne(100))
                         {
@@ -2520,7 +2538,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool CanisterUnload(int canisterNum, string canisterMaterial)
         {
-            HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
+            var thID = HSE_ToolHeadID.T0;
 
             try
             {
@@ -2667,6 +2685,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int loadCan;
             string loadingMaterial;
             string unLoadingMaterial;
+
             if (activeCanBeforeSwap == 1)
             {
                 if (CanisterParameters.CanisterState2 == CanisterState.Preloaded)
@@ -2731,6 +2750,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             bool isCanUnloaded = CanisterUnload(activeCanBeforeSwap, loadingMaterial);
+
             if (isCanUnloaded)
             {
                 bool isCanLoaded = CanisterLoad(loadCan, unLoadingMaterial);
@@ -2742,6 +2762,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Logger.WriteLine("Swap Aborted. Unload was not succesful.");
                 return false;
             }
+
             return false;
         }
 
@@ -2878,7 +2899,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 wait);
         }
 
-        protected override void ConfigureLogger(Controller controller)
+        protected void ConfigureLogger(Controller controller)
         {
             // Port     A B C D E  F  G    H
             // Group    1 2 3 4 5  6  7    8
@@ -2929,55 +2950,54 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
         }
 
-        private TopoState GetTopoState()
+        private void WriteBedMapResults(int toolHead, double startX, double startY, double xInc, double yInc, GridProbeResult gpResults)
         {
-            // Read the current map type
-            MapType mType = _currentToolhead._z.ErrorMap.Type;
+            List<float[]> bmResults = new List<float[]>();
+            double xVal;
+            double yVal = startY; ;
 
-            if (mType == MapType.NoMapping)    // If no mapping return disabled. 
+            gpResults.ProbeMatrix *= -1;
+
+            for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
             {
-                return TopoState.Disabled;
+                xVal = startX;
+                for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
+                {
+                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
+
+                    bmResults.Add(tempPnt);
+                    xVal += xInc;
+                }
+                yVal += yInc;
             }
-            else if (mType == MapType.Mapping_3D)   // 3D mapping, check config for which head it belongs to. 
+
+            string timeStamp = string.Format("{0:yyyy-MM-dd_HH-mm-ss-fff}", DateTime.Now);
+
+            Directory.CreateDirectory(HSEFilePaths.BedMapLogFolder);
+            string path = HSEFilePaths.BedMapLogFolder + timeStamp + ".txt";
+            //*************** For Terry Testing *******************//
+            using (StreamWriter sw = new StreamWriter(path))
             {
-                return TopoState.T0_Enabled;
+                sw.WriteLine("X[mm] Y[mm] Z[mm]");
+                foreach (float[] crdnt in bmResults)
+                {
+                    sw.WriteLine(crdnt[0].ToString() + "," + crdnt[1].ToString() + "," + crdnt[2].ToString());
+                }
             }
+
+            if (toolHead == 0)
+                BedFindParameters.BedMapResultsH0 = bmResults;
+            else if (toolHead == 1)
+                BedFindParameters.BedMapResultsH1 = bmResults;
             else
             {
-                Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
-                TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+                Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
+                return;
+            }
 
-                return TopoState.Error;
-            }
-        }
-
-        private TopoState SetTopoState(TopoState value)
-        {
-            string bedFineParamsPath = $"{Configuration.HSEFilePaths.ESSENTIUM_FOLDER}{Configuration.HSEFilePaths.CONFIG_FOLDER}{Configuration.HSEFileNames.BEDFIND_PARAMS}";
-
-            if (value == TopoState.T0_Enabled)
-            {
-                _currentToolhead._z.ErrorMap.Enable(MapType.Mapping_3D);
-            }
-            else if (value == TopoState.T1_Enabled)
-            {
-                //TopoDataWrite(1);
-                //BedFindParameters.isT0_TopoEnabled = false;
-                //BedFindParameters.isT1_TopoEnabled = true;
-                //File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-            }
-            else if (value == TopoState.Disabled)
-            {
-                _currentToolhead._z.ErrorMap.Disable();
-                BedFindParameters.isT0_TopoEnabled = false;
-                BedFindParameters.isT1_TopoEnabled = false;
-                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
-            }
-            else
-            {
-                Logger.WriteLine("TopoEnable property got sent an error state.");
-                _currentToolhead._z.ErrorMap.Disable();
-            }
+            // serialize JSON directly to a file
+            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
         }
 
         #endregion Private
@@ -3093,6 +3113,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public int StatusRefreshPeriod { get; set; }
         [JsonProperty(Required = Required.Always)]
         public int ZMaxLimitOffset { get; set; }
+
+        [JsonIgnore]
+        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
+    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
+    {
+    };
     }
 
     public class MachineParametersType : IConfigParameters
@@ -3107,71 +3133,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public double TriggerDistance_T1 { get; set; }
         [JsonProperty(Required = Required.Always)]
         public double ZMaxLimit { get; set; }  // added this in for the G27 commands to axis the limit. It was too much of a pain to add in the axis limit for now. 
-    }
 
-    public class BedFindParametersType : IConfigParameters
+        [JsonIgnore]
+        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
+    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
     {
-        [JsonProperty(Required = Required.Always)]
-        public double RoughTouch_X_Pos { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double RoughTouch_Y_Pos { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double RoughTouch_Z_Pos { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double RoughTouchMinZ { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double BedLevelingErrorLimit { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double MaxBedLevelingIterations { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double BedLevelingZSpeed { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double BedLevelingXYSpeed { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double BedLevelingZSafeDistance { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double MaxZOffsetLimit { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double MaxPhaseLimit { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double MappingGridStartY { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double MappingGridStartZ { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double IncrementX { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double IncrementY { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int[] GridN { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double ZTopoDisipationPos { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double MappingMinZ { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double BedLevelMinZ { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public bool isT0_TopoEnabled { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public bool isT1_TopoEnabled { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public float[] z1ScrewCrdnts { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public float[] z2ScrewCrdnts { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public float[] z3ScrewCrdnts { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public float[] h0inScrewCrdnts { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public List<float[]> BedLevelPoints { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public List<float[]> BedLevelResults { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public List<float[]> BedMapResultsH0 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public List<float[]> BedMapResultsH1 { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public double HozzleTemp { get; set; }
+    };
     }
 
     public class PeripheralParametersType : IConfigParameters
@@ -3188,6 +3155,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public char BuildVolumeLights2Port { get; set; }
         [JsonProperty(Required = Required.Always)]
         public int BuildVolumeLights2Output { get; set; }
+
+        [JsonIgnore]
+        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
+    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
+    {
+    };
     }
 
     public class CanisterParametersType : IConfigParameters
@@ -3208,6 +3181,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public string Can3_CurrentMaterial { get; set; }
         [JsonProperty(Required = Required.Always)]
         public string Can4_CurrentMaterial { get; set; }
+
+        [JsonIgnore]
+        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
+    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
+    {
+    };
     }
 
     public class SwapAxis
@@ -3328,10 +3307,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Methods
     }
 
-    public class TrendValue<T>
+    //public class TrendValue<T>
+    //{
+    //    public long TimeStamp { get; set; }
+    //    public T Value { get; set; }
+    //}
+
+    //public class LimitValues
+    //{
+    //    public AxesEnum Axis { get; set; }
+    //    public double MinMeasuredValue { get; set; }
+    //    public double MaxMeasuredValue { get; set; }
+    //    public double MinTargetValue { get; set; }
+    //    public double MaxTargetValue { get; set; }
+    //}
+
+    public enum AxesEnum
     {
-        public long TimeStamp { get; set; }
-        public T Value { get; set; }
+        X = 0,
+        Y = 1,
+        Z = 2
     }
 
     public enum CanisterState

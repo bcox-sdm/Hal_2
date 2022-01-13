@@ -223,11 +223,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             set => Controller101.SetRegister<int>(Controller101_Registers.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));
         }
 
-        public override TopoState TopoEnable
-        {
-            get => GetTopoState();
-            set => SetTopoState(value);
-        }
+        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
         public bool MCodeBedRequest
         {
@@ -274,7 +270,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public double CalibrationProbeSource => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL));
 
-        
+
 
 
     }

@@ -6,6 +6,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.IOs;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,7 +38,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double[] BedXLimits { get; set; }
         public double[] BedYLimits { get; set; }
 
-
         internal AgitoHeater _heater;
         internal AgitoExtruder _extruder;
         internal AgitoMainAxis _x;
@@ -57,7 +57,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public Dictionary<WipeOptions, double[]> WipePosition { get; set; }
         public Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
         public Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
-        public double MappingXStart {get; set; }
+        public double MappingXStart { get; set; }
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
         public ToolHeadParametersType Configuration { get; set; }
@@ -76,7 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             RTD_101 = new AnalogInput(_extruder, 1);
             RTD_103 = new AnalogInput(_heater, 1);
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;
-            TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum); 
+            TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum);
             HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, toolHeadConfig.HozzleSafetyInputNum);
@@ -141,6 +141,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             RTD_103.Gain = Configuration.GainRTD[1];
             RTD_101.Offset = Configuration.OffsetRTD[0];
             RTD_103.Offset = Configuration.OffsetRTD[1];
+        }
+
+        public int GetId()
+        {
+            return (int)ID;
         }
     }
 }

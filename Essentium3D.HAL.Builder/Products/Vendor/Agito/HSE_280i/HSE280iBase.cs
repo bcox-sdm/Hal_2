@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     /// <summary>
     /// Base single head implementation. 
     /// </summary>
-    public abstract partial class HSE280iBase : HseBase, IHse280Peripherals
+    public abstract partial class HSE280iBase : HseCommon, IHse280Peripherals
     {
         #region Description
         /*
@@ -39,10 +39,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         protected Stopwatch _trendStopWatch = new Stopwatch();
 
         #endregion Members
-
-        #region Properties
-
-        #endregion Properties
 
         #region Constructor
 

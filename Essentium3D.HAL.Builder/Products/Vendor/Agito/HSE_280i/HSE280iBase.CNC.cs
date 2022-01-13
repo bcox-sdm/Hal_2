@@ -14,7 +14,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class HSE280iBase
     {
-
         public virtual void StartCNC()
         {
             IsPrintPaused = false;
@@ -163,7 +162,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(GetHeaterSetPoint((int)t.ID));
+                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
                 t._extruder.PushRegisters();
                 Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
             }
