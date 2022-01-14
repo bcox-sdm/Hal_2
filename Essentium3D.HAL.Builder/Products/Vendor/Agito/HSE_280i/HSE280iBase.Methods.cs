@@ -1037,30 +1037,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #endregion Public
 
-        #region Protected
-
-        /// <summary>
-        /// Set all axes back to default axis limits
-        /// restricted XY travel to prevent crossover and machine parameter Z1 values
-        /// </summary>
-        protected void SetDefaultLimits()
-        {
-            //Set Limits,
-            foreach (AgitoToolhead th in _toolHeads)
-            {
-                th._x.Disable();
-                th._y.Disable();
-                th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
-                th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
-                th._x.Enable();
-                th._y.Enable();
-            }
-
-            SetZLimits(false);
-        }
-
-        #endregion Protected
-
         #region Private
 
         private Axis GetAxisByAxisId(HSE_AxisID axisId)

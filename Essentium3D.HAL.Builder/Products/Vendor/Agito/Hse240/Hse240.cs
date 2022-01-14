@@ -36,6 +36,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using System.Reflection;
 using Essentium3D.HAL.Builder.ErrorHandler;
+using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -93,7 +94,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool IsTouchDone => Messenger101.GetRegister<bool>(_currentToolhead.Reg_TouchDone.ToString());
 
-        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Controller101_Registers.TOUCH_DONE_CAL);
+        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers240.Controller101.TOUCH_DONE_CAL);
 
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
@@ -113,15 +114,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public IStatusItem<int> MCodeBedSetpoint { get => McodeStatus.MCodeBedSetPoint; }
 
-        public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.MIN_Z_CAL)); set => Controller101.SetRegister(Controller101_Registers.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
+        public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers240.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(Registers240.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
 
-        public double CalibrationProbeSource { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL)); }
+        public double CalibrationProbeSource { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers240.Controller101.PROBE_SOURCE_CAL)); }
 
         public ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
 
         public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
-        public bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Controller101_Registers.PRINT_PAUSED); set => Messenger101.SetRegister<bool>(Controller101_Registers.PRINT_PAUSED, value); }
+        public bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister<bool>(Registers240.Controller101.PRINT_PAUSED, value); }
 
         public List<Axis> SynchronizedAxes { get; private set; }
 
@@ -135,6 +136,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public IDigitalInput PressureAlarm { get; private set; }
         public ProductParametersType ProductParameters { get; private set; }
         public MachineParametersType MachineParameters { get; private set; }
+        public Registers240 Registers240 { get; } = new Registers240();
 
         #endregion Properties
 
@@ -193,36 +195,36 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateCncAxes()
         {
-            E0.CncTarget = new Register(Controller101_Registers.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(Controller101_Registers.EXTRUDER_KVALUE_E0);
-            E0.CncMotionMode = new Register(Controller101_Registers.EXTRUDER_MOTION_MODE_E0);
-            E0.CncRatio = new Register(Controller101_Registers.EXTRUDER_RATIO_E0);
-            E0.CncSpeed = new Register(Controller101_Registers.EXTRUDER_SPEED_E0);
-            E0.CncSynchronizationEnabled = new Register(Controller101_Registers.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.CncTarget = new Register(Registers240.Controller101.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0);
+            E0.CncMotionMode = new Register(Registers240.Controller101.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(Registers240.Controller101.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(Registers240.Controller101.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(Registers240.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
             E0.SetRegisters();
 
-            H0.Reg_AboveTemperature = new Register(Controller101_Registers.ABOVE_TEMPERATURE_H0);
-            H0.Reg_MaxLimit = new Register(Controller101_Registers.TEMPERATURE_MAX_LIMIT_H0);
-            H0.Reg_MinLimit = new Register(Controller101_Registers.TEMPERATURE_MIN_LIMIT_H0);
-            H0.Reg_Temperature = new Register(Controller101_Registers.TEMPERATURE_H0);
-            H0.Reg_TemperatureReference = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
-            H0.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H0);
-            H0.Reg_Kp = new Register(Controller101_Registers.KP_H0);
-            H0.Reg_Ki = new Register(Controller101_Registers.KI_H0);
-            H0.Reg_Kd = new Register(Controller101_Registers.KD_H0);
-            H0.Reg_FFW = new Register(Controller101_Registers.FEED_FORWARD_COMPENSATION_H0);
+            H0.Reg_AboveTemperature = new Register(Registers240.Controller101.ABOVE_TEMPERATURE_H0);
+            H0.Reg_MaxLimit = new Register(Registers240.Controller101.TEMPERATURE_MAX_LIMIT_H0);
+            H0.Reg_MinLimit = new Register(Registers240.Controller101.TEMPERATURE_MIN_LIMIT_H0);
+            H0.Reg_Temperature = new Register(Registers240.Controller101.TEMPERATURE_H0);
+            H0.Reg_TemperatureReference = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H0);
+            H0.Reg_TemperatureSetFlag = new Register(Registers240.Controller101.TEMPERATURE_SET_FLAG_H0);
+            H0.Reg_Kp = new Register(Registers240.Controller101.KP_H0);
+            H0.Reg_Ki = new Register(Registers240.Controller101.KI_H0);
+            H0.Reg_Kd = new Register(Registers240.Controller101.KD_H0);
+            H0.Reg_FFW = new Register(Registers240.Controller101.FEED_FORWARD_COMPENSATION_H0);
             H0.SetRegisters();
 
-            H1.Reg_AboveTemperature = new Register(Controller101_Registers.ABOVE_TEMPERATURE_H1);
-            H1.Reg_MaxLimit = new Register(Controller101_Registers.TEMPERATURE_MAX_LIMIT_H1);
-            H1.Reg_MinLimit = new Register(Controller101_Registers.TEMPERATURE_MIN_LIMIT_H1);
-            H1.Reg_Temperature = new Register(Controller101_Registers.TEMPERATURE_H1);
-            H1.Reg_TemperatureReference = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H1);
-            H1.Reg_TemperatureSetFlag = new Register(Controller101_Registers.TEMPERATURE_SET_FLAG_H1);
-            H1.Reg_Kp = new Register(Controller101_Registers.KP_H1);
-            H1.Reg_Ki = new Register(Controller101_Registers.KI_H1);
-            H1.Reg_Kd = new Register(Controller101_Registers.KD_H1);
-            H1.Reg_FFW = new Register(Controller101_Registers.FEED_FORWARD_COMPENSATION_H1);
+            H1.Reg_AboveTemperature = new Register(Registers240.Controller101.ABOVE_TEMPERATURE_H1);
+            H1.Reg_MaxLimit = new Register(Registers240.Controller101.TEMPERATURE_MAX_LIMIT_H1);
+            H1.Reg_MinLimit = new Register(Registers240.Controller101.TEMPERATURE_MIN_LIMIT_H1);
+            H1.Reg_Temperature = new Register(Registers240.Controller101.TEMPERATURE_H1);
+            H1.Reg_TemperatureReference = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H1);
+            H1.Reg_TemperatureSetFlag = new Register(Registers240.Controller101.TEMPERATURE_SET_FLAG_H1);
+            H1.Reg_Kp = new Register(Registers240.Controller101.KP_H1);
+            H1.Reg_Ki = new Register(Registers240.Controller101.KI_H1);
+            H1.Reg_Kd = new Register(Registers240.Controller101.KD_H1);
+            H1.Reg_FFW = new Register(Registers240.Controller101.FEED_FORWARD_COMPENSATION_H1);
             H1.SetRegisters();
 
             //Initialize CNC Axes
@@ -234,50 +236,50 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
             _toolHeads.Add(T0);
             T0._partFan = new SlowPWM(Messenger101,
-                                new Register(Controller101_Registers.PART_FAN_T0_ENABLE),
-                                new Register(Controller101_Registers.PART_FAN_T0_DUTY));
-            T0.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T0);
-            T0.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T0);
-            T0.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T0);
+                                new Register(Registers240.Controller101.PART_FAN_T0_ENABLE),
+                                new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
+            T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
+            T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
+            T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
             T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
 
             T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads.Add(T1);
             T1._partFan = new SlowPWM(Messenger101,
-                                new Register(Controller101_Registers.PART_FAN_T1_ENABLE),
-                                new Register(Controller101_Registers.PART_FAN_T1_DUTY));
-            T1.Reg_StartTouchRoutine = new Register(Controller101_Registers.START_TOUCH_ROUTINE_T1);
-            T1.Reg_TouchDone = new Register(Controller101_Registers.TOUCH_DONE_T1);
-            T1.Reg_TouchSample = new Register(Controller101_Registers.SAMPLE_T1);
+                                new Register(Registers240.Controller101.PART_FAN_T1_ENABLE),
+                                new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
+            T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
+            T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
+            T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
             T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
 
             SwapToolHead swapT0 = new SwapToolHead(Messenger101)
             {
-                PrintPosition_Reg = new Register(Controller101_Registers.T0_PrintPosition),
-                StartHome_Reg = new Register(Controller101_Registers.T0_StartHome),
-                StartPrintMode_Reg = new Register(Controller101_Registers.T0_StartPrintMode),
-                StartTouchMode_Reg = new Register(Controller101_Registers.T0_StartTouchMode),
-                TouchDistance_Reg = new Register(Controller101_Registers.T0_TouchDistance),
+                PrintPosition_Reg = new Register(Registers240.Controller101.T0_PrintPosition),
+                StartHome_Reg = new Register(Registers240.Controller101.T0_StartHome),
+                StartPrintMode_Reg = new Register(Registers240.Controller101.T0_StartPrintMode),
+                StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
+                TouchDistance_Reg = new Register(Registers240.Controller101.T0_TouchDistance),
                 TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Configuration.TouchSensorPort.ToString()), Messenger101), T0.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
             SwapToolHead swapT1 = new SwapToolHead(Messenger101)
             {
-                PrintPosition_Reg = new Register(Controller101_Registers.T1_PrintPosition),
-                StartHome_Reg = new Register(Controller101_Registers.T1_StartHome),
-                StartPrintMode_Reg = new Register(Controller101_Registers.T1_StartPrintMode),
-                StartTouchMode_Reg = new Register(Controller101_Registers.T1_StartTouchMode),
-                TouchDistance_Reg = new Register(Controller101_Registers.T1_TouchDistance),
+                PrintPosition_Reg = new Register(Registers240.Controller101.T1_PrintPosition),
+                StartHome_Reg = new Register(Registers240.Controller101.T1_StartHome),
+                StartPrintMode_Reg = new Register(Registers240.Controller101.T1_StartPrintMode),
+                StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
+                TouchDistance_Reg = new Register(Registers240.Controller101.T1_TouchDistance),
                 TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Configuration.TouchSensorPort.ToString()), Messenger101), T1.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
             SwapAxis = new SwapAxis(Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
             {
-                _fastHome_Reg = new Register(Controller101_Registers.FastHome),
-                _slowHome_Reg = new Register(Controller101_Registers.SlowHome),
-                _swapSpeed_Reg = new Register(Controller101_Registers.SwapSpeed),
-                _T0ToReference_Reg = new Register(Controller101_Registers.T0ToReference),
-                _ActiveHead_Reg = new Register(Controller101_Registers.ActiveHead)
+                _fastHome_Reg = new Register(Registers240.Controller101.FastHome),
+                _slowHome_Reg = new Register(Registers240.Controller101.SlowHome),
+                _swapSpeed_Reg = new Register(Registers240.Controller101.SwapSpeed),
+                _T0ToReference_Reg = new Register(Registers240.Controller101.T0ToReference),
+                _ActiveHead_Reg = new Register(Registers240.Controller101.ActiveHead)
             };
         }
 
@@ -293,8 +295,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             VacuumBed = null;
             PressureAlarm = null;
 
-            _toolHeadTrigger_Reg = new Register(Controller101_Registers.TOOL_HEAD_TRIGGER);
-            _toolHeadState_Reg = new Register(Controller101_Registers.HEAD_STATE);
+            _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
+            _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
 
             StartListening(); // Kick off thread to listen to the clear core for UDP packets
         }
@@ -362,9 +364,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // Reset position limits if aborted.
             SetDefaultLimits();
 
-            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T0, false);
-            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_T1, false);
-            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, false);
+            Controller101.SetRegister<bool>(Registers240.Controller101.START_TOUCH_ROUTINE_T0, false);
+            Controller101.SetRegister<bool>(Registers240.Controller101.START_TOUCH_ROUTINE_T1, false);
+            Controller101.SetRegister<bool>(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, false);
         }
 
         public void StartTouchRoutine(int toolHead = -1)
@@ -378,8 +380,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //}
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
-            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
-            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller101.SetRegister<int>(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
             Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -401,9 +403,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //    return;
             //}
             Z0.Enable();
-            Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
-            Controller101.SetRegister<int>(Controller101_Registers.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
-            Controller101.SetRegister<bool>(Controller101_Registers.START_TOUCH_ROUTINE_CAL, true);
+            Controller101.SetRegister<int>(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller101.SetRegister<bool>(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
@@ -416,12 +418,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public double GetCalibrationTouchSample()
         {
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers.SAMPLE_CAL));
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers240.Controller101.SAMPLE_CAL));
         }
 
         public TriggerSourceType GetCalibrationTouchSource()
         {
-            return (TriggerSourceType)(object)Controller101.GetRegister<int>(Controller101_Registers.PROBE_SOURCE_CAL);
+            return (TriggerSourceType)(object)Controller101.GetRegister<int>(Registers240.Controller101.PROBE_SOURCE_CAL);
         }
 
         public void StartABL()
@@ -627,7 +629,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
 
             // Start grid point aquisition. 
-            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
+            var gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
 
             // Move Z down to avoid collision with calibration sensor. 
             _currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
@@ -2213,7 +2215,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
             sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
-            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Controller101_Registers.PREVIOUS_CNC_VELOCITY_E0)}");
+            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Registers240.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             return sb.ToString();
         }
 
@@ -2726,10 +2728,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
 
             // H0
-            Register tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
-            Register temp = new Register(Controller101_Registers.TEMPERATURE_H0);
-            Register partFanDuty = new Register(Controller101_Registers.PART_FAN_T0_DUTY);
-            Register partFanEnable = new Register(Controller101_Registers.PART_FAN_T0_ENABLE);
+            Register tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H0);
+            Register temp = new Register(Registers240.Controller101.TEMPERATURE_H0);
+            Register partFanDuty = new Register(Registers240.Controller101.PART_FAN_T0_DUTY);
+            Register partFanEnable = new Register(Registers240.Controller101.PART_FAN_T0_ENABLE);
             Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
             int group = (int)_toolHeads[0]._heater.PortId + 1;
             controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
@@ -2738,10 +2740,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
 
             // H1
-            tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H1);
-            temp = new Register(Controller101_Registers.TEMPERATURE_H1);
-            partFanDuty = new Register(Controller101_Registers.PART_FAN_T1_DUTY);
-            partFanEnable = new Register(Controller101_Registers.PART_FAN_T1_ENABLE);
+            tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H1);
+            temp = new Register(Registers240.Controller101.TEMPERATURE_H1);
+            partFanDuty = new Register(Registers240.Controller101.PART_FAN_T1_DUTY);
+            partFanEnable = new Register(Registers240.Controller101.PART_FAN_T1_ENABLE);
             fanAxis = new Axis(partFanDuty.PortId, Messenger101);
             group = (int)_toolHeads[1]._heater.PortId + 1;
             controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.Agito.Domain.Extensions
 {
