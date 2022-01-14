@@ -62,7 +62,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         #region Properties
 
         public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
-        public BedFindParametersType BedFindParameters { get; private set; }
+        public BedFindParametersType BedFindParameters { get; protected set; }
 
         #endregion Properties
 

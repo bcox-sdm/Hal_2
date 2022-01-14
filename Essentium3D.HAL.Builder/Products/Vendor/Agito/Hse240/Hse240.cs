@@ -32,6 +32,10 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary;
+using MathNet.Numerics.LinearAlgebra;
+using MathNet.Numerics.LinearAlgebra.Double;
+using System.Reflection;
+using Essentium3D.HAL.Builder.ErrorHandler;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -148,8 +152,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #region Public
 
         #region Build
-
-        // JJF -- TODO: Fix register porting. 
 
         public override void CreateCommunicationPorts()
         {
@@ -430,7 +432,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void ApplyZOffsets(double z_offsets)
         {
             //AxisConfiguration AxisParameters = new AxisConfiguration();
-            string ZParamsFP = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}{HSEFileNames.Z0}";
+            string ZParamsFP = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}{HSEFileNames.Z1}";
             AxisConfiguration Zconfiguration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(ZParamsFP));
 
             //Update Machine Parameters
@@ -476,7 +478,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"X, Y, and Z motors enabled");
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+            _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[_currentToolhead.GetId()]);
             _toolHeads[0]._heater.Enable();
             _toolHeads[0]._extruder.Disable();
 
@@ -486,7 +488,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
             {
                 if (!_mre.WaitOne(100))
+                {
                     return;
+                }
             }
 
             // Make sure mapping isnt applied while sampling
@@ -657,8 +661,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoDataWrite();
         }
 
-        
-
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
             _mre.Set();
@@ -666,8 +668,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             try
             {
                 // Load X starts for limits (do we still need these?)
-                double startX0 = CalibrationParameters.T0StartX;
-                double startX1 = CalibrationParameters.T1StartX;
+                double startX0 = _toolHeads[0].Configuration.CalibrationStartPoints[0];
+                double startX1 = _toolHeads[1].Configuration.CalibrationStartPoints[0];
                 double xT0, yT0, zT0;
                 double xT1, yT1, zT1;
 
@@ -684,8 +686,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 OnRaiseCalibrationProgressUpdate();
 
                 // Move Z down to safe distance to avoid crashing
-                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -708,7 +710,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 // Preheat T0 to reference temp to account for thermal expansion
                 Console.WriteLine("Heating T0");
-                _toolHeads[0]._heater.SetTemp(CalibrationParameters.refTemp);
+                _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
                 _toolHeads[0]._heater.Enable();
                 _toolHeads[0]._extruder.Disable();
 
@@ -735,7 +737,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 // Run T0 lock trigger distance routine
                 Console.WriteLine($"Starting TriggerDistanceCalibration for T0");
-                double lockAndTrigMinZ = CalibrationParameters.minZ;
+                double lockAndTrigMinZ = CalibrationParameters.MinZ;
                 if ((!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0)) && (xT0 != -1 && yT0 != -1 && zT0 != -1))
                 {
                     double T0TriggerDistance = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
@@ -767,13 +769,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 // Heat T1 to reference temp to account for thermal expansion
                 Console.WriteLine("Heating T1");
-                _toolHeads[1]._heater.SetTemp(CalibrationParameters.refTemp1);
+                _toolHeads[1]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[1]);
                 _toolHeads[1]._heater.Enable();
                 _toolHeads[1]._extruder.Disable();
 
                 // Move down to safe Z distance
-                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -826,8 +828,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
 
                 // Move Z down to safe distance to avoid crashing
-                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -913,28 +915,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="center"></param>
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
-            // serialize JSON directly to a file
-            string configPath = $"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}";
+            string configPath = $"{configFilePath}{HSEFileNames.TOOLHEAD_N(toolhead)}";
 
-            CalibrationParametersType calibrationConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(configPath);
+            ToolHeadParametersType config = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
-            switch (toolhead)
-            {
-                case 0:
-                    calibrationConfig.T0StartX = center.Item1;
-                    calibrationConfig.T0StartY = center.Item2;
-                    calibrationConfig.T0StartZ = center.Item3;
-                    break;
-                case 1:
-                    calibrationConfig.T1StartX = center.Item1;
-                    calibrationConfig.T1StartY = center.Item2;
-                    calibrationConfig.T1StartZ = center.Item3;
-                    break;
-                default:
-                    break;
-            }
+            config.CalibrationStartPoints[0] = center.Item1;
+            config.CalibrationStartPoints[1] = center.Item2;
+            config.CalibrationStartPoints[2] = center.Item3;
 
-            File.WriteAllText(configPath, JsonConvert.SerializeObject(calibrationConfig, Formatting.Indented));
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(config, Formatting.Indented));
         }
 
         /// <summary>
@@ -1229,28 +1218,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
 
-            double startX;
-            double startY;
-            double startZ;
-
-            if (toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
-
-            double inc = CalibrationParameters.FlatIncrement;
-            int n = CalibrationParameters.FlatN;
-
-            double minZ = CalibrationParameters.minZ;
-            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
+            var startX = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[0];
+            var startY = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[1];
+            var startZ = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[2];
+            var inc = CalibrationParameters.FlatIncrement;
+            var n = CalibrationParameters.FlatNumberOfPoints;
+            var minZ = CalibrationParameters.MinZ;
+            var sensorDiameter = CalibrationParameters.FlatButtonDiameter;
 
             return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
         }
@@ -1272,8 +1246,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z down to a safe distance
-            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
-            CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
+            CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
             // Wait for Z move to finish
             while (CurrentToolHead.Z.IsInMotion)
             {
@@ -1347,7 +1321,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentCalibrationStage = 0;
 
             // Writing MinZ to be slim to avoid angled hozzle contact. 
-            minZ = CalibrationParameters.minZ;
+            minZ = CalibrationParameters.MinZ;
 
             List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mre.WaitOne(100))
@@ -1387,8 +1361,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move Z down to safe distance
-            Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+            Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead._z.IsInMotion)
@@ -1411,8 +1385,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z to safe distance
-            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeZ:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1426,7 +1400,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // heat hozzle to reference temp to account for thermal expansion
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
-            currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
+            currentToolhead._heater.SetTemp(UserParameters.ToolheadStandbyTemps[currentToolhead.GetId()]);
             currentToolhead._heater.Enable();
 
             // wait for hozzle heat up or cool down
@@ -1485,8 +1459,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TriggerSourceType source = GetCalibrationTouchSource();
 
             // Move Z to safe distance
-            Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationParameters.SafeZ:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+            Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationParameters.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1559,14 +1533,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             CalibrationMinZ = startZ + minZ;
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Set current tool head to print mode. 
             SetToolhead(currentToolhead.ID, ToolHeadMode.PRINT_MODE);
 
             // Move Z to safe distance
-            Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeZ:F2}");
-            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeZ, BedFindParameters.BedLevelingZSpeed);
+            Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeDistance:F2}");
+            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead.Z.IsInMotion)
@@ -1589,7 +1563,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // heat hozzle to reference temp to account for thermal expansion
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
-            currentToolhead._heater.SetTemp(CalibrationParameters.refTemp);
+            currentToolhead._heater.SetTemp(UserParameters.ToolheadStandbyTemps[currentToolhead.GetId()]);
             currentToolhead._heater.Enable();
 
             // wait for hozzle heat up or cool down
@@ -1727,70 +1701,40 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public double TriggerDistanceCalibration(int toolHead = -1)
         {
-            double startX;
-            double startY;
-            double startZ;
-
-            int _toolHead = toolHead;
+            var _toolHead = toolHead;
 
             if (_toolHead < 0)
                 _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
 
-            if (_toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
-            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.minZ, _toolHead);
+            var startX = _toolHeads[toolHead].Configuration.CalibrationStartPoints[0];
+            var startY = _toolHeads[toolHead].Configuration.CalibrationStartPoints[1];
+            var startZ = _toolHeads[toolHead].Configuration.CalibrationStartPoints[2];
+
+            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
         }
 
         public double LockDistanceCalibration(int toolHead = -1)
         {
-            double startX;
-            double startY;
-            double startZ;
-
-            int _toolHead = toolHead;
+            var _toolHead = toolHead;
 
             if (_toolHead < 0)
                 _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
 
-            if (_toolHead == 0)
-            {
-                startX = CalibrationParameters.T0StartX;
-                startY = CalibrationParameters.T0StartY;
-                startZ = CalibrationParameters.T0StartZ;
-            }
-            else
-            {
-                startX = CalibrationParameters.T1StartX;
-                startY = CalibrationParameters.T1StartY;
-                startZ = CalibrationParameters.T1StartZ;
-            }
-            return LockDistanceCalibration((startX, startY, startZ), CalibrationParameters.minZ, _toolHead);
+            var startX = _toolHeads[toolHead].Configuration.CalibrationStartPoints[0];
+            var startY = _toolHeads[toolHead].Configuration.CalibrationStartPoints[1];
+            var startZ = _toolHeads[toolHead].Configuration.CalibrationStartPoints[2];
+
+            return LockDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
         }
 
         public void SaveOffsets((double, double, double) offsets)
         {
+            var configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
+            var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
-            // serialize JSON directly to a file
-            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
-
-            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
-
-            toolHeadConfig.Offset_X = offsets.Item1;
-            toolHeadConfig.Offset_Y = offsets.Item2;
-            toolHeadConfig.Offset_Z = offsets.Item3;
+            toolHeadConfig.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, toolHeadConfig.Offsets[3] };
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
-
         }
 
         #endregion Calibrate
@@ -1845,8 +1789,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void ReloadOffsets()
         {
-            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
-            _toolHeads[1].Offsets = new[] { toolHeadConfig.Offset_X, toolHeadConfig.Offset_Y, toolHeadConfig.Offset_Z, toolHeadConfig.Offset_H };
+            var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+           
+            _toolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
 
         public void AbortCNC()
@@ -2093,7 +2038,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
                     ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = ActiveToolHeadId == 0 ? UserParameters.StanbyTemp_H0 : UserParameters.StanbyTemp_H1,
+                    StandByTempetureH1 = UserParameters.ToolheadStandbyTemps[ActiveToolHeadId],
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
                     UtilityPositionX = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
@@ -2212,9 +2157,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
         {
-            //EnableDynamicJogLimits = true;
-            Axis axis = this.GetAxisByAxisId(id);
+            var axis = GetAxisByAxisId(id);
             double distance, speed;
+
             switch (id)
             {
                 case HSE_AxisID.X0:
@@ -2295,7 +2240,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 FileName = FileName,
                 MachineID = "000",
                 Agito_Rev = Assembly.GetExecutingAssembly().GetName().Version,
-
             };
             Controller101.DataLogger.StartUploadTimer(loggerHeader);
 
@@ -2656,9 +2600,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
 
                 // Set temp to standby and stop extruder axis. TODO: Put this in a FUNCTION and put in all the mreReset events!
-                double standByTemp = UserParameters.StanbyTemp_H0;
-                if ((int)thID == 1)
-                    standByTemp = UserParameters.StanbyTemp_H1;
+                double standByTemp = UserParameters.ToolheadStandbyTemps[(int)thID];
 
                 ToolHeads[(int)thID].Heater.SetTemp(standByTemp);
                 ToolHeads[(int)thID].Extruder.Stop();
@@ -2770,6 +2712,61 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #endregion Public
 
+        #region Protected
+
+        protected void ConfigureLogger(Controller controller)
+        {
+            // Port     A B C D E  F  G    H
+            // Group    1 2 3 4 5  6  7    8
+            // Axis     X Y Z E H0 H1 Swap
+
+            controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
+            controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
+            controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
+            controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
+
+            // H0
+            Register tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
+            Register temp = new Register(Controller101_Registers.TEMPERATURE_H0);
+            Register partFanDuty = new Register(Controller101_Registers.PART_FAN_T0_DUTY);
+            Register partFanEnable = new Register(Controller101_Registers.PART_FAN_T0_ENABLE);
+            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
+            int group = (int)_toolHeads[0]._heater.PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+
+            // H1
+            tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H1);
+            temp = new Register(Controller101_Registers.TEMPERATURE_H1);
+            partFanDuty = new Register(Controller101_Registers.PART_FAN_T1_DUTY);
+            partFanEnable = new Register(Controller101_Registers.PART_FAN_T1_ENABLE);
+            fanAxis = new Axis(partFanDuty.PortId, Messenger101);
+            group = (int)_toolHeads[1]._heater.PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+
+            // Swap Axis
+            Axis SwapAxis = new Axis(PortId.G, Messenger101);
+
+            group = (int)SwapAxis.PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "PosRef", false, 0, group, entryNum: 1);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "Pos", false, 0, group, entryNum: 2);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "dPosRef", false, 0, group, entryNum: 3);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "Vel", true, 3, group, entryNum: 4);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "MotorCurr", false, 0, group, entryNum: 5);
+
+            // ADD CNC Segment ID
+            group = 8;
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group: group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
+        }
+
+        #endregion Protected
+
         #region Private
 
         private string GetClearCoreMessage()
@@ -2819,9 +2816,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private void LoadUnloadAbort(int canister, bool loading, HSE_ToolHeadID thID)
         {
             UpdateCanisterState(canister, loading, false);
-            double standByTemp = UserParameters.StanbyTemp_H0;
-            if ((int)thID == 1)
-                standByTemp = UserParameters.StanbyTemp_H1;
+
+            var standByTemp = UserParameters.ToolheadStandbyTemps[(int)thID];
 
             ToolHeads[(int)thID].Heater.SetTemp(standByTemp);
             ToolHeads[(int)thID].Extruder.Stop();
@@ -2892,62 +2888,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double distance = CNCParameters.ToolSwapDitherAmplitude;
             double speed = CNCParameters.ToolSwapDitherRate;
             int wait = CNCParameters.ToolSwapDitherWait;
+
             Logger.WriteLine($"Start Repetitive Motion: Distance:{distance} | Rate:{speed} | Wait:{wait}");
             CurrentToolHead.Extruder.MoveRelativeRepetitive(Directions.POSITIVE,
                 distance,
                 speed,
                 wait);
-        }
-
-        protected void ConfigureLogger(Controller controller)
-        {
-            // Port     A B C D E  F  G    H
-            // Group    1 2 3 4 5  6  7    8
-            // Axis     X Y Z E H0 H1 Swap
-
-            controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
-            controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
-            controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
-            controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
-
-            // H0
-            Register tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H0);
-            Register temp = new Register(Controller101_Registers.TEMPERATURE_H0);
-            Register partFanDuty = new Register(Controller101_Registers.PART_FAN_T0_DUTY);
-            Register partFanEnable = new Register(Controller101_Registers.PART_FAN_T0_ENABLE);
-            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
-            int group = (int)_toolHeads[0]._heater.PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
-
-            // H1
-            tempRef = new Register(Controller101_Registers.TEMPERATURE_REFERENCE_H1);
-            temp = new Register(Controller101_Registers.TEMPERATURE_H1);
-            partFanDuty = new Register(Controller101_Registers.PART_FAN_T1_DUTY);
-            partFanEnable = new Register(Controller101_Registers.PART_FAN_T1_ENABLE);
-            fanAxis = new Axis(partFanDuty.PortId, Messenger101);
-            group = (int)_toolHeads[1]._heater.PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
-            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
-
-            // Swap Axis
-            Axis SwapAxis = new Axis(PortId.G, Messenger101);
-
-            group = (int)SwapAxis.PortId + 1;
-            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "PosRef", false, 0, group, entryNum: 1);
-            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "Pos", false, 0, group, entryNum: 2);
-            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "dPosRef", false, 0, group, entryNum: 3);
-            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "Vel", true, 3, group, entryNum: 4);
-            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "MotorCurr", false, 0, group, entryNum: 5);
-
-            // ADD CNC Segment ID
-            group = 8;
-            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group: group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
         }
 
         private void WriteBedMapResults(int toolHead, double startX, double startY, double xInc, double yInc, GridProbeResult gpResults)
@@ -2979,6 +2925,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             using (StreamWriter sw = new StreamWriter(path))
             {
                 sw.WriteLine("X[mm] Y[mm] Z[mm]");
+
                 foreach (float[] crdnt in bmResults)
                 {
                     sw.WriteLine(crdnt[0].ToString() + "," + crdnt[1].ToString() + "," + crdnt[2].ToString());
@@ -2998,6 +2945,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+        }
+
+        private Axis GetAxisByAxisId(HSE_AxisID axisId)
+        {
+            // Modifying to be
+
+            Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                axis = Extruders.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                throw new HALException($"{axisId} is not declared in product");
+            return axis;
         }
 
         #endregion Private

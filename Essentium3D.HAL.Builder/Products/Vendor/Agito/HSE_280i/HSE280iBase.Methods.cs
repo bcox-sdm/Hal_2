@@ -594,18 +594,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
         }
 
-        private Axis GetAxisByAxisId(HSE_AxisID axisId)
-        {
-            // Modifying to be
-
-            Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
-            if (axis == null)
-                axis = Extruders.FirstOrDefault(a => a.ID == axisId);
-            if (axis == null)
-                throw new HALException($"{axisId} is not declared in product");
-            return axis;
-        }
-
         public override void DisableAll()
         {
             base.DisableAll();
@@ -1074,6 +1062,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Protected
 
         #region Private
+
+        private Axis GetAxisByAxisId(HSE_AxisID axisId)
+        {
+            // Modifying to be
+
+            Axis axis = MainAxes.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                axis = Extruders.FirstOrDefault(a => a.ID == axisId);
+            if (axis == null)
+                throw new HALException($"{axisId} is not declared in product");
+            return axis;
+        }
 
         private TopoState GetTopoState()
         {
