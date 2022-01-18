@@ -73,7 +73,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private string resultsDir = "";
         protected Register _toolHeadTrigger_Reg;
         protected Register _toolHeadState_Reg;
-        ISwapAxisStatus SwapAxisStatus;
 
         #endregion Members
 
@@ -83,6 +82,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public CanisterParametersType CanisterParameters { get; internal set; }
         public SwapAxisConfigType SwapAxisConfig { get; internal set; }
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
+        ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
         protected SwapAxis SwapAxis { get; set; }
 
