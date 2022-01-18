@@ -214,9 +214,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public override void CreateStatus()
         {
-
             // Load Configuration 
-            StatusParametersType statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
+            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
@@ -256,7 +255,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
-
         }
 
         public override void Connect()

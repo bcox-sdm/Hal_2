@@ -94,6 +94,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         #region Public
 
+        public override void CreateStatus()
+        {
+            base.CreateStatus();
+        }
+
         public override void AbortCalibrationRoutine()
         {
             throw new NotImplementedException();

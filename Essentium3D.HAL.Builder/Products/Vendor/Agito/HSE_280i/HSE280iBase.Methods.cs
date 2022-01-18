@@ -1031,7 +1031,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller101.CNCB.PushMultipleSegments(_converter.CreateInitialConfigurations());
             Controller101.CNCB.PushMultipleSegments(wipeSegments);
             Controller101.CNCB.PushMultipleSegments(parkSegments);
-
             Controller101.CNCB.Start();
         }
 
