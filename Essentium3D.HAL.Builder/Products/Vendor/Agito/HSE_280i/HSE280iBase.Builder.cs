@@ -158,13 +158,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public override void CreatePeripherals()
         {
             //Configure Calibration Sensor
-            CalibrationSensorConfig calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfig>(($"{featuresPath}{HSEFileNames.CALIBRATION_SENSOR_CONFIG}"));
+            CalibrationSensorConfigType calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfigType>(($"{featuresPath}{HSEFileNames.CALIBRATION_SENSOR_CONFIG}"));
 
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
-            BuildVolumeLightsConfig bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfig>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
+            BuildVolumeLightsConfigType bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfigType>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
@@ -173,7 +173,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             // Configure Vacuum Bed
-            VacuumBedConfig vacuumConfig = ConfigurationFileManager.LoadConfigurationFile<VacuumBedConfig>(($"{featuresPath}{HSEFileNames.VACUUM_BED_CONFIG}"));
+            VacuumBedConfigType vacuumConfig = ConfigurationFileManager.LoadConfigurationFile<VacuumBedConfigType>(($"{featuresPath}{HSEFileNames.VACUUM_BED_CONFIG}"));
 
             Axis vacuumBedPort = Controller101Axes.First(a => a.PortIdChar == vacuumConfig.VaccumBedPort);
             VacuumBed = new DigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);

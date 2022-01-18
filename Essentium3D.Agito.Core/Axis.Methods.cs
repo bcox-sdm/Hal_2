@@ -205,6 +205,30 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Commands a relative Repetitive Motion based on <paramref name="direction"/>, <paramref name="distance"/>, <paramref name="speed"/>.
+        /// </summary>
+        /// <param name="direction"></param>
+        /// <param name="distance">[axis units]</param>
+        /// <param name="speed">[axis units/sec]</param>
+        /// <param name="wait">[ms]</param>
+        public void MoveRelativeRepetitive(Directions direction, double distance, double speed, int wait = 0)
+        {
+            Stop();
+            MotionMode = MotionModeType.PTP_REP;
+            if (direction == Directions.NEGATIVE)
+                RelTrgt = Math.Abs(distance) * -1;
+            else if (direction == Directions.POSITIVE)
+                RelTrgt = Math.Abs(distance);
+            Speed = Math.Abs(speed);
+            RptWait = wait;
+            if (RelTrgt != 0)
+            {
+                Enable();
+                BeginMotion();
+            }
+        }
+
+        /// <summary>
         /// Commands an absolute Point to Point motion based on <paramref name="position"/>.
         /// </summary>
         /// <param name="position"> In User Units </param>

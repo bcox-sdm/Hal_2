@@ -5,19 +5,14 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
-    public class VacuumBedConfig : IConfigParameters
+    public class CalibrationSensorConfigType : IConfigParameters
     {
-        [JsonProperty(Required = Required.Always)]
-        public char VaccumBedPort { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public int VaccumBedOutput { get; set; }
+        public char CalibrationSensorPort { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public char PressureSensorPort { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int PressureSensorInput { get; set; }
+        public int CalibrationSensorInput { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

@@ -214,6 +214,21 @@ namespace Essentium3D.Agito.Core
                 Messenger.SetParameter<int>("RelTrgt", ConvertToCounts(value), PortIdChar);
             }
         }
+        
+        /// <summary>
+        /// Sets the wait time in ms for repetitive commands
+        /// </summary>
+        public int RptWait
+        {
+            get
+            {
+                return Messenger.GetParameter<int>("RptWait", PortIdChar);
+            }
+            set
+            {
+                Messenger.SetParameter<int>("RptWait", value, PortIdChar);
+            }
+        }
 
         /// <summary>
         /// The value of Speed determines the desired speed of the motion in UsrUnits/Sec. Speed can be changed on the fly during motion. 
