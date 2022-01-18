@@ -73,14 +73,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         private string resultsDir = "";
         protected Register _toolHeadTrigger_Reg;
         protected Register _toolHeadState_Reg;
+        ISwapAxisStatus SwapAxisStatus;
 
         #endregion Members
 
         #region Properties
 
         public PeripheralParametersType PeripheralParameters { get; internal set; }
-
         public CanisterParametersType CanisterParameters { get; internal set; }
+        public SwapAxisConfigType SwapAxisConfig { get; internal set; }
+        public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
 
         protected SwapAxis SwapAxis { get; set; }
 
@@ -1762,7 +1764,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             FillBuffer(ProductParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
-            _toolHeads.ForEach(t => t._extruder.RptWait = CNCParameters.ToolSwapDitherWait);
+            _toolHeads.ForEach(t => t._extruder.RptWait = SwapAxisConfig.DitherWait);
 
             Controller101.CNCA.Start();
         }
@@ -1927,6 +1929,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Other
 
+        public override void CreateStatus()
+        {
+            base.CreateStatus();
+
+            // Add all product specific Status
+            CNCStatus = new AgitoCNCStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
+
+            SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
+            _statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
+
+            // CreatePeripheralStatus(); I think we need this but it added more errors so I didnt put it in. -AlexiE
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+        }
+
         public override dynamic GetStatus()
         {
             var statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
@@ -1941,7 +1960,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 lightOnOff = false,
                 AbIndex = 0,
-                AblTouchSensor = StatusHandler.SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
+                AblTouchSensor = SwapAxisStatus.TouchSensors[ActiveToolHeadId].Value,
                 ActiveAblDone = false, // TODO: need to pull out abl completion via z offsets or flag
                 ActiveTouchDone = true, // TODO: so we don't have to wait, needs to be implemented as it's own method or state
                 AutoBedLevelIterations = null,
@@ -2075,9 +2094,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void SetSwapAxisParameters()
         {
             // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
-            SwapAxis.SwapToolHeadList[0].TouchDistance = CalibrationParameters.TouchDistance_T0;
-            SwapAxis.SwapToolHeadList[1].TouchDistance = CalibrationParameters.TouchDistance_T1;
-            SwapAxis.T0ToReference = CalibrationParameters.RefDistance_T0;
+            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapAxisConfig.TouchDistance_T0;
+            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapAxisConfig.TouchDistance_T1;
+            SwapAxis.T0ToReference = SwapAxisConfig.RefDistance_T0;
         }
 
         public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode)
@@ -2516,7 +2535,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = UserParameters.Materials[canisterMaterial][(int)Material.UnloadTemp];
+                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)Material.UnloadTemp];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -2887,9 +2906,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         private void StartDither()
         {
-            double distance = CNCParameters.ToolSwapDitherAmplitude;
-            double speed = CNCParameters.ToolSwapDitherRate;
-            int wait = CNCParameters.ToolSwapDitherWait;
+            double distance = SwapAxisConfig.DitherAmplitude;
+            double speed = SwapAxisConfig.DitherRate;
+            int wait = SwapAxisConfig.DitherWait;
 
             Logger.WriteLine($"Start Repetitive Motion: Distance:{distance} | Rate:{speed} | Wait:{wait}");
             CurrentToolHead.Extruder.MoveRelativeRepetitive(Directions.POSITIVE,
@@ -3268,6 +3287,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Methods
     }
 
+    
     //public class TrendValue<T>
     //{
     //    public long TimeStamp { get; set; }
@@ -3302,6 +3322,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     {
         PRINT_MODE = 1, //0 
         TOUCH_MODE = 0  //1 
+    }
+
+    public enum Material
+    {
+        LoadTemp = 0,
+        UnloadTemp = 1,
+        PurgeTemp = 2,
+        PushTorque = 3
     }
 
     #endregion Types

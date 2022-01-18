@@ -5,19 +5,26 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
-    public class BuildVolumeLightsConfig : IConfigParameters
+    public class SwapAxisConfigType : IConfigParameters
     {
-        [JsonProperty(Required = Required.Always)]
-        public char BuildVolumeLights1Port { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public int BuildVolumeLights1Output { get; set; }
+        public double DitherAmplitude { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public char BuildVolumeLights2Port { get; set; }
+        public double DitherRate { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public int BuildVolumeLights2Output { get; set; }
+        public int DitherWait { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public int TouchDistance_T0 { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public int TouchDistance_T1 { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public int RefDistance_T0 { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
