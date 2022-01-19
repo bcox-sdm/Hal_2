@@ -1757,17 +1757,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <returns>triplet tuple of the center tip coordinate of the calibration button</returns>
         public (double, double, double) ToolHeadFlatAutoCalibration(int toolHead = -1)
         {
-            int useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
-
-            double startX = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[0];
-            double startY = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[1];
-            double startZ = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[2];
-
-            double inc = CalibrationParameters.FlatIncrement;
-            int n = CalibrationParameters.FlatNumberOfPoints;
-
-            double minZ = CalibrationParameters.MinZ;
-            double sensorDiameter = CalibrationParameters.FlatButtonDiameter;
+            var useToolHead = toolHead < 0 ? ActiveToolHeadId : toolHead;
+            var startX = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[0];
+            var startY = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[1];
+            var startZ = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[2];
+            var inc = CalibrationParameters.FlatIncrement;
+            var n = CalibrationParameters.FlatNumberOfPoints;
+            var minZ = CalibrationParameters.MinZ;
+            var sensorDiameter = CalibrationParameters.FlatButtonDiameter;
 
             return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
         }

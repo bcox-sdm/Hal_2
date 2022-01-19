@@ -31,7 +31,7 @@ namespace Essentium3D.AgitoHMI
         private readonly int[] heaterTemps = { 220, 220 };
         private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private readonly string[] calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
-        private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
+        //private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
         double permanentAdjust;
         double dynamicAdjust;
         private bool _helpOpen;
@@ -254,7 +254,7 @@ namespace Essentium3D.AgitoHMI
 
                     if (_product is IAgitoProduct)
                     {
-                        (_product ).StopRefreshData();
+                        (_product).StopRefreshData();
                     }
                     else
                     {
@@ -281,7 +281,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product is IAgitoProduct)
                 {
-                    (_product ).StartRefreshData();
+                    (_product).StartRefreshData();
                 }
                 else
                 {
@@ -480,22 +480,22 @@ namespace Essentium3D.AgitoHMI
                     if (cbAutoStartStop.Checked)
                         _product.StartDataLogging();
                     _product.StartCNC();
-                    
+
                     bool isPrinting = _product.IsPrinting;
-                    
+
                     while (isPrinting)
                     {
                         try
                         {
-                            (_product ).FillBuffer();
+                            (_product).FillBuffer();
 
                             if (_product.IsAborted)
                             {
                                 break;
                             }
 
-                            Logger.WriteLine($"{(_product )?.ReportPrintProgress()}");
-                    
+                            Logger.WriteLine($"{(_product)?.ReportPrintProgress()}");
+
                             isPrinting = _product.IsPrinting;
 
                             if (_product.MCodeBedRequest)
@@ -1165,7 +1165,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnStartCalTouch_Click(object sender, EventArgs e)
         {
-
             _mreEvent.Set();
 
             // Disable Topo
@@ -1174,13 +1173,11 @@ namespace Essentium3D.AgitoHMI
             // Set safe minimum z to bottom trigger
             ((HSE280iBase)_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
 
-
-
-            Task t = Task.Run(() =>
+            var t = Task.Run(() =>
             {
                 Logger.WriteLine($"Waiting for hozzle to settle at ref temp");
 
-                double refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
+                var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                 // heat hozzle to reference temp to account for thermal expansion
                 _product.CurrentToolHead.Heater.Enable();
@@ -1250,7 +1247,7 @@ namespace Essentium3D.AgitoHMI
                             return;
                     }
 
-                    var probeResults = (_product ).GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
+                    var probeResults = (_product).GridProbe((startX, startY, startZ), (incX, incY), (numX, numY), nSamples, minZ,
                                                                                                             dumpToCsv: cbSaveGridCSV.Checked, filenamePrefix: tbCSVPrefix.Text);
 
                     Console.WriteLine($"Result Matrix:\n{probeResults.ProbeMatrix.ToMatrixString()}");
@@ -1500,7 +1497,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                (_product ).ConnectAxes();
+                (_product).ConnectAxes();
                 Logger.WriteLine($"Connecting All Axes...");
             }
             catch (Exception ex)
@@ -1515,7 +1512,7 @@ namespace Essentium3D.AgitoHMI
             {
                 EnableUIButtons(false);
                 Logger.WriteLine($"Commutating X Y Axes...");
-                (_product ).CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                (_product).CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
                 Thread.Sleep(1000);
 
                 bool comtSuccessful = true;
@@ -1597,7 +1594,7 @@ namespace Essentium3D.AgitoHMI
 
                 if (_product is IAgitoProduct)
                 {
-                    (_product ).StartRefreshData();
+                    (_product).StartRefreshData();
                 }
                 else
                 {
@@ -1653,10 +1650,10 @@ namespace Essentium3D.AgitoHMI
 
             help.Show();
             help.BringToFront();
-            help.FormClosed += (s, ee) => 
+            help.FormClosed += (s, ee) =>
             {
                 WindowState = FormWindowState.Normal;
-              
+
                 _helpOpen = false;
 
                 BringToFront();
