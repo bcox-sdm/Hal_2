@@ -34,6 +34,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         #region Members
 
+        private double _totalProbeSamples = 1;
+        private double _currentProbeSample = 0;
+        private double _totalCalibrationStages = 1;
+        private double _currentCalibrationStage = 0;
+        private double _totalHeadsCalibrating = 1;
+        private double _currentHeadCalibrating = 0;
+
         #endregion Members
 
         #region Properties
@@ -77,6 +84,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
         public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
+
+        public event EventHandler<double> RaiseCalibrationProgressUpdate;
+
+        public double CalibrationProgress => GetCalibrationStatus();
 
         #endregion Properties
 
@@ -232,7 +243,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         #region Private
 
-
+        private double GetCalibrationStatus()
+        {
+            return ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
+        }
 
         #endregion Private
 
