@@ -190,17 +190,18 @@ namespace Essentium3D.AgitoHMI
             tbAutoT1Y.Text = $"{_product.ToolHeads[1].Configuration.CalibrationStartPoints[1]:F2}";
             tbAutoT1Z.Text = $"{_product.ToolHeads[1].Configuration.CalibrationStartPoints[2]:F2}";
 
-            tbACIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrement}";
-            tbACIncFine.Text = $"{_product.CalibrationParameters.FineIncrement}";
+            // Commented out will figure out when we actually work with the UI. AlexiE
+            //tbACIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrement}";
+            //tbACIncFine.Text = $"{_product.CalibrationParameters.FineIncrement}";
 
-            tbACGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridN}";
-            tbACGridNFine.Text = $"{_product.CalibrationParameters.FineGridN}";
+            //tbACGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridN}";
+            //tbACGridNFine.Text = $"{_product.CalibrationParameters.FineGridN}";
 
-            tbACSmallIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrementSmall}";
-            tbACSmallIncFine.Text = $"{_product.CalibrationParameters.FineIncrementSmall}";
+            //tbACSmallIncCoarse.Text = $"{_product.CalibrationParameters.CoarseIncrementSmall}";
+            //tbACSmallIncFine.Text = $"{_product.CalibrationParameters.FineIncrementSmall}";
 
-            tbACSmallGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridNSmall}";
-            tbACSmallGridNFine.Text = $"{_product.CalibrationParameters.FineGridNSmall}";
+            //tbACSmallGridNCoarse.Text = $"{_product.CalibrationParameters.CoastGridNSmall}";
+            //tbACSmallGridNFine.Text = $"{_product.CalibrationParameters.FineGridNSmall}";
 
             // reference
             // var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
@@ -209,8 +210,9 @@ namespace Essentium3D.AgitoHMI
             tbAutoRefTemp0.Text = $"{_product.UserParameters.ToolheadStandbyTemps[0]:F3}";
             tbAutoRefTemp1.Text = $"{_product.UserParameters.ToolheadStandbyTemps[1]:F3}";
 
-            T0CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.ToolHeads[0].T0CalibrationMethod);
-            T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.CalibrationParameters.T1CalibrationMethod);
+            // Commented out will figure out when we actually work with the UI. AlexiE
+            //T0CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.ToolHeads[0].T0CalibrationMethod);
+            //T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.CalibrationParameters.T1CalibrationMethod);
 
             tbACFlatInc.Text = $"{_product.CalibrationParameters.FlatIncrement:F3}";
             tbACFlatN.Text = $"{_product.CalibrationParameters.FlatNumberOfPoints}";
@@ -272,7 +274,7 @@ namespace Essentium3D.AgitoHMI
 
         private void SetHeaterTemp_Click(object sender, EventArgs e)
         {
-            _product.SetHeaterTemp((double)HozzleSetTemp.Value);
+            _product.CurrentToolHead.Heater.SetTemp((double)HozzleSetTemp.Value);
             heaterTemps[ToolheadDropdown.SelectedIndex] = (int)HozzleSetTemp.Value;
         }
 
@@ -295,10 +297,19 @@ namespace Essentium3D.AgitoHMI
             if (connected)
             {
                 Logger.WriteLine("Disconnecting ...");
+
                 if (_product.IsConnected)
                 {
                     _product.Disconnect();
-                    _product.StopRefreshData();
+
+                    if (_product is IAgitoProduct)
+                    {
+                        _product.StopRefreshData();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
+                    }
+                    else
+                    {
+                        throw new Exception($"Product is not an agito product.");
+                    }
                 }
 
                 connected = false;
@@ -308,7 +319,9 @@ namespace Essentium3D.AgitoHMI
             else
             {
                 Logger.WriteLine("Connecting ...");
+
                 _product.Connect();
+
                 if (!_product.IsConnected)
                 {
                     //throw new Exception("Communication Failed");
@@ -316,22 +329,31 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-
-                _product.StartRefreshData();
+                if (_product is IAgitoProduct)
+                {
+                    _product.StartRefreshData(); // This looks like it has no definition? 
+                }
+                else
+                {
+                    throw new Exception($"Product is not an agito product.");
+                }
 
                 connected = true;
-                //StartMonitoring();
+
                 if (!statusStripWorker.IsBusy)
                 {
                     statusStripWorker.RunWorkerAsync();
                 }
 
-                CheckTopoState();
 
-                (_product).SetSwapAxisParameters();
                 // Initialize topo buttons to current topo if disabled or for T0 or T1
-                //CheckTopoState();
+                CheckTopoState();
                 btnConnect.Text = "Disconnect";
+
+                // Initialize the Z offset variables
+                //dynamicAdjust = _product.DynamicZOffset;
+
+                _product.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
             }
 
@@ -405,10 +427,9 @@ namespace Essentium3D.AgitoHMI
             }
             try
             {
-
                 _product.ZSpeed = double.Parse(tbZJogSpeed.Text);
                 _product.XYSpeed = double.Parse(tbXYJogSpeed.Text);
-                _product.MoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
+                _product.GroupMoveRelative(new MoveRelativeCommand(Convert.ToDouble(jogRelativeX.Text), Convert.ToDouble(jogRelativeY.Text), Convert.ToDouble(jogRelativeZ.Text)));
             }
             catch (Exception ex)
             {
@@ -540,7 +561,7 @@ namespace Essentium3D.AgitoHMI
                                     //InPrintSwap(runoutMsg);
 
                                 }
-                                Thread.Sleep(_product.UserParameters.PrintLoopPeriod ?? 1000);
+                                Thread.Sleep(_product.CNCParameters.PrintLoopPeriod ?? 1000);
                             }
                             catch (Exception ex)
                             {
@@ -562,7 +583,7 @@ namespace Essentium3D.AgitoHMI
                         }
                     }
 
-                    (_product).CloseGCodeStream();
+                    (_product).CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
 
 
@@ -944,15 +965,14 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadStatus statusT0 = _product.ToolHeadStatusList[0];
                 IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
                 ICNCStatus statusCNC = _product.CNCStatus;
-                ISyncBedStatus statusBed = _product.SyncBedStatus;
+                // ISyncBedStatus statusBed = _product.SyncBedStatus; // no syncronized bed on 240 may have to change hmi here AlexiE
 
                 //Alarms
-                ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms;
+                //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
                 IToolHeadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
                 IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
                 IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
-                IPeripheralsAlarms alarmsPeripherals = _product.PeripheralsAlarms;
 
                 string sbText = stringBuilder.ToString();
 
@@ -1238,24 +1258,26 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[1].Configuration.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
                 _product.ToolHeads[1].Configuration.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
-                _product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
-                _product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
+                // Commented out will figure out when we actually work with the UI. AlexiE
+                //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                //_product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                _product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
-                _product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
+                //_product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                //_product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                _product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
-                _product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
+                //_product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                //_product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
-                _product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
-                _product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
+                //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
                 _product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
                 _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
                 _product.UserParameters.ToolheadStandbyTemps[1] = double.Parse(tbAutoRefTemp1.Text);
 
-                _product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
-                _product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+                // Commented out will figure out when we actually work with the UI. AlexiE
+                //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
                 _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
@@ -1288,23 +1310,25 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[1].Configuration.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
                 _product.ToolHeads[1].Configuration.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
-                _product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
-                _product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
+                // Commented out will figure out when we actually work with the UI. AlexiE
+                //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                //_product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                _product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
-                _product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
+                //_product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                //_product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                _product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
-                _product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
+                //_product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                //_product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
-                _product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
-                _product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
+                //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
                 _product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
                 _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
 
-                _product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
-                _product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+                // Commented out will figure out when we actually work with the UI. AlexiE
+                //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
                 _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
@@ -1474,7 +1498,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.ConnectAxes();
+                _product.ConnectAxes(); // This is Hse280iBase.Methods but should be put in a lower class. Alexie
                 Logger.WriteLine($"Connecting All Axes...");
             }
             catch (Exception ex)
@@ -1489,7 +1513,7 @@ namespace Essentium3D.AgitoHMI
             {
                 EnableUIButtons(false);
                 Logger.WriteLine($"Commutating X Y Axes...");
-                _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE); // This is Hse280iBase.Methods but should be put in a lower class. AlexiE
                 Thread.Sleep(1000);
 
                 bool comtSuccessful = true;
@@ -1687,24 +1711,24 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[1].Configuration.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
                 _product.ToolHeads[1].Configuration.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
-                _product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
-                _product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
+                //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
+                //_product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
 
-                _product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
-                _product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
+                //_product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
+                //_product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
 
-                _product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
-                _product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
+                //_product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
+                //_product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
 
-                _product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
-                _product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
+                //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
+                //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
                 _product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
                 _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
                 _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp1.Text);
 
-                _product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
-                _product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
+                //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
+                //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
                 _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
@@ -1713,13 +1737,13 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine($"{ex}");
             }
-            if (_product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
-                _product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
-            {
-                MessageBox.Show("Trigger Distance Calibration needs FlatSensor calibration to be setup", "ZPrime Calibration", MessageBoxButtons.OK);
-            }
-            else
-            {
+            //if (_product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
+            //    _product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
+            //{
+            //    MessageBox.Show("Trigger Distance Calibration needs FlatSensor calibration to be setup", "ZPrime Calibration", MessageBoxButtons.OK);
+            //}
+            //else
+            //{
                 _mreEvent.Set();
 
                 Task.Run(() =>
@@ -1741,7 +1765,7 @@ namespace Essentium3D.AgitoHMI
                     _product.LockDistanceCalibration();
 
                 });
-            }
+            //}
         }
 
         private void LoopSwap_Click(object sender, EventArgs e)
