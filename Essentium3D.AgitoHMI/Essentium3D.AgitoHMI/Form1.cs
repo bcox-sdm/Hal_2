@@ -35,7 +35,7 @@ namespace Essentium3D.AgitoHMI
         private string filePath = string.Empty;
         private bool connected;
         private bool _UIbuttonsStatus;
-        private readonly Hse240 _product;
+        private readonly Hse240Product _product;
         private readonly bool[] heaterEnabled = { false, false };
         private readonly int[] heaterTemps = { 220, 220 };
         private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
@@ -107,7 +107,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product = new Hse240();
+                _product = new Hse240Product();
 
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
                 _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
@@ -549,7 +549,7 @@ namespace Essentium3D.AgitoHMI
                                 {
                                     break;
                                 }
-                                Logger.WriteLine($"{(_product as IAgitoProduct).ReportPrintProgress()}");
+                                Logger.WriteLine($"{_product.ReportPrintProgress()}");
                                 isprinting = _product.IsPrinting;
 
                                 if (_product.ClearCoreMessage.Contains("LSR"))
@@ -583,7 +583,7 @@ namespace Essentium3D.AgitoHMI
                         }
                     }
 
-                    (_product).CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
+                    _product.CloseGCodeStream(); // This definition is in IHse280iBase and I think should be moved to a lower class. 
                 });
 
 
@@ -805,7 +805,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnResetUP_Click(object sender, EventArgs e)
         {
-            (_product as IAgitoProduct).ResetControllerPrograms();
+            _product.ResetControllerPrograms();
             Logger.WriteLine("Reseting User Programs");
 
         }
@@ -1748,7 +1748,7 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
-                    var refTemp = _product.UserParameters.ToolheadStandbyTemps[(_product.ActiveToolHeadId];
+                    var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                     // heat hozzle to reference temp to account for thermal expansion
                     _product.CurrentToolHead.Heater.SetTemp(refTemp);
@@ -1774,11 +1774,11 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    ToolHeadMode print = ToolHeadMode.PRINT_MODE;
-                    ToolHeadMode touch = ToolHeadMode.TOUCH_MODE;
-                    HSE_ToolHeadID t0 = HSE_ToolHeadID.T0;
-                    HSE_ToolHeadID t1 = HSE_ToolHeadID.T1;
-                    int iterations = 10;
+                    var print = ToolHeadMode.PRINT_MODE;
+                    var t0 = HSE_ToolHeadID.T0;
+                    var t1 = HSE_ToolHeadID.T1;
+                    var iterations = 10;
+
                     for (int i = 0; i < iterations; i++)
                     {
                         (_product).SetToolhead(t0, print);

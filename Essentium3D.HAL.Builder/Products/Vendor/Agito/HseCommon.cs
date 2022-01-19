@@ -150,6 +150,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 Logger.WriteLine("Axis still in motion when trying to write parameters.");
         }
 
+        public void CloseGCodeStream()
+        {
+            _gcodeSegmentStreamer?.Close();
+        }
+
         #endregion Public
 
         #region Protected

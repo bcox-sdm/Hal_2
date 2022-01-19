@@ -207,10 +207,5 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             _gcodeTotal = 0;
         }
-
-        public void CloseGCodeStream()
-        {
-            _gcodeSegmentStreamer?.Close();
-        }
     }
 }

@@ -18,6 +18,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -229,12 +230,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             while (_product.IsPrinting() && !_product.IsAborted)
             {
-                HseBase hseBase = _product as HseBase;
-                
-                bool bedRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[140].requestReg );
-                bool ir1Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[141].requestReg);
-                bool ir2Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[142].requestReg);
-                bool ffRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[255].requestReg);
+                var hseBase = _product as HseBase;
+                var bedRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[140].requestReg );
+                var ir1Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[141].requestReg);
+                var ir2Request = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[142].requestReg);
+                var ffRequest = hseBase.GetAGenData101<bool>(hseBase.PeripheralMcodeRegisters[255].requestReg);
 
                 // Logic for IOBoard MCodes
                 if (bedRequest || ir1Request || ir2Request)

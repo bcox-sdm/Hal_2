@@ -72,11 +72,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Reset all axes
         /// </summary>
-        public virtual void ResetAxes()
+        public override void ResetAxes()
         {
             base.ResetAxes();
+
             SyncAxes_Reset();
         }
+
         #region Synchronize Axes Methods
 
         public void SyncAxes_Enable()

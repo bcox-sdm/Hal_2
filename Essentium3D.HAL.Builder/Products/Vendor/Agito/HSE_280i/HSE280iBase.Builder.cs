@@ -49,13 +49,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _messengers = new List<Messenger> { Messenger101, Messenger103 };
         }
 
-        public static void Messenger103_MessageErrorEvent(object sender, string error)
-        {
-            Logger.WriteLine($"MessageErrorEvent_103: {error}");
-            Logger.WriteLine("-----------------------------");
-
-        }
-
         /// <summary>
         /// Method to load the axis parameters and link them to the messenger
         /// </summary>
@@ -220,6 +213,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _alarmsMonitor.UpdateBulkMessage();
         }
 
+        /// <summary>
+        /// Create gcodes
+        /// </summary>
         public override void CreateGcodes()
         {
             // Create base G/M/Tcodes
