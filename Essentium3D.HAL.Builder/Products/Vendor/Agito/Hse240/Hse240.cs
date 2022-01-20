@@ -131,7 +131,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public string ClearCoreMessage => GetClearCoreMessage();
 
         public CalibrationParametersType CalibrationParameters { get; set; }
-        protected Messenger Messenger103 { get; set; }
         public IStatusItem<bool> PressureSensorStatus { get; }
         public IStatusItem<bool> VacuumBedStatus { get; }
         public IDigitalOutput VacuumBed { get; set; }
@@ -162,10 +161,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Messenger101 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
-
-            Messenger103 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_103}");
-            Messenger103.MessageErrorEvent -= Messenger103_MessageErrorEvent;
-            Messenger103.MessageErrorEvent += Messenger103_MessageErrorEvent;
         }
 
         public override void CreateAxes()
@@ -197,12 +192,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateCncAxes()
         {
+            base.CreateCncAxes();
+
             E0.CncTarget = new Register(Registers240.Controller101.EXTRUDER_TARGET_E0);
             E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0);
             E0.CncMotionMode = new Register(Registers240.Controller101.EXTRUDER_MOTION_MODE_E0);
             E0.CncRatio = new Register(Registers240.Controller101.EXTRUDER_RATIO_E0);
             E0.CncSpeed = new Register(Registers240.Controller101.EXTRUDER_SPEED_E0);
             E0.CncSynchronizationEnabled = new Register(Registers240.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.JamDetectionCounter = new Register(Registers240.Controller101.JAM_DETECTION_COUNTER_E0);
             E0.SetRegisters();
 
             H0.Reg_AboveTemperature = new Register(Registers240.Controller101.ABOVE_TEMPERATURE_H0);
@@ -287,12 +285,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreatePeripherals()
         {
-            McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101, Messenger103 });
+            McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, PeripheralParameters.CalibrationSensorInput);
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, PeripheralParameters.BuildVolumeLights1Output);
-            Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.BuildVolumeLights2Port);
+            Axis buildVolumeLights2Port = Controller101Axes.FirstOrDefault(t => t.PortIdChar == PeripheralParameters.BuildVolumeLights2Port);
             BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, PeripheralParameters.BuildVolumeLights2Output);
             VacuumBed = null;
             PressureAlarm = null;

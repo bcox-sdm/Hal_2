@@ -23,8 +23,6 @@ namespace Essentium3D.Agito.Core
             this.Messenger = messenger;
             this.Messenger.MessageMode = SyncMode.SYNC;
             ErrorMap = new Features.ErrorMapping(this);
-            
-
         }
 
         /// <summary>

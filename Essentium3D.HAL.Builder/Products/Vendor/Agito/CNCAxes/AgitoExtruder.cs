@@ -36,6 +36,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         }
 
         public HSE_AxisID ID { get; }
+
         public void SetRegisters()
         {
             Registers.Add(CncTarget);
@@ -45,7 +46,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             Registers.Add(CncRatio);
             Registers.Add(CncKValue);
             Registers.Add(JamDetectionCounter);
-            if ((Registers.Count == 0) || (Registers.FindAll(reg => reg == null).Any()))
+            if ((Registers.Count == 0) || (Registers.Any(t => t == null)))
             {
                 //TODO: Create Exception for product or HAL builder
                 throw new Exception("null element on extruder registers");

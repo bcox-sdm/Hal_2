@@ -172,12 +172,20 @@
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.tcCanisters = new System.Windows.Forms.TabControl();
             this.tbCanister1 = new System.Windows.Forms.TabPage();
+            this.btnUnloadCan1 = new System.Windows.Forms.Button();
+            this.btnLoadCan1 = new System.Windows.Forms.Button();
             this.cbMaterial1 = new System.Windows.Forms.ComboBox();
             this.tbCanister2 = new System.Windows.Forms.TabPage();
+            this.btnUnloadCan2 = new System.Windows.Forms.Button();
+            this.btnLoadCan2 = new System.Windows.Forms.Button();
             this.cbMaterial2 = new System.Windows.Forms.ComboBox();
             this.tbCanister3 = new System.Windows.Forms.TabPage();
+            this.btnUnloadCan3 = new System.Windows.Forms.Button();
+            this.btnLoadCan3 = new System.Windows.Forms.Button();
             this.cbMaterial3 = new System.Windows.Forms.ComboBox();
             this.tbCanister4 = new System.Windows.Forms.TabPage();
+            this.btnUnloadCan4 = new System.Windows.Forms.Button();
+            this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
             this.cbBVLights = new System.Windows.Forms.CheckBox();
@@ -281,14 +289,6 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
-            this.btnLoadCan1 = new System.Windows.Forms.Button();
-            this.btnLoadCan2 = new System.Windows.Forms.Button();
-            this.btnUnloadCan2 = new System.Windows.Forms.Button();
-            this.btnUnloadCan1 = new System.Windows.Forms.Button();
-            this.btnUnloadCan3 = new System.Windows.Forms.Button();
-            this.btnLoadCan3 = new System.Windows.Forms.Button();
-            this.btnUnloadCan4 = new System.Windows.Forms.Button();
-            this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -447,7 +447,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 21);
+            this.lblT1.Size = new System.Drawing.Size(17, 21);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -459,7 +459,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 21);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 21);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -906,7 +906,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 21);
+            this.lblT0.Size = new System.Drawing.Size(17, 21);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -918,7 +918,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 21);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 21);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -1706,7 +1706,7 @@
             this.tcCanisters.Controls.Add(this.tbCanister3);
             this.tcCanisters.Controls.Add(this.tbCanister4);
             this.tcCanisters.Location = new System.Drawing.Point(7, 18);
-            this.tcCanisters.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tcCanisters.Margin = new System.Windows.Forms.Padding(2);
             this.tcCanisters.Name = "tcCanisters";
             this.tcCanisters.SelectedIndex = 0;
             this.tcCanisters.Size = new System.Drawing.Size(141, 130);
@@ -1718,20 +1718,40 @@
             this.tbCanister1.Controls.Add(this.btnLoadCan1);
             this.tbCanister1.Controls.Add(this.cbMaterial1);
             this.tbCanister1.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister1.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister1.Name = "tbCanister1";
-            this.tbCanister1.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister1.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister1.Size = new System.Drawing.Size(133, 104);
             this.tbCanister1.TabIndex = 0;
             this.tbCanister1.Text = "Canister 1";
             this.tbCanister1.UseVisualStyleBackColor = true;
             this.tbCanister1.Click += new System.EventHandler(this.tbCanister1_click);
             // 
+            // btnUnloadCan1
+            // 
+            this.btnUnloadCan1.Location = new System.Drawing.Point(28, 75);
+            this.btnUnloadCan1.Name = "btnUnloadCan1";
+            this.btnUnloadCan1.Size = new System.Drawing.Size(75, 23);
+            this.btnUnloadCan1.TabIndex = 4;
+            this.btnUnloadCan1.Text = "Unload";
+            this.btnUnloadCan1.UseVisualStyleBackColor = true;
+            this.btnUnloadCan1.Click += new System.EventHandler(this.btnUnloadCan1_Click);
+            // 
+            // btnLoadCan1
+            // 
+            this.btnLoadCan1.Location = new System.Drawing.Point(27, 49);
+            this.btnLoadCan1.Name = "btnLoadCan1";
+            this.btnLoadCan1.Size = new System.Drawing.Size(75, 23);
+            this.btnLoadCan1.TabIndex = 1;
+            this.btnLoadCan1.Text = "Load";
+            this.btnLoadCan1.UseVisualStyleBackColor = true;
+            this.btnLoadCan1.Click += new System.EventHandler(this.btnLoadCan1_Click);
+            // 
             // cbMaterial1
             // 
             this.cbMaterial1.FormattingEnabled = true;
             this.cbMaterial1.Location = new System.Drawing.Point(20, 21);
-            this.cbMaterial1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cbMaterial1.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial1.Name = "cbMaterial1";
             this.cbMaterial1.Size = new System.Drawing.Size(92, 21);
             this.cbMaterial1.TabIndex = 0;
@@ -1743,20 +1763,40 @@
             this.tbCanister2.Controls.Add(this.btnLoadCan2);
             this.tbCanister2.Controls.Add(this.cbMaterial2);
             this.tbCanister2.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister2.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister2.Name = "tbCanister2";
-            this.tbCanister2.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister2.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister2.Size = new System.Drawing.Size(133, 104);
             this.tbCanister2.TabIndex = 1;
             this.tbCanister2.Text = "Canister 2";
             this.tbCanister2.UseVisualStyleBackColor = true;
             this.tbCanister2.Click += new System.EventHandler(this.tbCanister2_click);
             // 
+            // btnUnloadCan2
+            // 
+            this.btnUnloadCan2.Location = new System.Drawing.Point(29, 76);
+            this.btnUnloadCan2.Name = "btnUnloadCan2";
+            this.btnUnloadCan2.Size = new System.Drawing.Size(75, 23);
+            this.btnUnloadCan2.TabIndex = 3;
+            this.btnUnloadCan2.Text = "Unload";
+            this.btnUnloadCan2.UseVisualStyleBackColor = true;
+            this.btnUnloadCan2.Click += new System.EventHandler(this.btnUnloadCan2_Click);
+            // 
+            // btnLoadCan2
+            // 
+            this.btnLoadCan2.Location = new System.Drawing.Point(28, 47);
+            this.btnLoadCan2.Name = "btnLoadCan2";
+            this.btnLoadCan2.Size = new System.Drawing.Size(75, 23);
+            this.btnLoadCan2.TabIndex = 2;
+            this.btnLoadCan2.Text = "Load";
+            this.btnLoadCan2.UseVisualStyleBackColor = true;
+            this.btnLoadCan2.Click += new System.EventHandler(this.btnLoadCan2_Click);
+            // 
             // cbMaterial2
             // 
             this.cbMaterial2.FormattingEnabled = true;
             this.cbMaterial2.Location = new System.Drawing.Point(21, 20);
-            this.cbMaterial2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cbMaterial2.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial2.Name = "cbMaterial2";
             this.cbMaterial2.Size = new System.Drawing.Size(92, 21);
             this.cbMaterial2.TabIndex = 0;
@@ -1768,20 +1808,40 @@
             this.tbCanister3.Controls.Add(this.btnLoadCan3);
             this.tbCanister3.Controls.Add(this.cbMaterial3);
             this.tbCanister3.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister3.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister3.Name = "tbCanister3";
-            this.tbCanister3.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister3.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister3.Size = new System.Drawing.Size(133, 104);
             this.tbCanister3.TabIndex = 2;
             this.tbCanister3.Text = "Canister 3";
             this.tbCanister3.UseVisualStyleBackColor = true;
             this.tbCanister3.Click += new System.EventHandler(this.tbCanister3_click);
             // 
+            // btnUnloadCan3
+            // 
+            this.btnUnloadCan3.Location = new System.Drawing.Point(29, 75);
+            this.btnUnloadCan3.Name = "btnUnloadCan3";
+            this.btnUnloadCan3.Size = new System.Drawing.Size(75, 23);
+            this.btnUnloadCan3.TabIndex = 5;
+            this.btnUnloadCan3.Text = "Unload";
+            this.btnUnloadCan3.UseVisualStyleBackColor = true;
+            this.btnUnloadCan3.Click += new System.EventHandler(this.btnUnloadCan3_Click);
+            // 
+            // btnLoadCan3
+            // 
+            this.btnLoadCan3.Location = new System.Drawing.Point(28, 46);
+            this.btnLoadCan3.Name = "btnLoadCan3";
+            this.btnLoadCan3.Size = new System.Drawing.Size(75, 23);
+            this.btnLoadCan3.TabIndex = 4;
+            this.btnLoadCan3.Text = "Load";
+            this.btnLoadCan3.UseVisualStyleBackColor = true;
+            this.btnLoadCan3.Click += new System.EventHandler(this.btnLoadCan3_Click);
+            // 
             // cbMaterial3
             // 
             this.cbMaterial3.FormattingEnabled = true;
             this.cbMaterial3.Location = new System.Drawing.Point(20, 20);
-            this.cbMaterial3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cbMaterial3.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial3.Name = "cbMaterial3";
             this.cbMaterial3.Size = new System.Drawing.Size(92, 21);
             this.cbMaterial3.TabIndex = 0;
@@ -1793,20 +1853,40 @@
             this.tbCanister4.Controls.Add(this.btnLoadCan4);
             this.tbCanister4.Controls.Add(this.cbMaterial4);
             this.tbCanister4.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister4.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister4.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister4.Name = "tbCanister4";
-            this.tbCanister4.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister4.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister4.Size = new System.Drawing.Size(133, 104);
             this.tbCanister4.TabIndex = 3;
             this.tbCanister4.Text = "Canister 4";
             this.tbCanister4.UseVisualStyleBackColor = true;
             this.tbCanister4.Click += new System.EventHandler(this.tbCanister4_click);
             // 
+            // btnUnloadCan4
+            // 
+            this.btnUnloadCan4.Location = new System.Drawing.Point(29, 77);
+            this.btnUnloadCan4.Name = "btnUnloadCan4";
+            this.btnUnloadCan4.Size = new System.Drawing.Size(75, 23);
+            this.btnUnloadCan4.TabIndex = 7;
+            this.btnUnloadCan4.Text = "Unload";
+            this.btnUnloadCan4.UseVisualStyleBackColor = true;
+            this.btnUnloadCan4.Click += new System.EventHandler(this.btnUnloadCan4_Click);
+            // 
+            // btnLoadCan4
+            // 
+            this.btnLoadCan4.Location = new System.Drawing.Point(28, 48);
+            this.btnLoadCan4.Name = "btnLoadCan4";
+            this.btnLoadCan4.Size = new System.Drawing.Size(75, 23);
+            this.btnLoadCan4.TabIndex = 6;
+            this.btnLoadCan4.Text = "Load";
+            this.btnLoadCan4.UseVisualStyleBackColor = true;
+            this.btnLoadCan4.Click += new System.EventHandler(this.btnLoadCan4_Click);
+            // 
             // cbMaterial4
             // 
             this.cbMaterial4.FormattingEnabled = true;
             this.cbMaterial4.Location = new System.Drawing.Point(20, 20);
-            this.cbMaterial4.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cbMaterial4.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial4.Name = "cbMaterial4";
             this.cbMaterial4.Size = new System.Drawing.Size(92, 21);
             this.cbMaterial4.TabIndex = 0;
@@ -2093,7 +2173,7 @@
             this.tabPage2.Controls.Add(this.label25);
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage2.Size = new System.Drawing.Size(346, 166);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Auto Calibration";
@@ -2173,7 +2253,7 @@
             this.tabPage3.Controls.Add(this.tbACSmallGridNCoarse);
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage3.Size = new System.Drawing.Size(164, 70);
             this.tabPage3.TabIndex = 0;
             this.tabPage3.Text = "0.4";
@@ -2259,7 +2339,7 @@
             this.tabPage4.Controls.Add(this.tbACGridNCoarse);
             this.tabPage4.Location = new System.Drawing.Point(4, 22);
             this.tabPage4.Name = "tabPage4";
-            this.tabPage4.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage4.Size = new System.Drawing.Size(164, 70);
             this.tabPage4.TabIndex = 1;
             this.tabPage4.Text = "0.8+";
@@ -2340,7 +2420,7 @@
             this.tabPage5.Controls.Add(this.tbACFlatInc);
             this.tabPage5.Controls.Add(this.tbACFlatN);
             this.tabPage5.Location = new System.Drawing.Point(4, 22);
-            this.tabPage5.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabPage5.Margin = new System.Windows.Forms.Padding(2);
             this.tabPage5.Name = "tabPage5";
             this.tabPage5.Size = new System.Drawing.Size(164, 70);
             this.tabPage5.TabIndex = 2;
@@ -2547,7 +2627,7 @@
             this.tabPage1.Controls.Add(this.tbCalGridX);
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage1.Size = new System.Drawing.Size(346, 166);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
@@ -2835,86 +2915,6 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
-            // btnLoadCan1
-            // 
-            this.btnLoadCan1.Location = new System.Drawing.Point(27, 49);
-            this.btnLoadCan1.Name = "btnLoadCan1";
-            this.btnLoadCan1.Size = new System.Drawing.Size(75, 23);
-            this.btnLoadCan1.TabIndex = 1;
-            this.btnLoadCan1.Text = "Load";
-            this.btnLoadCan1.UseVisualStyleBackColor = true;
-            this.btnLoadCan1.Click += new System.EventHandler(this.btnLoadCan1_Click);
-            // 
-            // btnLoadCan2
-            // 
-            this.btnLoadCan2.Location = new System.Drawing.Point(28, 47);
-            this.btnLoadCan2.Name = "btnLoadCan2";
-            this.btnLoadCan2.Size = new System.Drawing.Size(75, 23);
-            this.btnLoadCan2.TabIndex = 2;
-            this.btnLoadCan2.Text = "Load";
-            this.btnLoadCan2.UseVisualStyleBackColor = true;
-            this.btnLoadCan2.Click += new System.EventHandler(this.btnLoadCan2_Click);
-            // 
-            // btnUnloadCan2
-            // 
-            this.btnUnloadCan2.Location = new System.Drawing.Point(29, 76);
-            this.btnUnloadCan2.Name = "btnUnloadCan2";
-            this.btnUnloadCan2.Size = new System.Drawing.Size(75, 23);
-            this.btnUnloadCan2.TabIndex = 3;
-            this.btnUnloadCan2.Text = "Unload";
-            this.btnUnloadCan2.UseVisualStyleBackColor = true;
-            this.btnUnloadCan2.Click += new System.EventHandler(this.btnUnloadCan2_Click);
-            // 
-            // btnUnloadCan1
-            // 
-            this.btnUnloadCan1.Location = new System.Drawing.Point(28, 75);
-            this.btnUnloadCan1.Name = "btnUnloadCan1";
-            this.btnUnloadCan1.Size = new System.Drawing.Size(75, 23);
-            this.btnUnloadCan1.TabIndex = 4;
-            this.btnUnloadCan1.Text = "Unload";
-            this.btnUnloadCan1.UseVisualStyleBackColor = true;
-            this.btnUnloadCan1.Click += new System.EventHandler(this.btnUnloadCan1_Click);
-            // 
-            // btnUnloadCan3
-            // 
-            this.btnUnloadCan3.Location = new System.Drawing.Point(29, 75);
-            this.btnUnloadCan3.Name = "btnUnloadCan3";
-            this.btnUnloadCan3.Size = new System.Drawing.Size(75, 23);
-            this.btnUnloadCan3.TabIndex = 5;
-            this.btnUnloadCan3.Text = "Unload";
-            this.btnUnloadCan3.UseVisualStyleBackColor = true;
-            this.btnUnloadCan3.Click += new System.EventHandler(this.btnUnloadCan3_Click);
-            // 
-            // btnLoadCan3
-            // 
-            this.btnLoadCan3.Location = new System.Drawing.Point(28, 46);
-            this.btnLoadCan3.Name = "btnLoadCan3";
-            this.btnLoadCan3.Size = new System.Drawing.Size(75, 23);
-            this.btnLoadCan3.TabIndex = 4;
-            this.btnLoadCan3.Text = "Load";
-            this.btnLoadCan3.UseVisualStyleBackColor = true;
-            this.btnLoadCan3.Click += new System.EventHandler(this.btnLoadCan3_Click);
-            // 
-            // btnUnloadCan4
-            // 
-            this.btnUnloadCan4.Location = new System.Drawing.Point(29, 77);
-            this.btnUnloadCan4.Name = "btnUnloadCan4";
-            this.btnUnloadCan4.Size = new System.Drawing.Size(75, 23);
-            this.btnUnloadCan4.TabIndex = 7;
-            this.btnUnloadCan4.Text = "Unload";
-            this.btnUnloadCan4.UseVisualStyleBackColor = true;
-            this.btnUnloadCan4.Click += new System.EventHandler(this.btnUnloadCan4_Click);
-            // 
-            // btnLoadCan4
-            // 
-            this.btnLoadCan4.Location = new System.Drawing.Point(28, 48);
-            this.btnLoadCan4.Name = "btnLoadCan4";
-            this.btnLoadCan4.Size = new System.Drawing.Size(75, 23);
-            this.btnLoadCan4.TabIndex = 6;
-            this.btnLoadCan4.Text = "Load";
-            this.btnLoadCan4.UseVisualStyleBackColor = true;
-            this.btnLoadCan4.Click += new System.EventHandler(this.btnLoadCan4_Click);
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2980,6 +2980,7 @@
             this.MaximizeBox = false;
             this.Name = "Form1";
             this.Text = "Agito HAL HMI Version: 0.0.0";
+            this.Load += new System.EventHandler(this.Form1_Load);
             this.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseDoubleClick);
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();

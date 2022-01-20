@@ -136,6 +136,11 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
+        }
+
         private void HAL_EventHandler_NonCriticalEvent(object sender, HAL_EventArgs e)
         {
             string message = $"No Action!\n " +

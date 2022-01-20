@@ -143,7 +143,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         public override void CreateCncAxes()
         {
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
         }
 
         public override void CreateCommunicationPorts()

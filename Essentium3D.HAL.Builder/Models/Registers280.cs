@@ -4,9 +4,9 @@
     {
         #region Properties
 
-        public Controller101Registers Controller101 { get; set; }
+        public Controller101Registers Controller101 { get; set; } = new Controller101Registers();
 
-        public Controller103Registers Controller103 { get; set; }
+        public Controller103Registers Controller103 { get; set; } = new Controller103Registers();
 
         #endregion Properties
 
