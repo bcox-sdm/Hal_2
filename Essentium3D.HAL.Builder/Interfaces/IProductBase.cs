@@ -61,11 +61,11 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// List that contains all the toolheads of the product
         /// </summary>
-        List<IToolHeadHSE> ToolHeads { get; }
+        List<AgitoToolheadBase> ToolHeads { get; }
         /// <summary>
         /// Returns current activated ToolHead
         /// </summary>
-        IToolHeadHSE CurrentToolHead { get; }
+        AgitoToolheadBase CurrentToolHead { get; }
         /// <summary>
         /// Return the feedrate of the machine
         /// </summary>

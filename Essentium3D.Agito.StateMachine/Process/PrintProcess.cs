@@ -294,7 +294,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
 
-            im.HozzleCte = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num / (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den;
+            im.HozzleCte = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead280).HozzleCTE_Num / (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead280).HozzleCTE_Den;
             im.ZDisipationPos = _product.TopoDisipationDistance;
 
             // implement a rolling mean to smooth out extruder velocity curve
@@ -1293,16 +1293,16 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void SetHozzleCTE(double value)
         {
-            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den = 10000;
-            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num = (int)(value * 10000);
+            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead280).HozzleCTE_Den = 10000;
+            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead280).HozzleCTE_Num = (int)(value * 10000);
 
             // serialize JSON directly to a file
             string configPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1)}";
 
             ToolHeadParametersType toolHeadConfig = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText(configPath));
 
-            toolHeadConfig.Hozzle_CTE_Den = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den;
-            toolHeadConfig.Hozzle_CTE_Num = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num;
+            toolHeadConfig.Hozzle_CTE_Den = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead280).HozzleCTE_Den;
+            toolHeadConfig.Hozzle_CTE_Num = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead280).HozzleCTE_Num;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
         }

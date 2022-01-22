@@ -14,6 +14,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public AgitoMainAxis X1, Y1; // gantry and head 
         public AgitoExtruder E1;
         public AgitoHeater H1;
-        public AgitoToolhead T1;
+        public AgitoToolhead280 T1;
     }
 }

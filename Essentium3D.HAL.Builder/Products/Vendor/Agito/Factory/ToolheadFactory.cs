@@ -34,11 +34,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
         }
         #endregion
 
-        public AgitoToolhead Create(List<AgitoMainAxis> axes, AgitoExtruder extruder, AgitoHeater heater, string configurationPropertiesFile)
+        public AgitoToolhead280 Create280(List<AgitoMainAxis> axes, AgitoExtruder extruder, AgitoHeater heater, string configurationPropertiesFile)
         {
-            ToolHeadParametersType toolheadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configurationPropertiesFile);
-            return new AgitoToolhead(axes, extruder, heater, toolheadConfig);
+            var toolheadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configurationPropertiesFile);
+
+            return new AgitoToolhead280(axes, extruder, heater, toolheadConfig);
         }
 
+        public AgitoToolhead240 Create240(List<AgitoMainAxis> axes, AgitoExtruder extruder, AgitoHeater heater, string configurationPropertiesFile)
+        {
+            var toolheadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configurationPropertiesFile);
+
+            return new AgitoToolhead240(axes, extruder, heater, toolheadConfig);
+        }
     }
 }

@@ -90,7 +90,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             }
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
@@ -102,7 +102,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public double GetTouchSample(int toolHead = -1)
         {
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
 
@@ -129,7 +129,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool GetIsTouchActive(int toolHead = -1)
         {
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Messenger101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
@@ -1492,7 +1492,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             Matrix<double> samples = new DenseMatrix(numY, numX);
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             if (!IsSynchronized)
             {
@@ -1784,7 +1784,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             (double startX, double startY, double startZ) = startCord;
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _totalCalibrationStages = 2;
 
@@ -1967,7 +1967,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
 
                 Console.WriteLine("Parking Heads");
-                foreach (AgitoToolhead t in _toolHeads)
+                foreach (AgitoToolhead280 t in _toolHeads)
                 {
                     t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                     t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
@@ -2215,7 +2215,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             CalibrationMinZ = startZ - minZ;
 
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             if (currentToolhead.ID == HSE_ToolHeadID.T0)
             {
@@ -2237,7 +2237,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             Console.WriteLine("Parking Heads");
-            foreach (AgitoToolhead t in _toolHeads)
+            foreach (AgitoToolhead280 t in _toolHeads)
             {
                 t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                 t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);
@@ -2365,7 +2365,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             Console.WriteLine("Parking Heads");
-            foreach (AgitoToolhead t in _toolHeads)
+            foreach (AgitoToolhead280 t in _toolHeads)
             {
                 t.X.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.X], CalibrationParameters.RoutineXYSpeed);
                 t.Y.MoveAbsolute(t.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y], CalibrationParameters.RoutineXYSpeed);

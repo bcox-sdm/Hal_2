@@ -19,12 +19,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
     /// </summary>
     class Gcode27 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             GCodeUtilities gCodeUtilites = new GCodeUtilities();
 
-            foreach (AgitoToolhead toolHead in toolHeads)
+            foreach (AgitoToolhead280 toolHead in toolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;
@@ -73,13 +73,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
             return result;
         }
 
-        private void _G27_XY_Move(Gnode.Gnode node, List<AgitoToolhead> toolHeads, List<CNCSegment> result)
+        private void _G27_XY_Move(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, List<CNCSegment> result)
         {
             ParkOptions prkOptions = ParkOptions_Scode(node);
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
-                AgitoToolhead toolHead = toolHeads[(int)node.Arguments['T']];
+                AgitoToolhead280 toolHead = toolHeads[(int)node.Arguments['T']];
 
                 Axis xAxis = toolHead._x;
                 Axis yAxis = toolHead._y;
@@ -93,8 +93,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
             }
             else // All Heads move
             {
-                List<AgitoToolhead> tools = (from toolhead in toolHeads
-                                             select toolhead as AgitoToolhead).ToList();
+                List<AgitoToolhead280> tools = (from toolhead in toolHeads
+                                             select toolhead as AgitoToolhead280).ToList();
 
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
                 double parkSpeed = tools[0].ParkParameters[prkOptions][(int)ParkArgs.XYSpeed];
@@ -102,7 +102,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
 
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (AgitoToolhead toolHead in tools)
+                foreach (AgitoToolhead280 toolHead in tools)
                 {
                     Axis xAxis = toolHead._x;
                     Axis yAxis = toolHead._y;
@@ -116,7 +116,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
             }
         }
 
-        private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results, ConversionState conversionState)
+        private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolhead280> ths, Axis z, List<CNCSegment> results, ConversionState conversionState)
         {
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -142,7 +142,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
             conversionState.IsLastZMotion = true;
         }
 
-        private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results, ConversionState conversionState)
+        private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolhead280> ths, Axis z, List<CNCSegment> results, ConversionState conversionState)
         {
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 
@@ -166,7 +166,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeClasses.Gcodes
             conversionState.IsLastZMotion = true;
         }
 
-        private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolhead> ths, Axis z, List<CNCSegment> results, ConversionState conversionState)
+        private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolhead280> ths, Axis z, List<CNCSegment> results, ConversionState conversionState)
         {
             ParkOptions prkOptions = ParkOptions_Scode(gnode);
 

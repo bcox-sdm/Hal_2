@@ -13,17 +13,29 @@ using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public class AgitoToolhead : IToolHeadHSE
+    public class AgitoToolheadBase 
     {
-        public HSE_ToolHeadID ID { get; }
+        #region Members
+
         public IHeaterHSE Heater => _heater;
         public IExtruderHSE Extruder => _extruder;
         public IMainAxisHSE X => _x;
         public IMainAxisHSE Y => _y;
         public IMainAxisHSE Z => _z;
         public IPulseWidthModulation PartFan => _partFan;
-        public IDigitalInput TouchSensor { get; }
-        public IDigitalInput HozzleSafetyStatus { get; }
+        internal AgitoHeater _heater;
+        internal AgitoExtruder _extruder;
+        internal AgitoMainAxis _x;
+        internal AgitoMainAxis _y;
+        internal AgitoMainAxis _z;
+        internal SlowPWM _partFan;
+
+        #endregion Members
+
+        #region Properties
+
+        public HSE_ToolHeadID ID { get; protected set; }
+        public IDigitalInput HozzleSafetyStatus { get; protected set; }
         public IDigitalOutput HozzleSafetyRelayClose { get; set; }
         public IDigitalOutput HozzleSafetyRelayOpen { get; set; }
         public double[] Offsets { get; set; } = new double[] { 0, 0, 0, 0 };
@@ -37,16 +49,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double G27_P0_1_Z { get; set; }
         public double[] BedXLimits { get; set; }
         public double[] BedYLimits { get; set; }
-
-        internal AgitoHeater _heater;
-        internal AgitoExtruder _extruder;
-        internal AgitoMainAxis _x;
-        internal AgitoMainAxis _y;
-        internal AgitoMainAxis _z;
-        internal SlowPWM _partFan;
-
-        private IAnalogInput RTD_101 { get; set; }
-        private IAnalogInput RTD_103 { get; set; }
         public Register Reg_TouchSample { get; internal set; }
         public Register Reg_StartTouchRoutine { get; internal set; }
         public Register Reg_TouchDone { get; internal set; }
@@ -61,8 +63,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
         public ToolHeadParametersType Configuration { get; set; }
+        private IAnalogInput RTD_101 { get; set; }
 
-        public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
+        #endregion Properties
+
+        #region Constructor
+
+        public AgitoToolheadBase(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
         {
             Configuration = toolHeadConfig;
             _x = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
@@ -74,9 +81,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _extruder = extruder;
             _heater = heater;
             RTD_101 = new AnalogInput(_extruder, 1);
-            RTD_103 = new AnalogInput(_heater, 1);
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;
-            TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum);
             HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, toolHeadConfig.HozzleSafetyInputNum);
@@ -93,7 +98,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             BedYLimits = toolHeadConfig.BedYLimits;
         }
 
-        public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelayClose, IDigitalOutput hSafetyRelayOpen)
+        public AgitoToolheadBase(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, HSE_ToolHeadID id, SlowPWM partFan, IDigitalInput touchSensor, IDigitalInput hSafetyStatus, IDigitalOutput hSafetyRelayClose, IDigitalOutput hSafetyRelayOpen)
         {
             _x = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
             _y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
@@ -102,11 +107,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _heater = heater;
             ID = id;
             _partFan = partFan;
-            TouchSensor = touchSensor;
             HozzleSafetyRelayClose = hSafetyRelayClose;
             HozzleSafetyRelayOpen = hSafetyRelayOpen;
             HozzleSafetyStatus = hSafetyStatus;
         }
+
+        #endregion Constructor
+
+        #region Methods
 
         /// <summary>
         /// Returns Axis by CNC Letter
@@ -135,17 +143,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// Downloads RTD parameters to controller
         /// </summary>
-        internal void ConfigureRTD()
+        internal virtual void ConfigureRTD()
         {
             RTD_101.Gain = Configuration.GainRTD[0];
-            RTD_103.Gain = Configuration.GainRTD[1];
             RTD_101.Offset = Configuration.OffsetRTD[0];
-            RTD_103.Offset = Configuration.OffsetRTD[1];
         }
 
         public int GetId()
         {
             return (int)ID;
         }
+
+        #endregion Methods
     }
 }

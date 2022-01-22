@@ -50,9 +50,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
         public IStatusItem<double> KValue { get; private set; }
 
-        private readonly AgitoToolhead _toolHead;
+        private readonly AgitoToolhead280 _toolHead;
 
-        public AgitoToolHeadStatus(AgitoToolhead toolhead)
+        public AgitoToolHeadStatus(AgitoToolhead280 toolhead)
         {
             _toolHead = toolhead;
         }

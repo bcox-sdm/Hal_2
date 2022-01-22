@@ -10,6 +10,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
 {
     public interface ICode
     {
-        List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState);
+        List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, ConversionState conversionState);
     }
 }

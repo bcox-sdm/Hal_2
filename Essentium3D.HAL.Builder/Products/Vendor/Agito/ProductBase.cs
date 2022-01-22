@@ -43,18 +43,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         protected string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
         protected string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
         protected string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
-        protected List<AgitoToolhead> _toolHeads = new List<AgitoToolhead>();
+        protected List<AgitoToolheadBase> _toolHeads = new List<AgitoToolheadBase>();
         protected Register _enableDynamicJogLimits;
         protected Register _safeToolHeadDistance;
         protected readonly Queue<double> _axesPrintPositions = new Queue<double>();
-        protected AgitoToolhead _currentToolhead => _toolHeads[ActiveToolHeadId];
+        protected AgitoToolheadBase _currentToolhead => _toolHeads[ActiveToolHeadId];
 
         #endregion Members
 
         #region Properties
 
-        public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
-        public IToolHeadHSE CurrentToolHead => _currentToolhead;
+        public List<AgitoToolheadBase> ToolHeads => _toolHeads.ToList<AgitoToolheadBase>();
+        public AgitoToolheadBase CurrentToolHead => _currentToolhead;
 
         public double Feedrate => GetFeedRate();
 
@@ -121,7 +121,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// <summary>
         /// T0 Heater
         /// </summary>
-        protected AgitoToolhead T0 { get; set; }
+        protected AgitoToolheadBase T0 { get; set; }
 
         /// <summary>
         /// Agito Controller #0
@@ -386,7 +386,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         protected void SetDefaultLimits()
         {
             //Set Limits,
-            foreach (AgitoToolhead th in _toolHeads)
+            foreach (AgitoToolhead280 th in _toolHeads)
             {
                 th._x.Disable();
                 th._y.Disable();

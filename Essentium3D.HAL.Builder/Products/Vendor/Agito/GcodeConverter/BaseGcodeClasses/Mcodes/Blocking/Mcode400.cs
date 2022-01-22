@@ -11,15 +11,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
     /// </summary>
     public class Mcode400 : Mcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
             GCodeUtilities gcu = new GCodeUtilities();
 
-            List<AgitoToolhead> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            List<AgitoToolhead280> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
-            foreach (AgitoToolhead toolHead in involvedToolHeads)
+            foreach (AgitoToolhead280 toolHead in involvedToolHeads)
             {
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                 Register registerExtRatio = eAxis.CncRatio;

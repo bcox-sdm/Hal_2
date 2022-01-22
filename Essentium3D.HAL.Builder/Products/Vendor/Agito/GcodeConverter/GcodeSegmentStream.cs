@@ -24,13 +24,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
         private readonly GnodeFactory _gnodeFactory;
         private readonly CNCParametersType _cncParameters;
         private readonly BedParametersType _bedParameters;
-        private readonly List<AgitoToolhead> _toolheads;
+        private readonly List<AgitoToolheadBase> _toolheads;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
         private readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);
@@ -47,7 +47,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             _gnodeFactory = new GnodeFactory(); //Similar to a GnodeFactory 
             _gnodeFactory.InitializeMachineState();
             //TODO: Need to find a way to initialize specific parameters of the machine state
-            foreach(AgitoToolhead th in toolheads)
+            foreach(AgitoToolhead280 th in toolheads)
             {
                 _gnodeFactory.CreateGnode($"T{(int)th.ID}");
                 _gnodeFactory.CreateGnode($"M205 X{th._x.JumpVelocity} Y{th._y.JumpVelocity} Z{th._z.JumpVelocity}");

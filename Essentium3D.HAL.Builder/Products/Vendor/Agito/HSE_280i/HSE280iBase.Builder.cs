@@ -129,7 +129,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateToolHead()
         {
-            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            T0 = ToolheadFactory.Instance.Create280(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
             _toolHeads.Add(T0);
             T0._partFan = new SlowPWM(Messenger101,
                                 new Register(Controller101_Registers.PART_FAN_T0_ENABLE),

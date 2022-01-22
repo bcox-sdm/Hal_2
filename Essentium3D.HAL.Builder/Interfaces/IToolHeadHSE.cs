@@ -25,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double Speed { get; }
         double TriggerDistance { get; set; }
         Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
-        IDigitalInput TouchSensor { get; }
+        //IDigitalInput TouchSensor { get; }
         IDigitalInput HozzleSafetyStatus { get; }
         IDigitalOutput HozzleSafetyRelayClose { get; set; }
         IDigitalOutput HozzleSafetyRelayOpen { get; set; }

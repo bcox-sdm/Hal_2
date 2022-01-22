@@ -21,7 +21,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
     /// </summary>
     class Gcode12 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             GCodeUtilities gCodeUtilites = new GCodeUtilities();
@@ -42,7 +42,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
 
             if (node.Arguments.ContainsKey('T')) // Specific head is selected
             {
-                AgitoToolhead toolHead = toolHeads[(int)node.Arguments['T']];
+                AgitoToolhead280 toolHead = toolHeads[(int)node.Arguments['T']];
 
                 Axis xAxis = toolHead._x;
                 Axis yAxis = toolHead._y;
@@ -65,8 +65,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
             }
             else // All Heads move
             {
-                List<AgitoToolhead> tools = (from toolhead in toolHeads
-                                             select toolhead as AgitoToolhead).ToList();
+                List<AgitoToolhead280> tools = (from toolhead in toolHeads
+                                             select toolhead as AgitoToolhead280).ToList();
 
                 WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
@@ -76,7 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
                 {
                     List<AxisMove> axisMotions = new List<AxisMove>();
 
-                    foreach (AgitoToolhead toolHead in tools)
+                    foreach (AgitoToolhead280 toolHead in tools)
                     {
                         WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
@@ -111,7 +111,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
             public List<double[]> wipeMoves;
         }
 
-        public WipeParameters GetWipeParameters(int wipeID, AgitoToolhead toolHead)
+        public WipeParameters GetWipeParameters(int wipeID, AgitoToolhead280 toolHead)
         {
             WipeParameters wp = new WipeParameters();
 
@@ -142,11 +142,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
             return wp;
         }
 
-        public List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolhead> toolHeads)
+        public List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolhead280> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<AgitoToolhead> tools = (from toolhead in toolHeads select toolhead).ToList();
+            List<AgitoToolhead280> tools = (from toolhead in toolHeads select toolhead).ToList();
 
             WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
@@ -156,7 +156,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.GcodeClasses.Gc
             {
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (AgitoToolhead toolHead in tools)
+                foreach (AgitoToolhead280 toolHead in tools)
                 {
                     WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
