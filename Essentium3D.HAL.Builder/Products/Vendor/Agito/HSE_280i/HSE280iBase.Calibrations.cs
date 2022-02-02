@@ -90,7 +90,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
             }
 
-            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(Controller101_Registers.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
@@ -101,8 +101,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public double GetTouchSample(int toolHead = -1)
         {
-
-            AgitoToolhead280 currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
 

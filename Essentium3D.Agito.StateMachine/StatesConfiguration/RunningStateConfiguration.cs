@@ -239,14 +239,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 // Logic for IOBoard MCodes
                 if (bedRequest || ir1Request || ir2Request)
                 {
-                    IOBoardStatus status = new IOBoardStatus();
+                    var status = new IOBoardStatus();
 
                     _ioboard?.UpdateValues(ref status, (IPrinterStatus)_product.GetStatus());
 
 
-                    double bedSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140].setPointReg['S']);
-                    double ir1Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141].setPointReg['S']);
-                    double ir2Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[142].setPointReg['S']);
+                    var bedSetpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[140].setPointReg['S']);
+                    var ir1Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[141].setPointReg['S']);
+                    var ir2Setpoint = hseBase.GetAGenData101<double>(hseBase.PeripheralMcodeRegisters[142].setPointReg['S']);
 
                     if (bedRequest)
                     {
