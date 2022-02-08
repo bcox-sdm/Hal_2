@@ -106,7 +106,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         protected AgitoHeater H1 { get; set; }
 
-        protected AgitoToolheadBase T1 { get; set; }
+        protected AgitoToolhead T1 { get; set; }
 
         public IStatusItem<int> MCodeFFSetpoint { get => McodeStatus.MCodeFFSetPoint; }
 
@@ -233,7 +233,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateToolHead()
         {
-            T0 = ToolheadFactory.Instance.Create240(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
             _toolHeads.Add(T0);
             T0._partFan = new SlowPWM(Messenger101,
                                 new Register(Registers240.Controller101.PART_FAN_T0_ENABLE),
@@ -243,7 +243,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
             T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
 
-            T1 = ToolheadFactory.Instance.Create280(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads.Add(T1);
             T1._partFan = new SlowPWM(Messenger101,
                                 new Register(Registers240.Controller101.PART_FAN_T1_ENABLE),
@@ -371,7 +371,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StartTouchRoutine(int toolHead = -1)
         {
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             // If the tool head is not in touch mode, exit out. 
             //if(ToolHeadMode_Reg != ToolHeadMode.TOUCH_MODE)
             //{
@@ -388,7 +388,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public double GetTouchSample(int toolHead = -1)
         {
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));// + currentToolhead.TriggerDistance;
         }
@@ -411,7 +411,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool GetIsTouchActive(int toolHead = -1)
         {
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             return Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
@@ -953,7 +953,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             Matrix<double> samples = new DenseMatrix(numY, numX);
 
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             if (!IsSynchronized)
             {
@@ -1245,7 +1245,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             (double startX, double startY, double startZ) = startCord;
 
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z down to a safe distance
             Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
@@ -1384,7 +1384,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             CalibrationMinZ = startZ + minZ;
 
-            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z to safe distance
             Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
@@ -1779,7 +1779,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _toolHeads.ForEach(t => t._extruder.Enable());
             Controller101.CNCA.Start();
 
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 t._extruder.PopRegisters(usePTP: false);
             }
@@ -1882,7 +1882,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void PushPrintState()
         {
             // Save toolhead position
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
@@ -1897,7 +1897,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void PopPrintState()
         {
             // Do XY motions first
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 double xPos = _axesPrintPositions.Dequeue();
                 double yPos = _axesPrintPositions.Dequeue();
@@ -1912,7 +1912,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Wait for everything
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
                 SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.GetId()), 60 * 1000);
@@ -2160,7 +2160,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //Set Limits
             SetDefaultLimits();
 
-            foreach (AgitoToolhead280 th in _toolHeads)
+            foreach (AgitoToolhead th in _toolHeads)
             {
                 //th._x.Disable();
                 //th._y.Disable();

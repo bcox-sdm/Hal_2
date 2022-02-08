@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
     /// </summary>
     class Gcode92 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             List<AxisMove> axis = new List<AxisMove>();
@@ -28,10 +28,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
             bool isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            List<AgitoToolhead280> involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            List<AgitoToolhead> involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
             // Buffer Motions
-            foreach (AgitoToolhead280 toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
 
                 Axis xAxis = toolHead._x;

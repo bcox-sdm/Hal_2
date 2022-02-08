@@ -18,7 +18,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
 using Essentium3D.HAL.Builder.Interfaces.Peripherals;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -695,7 +694,7 @@ namespace Essentium3D.AgitoHMI
                         return true;
                     }
 
-                    Logger.WriteLine($"Sensor: {(_product.CurrentToolHead as AgitoToolhead280).TouchSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
                 }
 
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");

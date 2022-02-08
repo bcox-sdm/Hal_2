@@ -20,7 +20,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolhead280>(), CNCParameters, BedParameters, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolhead>(), CNCParameters, BedParameters, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
 
             // Buffer Preparation
             Controller101.CNCA.Clear();
@@ -50,7 +50,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _toolHeads.ForEach(t => t._extruder.ResetJamCounter());
             Controller101.CNCA.Start();
 
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 t._extruder.PopRegisters(usePTP: false);
             }
@@ -158,7 +158,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _axesPrintPositions.Clear();
 
             // Save toolhead position
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
@@ -174,7 +174,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void PopPrintState()
         {
             // Do XY motions first
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 double xPos = _axesPrintPositions.Dequeue();
                 double yPos = _axesPrintPositions.Dequeue();
@@ -192,7 +192,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Wait for everything
-            foreach (AgitoToolhead280 t in _toolHeads)
+            foreach (AgitoToolhead t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
                 SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, UserParameters.WaitForCooldownOnResume), 60 * 1000);

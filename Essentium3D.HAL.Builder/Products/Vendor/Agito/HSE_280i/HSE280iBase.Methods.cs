@@ -490,7 +490,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //Set Limits
             SetDefaultLimits();
 
-            foreach (AgitoToolhead280 th in _toolHeads)
+            foreach (AgitoToolhead th in _toolHeads)
             {
                 th._x.Disable();
                 th._y.Disable();
@@ -875,7 +875,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             {
                 for (int i = 0; i < _toolHeads.Count; i++)
                 {
-                    AgitoToolhead280 toolhead = _toolHeads[i];
+                    AgitoToolhead toolhead = _toolHeads[i];
                     Register tempRef = null;
                     Register temp = null;
                     switch (toolhead.ID)
@@ -919,7 +919,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void CommutateMainAxes(ComtMode mode)
         {
             this.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
-            foreach (AgitoToolhead280 th in _toolHeads)
+            foreach (AgitoToolhead th in _toolHeads)
             {
                 th._x.CommutationMode = mode;
                 th._x.StartCommutation();
@@ -1025,7 +1025,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             var initialParkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead], 100);
             initialParkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead], 100));
-            var wipeSegments = gcu.GenerateWipeSegments(2, new List<AgitoToolhead280> { _toolHeads[toolhead] });
+            var wipeSegments = gcu.GenerateWipeSegments(2, new List<AgitoToolhead> { _toolHeads[toolhead] });
             var parkSegments = gcu.GenerateParkSegments(ParkOptions.G27_M125, _toolHeads[toolhead]);
             parkSegments.AddRange(gcu.GenerateParkSegments(ParkOptions.Purge, _toolHeads[toolhead]));
 

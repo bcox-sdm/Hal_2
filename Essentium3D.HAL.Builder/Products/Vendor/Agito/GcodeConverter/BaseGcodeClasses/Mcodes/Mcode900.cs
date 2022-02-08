@@ -12,13 +12,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
     /// </summary>
     public class Mcode900 : Mcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             GCodeUtilities gcu = new GCodeUtilities();
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolhead280> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            List<AgitoToolhead> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
-            foreach (AgitoToolhead280 toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
                 AgitoExtruder extruder = (AgitoExtruder)toolHead.Extruder;
                 Register kValue = extruder.CncKValue;

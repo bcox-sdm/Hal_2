@@ -17,14 +17,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
     /// </summary>
     public class Mcode104 : Mcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             GCodeUtilities gcu = new GCodeUtilities();
 
             List<CNCSegment> result = new List<CNCSegment>();
-            List<AgitoToolhead280> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
+            List<AgitoToolhead> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
-            foreach (AgitoToolhead280 toolHead in involvedToolHeads)
+            foreach (AgitoToolhead toolHead in involvedToolHeads)
             {
                 AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
                 Register registerTempRef = heaterAxis.Reg_TemperatureReference;

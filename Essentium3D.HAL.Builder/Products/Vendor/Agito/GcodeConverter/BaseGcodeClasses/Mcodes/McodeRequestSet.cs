@@ -21,7 +21,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
         public int RequestReg { get; protected set; }
         public Dictionary<char, int> SetPointReg { get; protected set; } = new Dictionary<char, int>(); // JJF -- TAG-MCODE_TEST value null error
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             T9WriteToArray setPointSeg;

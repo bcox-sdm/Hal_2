@@ -32,9 +32,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        public List<AgitoToolhead280> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
+        public List<AgitoToolhead> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
-            List<AgitoToolhead280> involvedToolHeads = new List<AgitoToolhead280>();
+            List<AgitoToolhead> involvedToolHeads = new List<AgitoToolhead>();
             switch (conversionState.PrintMode)
             {
                 case PrintMode.SEQUENTIAL_MODE:
@@ -98,7 +98,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
             public List<double[]> wipeMoves;
         }
 
-        public static WipeParameters GetWipeParameters(int wipeID, AgitoToolhead280 toolHead)
+        public static WipeParameters GetWipeParameters(int wipeID, AgitoToolhead toolHead)
         {
             WipeParameters wp = new WipeParameters();
 
@@ -129,11 +129,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
             return wp;
         }
 
-        public List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolhead280> toolHeads)
+        public List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 
-            List<AgitoToolhead280> tools = (from toolhead in toolHeads select toolhead).ToList();
+            List<AgitoToolhead> tools = (from toolhead in toolHeads select toolhead).ToList();
 
             WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
@@ -143,7 +143,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
             {
                 List<AxisMove> axisMotions = new List<AxisMove>();
 
-                foreach (AgitoToolhead280 toolHead in tools)
+                foreach (AgitoToolhead toolHead in tools)
                 {
                     WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 

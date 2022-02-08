@@ -222,7 +222,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
             // Instiate
             ToolHeadStatusList = new List<IToolHeadStatus>();
-            foreach (AgitoToolhead280 toolHead in _toolHeads)
+            foreach (AgitoToolhead toolHead in _toolHeads)
             {
                 AgitoToolHeadStatus toolHeadStatus = new AgitoToolHeadStatus(toolHead);
 
@@ -237,7 +237,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _alarmsMonitor.OnCycleEnded = CheckAlarms;
             // ToolHead Alarms
 
-            foreach (AgitoToolhead280 toolHead in _toolHeads)
+            foreach (AgitoToolhead toolHead in _toolHeads)
             {
                 //TODO: Change to dynamic assignment of Z bed or add property to AgitoToolHead
                 AgitoToolHeadAlarms toolHeadAlarms = new AgitoToolHeadAlarms(toolHead, toolHead.ID == HSE_ToolHeadID.T0);

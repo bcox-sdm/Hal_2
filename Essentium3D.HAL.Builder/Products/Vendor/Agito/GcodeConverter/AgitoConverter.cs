@@ -18,13 +18,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
 {
     public class AgitoConverter
     {
-        List<AgitoToolheadBase> ToolHeads { get; }
+        List<AgitoToolhead> ToolHeads { get; }
         public int ComputerBufferSize { get; set; } = 10000;
         
         private ConversionState _conversionState = new ConversionState();
         private Dictionary<string, ICode> _Codes = new Dictionary<string, ICode>();
 
-        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
+        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);
@@ -136,8 +136,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter
             // New way
             if (_Codes.ContainsKey(node.Command.ToString() + node.Code.ToString()))
             {
-                var gcodeSegments = _Codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
-               
+                List<CNCSegment> gcodeSegments = _Codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
                 _conversionState.UpdatePositions(gcodeSegments);
 
                 return gcodeSegments;

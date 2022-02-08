@@ -19,8 +19,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcode
         protected int blockingValue = 0;
 
 
-        protected abstract List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead2Base> toolHeads, ConversionState conversionState);
-        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolhead280> toolHeads, ConversionState conversionState)
+        protected abstract List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState);
+        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
             var segments = _convert(node, toolHeads, conversionState);
 

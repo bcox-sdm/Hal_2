@@ -238,31 +238,26 @@ namespace Essentium3D.AgitoHMI
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
             btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
         }
-        
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.Can1_CurrentMaterial = (string)cbMaterial1.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
-        
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.Can2_CurrentMaterial = (string)cbMaterial2.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
-        
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.Can3_CurrentMaterial = (string)cbMaterial3.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
-        
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.Can4_CurrentMaterial = (string)cbMaterial4.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
-        
         private void EnableHeater_Click(object sender, EventArgs e)
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
@@ -949,7 +944,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void MonProc(object sender, DoWorkEventArgs e)
+        private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
             IProduct p = _product as IProduct;
             BackgroundWorker worker = sender as BackgroundWorker;
@@ -966,6 +961,7 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
+
 
         private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
         {
@@ -1077,6 +1073,9 @@ namespace Essentium3D.AgitoHMI
 
             }
         }
+
+
+
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
         {
@@ -1799,7 +1798,6 @@ namespace Essentium3D.AgitoHMI
                 }
             });
         }
-        
         private void tbCanister1_click(object sender, EventArgs e)
         {
             try
@@ -1811,7 +1809,6 @@ namespace Essentium3D.AgitoHMI
                 MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
             }
         }
-        
         private void tbCanister2_click(object sender, EventArgs e)
         {
             try
@@ -1823,7 +1820,6 @@ namespace Essentium3D.AgitoHMI
                 MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
             }
         }
-        
         private void tbCanister3_click(object sender, EventArgs e)
         {
             try
@@ -1835,7 +1831,6 @@ namespace Essentium3D.AgitoHMI
                 MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
             }
         }
-        
         private void tbCanister4_click(object sender, EventArgs e)
         {
             try
@@ -1847,7 +1842,8 @@ namespace Essentium3D.AgitoHMI
                 MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
             }
         }
-        
+
+
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
             Task.Run(() =>
@@ -1866,7 +1862,6 @@ namespace Essentium3D.AgitoHMI
                 _product.FillamentSwap(activeCanister);
             });
         }
-        
         private void btnSwapLaneT1_Click(object sender, EventArgs e)
         {
             Task.Run(() =>
@@ -1884,7 +1879,6 @@ namespace Essentium3D.AgitoHMI
                 _product.FillamentSwap(activeCanister);
             });
         }
-        
         private void btnLoadCan1_Click(object sender, EventArgs e)
         {
             Task.Run(() =>
