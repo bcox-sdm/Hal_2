@@ -45,9 +45,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         #region Properties
 
-        public IDigitalOutput[] BuildVolumeLights { get; set; }
+        public IDigitalOutput[] BuildVolumeLights { get; set; } = new IDigitalOutput[2];
 
-        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; }
+        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; } = new IStatusItem<bool>[2];
 
         public IStatusItem<int> MCodeBedSetPoint { get; }
 
