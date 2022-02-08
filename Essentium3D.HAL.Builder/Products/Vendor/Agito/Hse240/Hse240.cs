@@ -82,7 +82,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public CanisterParametersType CanisterParameters { get; internal set; }
         public SwapAxisConfigType SwapAxisConfig { get; internal set; }
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
-       public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
+        public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
         protected SwapAxis SwapAxis { get; set; }
 
@@ -161,6 +161,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Messenger101 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
+
+            _messengers = new List<Messenger> { Messenger101 };
         }
 
         public override void CreateAxes()
@@ -233,26 +235,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateToolHead()
         {
-            T0 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
-            _toolHeads.Add(T0);
-            T0._partFan = new SlowPWM(Messenger101,
-                                new Register(Registers240.Controller101.PART_FAN_T0_ENABLE),
-                                new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
-            T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
-            T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
-            T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
-            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
-
-            T1 = ToolheadFactory.Instance.Create(new List<AgitoMainAxis> { X0, Y0, Z0 }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
-            _toolHeads.Add(T1);
-            T1._partFan = new SlowPWM(Messenger101,
-                                new Register(Registers240.Controller101.PART_FAN_T1_ENABLE),
-                                new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
-            T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
-            T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
-            T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
-            T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
-
             SwapToolHead swapT0 = new SwapToolHead(Messenger101)
             {
                 PrintPosition_Reg = new Register(Registers240.Controller101.T0_PrintPosition),
@@ -260,7 +242,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 StartPrintMode_Reg = new Register(Registers240.Controller101.T0_StartPrintMode),
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
                 TouchDistance_Reg = new Register(Registers240.Controller101.T0_TouchDistance),
-                TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Configuration.TouchSensorPort.ToString()), Messenger101), T0.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Configuration.TouchSensorPort.ToString()), Messenger101), T0.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
             SwapToolHead swapT1 = new SwapToolHead(Messenger101)
@@ -270,10 +252,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 StartPrintMode_Reg = new Register(Registers240.Controller101.T1_StartPrintMode),
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
                 TouchDistance_Reg = new Register(Registers240.Controller101.T1_TouchDistance),
-                TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Configuration.TouchSensorPort.ToString()), Messenger101), T1.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Configuration.TouchSensorPort.ToString()), Messenger101), T1.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
-            SwapAxis = new SwapAxis(Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
+            SwapAxis = new SwapAxis(new List<SwapToolHead> { swapT0, swapT1 }, PortId.G, Messenger101)
             {
                 _fastHome_Reg = new Register(Registers240.Controller101.FastHome),
                 _slowHome_Reg = new Register(Registers240.Controller101.SlowHome),
@@ -281,6 +263,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _T0ToReference_Reg = new Register(Registers240.Controller101.T0ToReference),
                 _ActiveHead_Reg = new Register(Registers240.Controller101.ActiveHead)
             };
+
+            T0 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            _toolHeads.Add(T0);
+            T0._partFan = new SlowPWM(Messenger101,
+                                new Register(Registers240.Controller101.PART_FAN_T0_ENABLE),
+                                new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
+            T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
+            T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
+            T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
+            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
+
+            T1 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            _toolHeads.Add(T1);
+            T1._partFan = new SlowPWM(Messenger101,
+                                new Register(Registers240.Controller101.PART_FAN_T1_ENABLE),
+                                new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
+            T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
+            T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
+            T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
+            T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
         }
 
         public override void CreatePeripherals()
@@ -1792,7 +1794,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void ReloadOffsets()
         {
             var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
-           
+
             _toolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
 
@@ -1927,6 +1929,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Other
 
+
         public override void CreateStatus()
         {
             base.CreateStatus();
@@ -1939,6 +1942,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
 
             // CreatePeripheralStatus(); I think we need this but it added more errors so I didnt put it in. -AlexiE
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+
+
+
+
+
+
+
+            // Add all product specific Status
+            CNCStatus = new AgitoCNCStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
+
+            CreatePeripheralStatus();
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
@@ -3167,10 +3185,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     };
     }
 
-    public class SwapAxis
+    public class SwapAxis : Axis
     {
-        Messenger _messenger;
-
         public Register _fastHome_Reg { get; internal set; }
         public Register _slowHome_Reg { get; internal set; }
         public Register _swapSpeed_Reg { get; internal set; }
@@ -3180,33 +3196,42 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public int FastHome
         {
-            get => _messenger.GetRegister<int>(_fastHome_Reg.ToString());
-            set => _messenger.SetRegister<int>(_fastHome_Reg.ToString(), value);
+            get => Messenger.GetRegister<int>(_fastHome_Reg.ToString());
+            set => Messenger.SetRegister<int>(_fastHome_Reg.ToString(), value);
         }
         public int SlowHome
         {
-            get => _messenger.GetRegister<int>(_slowHome_Reg.ToString());
-            set => _messenger.SetRegister<int>(_slowHome_Reg.ToString(), value);
+            get => Messenger.GetRegister<int>(_slowHome_Reg.ToString());
+            set => Messenger.SetRegister<int>(_slowHome_Reg.ToString(), value);
         }
         public int SwapSpeed
         {
-            get => _messenger.GetRegister<int>(_swapSpeed_Reg.ToString());
-            set => _messenger.SetRegister<int>(_swapSpeed_Reg.ToString(), value);
+            get => Messenger.GetRegister<int>(_swapSpeed_Reg.ToString());
+            set => Messenger.SetRegister<int>(_swapSpeed_Reg.ToString(), value);
         }
         public int T0ToReference
         {
-            get => _messenger.GetRegister<int>(_T0ToReference_Reg.ToString());
-            set => _messenger.SetRegister<int>(_T0ToReference_Reg.ToString(), value);
+            get => Messenger.GetRegister<int>(_T0ToReference_Reg.ToString());
+            set => Messenger.SetRegister<int>(_T0ToReference_Reg.ToString(), value);
         }
         public int ActiveHead
         {
-            get => _messenger.GetRegister<int>(_ActiveHead_Reg.ToString());
-            set => _messenger.SetRegister<int>(_ActiveHead_Reg.ToString(), value);
+            get => Messenger.GetRegister<int>(_ActiveHead_Reg.ToString());
+            set => Messenger.SetRegister<int>(_ActiveHead_Reg.ToString(), value);
         }
 
-        public SwapAxis(Messenger messenger, List<SwapToolHead> swapToolHeads)
+        public SwapAxis(Messenger messenger, List<SwapToolHead> swapToolHeads) : base(messenger)
         {
-            _messenger = messenger;
+            SwapToolHeadList = swapToolHeads;
+        }
+
+        public SwapAxis(List<SwapToolHead> swapToolHeads, Essentium3D.Agito.Domain.Configuration.AxisConfiguration configuration, Messenger messenger) : base(configuration, messenger)
+        {
+            SwapToolHeadList = swapToolHeads;
+        }
+
+        public SwapAxis(List<SwapToolHead> swapToolHeads, PortId portId, Messenger messenger) : base(portId, messenger)
+        {
             SwapToolHeadList = swapToolHeads;
         }
     }
@@ -3285,7 +3310,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Methods
     }
 
-    
     //public class TrendValue<T>
     //{
     //    public long TimeStamp { get; set; }

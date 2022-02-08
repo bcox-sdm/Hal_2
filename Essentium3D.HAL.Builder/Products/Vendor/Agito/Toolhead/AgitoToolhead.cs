@@ -62,12 +62,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public double MaxExtruderErrorMMPrinting { get; set; }
         public ToolHeadParametersType Configuration { get; set; }
 
-        public AgitoToolhead(List<AgitoMainAxis> mainAxes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
+        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
         {
             Configuration = toolHeadConfig;
-            _x = mainAxes.First(axis => axis.ID == HSE_AxisID.X0 || axis.ID == HSE_AxisID.X1);
-            _y = mainAxes.First(axis => axis.ID == HSE_AxisID.Y0 || axis.ID == HSE_AxisID.Y1);
-            _z = mainAxes.First(axis => axis.ID == HSE_AxisID.Z1);
+            _x = axes.First(axis => (axis as AgitoMainAxis).ID == HSE_AxisID.X0 || (axis as AgitoMainAxis).ID == HSE_AxisID.X1) as AgitoMainAxis;
+            _y = axes.First(axis => (axis as AgitoMainAxis).ID == HSE_AxisID.Y0 || (axis as AgitoMainAxis).ID == HSE_AxisID.Y1) as AgitoMainAxis;
+            _z = axes.First(axis => (axis as AgitoMainAxis).ID == HSE_AxisID.Z1) as AgitoMainAxis;
             Offsets = toolHeadConfig.Offsets;
             ParkParameters = toolHeadConfig.ParkParameters;
             G27_P0_1_Z = toolHeadConfig.G27_P0_1_Z;
@@ -76,7 +76,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             RTD_101 = new AnalogInput(_extruder, 1);
             RTD_103 = new AnalogInput(_heater, 1);
             ID = (HSE_ToolHeadID)toolHeadConfig.Id;
-            TouchSensor = new DigitalInput(mainAxes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum);
+            TouchSensor = new DigitalInput(axes.First(axis => axis.PortIdChar == toolHeadConfig.TouchSensorPort), toolHeadConfig.TouchSensorInputNum);
             HozzleSafetyRelayClose = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new DigitalOutput(_heater, toolHeadConfig.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, toolHeadConfig.HozzleSafetyInputNum);

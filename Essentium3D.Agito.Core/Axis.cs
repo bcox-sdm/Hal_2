@@ -17,12 +17,9 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         /// <param name="portId"></param>
         /// <param name="messenger"></param>
-        public Axis(PortId portId, Messenger messenger)
+        public Axis(PortId portId, Messenger messenger) : this(messenger)
         {
-            this.PortId = portId;
-            this.Messenger = messenger;
-            this.Messenger.MessageMode = SyncMode.SYNC;
-            ErrorMap = new Features.ErrorMapping(this);
+            PortId = portId;
         }
 
         /// <summary>
@@ -30,14 +27,17 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         /// <param name="configuration"></param>
         /// <param name="messenger"></param>
-        public Axis(AxisConfiguration configuration, Messenger messenger)
+        public Axis(AxisConfiguration configuration, Messenger messenger) : this(messenger)
         {
-            this.Messenger = messenger;
-            this.Messenger.MessageMode = SyncMode.SYNC;
-            this.InitialConfiguration = configuration;
+            InitialConfiguration = configuration;
             SetParameters(InitialConfiguration);
-			ErrorMap = new Features.ErrorMapping(this);
         }
 
+        public Axis(Messenger messenger)
+        {
+            Messenger = messenger ?? throw new ArgumentNullException("Messenger cannot be null.");
+            ErrorMap = new Features.ErrorMapping(this);
+            Messenger.MessageMode = SyncMode.SYNC;
+        }
     }
 }
