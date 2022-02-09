@@ -98,7 +98,7 @@ namespace Essentium3D.Agito.Domain.Utilities
                 string temp = File.ReadAllText(configurationPropertiesFile); // Alexi Changed for bug, get rid of temp Variable.
                 config = JsonConvert.DeserializeObject<T>(temp, settings);
             }
-            catch (JsonSerializationException)
+            catch (JsonSerializationException ex)
             {
                 Console.WriteLine($"Updating JSON Config: {configurationPropertiesFile}");
 

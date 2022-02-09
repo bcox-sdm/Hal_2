@@ -314,6 +314,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             BedFindParameters = ConfigurationFileManager.LoadConfigurationFile<BedFindParametersType>(($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
             PeripheralParameters = ConfigurationFileManager.LoadConfigurationFile<PeripheralParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.PERIPHERALS_PARAMS}"));
             CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CANISTER_PARAMS}"));
+            FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.FILAMENT_PARAMS}"));
+            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
+            SwapAxisConfig = ConfigurationFileManager.LoadConfigurationFile<SwapAxisConfigType>(($"{configFilePath}{HSEFileNames.SWAP_PARAMS}"));
         }
 
         #endregion Build
@@ -1754,6 +1757,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string fileToProcess = Path.Combine(FileDirectory, FileName);
             _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CNCParameters, BedParameters, Codes);
 
+
             // Buffer Preparation
             Controller101.CNCA.Clear();
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
@@ -1929,7 +1933,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Other
 
-
         public override void CreateStatus()
         {
             base.CreateStatus();
@@ -1938,25 +1941,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             CNCStatus = new AgitoCNCStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
 
-            SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
-            _statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
+            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
+            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
 
-            // CreatePeripheralStatus(); I think we need this but it added more errors so I didnt put it in. -AlexiE
-
-            _statusMonitor.UpdateBulkMessage();
-            _alarmsMonitor.UpdateBulkMessage();
-
-
-
-
-
-
-
-            // Add all product specific Status
-            CNCStatus = new AgitoCNCStatus(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
-
-            CreatePeripheralStatus();
+            CreatePeripheralStatus(); // I think we need this but it added more errors so I didnt put it in. -AlexiE
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
@@ -2994,6 +2982,26 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (axis == null)
                 throw new HALException($"{axisId} is not declared in product");
             return axis;
+        }
+
+        private void CreatePeripheralStatus()
+        {
+            LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
+            _statusMonitor.agitoStatusItems.Add(LoggerState);
+
+            McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101, });
+            _statusMonitor.agitoStatusItems.AddRange((McodeStatus as AgitoMcodeStatus).CreateStatusList());
+
+            DigitalOutput buildVolumeLights1 = BuildVolumeLights[0] as DigitalOutput;
+            BuildVolumeLightsStatus[0] = new AgitoStatusItem<bool>(buildVolumeLights1.Axis, "DOutPort", x => (x & (1 << buildVolumeLights1.OutputNum - 1)) != 0);
+            _statusMonitor.agitoStatusItems.Add(BuildVolumeLightsStatus[0]);
+
+            DigitalOutput buildVolumeLights2 = BuildVolumeLights[1] as DigitalOutput;
+            BuildVolumeLightsStatus[1] = new AgitoStatusItem<bool>(buildVolumeLights2.Axis, "DOutPort", x => (x & (1 << buildVolumeLights2.OutputNum - 1)) != 0);
+            _statusMonitor.agitoStatusItems.Add(BuildVolumeLightsStatus[1]);
+
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & (1 << (CalibrationSensor as DigitalInput).InputNum - 1)) != 0);
+            _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
         }
 
         #endregion Private

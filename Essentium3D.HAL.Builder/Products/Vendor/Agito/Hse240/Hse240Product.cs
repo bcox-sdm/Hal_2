@@ -28,12 +28,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void StartRefreshData(int refreshRate = 0)
         {
-            throw new NotImplementedException();
+            _statusMonitor.Start();
+            _alarmsMonitor.Start();
         }
 
+        /// <summary>
+        /// Stop Timer that refresh machine data
+        /// </summary>
         public void StopRefreshData()
         {
-            throw new NotImplementedException();
+            _statusMonitor.Stop();
+            _alarmsMonitor.Stop();
         }
 
         #endregion Public

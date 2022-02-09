@@ -800,8 +800,9 @@ namespace Essentium3D.AgitoHMI
                 {
                     if (!_mreEvent.WaitOne(300))
                         return;
-                    Logger.WriteLine($"Sensor: {swapAxisStatus.TouchSensors[(int)_product.CurrentToolHead.ID].Value}");
 
+                    //Logger.WriteLine($"Sensor: {swapAxisStatus.TouchSensors[(int)_product.CurrentToolHead.ID].Value}");
+                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
             });
@@ -977,7 +978,6 @@ namespace Essentium3D.AgitoHMI
                 IToolHeadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
                 IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
-                IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
 
                 string sbText = stringBuilder.ToString();
 
@@ -1041,8 +1041,10 @@ namespace Essentium3D.AgitoHMI
                     });
 
                     //Sensors
-                    Touch0Val.Text = $@"{swapAxisStatus.TouchSensors[0].Value}"; //$@"{statusT0.TouchSensor.Value}";
-                    Touch1Val.Text = $@"{swapAxisStatus.TouchSensors[1].Value}";
+                    //Touch0Val.Text = $@"{swapAxisStatus.TouchSensors[0].Value}"; //$@"{statusT0.TouchSensor.Value}";
+                    //Touch1Val.Text = $@"{swapAxisStatus.TouchSensors[1].Value}";
+                    Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
+                    Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
 
                     if (statusCNC.IsPrinting.Value)

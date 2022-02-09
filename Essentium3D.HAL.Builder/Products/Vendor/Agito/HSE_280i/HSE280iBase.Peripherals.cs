@@ -40,8 +40,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         void CreatePeripheralStatus()
         {
-            // Status 
-            
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
 
@@ -70,14 +68,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             VacuumBedStatus = new AgitoStatusItem<bool>(vacuumBed.Axis, "DOutPort", x => (x & (1 << vacuumBed.OutputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(VacuumBedStatus);
 
-            // Alarms
-
-            // Sync Axes Alarms
             SyncAxesAlarms = new AgitoSyncAxesAlarms(SynchronizedAxes);
             _alarmsMonitor.agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
-
-
-
         }
     }
 }

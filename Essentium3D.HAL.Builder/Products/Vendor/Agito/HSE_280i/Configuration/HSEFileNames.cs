@@ -8,6 +8,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
 {
     public static class HSEFileNames
     {
+        public static string FILAMENT_PARAMS = "FilamentParameters.json";
         public static string USER_PARAMS = "UserParameters.json";
         public static string CNC_PARAMS = "CNCParameters.json";
         public static string AGITO_PARAMS = "AgitoParameters.json";
@@ -16,6 +17,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration
         public static string STATUS_PARAMS = "StatusParameters.json";
         public static string BED_PARAMS = "BedParameters.json";
         public static object SYNC_BED_PARAMS = "SyncBedParameters.json";
+        public static object SWAP_PARAMS = "SwapParameters.json";
 
         public static string BED_MAPPING_PARAMS = "BedMappingParameters.json";
         public static object BEAST_MODE_PARAMS = "BeastModeParameters.json";

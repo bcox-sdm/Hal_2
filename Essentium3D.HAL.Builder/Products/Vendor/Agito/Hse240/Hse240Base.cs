@@ -34,6 +34,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         #region Members
 
+        public event EventHandler<double> RaiseCalibrationProgressUpdate;
+        
         private double _totalProbeSamples = 1;
         private double _currentProbeSample = 0;
         private double _totalCalibrationStages = 1;
@@ -61,7 +63,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         public IDigitalInput CalibrationSensor { get; protected set; }
 
-        public IStatusItem<bool> CalibrationSensorStatus { get; }
+        public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
 
         public IMcodeStatus McodeStatus { get; set; }
 
@@ -85,9 +87,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
 
-        public event EventHandler<double> RaiseCalibrationProgressUpdate;
-
         public double CalibrationProgress => GetCalibrationStatus();
+        
+        public IStatusItem<LoggerState> LoggerState { get; protected set; }
+
 
         #endregion Properties
 
@@ -123,7 +126,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         public override void BedMapping(int toolHead = 0)
         {
-     
+            throw new NotImplementedException();
         }
 
         public override void CloseSafetyRelay()
@@ -193,12 +196,33 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
 
         public override void PrepareMachine()
         {
-            throw new NotImplementedException();
+            Logger.WriteLine("Start Prepare Machine Routine");
+            Logger.WriteLine("Downloading Parameters..");
+            MainAxes.ForEach(a => a.Disable());
+            MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            _toolHeads.ForEach(th => th.ConfigureRTD());
+            SetDefaultLimits();
+
+            Logger.WriteLine("Resetting Hozzle Safetty Relay...");
+            _toolHeads.ForEach(t =>
+            {
+                t.HozzleSafetyRelayClose.Set(true);
+                Thread.Sleep(100);
+                t.HozzleSafetyRelayClose.Set(false);
+            });
+
+            Logger.WriteLine("Recovering Standby Machine Status...");
+            Recover();
+            Logger.WriteLine("Done Prepare Machine Routine");
         }
 
         public override void Recover()
         {
-            throw new NotImplementedException();
+            MainAxes.ForEach(a => a.Reset());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+            Heaters.ForEach(h => h.Reset());
+            Heaters.ForEach(h => h.Disable());
+            IsAborted = false;
         }
 
         public override string ReportVendorSpecificError()
