@@ -86,8 +86,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         #region Properties
 
         public CanisterParametersType CanisterParameters { get; internal set; }
-        public SwapAxisConfigType SwapAxisConfig { get; internal set; }
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
+        public SwapAxisConfigType SwapAxisConfig { get; internal set; }
         public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
         protected SwapAxis SwapAxis { get; set; }
@@ -2705,7 +2705,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)Material.UnloadTemp];
+                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.UnloadTemp];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -3180,97 +3180,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
     // JJF -- Consider that Jorge created a new config architecture.
     // JJF -- We may not need some of the classes below that were copied from the 240 branch. 
 
-    #region Unsure
-
-    //public interface IAxisConvertable
-    //{
-    //    double JumpVelocity { get; set; }
-    //    PortId PortId { get; }
-    //    char PortIdChar { get; }
-    //    UserUnits UserUnits { get; }
-
-    //    int ConvertToCounts(double userUnits);
-    //    double ConvertToUserUnits(int counts);
-    //}
-
-    //public interface IExtruderConvertable : IAxisConvertable
-    //{
-    //    Register CncKValue { get; set; }
-    //    Register CncMotionMode { get; set; }
-    //    Register CncRatio { get; set; }
-    //    Register CncSpeed { get; set; }
-    //    Register CncSynchronizationEnabled { get; set; }
-    //    Register CncTarget { get; set; }
-    //}
-
-    //public interface IHeaterConvertable : IAxisConvertable
-    //{
-    //    Register Reg_AboveTemperature { get; }
-    //    Register Reg_MaxLimit { get; }
-    //    Register Reg_MinLimit { get; }
-    //    Register Reg_Temperature { get; }
-    //    Register Reg_TemperatureReference { get; }
-    //    Register Reg_TemperatureSetFlag { get; }
-    //    Register Reg_Kp { get; }
-    //    Register Reg_Ki { get; }
-    //    Register Reg_Kd { get; }
-    //    Register Reg_FFW { get; }
-    //}
-
-    //public interface IPWM_Convertable
-    //{
-    //    Register getRegEnable();
-    //    Register getRegDutyCycle();
-    //}
-
-    //public interface IToolHeadConvertable
-    //{
-    //    IAxisConvertable getX();
-    //    IAxisConvertable getY();
-    //    IAxisConvertable getZ();
-    //    IExtruderConvertable getExtruder();
-    //    IHeaterConvertable getHeater();
-    //    int getId();
-    //    double[] Offsets { get; set; }
-    //    Dictionary<WipeOptions, double[]> WipePosition { get; set; }
-    //    Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
-    //    Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
-    //    Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
-    //    double G27_P0_1_Z { get; set; }
-
-    //    IPWM_Convertable getPartFan();
-    //}
-
-    #endregion Unsure
 
 
-
-
-    public class CanisterParametersType : IConfigParameters
-    {
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState1 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState2 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState3 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState4 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can1_CurrentMaterial { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can2_CurrentMaterial { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can3_CurrentMaterial { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can4_CurrentMaterial { get; set; }
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
 
     public class SwapAxis : Axis
     {
@@ -3412,20 +3323,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
     //    public double MaxTargetValue { get; set; }
     //}
 
-    public enum AxesEnum
-    {
-        X = 0,
-        Y = 1,
-        Z = 2
-    }
 
-    public enum CanisterState
-    {
-        PrintReady = 1,
-        Preloaded = 2,
-        Error = 3,
-        Empty = 4
-    }
 
     public enum ToolHeadMode
     {
@@ -3433,13 +3331,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         TOUCH_MODE = 0  //1 
     }
 
-    public enum Material
-    {
-        LoadTemp = 0,
-        UnloadTemp = 1,
-        PurgeTemp = 2,
-        PushTorque = 3
-    }
+    
 
     #endregion Types
 }
