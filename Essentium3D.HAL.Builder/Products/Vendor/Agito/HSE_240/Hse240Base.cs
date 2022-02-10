@@ -2,7 +2,7 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -14,7 +14,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
     public class Hse240Base : HseCommon
     {
@@ -270,6 +270,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
         private double GetCalibrationStatus()
         {
             return ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
+        }
+
+        public override bool HomeAll()
+        {
+            throw new NotImplementedException();
         }
 
         #endregion Private

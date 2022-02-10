@@ -1277,7 +1277,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
-        public new void TopoDataWrite(int toolHead = 0)
+        public void TopoDataWrite(int toolHead = 0)
         {
             // JJF -- There's also a TopoDataWrite that is in HseCommon but the implementations
             // are not identical. What do we want to do?

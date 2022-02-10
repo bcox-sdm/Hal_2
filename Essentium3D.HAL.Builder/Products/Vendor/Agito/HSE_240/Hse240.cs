@@ -13,12 +13,11 @@ using System;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 using Essentium3D.Agito.Domain.Utilities;
 using System.IO;
 using Newtonsoft.Json;
@@ -37,8 +36,9 @@ using MathNet.Numerics.LinearAlgebra.Double;
 using System.Reflection;
 using Essentium3D.HAL.Builder.ErrorHandler;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
     public class Hse240 : Hse240Base, IHse240Peripherals
     {
@@ -57,6 +57,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Description
 
         #region Members
+
+
+        private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
+        protected string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
+        protected string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
+        protected string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
+
 
         private static int clearCorePort = 8888;
         private IPEndPoint RemoteEndPoint = new IPEndPoint(IPAddress.Parse("192.168.1.8"), clearCorePort);
@@ -78,7 +85,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Properties
 
-        public PeripheralParametersType PeripheralParameters { get; internal set; }
         public CanisterParametersType CanisterParameters { get; internal set; }
         public SwapAxisConfigType SwapAxisConfig { get; internal set; }
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
@@ -131,12 +137,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public string ClearCoreMessage => GetClearCoreMessage();
 
         public CalibrationParametersType CalibrationParameters { get; set; }
-        public IStatusItem<bool> PressureSensorStatus { get; }
-        public IStatusItem<bool> VacuumBedStatus { get; }
-        public IDigitalOutput VacuumBed { get; set; }
-        public IDigitalInput PressureAlarm { get; private set; }
-        public ProductParametersType ProductParameters { get; private set; }
-        public MachineParametersType MachineParameters { get; private set; }
+
         public Registers240 Registers240 { get; } = new Registers240();
 
         #endregion Properties
@@ -167,10 +168,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateAxes()
         {
-            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X0}", Messenger101); //X xml configuration file
-            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y0}", Messenger101); //Y xml configuration file
-            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z1}", Messenger101); //Z1 xml configuration file
-            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E0}", Messenger101); //E xml configuration file
+            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X}", Messenger101); //X xml configuration file
+            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y}", Messenger101); //Y xml configuration file
+            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z}", Messenger101); //Z1 xml configuration file
+            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E}", Messenger101); //E xml configuration file
             H0 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H0}", Messenger101, Messenger101); //H xml configuration file
             H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H1}", Messenger101, Messenger101); //H xml configuration file
         }
@@ -272,7 +273,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
-            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
 
             T1 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads.Add(T1);
@@ -282,20 +282,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
-            T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
         }
 
         public override void CreatePeripherals()
         {
+            //TODO: What is McodeStatus?????
             McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
-            Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.CalibrationSensorPort);
-            CalibrationSensor = new DigitalInput(calSensorAxis, PeripheralParameters.CalibrationSensorInput);
-            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.BuildVolumeLights1Port);
-            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, PeripheralParameters.BuildVolumeLights1Output);
-            Axis buildVolumeLights2Port = Controller101Axes.FirstOrDefault(t => t.PortIdChar == PeripheralParameters.BuildVolumeLights2Port);
-            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, PeripheralParameters.BuildVolumeLights2Output);
-            VacuumBed = null;
-            PressureAlarm = null;
+
+            //Configure Calibration Sensor
+            CalibrationSensorConfigType calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfigType>(($"{featuresPath}{HSEFileNames.CALIBRATION_SENSOR_CONFIG}"));
+
+            Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
+            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
+
+            //Configure Build Volume Lights
+            BuildVolumeLightsConfigType bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfigType>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
+
+            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
+            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
+
+            Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
+            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
@@ -307,12 +314,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
             AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            ProductParameters = ConfigurationFileManager.LoadConfigurationFile<ProductParametersType>(($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
-            MachineParameters = ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
             UserParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
             CalibrationParameters = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
             BedFindParameters = ConfigurationFileManager.LoadConfigurationFile<BedFindParametersType>(($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
-            PeripheralParameters = ConfigurationFileManager.LoadConfigurationFile<PeripheralParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.PERIPHERALS_PARAMS}"));
             CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CANISTER_PARAMS}"));
             FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.FILAMENT_PARAMS}"));
             EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
@@ -320,45 +324,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         }
 
         #endregion Build
-
-        #region Sync
-
-        public void SyncAxes_Enable()
-        {
-
-        }
-
-        public void SyncAxes_Disable()
-        {
-
-        }
-
-        public void SyncAxes_Home()
-        {
-
-        }
-
-        public void SyncAxes_Reset()
-        {
-
-        }
-
-        public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
-        {
-
-        }
-
-        public void SyncAxes_Abort()
-        {
-
-        }
-
-        protected bool SyncAxes_WaitDeSync()
-        {
-            return false;
-        }
-
-        #endregion Sync
 
         #region Calibrate
 
@@ -668,6 +633,207 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             TopoDataWrite();
         }
 
+        /// <summary>
+        /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
+        /// </summary>
+        public void TopoDataWrite(int toolHead = 0)
+        {
+            // JJF -- There's also a TopoDataWrite that is in HseCommon but the implementations
+            // are not identical. What do we want to do?
+
+            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
+
+            // Deserialize Json to read any updated map values.
+            BedMapResultsType currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultsType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+
+            ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.NumberOfRows = BedMappingParameters.GridNxM[0];
+            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedMappingParameters.IncrementX);
+
+            ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
+            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedMappingParameters.MappingGridStartY);
+            ErrMapInptsYAxis.NumberOfRows = BedMappingParameters.GridNxM[1];
+            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedMappingParameters.IncrementY);
+
+            ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
+            ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsZAxis.StartPos = 0;
+            ErrMapInptsZAxis.NumberOfRows = 2;
+            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedMappingParameters.ZTopoDisipationPosition);
+
+            // Get the count of the full data table. Used to offset data index for Zeros tables.
+            int mapCount = ((ErrMapInptsXAxis.NumberOfRows + 2) * ErrMapInptsYAxis.NumberOfRows) * ErrMapInptsZAxis.NumberOfRows;
+            int Map0ZerosStartIndex = BedMappingParameters.ErrMapStartIndexes[0] + mapCount;
+            int Map1ZerosStartIndex = BedMappingParameters.ErrMapStartIndexes[1] + mapCount;
+
+            if (toolHead == 0)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_INDEX, BedMappingParameters.ErrMapStartIndexes[0]);
+
+                // Set index for zero map at the end of where the current map is stored. 
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
+            }
+            else if (toolHead == 1)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_INDEX, BedMappingParameters.ErrMapStartIndexes[1]);
+
+                // Set index for zero map at the end of where the current map is stored. 
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
+            }
+            else
+            {
+                Logger.WriteLine("Invalid head used for Topo Store Data. Data NOT stored");
+                //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                return;
+            }
+
+            // Create zero map with same length as the actual bed map.
+            List<double> fullBedMapDataTable = new List<double>(new double[mapCount]);
+            int tableStartIndex;
+
+            // First write zeros to data table on controller
+            if (toolHead == 0)
+                tableStartIndex = Map0ZerosStartIndex;
+            else if (toolHead == 1)
+                tableStartIndex = Map1ZerosStartIndex;
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+
+            // Send data to controller
+            int errMapZerosWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+
+            if (errMapZerosWriteState == 0)
+                Logger.WriteLine("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapZerosWriteState == 1)
+                Logger.WriteLine("In Writing Zeros Error Map data table: All values for error map were not properly defined.");
+            if (errMapZerosWriteState == 2)
+                Logger.WriteLine("In Writing Zeros Error Map data table: Axis still in motion when trying to write parameters.");
+
+
+            // Now write the actual bed map data to controller
+            List<double[]> headMap;
+            // The trigger distance was already taken care of when storing the map in the Json, do not reapply.
+            // Read in the latest bed map data based on current head.
+            if (toolHead == 0)
+            {
+                headMap = currentBedMapValues.BedMapResultsT0;
+                tableStartIndex = BedMappingParameters.ErrMapStartIndexes[0];
+            }
+            else if (toolHead == 1)
+            {
+                headMap = currentBedMapValues.BedMapResultsT1;
+                tableStartIndex = BedMappingParameters.ErrMapStartIndexes[1];
+            }
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+
+            // Create list of Z component of bed map data. 
+            List<double> bedMapGrid = new List<double>();
+            foreach (double[] point in headMap)
+            {
+                bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction. 
+            }
+
+            _currentToolhead._z.ErrorMap.currentHead = toolHead;
+
+            // Create the full data set including row of padded zeros on both ends of the table in the X direction. As well as a second layer of zeros for decay. 
+            fullBedMapDataTable = CreateBedMapDataTable(ErrMapInptsXAxis, ErrMapInptsYAxis, bedMapGrid);
+
+            // Send the grid values to the controller. 
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+            if (errMapWriteState == 0)
+                Logger.WriteLine("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapWriteState == 1)
+                Logger.WriteLine("In Writing Error Map data table: All values for error map were not properly defined.");
+            if (errMapWriteState == 2)
+                Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
+        }
+
+        private TopoState GetTopoState()
+        {
+            int isTopoEnabled = Controller101.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
+
+            if (isTopoEnabled == 0) return TopoState.Disabled;
+            if (isTopoEnabled == 1) return TopoState.Enabled;
+
+            Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+            return TopoState.Disabled;
+        }
+
+        private void SetTopoState(TopoState state)
+        {
+            if (state == TopoState.Disabled)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
+                Thread.Sleep(50);
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.DisableHead)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.Enabled)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+            }
+            else if (state == TopoState.SetToT0)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                Thread.Sleep(50);
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 0);
+            }
+            else if (state == TopoState.SetToT1)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                Thread.Sleep(50);
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 1);
+            }
+        }
+
         public (double, double, double) OffsetsAutoCalibrationRoutine()
         {
             _mre.Set();
@@ -694,7 +860,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 // Move Z down to safe distance to avoid crashing
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedMappingParameters.BedLevelingZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -3077,95 +3243,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
     #endregion Unsure
 
-    public class AxisConfiguration
-    {
-        public string Port { get; set; }
-        public string CNCName { get; set; }
-        public int MaxAcceleration { get; set; }
 
-        public int MaxDeceleration { get; set; }
 
-        public int EmergencyDeceleration { get; set; }
-
-        public int MaxJerk { get; set; }
-        public double UserUnitsNumerator { get; set; }
-        public int UserUnitsDenominator { get; set; }
-        public double HomePosition { get; set; }
-        public double MinPositionLimit { get; set; }
-        public double MaxPositionLimit { get; set; }
-        public double JumpVelocity { get; set; }
-        public int HomeSensorInput { get; set; }
-    }
-
-    public class ProductParametersType : IConfigParameters
-    {
-        /// <summary>
-        /// Wait time after starting Z home to start XY home
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public int HomeWaitZ { get; set; }
-        /// <summary>
-        /// Number of segments that could be stored during conversion
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public int ComputerBufferSize { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string DefaultTextEditor { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int? StreamBufferSize { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int StatusRefreshPeriod { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int ZMaxLimitOffset { get; set; }
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
-
-    public class MachineParametersType : IConfigParameters
-    {
-        [JsonProperty(Required = Required.Always)]
-        public double TouchFastSpeed { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double TouchLowSpeed { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double TriggerDistance_T0 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double TriggerDistance_T1 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double ZMaxLimit { get; set; }  // added this in for the G27 commands to axis the limit. It was too much of a pain to add in the axis limit for now. 
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
-
-    public class PeripheralParametersType : IConfigParameters
-    {
-        [JsonProperty(Required = Required.Always)]
-        public char CalibrationSensorPort { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int CalibrationSensorInput { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public char BuildVolumeLights1Port { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int BuildVolumeLights1Output { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public char BuildVolumeLights2Port { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int BuildVolumeLights2Output { get; set; }
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
 
     public class CanisterParametersType : IConfigParameters
     {
