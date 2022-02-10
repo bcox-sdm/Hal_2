@@ -1,0 +1,21 @@
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Interfaces.Peripherals
+{
+    public interface IAutoFilamentSwap
+    {
+        CanisterParametersType CanisterParameters { get; }
+        FilamentSwapParametersType FilamentSwapParameters { get; }
+
+        bool CanisterLoad(int canisterNum, string canisterMaterial);
+        bool CanisterUnload(int canisterNum, string canisterMaterial);
+        bool FillamentSwap(int activeCanBeforeSwap);
+        void SendMessagetoClearCore(string msg);
+    }
+}

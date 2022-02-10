@@ -1,11 +1,8 @@
-﻿using Essentium3D.Agito;
-using Essentium3D.Agito.Core.Segments;
+﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain;
-//using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,7 +14,6 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 using Essentium3D.Agito.Domain.Utilities;
 using System.IO;
 using Newtonsoft.Json;
@@ -25,8 +21,6 @@ using System.Net.Sockets;
 using System.Net;
 using System.Diagnostics;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
-using Essentium3D.HAL.Builder.Interfaces.Peripherals;
-using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -37,6 +31,9 @@ using System.Reflection;
 using Essentium3D.HAL.Builder.ErrorHandler;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Domain;
+using Essentium3D.HAL.Builder.Products.Agito.Vendor.HSE_240.Domain;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
@@ -85,8 +82,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
         #region Properties
 
+        // Filament Swap Peripheral
         public CanisterParametersType CanisterParameters { get; internal set; }
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
+
+        // Swap Axis Peripheral
         public SwapAxisConfigType SwapAxisConfig { get; internal set; }
         public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
@@ -256,7 +256,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Configuration.TouchSensorPort.ToString()), Messenger101), T1.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
-            SwapAxis = new SwapAxis(new List<SwapToolHead> { swapT0, swapT1 }, PortId.G, Messenger101)
+            SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
             {
                 _fastHome_Reg = new Register(Registers240.Controller101.FastHome),
                 _slowHome_Reg = new Register(Registers240.Controller101.SlowHome),
@@ -792,7 +792,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
         }
 
-        private TopoState GetTopoState()
+        public override TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
 
@@ -804,7 +804,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             return TopoState.Disabled;
         }
 
-        private void SetTopoState(TopoState state)
+        public override void SetTopoState(TopoState state)
         {
             if (state == TopoState.Disabled)
             {
@@ -3176,162 +3176,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
     }
 
     #region Types
-
     // JJF -- Consider that Jorge created a new config architecture.
     // JJF -- We may not need some of the classes below that were copied from the 240 branch. 
-
-
-
-
-    public class SwapAxis : Axis
-    {
-        public Register _fastHome_Reg { get; internal set; }
-        public Register _slowHome_Reg { get; internal set; }
-        public Register _swapSpeed_Reg { get; internal set; }
-        public Register _T0ToReference_Reg { get; internal set; }
-        public Register _ActiveHead_Reg { get; internal set; }
-        public List<SwapToolHead> SwapToolHeadList { get; }
-
-        public int FastHome
-        {
-            get => Messenger.GetRegister<int>(_fastHome_Reg.ToString());
-            set => Messenger.SetRegister<int>(_fastHome_Reg.ToString(), value);
-        }
-        public int SlowHome
-        {
-            get => Messenger.GetRegister<int>(_slowHome_Reg.ToString());
-            set => Messenger.SetRegister<int>(_slowHome_Reg.ToString(), value);
-        }
-        public int SwapSpeed
-        {
-            get => Messenger.GetRegister<int>(_swapSpeed_Reg.ToString());
-            set => Messenger.SetRegister<int>(_swapSpeed_Reg.ToString(), value);
-        }
-        public int T0ToReference
-        {
-            get => Messenger.GetRegister<int>(_T0ToReference_Reg.ToString());
-            set => Messenger.SetRegister<int>(_T0ToReference_Reg.ToString(), value);
-        }
-        public int ActiveHead
-        {
-            get => Messenger.GetRegister<int>(_ActiveHead_Reg.ToString());
-            set => Messenger.SetRegister<int>(_ActiveHead_Reg.ToString(), value);
-        }
-
-        public SwapAxis(Messenger messenger, List<SwapToolHead> swapToolHeads) : base(messenger)
-        {
-            SwapToolHeadList = swapToolHeads;
-        }
-
-        public SwapAxis(List<SwapToolHead> swapToolHeads, Essentium3D.Agito.Domain.Configuration.AxisConfiguration configuration, Messenger messenger) : base(configuration, messenger)
-        {
-            SwapToolHeadList = swapToolHeads;
-        }
-
-        public SwapAxis(List<SwapToolHead> swapToolHeads, PortId portId, Messenger messenger) : base(portId, messenger)
-        {
-            SwapToolHeadList = swapToolHeads;
-        }
-    }
-
-    public class SwapToolHead
-    {
-        #region Description
-        /*
-         *	Description:
-         *		[None]
-         *	
-         *	Application:
-         *		[None]
-         *		
-         *	Developer:
-         *		[None]
-         *		
-         */
-        #endregion Description
-
-        #region Members
-
-        Messenger _messenger;
-        #endregion Members
-
-        #region Properties
-
-        public Register StartPrintMode_Reg { get; internal set; }
-        public Register StartTouchMode_Reg { get; internal set; }
-        public Register StartHome_Reg { get; internal set; }
-        public Register PrintPosition_Reg { get; internal set; }
-        public Register TouchDistance_Reg { get; internal set; }
-        public DigitalInput TouchSensor { get; internal set; }
-
-        public int PrintPosition
-        {
-            get => _messenger.GetRegister<int>(PrintPosition_Reg.ToString());
-            set => _messenger.SetRegister<int>(PrintPosition_Reg.ToString(), value);
-        }
-        public int TouchDistance
-        {
-            get => _messenger.GetRegister<int>(TouchDistance_Reg.ToString());
-            set => _messenger.SetRegister<int>(TouchDistance_Reg.ToString(), value);
-        }
-
-        public bool IsMoving
-        {
-            get
-            {
-                return _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartTouchMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartHome_Reg.ToString());
-            }
-        }
-
-        #endregion Properties
-
-        #region Constructor
-
-        public SwapToolHead(Messenger messenger)
-        {
-            _messenger = messenger;
-
-        }
-
-        #endregion Constructor
-
-        #region Methods
-
-        #region Public
-        public void SetPrintMode() => _messenger.SetRegister<int>(StartPrintMode_Reg.ToString(), 1);
-        public void SetTouchMode() => _messenger.SetRegister<int>(StartTouchMode_Reg.ToString(), 1);
-        public void Home() => _messenger.SetRegister<int>(StartHome_Reg.ToString(), 1);
-
-        #endregion Public
-
-
-        #endregion Methods
-    }
-
-    //public class TrendValue<T>
-    //{
-    //    public long TimeStamp { get; set; }
-    //    public T Value { get; set; }
-    //}
-
-    //public class LimitValues
-    //{
-    //    public AxesEnum Axis { get; set; }
-    //    public double MinMeasuredValue { get; set; }
-    //    public double MaxMeasuredValue { get; set; }
-    //    public double MinTargetValue { get; set; }
-    //    public double MaxTargetValue { get; set; }
-    //}
-
-
-
-    public enum ToolHeadMode
-    {
-        PRINT_MODE = 1, //0 
-        TOUCH_MODE = 0  //1 
-    }
-
-    
 
     #endregion Types
 }

@@ -86,6 +86,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             _gcodeSegmentStreamer?.Close();
         }
 
+        public abstract TopoState GetTopoState();
+        public abstract void SetTopoState(TopoState state);
+
         #endregion Public
 
         #region Protected

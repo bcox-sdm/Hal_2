@@ -189,6 +189,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             throw new NotImplementedException();
         }
 
+
         public override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
             throw new NotImplementedException();
@@ -273,6 +274,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         }
 
         public override bool HomeAll()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override TopoState GetTopoState()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void SetTopoState(TopoState topoState)
         {
             throw new NotImplementedException();
         }
