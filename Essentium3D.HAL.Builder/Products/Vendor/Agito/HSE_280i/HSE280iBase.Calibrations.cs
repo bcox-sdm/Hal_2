@@ -811,7 +811,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             BedParameters.MaxLimit = Math.Round(BedParameters.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
 
             // serialize JSON directly to a file
-            string BedParamsPath = $"{configFilePath}{HSEFileNames.BED_PARAMS}";
+            string BedParamsPath = $"{ConfigFilePath}{HSEFileNames.BED_PARAMS}";
             File.WriteAllText(BedParamsPath, JsonConvert.SerializeObject(BedParameters, Formatting.Indented));
 
             // serialize JSON directly to a file
@@ -1277,7 +1277,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
         /// </summary>
-        public new void TopoDataWrite(int toolHead = 0)
+        public void TopoDataWrite(int toolHead = 0)
         {
             // JJF -- There's also a TopoDataWrite that is in HseCommon but the implementations
             // are not identical. What do we want to do?
@@ -1287,7 +1287,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            BedMapResultsType currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultsType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+            BedMapResultsType currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultsType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -1433,39 +1433,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
         }
 
-        /// <summary>
-        /// Creates the full data set for bed mapping including row of padded zeros on both ends of the table in the X direction. 
-        /// As well as a second layer of zeros for decay, if chosen.
-        /// </summary>
-        /// <param name="ErrMapEncoder1"></param>
-        /// <param name="ErrMapEncoder2"></param>
-        /// <param name="bedMapData"></param>
-        /// <param name="decayThirdDim"></param>
-        /// <returns></returns>
-        List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
-        {
-            // Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
-            List<double> errMapList = bedMapData.ToList();
-            List<double> errMapZeroEdge = new List<double>();
-            for (int i = 0; i < ErrMapEncoder2.NumberOfRows; i++)
-            {
-                errMapZeroEdge.Add(0);
-                errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder1.NumberOfRows));
-                errMapZeroEdge.Add(0);
-                errMapList.RemoveRange(0, ErrMapEncoder1.NumberOfRows);
-            }
 
-            if (decayThirdDim)
-            {
-                // Currently, this assumes there is only two layers of the 3D map.
-                //  - First layer is the main 2D map.
-                //  - Second layer is all zeros.
-                //  - Any layer more than that will also be initialized t zeros.
-                errMapZeroEdge.AddRange(Enumerable.Repeat(0.0, errMapZeroEdge.Count));
-            }
-
-            return errMapZeroEdge;
-        }
 
         /// <summary>
         /// Probe space in a n*
@@ -2120,7 +2088,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void ReloadCalibrationConfig()
         {
-            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
+            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
         }
 
         /// <summary>
@@ -2128,7 +2096,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void ReloadBedParameters()
         {
-            BedParameters = JsonConvert.DeserializeObject<BedParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
+            BedParameters = JsonConvert.DeserializeObject<BedParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames.BED_PARAMS}"));
             SyncBedParameters = JsonConvert.DeserializeObject<SyncBedParametersType>(File.ReadAllText($"{featuresPath}{HSEFileNames.SYNC_BED_PARAMS}"));
         }
 
@@ -2137,7 +2105,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public void ReloadOffsets()
         {
-            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
 
@@ -2148,7 +2116,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void SaveOffsets((double, double, double) offsets)
         {
             // serialize JSON directly to a file
-            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
+            string configPath = $"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
 
             ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
@@ -2165,7 +2133,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
             // serialize JSON directly to a file
-            string configPath = $"{configFilePath}{HSEFileNames.TOOLHEAD_N(toolhead)}";
+            string configPath = $"{ConfigFilePath}{HSEFileNames.TOOLHEAD_N(toolhead)}";
 
             ToolHeadParametersType config = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
@@ -2183,7 +2151,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="triggerDistance"></param>
         public void SaveTriggerDistance(int toolhead, double triggerDistance)
         {
-            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}T{toolhead}.json";
+            string configPath = $"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}T{toolhead}.json";
 
             ToolHeadParametersType toolHeadParameters = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 

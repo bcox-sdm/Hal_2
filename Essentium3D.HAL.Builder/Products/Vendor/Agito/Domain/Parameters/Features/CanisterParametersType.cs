@@ -1,0 +1,31 @@
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Domain.Canister;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features
+{
+    //TODO: Create a Parameters folder on HAL.Domain for parameters that are not Agito dependent
+    public class CanisterParametersType : IConfigParameters
+    {
+
+        [JsonProperty(Required = Required.Always)]
+        public List<CanisterState> CanisterState { get; set; }
+
+        [JsonProperty(Required = Required.Always)]
+        public List<string> CanisterMaterial { get; set; }
+
+        [JsonIgnore]
+        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
+        new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
+        {
+        };
+    }
+
+
+}

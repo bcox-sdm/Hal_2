@@ -1,11 +1,8 @@
-﻿using Essentium3D.Agito;
-using Essentium3D.Agito.Core.Segments;
+﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain;
-//using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,12 +10,10 @@ using System;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240;
 using Essentium3D.Agito.Domain.Utilities;
 using System.IO;
 using Newtonsoft.Json;
@@ -26,8 +21,6 @@ using System.Net.Sockets;
 using System.Net;
 using System.Diagnostics;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
-using Essentium3D.HAL.Builder.Interfaces.Peripherals;
-using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -37,8 +30,14 @@ using MathNet.Numerics.LinearAlgebra.Double;
 using System.Reflection;
 using Essentium3D.HAL.Builder.ErrorHandler;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis;
+using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
+using Essentium3D.HAL.Builder.Domain.Canister;
+using Essentium3D.Agito.Domain.Configuration;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
     public class Hse240 : Hse240Base, IHse240Peripherals
     {
@@ -57,6 +56,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Description
 
         #region Members
+
+
+        private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
+        protected string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
+        
+        protected string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
+
 
         private static int clearCorePort = 8888;
         private IPEndPoint RemoteEndPoint = new IPEndPoint(IPAddress.Parse("192.168.1.8"), clearCorePort);
@@ -78,13 +84,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #region Properties
 
-        public PeripheralParametersType PeripheralParameters { get; internal set; }
+        // Filament Swap Peripheral
         public CanisterParametersType CanisterParameters { get; internal set; }
-        public SwapAxisConfigType SwapAxisConfig { get; internal set; }
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
+
+        // Swap Axis Peripheral
+        public SwapParametersType SwapParameters { get; internal set; }
         public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
         protected SwapAxis SwapAxis { get; set; }
+        public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
+
+        public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
+
+        public ToolHeadMode ToolHeadMode_Reg => (ToolHeadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
+
+        // HSE 240 Properties
 
         public bool zWasManuallyZeroed { get; set; }
 
@@ -97,12 +112,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public bool IsTouchDone => Messenger101.GetRegister<bool>(_currentToolhead.Reg_TouchDone.ToString());
 
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers240.Controller101.TOUCH_DONE_CAL);
-
-        public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
-
-        public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
-
-        public ToolHeadMode ToolHeadMode_Reg => (ToolHeadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
 
         protected AgitoHeater H1 { get; set; }
 
@@ -126,17 +135,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister<bool>(Registers240.Controller101.PRINT_PAUSED, value); }
 
-        public List<Axis> SynchronizedAxes { get; private set; }
-
         public string ClearCoreMessage => GetClearCoreMessage();
 
         public CalibrationParametersType CalibrationParameters { get; set; }
-        public IStatusItem<bool> PressureSensorStatus { get; }
-        public IStatusItem<bool> VacuumBedStatus { get; }
-        public IDigitalOutput VacuumBed { get; set; }
-        public IDigitalInput PressureAlarm { get; private set; }
-        public ProductParametersType ProductParameters { get; private set; }
-        public MachineParametersType MachineParameters { get; private set; }
+
         public Registers240 Registers240 { get; } = new Registers240();
 
         #endregion Properties
@@ -158,7 +160,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateCommunicationPorts()
         {
-            Messenger101 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
+            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
 
@@ -167,10 +169,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateAxes()
         {
-            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X0}", Messenger101); //X xml configuration file
-            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y0}", Messenger101); //Y xml configuration file
-            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z1}", Messenger101); //Z1 xml configuration file
-            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E0}", Messenger101); //E xml configuration file
+            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.X}", Messenger101); //X xml configuration file
+            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Y}", Messenger101); //Y xml configuration file
+            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames.Z}", Messenger101); //Z1 xml configuration file
+            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames.E}", Messenger101); //E xml configuration file
             H0 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H0}", Messenger101, Messenger101); //H xml configuration file
             H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames.H1}", Messenger101, Messenger101); //H xml configuration file
         }
@@ -180,7 +182,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Controller101Axes = new List<Axis> { X0, Y0, Z0, E0, H0, H1 };
 
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
-            SynchronizedAxes = new List<Axis>();
 
             Heaters = new List<AgitoHeater> { H0, H1 };
             Extruders = new List<AgitoExtruder> { E0 };
@@ -188,7 +189,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateControllers()
         {
-            Controller101 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
             Controllers = new List<Controller> { Controller101 };
         }
 
@@ -255,7 +256,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Configuration.TouchSensorPort.ToString()), Messenger101), T1.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
-            SwapAxis = new SwapAxis(new List<SwapToolHead> { swapT0, swapT1 }, PortId.G, Messenger101)
+            SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
             {
                 _fastHome_Reg = new Register(Registers240.Controller101.FastHome),
                 _slowHome_Reg = new Register(Registers240.Controller101.SlowHome),
@@ -264,7 +265,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _ActiveHead_Reg = new Register(Registers240.Controller101.ActiveHead)
             };
 
-            T0 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            T0 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, $"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
             _toolHeads.Add(T0);
             T0._partFan = new SlowPWM(Messenger101,
                                 new Register(Registers240.Controller101.PART_FAN_T0_ENABLE),
@@ -272,9 +273,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
-            T0.TriggerDistance = MachineParameters.TriggerDistance_T0;
 
-            T1 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            T1 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, $"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
             _toolHeads.Add(T1);
             T1._partFan = new SlowPWM(Messenger101,
                                 new Register(Registers240.Controller101.PART_FAN_T1_ENABLE),
@@ -282,20 +282,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
-            T1.TriggerDistance = MachineParameters.TriggerDistance_T1;
         }
 
         public override void CreatePeripherals()
         {
+            //TODO: What is McodeStatus?????
             McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
-            Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.CalibrationSensorPort);
-            CalibrationSensor = new DigitalInput(calSensorAxis, PeripheralParameters.CalibrationSensorInput);
-            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == PeripheralParameters.BuildVolumeLights1Port);
-            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, PeripheralParameters.BuildVolumeLights1Output);
-            Axis buildVolumeLights2Port = Controller101Axes.FirstOrDefault(t => t.PortIdChar == PeripheralParameters.BuildVolumeLights2Port);
-            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, PeripheralParameters.BuildVolumeLights2Output);
-            VacuumBed = null;
-            PressureAlarm = null;
+
+            //Configure Calibration Sensor
+            CalibrationSensorConfigType calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfigType>(($"{featuresPath}{HSEFileNames.CALIBRATION_SENSOR_CONFIG}"));
+
+            Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
+            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
+
+            //Configure Build Volume Lights
+            BuildVolumeLightsConfigType bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfigType>(($"{featuresPath}{HSEFileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
+
+            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
+            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
+
+            Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
+            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
@@ -305,60 +312,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public override void CreateParameters()
         {
-            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
-            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            ProductParameters = ConfigurationFileManager.LoadConfigurationFile<ProductParametersType>(($"{configFilePath}{HSEFileNames.PRODUCT_PARAMS}"));
-            MachineParameters = ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
-            UserParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
-            CalibrationParameters = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
-            BedFindParameters = ConfigurationFileManager.LoadConfigurationFile<BedFindParametersType>(($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
-            PeripheralParameters = ConfigurationFileManager.LoadConfigurationFile<PeripheralParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.PERIPHERALS_PARAMS}"));
-            CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CANISTER_PARAMS}"));
-            FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.FILAMENT_PARAMS}"));
-            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
-            SwapAxisConfig = ConfigurationFileManager.LoadConfigurationFile<SwapAxisConfigType>(($"{configFilePath}{HSEFileNames.SWAP_PARAMS}"));
+            Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
+            Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.FEATURES_FOLDER}");
+
+            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{ConfigFilePath}{HSEFileNames.CNC_PARAMS}");
+            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
+            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{ConfigFilePath}{HSEFileNames.USER_PARAMS}"));
+            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
+            CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames.CALIBRATION_PARAMS}"));
+            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
+            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_PARAMS}"));
+            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{ConfigFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+            BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>(($"{featuresPath}{HSEFileNames.BEAST_MODE_PARAMS}"));
+            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
+
+            // HSE 240 Specific
+            CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{featuresPath}{HSEFileNames.CANISTER_PARAMS}"));
+            FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{featuresPath}{HSEFileNames.FILAMENT_PARAMS}"));
+            SwapParameters = ConfigurationFileManager.LoadConfigurationFile<SwapParametersType>(($"{featuresPath}{HSEFileNames.SWAP_PARAMS}"));
         }
 
         #endregion Build
-
-        #region Sync
-
-        public void SyncAxes_Enable()
-        {
-
-        }
-
-        public void SyncAxes_Disable()
-        {
-
-        }
-
-        public void SyncAxes_Home()
-        {
-
-        }
-
-        public void SyncAxes_Reset()
-        {
-
-        }
-
-        public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
-        {
-
-        }
-
-        public void SyncAxes_Abort()
-        {
-
-        }
-
-        protected bool SyncAxes_WaitDeSync()
-        {
-            return false;
-        }
-
-        #endregion Sync
 
         #region Calibrate
 
@@ -385,8 +359,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //}
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
-            Controller101.SetRegister<int>(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
-            Controller101.SetRegister<int>(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller101.SetRegister<int>(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedParameters.TouchLowSpeed));
             Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -408,8 +382,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             //    return;
             //}
             Z0.Enable();
-            Controller101.SetRegister<int>(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(MachineParameters.TouchFastSpeed));
-            Controller101.SetRegister<int>(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(MachineParameters.TouchLowSpeed));
+            Controller101.SetRegister<int>(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
+            Controller101.SetRegister<int>(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedParameters.TouchLowSpeed));
             Controller101.SetRegister<bool>(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -439,12 +413,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void ApplyZOffsets(double z_offsets)
         {
             //AxisConfiguration AxisParameters = new AxisConfiguration();
-            string ZParamsFP = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}{HSEFileNames.Z1}";
+            string ZParamsFP = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}{HSEFileNames.Z}";
             AxisConfiguration Zconfiguration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(ZParamsFP));
 
             //Update Machine Parameters
             _currentToolhead.Z.HomePosition += Math.Round(z_offsets, 3);
-            double newZmaxLimt = Math.Round(_currentToolhead.Z.HomePosition + ProductParameters.ZMaxLimitOffset, 0); // Set Z max limit to ZHome + 1mm.
+            double newZmaxLimt = Math.Round(_currentToolhead.Z.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 1mm.
             _currentToolhead.Z.SetPositionLimits(_currentToolhead.Z.MinPositionLimit, newZmaxLimt);
 
             Zconfiguration.HomePosition = _currentToolhead.Z.HomePosition;
@@ -465,8 +439,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Does a single touch in center of bed to update Z zero, home position and limits.
         /// </summary>
-        public void ZHomeRoughTouch()
+        public override void BedHomeRoughTouch()
         {
+            //TODO:  BedHomeRoughTouch is too different between HSE 280 and HSE 240, I added this not implemented as a reminder to check which is the best of the two -- JM
+            throw new NotImplementedException();
             if (zWasManuallyZeroed)
             {
                 Logger.WriteLine("You must home before performing Find Z Zero because you manually zeroed the bed.");
@@ -506,10 +482,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             Logger.WriteLine($"Topo Disabled");
 
             // Open up negative position limit on Z axis during ABL.
-            _currentToolhead.Z.SetPositionLimits(BedFindParameters.RoughTouchMinZ, _currentToolhead.Z.MaxPositionLimit);
+            _currentToolhead.Z.SetPositionLimits(BedParameters.MinZ, _currentToolhead.Z.MaxPositionLimit);
 
             // Move to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: UserParameters.ZSpeed);
+            _currentToolhead.Z.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: UserParameters.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -519,8 +495,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 return;
 
             // Move to XY start postion
-            _currentToolhead.X.MoveAbsolute(position: BedFindParameters.RoughTouch_X_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: BedFindParameters.RoughTouch_Y_Pos, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.X.MoveAbsolute(position: BedParameters.RoughTouchPosition[0], speed: BedParameters.RoutineXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: BedParameters.RoughTouchPosition[1], speed: BedParameters.RoutineXYSpeed);
 
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
@@ -554,7 +530,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             double sample = GetTouchSample() + _currentToolhead.TriggerDistance;
 
-            _currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);// UserParameters.ZSpeed);
+            _currentToolhead.Z.MoveAbsolute(BedParameters.SafeDistance, BedParameters.RoutineZSpeed);// UserParameters.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -563,7 +539,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             if (_mre.WaitOne(100) == false)
                 return;
 
-            if (Math.Abs(sample) > BedFindParameters.MaxZOffsetLimit)
+            if (Math.Abs(sample) > BedParameters.MaxOffsetCompensationLimit)
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
@@ -576,83 +552,96 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             double zOffsets = -sample;
             ApplyZOffsets(zOffsets);
         }
-
+        /// <summary>
+        /// Bed map for given tool head in a grid based on config parameters.
+        /// </summary>
+        /// <param name="toolHead"></param>
         public override void BedMapping(int toolHead = 0)
         {
-            SetToolhead((HSE_ToolHeadID)toolHead, ToolHeadMode.TOUCH_MODE);
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Bed Mapping";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
 
             _mre.Set();
 
-            ActiveToolHeadId = toolHead;
+            double refTemp = UserParameters.ToolheadStandbyTemps[toolHead];
+
+
+            // heat hozzle to reference temp to account for thermal expansion
+            _toolHeads[toolHead]._heater.SetTemp(refTemp);
+            _toolHeads[toolHead]._heater.Enable();
+            _toolHeads[toolHead]._extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            while (Math.Abs(_toolHeads[toolHead].Heater.GetTemp() - _toolHeads[toolHead]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mre.WaitOne(100))
+                    return;
+            }
+
             // Set X grid start parameter based on head
-            double startX = _currentToolhead.MappingXStart;
+            double startX = ToolHeads[toolHead].MappingXStart;
 
-            double startY = BedFindParameters.MappingGridStartY;
-            double startZ = BedFindParameters.MappingGridStartZ;
+            double startY = BedMappingParameters.MappingGridStartY;
+            double startZ = BedMappingParameters.MappingGridStartZ;
 
-            double minZ = BedFindParameters.MappingMinZ;
+            double minZ = BedMappingParameters.MinZ;
 
-            double xInc = BedFindParameters.IncrementX;
-            double yInc = BedFindParameters.IncrementY;
+            double xInc = BedMappingParameters.IncrementX;
+            double yInc = BedMappingParameters.IncrementY;
 
-            int xN = BedFindParameters.GridN[0];
-            int yN = BedFindParameters.GridN[1];
-
-            //Check valid parameters
-            if (startX + (xInc * (xN - 1)) > _currentToolhead._x.MaxPositionLimit)
-            {
-                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT,
-                        $"Bed Mapping Routine",
-                        $"Parameters for Sampling X distance exceeds X limits"));
-                Logger.WriteLine("Bed Map Error: Parameters for Sampling x distance exceeds X limits");
-                return;
-            }
-
-            if (startY + (yInc * (yN - 1)) > _currentToolhead._y.MaxPositionLimit)
-            {
-                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT,
-                        $"Bed Mapping Routine",
-                        $"Parameters for Sampling X distance exceeds Y limits"));
-                Logger.WriteLine("Bed Map Error: Parameters for Sampling Y distance exceeds Y limits");
-                return;
-            }
-
-            _toolHeads[toolHead]._heater.SetTemp(BedFindParameters.HozzleTemp);
-            //SetHeaterTemp(BedFindParameters.HozzleTemp);
+            int xN = BedMappingParameters.GridNxM[0];
+            int yN = BedMappingParameters.GridNxM[1];
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
 
-            // Move Z to safe position.
-            _currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
-            while (_currentToolhead.Z.IsInMotion)
-            {
-                if (_mre.WaitOne(100) == false)
-                    return;
-            }
-            if (_mre.WaitOne(100) == false)
-                return;
+            MoveToPoint(
+            startX,
+            startY,
+           BedMappingParameters.SafeDistance, false);
 
-            // Start grid point aquisition. 
-            var gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
-
-            // Move Z down to avoid collision with calibration sensor. 
-            _currentToolhead.Z.MoveAbsolute(BedFindParameters.BedLevelingZSafeDistance, UserParameters.ZSpeed);
-            while (_currentToolhead.Z.IsInMotion)
-            {
-                if (_mre.WaitOne(100) == false)
-                    return;
-            }
-            if (_mre.WaitOne(100) == false)
-                return;
-
-            // Move back to home position before exiting.
-            double xPos = _currentToolhead._x.HomePosition;
-            double yPos = _currentToolhead._y.HomePosition;
-            Logger.WriteLine($"Moving to X:{xPos}, Y{yPos}");
-            _currentToolhead.X.MoveAbsolute(position: xPos, speed: BedFindParameters.BedLevelingXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: yPos, speed: BedFindParameters.BedLevelingXYSpeed);
             while (_currentToolhead.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Move Z to safe position.
+            ToolHeads[toolHead].Z.MoveAbsolute(BedMappingParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
+            while (Z0.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Start grid point aquisition.
+            GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
+
+            // Move Z down to avoid collision with calibration sensor.
+            ToolHeads[toolHead].Z.MoveAbsolute(BedMappingParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
+            while (Z0.IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Park before exiting
+            Park();
+
+            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -664,8 +653,244 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SetDefaultLimits();
 
             // Write out Bed Map results to json object
-            WriteBedMapResults(toolHead, startX, startY, xInc, yInc, gpResults);
-            TopoDataWrite();
+            List<double[]> bmResults = new List<double[]>();
+            double xVal;
+            double yVal = startY; ;
+
+            //gpResults.ProbeMatrix *= -1;
+
+            for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
+            {
+                xVal = startX;
+                for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
+                {
+                    double[] tempPnt = { xVal, yVal, (gpResults.ProbeMatrix[i, j] + _currentToolhead.TriggerDistance) };
+
+                    bmResults.Add(tempPnt);
+                    xVal += xInc;
+                }
+                yVal += yInc;
+            }
+
+            if (toolHead == 0)
+                BedMapResults.BedMapResultsT0 = bmResults;
+            else if (toolHead == 1)
+                BedMapResults.BedMapResultsT1 = bmResults;
+            else
+            {
+                Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
+                return;
+            }
+
+            // serialize JSON directly to a file
+            string bedFineParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAP_RESULTS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
+
+            TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
+        }
+
+
+
+
+        /// <summary>
+        /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
+        /// </summary>
+        public void TopoDataWrite(int toolHead = 0)
+        {
+            // JJF -- There's also a TopoDataWrite that is in HseCommon but the implementations
+            // are not identical. What do we want to do?
+
+            ErrorMapInputs ErrMapInptsXAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsYAxis = new ErrorMapInputs();
+            ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
+
+            // Deserialize Json to read any updated map values.
+            BedMapResultsType currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultsType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+
+            ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
+            ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
+            ErrMapInptsXAxis.NumberOfRows = BedMappingParameters.GridNxM[0];
+            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedMappingParameters.IncrementX);
+
+            ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
+            ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedMappingParameters.MappingGridStartY);
+            ErrMapInptsYAxis.NumberOfRows = BedMappingParameters.GridNxM[1];
+            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedMappingParameters.IncrementY);
+
+            ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
+            ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
+            ErrMapInptsZAxis.StartPos = 0;
+            ErrMapInptsZAxis.NumberOfRows = 2;
+            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedMappingParameters.ZTopoDisipationPosition);
+
+            // Get the count of the full data table. Used to offset data index for Zeros tables.
+            int mapCount = ((ErrMapInptsXAxis.NumberOfRows + 2) * ErrMapInptsYAxis.NumberOfRows) * ErrMapInptsZAxis.NumberOfRows;
+            int Map0ZerosStartIndex = BedMappingParameters.ErrMapStartIndexes[0] + mapCount;
+            int Map1ZerosStartIndex = BedMappingParameters.ErrMapStartIndexes[1] + mapCount;
+
+            if (toolHead == 0)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_START_INDEX, BedMappingParameters.ErrMapStartIndexes[0]);
+
+                // Set index for zero map at the end of where the current map is stored. 
+                Controller101.SetRegister<int>(Controller101_Registers.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
+            }
+            else if (toolHead == 1)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
+
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_START_INDEX, BedMappingParameters.ErrMapStartIndexes[1]);
+
+                // Set index for zero map at the end of where the current map is stored. 
+                Controller101.SetRegister<int>(Controller101_Registers.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
+            }
+            else
+            {
+                Logger.WriteLine("Invalid head used for Topo Store Data. Data NOT stored");
+                //OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                return;
+            }
+
+            // Create zero map with same length as the actual bed map.
+            List<double> fullBedMapDataTable = new List<double>(new double[mapCount]);
+            int tableStartIndex;
+
+            // First write zeros to data table on controller
+            if (toolHead == 0)
+                tableStartIndex = Map0ZerosStartIndex;
+            else if (toolHead == 1)
+                tableStartIndex = Map1ZerosStartIndex;
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+
+            // Send data to controller
+            int errMapZerosWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+
+            if (errMapZerosWriteState == 0)
+                Logger.WriteLine("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapZerosWriteState == 1)
+                Logger.WriteLine("In Writing Zeros Error Map data table: All values for error map were not properly defined.");
+            if (errMapZerosWriteState == 2)
+                Logger.WriteLine("In Writing Zeros Error Map data table: Axis still in motion when trying to write parameters.");
+
+
+            // Now write the actual bed map data to controller
+            List<double[]> headMap;
+            // The trigger distance was already taken care of when storing the map in the Json, do not reapply.
+            // Read in the latest bed map data based on current head.
+            if (toolHead == 0)
+            {
+                headMap = currentBedMapValues.BedMapResultsT0;
+                tableStartIndex = BedMappingParameters.ErrMapStartIndexes[0];
+            }
+            else if (toolHead == 1)
+            {
+                headMap = currentBedMapValues.BedMapResultsT1;
+                tableStartIndex = BedMappingParameters.ErrMapStartIndexes[1];
+            }
+            else
+            {
+                Logger.WriteLine("Invalid head chosen for Topo write.");
+                return;
+            }
+
+            // Create list of Z component of bed map data. 
+            List<double> bedMapGrid = new List<double>();
+            foreach (double[] point in headMap)
+            {
+                bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction. 
+            }
+
+            _currentToolhead._z.ErrorMap.currentHead = toolHead;
+
+            // Create the full data set including row of padded zeros on both ends of the table in the X direction. As well as a second layer of zeros for decay. 
+            fullBedMapDataTable = CreateBedMapDataTable(ErrMapInptsXAxis, ErrMapInptsYAxis, bedMapGrid);
+
+            // Send the grid values to the controller. 
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+            if (errMapWriteState == 0)
+                Logger.WriteLine("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
+            if (errMapWriteState == 1)
+                Logger.WriteLine("In Writing Error Map data table: All values for error map were not properly defined.");
+            if (errMapWriteState == 2)
+                Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
+        }
+
+        public override TopoState GetTopoState()
+        {
+            int isTopoEnabled = Controller101.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
+
+            if (isTopoEnabled == 0) return TopoState.Disabled;
+            if (isTopoEnabled == 1) return TopoState.Enabled;
+
+            Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+            return TopoState.Disabled;
+        }
+
+        public override void SetTopoState(TopoState state)
+        {
+            if (state == TopoState.Disabled)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 0);
+                Thread.Sleep(50);
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.DisableHead)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.Enabled)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+            }
+            else if (state == TopoState.SetToT0)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                Thread.Sleep(50);
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 0);
+            }
+            else if (state == TopoState.SetToT1)
+            {
+                Controller101.SetRegister<int>(Controller101_Registers.ENABLE_TOPO, 1);
+                Thread.Sleep(50);
+                Controller101.SetRegister<int>(Controller101_Registers.ERRMAP_TOOLHEAD, 1);
+            }
         }
 
         public (double, double, double) OffsetsAutoCalibrationRoutine()
@@ -694,7 +919,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 // Move Z down to safe distance to avoid crashing
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -782,7 +1007,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 // Move down to safe Z distance
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -836,7 +1061,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
                 // Move Z down to safe distance to avoid crashing
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -894,25 +1119,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="triggerDistance"></param>
         public void SaveTriggerDistance(int toolhead, double triggerDistance)
         {
-            string configPath = $"{configFilePath}{HSEFileNames.MACHINE_PARAMS}";
+            string configPath = $"{ConfigFilePath}{HSEFileNames.TOOLHEAD_N(toolhead)}";
 
-            MachineParametersType machineParameters = ConfigurationFileManager.LoadConfigurationFile<MachineParametersType>(configPath);
+            ToolHeadParametersType toolHeadParameters = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
             Console.WriteLine(configPath);
 
-            switch (toolhead)
-            {
-                case 0:
-                    machineParameters.TriggerDistance_T0 = triggerDistance;
-                    break;
-                case 1:
-                    machineParameters.TriggerDistance_T1 = triggerDistance;
-                    break;
-                default:
-                    break;
-            }
+            toolHeadParameters.TriggerDistance = triggerDistance;
 
-            File.WriteAllText(configPath, JsonConvert.SerializeObject(machineParameters, Formatting.Indented));
+            File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadParameters, Formatting.Indented));
         }
 
         /// <summary>
@@ -922,7 +1137,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <param name="center"></param>
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
-            string configPath = $"{configFilePath}{HSEFileNames.TOOLHEAD_N(toolhead)}";
+            string configPath = $"{ConfigFilePath}{HSEFileNames.TOOLHEAD_N(toolhead)}";
 
             ToolHeadParametersType config = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
@@ -1254,7 +1469,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z down to a safe distance
             Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+            CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
             // Wait for Z move to finish
             while (CurrentToolHead.Z.IsInMotion)
             {
@@ -1270,8 +1485,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Go to center of button
             Console.WriteLine($"Moving to center of button");
-            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.X.MoveAbsolute(startX, CalibrationParameters.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, CalibrationParameters.RoutineXYSpeed);
 
             // Wait for move to finish
             while (currentToolhead.IsInMotion)
@@ -1369,7 +1584,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z down to safe distance
             Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead._z.IsInMotion)
@@ -1393,7 +1608,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z to safe distance
             Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1422,8 +1637,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Moze to start XYZ over button
             Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
-            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.X.MoveAbsolute(startX, CalibrationParameters.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, CalibrationParameters.RoutineXYSpeed);
 
             while (currentToolhead.IsInMotion)
             {
@@ -1432,7 +1647,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             Console.WriteLine($"Moving Z to start position {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1467,7 +1682,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z to safe distance
             Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1482,7 +1697,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
 
             Console.WriteLine($"Move Z to start position {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1517,7 +1732,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z to safe distance
             Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
-            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead.Z.IsInMotion)
@@ -1547,7 +1762,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z to safe distance
             Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead.Z.IsInMotion)
@@ -1584,8 +1799,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move tool to center of button
             Console.WriteLine($"Moving head to start {startX:F2} {startY:F2}");
-            currentToolhead.X.MoveAbsolute(startX, BedFindParameters.BedLevelingXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, BedFindParameters.BedLevelingXYSpeed);
+            currentToolhead.X.MoveAbsolute(startX, CalibrationParameters.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, CalibrationParameters.RoutineXYSpeed);
 
             // Wait for move to finish
             while (currentToolhead.IsInMotion)
@@ -1596,7 +1811,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             // Move Z down
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead.Z.IsInMotion)
@@ -1633,7 +1848,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _currentToolhead.TriggerDistance = 0;
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1672,7 +1887,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             SetDefaultLimits();
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, BedFindParameters.BedLevelingZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1681,8 +1896,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // Move Z to safe distance
-            Console.WriteLine($"Moving Z Down by {BedFindParameters.BedLevelingZSafeDistance:F2}");
-            currentToolhead.Z.MoveRelative(Directions.POSITIVE, BedFindParameters.BedLevelingZSafeDistance, BedFindParameters.BedLevelingZSpeed);
+            Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeDistance:F2}");
+            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1736,7 +1951,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void SaveOffsets((double, double, double) offsets)
         {
-            var configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
+            var configPath = $"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}";
             var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
             toolHeadConfig.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, toolHeadConfig.Offsets[3] };
@@ -1765,10 +1980,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteLine($"Downloading Segments...");
-            FillBuffer(ProductParameters.ComputerBufferSize);
+            FillBuffer(CNCParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
-            _toolHeads.ForEach(t => t._extruder.RptWait = SwapAxisConfig.DitherWait);
+            _toolHeads.ForEach(t => t._extruder.RptWait = SwapParameters.DitherWait);
 
             Controller101.CNCA.Start();
         }
@@ -1797,7 +2012,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void ReloadOffsets()
         {
-            var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
+            var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_1}");
 
             _toolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
@@ -2098,9 +2313,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public void SetSwapAxisParameters()
         {
             // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
-            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapAxisConfig.TouchDistance_T0;
-            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapAxisConfig.TouchDistance_T1;
-            SwapAxis.T0ToReference = SwapAxisConfig.RefDistance_T0;
+            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapParameters.TouchDistance_T0;
+            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapParameters.TouchDistance_T1;
+            SwapAxis.T0ToReference = SwapParameters.RefDistance_T0;
         }
 
         public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode)
@@ -2134,10 +2349,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public override bool HomeAll()
         {
             DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
-            SyncAxes_Disable();
-            SyncAxes_Home();
             Z0.Home();
-            Thread.Sleep(ProductParameters.HomeWaitZ);
+            Thread.Sleep(BedParameters.HomeWait);
             foreach (AgitoMainAxis axis in MainAxes)
             {
                 if (axis == Z0)
@@ -2161,7 +2374,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         public override void SetHomePositions()
         {
             //Reload MachineParameters in case ABL was performed already
-            ReloadMachineParameters();
+            ReloadBedParameters();
 
             //Set Limits
             SetDefaultLimits();
@@ -2277,7 +2490,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public void OpenDataBack()
         {
-            Process.Start(ProductParameters.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+            Process.Start(UserParameters.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
         public void SendMessagetoClearCore(string msg)
@@ -2296,22 +2509,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 _mre.Set();
 
                 // Check to see that the canister called to load is in the preload state. 
-                if (canisterNum == 1 && CanisterParameters.CanisterState1 != CanisterState.Preloaded)
-                {
-                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
-                    return false;
-                }
-                else if (canisterNum == 2 && CanisterParameters.CanisterState2 != CanisterState.Preloaded)
-                {
-                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
-                    return false;
-                }
-                else if (canisterNum == 3 && CanisterParameters.CanisterState3 != CanisterState.Preloaded)
-                {
-                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
-                    return false;
-                }
-                else if (canisterNum == 4 && CanisterParameters.CanisterState4 != CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[canisterNum] != CanisterState.Preloaded)
                 {
                     Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
                     return false;
@@ -2539,7 +2737,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)Material.UnloadTemp];
+                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.UnloadTemp];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -2653,13 +2851,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string loadingMaterial;
             string unLoadingMaterial;
 
-            if (activeCanBeforeSwap == 1)
+            if (activeCanBeforeSwap == 0)
             {
-                if (CanisterParameters.CanisterState2 == CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[1] == CanisterState.Preloaded)
                 {
-                    loadCan = 2;
-                    unLoadingMaterial = CanisterParameters.Can1_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can2_CurrentMaterial;
+                    loadCan = 0;
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[0];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[1];
                 }
 
                 else
@@ -2668,13 +2866,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == 2)
+            else if (activeCanBeforeSwap == 1)
             {
-                if (CanisterParameters.CanisterState1 == CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[0] == CanisterState.Preloaded)
                 {
                     loadCan = 1;
-                    unLoadingMaterial = CanisterParameters.Can2_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can1_CurrentMaterial;
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[1];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[0];
+                }
+                else
+                {
+                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    return false;
+                }
+            }
+            else if (activeCanBeforeSwap == 2)
+            {
+                if (CanisterParameters.CanisterState[3] == CanisterState.Preloaded)
+                {
+                    loadCan = 3;
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[2];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[3];
                 }
                 else
                 {
@@ -2684,25 +2896,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
             else if (activeCanBeforeSwap == 3)
             {
-                if (CanisterParameters.CanisterState4 == CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[2] == CanisterState.Preloaded)
                 {
-                    loadCan = 4;
-                    unLoadingMaterial = CanisterParameters.Can3_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can4_CurrentMaterial;
-                }
-                else
-                {
-                    Logger.WriteLine("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == 4)
-            {
-                if (CanisterParameters.CanisterState3 == CanisterState.Preloaded)
-                {
-                    loadCan = 3;
-                    unLoadingMaterial = CanisterParameters.Can4_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can3_CurrentMaterial;
+                    loadCan = 2;
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[3];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[2];
                 }
                 else
                 {
@@ -2775,7 +2973,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
 
             // Swap Axis
-            Axis SwapAxis = new Axis(PortId.G, Messenger101);
 
             group = (int)SwapAxis.PortId + 1;
             controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "PosRef", false, 0, group, entryNum: 1);
@@ -2877,22 +3074,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
 
-            if (canister == 1)
-            {
-                CanisterParameters.CanisterState1 = canState;
-            }
-            else if (canister == 2)
-            {
-                CanisterParameters.CanisterState2 = canState;
-            }
-            else if (canister == 3)
-            {
-                CanisterParameters.CanisterState3 = canState;
-            }
-            else if (canister == 4)
-            {
-                CanisterParameters.CanisterState4 = canState;
-            }
+            CanisterParameters.CanisterState[canister] = canState;
 
             // serialize JSON directly to a file
             string canisterParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CANISTER_PARAMS}";
@@ -2903,16 +3085,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// <summary>
         /// Reloads the MachineParameters settings from JSON file
         /// </summary>
-        private void ReloadMachineParameters()
+        private void ReloadBedParameters()
         {
-            MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
+            BedParameters = JsonConvert.DeserializeObject<BedParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames.BED_PARAMS}"));
         }
 
-        private void StartDither()
+        public void StartDither()
         {
-            double distance = SwapAxisConfig.DitherAmplitude;
-            double speed = SwapAxisConfig.DitherRate;
-            int wait = SwapAxisConfig.DitherWait;
+            double distance = SwapParameters.DitherAmplitude;
+            double speed = SwapParameters.DitherRate;
+            int wait = SwapParameters.DitherWait;
 
             Logger.WriteLine($"Start Repetitive Motion: Distance:{distance} | Rate:{speed} | Wait:{wait}");
             CurrentToolHead.Extruder.MoveRelativeRepetitive(Directions.POSITIVE,
@@ -2921,9 +3103,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 wait);
         }
 
+        public void StopDither()
+        {
+            CurrentToolHead.Extruder.Stop();
+        }
+
         private void WriteBedMapResults(int toolHead, double startX, double startY, double xInc, double yInc, GridProbeResult gpResults)
         {
-            List<float[]> bmResults = new List<float[]>();
+            var bmResults = new List<double[]>();
             double xVal;
             double yVal = startY; ;
 
@@ -2934,7 +3121,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 xVal = startX;
                 for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                 {
-                    float[] tempPnt = { (float)xVal, (float)yVal, (float)(gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance) };
+                    var tempPnt = new double[]
+                    {
+                        (float)xVal,
+                        (float)yVal,
+                        (float)(gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance)
+                    };
 
                     bmResults.Add(tempPnt);
                     xVal += xInc;
@@ -2944,23 +3136,23 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             string timeStamp = string.Format("{0:yyyy-MM-dd_HH-mm-ss-fff}", DateTime.Now);
 
-            Directory.CreateDirectory(HSEFilePaths.BedMapLogFolder);
-            string path = HSEFilePaths.BedMapLogFolder + timeStamp + ".txt";
+            Directory.CreateDirectory(HSEFilePaths.BED_MAP_LOG_FOLDER);
+            string path = HSEFilePaths.BED_MAP_LOG_FOLDER + timeStamp + ".txt";
             //*************** For Terry Testing *******************//
             using (StreamWriter sw = new StreamWriter(path))
             {
                 sw.WriteLine("X[mm] Y[mm] Z[mm]");
 
-                foreach (float[] crdnt in bmResults)
+                foreach (var crdnt in bmResults)
                 {
-                    sw.WriteLine(crdnt[0].ToString() + "," + crdnt[1].ToString() + "," + crdnt[2].ToString());
+                    sw.WriteLine($"{crdnt[0]},{crdnt[1]},{crdnt[2]}");
                 }
             }
 
             if (toolHead == 0)
-                BedFindParameters.BedMapResultsH0 = bmResults;
+                BedMapResults.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedFindParameters.BedMapResultsH1 = bmResults;
+                BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -2968,8 +3160,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             }
 
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BEDFIND_PARAMS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedFindParameters, Formatting.Indented));
+            string bedFineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAP_RESULTS}";
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
         }
 
         private Axis GetAxisByAxisId(HSE_AxisID axisId)
@@ -3010,357 +3202,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     }
 
     #region Types
-
     // JJF -- Consider that Jorge created a new config architecture.
     // JJF -- We may not need some of the classes below that were copied from the 240 branch. 
-
-    #region Unsure
-
-    //public interface IAxisConvertable
-    //{
-    //    double JumpVelocity { get; set; }
-    //    PortId PortId { get; }
-    //    char PortIdChar { get; }
-    //    UserUnits UserUnits { get; }
-
-    //    int ConvertToCounts(double userUnits);
-    //    double ConvertToUserUnits(int counts);
-    //}
-
-    //public interface IExtruderConvertable : IAxisConvertable
-    //{
-    //    Register CncKValue { get; set; }
-    //    Register CncMotionMode { get; set; }
-    //    Register CncRatio { get; set; }
-    //    Register CncSpeed { get; set; }
-    //    Register CncSynchronizationEnabled { get; set; }
-    //    Register CncTarget { get; set; }
-    //}
-
-    //public interface IHeaterConvertable : IAxisConvertable
-    //{
-    //    Register Reg_AboveTemperature { get; }
-    //    Register Reg_MaxLimit { get; }
-    //    Register Reg_MinLimit { get; }
-    //    Register Reg_Temperature { get; }
-    //    Register Reg_TemperatureReference { get; }
-    //    Register Reg_TemperatureSetFlag { get; }
-    //    Register Reg_Kp { get; }
-    //    Register Reg_Ki { get; }
-    //    Register Reg_Kd { get; }
-    //    Register Reg_FFW { get; }
-    //}
-
-    //public interface IPWM_Convertable
-    //{
-    //    Register getRegEnable();
-    //    Register getRegDutyCycle();
-    //}
-
-    //public interface IToolHeadConvertable
-    //{
-    //    IAxisConvertable getX();
-    //    IAxisConvertable getY();
-    //    IAxisConvertable getZ();
-    //    IExtruderConvertable getExtruder();
-    //    IHeaterConvertable getHeater();
-    //    int getId();
-    //    double[] Offsets { get; set; }
-    //    Dictionary<WipeOptions, double[]> WipePosition { get; set; }
-    //    Dictionary<WipeOptions, double> WipeFeedrate { get; set; }
-    //    Dictionary<WipeOptions, List<double[]>> WipeMoves { get; set; }
-    //    Dictionary<ParkOptions, double[]> ParkParameters { get; set; }
-    //    double G27_P0_1_Z { get; set; }
-
-    //    IPWM_Convertable getPartFan();
-    //}
-
-    #endregion Unsure
-
-    public class AxisConfiguration
-    {
-        public string Port { get; set; }
-        public string CNCName { get; set; }
-        public int MaxAcceleration { get; set; }
-
-        public int MaxDeceleration { get; set; }
-
-        public int EmergencyDeceleration { get; set; }
-
-        public int MaxJerk { get; set; }
-        public double UserUnitsNumerator { get; set; }
-        public int UserUnitsDenominator { get; set; }
-        public double HomePosition { get; set; }
-        public double MinPositionLimit { get; set; }
-        public double MaxPositionLimit { get; set; }
-        public double JumpVelocity { get; set; }
-        public int HomeSensorInput { get; set; }
-    }
-
-    public class ProductParametersType : IConfigParameters
-    {
-        /// <summary>
-        /// Wait time after starting Z home to start XY home
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public int HomeWaitZ { get; set; }
-        /// <summary>
-        /// Number of segments that could be stored during conversion
-        /// </summary>
-        [JsonProperty(Required = Required.Always)]
-        public int ComputerBufferSize { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string DefaultTextEditor { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int? StreamBufferSize { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int StatusRefreshPeriod { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int ZMaxLimitOffset { get; set; }
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
-
-    public class MachineParametersType : IConfigParameters
-    {
-        [JsonProperty(Required = Required.Always)]
-        public double TouchFastSpeed { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double TouchLowSpeed { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double TriggerDistance_T0 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double TriggerDistance_T1 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public double ZMaxLimit { get; set; }  // added this in for the G27 commands to axis the limit. It was too much of a pain to add in the axis limit for now. 
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
-
-    public class PeripheralParametersType : IConfigParameters
-    {
-        [JsonProperty(Required = Required.Always)]
-        public char CalibrationSensorPort { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int CalibrationSensorInput { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public char BuildVolumeLights1Port { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int BuildVolumeLights1Output { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public char BuildVolumeLights2Port { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public int BuildVolumeLights2Output { get; set; }
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
-
-    public class CanisterParametersType : IConfigParameters
-    {
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState1 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState2 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState3 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public CanisterState CanisterState4 { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can1_CurrentMaterial { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can2_CurrentMaterial { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can3_CurrentMaterial { get; set; }
-        [JsonProperty(Required = Required.Always)]
-        public string Can4_CurrentMaterial { get; set; }
-
-        [JsonIgnore]
-        public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =
-    new Dictionary<string, Func<IDictionary<string, object>, (string, object)>>()
-    {
-    };
-    }
-
-    public class SwapAxis : Axis
-    {
-        public Register _fastHome_Reg { get; internal set; }
-        public Register _slowHome_Reg { get; internal set; }
-        public Register _swapSpeed_Reg { get; internal set; }
-        public Register _T0ToReference_Reg { get; internal set; }
-        public Register _ActiveHead_Reg { get; internal set; }
-        public List<SwapToolHead> SwapToolHeadList { get; }
-
-        public int FastHome
-        {
-            get => Messenger.GetRegister<int>(_fastHome_Reg.ToString());
-            set => Messenger.SetRegister<int>(_fastHome_Reg.ToString(), value);
-        }
-        public int SlowHome
-        {
-            get => Messenger.GetRegister<int>(_slowHome_Reg.ToString());
-            set => Messenger.SetRegister<int>(_slowHome_Reg.ToString(), value);
-        }
-        public int SwapSpeed
-        {
-            get => Messenger.GetRegister<int>(_swapSpeed_Reg.ToString());
-            set => Messenger.SetRegister<int>(_swapSpeed_Reg.ToString(), value);
-        }
-        public int T0ToReference
-        {
-            get => Messenger.GetRegister<int>(_T0ToReference_Reg.ToString());
-            set => Messenger.SetRegister<int>(_T0ToReference_Reg.ToString(), value);
-        }
-        public int ActiveHead
-        {
-            get => Messenger.GetRegister<int>(_ActiveHead_Reg.ToString());
-            set => Messenger.SetRegister<int>(_ActiveHead_Reg.ToString(), value);
-        }
-
-        public SwapAxis(Messenger messenger, List<SwapToolHead> swapToolHeads) : base(messenger)
-        {
-            SwapToolHeadList = swapToolHeads;
-        }
-
-        public SwapAxis(List<SwapToolHead> swapToolHeads, Essentium3D.Agito.Domain.Configuration.AxisConfiguration configuration, Messenger messenger) : base(configuration, messenger)
-        {
-            SwapToolHeadList = swapToolHeads;
-        }
-
-        public SwapAxis(List<SwapToolHead> swapToolHeads, PortId portId, Messenger messenger) : base(portId, messenger)
-        {
-            SwapToolHeadList = swapToolHeads;
-        }
-    }
-
-    public class SwapToolHead
-    {
-        #region Description
-        /*
-         *	Description:
-         *		[None]
-         *	
-         *	Application:
-         *		[None]
-         *		
-         *	Developer:
-         *		[None]
-         *		
-         */
-        #endregion Description
-
-        #region Members
-
-        Messenger _messenger;
-        #endregion Members
-
-        #region Properties
-
-        public Register StartPrintMode_Reg { get; internal set; }
-        public Register StartTouchMode_Reg { get; internal set; }
-        public Register StartHome_Reg { get; internal set; }
-        public Register PrintPosition_Reg { get; internal set; }
-        public Register TouchDistance_Reg { get; internal set; }
-        public DigitalInput TouchSensor { get; internal set; }
-
-        public int PrintPosition
-        {
-            get => _messenger.GetRegister<int>(PrintPosition_Reg.ToString());
-            set => _messenger.SetRegister<int>(PrintPosition_Reg.ToString(), value);
-        }
-        public int TouchDistance
-        {
-            get => _messenger.GetRegister<int>(TouchDistance_Reg.ToString());
-            set => _messenger.SetRegister<int>(TouchDistance_Reg.ToString(), value);
-        }
-
-        public bool IsMoving
-        {
-            get
-            {
-                return _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartTouchMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartHome_Reg.ToString());
-            }
-        }
-
-        #endregion Properties
-
-        #region Constructor
-
-        public SwapToolHead(Messenger messenger)
-        {
-            _messenger = messenger;
-
-        }
-
-        #endregion Constructor
-
-        #region Methods
-
-        #region Public
-        public void SetPrintMode() => _messenger.SetRegister<int>(StartPrintMode_Reg.ToString(), 1);
-        public void SetTouchMode() => _messenger.SetRegister<int>(StartTouchMode_Reg.ToString(), 1);
-        public void Home() => _messenger.SetRegister<int>(StartHome_Reg.ToString(), 1);
-
-        #endregion Public
-
-
-        #endregion Methods
-    }
-
-    //public class TrendValue<T>
-    //{
-    //    public long TimeStamp { get; set; }
-    //    public T Value { get; set; }
-    //}
-
-    //public class LimitValues
-    //{
-    //    public AxesEnum Axis { get; set; }
-    //    public double MinMeasuredValue { get; set; }
-    //    public double MaxMeasuredValue { get; set; }
-    //    public double MinTargetValue { get; set; }
-    //    public double MaxTargetValue { get; set; }
-    //}
-
-    public enum AxesEnum
-    {
-        X = 0,
-        Y = 1,
-        Z = 2
-    }
-
-    public enum CanisterState
-    {
-        PrintReady = 1,
-        Preloaded = 2,
-        Error = 3,
-        Empty = 4
-    }
-
-    public enum ToolHeadMode
-    {
-        PRINT_MODE = 1, //0 
-        TOUCH_MODE = 0  //1 
-    }
-
-    public enum Material
-    {
-        LoadTemp = 0,
-        UnloadTemp = 1,
-        PurgeTemp = 2,
-        PushTorque = 3
-    }
 
     #endregion Types
 }

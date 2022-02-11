@@ -42,6 +42,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #region Members
 
+
         protected AgitoMonitor _statusMonitor;
         protected AgitoMonitor _alarmsMonitor;
         private bool _latchNonCritialError;
@@ -59,7 +60,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         #endregion Members
 
         #region Properties
-
+        public abstract string ConfigFilePath { get; }
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public EventParametersType EventParameters { get; set; }
@@ -215,7 +216,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreateStatus()
         {
             // Load Configuration 
-            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{configFilePath}{HSEFileNames.STATUS_PARAMS}"));
+            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{ConfigFilePath}{HSEFileNames.STATUS_PARAMS}"));
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
@@ -230,7 +231,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
+            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
             _alarmsMonitor = new AgitoMonitor(_messengers, eventParameters.EventRefreshPeriod);
 

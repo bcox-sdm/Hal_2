@@ -20,10 +20,13 @@
   <ItemGroup>
     <Compile Remove="Controllers\**" />
     <Compile Remove="Products\Vendor\Agito\EventHandler\**" />
+    <Compile Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
     <EmbeddedResource Remove="Controllers\**" />
     <EmbeddedResource Remove="Products\Vendor\Agito\EventHandler\**" />
+    <EmbeddedResource Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
     <None Remove="Controllers\**" />
     <None Remove="Products\Vendor\Agito\EventHandler\**" />
+    <None Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -33,6 +36,18 @@
   <ItemGroup>
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\AgitoParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\Controller101.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\Messenger101.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\T0.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\T1.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\BedMappingParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\BedMapResults.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\BedParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\CNCParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\EventParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\StatusParameters.json" />
+    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\UserParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\AgitoParameters.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller101.json" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller103.json" />
@@ -64,6 +79,36 @@
     <EmbeddedResource Include="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
     <EmbeddedResource Include="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\AgitoParameters.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\Controller101.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\Messenger101.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\T0.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\T1.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\BedMappingParameters.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\BedMapResults.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\BedParameters.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\CNCParameters.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\EventParameters.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\StatusParameters.json" />
+    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\UserParameters.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\AgitoParameters.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
@@ -132,7 +177,6 @@
 
   <ItemGroup>
     <Folder Include="Data\" />
-    <Folder Include="Products\Vendor\Agito\HSE_280i\Domain\" />
   </ItemGroup>
 
   <ItemGroup>

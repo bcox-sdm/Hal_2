@@ -3,7 +3,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 //using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.CNCAxes;
 using System;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
     public class Hse240Product : Hse240, IAgitoProduct
     {

@@ -466,7 +466,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
             BedParameters.MaxLimit = Math.Round(BedParameters.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
                                                                                                              // serialize JSON directly to a file
-            string bedParamsPath = $"{configFilePath}{HSEFileNames.BED_PARAMS}";
+            string bedParamsPath = $"{ConfigFilePath}{HSEFileNames.BED_PARAMS}";
             File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedParameters, Formatting.Indented));
 
             SetDefaultLimits();
@@ -992,7 +992,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             int id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
 
             // serialize JSON directly to a file
-            string configPath = $"{configFilePath}{HSEFileNames.USER_PARAMS}";
+            string configPath = $"{ConfigFilePath}{HSEFileNames.USER_PARAMS}";
 
             UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
 
@@ -1008,7 +1008,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             string configFile = id == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1;
 
             // serialize JSON directly to a file
-            string configPath = $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{configFile}";
+            string configPath = $"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{configFile}";
 
             ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
 
@@ -1052,7 +1052,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return axis;
         }
 
-        private TopoState GetTopoState()
+        public override TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(Controller101_Registers.ENABLE_TOPO);
 
@@ -1064,7 +1064,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return TopoState.Disabled;
         }
 
-        private void SetTopoState(TopoState state)
+        public override void SetTopoState(TopoState state)
         {
             if (state == TopoState.Disabled)
             {

@@ -1,0 +1,5 @@
+{
+  "EnableBeastModeExtrusion": true,
+  "JamCounterThreshold": 8,
+  "JamTimePeriod": 12000
+}

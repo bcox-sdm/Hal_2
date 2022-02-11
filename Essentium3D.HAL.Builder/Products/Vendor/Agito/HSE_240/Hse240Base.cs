@@ -2,7 +2,8 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -14,7 +15,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
     public class Hse240Base : HseCommon
     {
@@ -33,6 +34,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
         #endregion Description
 
         #region Members
+
+        public override string ConfigFilePath => $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
 
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
         
@@ -83,13 +86,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
         
         public override double TopoDisipationDistance { get; set; }
 
-        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
+        public double CalibrationProgress => GetCalibrationStatus();
+
 
         public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
 
-        public double CalibrationProgress => GetCalibrationStatus();
-        
+        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
+
         public IStatusItem<LoggerState> LoggerState { get; protected set; }
+
 
 
         #endregion Properties
@@ -189,6 +194,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
             throw new NotImplementedException();
         }
 
+
         public override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
             throw new NotImplementedException();
@@ -270,6 +276,21 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Hse240
         private double GetCalibrationStatus()
         {
             return ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
+        }
+
+        public override bool HomeAll()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override TopoState GetTopoState()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void SetTopoState(TopoState topoState)
+        {
+            throw new NotImplementedException();
         }
 
         #endregion Private

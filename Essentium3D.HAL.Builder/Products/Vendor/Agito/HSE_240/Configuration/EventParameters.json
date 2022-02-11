@@ -1,0 +1,5 @@
+{
+  "EventRefreshPeriod": 100,
+  "EnableVersionCheck": true,
+  "TimeOut_ResetPrograms": 8000.0
+}

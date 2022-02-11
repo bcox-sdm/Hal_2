@@ -17,16 +17,15 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-//using Essentium3D.HAL.Builder.Products.Agito.HSE_240NS;
-//using Essentium3D.HAL.Builder.Products.Agito.HSE_240.Domain;
 using System.Net;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Linq;
-//using Essentium3D.HAL.Builder.Products.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
+using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
+using Essentium3D.HAL.Builder.Domain.Canister;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -223,10 +222,10 @@ namespace Essentium3D.AgitoHMI
             tbACFlatN.Text = $"{_product.CalibrationParameters.FlatNumberOfPoints}";
 
             // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.CanisterParameters.Can1_CurrentMaterial;
-            cbMaterial2.SelectedItem = _product.CanisterParameters.Can2_CurrentMaterial;
-            cbMaterial3.SelectedItem = _product.CanisterParameters.Can3_CurrentMaterial;
-            cbMaterial4.SelectedItem = _product.CanisterParameters.Can4_CurrentMaterial;
+            cbMaterial1.SelectedItem = _product.CanisterParameters.CanisterMaterial[0];
+            cbMaterial2.SelectedItem = _product.CanisterParameters.CanisterMaterial[1];
+            cbMaterial3.SelectedItem = _product.CanisterParameters.CanisterMaterial[2];
+            cbMaterial4.SelectedItem = _product.CanisterParameters.CanisterMaterial[3];
 
             EnabelGrinderCntrls(true);
         }
@@ -240,22 +239,22 @@ namespace Essentium3D.AgitoHMI
         }
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.Can1_CurrentMaterial = (string)cbMaterial1.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[0] = (string)cbMaterial1.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.Can2_CurrentMaterial = (string)cbMaterial2.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[1]  = (string)cbMaterial2.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.Can3_CurrentMaterial = (string)cbMaterial3.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[2]  = (string)cbMaterial3.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.Can4_CurrentMaterial = (string)cbMaterial4.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[3]  = (string)cbMaterial4.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -718,7 +717,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     ToolheadDropdown.Enabled = false;
                 });
-                _product.ZHomeRoughTouch();
+                _product.BedHomeRoughTouch();
                 ToolheadDropdown.Invoke((MethodInvoker)delegate
                 {
                     ToolheadDropdown.Enabled = true;
@@ -847,22 +846,19 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSynceEnable_Click(object sender, EventArgs e)
         {
-            _product.SyncAxes_Enable();
-            Logger.WriteLine("SyncAxes Enable");
+            Logger.WriteLine("SyncAxes Not Available on 240");
         }
 
         private void btnSyncDisable_Click(object sender, EventArgs e)
         {
-            _product.SyncAxes_Disable();
-            Logger.WriteLine("SyncAxes Disable");
+            Logger.WriteLine("SyncAxes Not Available on 240");
         }
 
         private void btnSyncRestart_Click(object sender, EventArgs e)
         {
             try
             {
-                _product.SyncAxes_Reset();
-                Logger.WriteLine("SyncAxes Restarted");
+                Logger.WriteLine("SyncAxes Not Available on 240");
             }
             catch (Exception ex)
             {
@@ -873,8 +869,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSyncAbort_Click(object sender, EventArgs e)
         {
-            _product.SyncAxes_Abort();
-            Logger.WriteLine("SyncAxes Aborted");
+            Logger.WriteLine("SyncAxes Not Available on 240");
         }
 
         private void btnCheckSystem_Click(object sender, EventArgs e)
@@ -1351,16 +1346,8 @@ namespace Essentium3D.AgitoHMI
 
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
         {
-            try
-            {
-                _product.VacuumBed.Set(cbVacuumBed.Checked);
-                string state = cbVacuumBed.Checked ? "Enabled" : "Disabled";
-                Logger.WriteLine($"Vacuum Bed {state}");
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine(ex.ToString());
-            }
+
+            Logger.WriteLine("Vacuum Bed Not Available on 240");
         }
 
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
@@ -1601,9 +1588,9 @@ namespace Essentium3D.AgitoHMI
 
         private void StartDither()
         {
-            var distance = (_product).SwapAxisConfig.DitherAmplitude;
-            var speed = (_product).SwapAxisConfig.DitherRate;
-            var wait = (_product).SwapAxisConfig.DitherWait;
+            var distance = (_product).SwapParameters.DitherAmplitude;
+            var speed = (_product).SwapParameters.DitherRate;
+            var wait = (_product).SwapParameters.DitherWait;
             Logger.WriteLine($"Start Repetitive Motion: Distance:{distance} | Rate:{speed} | Wait:{wait}");
             _product.CurrentToolHead.Extruder.MoveRelativeRepetitive(Directions.POSITIVE,
                 distance,
@@ -1851,10 +1838,10 @@ namespace Essentium3D.AgitoHMI
             Task.Run(() =>
             {
                 int activeCanister;
-                if (_product.CanisterParameters.CanisterState1 == CanisterState.PrintReady)
+                if (_product.CanisterParameters.CanisterState[0] == CanisterState.PrintReady)
+                    activeCanister = 0;
+                else if (_product.CanisterParameters.CanisterState[1] == CanisterState.PrintReady)
                     activeCanister = 1;
-                else if (_product.CanisterParameters.CanisterState2 == CanisterState.PrintReady)
-                    activeCanister = 2;
                 else
                 {
                     Logger.WriteLine("No loaded filament in T0 head.");
@@ -1869,10 +1856,10 @@ namespace Essentium3D.AgitoHMI
             Task.Run(() =>
             {
                 int activeCanister;
-                if (_product.CanisterParameters.CanisterState4 == CanisterState.PrintReady)
+                if (_product.CanisterParameters.CanisterState[3] == CanisterState.PrintReady)
+                    activeCanister = 2;
+                else if (_product.CanisterParameters.CanisterState[3] == CanisterState.PrintReady)
                     activeCanister = 3;
-                else if (_product.CanisterParameters.CanisterState4 == CanisterState.PrintReady)
-                    activeCanister = 4;
                 else
                 {
                     Logger.WriteLine("No loaded filament in T0 head.");

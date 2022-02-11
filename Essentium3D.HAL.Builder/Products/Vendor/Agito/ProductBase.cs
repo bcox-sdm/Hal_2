@@ -40,9 +40,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #region Members
 
-        protected string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
-        protected string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
-        protected string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
         protected List<AgitoToolhead> _toolHeads = new List<AgitoToolhead>();
         protected Register _enableDynamicJogLimits;
         protected Register _safeToolHeadDistance;
@@ -340,44 +337,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             Extruders.ForEach(e => e.Stop());
         }
 
-        public virtual bool HomeAll()
-        {
-            Z0.Home();
-
-            Thread.Sleep(BedParameters.HomeWait);
-
-            foreach (AgitoMainAxis axis in MainAxes)
-            {
-                if (axis == Z0)
-                {
-                    continue;
-                }
-                axis.Home();
-            }
-
-            int i = 0;
-            while (ToolHeads.Any(t => t.IsInMotion))
-            {
-                i = (i + 1) % 20;
-                if (i == 0)
-                {
-                    Logger.WriteLine("Waiting for axes to stop");
-                }
-            }
-
-
-            // This sets the max limit to the home position + offset, no matter the max limit was before. 
-            // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-            BedParameters.MaxLimit = Math.Round(BedParameters.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
-                                                                                                             // serialize JSON directly to a file
-            string bedParamsPath = $"{configFilePath}{HSEFileNames.BED_PARAMS}";
-            File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedParameters, Formatting.Indented));
-
-            SetDefaultLimits();
-
-            // If home is successful and we get to the end of the routine, return true.
-            return IsHomeSuccessful;
-        }
+        public abstract bool HomeAll();
 
         /// <summary>
         /// Set all axes back to default axis limits
