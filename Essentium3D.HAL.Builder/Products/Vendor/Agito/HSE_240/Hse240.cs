@@ -34,6 +34,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
+using Essentium3D.HAL.Builder.Domain.Canister;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
@@ -2468,22 +2469,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 _mre.Set();
 
                 // Check to see that the canister called to load is in the preload state. 
-                if (canisterNum == 1 && CanisterParameters.CanisterState1 != CanisterState.Preloaded)
-                {
-                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
-                    return false;
-                }
-                else if (canisterNum == 2 && CanisterParameters.CanisterState2 != CanisterState.Preloaded)
-                {
-                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
-                    return false;
-                }
-                else if (canisterNum == 3 && CanisterParameters.CanisterState3 != CanisterState.Preloaded)
-                {
-                    Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
-                    return false;
-                }
-                else if (canisterNum == 4 && CanisterParameters.CanisterState4 != CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[canisterNum] != CanisterState.Preloaded)
                 {
                     Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
                     return false;
@@ -2825,13 +2811,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             string loadingMaterial;
             string unLoadingMaterial;
 
-            if (activeCanBeforeSwap == 1)
+            if (activeCanBeforeSwap == 0)
             {
-                if (CanisterParameters.CanisterState2 == CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[1] == CanisterState.Preloaded)
                 {
-                    loadCan = 2;
-                    unLoadingMaterial = CanisterParameters.Can1_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can2_CurrentMaterial;
+                    loadCan = 0;
+                    unLoadingMaterial = CanisterParameters.CanistertMaterial[0];
+                    loadingMaterial = CanisterParameters.CanistertMaterial[1];
                 }
 
                 else
@@ -2840,13 +2826,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == 2)
+            else if (activeCanBeforeSwap == 1)
             {
-                if (CanisterParameters.CanisterState1 == CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[0] == CanisterState.Preloaded)
                 {
                     loadCan = 1;
-                    unLoadingMaterial = CanisterParameters.Can2_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can1_CurrentMaterial;
+                    unLoadingMaterial = CanisterParameters.CanistertMaterial[1];
+                    loadingMaterial = CanisterParameters.CanistertMaterial[0];
+                }
+                else
+                {
+                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    return false;
+                }
+            }
+            else if (activeCanBeforeSwap == 2)
+            {
+                if (CanisterParameters.CanisterState[3] == CanisterState.Preloaded)
+                {
+                    loadCan = 3;
+                    unLoadingMaterial = CanisterParameters.CanistertMaterial[2];
+                    loadingMaterial = CanisterParameters.CanistertMaterial[3];
                 }
                 else
                 {
@@ -2856,25 +2856,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             }
             else if (activeCanBeforeSwap == 3)
             {
-                if (CanisterParameters.CanisterState4 == CanisterState.Preloaded)
+                if (CanisterParameters.CanisterState[2] == CanisterState.Preloaded)
                 {
-                    loadCan = 4;
-                    unLoadingMaterial = CanisterParameters.Can3_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can4_CurrentMaterial;
-                }
-                else
-                {
-                    Logger.WriteLine("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == 4)
-            {
-                if (CanisterParameters.CanisterState3 == CanisterState.Preloaded)
-                {
-                    loadCan = 3;
-                    unLoadingMaterial = CanisterParameters.Can4_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can3_CurrentMaterial;
+                    loadCan = 2;
+                    unLoadingMaterial = CanisterParameters.CanistertMaterial[3];
+                    loadingMaterial = CanisterParameters.CanistertMaterial[2];
                 }
                 else
                 {
@@ -3048,22 +3034,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             }
 
 
-            if (canister == 1)
-            {
-                CanisterParameters.CanisterState1 = canState;
-            }
-            else if (canister == 2)
-            {
-                CanisterParameters.CanisterState2 = canState;
-            }
-            else if (canister == 3)
-            {
-                CanisterParameters.CanisterState3 = canState;
-            }
-            else if (canister == 4)
-            {
-                CanisterParameters.CanisterState4 = canState;
-            }
+            CanisterParameters.CanisterState[canister] = canState;
 
             // serialize JSON directly to a file
             string canisterParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CANISTER_PARAMS}";
