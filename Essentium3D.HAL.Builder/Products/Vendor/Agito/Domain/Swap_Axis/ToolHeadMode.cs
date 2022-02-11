@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Agito.Vendor.HSE_240.Domain
+namespace Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis
 {
     public enum ToolHeadMode
     {

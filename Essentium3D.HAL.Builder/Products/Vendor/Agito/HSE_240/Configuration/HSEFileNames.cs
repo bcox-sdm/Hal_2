@@ -17,11 +17,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration
         public static string STATUS_PARAMS = "StatusParameters.json";
         public static string BED_PARAMS = "BedParameters.json";
         public static string BED_MAPPING_PARAMS = "BedMappingParameters.json";
-        public static object BEAST_MODE_PARAMS = "BeastModeParameters.json";
+        public static string BEAST_MODE_PARAMS = "BeastModeParameters.json";
         public static string BED_MAP_RESULTS = "BedMapResults.json";
-        public static object CANISTER_PARAMS = "CanisterParameters.json";
-        public static object BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLightsConfig.json";
-        public static object CALIBRATION_SENSOR_CONFIG = "CalibrationSensorConfig.json";
+        public static string CANISTER_PARAMS = "CanisterParameters.json";
+        public static string BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLightsConfig.json";
+        public static string CALIBRATION_SENSOR_CONFIG = "CalibrationSensorConfig.json";
+        public static string SWAP_PARAMS = "SwapParameters.json";
+
+
 
         public static string TOOLHEAD_N(int t) => $"T{t}.json";
         public static string TOOLHEAD_0 = "T0.json";

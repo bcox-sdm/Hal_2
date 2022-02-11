@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Domain
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
 {
 
     /// <summary>

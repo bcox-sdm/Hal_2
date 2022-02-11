@@ -1,4 +1,5 @@
-﻿using Essentium3D.HAL.Builder.Domain;
+﻿using Essentium3D.Agito.Domain.Interfaces;
+using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Domain.Canister;
 using Newtonsoft.Json;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features
 {
     //TODO: Create a Parameters folder on HAL.Domain for parameters that are not Agito dependent
-    public class CanisterParametersType
+    public class CanisterParametersType : IConfigParameters
     {
 
         [JsonProperty(Required = Required.Always)]

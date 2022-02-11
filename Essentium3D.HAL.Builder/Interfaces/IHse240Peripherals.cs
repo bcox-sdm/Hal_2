@@ -7,7 +7,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 namespace Essentium3D.HAL.Builder.Interfaces
 {
 
-    public interface IHse240Peripherals : IPeripheralsBase, IBuildVolumeLights, IMcodeStatus, ICalibrationSensor, IAutoFilamentSwap
+    public interface IHse240Peripherals : IPeripheralsBase, IBuildVolumeLights, IMcodeStatus, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis
     {
 
         // TODO: JM: Move to Base after refactoring StatusHandler
@@ -16,11 +16,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
     }
 
-    public interface IDualExtrusionHead
-    {
-        void StartDither();
-        void StopDither();
-    }
 
     
 }

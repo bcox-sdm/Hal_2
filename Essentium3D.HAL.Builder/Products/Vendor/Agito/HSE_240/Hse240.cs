@@ -32,8 +32,8 @@ using Essentium3D.HAL.Builder.ErrorHandler;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Domain;
-using Essentium3D.HAL.Builder.Products.Agito.Vendor.HSE_240.Domain;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis;
+using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
@@ -87,10 +87,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
 
         // Swap Axis Peripheral
-        public SwapAxisConfigType SwapAxisConfig { get; internal set; }
+        public SwapParametersType SwapParameters { get; internal set; }
         public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
         protected SwapAxis SwapAxis { get; set; }
+        public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
+
+        public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
+
+        public ToolHeadMode ToolHeadMode_Reg => (ToolHeadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
+
+        // HSE 240 Properties
 
         public bool zWasManuallyZeroed { get; set; }
 
@@ -103,12 +110,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         public bool IsTouchDone => Messenger101.GetRegister<bool>(_currentToolhead.Reg_TouchDone.ToString());
 
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Registers240.Controller101.TOUCH_DONE_CAL);
-
-        public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
-
-        public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
-
-        public ToolHeadMode ToolHeadMode_Reg => (ToolHeadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
 
         protected AgitoHeater H1 { get; set; }
 
@@ -131,8 +132,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
         public bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister<bool>(Registers240.Controller101.PRINT_PAUSED, value); }
-
-        public List<Axis> SynchronizedAxes { get; private set; }
 
         public string ClearCoreMessage => GetClearCoreMessage();
 
@@ -312,15 +311,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
         public override void CreateParameters()
         {
+            Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
+            Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.FEATURES_FOLDER}");
+
             CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
             AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            UserParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
-            CalibrationParameters = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{configFilePath}{HSEFileNames.CALIBRATION_PARAMS}"));
-            BedFindParameters = ConfigurationFileManager.LoadConfigurationFile<BedFindParametersType>(($"{configFilePath}{HSEFileNames.BEDFIND_PARAMS}"));
+            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
+            CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames.CALIBRATION_PARAMS}"));
+            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
+            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
+            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+            BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>(($"{featuresPath}{HSEFileNames.BEAST_MODE_PARAMS}"));
+            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
+
+            // HSE 240 Specific
             CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CANISTER_PARAMS}"));
             FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.FILAMENT_PARAMS}"));
             EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
-            SwapAxisConfig = ConfigurationFileManager.LoadConfigurationFile<SwapAxisConfigType>(($"{configFilePath}{HSEFileNames.SWAP_PARAMS}"));
+            SwapParameters = ConfigurationFileManager.LoadConfigurationFile<SwapParametersType>(($"{configFilePath}{HSEFileNames.SWAP_PARAMS}"));
         }
 
         #endregion Build
@@ -1934,7 +1942,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             FillBuffer(ProductParameters.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
-            _toolHeads.ForEach(t => t._extruder.RptWait = SwapAxisConfig.DitherWait);
+            _toolHeads.ForEach(t => t._extruder.RptWait = SwapParameters.DitherWait);
 
             Controller101.CNCA.Start();
         }
@@ -2264,9 +2272,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         public void SetSwapAxisParameters()
         {
             // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
-            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapAxisConfig.TouchDistance_T0;
-            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapAxisConfig.TouchDistance_T1;
-            SwapAxis.T0ToReference = SwapAxisConfig.RefDistance_T0;
+            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapParameters.TouchDistance_T0;
+            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapParameters.TouchDistance_T1;
+            SwapAxis.T0ToReference = SwapParameters.RefDistance_T0;
         }
 
         public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode)
@@ -2300,8 +2308,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         public override bool HomeAll()
         {
             DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
-            SyncAxes_Disable();
-            SyncAxes_Home();
             Z0.Home();
             Thread.Sleep(ProductParameters.HomeWaitZ);
             foreach (AgitoMainAxis axis in MainAxes)
@@ -2941,7 +2947,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
 
             // Swap Axis
-            Axis SwapAxis = new Axis(PortId.G, Messenger101);
 
             group = (int)SwapAxis.PortId + 1;
             controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "PosRef", false, 0, group, entryNum: 1);
@@ -3074,17 +3079,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             MachineParameters = JsonConvert.DeserializeObject<MachineParametersType>(File.ReadAllText($"{configFilePath}{HSEFileNames.MACHINE_PARAMS}"));
         }
 
-        private void StartDither()
+        public void StartDither()
         {
-            double distance = SwapAxisConfig.DitherAmplitude;
-            double speed = SwapAxisConfig.DitherRate;
-            int wait = SwapAxisConfig.DitherWait;
+            double distance = SwapParameters.DitherAmplitude;
+            double speed = SwapParameters.DitherRate;
+            int wait = SwapParameters.DitherWait;
 
             Logger.WriteLine($"Start Repetitive Motion: Distance:{distance} | Rate:{speed} | Wait:{wait}");
             CurrentToolHead.Extruder.MoveRelativeRepetitive(Directions.POSITIVE,
                 distance,
                 speed,
                 wait);
+        }
+
+        public void StopDither()
+        {
+            CurrentToolHead.Extruder.Stop();
         }
 
         private void WriteBedMapResults(int toolHead, double startX, double startY, double xInc, double yInc, GridProbeResult gpResults)

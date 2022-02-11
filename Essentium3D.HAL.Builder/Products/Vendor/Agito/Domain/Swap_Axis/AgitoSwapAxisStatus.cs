@@ -7,7 +7,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Domain
+namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
 {
     public class AgitoSwapAxisStatus : ISwapAxisStatus  //QM-1021
     {
