@@ -33,17 +33,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     {
         private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
         protected string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
-        protected string configFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
+        public override string ConfigFilePath => $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
         protected string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
         /// <summary>
         /// Method to load the Messenger modules
         /// </summary>
         public override void CreateCommunicationPorts()
         {
-            Messenger101 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
+            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
 
-            Messenger103 = MessagingFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_103}");
+            Messenger103 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.MESSENGER_103}");
             Messenger103.MessageErrorEvent += Messenger103_MessageErrorEvent;
 
             _messengers = new List<Messenger> { Messenger101, Messenger103 };
@@ -87,8 +87,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateControllers()
         {
-            Controller101 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
-            Controller103 = ControllerFactory.Instance.Create($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller103Axes, Messenger103);
+            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controller103 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CONTROLLER_103}", Controller103Axes, Messenger103);
             Controllers = new List<Controller> { Controller101, Controller103 };
         }
 
@@ -129,7 +129,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateToolHead()
         {
-            T0 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0 }, E0, H0, $"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
+            T0 = ToolheadFactory.Instance.Create(new List<Axis> { X0, Y0, Z0 }, E0, H0, $"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.TOOLHEAD_0}");
             _toolHeads.Add(T0);
             T0._partFan = new SlowPWM(Messenger101,
                                 new Register(Controller101_Registers.PART_FAN_T0_ENABLE),
@@ -180,20 +180,20 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         /// </summary>
         public override void CreateParameters()
         {
-            Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
-            Directory.CreateDirectory($"{configFilePath}{HSEFilePaths.FEATURES_FOLDER}");
+            Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
+            Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.FEATURES_FOLDER}");
 
-            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{configFilePath}{HSEFileNames.CNC_PARAMS}");
-            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{configFilePath}{HSEFileNames.USER_PARAMS}"));
+            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{ConfigFilePath}{HSEFileNames.CNC_PARAMS}");
+            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
+            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{ConfigFilePath}{HSEFileNames.USER_PARAMS}"));
             CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames.CALIBRATION_PARAMS}"));
-            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{configFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
-            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{configFilePath}{HSEFileNames.BED_PARAMS}"));
-            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{configFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
-            BedLevelPoints = ConfigurationFileManager.LoadConfigurationFile<BedLevelPointsType>(($"{configFilePath}{HSEFileNames.BED_LEVEL_POINTS}"));
+            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
+            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_PARAMS}"));
+            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{ConfigFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
+            BedLevelPoints = ConfigurationFileManager.LoadConfigurationFile<BedLevelPointsType>(($"{ConfigFilePath}{HSEFileNames.BED_LEVEL_POINTS}"));
             BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>(($"{featuresPath}{HSEFileNames.BEAST_MODE_PARAMS}"));
             SyncBedParameters = ConfigurationFileManager.LoadConfigurationFile<SyncBedParametersType>(($"{featuresPath}{HSEFileNames.SYNC_BED_PARAMS}"));
-            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{configFilePath}{HSEFileNames.EVENT_PARAMS}"));
+            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
         }
 
         /// <summary>

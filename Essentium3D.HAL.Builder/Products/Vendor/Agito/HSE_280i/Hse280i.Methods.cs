@@ -362,7 +362,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         {
             foreach (var toolhead in _toolHeads)
             {
-                ToolHeadParametersType toolheadParams = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText($"{configFilePath}{HSEFilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json"));
+                ToolHeadParametersType toolheadParams = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json"));
                 toolhead.TriggerDistance = toolheadParams.TriggerDistance;
             }
         }

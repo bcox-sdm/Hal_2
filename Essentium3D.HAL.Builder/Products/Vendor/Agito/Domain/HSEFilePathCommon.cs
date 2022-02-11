@@ -14,6 +14,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain
         public static string AGITO_FOLDER = "Agito\\";
         public static string AXES_FOLDER = "Axes\\";
         public static string FEATURES_FOLDER = "\\Features\\";
-        public static string BedMapLogFolder = $"{ESSENTIUM_FOLDER}BedMapLog\\";
+        public static string BED_MAP_LOG_FOLDER = $"{ESSENTIUM_FOLDER}BedMapLog\\";
+        public static string COMMON_CONFIG_FOLDER = $"{ESSENTIUM_FOLDER}\\ConfigurationFiles_Common\\";
     }
 }

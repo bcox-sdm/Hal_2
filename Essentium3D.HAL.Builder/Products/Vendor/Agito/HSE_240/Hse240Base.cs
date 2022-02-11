@@ -2,6 +2,7 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.ModelLibrary;
@@ -33,6 +34,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         #endregion Description
 
         #region Members
+
+        public override string ConfigFilePath => $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
 
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
         
@@ -83,13 +86,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         
         public override double TopoDisipationDistance { get; set; }
 
-        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
+        public double CalibrationProgress => GetCalibrationStatus();
+
 
         public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
 
-        public double CalibrationProgress => GetCalibrationStatus();
-        
+        public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
+
         public IStatusItem<LoggerState> LoggerState { get; protected set; }
+
 
 
         #endregion Properties
