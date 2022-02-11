@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Featur
         public List<CanisterState> CanisterState { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public List<string> CanistertMaterial { get; set; }
+        public List<string> CanisterMaterial { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

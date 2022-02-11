@@ -318,6 +318,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{ConfigFilePath}{HSEFileNames.CNC_PARAMS}");
             AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
             UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{ConfigFilePath}{HSEFileNames.USER_PARAMS}"));
+            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
             CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames.CALIBRATION_PARAMS}"));
             BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
             BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_PARAMS}"));
@@ -326,10 +327,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
             // HSE 240 Specific
-            CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.CANISTER_PARAMS}"));
-            FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.FILAMENT_PARAMS}"));
-            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
-            SwapParameters = ConfigurationFileManager.LoadConfigurationFile<SwapParametersType>(($"{ConfigFilePath}{HSEFileNames.SWAP_PARAMS}"));
+            CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{featuresPath}{HSEFileNames.CANISTER_PARAMS}"));
+            FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{featuresPath}{HSEFileNames.FILAMENT_PARAMS}"));
+            SwapParameters = ConfigurationFileManager.LoadConfigurationFile<SwapParametersType>(($"{featuresPath}{HSEFileNames.SWAP_PARAMS}"));
         }
 
         #endregion Build
@@ -2856,8 +2856,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 if (CanisterParameters.CanisterState[1] == CanisterState.Preloaded)
                 {
                     loadCan = 0;
-                    unLoadingMaterial = CanisterParameters.CanistertMaterial[0];
-                    loadingMaterial = CanisterParameters.CanistertMaterial[1];
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[0];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[1];
                 }
 
                 else
@@ -2871,8 +2871,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 if (CanisterParameters.CanisterState[0] == CanisterState.Preloaded)
                 {
                     loadCan = 1;
-                    unLoadingMaterial = CanisterParameters.CanistertMaterial[1];
-                    loadingMaterial = CanisterParameters.CanistertMaterial[0];
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[1];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[0];
                 }
                 else
                 {
@@ -2885,8 +2885,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 if (CanisterParameters.CanisterState[3] == CanisterState.Preloaded)
                 {
                     loadCan = 3;
-                    unLoadingMaterial = CanisterParameters.CanistertMaterial[2];
-                    loadingMaterial = CanisterParameters.CanistertMaterial[3];
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[2];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[3];
                 }
                 else
                 {
@@ -2899,8 +2899,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 if (CanisterParameters.CanisterState[2] == CanisterState.Preloaded)
                 {
                     loadCan = 2;
-                    unLoadingMaterial = CanisterParameters.CanistertMaterial[3];
-                    loadingMaterial = CanisterParameters.CanistertMaterial[2];
+                    unLoadingMaterial = CanisterParameters.CanisterMaterial[3];
+                    loadingMaterial = CanisterParameters.CanisterMaterial[2];
                 }
                 else
                 {

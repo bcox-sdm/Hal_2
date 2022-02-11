@@ -222,10 +222,10 @@ namespace Essentium3D.AgitoHMI
             tbACFlatN.Text = $"{_product.CalibrationParameters.FlatNumberOfPoints}";
 
             // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.CanisterParameters.CanistertMaterial[0];
-            cbMaterial2.SelectedItem = _product.CanisterParameters.CanistertMaterial[1];
-            cbMaterial3.SelectedItem = _product.CanisterParameters.CanistertMaterial[2];
-            cbMaterial4.SelectedItem = _product.CanisterParameters.CanistertMaterial[3];
+            cbMaterial1.SelectedItem = _product.CanisterParameters.CanisterMaterial[0];
+            cbMaterial2.SelectedItem = _product.CanisterParameters.CanisterMaterial[1];
+            cbMaterial3.SelectedItem = _product.CanisterParameters.CanisterMaterial[2];
+            cbMaterial4.SelectedItem = _product.CanisterParameters.CanisterMaterial[3];
 
             EnabelGrinderCntrls(true);
         }
@@ -239,22 +239,22 @@ namespace Essentium3D.AgitoHMI
         }
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanistertMaterial[0] = (string)cbMaterial1.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[0] = (string)cbMaterial1.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanistertMaterial[1]  = (string)cbMaterial2.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[1]  = (string)cbMaterial2.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanistertMaterial[2]  = (string)cbMaterial3.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[2]  = (string)cbMaterial3.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanistertMaterial[4]  = (string)cbMaterial4.SelectedItem;
+            _product.CanisterParameters.CanisterMaterial[3]  = (string)cbMaterial4.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
         private void EnableHeater_Click(object sender, EventArgs e)
