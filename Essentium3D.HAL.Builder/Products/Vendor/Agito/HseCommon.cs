@@ -71,12 +71,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion Constructor
 
-        #region Events
-
-
-
-        #endregion Events
-
         #region Methods
 
         #region Public
@@ -87,17 +81,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         public abstract TopoState GetTopoState();
+        
         public abstract void SetTopoState(TopoState state);
 
         #endregion Public
 
-        #region Protected
-
-
-
-        #endregion Protected
-
         #region Private
+
         /// <summary>
         /// Creates the full data set for bed mapping including row of padded zeros on both ends of the table in the X direction. 
         /// As well as a second layer of zeros for decay, if chosen.
@@ -142,8 +132,4 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         #endregion Nested
     }
-
-    #region Types
-    
-    #endregion Types
 }

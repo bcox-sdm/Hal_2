@@ -942,7 +942,6 @@ namespace Essentium3D.AgitoHMI
 
         private void MonProc(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
-            IProduct p = _product as IProduct;
             BackgroundWorker worker = sender as BackgroundWorker;
             while (true)
             {

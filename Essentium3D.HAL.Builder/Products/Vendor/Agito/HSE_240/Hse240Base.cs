@@ -1,5 +1,7 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
@@ -17,7 +19,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
-    public class Hse240Base : HseCommon
+    public abstract class Hse240Base : HseCommon
     {
         #region Description
         /*
@@ -36,9 +38,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         #region Members
 
         public override string ConfigFilePath => $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}";
-
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
-        
+
         private double _totalProbeSamples = 1;
         private double _currentProbeSample = 0;
         private double _totalCalibrationStages = 1;
@@ -79,15 +80,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         public IStatusItem<bool> MCodeFFRequest { get => McodeStatus.MCodeFFRequest; set => Controller101.SetRegister<bool>(Controller101_Registers.MCODE_REQUEST_FF, value.Value); }
 
         public override double PrintProgress { get; }
-        
+
         public override TopoState TopoEnable { get; set; }
-        
+
         public override double DynamicZOffset { get; set; }
-        
+
         public override double TopoDisipationDistance { get; set; }
 
         public double CalibrationProgress => GetCalibrationStatus();
-
 
         public FileWatcherList<GoToPoint> BedMappingPoints = new FileWatcherList<GoToPoint>();
 
@@ -95,91 +95,98 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
         public IStatusItem<LoggerState> LoggerState { get; protected set; }
 
-
-
         #endregion Properties
-
-        #region Constructor
-
-
-        #endregion Constructor
-
-        #region Events
-
-
-
-        #endregion Events
 
         #region Methods
 
         #region Public
 
-        public override void CreateStatus()
-        {
-            base.CreateStatus();
-        }
-
         public override void AbortCalibrationRoutine()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void BedHomeRoughTouch()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void BedMapping(int toolHead = 0)
         {
-            throw new NotImplementedException();
-        }
-
-        public override void CloseSafetyRelay()
-        {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreateAxes()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreateAxesList()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreateCncAxes()
         {
-            //throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreateCommunicationPorts()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreateControllers()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreateParameters()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreatePeripherals()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override void CreateToolHead()
         {
-            throw new NotImplementedException();
+            throw new BaseNotImplementedException();
         }
 
         public override dynamic GetStatus()
+        {
+            throw new BaseNotImplementedException();
+        }
+
+        public override void SetHomePositions()
+        {
+            throw new BaseNotImplementedException();
+        }
+
+        public override bool HomeAll()
+        {
+            throw new BaseNotImplementedException();
+        }
+
+        public override TopoState GetTopoState()
+        {
+            throw new BaseNotImplementedException();
+        }
+
+        public override void SetTopoState(TopoState topoState)
+        {
+            throw new BaseNotImplementedException();
+        }
+
+        public sealed override void StartDataLogging()
+        {
+            throw new NotImplementedException();
+        }
+
+        public sealed override void StopDataLogging()
         {
             throw new NotImplementedException();
         }
@@ -189,18 +196,45 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             throw new NotImplementedException();
         }
 
-        public override void OpenSafetyRelay()
+        public sealed override void CloseSafetyRelay()
         {
-            throw new NotImplementedException();
+            _currentToolhead.HozzleSafetyRelayClose.Set(true);
+            Thread.Sleep(100);
+            _currentToolhead.HozzleSafetyRelayClose.Set(false);
         }
 
-
-        public override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
+        public sealed override void OpenSafetyRelay()
         {
-            throw new NotImplementedException();
+            _currentToolhead.HozzleSafetyRelayOpen.Set(true);
+
+            Thread.Sleep(100);
+
+            _currentToolhead.HozzleSafetyRelayOpen.Set(false);
         }
 
-        public override void PrepareMachine()
+        public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
+        {
+            double X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            double Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+
+            if (retractExtruder)
+            {
+                double eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
+                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE,
+                    CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
+            }
+
+            double prevXYSpeed = XYSpeed;
+            double prevZSpeed = ZSpeed;
+            XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
+            ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
+            MoveToPoint(X, Y, Z, true);
+            XYSpeed = prevXYSpeed;
+            ZSpeed = prevZSpeed;
+        }
+
+        public sealed override void PrepareMachine()
         {
             Logger.WriteLine("Start Prepare Machine Routine");
             Logger.WriteLine("Downloading Parameters..");
@@ -222,7 +256,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             Logger.WriteLine("Done Prepare Machine Routine");
         }
 
-        public override void Recover()
+        public sealed override void Recover()
         {
             MainAxes.ForEach(a => a.Reset());
             MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
@@ -231,24 +265,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             IsAborted = false;
         }
 
-        public override string ReportVendorSpecificError()
+        public sealed override string ReportVendorSpecificError()
         {
-            throw new NotImplementedException();
-        }
-
-        public override void SetHomePositions()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void StartDataLogging()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void StopDataLogging()
-        {
-            throw new NotImplementedException();
+            StringBuilder sb = new StringBuilder();
+            ToolHeadAlarmsList.ForEach(t => sb.Append(t.ReportVendorError()));
+            ControllerAlarmList.ForEach(c => sb.Append(c.ReportVendorError()));
+            return sb.ToString();
         }
 
         #endregion Public
@@ -278,28 +300,19 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             return ((_currentCalibrationStage + (_currentProbeSample / _totalProbeSamples)) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
         }
 
-        public override bool HomeAll()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override TopoState GetTopoState()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void SetTopoState(TopoState topoState)
-        {
-            throw new NotImplementedException();
-        }
-
         #endregion Private
 
         #endregion Methods
 
         #region Nested
 
+        public class BaseNotImplementedException : NotImplementedException
+        {
+            public BaseNotImplementedException() : base("Implemented in derived class.")
+            {
 
+            }
+        }
 
         #endregion Nested
     }

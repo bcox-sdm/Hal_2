@@ -19,7 +19,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Status
 
 
         private List<Messenger> _messengers;
-        private readonly IProduct _product;
 
         public AgitoMcodeStatus(List<Messenger> messengers)
         {

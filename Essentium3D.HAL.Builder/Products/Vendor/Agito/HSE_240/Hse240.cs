@@ -180,9 +180,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         public override void CreateAxesList()
         {
             Controller101Axes = new List<Axis> { X0, Y0, Z0, E0, H0, H1 };
-
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
-
             Heaters = new List<AgitoHeater> { H0, H1 };
             Extruders = new List<AgitoExtruder> { E0 };
         }
@@ -552,6 +550,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             double zOffsets = -sample;
             ApplyZOffsets(zOffsets);
         }
+       
         /// <summary>
         /// Bed map for given tool head in a grid based on config parameters.
         /// </summary>
@@ -688,9 +687,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
         }
-
-
-
 
         /// <summary>
         /// Reads bed map data from config file and writes to allocated memory on controller, if writeToErrMap is true it will directly write data to the err map too.
@@ -3200,10 +3196,4 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
         #endregion Methods
     }
-
-    #region Types
-    // JJF -- Consider that Jorge created a new config architecture.
-    // JJF -- We may not need some of the classes below that were copied from the 240 branch. 
-
-    #endregion Types
 }

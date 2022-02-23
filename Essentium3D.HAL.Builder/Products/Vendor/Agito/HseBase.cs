@@ -24,7 +24,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public abstract class HseBase : ProductExtended, IHseBase
+    public abstract class HseBase : Product, IHseBase
     {
         #region Description
         /*
@@ -198,20 +198,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 () => { OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); },
                 () => { OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); });
         }
-
-        //public void Template()
-        //{
-        //    // do stuff 
-
-        //    derrivedImplementation();
-
-        //    baseImplementation();
-        //}
-
-        //private virtual void derivedImplementation()
-        //{
-
-        //}
 
         public override void CreateStatus()
         {
