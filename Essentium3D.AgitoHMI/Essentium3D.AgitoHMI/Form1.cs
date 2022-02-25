@@ -26,6 +26,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
 using Essentium3D.HAL.Builder.Domain.Canister;
+using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -45,8 +46,7 @@ namespace Essentium3D.AgitoHMI
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
         private string _canisterParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CANISTER_PARAMS}";
-
-
+        private bool _helpOpen;
 
         public class FormTextWriter : TextWriter
         {
@@ -106,10 +106,9 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product = new Hse240Product();
-
-                _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
+                _product = DataManager.Instance.Setup<Hse240Product>(new Hse240Product());
                 _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
+                _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
 
                 ToolheadDropdown.DataSource = toolheads;
                 var materials = new List<string>(_product.FilamentSwapParameters.Materials.Keys);
@@ -237,26 +236,31 @@ namespace Essentium3D.AgitoHMI
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
             btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
         }
+       
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.CanisterMaterial[0] = (string)cbMaterial1.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
+        
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.CanisterMaterial[1]  = (string)cbMaterial2.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
+        
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.CanisterMaterial[2]  = (string)cbMaterial3.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
+        
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.CanisterParameters.CanisterMaterial[3]  = (string)cbMaterial4.SelectedItem;
             File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
         }
+        
         private void EnableHeater_Click(object sender, EventArgs e)
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
@@ -735,9 +739,9 @@ namespace Essentium3D.AgitoHMI
         {
             _product.CurrentToolHead.Extruder.SetPosition(0);
             if (_product.ActiveToolHeadId == 0)
-                _product.CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
-            if (_product.ActiveToolHeadId == 1)
                 _product.CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+            if (_product.ActiveToolHeadId == 1)
+                _product.CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
 
             // Command active grinder to pull out
             _product.SendMessagetoClearCore("U");
@@ -755,9 +759,9 @@ namespace Essentium3D.AgitoHMI
         {
             _product.CurrentToolHead.Extruder.SetPosition(0);
             if (_product.ActiveToolHeadId == 1)
-                _product.CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
-            if (_product.ActiveToolHeadId == 0)
                 _product.CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, (double)extruderUpDown.Value);
+            if (_product.ActiveToolHeadId == 0)
+                _product.CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, (double)extruderUpDown.Value);
 
             // Command active grinder to push up
             _product.SendMessagetoClearCore("L");
@@ -1929,6 +1933,33 @@ namespace Essentium3D.AgitoHMI
             {
                 _product.CanisterUnload(4, (string)cbMaterial4.SelectedItem);
             });
+        }
+
+        private void buttonHelp_Click(object sender, EventArgs e)
+        {
+            if (_helpOpen)
+            {
+                return;
+            }
+
+            _helpOpen = true;
+
+            var help = new Help()
+            {
+                TopMost = true,
+                TopLevel = true,
+            };
+
+            help.Show();
+            help.BringToFront();
+            help.FormClosed += (s, ee) =>
+            {
+                WindowState = FormWindowState.Normal;
+
+                _helpOpen = false;
+
+                BringToFront();
+            };
         }
     }
 }

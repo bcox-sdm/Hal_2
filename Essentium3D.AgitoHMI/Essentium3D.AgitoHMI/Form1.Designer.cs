@@ -289,6 +289,7 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
+            this.buttonHelp = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1687,6 +1688,7 @@
             // 
             // groupBox7
             // 
+            this.groupBox7.Controls.Add(this.buttonHelp);
             this.groupBox7.Controls.Add(this.cbStepMode);
             this.groupBox7.Controls.Add(this.btnDoStep);
             this.groupBox7.Controls.Add(this.btnResumeCNC);
@@ -2915,6 +2917,16 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
+            // buttonHelp
+            // 
+            this.buttonHelp.Location = new System.Drawing.Point(7, 155);
+            this.buttonHelp.Name = "buttonHelp";
+            this.buttonHelp.Size = new System.Drawing.Size(161, 45);
+            this.buttonHelp.TabIndex = 103;
+            this.buttonHelp.Text = "Help";
+            this.buttonHelp.UseVisualStyleBackColor = true;
+            this.buttonHelp.Click += new System.EventHandler(this.buttonHelp_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -3297,6 +3309,7 @@
         private System.Windows.Forms.Button btnLoadCan3;
         private System.Windows.Forms.Button btnUnloadCan4;
         private System.Windows.Forms.Button btnLoadCan4;
+        private System.Windows.Forms.Button buttonHelp;
     }
 }
 

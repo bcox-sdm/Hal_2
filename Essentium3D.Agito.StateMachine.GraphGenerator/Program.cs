@@ -11,7 +11,7 @@ namespace Essentium3D.Agito.StateMachine.GraphGenerator
         {
             //PrintProcessBasicTests.Run();
 
-            var product = new Hse280i();
+            var product = new Hse280iProduct();
             var process = new PrintProcess(product);
 
             File.WriteAllText("state_graph.dot", process.UmlGraph);

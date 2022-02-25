@@ -6,7 +6,7 @@ using Essentium3D.Agito.Domain.Utilities;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public abstract class Product : ProductBase, IProduct
+    public abstract class HseProduct : ProductBase, IProduct
     {
         #region Properties
 

@@ -15,9 +15,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
 {
     public class AgitoControllerAlarms : IControllerAlarm
     {
+        private readonly bool[] _userProgramsMask;
+        private readonly Controller _controller;
         public string ID { get; }
         public IStatusItem<ProgStat> ProgramStatus { get; private set; }
-
         public HSE_ControllerErrorCodes ControllerErrorCode
         { 
             get
@@ -32,10 +33,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
                 return errorCode;
             }
         }
-
-        private readonly bool[] _userProgramsMask;
-        private readonly Controller _controller;
-
         public AgitoControllerAlarms(Controller controller)
         {
             _controller = controller;
@@ -78,24 +75,31 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms
         
         public int CheckFirmwareVersion()
         {
+            // JJF -- Use Data.DataManager.Instance.CompareFirmwareVersions() instead.
 
-            Version currentVersion = _controller.FirmwareVersion;
-            Version expectedVersion = HSEVersions.MIN_FW_VERSION;
-            return currentVersion.CompareTo(expectedVersion);
+            var firmwareVersion280 = HSE_280i.Configuration.HSEVersions.MIN_FW_VERSION;
+            var firmwareVersion240 = HSE_240.Configuration.HSEVersions.MIN_FW_VERSION;
+            var minFirmwareVersion = Data.DataManager.Instance.Is240Product ? firmwareVersion240 : firmwareVersion280;
+            var currentVersion = _controller.FirmwareVersion;
+            
+            return currentVersion.CompareTo(minFirmwareVersion);
         }
 
         public int CheckUserProgramVersion()
         {
-            string currentVersionStr = _controller.UPManager.ProgInfo;
-
-            Version currentVersion;
-            bool parseSuccesful = Version.TryParse(currentVersionStr.Split('\r')[8], out currentVersion);
+            var firmwareVersion280 = HSE_280i.Configuration.HSEVersions.MIN_UP_VERSION;
+            var firmwareVersion240 = HSE_240.Configuration.HSEVersions.MIN_UP_VERSION;
+            var minFirmwareVersion = Data.DataManager.Instance.Is240Product ? firmwareVersion240 : firmwareVersion280;
+            var currentVersionStr = _controller.UPManager.ProgInfo;
+            var currentVersion = default(Version);
+            var parseSuccesful = Version.TryParse(currentVersionStr.Split('\r')[8], out currentVersion);
+            
             if (!parseSuccesful)
+            {
                 currentVersion = new Version("0.0.0.0");
+            }
 
-            Version expectedVersion = HSEVersions.MIN_UP_VERSION;
-            //Logger.WriteLine($"Expected Version: {expectedVersion}");
-            return currentVersion.CompareTo(expectedVersion);
+            return currentVersion.CompareTo(minFirmwareVersion);
         }
     }
     

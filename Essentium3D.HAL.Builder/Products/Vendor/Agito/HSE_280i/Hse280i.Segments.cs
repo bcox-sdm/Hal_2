@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class Hse280i
+    public partial class Hse280iProduct
     {
         public override void StartCNC()
         {

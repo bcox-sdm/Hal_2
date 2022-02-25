@@ -3,9 +3,9 @@ using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
-    public partial class Hse280i : HSE280iBase, IHse280
+    public partial class Hse280iProduct : HSE280iBase, IHse280
     {
-        public Hse280i()
+        public Hse280iProduct()
         {
         }
 

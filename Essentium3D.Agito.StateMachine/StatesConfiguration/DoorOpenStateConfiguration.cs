@@ -53,7 +53,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _product.DisableEvents |= HSE_Events.CRITICAL_EVENT;
                 _product.DisableEvents |= HSE_Events.SAFETY_SYSTEM;
                 _product.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
-                (_product as Hse280i)?.Park(ParkOptions.Door);
+                (_product as Hse280iProduct)?.Park(ParkOptions.Door);
 
                 while (_product.IsMoving)
                 {

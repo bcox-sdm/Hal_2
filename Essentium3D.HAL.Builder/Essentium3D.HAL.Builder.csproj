@@ -176,10 +176,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Data\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\E0.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>

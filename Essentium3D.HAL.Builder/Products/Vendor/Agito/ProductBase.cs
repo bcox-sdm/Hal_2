@@ -244,16 +244,25 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         /// </summary>
         public void Build()
         {
-            CreateParameters();
-            CreateCommunicationPorts();
-            CreateAxes();
-            CreateAxesList();
-            CreateControllers();
-            CreateCncAxes();
-            CreatePeripherals();
-            CreateToolHead();
-            CreateStatus();
-            CreateGcodes(); // JJF -- TAG-MCODE_TEST Resolve HseBase::Codes is null error during print
+            try
+            {
+                // JJF -- wrap in try/catch just for debugging 
+
+                CreateParameters();
+                CreateCommunicationPorts();
+                CreateAxes();
+                CreateAxesList();
+                CreateControllers();
+                CreateCncAxes();
+                CreatePeripherals();
+                CreateToolHead();
+                CreateStatus();
+                CreateGcodes();
+            }
+            catch(Exception ex)
+            {
+                throw ex;
+            }
         }
 
         /// <summary>

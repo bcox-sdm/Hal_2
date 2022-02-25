@@ -55,7 +55,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
         public bool IsMoving {
             get
             {
-                return _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartTouchMode_Reg.ToString()) || _messenger.GetRegister<bool>(StartHome_Reg.ToString()) || _messenger.GetRegister<bool>(JamRecover_Reg.ToString());
+                return _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString()) 
+                    || _messenger.GetRegister<bool>(StartTouchMode_Reg.ToString()) 
+                    || _messenger.GetRegister<bool>(StartHome_Reg.ToString()); 
+                //  || _messenger.GetRegister<bool>(JamRecover_Reg.ToString())
             }
         }
 

@@ -193,8 +193,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
         public override void CreateCncAxes()
         {
-            base.CreateCncAxes();
-
             E0.CncTarget = new Register(Registers240.Controller101.EXTRUDER_TARGET_E0);
             E0.CncKValue = new Register(Registers240.Controller101.EXTRUDER_KVALUE_E0);
             E0.CncMotionMode = new Register(Registers240.Controller101.EXTRUDER_MOTION_MODE_E0);

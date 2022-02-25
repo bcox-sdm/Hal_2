@@ -24,7 +24,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 {
-    public abstract class HseBase : Product, IHseBase
+    public abstract class HseBase : HseProduct, IHseBase
     {
         #region Description
         /*

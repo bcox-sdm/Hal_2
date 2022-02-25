@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Essentium3D.HAL.Builder.Data;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -8,6 +9,8 @@ namespace Essentium3D.AgitoHMI
 {
     static class Program
     {
+        private static bool _run240Hmi = true;
+
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
@@ -16,7 +19,7 @@ namespace Essentium3D.AgitoHMI
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+            Application.Run(_run240Hmi ?  new Form1() : new AgitoTestForm() as Form);
         }
     }
 }

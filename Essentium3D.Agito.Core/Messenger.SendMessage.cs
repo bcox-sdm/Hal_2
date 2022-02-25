@@ -16,7 +16,6 @@ namespace Essentium3D.Agito.Core
 {
     public partial class Messenger
     {
-
         private bool _allStatConnectError = false;
         /// <summary>
         /// Delegate to switch between Async and sync calls
@@ -51,7 +50,10 @@ namespace Essentium3D.Agito.Core
                 aaCommMessage = new AACommMessage(eventHandler, aaCommMessage.Message, aaCommMessage.MessageType, aaCommMessage.TimeoutMs);
             }
             else
+            {
                 aaCommMessage = new AACommMessage(ErrorHandlerCallBack, aaCommMessage.Message, aaCommMessage.MessageType, aaCommMessage.TimeoutMs);
+            }
+
             CommAPI.Send(aaCommMessage);
 
             return new AACommEventArgs(aaCommMessage.Message,"ASYNC MODE subscribe to OnReplyReceived");

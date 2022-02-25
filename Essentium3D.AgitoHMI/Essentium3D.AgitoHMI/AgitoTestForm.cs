@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
 using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -96,7 +97,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product = new Hse280i();
+                _product = DataManager.Instance.Setup<Hse280iProduct>(new Hse280iProduct());
             }
             catch (Exception ex)
             {
@@ -636,7 +637,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedMapping_Click(object sender, EventArgs e)
         {
-            Task.Run(() => (_product as Hse280i).BedMappingWithABL(_product.ActiveToolHeadId, true));
+            Task.Run(() => (_product as Hse280iProduct).BedMappingWithABL(_product.ActiveToolHeadId, true));
             //Task.Run(() => product.BedMapping(product.ActiveToolHeadId));
         }
 
@@ -823,7 +824,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine("Preparing Machine...");
                 await Task.Run(() =>
                 {
-                    (_product as Hse280i).PrepareMachine();
+                    (_product as Hse280iProduct).PrepareMachine();
                 });
                 Logger.WriteLine("Machine Ready");
             }
@@ -1374,11 +1375,13 @@ namespace Essentium3D.AgitoHMI
             if (rbtnDisableTopo.Checked)
                 _product.TopoEnable = TopoState.Disabled;
         }
+      
         private void rbtnEnableTopo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableTopo.Checked)
                 _product.TopoEnable = TopoState.Enabled;
         }
+        
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
@@ -1625,7 +1628,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnWipe_Click(object sender, EventArgs e)
         {
-            (_product as Hse280i)?.Wipe(_product.ActiveToolHeadId);
+            (_product as Hse280iProduct)?.Wipe(_product.ActiveToolHeadId);
         }
 
         private void Form1_Load(object sender, EventArgs e)

@@ -13,7 +13,7 @@ namespace Essentium3D.AgitoHMI
 {
     public partial class Help : Form
     {
-        private static string _file = $@"C:\Users\EM_IDEX_PVT_010\Desktop\AgitoHmi-Readme.cs";
+        private static string _file = $@"c:\Essentium\Agito240Hmi_Readme.cs";
 
         public Help()
         {

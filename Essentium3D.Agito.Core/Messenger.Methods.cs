@@ -211,7 +211,6 @@ namespace Essentium3D.Agito.Core
                 string msg = $"SendCommand: {portId}{command}";
                 //OnConnectionErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.NOT_CONNECTED, msg));
                 throw new AgitoException(AgitoWrapperErrorCodes.CONNECTION_ERROR, msg);
-                return false;
             }
             try
             {
@@ -236,10 +235,7 @@ namespace Essentium3D.Agito.Core
             {
                 throw new AgitoException(AgitoWrapperErrorCodes.SEND_COMMAND, ex);
                 //OnMessageErrorEvent(new AgitoWrapperEventArgs(AgitoWrapperErrorCodes.SEND_COMMAND, ex.ToString()));
-                return default;
             }
-            
-
         }
 
         /// <summary>
