@@ -21,7 +21,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;

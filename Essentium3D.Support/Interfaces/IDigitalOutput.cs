@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Support.Interfaces
 {
     public interface IDigitalOutput : IDigitalIo
     {

@@ -9,6 +9,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Interfaces;
 
 using System;
 using System.Collections.Generic;

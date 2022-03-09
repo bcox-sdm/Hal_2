@@ -4,6 +4,8 @@ using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.Support.Interfaces;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

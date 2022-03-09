@@ -1,11 +1,11 @@
-﻿using Essentium3D.Agito.Domain.Extensions;
-using Essentium3D.HAL.Builder.Interfaces;
-using System;
+﻿using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Extensions;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Support.Models
 {
     public class DigitalPeripheral
     {

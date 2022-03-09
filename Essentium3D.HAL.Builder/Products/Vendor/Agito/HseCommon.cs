@@ -22,7 +22,7 @@ using System.Net.Sockets;
 using System.Net;
 using System.Diagnostics;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
-using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;

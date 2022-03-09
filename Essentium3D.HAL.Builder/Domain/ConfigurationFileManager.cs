@@ -16,8 +16,7 @@ namespace Essentium3D.HAL.Builder.Domain
 
             try
             {
-                T result = ConfigUpdater.LoadAndUpdate<T>(fileName);
-                return result;
+                return ConfigUpdater.LoadAndUpdate<T>(fileName);
             }
             catch (Exception ex)
             {

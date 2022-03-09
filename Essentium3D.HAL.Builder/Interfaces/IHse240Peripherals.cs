@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;

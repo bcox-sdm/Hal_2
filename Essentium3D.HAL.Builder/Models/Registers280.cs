@@ -77,7 +77,6 @@
             public string EXTRUDER_TARGET_E1 { get; } = "GUserParam[1]";    //From file: controller0.cnc_extruder.pup2
             public string EXTRUDER_SPEED_E1 { get; } = "GUserParam[2]"; //From file: controller0.cnc_extruder.pup2
             public string EXTRUDER_RATIO_E1 { get; } = "GUserParam[5]"; //From file: controller0.cnc_extruder.pup2
-            public string JAM_DETECTION_COUNTER_E0 { get; } = "DUserParam[9]";
             public string JAM_DETECTION_COUNTER_E1 { get; } = "GUserParam[9]";
             public string BM_ENABLE_E0 { get; } = "DUserParam[10]";
             public string BM_ENABLE_E1 { get; } = "GUserParam[10]";

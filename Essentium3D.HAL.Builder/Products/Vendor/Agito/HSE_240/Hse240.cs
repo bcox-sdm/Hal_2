@@ -60,7 +60,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
         private string featuresPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.FEATURES_FOLDER}";
         protected string axisFilePath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}";
-        
+
         protected string LogDataFilePath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.LOG_DATA_FOLDER}";
 
 
@@ -311,12 +311,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.FEATURES_FOLDER}");
 
+            {
+                // JJF -- Test defaults and derrived
+                // Note: Can use reflection to load all parameters automatically from a directory if we use fully qualified types in json settings.
+                // Note: Alternatively, we can use reflection and filter by all SerializableSettings type.
+
+                var bedMapFile = $"{ConfigFilePath}{HSEFileNames.BED_MAPPING_PARAMS}";
+
+                BedMappingParameters = HseSerializableSettings.Load<BedMappingParameterDefaults>(bedMapFile).Convert();
+                BedMappingParameters = HseSerializableSettings.Load<BedMappingParameters240>(bedMapFile).Convert();
+                BedMappingParameters = default(BedMappingParametersType);
+            }
+
             CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{ConfigFilePath}{HSEFileNames.CNC_PARAMS}");
             AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
-            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{ConfigFilePath}{HSEFileNames.USER_PARAMS}"));
+            UserParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{ConfigFilePath}{HSEFileNames.USER_PARAMS}"));
             EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
-            CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames.CALIBRATION_PARAMS}"));
-            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
+            CalibrationParameters = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames.CALIBRATION_PARAMS}"));
+            BedMappingParameters = ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_MAPPING_PARAMS}"));
             BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{ConfigFilePath}{HSEFileNames.BED_PARAMS}"));
             BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{ConfigFilePath}{HSEFileNames.BED_MAP_RESULTS}"));
             BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>(($"{featuresPath}{HSEFileNames.BEAST_MODE_PARAMS}"));
@@ -548,7 +560,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             double zOffsets = -sample;
             ApplyZOffsets(zOffsets);
         }
-       
+
         /// <summary>
         /// Bed map for given tool head in a grid based on config parameters.
         /// </summary>

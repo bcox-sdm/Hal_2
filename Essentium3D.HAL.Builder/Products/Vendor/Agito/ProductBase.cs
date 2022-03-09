@@ -12,7 +12,6 @@ using System.Linq;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using System;
-using Essentium3D.Agito.Domain.Extensions;
 using System.IO;
 using System.Threading;
 using Newtonsoft.Json;

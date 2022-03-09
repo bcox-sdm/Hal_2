@@ -17,7 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Interfaces.Peripherals;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.AgitoHMI

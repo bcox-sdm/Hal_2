@@ -169,6 +169,7 @@
     <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj" />
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj" />
     <ProjectReference Include="..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj" />
+    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -209,6 +210,10 @@
     <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\Z3.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Interfaces\Peripherals\" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 ﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 
-namespace Essentium3D.HAL.Builder.Interfaces.Peripherals
+namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface ISynchronizedBed 
     {
