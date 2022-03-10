@@ -8,8 +8,8 @@ using Stateless;
 using System;
 using System.Linq;
 using System.Threading;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {

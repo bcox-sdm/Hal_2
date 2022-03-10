@@ -4,8 +4,8 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using System.IO;
 using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
 {

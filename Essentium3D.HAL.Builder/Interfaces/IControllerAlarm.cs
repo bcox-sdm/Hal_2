@@ -1,5 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {

@@ -1,7 +1,8 @@
-﻿using Essentium3D.HAL.Builder.Domain;
+﻿using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

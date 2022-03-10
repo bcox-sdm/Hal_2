@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Domain
+namespace Essentium3D.HAL.Builder.Enumerations
 {
     [Flags]
     public enum FuseError

@@ -1,7 +1,8 @@
 ﻿using System;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Newtonsoft.Json;

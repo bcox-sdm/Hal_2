@@ -1,10 +1,11 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Domain
+namespace Essentium3D.HAL.Builder.Enumerations
 {
     /// <summary>
     /// Contains the common errors of an HSE
@@ -29,7 +30,7 @@ namespace Essentium3D.HAL.Builder.Domain
         USER_PROGRAM_ERROR = 1 << 13,
         EXTRUDER_CURRENT_SATURATION = 1 << 14,
         EXTRUDER_JAM_DETECTION = 1 << 15,
-        CRITICAL_EVENT = E_STOP| SAFETY_SYSTEM | FUSE_ERROR | HOZZLE_SAFETY_BOARD | COMMUNICATION | AXES_CRITICAL_ERRORS | SYNC_AXES_ERROR | USER_PROGRAM_ERROR ,
+        CRITICAL_EVENT = E_STOP | SAFETY_SYSTEM | FUSE_ERROR | HOZZLE_SAFETY_BOARD | COMMUNICATION | AXES_CRITICAL_ERRORS | SYNC_AXES_ERROR | USER_PROGRAM_ERROR,
         NON_CRICITAL_EVENT = ~NO_EVENT & ~CRITICAL_EVENT
     }
 }

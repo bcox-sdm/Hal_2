@@ -1,7 +1,8 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Enumerations;
 //using Essentium3D.HAL.Builder.Domain.Canister;
 using Newtonsoft.Json;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -3,11 +3,12 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
-using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Models;
 using Newtonsoft.Json;
 using System.IO;
 using System.Threading;
 using System;
+using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {

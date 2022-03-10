@@ -1,9 +1,10 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

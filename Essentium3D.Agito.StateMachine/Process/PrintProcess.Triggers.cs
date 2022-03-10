@@ -3,10 +3,10 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using System;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {

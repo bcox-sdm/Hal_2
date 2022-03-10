@@ -8,7 +8,6 @@ using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
@@ -31,6 +30,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Newtonsoft.Json.Linq;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {

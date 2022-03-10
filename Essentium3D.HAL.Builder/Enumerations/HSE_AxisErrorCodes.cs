@@ -1,10 +1,11 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Domain
+namespace Essentium3D.HAL.Builder.Enumerations
 {
     /// <summary>
     /// Enumeration that contains the Axis Codes of the machine
@@ -39,9 +40,9 @@ namespace Essentium3D.HAL.Builder.Domain
         MOTOR_OVERCURRENT = 1 << 23,
         DRIVER_OVERCURRENT = 1 << 24,
         MOTOR_STUCK = 1 << 25,
-        CRITICAL_ERROR = DRIVE_OVER_TEMP| OVER_VOLTAGE| UNDER_VOLTAGE | MOTOR_OVERTEMP | COMMUTATION_ERROR | CONNECTION_ERROR | SHORT_PHASE | BUS_VOLTAGE_ERROR | STO_ERROR | DRIVER_OVERCURRENT,
+        CRITICAL_ERROR = DRIVE_OVER_TEMP | OVER_VOLTAGE | UNDER_VOLTAGE | MOTOR_OVERTEMP | COMMUTATION_ERROR | CONNECTION_ERROR | SHORT_PHASE | BUS_VOLTAGE_ERROR | STO_ERROR | DRIVER_OVERCURRENT,
         NON_CRITICAL_ERROR = ~NO_ERROR & ~CRITICAL_ERROR
 
     }
-    
+
 }

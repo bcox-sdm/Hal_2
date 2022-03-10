@@ -1,5 +1,7 @@
-﻿using Essentium3D.HAL.Builder.Domain;
+﻿using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+
 using System;
 using System.Collections.Generic;
 

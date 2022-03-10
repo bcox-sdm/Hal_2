@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.ErrorHandler
+namespace Essentium3D.HAL.Builder.Models
 {
-    class HALException : Exception
+    public class HALException : Exception
     {
         public HALException()
         {

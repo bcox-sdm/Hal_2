@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Data;
+
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory

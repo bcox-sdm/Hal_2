@@ -2,7 +2,6 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 //using Essentium3D.HAL.Builder.Products.Agito.HSE_240NS.Configuration;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Newtonsoft.Json;
 using System;
@@ -21,11 +20,12 @@ using System.Net;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
 using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.AgitoHMI
 {

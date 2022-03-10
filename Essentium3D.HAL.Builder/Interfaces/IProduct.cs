@@ -1,10 +1,11 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System.Threading;
 using Essentium3D.Agito.Core;
 using MathNet.Numerics.LinearAlgebra;
+using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Models;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.HAL.Builder.Interfaces

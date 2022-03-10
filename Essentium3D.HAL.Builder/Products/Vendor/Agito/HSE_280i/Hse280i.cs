@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Domain;
+﻿using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i

@@ -212,8 +212,4 @@
     </None>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Interfaces\Peripherals\" />
-  </ItemGroup>
-
 </Project>

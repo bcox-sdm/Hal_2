@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.Process;
 using Essentium3D.Agito.StateMachine.States;
@@ -8,13 +9,15 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.HAL.Builder.Domain;
+using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Client;
+
 using Stateless;
 
-namespace Essentium3D.Agito.StateMachine.StatesConfiguration {
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
+{
     public class StandbyStateConfiguration : IStateConfiguration
     {
         private static IHseBase _product;

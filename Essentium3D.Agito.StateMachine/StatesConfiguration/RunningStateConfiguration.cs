@@ -8,7 +8,6 @@ using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using Essentium3D.ModelLibrary.Printer.Client;
@@ -19,6 +18,7 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Essentium3D.HAL.Builder.Extensions;
+using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {

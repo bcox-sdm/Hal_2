@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Domain;
+﻿using Essentium3D.HAL.Builder.Enumerations;
 
 using System;
 using System.Collections.Generic;
@@ -6,20 +6,20 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Domain
+namespace Essentium3D.HAL.Builder.Models
 {
     public class HAL_EventArgs : EventArgs
     {
         #region Properties
-        
+
         public HSE_Events Event { get; }
         public string Location { get; }
         public string Message { get; }
-     
+
         #endregion Properties
 
         #region Constructor
-        
+
         public HAL_EventArgs(HSE_Events events)
         {
             Event = events;

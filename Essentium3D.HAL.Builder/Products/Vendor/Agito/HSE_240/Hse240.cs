@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using System.Collections.Generic;
@@ -28,13 +27,14 @@ using Essentium3D.ModelLibrary;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
 using System.Reflection;
-using Essentium3D.HAL.Builder.ErrorHandler;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
