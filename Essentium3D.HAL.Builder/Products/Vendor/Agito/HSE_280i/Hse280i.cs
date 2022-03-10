@@ -16,12 +16,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class Hse280iProduct : HSE280iBase, IHse280
     {
+        #region Properties
+
         public DryerFan DryerFan { get; private set; }
+
+        #endregion Properties    
+
+        #region Constructor
 
         public Hse280iProduct()
         {
             //DryerFan = CreateDryerFan().Start();
         }
+
+        #endregion Constructor
+
+        #region Methods
 
         [Obsolete("This method is depricated", true)]
         public bool IsJogging(HSE_AxisID axisId)
@@ -51,6 +61,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
             return new DryerFan(settings);
         }
+
+        #endregion Methods
     }
 }
 
