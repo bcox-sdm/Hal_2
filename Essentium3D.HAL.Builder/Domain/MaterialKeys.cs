@@ -4,13 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Domain.Canister
+namespace Essentium3D.HAL.Builder.Domain
 {
     public enum MaterialKeys
     {
-        LoadTemp = 0,
-        UnloadTemp = 1,
-        PurgeTemp = 2,
-        PushTorque = 3
+        LOADTEMP = 0,
+        UNLOADTEMP = 1,
+        PURGETEMP = 2,
+        LOADTORQUETHRESHOLD = 3
     }
 }

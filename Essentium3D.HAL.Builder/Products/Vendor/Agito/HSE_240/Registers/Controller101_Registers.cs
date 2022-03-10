@@ -105,7 +105,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers
         public const string T0_StartTouchMode       = "GUserParam[2]";
         public const string T0_StartHome		    = "GUserParam[3]";
         public const string T0_PrintPosition	    = "GUserParam[4]";
-        public const string T0_TouchDistance	    = "GUserParam[5]"; 
+        public const string T0_TouchDistance	    = "GUserParam[5]";
+        public const string Dither                  = "GUserParam[6]";
         public const string T1_StartPrintMode       = "GUserParam[11]";
         public const string T1_StartTouchMode       = "GUserParam[12]";
         public const string T1_StartHome		    = "GUserParam[13]";
@@ -122,6 +123,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers
         public const string T0_JamRecoverDistance      = "GUserParam[43]";
         public const string T1_JamRecover              = "GUserParam[44]";
         public const string T1_JamRecoverDistance      = "GUserParam[45]";
+        public const string DitherSpeed                = "GUserParam[46]";
+        public const string DitherAmplitude            = "GUserParam[47]";
+        public const string DitherWait                 = "GUserParam[48]";
 
 
         public const string ERR_MAP_SWAP_ACTIVE = "AGenData[348]";  //From file: Controller0.Routines.pup2 (Used in M420 Mcode)

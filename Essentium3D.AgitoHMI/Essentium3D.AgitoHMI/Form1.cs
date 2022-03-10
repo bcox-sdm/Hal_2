@@ -25,7 +25,6 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
-using Essentium3D.HAL.Builder.Domain.Canister;
 using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.AgitoHMI
@@ -45,7 +44,7 @@ namespace Essentium3D.AgitoHMI
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
-        private string _canisterParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CANISTER_PARAMS}";
+        private string _autofilamentFeederParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
 
         public class FormTextWriter : TextWriter
@@ -221,10 +220,10 @@ namespace Essentium3D.AgitoHMI
             tbACFlatN.Text = $"{_product.CalibrationParameters.FlatNumberOfPoints}";
 
             // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.CanisterParameters.CanisterMaterial[0];
-            cbMaterial2.SelectedItem = _product.CanisterParameters.CanisterMaterial[1];
-            cbMaterial3.SelectedItem = _product.CanisterParameters.CanisterMaterial[2];
-            cbMaterial4.SelectedItem = _product.CanisterParameters.CanisterMaterial[3];
+            cbMaterial1.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[0];
+            cbMaterial2.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[1];
+            cbMaterial3.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[2];
+            cbMaterial4.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[3];
 
             EnabelGrinderCntrls(true);
         }
@@ -239,26 +238,26 @@ namespace Essentium3D.AgitoHMI
        
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanisterMaterial[0] = (string)cbMaterial1.SelectedItem;
-            File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
+            _product.AutofilamentFeederParameters.FeederMaterials[0] = (string)cbMaterial1.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
         }
         
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanisterMaterial[1]  = (string)cbMaterial2.SelectedItem;
-            File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
+            _product.AutofilamentFeederParameters.FeederMaterials[1]  = (string)cbMaterial2.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
         }
         
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanisterMaterial[2]  = (string)cbMaterial3.SelectedItem;
-            File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
+            _product.AutofilamentFeederParameters.FeederMaterials[2]  = (string)cbMaterial3.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
         }
         
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.CanisterParameters.CanisterMaterial[3]  = (string)cbMaterial4.SelectedItem;
-            File.WriteAllText(_canisterParamsPath, JsonConvert.SerializeObject(_product.CanisterParameters, Formatting.Indented));
+            _product.AutofilamentFeederParameters.FeederMaterials[3]  = (string)cbMaterial4.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
         }
         
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -1841,9 +1840,9 @@ namespace Essentium3D.AgitoHMI
             Task.Run(() =>
             {
                 int activeCanister;
-                if (_product.CanisterParameters.CanisterState[0] == CanisterState.PrintReady)
+                if (_product.AutofilamentFeederParameters.FeederStates[0] == FeederState.PrintReady)
                     activeCanister = 0;
-                else if (_product.CanisterParameters.CanisterState[1] == CanisterState.PrintReady)
+                else if (_product.AutofilamentFeederParameters.FeederStates[1] == FeederState.PrintReady)
                     activeCanister = 1;
                 else
                 {
@@ -1859,9 +1858,9 @@ namespace Essentium3D.AgitoHMI
             Task.Run(() =>
             {
                 int activeCanister;
-                if (_product.CanisterParameters.CanisterState[3] == CanisterState.PrintReady)
+                if (_product.AutofilamentFeederParameters.FeederStates[3] == FeederState.PrintReady)
                     activeCanister = 2;
-                else if (_product.CanisterParameters.CanisterState[3] == CanisterState.PrintReady)
+                else if (_product.AutofilamentFeederParameters.FeederStates[3] == FeederState.PrintReady)
                     activeCanister = 3;
                 else
                 {

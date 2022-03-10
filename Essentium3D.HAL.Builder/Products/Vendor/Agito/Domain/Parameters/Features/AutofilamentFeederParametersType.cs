@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.HAL.Builder.Domain;
-using Essentium3D.HAL.Builder.Domain.Canister;
+//using Essentium3D.HAL.Builder.Domain.Canister;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -11,14 +11,14 @@ using System.Threading.Tasks;
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features
 {
     //TODO: Create a Parameters folder on HAL.Domain for parameters that are not Agito dependent
-    public class CanisterParametersType : IConfigParameters
+    public class AutofilamentFeederParametersType : IConfigParameters
     {
 
         [JsonProperty(Required = Required.Always)]
-        public List<CanisterState> CanisterState { get; set; }
+        public List<FeederState> FeederStates { get; set; }
 
         [JsonProperty(Required = Required.Always)]
-        public List<string> CanisterMaterial { get; set; }
+        public List<string> FeederMaterials { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

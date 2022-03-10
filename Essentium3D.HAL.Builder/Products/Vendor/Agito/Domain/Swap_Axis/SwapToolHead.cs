@@ -39,6 +39,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
         public Register PrintPosition_Reg { get; internal set; }
         public Register TouchDistance_Reg { get; internal set; }
         public Register JamRecover_Reg { get; internal set; }
+        public Register Dither_Reg { get; internal set; }
         public DigitalInput TouchSensor { get; internal set; }
 
         public int PrintPosition
@@ -57,8 +58,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
             {
                 return _messenger.GetRegister<bool>(StartPrintMode_Reg.ToString()) 
                     || _messenger.GetRegister<bool>(StartTouchMode_Reg.ToString()) 
-                    || _messenger.GetRegister<bool>(StartHome_Reg.ToString()); 
-                //  || _messenger.GetRegister<bool>(JamRecover_Reg.ToString())
+                    || _messenger.GetRegister<bool>(StartHome_Reg.ToString()) 
+                    || _messenger.GetRegister<bool>(JamRecover_Reg.ToString());
             }
         }
 
@@ -80,6 +81,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
         public void SetPrintMode() => _messenger.SetRegister<int>(StartPrintMode_Reg.ToString(), 1);
         public void SetTouchMode() => _messenger.SetRegister<int>(StartTouchMode_Reg.ToString(), 1);
         public void JamRecover() => _messenger.SetRegister<int>(JamRecover_Reg.ToString(), 1);
+        public void Dither() => _messenger.SetRegister<int>(Dither_Reg.ToString(), 1);
         public void Home() => _messenger.SetRegister<int>(StartHome_Reg.ToString(), 1);
 
         #endregion Public

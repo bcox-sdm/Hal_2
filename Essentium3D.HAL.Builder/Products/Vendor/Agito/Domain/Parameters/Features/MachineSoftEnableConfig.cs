@@ -5,17 +5,12 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
-    public class FilamentFeederConfigType : IConfigParameters
+    public class MachineSoftEnableConfig : IConfigParameters
     {
-
         [JsonProperty(Required = Required.Always)]
-        public char[] Port { get; set; }
-
+        public char SoftEnablePort { get; set; }
         [JsonProperty(Required = Required.Always)]
-        public double DitherRate { get; set; }
-
-        [JsonProperty(Required = Required.Always)]
-        public int DitherWait { get; set; }
+        public int SoftEnableOutput { get; set; }
 
         [JsonIgnore]
         public IDictionary<string, Func<IDictionary<string, object>, (string, object)>> UpgradeConverter { get; } =

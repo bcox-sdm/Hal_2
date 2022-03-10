@@ -34,7 +34,6 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis;
 using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
-using Essentium3D.HAL.Builder.Domain.Canister;
 using Essentium3D.Agito.Domain.Configuration;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
@@ -85,7 +84,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         #region Properties
 
         // Filament Swap Peripheral
-        public CanisterParametersType CanisterParameters { get; internal set; }
+        public AutofilamentFeederParametersType AutofilamentFeederParameters { get; internal set; }
         public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
 
         // Swap Axis Peripheral
@@ -335,7 +334,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
 
             // HSE 240 Specific
-            CanisterParameters = ConfigurationFileManager.LoadConfigurationFile<CanisterParametersType>(($"{featuresPath}{HSEFileNames.CANISTER_PARAMS}"));
+            AutofilamentFeederParameters = ConfigurationFileManager.LoadConfigurationFile<AutofilamentFeederParametersType>(($"{featuresPath}{HSEFileNames.AUTOFILAMENT_FEEDER_PARAMS}"));
             FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>(($"{featuresPath}{HSEFileNames.FILAMENT_PARAMS}"));
             SwapParameters = ConfigurationFileManager.LoadConfigurationFile<SwapParametersType>(($"{featuresPath}{HSEFileNames.SWAP_PARAMS}"));
         }
@@ -2515,7 +2514,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 _mre.Set();
 
                 // Check to see that the canister called to load is in the preload state. 
-                if (CanisterParameters.CanisterState[canisterNum] != CanisterState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[canisterNum] != FeederState.Preloaded)
                 {
                     Logger.WriteLine($"Canister {canisterNum} is not in the Preloaded state.");
                     return false;
@@ -2743,7 +2742,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.UnloadTemp];
+                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -2859,11 +2858,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
             if (activeCanBeforeSwap == 0)
             {
-                if (CanisterParameters.CanisterState[1] == CanisterState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[1] == FeederState.Preloaded)
                 {
                     loadCan = 0;
-                    unLoadingMaterial = CanisterParameters.CanisterMaterial[0];
-                    loadingMaterial = CanisterParameters.CanisterMaterial[1];
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[0];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[1];
                 }
 
                 else
@@ -2874,11 +2873,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             }
             else if (activeCanBeforeSwap == 1)
             {
-                if (CanisterParameters.CanisterState[0] == CanisterState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[0] == FeederState.Preloaded)
                 {
                     loadCan = 1;
-                    unLoadingMaterial = CanisterParameters.CanisterMaterial[1];
-                    loadingMaterial = CanisterParameters.CanisterMaterial[0];
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[1];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[0];
                 }
                 else
                 {
@@ -2888,11 +2887,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             }
             else if (activeCanBeforeSwap == 2)
             {
-                if (CanisterParameters.CanisterState[3] == CanisterState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[3] == FeederState.Preloaded)
                 {
                     loadCan = 3;
-                    unLoadingMaterial = CanisterParameters.CanisterMaterial[2];
-                    loadingMaterial = CanisterParameters.CanisterMaterial[3];
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[2];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[3];
                 }
                 else
                 {
@@ -2902,11 +2901,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             }
             else if (activeCanBeforeSwap == 3)
             {
-                if (CanisterParameters.CanisterState[2] == CanisterState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[2] == FeederState.Preloaded)
                 {
                     loadCan = 2;
-                    unLoadingMaterial = CanisterParameters.CanisterMaterial[3];
-                    loadingMaterial = CanisterParameters.CanisterMaterial[2];
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[3];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[2];
                 }
                 else
                 {
@@ -3059,32 +3058,32 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         /// <param name="succeeded"></param>
         private void UpdateCanisterState(int canister, bool loading, bool succeeded)
         {
-            CanisterState canState = CanisterState.Error;
+            FeederState canState = FeederState.Error;
             // If loading and succeeded that canister is print ready. 
             // !loading is equivalent to "unloading"
             if (loading && succeeded)
             {
-                canState = CanisterState.PrintReady;
+                canState = FeederState.PrintReady;
             }
             else if (loading && !succeeded)
             {
-                canState = CanisterState.Error;
+                canState = FeederState.Error;
             }
             else if (!loading && succeeded)
             {
-                canState = CanisterState.Preloaded;
+                canState = FeederState.Preloaded;
             }
             else if (!loading && !succeeded)
             {
-                canState = CanisterState.Error;
+                canState = FeederState.Error;
             }
 
 
-            CanisterParameters.CanisterState[canister] = canState;
+            AutofilamentFeederParameters.FeederStates[canister] = canState;
 
             // serialize JSON directly to a file
-            string canisterParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CANISTER_PARAMS}";
-            File.WriteAllText(canisterParamsPath, JsonConvert.SerializeObject(CanisterParameters, Formatting.Indented));
+            string canisterParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.AUTOFILAMENT_FEEDER_PARAMS}";
+            File.WriteAllText(canisterParamsPath, JsonConvert.SerializeObject(AutofilamentFeederParameters, Formatting.Indented));
 
         }
 
