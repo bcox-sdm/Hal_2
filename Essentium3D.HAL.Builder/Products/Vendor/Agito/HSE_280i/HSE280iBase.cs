@@ -334,11 +334,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             return isEstop;
         }
 
-        //     Errors              X0  Y0  E0  H0  X1  Y1  E1  H1  Z1  Z2  Z3
-        //     MID V T0 Fuse	    0	0	1	1	X	X	X   X   X   X   X
-        //     MID V T1 Fuse	    X	X	X   X	0	0	1	1	X   X   X
-        //     MID V General Fuse	0	0	1	1	0	0	1	1	X   X   X
-
         /// <summary>
         /// Checks for High Voltage Fuse Error Logic
         /// </summary>

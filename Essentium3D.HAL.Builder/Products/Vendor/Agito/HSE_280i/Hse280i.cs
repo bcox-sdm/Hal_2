@@ -1,24 +1,57 @@
 ﻿using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.Support.Controllers;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Models;
+using Essentium3D.Support.Settings;
+using System;
+using System.Collections.Generic;
+using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
     public partial class Hse280iProduct : HSE280iBase, IHse280
     {
+        public DryerFan DryerFan { get; private set; }
+
         public Hse280iProduct()
         {
+            //DryerFan = CreateDryerFan().Start();
         }
 
-        [System.Obsolete("This method is depricated", true)]
+        [Obsolete("This method is depricated", true)]
         public bool IsJogging(HSE_AxisID axisId)
         {
-            throw new System.NotImplementedException();
+            throw new NotImplementedException();
         }
 
-        [System.Obsolete("This method is depricated", true)]
+        [Obsolete("This method is depricated", true)]
         public void SetHeaterTemp(double temp)
         {
-            throw new System.NotImplementedException();
+            throw new NotImplementedException();
+        }
+
+        private DryerFan CreateDryerFan()
+        {
+            var settings = new DryerFanSettings()
+            {
+                TimingProfilesMs = new Dictionary<int, Cycle>()
+                {
+                    [0] = new Cycle(new PeriodHigh(10000), new PeriodLow(1000)) { Name = "Flush", MaxCount = 1 },
+                    [1] = new Cycle(new PeriodHigh(2500), new PeriodLow(10000)) { Name = "Production", },
+                },
+                DigitalOutput = new DigitalOutput(DataManager.Instance.Controllers[0].AxesList[0], 0),
+                Interval = TimeSpan.FromMilliseconds(10),
+                FileName = $@"",
+            };
+
+            return new DryerFan(settings);
         }
     }
 }
+
+

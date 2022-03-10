@@ -32,12 +32,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         #endregion Peripheral Status
 
-
         public ISyncAxesAlarms SyncAxesAlarms { get; set; }
 
-
-
-        void CreatePeripheralStatus()
+        public void CreatePeripheralStatus()
         {
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
