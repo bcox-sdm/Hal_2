@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 {
-    public class MachineSoftEnableConfig : IConfigParameters
+    public class MachineSoftEnableConfigType : IConfigParameters
     {
         [JsonProperty(Required = Required.Always)]
         public char SoftEnablePort { get; set; }

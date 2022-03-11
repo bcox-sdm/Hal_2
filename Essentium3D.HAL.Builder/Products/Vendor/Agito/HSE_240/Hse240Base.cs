@@ -51,7 +51,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         #endregion Members
 
         #region Properties
-
+        /// <summary>
+        /// Controls the the enabing of 80v power to the machine.
+        /// </summary>
+        public IDigitalOutput SoftEnable { get; set; }
         public IDigitalOutput[] BuildVolumeLights { get; set; } = new IDigitalOutput[2];
 
         public IStatusItem<bool>[] BuildVolumeLightsStatus { get; } = new IStatusItem<bool>[2];

@@ -23,6 +23,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration
         public static string BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLightsConfig.json";
         public static string CALIBRATION_SENSOR_CONFIG = "CalibrationSensorConfig.json";
         public static string SWAP_PARAMS = "SwapParameters.json";
+        public static string MACHINE_SOFT_ENABLE_CONFIG = "MachineSoftEnableConfig.json";
 
 
 
