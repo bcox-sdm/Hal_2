@@ -30,6 +30,8 @@ namespace Essentium3D.HAL.Builder.Models
 
         private void DryerFan_OutputChanged(object sender, Support.Models.ValueChangeEventArgs<bool> e)
         {
+            throw new NotImplementedException($"JJF -- Need to map correct digital output in DryerFanSettings object ");
+
             DryerFanSettings.DigitalOutput.Set(e.Current);
         }
 
