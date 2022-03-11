@@ -26,7 +26,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         public Hse280iProduct()
         {
-            //DryerFan = CreateDryerFan().Start();
+            DryerFan = CreateDryerFan().Start();
         }
 
         #endregion Constructor
@@ -47,16 +47,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 
         private DryerFan CreateDryerFan()
         {
+            var production = new Cycle(new PeriodHigh(2500), new PeriodLow(10000), name: "Production");
+            var purge = new Cycle(new PeriodHigh(30000), new PeriodLow(10000), 1, "Purge");
+            var axis = DataManager.Instance.Controllers[0].AxesList[0];
+            var axisId = 0;
+
             var settings = new DryerFanSettings()
             {
-                TimingProfilesMs = new Dictionary<int, Cycle>()
-                {
-                    [0] = new Cycle(new PeriodHigh(10000), new PeriodLow(1000)) { Name = "Flush", MaxCount = 1 },
-                    [1] = new Cycle(new PeriodHigh(2500), new PeriodLow(10000)) { Name = "Production", },
-                },
-                DigitalOutput = new DigitalOutput(DataManager.Instance.Controllers[0].AxesList[0], 0),
+                TimingProfilesMs = new Dictionary<int, Cycle>() { [0] = purge, [1] = production },
+                FileName = $@"{DryerFanSettingsPath}\DryerFanSettings.json",
+                DigitalOutput = new DigitalOutput(axis, axisId),
                 Interval = TimeSpan.FromMilliseconds(10),
-                FileName = $@"",
             };
 
             return new DryerFan(settings);
@@ -65,5 +66,3 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
         #endregion Methods
     }
 }
-
-

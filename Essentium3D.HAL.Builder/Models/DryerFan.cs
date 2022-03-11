@@ -10,23 +10,40 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public class DryerFan : DigitalOutputController
     {
+        #region Properties
+
         public DryerFanSettings DryerFanSettings { get; private set; }
+
+        #endregion Properties
+
+        #region Constructor
 
         public DryerFan(DryerFanSettings settings) : base(settings, settings.Interval)
         {
             DryerFanSettings = settings ?? throw new Exception($"Settings cannot be null");
+            OutputChanged += DryerFan_OutputChanged;
         }
+
+        #endregion Constructor
+
+        #region Events
+
+        private void DryerFan_OutputChanged(object sender, Support.Models.ValueChangeEventArgs<bool> e)
+        {
+            DryerFanSettings.DigitalOutput.Set(e.Current);
+        }
+
+        #endregion Events
+
+        #region Methods
 
         public DryerFan Start()
         {
-            OutputChanged += (s, e) =>
-            {
-                DryerFanSettings.DigitalOutput.Set(e.Current);
-            };
-
             Start(false);
 
             return this;
         }
+        
+        #endregion Methods
     }
 }
