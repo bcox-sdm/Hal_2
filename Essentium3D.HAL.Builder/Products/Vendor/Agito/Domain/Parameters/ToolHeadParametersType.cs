@@ -85,7 +85,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
 
         [JsonProperty(Required = Required.Always)]
         public double[] BedYLimits { get; set; }
-        
+
+        [JsonProperty(Required = Required.Always)]
+        public double LoadToruqeThreshold { get; set; }
+
         /// <summary>
         /// Starting point per toolhead defined in X,Y,Z coordiantes
         /// </summary>

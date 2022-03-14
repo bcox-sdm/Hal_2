@@ -36,6 +36,10 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.Support.Interfaces;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Gcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Mcodes;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Mcodes.Blocking;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Tcodes;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 {
@@ -230,6 +234,84 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
             //Initialize CNC Axes
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+        }
+
+        /// <summary>
+        /// Create gcodes
+        /// </summary>
+        public override void CreateGcodes()
+        {
+            // Create base G/M/Tcodes
+            base.CreateGcodes();
+
+            // Create insances of machine specific gcode classes
+            Gcode12 G12 = new Gcode12();
+            Gcode27 G27 = new Gcode27();
+            // Add machine specific gcodes to dictionary
+            Codes.Add("G12", G12);
+            Codes.Add("G27", G27);
+            // Create instances of machine specific mcode classes  
+            Mcode140 M140 = new Mcode140();
+            Mcode141 M141 = new Mcode141();
+            Mcode142 M142 = new Mcode142();
+            Mcode190 M190 = new Mcode190();
+            Mcode191 M191 = new Mcode191();
+            Mcode192 M192 = new Mcode192();
+            Mcode255 M255 = new Mcode255();
+            Mcode420 M420 = new Mcode420();
+
+            // Add machine specific mcodes to dictionary
+            Codes.Add("M140", M140);
+            Codes.Add("M141", M141);
+            Codes.Add("M142", M142);
+            Codes.Add("M190", M190);
+            Codes.Add("M191", M191);
+            Codes.Add("M192", M192);
+            Codes.Add("M255", M255);
+            Codes.Add("M420", M420);
+
+            // ------- Create Tcodes --------------//
+            // Create insances of machine specific tcode classes
+            Tcode0 T0 = new Tcode0();
+            Tcode1 T1 = new Tcode1();
+            // Add machine specific mcodes to dictionary
+            Codes.Add("T0", T0);
+            Codes.Add("T1", T1);
+
+            // ----------- Peripheral Mcode register dictionary -----------// 
+            // Create the class structures to store registers
+            PeripheralRegister M140Reg = new PeripheralRegister();
+            PeripheralRegister M141Reg = new PeripheralRegister();
+            PeripheralRegister M142Reg = new PeripheralRegister();
+            PeripheralRegister M190Reg = new PeripheralRegister();
+            PeripheralRegister M191Reg = new PeripheralRegister();
+            PeripheralRegister M192Reg = new PeripheralRegister();
+            PeripheralRegister M255Reg = new PeripheralRegister();
+
+            // Store request and set registers. 
+            M140Reg.requestReg = M140.RequestReg;
+            M140Reg.setPointReg = M140.SetPointReg;
+            M141Reg.requestReg = M141.RequestReg;
+            M141Reg.setPointReg = M141.SetPointReg;
+            M142Reg.requestReg = M142.RequestReg;
+            M142Reg.setPointReg = M142.SetPointReg;
+            M190Reg.requestReg = M190.RequestReg;
+            M190Reg.setPointReg = M190.SetPointReg;
+            M191Reg.requestReg = M191.RequestReg;
+            M191Reg.setPointReg = M191.SetPointReg;
+            M192Reg.requestReg = M192.RequestReg;
+            M192Reg.setPointReg = M192.SetPointReg;
+            M255Reg.requestReg = M255.RequestReg;
+            M255Reg.setPointReg = M255.SetPointReg;
+
+            // Add registers to dictionary
+            PeripheralMcodeRegisters.Add(140, M140Reg);
+            PeripheralMcodeRegisters.Add(141, M141Reg);
+            PeripheralMcodeRegisters.Add(142, M142Reg);
+            PeripheralMcodeRegisters.Add(190, M190Reg);
+            PeripheralMcodeRegisters.Add(191, M191Reg);
+            PeripheralMcodeRegisters.Add(192, M192Reg);
+            PeripheralMcodeRegisters.Add(255, M255Reg);
         }
 
         public override void CreateToolHead()
@@ -2364,7 +2446,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
-        public override void SoftwarePowerEnable()
+        public void SoftwarePowerEnable()
         {
 
             SoftEnable.Set(true);
@@ -2526,7 +2608,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             server.SendTo(data, data.Length, SocketFlags.None, RemoteEndPoint);
         }
 
-        private void LoadUnloadAbort(int canister, HSE_ToolHeadID thID)
+        private void LoadUnloadAbort(Feeder canister, HSE_ToolHeadID thID)
         {
             UpdateCanisterState(canister, FeederState.Error);
 
@@ -2538,10 +2620,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         /// </summary>
         /// <param name="canister"></param>
         /// <param name="canState"></param>
-        private void UpdateCanisterState(int canister, FeederState canState)
+        private void UpdateCanisterState(Feeder canister, FeederState canState)
         {
-            // Canisters are not zero indexed so subtract 1. 
-            AutofilamentFeederParameters.FeederStates[canister-1] = canState;
+            AutofilamentFeederParameters.FeederStates[(int)canister] = canState;
 
             // serialize JSON directly to a file
             string autofilamentFeederConfigPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.AUTOFILAMENT_FEEDER_PARAMS}";
@@ -2550,32 +2631,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
         public void FeederMotionForPrintReadyCanister(FeederMotion feederMotion)
         {
-            // !!!!!!! You need to update the cleare core coe to use PUSH, PULL and STOP for input commands. !!!!!!!!!!!! - AlexiE
-            string clearCoreMsg = feederMotion.ToString();
-            //string clearCoreMsg = "";
-            //if (feederMotion == FeederMotion.PUSH)
-            //    clearCoreMsg = "L";
-            //else if (feederMotion == FeederMotion.PULL)
-            //    clearCoreMsg = "U";
-            //else if (feederMotion == FeederMotion.STOP)
-            //    clearCoreMsg = "ZeroVel";
+            string clearCoreMsg = Enum.GetName(typeof(FeederMotion), feederMotion);
 
             // Send active canister to clear core based on which canister has filamnet loaded to the head and which head is active. 
             if (ActiveToolHeadId == 0)
             {
-                if (AutofilamentFeederParameters.FeederStates[0] == FeederState.PrintReady)
-                    SendMessagetoClearCore("1");
-                else if (AutofilamentFeederParameters.FeederStates[1] == FeederState.PrintReady)
-                    SendMessagetoClearCore("2");
+                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
+                    SendMessagetoClearCore(Feeder.ONE.ToString());
+                else if (AutofilamentFeederParameters.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
+                    SendMessagetoClearCore(Feeder.TWO.ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
             if (ActiveToolHeadId == 1)
             {
-                if (AutofilamentFeederParameters.FeederStates[2] == FeederState.PrintReady)
-                    SendMessagetoClearCore("3");
-                else if (AutofilamentFeederParameters.FeederStates[3] == FeederState.PrintReady)
-                    SendMessagetoClearCore("4");
+                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
+                    SendMessagetoClearCore(Feeder.THREE.ToString());
+                else if (AutofilamentFeederParameters.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
+                    SendMessagetoClearCore(Feeder.FOUR.ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
@@ -2586,7 +2659,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
             SendMessagetoClearCore(clearCoreMsg); // Send motion command to canister.
         }
-        public override void ToolHeadExtrude(double velocity)
+        public void ToolHeadExtrude(double velocity)
         {
             CurrentToolHead.Extruder.SetPosition(0);
             if (ActiveToolHeadId == 1)
@@ -2597,7 +2670,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             // Command the grinder that has filament in the active head, to push up. 
             FeederMotionForPrintReadyCanister(FeederMotion.PUSH);
         }
-        public override void ToolHeadRetract(double velocity)
+        public void ToolHeadRetract(double velocity)
         {
             CurrentToolHead.Extruder.SetPosition(0);
             if (ActiveToolHeadId == 1)
@@ -2608,7 +2681,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             // Command the grinder that has filament in the active head, to pull down. 
             FeederMotionForPrintReadyCanister(FeederMotion.PULL);
         }
-        public override void ToolHeadStopExtruderPath()
+        public void ToolHeadStopExtruderPath()
         {
             CurrentToolHead.Extruder.Stop();
 
@@ -2619,16 +2692,16 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         /// Sends a push command to any print ready canister to
         /// make sure the last command to the canister was not a zero velocity command 
         /// </summary>
-        public override void PushPrintReadyCansiters()
+        public void PushPrintReadyCansiters()
         {
-            int feeder = 1;
+            int feeder = (int)Feeder.ONE;
             foreach(FeederState fs in AutofilamentFeederParameters.FeederStates) 
             {
                 if(fs ==FeederState.PrintReady)
                 {
                     SendMessagetoClearCore(feeder.ToString());
                     Thread.Sleep(5);
-                    SendMessagetoClearCore("L");
+                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
                     Thread.Sleep(5);
                 }
                 feeder++;
@@ -2640,27 +2713,24 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
         /// </summary>
         /// <param name="runOutSensorReleased"></param>
         /// <returns></returns>
-        public override bool InPrintSwap(string runOutSensorReleased)
+        public bool InPrintSwap(string runOutSensorReleased)
         {
             _mre.Set();
-            int canRunout;
-            if (runOutSensorReleased == "LSR_1")
-                canRunout = 1;
+            Feeder canRunout;
+            if (runOutSensorReleased == "LSR_0")
+                canRunout = Feeder.ONE;
+            else if (runOutSensorReleased == "LSR_1")
+                canRunout = Feeder.TWO;
             else if (runOutSensorReleased == "LSR_2")
-                canRunout = 2;
+                canRunout = Feeder.THREE;
             else if (runOutSensorReleased == "LSR_3")
-                canRunout = 3;
-            else if (runOutSensorReleased == "LSR_4")
-                canRunout = 4;
+                canRunout = Feeder.FOUR;
             else
             {
                 Logger.WriteLine("Invalid canister read from clear core.");
                 return false;
             }
             Console.WriteLine("At 1");
-            //product.PauseCNC();
-            //Thread.Sleep(2000); // wait 2 seconds to allow the cnc to get to the pause
-            // Wait for park to finish. 
             while (CurrentToolHead.IsInMotion)
             {
                 Console.WriteLine("In motion: " + CurrentToolHead.IsInMotion);
@@ -2671,37 +2741,22 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             bool isSwapSuccessful = FillamentSwap(canRunout);
             // Add wipe
             Console.WriteLine("At 6");
-            //product.UnPauseCNC();
 
             return isSwapSuccessful;
         }
-        public override bool FillamentSwap(int activeCanBeforeSwap)
+
+        public bool FillamentSwap(Feeder activeCanBeforeSwap)
         {
-            int loadCan;
+            Feeder loadFeeder;
             string loadingMaterial;
             string unLoadingMaterial;
-            if (activeCanBeforeSwap == 1)
+            if (activeCanBeforeSwap == Feeder.ONE)
             {
-                if (CanisterParameters.CanisterState2 == FeederState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.TWO] == FeederState.Preloaded)
                 {
-                    loadCan = 2;
-                    unLoadingMaterial = CanisterParameters.Can1_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can2_CurrentMaterial;
-                }
-
-                else
-                {
-                    Logger.WriteLine("The canister to load from is not in the preload state");
-                    return false;
-                }
-            }
-            else if (activeCanBeforeSwap == 2)
-            {
-                if (CanisterParameters.CanisterState1 == FeederState.Preloaded)
-                {
-                    loadCan = 1;
-                    unLoadingMaterial = CanisterParameters.Can2_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can1_CurrentMaterial;
+                    loadFeeder = Feeder.TWO;
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.ONE];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.TWO];
                 }
                 else
                 {
@@ -2709,13 +2764,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == 3)
+            else if (activeCanBeforeSwap == Feeder.TWO)
             {
-                if (CanisterParameters.CanisterState4 == FeederState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.ONE] == FeederState.Preloaded)
                 {
-                    loadCan = 4;
-                    unLoadingMaterial = CanisterParameters.Can3_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can4_CurrentMaterial;
+                    loadFeeder = Feeder.ONE;
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.TWO];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.ONE];
                 }
                 else
                 {
@@ -2723,13 +2778,27 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == 4)
+            else if (activeCanBeforeSwap == Feeder.THREE)
             {
-                if (CanisterParameters.CanisterState3 == FeederState.Preloaded)
+                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.FOUR] == FeederState.Preloaded)
                 {
-                    loadCan = 3;
-                    unLoadingMaterial = CanisterParameters.Can4_CurrentMaterial;
-                    loadingMaterial = CanisterParameters.Can3_CurrentMaterial;
+                    loadFeeder = Feeder.FOUR;
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.THREE];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.FOUR];
+                }
+                else
+                {
+                    Logger.WriteLine("The canister to load from is not in the preload state");
+                    return false;
+                }
+            }
+            else if (activeCanBeforeSwap == Feeder.FOUR)
+            {
+                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.THREE] == FeederState.Preloaded)
+                {
+                    loadFeeder = Feeder.THREE;
+                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.FOUR];
+                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.THREE];
                 }
                 else
                 {
@@ -2746,7 +2815,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             bool isCanUnloaded = CanisterUnload(activeCanBeforeSwap, loadingMaterial);
             if (isCanUnloaded)
             {
-                bool isCanLoaded = CanisterLoad(loadCan, unLoadingMaterial);
+                bool isCanLoaded = CanisterLoad(loadFeeder, unLoadingMaterial);
                 if (isCanLoaded)
                     return true;
             }
@@ -2758,12 +2827,14 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             return false;
         }
 
-        public override bool CanisterLoad(int canisterNum, string canisterMaterial)
+        public bool CanisterLoad(Feeder canisterNum, string canisterMaterial)
         {
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
+            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
             if (canisterMaterial == "None")
             {
-                Logger.WriteLine($"Canister {canisterNum} has no material selected.");
+                
+                Logger.WriteLine($"Canister {canisterName} has no material selected.");
                 return false;
             }
             try
@@ -2771,7 +2842,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 _mre.Set();
 
                 // Writes the active canister to the ClearCore. 
-                Logger.WriteLine("Sending Active canister " + canisterNum.ToString() + "To CleareCore");
+                Logger.WriteLine("Sending Active canister " + canisterName + "To CleareCore");
                 SendMessagetoClearCore(canisterNum.ToString());
 
                 double EPurgeVel = 5;
@@ -2780,12 +2851,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
                 // set head based on active canister
                 ToolHeadMode thMode = ToolHeadMode.PRINT_MODE;
-                if (canisterNum == 1 || canisterNum == 2)
+                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
                 {
                     thID = HSE_ToolHeadID.T0;
                     xPurge = 215;
                 }
-                else if (canisterNum == 3 || canisterNum == 4)
+                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
                 {
                     thID = HSE_ToolHeadID.T1;
                     xPurge = 268;
@@ -2797,8 +2868,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 }
 
                 // Set temp for hozzle
-                double loadTemp = UserParameters.Materials[canisterMaterial][(int)Material.LoadTemp];
-                ToolHeads[(int)thID].Heater.SetTemp(loadTemp);  //decimal.ToDouble(HozzleSetTemp.Value)
+                double loadTemp = UserParameters.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
+                ToolHeads[(int)thID].Heater.SetTemp(loadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
 
@@ -2843,12 +2914,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 }
 
                 // Send command to load filament to clearcore. 
-                SendMessagetoClearCore("L");
-
-                double ELoadVel = 5;//(double)extruderUpDown.Value; 
-                                    //Start running the E axis
+                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
+                                
                 ToolHeads[(int)thID].Extruder.Stop();
                 ToolHeads[(int)thID].Extruder.SetPosition(0);
+
+                //Start running the E axis
                 if (thID == HSE_ToolHeadID.T1)
                     ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
                 if (thID == HSE_ToolHeadID.T0)
@@ -2858,9 +2929,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 Stopwatch stopLoadWatch = new Stopwatch();
                 stopLoadWatch.Start();
 
-                double ECurrentThreshold = UserParameters.Materials[canisterMaterial][(int)Material.LoadTorqueThreshold]; //0.12;
+                double ECurrentThreshold = _currentToolhead.Configuration.LoadToruqeThreshold;
                 double ECurrentSmoothed = 0;
-                int maxTimeThreshold = ProductParameters.MaxTimeLoadSeconds;
+                int maxTimeThreshold = AutofilamentFeederParameters.MaxTimeLoadSeconds;
                 bool filamentLoaded = false;
                 int instancesToAverage = 10;
 
@@ -2870,7 +2941,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                     // Average the raw current read to avoid peaks.
                     for (int i = 0; i < instancesToAverage; i++)
                     {
-                        ECurrentSmoothed += Math.Abs(StatusHandler.ToolHeadStatusList[(int)thID].ECurrent.Value);
+                        ECurrentSmoothed += Math.Abs(ToolHeadStatusList[(int)thID].ECurrent.Value);
                         Thread.Sleep(5);
                         if (!_mre.WaitOne(100))
                         {
@@ -2900,11 +2971,10 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
                 ///////////// ----- Change this to a G12 ----------------//////////////////////
                 ///////////////////////////////////////////////////////////////////////////////
-                // If loaded set new temp and speed and start purge. TODO: figure out how we set purge temp/time/speed
                 if (filamentLoaded)
                 {
-                    int purgeTime = ProductParameters.LoadPurgeTimeSeconds;
-                    double purgeTemp = UserParameters.Materials[canisterMaterial][(int)Material.PurgeTemp];
+                    int purgeTime = AutofilamentFeederParameters.LoadPurgeTimeSeconds;
+                    double purgeTemp = UserParameters.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
                     ToolHeads[(int)thID].Heater.SetTemp(purgeTemp);
 
                     //Start running the E axis
@@ -2946,18 +3016,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
                 if (filamentLoaded)
                 {
-                    double standByTemp = UserParameters.StanbyTemp_H0;
-                    if ((int)thID == 1)
-                        standByTemp = UserParameters.StanbyTemp_H1;
-
-                    ToolHeads[(int)thID].Heater.SetTemp(standByTemp);
+                    ToolHeads[(int)thID].Heater.SetTemp(UserParameters.ToolheadStandbyTemps[_currentToolhead.GetId()]);
                     ToolHeads[(int)thID].Extruder.Stop();
                     return true;
                 }
                 else
                     return false;
-                // Set temp to standby and stop extruder axis. TODO: Put this in a FUNCTION and put in all the mreReset events!
-
             }
             catch (Exception ex)
             {
@@ -2967,12 +3031,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             }
         }
 
-        public override bool CanisterUnload(int canisterNum, string canisterMaterial)
+        public bool CanisterUnload(Feeder canisterNum, string canisterMaterial)
         {
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
+            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
             if (canisterMaterial == "None")
             {
-                Logger.WriteLine($"Canister {canisterNum} has no material selected.");
+                Logger.WriteLine($"Canister {canisterName} has no material selected.");
                 return false;
             }
 
@@ -2989,12 +3054,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 double yUnload = 383;
                 // set head based on active canister
                 ToolHeadMode thMode = ToolHeadMode.PRINT_MODE;
-                if (canisterNum == 1 || canisterNum == 2)
+                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
                 {
                     thID = HSE_ToolHeadID.T0;
                     xUnload = 215;
                 }
-                else if (canisterNum == 3 || canisterNum == 4)
+                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
                 {
                     thID = HSE_ToolHeadID.T1;
                     xUnload = 268;
@@ -3006,7 +3071,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = UserParameters.Materials[canisterMaterial][(int)Material.UnloadTemp];
+                double unloadTemp = UserParameters.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -3052,7 +3117,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
 
                 // Send unload command to clear core
-                SendMessagetoClearCore("U");
+                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PULL));
 
                 ToolHeads[(int)thID].Extruder.Stop();
                 ToolHeads[(int)thID].Extruder.SetPosition(0);
@@ -3065,7 +3130,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 Stopwatch stopWatch = new Stopwatch();
                 stopWatch.Start();
 
-                int maxTimeThreshold = ProductParameters.MaxTimeUnloadSeconds;
+                int maxTimeThreshold = AutofilamentFeederParameters.MaxTimeUnloadSeconds;
                 bool filamentUnloaded = false;
                 //int instancesToAverage = 10;
 
@@ -3096,12 +3161,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
                 }
 
-                // Set temp to standby and stop extruder axis. TODO: Put this in a FUNCTION and put in all the mreReset events!
-                double standByTemp = UserParameters.StanbyTemp_H0;
-                if ((int)thID == 1)
-                    standByTemp = UserParameters.StanbyTemp_H1;
-
-                ToolHeads[(int)thID].Heater.SetTemp(standByTemp);
+                ToolHeads[(int)thID].Heater.SetTemp(UserParameters.ToolheadStandbyTemps[_currentToolhead.GetId()]);
                 ToolHeads[(int)thID].Extruder.Stop();
 
                 if (!filamentUnloaded)
@@ -3120,15 +3180,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 return false;
             }
         }
-        public override void CanisterJogUpClick()
+        public void CanisterJogUpClick()
         {
             SendMessagetoClearCore("JogUpClick");
         }
-        public override void CanisterJogRelease()
+        public void CanisterJogRelease()
         {
             SendMessagetoClearCore("JogRelease");
         }
-        public override void CanisterJogDownClick()
+        public void CanisterJogDownClick()
         {
             SendMessagetoClearCore("JogDownClick");
         }
@@ -3230,35 +3290,35 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
 
                         if (_clearCoreMsg == "Feeder1_ReadyState")
                         {
-                            UpdateCanisterState(1, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder2_ReadyState")
                         {
-                            UpdateCanisterState(2, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder3_ReadyState")
                         {
-                            UpdateCanisterState(3, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder4_ReadyState")
                         {
-                            UpdateCanisterState(4, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder1_EmptyState")
                         {
-                            UpdateCanisterState(1, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder2_EmptyState")
                         {
-                            UpdateCanisterState(2, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder3_EmptyState")
                         {
-                            UpdateCanisterState(3, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder4_EmptyState")
                         {
-                            UpdateCanisterState(4, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
                         }
                         else if (clearCoreMessage == "H")
                         {

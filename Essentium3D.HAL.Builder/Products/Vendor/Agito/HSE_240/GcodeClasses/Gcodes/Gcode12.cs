@@ -23,10 +23,87 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Gco
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
         {
-            throw new NotImplementedException();
-        }
+            List<CNCSegment> result = new List<CNCSegment>();
+            GCodeUtilities gCodeUtilites = new GCodeUtilities();
 
-        //TODO: Consider moving to utility class
+            int wipeID = (int)(node.Arguments.ContainsKey('S') ? node.Arguments['S'] : 0);
+
+            if (conversionState.IsLastZMotion) //Check if last is Z Motion
+            {
+                //Recover Path Vector Parameters
+                result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                toolHeads[0]._x.ConvertToCounts(conversionState.CNCParameters.PathAcceleration),
+                                                                toolHeads[0]._x.ConvertToCounts(conversionState.CNCParameters.PathDeceleration),
+                                                                (JerkType)conversionState.CNCParameters.PathJerk));
+
+                conversionState.IsLastZMotion = false;
+            }
+
+
+            if (node.Arguments.ContainsKey('T')) // Specific head is selected
+            {
+                AgitoToolhead toolHead = toolHeads[(int)node.Arguments['T']];
+
+                Axis xAxis = toolHead._x;
+                Axis yAxis = toolHead._y;
+
+                WipeParameters wp = GetWipeParameters(wipeID, toolHead);
+
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
+                Register registerExtRatio = eAxis.CncRatio;
+                gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
+
+                foreach (double[] move in wp.wipeMoves)
+                {
+
+                    List<AxisMove> axisMotions = new List<AxisMove>();
+                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wp.wipePosition[0] + move[0]) });
+                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wp.wipePosition[1] + move[1]) });
+                    T1LinearMove newSegment = new T1LinearMove(axisMotions, xAxis.ConvertToCounts(wp.wipeFeedrate), xAxis.ConvertToCounts(wp.wipeFeedrate));
+                    result.Add(newSegment.GetSegment());
+                }
+            }
+            else // All Heads move
+            {
+                List<AgitoToolhead> tools = (from toolhead in toolHeads
+                                             select toolhead as AgitoToolhead).ToList();
+
+                WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
+                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
+                int wipeFeedrateCounts = ((Axis)tools[0].X).ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
+
+                for (int i = 0; i < tools[0].WipeMoves[WipeOptions.Blade].Count; ++i)
+                {
+                    List<AxisMove> axisMotions = new List<AxisMove>();
+
+                    foreach (AgitoToolhead toolHead in tools)
+                    {
+                        WipeParameters wp = GetWipeParameters(wipeID, toolHead);
+
+                        AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
+                        Register registerExtRatio = eAxis.CncRatio;
+                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
+                        Axis xAxis = toolHead._x;
+                        Axis yAxis = toolHead._y;
+
+                        double[] wipePosition = wp.wipePosition;
+                        double[] wipeMove = wp.wipeMoves[i];
+
+                        axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
+                        axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
+                    }
+
+                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
+                    result.Add(newSegment.GetSegment());
+                }
+            }
+            if (result.Count > 0)
+            {
+                result.Last().EndVelocity = 0;
+            }
+
+            return result;
+        }
         public class WipeParameters
         {
             public double[] wipePosition;
@@ -34,7 +111,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Gco
             public List<double[]> wipeMoves;
         }
 
-        //TODO: Consider movint to utility class
         public WipeParameters GetWipeParameters(int wipeID, AgitoToolhead toolHead)
         {
             WipeParameters wp = new WipeParameters();
@@ -66,7 +142,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Gco
             return wp;
         }
 
-        //TODO: Consider movint to utility class
         public List<CNCSegment> GenerateWipeSegments(int wipeID, List<AgitoToolhead> toolHeads)
         {
             List<CNCSegment> result = new List<CNCSegment>();

@@ -1,5 +1,5 @@
 {
-  "FeederState": [ 4, 4, 4, 4 ],
+  "FeederState": [ "NotLoaded", "NotLoaded", "NotLoaded", "NotLoaded" ],
   "FeederMaterial": [
     "None",
     "None",

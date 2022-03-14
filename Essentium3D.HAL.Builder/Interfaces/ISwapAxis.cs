@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         void SetSwapAxisParameters();
         void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode);
 
-        void StartDither();
+        void StartDither(HSE_ToolHeadID toolHeadID);
         void StopDither();
 
     }

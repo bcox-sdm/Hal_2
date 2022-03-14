@@ -127,7 +127,8 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers
         public const string DitherAmplitude            = "GUserParam[47]";
         public const string DitherWait                 = "GUserParam[48]";
 
-
+        public const string USER_Z_OFFSET = "AGenData[345]";  //From file: Controller0.Routines.pup2
+        public const string ACTIVE_TOOL_HEAD = "AGenData[346]";  //From file: Controller0.Routines.pup2 (Written in T0/T1 code)
         public const string ERR_MAP_SWAP_ACTIVE = "AGenData[348]";  //From file: Controller0.Routines.pup2 (Used in M420 Mcode)
         public const string ENABLE_TOPO = "AGenData[349]";  //From file: Controller0.Routines.pup2
         public const string ERRMAP_TOOLHEAD = "AGenData[350]";	//From file: Controller0.Routines.pup2 (Used in M420 Mcode)

@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses;
 
@@ -11,7 +11,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Mco
     {
         public Mcode190()
         {
-            throw new System.NotImplementedException();
+            GCodeUtilities gcu = new GCodeUtilities();
+
+            // Define request register.
+            RequestReg = gcu.GetRegisterIntFromString(Controller101_Registers.MCODE_REQUEST_BED);
+
+            // Define a dictionary of arguments for this Mcode and their corresponding setpoint registers. 
+            SetPointReg.Add('S', gcu.GetRegisterIntFromString(Controller101_Registers.MCODE_SETPOINT_BED));
         }
     }
 }

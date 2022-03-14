@@ -1,6 +1,6 @@
 ﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Registers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +16,13 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Mco
     {
         public Mcode142()
         {
-            throw new System.NotImplementedException();
+            GCodeUtilities gcu = new GCodeUtilities();
+
+            // Define request register.
+            RequestReg = gcu.GetRegisterIntFromString(Controller101_Registers.MCODE_REQUEST_IR2);
+
+            // Define a dictionary of arguments for this Mcode and their corresponding setpoint registers. 
+            SetPointReg.Add('S', gcu.GetRegisterIntFromString(Controller101_Registers.MCODE_SETPOINT_IR2));
         }
     }
 }
