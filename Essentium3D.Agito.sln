@@ -44,6 +44,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Agito.StateMach
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Support", "Essentium3D.Support\Essentium3D.Support.csproj", "{3106D38B-384D-4506-94A5-C3C9940118B6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse", "Essentium3D.Hse\Essentium3D.Hse.csproj", "{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse240", "Essentium3D.Hse240\Essentium3D.Hse240.csproj", "{49835E79-3C97-4A18-B851-FFAFE2BACF93}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse280", "Essentium3D.Hse280\Essentium3D.Hse280.csproj", "{9E057B10-2136-4BA2-9E84-9AB576C9429A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -94,6 +100,18 @@ Global
 		{3106D38B-384D-4506-94A5-C3C9940118B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3106D38B-384D-4506-94A5-C3C9940118B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3106D38B-384D-4506-94A5-C3C9940118B6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49835E79-3C97-4A18-B851-FFAFE2BACF93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49835E79-3C97-4A18-B851-FFAFE2BACF93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49835E79-3C97-4A18-B851-FFAFE2BACF93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49835E79-3C97-4A18-B851-FFAFE2BACF93}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9E057B10-2136-4BA2-9E84-9AB576C9429A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9E057B10-2136-4BA2-9E84-9AB576C9429A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9E057B10-2136-4BA2-9E84-9AB576C9429A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9E057B10-2136-4BA2-9E84-9AB576C9429A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
