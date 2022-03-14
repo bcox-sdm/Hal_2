@@ -18,13 +18,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Controllers\**" />
     <Compile Remove="Products\Vendor\Agito\EventHandler\**" />
     <Compile Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
-    <EmbeddedResource Remove="Controllers\**" />
     <EmbeddedResource Remove="Products\Vendor\Agito\EventHandler\**" />
     <EmbeddedResource Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
-    <None Remove="Controllers\**" />
     <None Remove="Products\Vendor\Agito\EventHandler\**" />
     <None Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
   </ItemGroup>

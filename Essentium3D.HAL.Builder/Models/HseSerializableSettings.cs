@@ -1,8 +1,8 @@
-﻿using Essentium3D.HAL.Builder.Models;
-using Essentium3D.Support.Models;
+﻿using Essentium3D.Support.Models;
+
 using Newtonsoft.Json;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
+namespace Essentium3D.HAL.Builder.Models
 {
     public class HseSerializableSettings : SerializableSettingsBase
     {

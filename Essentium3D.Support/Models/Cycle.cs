@@ -9,13 +9,12 @@ namespace Essentium3D.Support.Models
         public virtual string Name { get; set; } = "Cycle (i)";
         public virtual PeriodHigh High { get; set; }
         public virtual PeriodLow Low { get; set; }
-        public virtual int TestMatt { get; set; } = 100;
 
         #endregion Properties
 
         #region Constructor
 
-        public Cycle(PeriodHigh periodHigh, PeriodLow periodLow, int maxCount = int.MaxValue)
+        public Cycle(PeriodHigh periodHigh, PeriodLow periodLow, int maxCount = int.MaxValue, string name = null)
         {
             MaxCount = maxCount;
             High = periodHigh;
