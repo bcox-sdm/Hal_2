@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Settings;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Controllers;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {
@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
     {
         #region Properties
 
-        public DryerFan DryerFan { get; private set; }
+        public DryerFanController DryerFan { get; private set; }
 
         #endregion Properties    
 
@@ -45,7 +45,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
             throw new NotImplementedException();
         }
 
-        private DryerFan CreateDryerFan()
+        private DryerFanController CreateDryerFan()
         {
             var production = new Cycle(new PeriodHigh(2500), new PeriodLow(10000), name: "Production");
             var purge = new Cycle(new PeriodHigh(30000), new PeriodLow(10000), 1, "Purge");
@@ -60,7 +60,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
                 Interval = TimeSpan.FromMilliseconds(10),
             };
 
-            return new DryerFan(settings);
+            return new DryerFanController(settings);
         }
 
         #endregion Methods

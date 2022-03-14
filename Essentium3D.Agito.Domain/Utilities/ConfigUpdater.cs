@@ -1,5 +1,7 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
+
 using Newtonsoft.Json;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -70,7 +72,7 @@ namespace Essentium3D.Agito.Domain.Utilities
 
             var names = assembly.GetManifestResourceNames();
             string resourceName = assembly.GetManifestResourceNames()
-                .Single(str => str.EndsWith("."+Path.GetFileName(configurationPropertiesFile)));
+                .Single(str => str.EndsWith("." + Path.GetFileName(configurationPropertiesFile)));
             using (Stream stream = assembly.GetManifestResourceStream(resourceName))
             using (StreamReader reader = new StreamReader(stream ??
                                                           throw new InvalidOperationException(

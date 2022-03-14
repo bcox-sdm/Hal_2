@@ -1,7 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Interfaces;
+﻿using Essentium3D.Agito.Domain.Interfaces;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 

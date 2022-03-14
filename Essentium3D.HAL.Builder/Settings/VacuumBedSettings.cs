@@ -1,0 +1,15 @@
+﻿using Essentium3D.HAL.Builder.Models;
+
+namespace Essentium3D.HAL.Builder.Settings
+{
+    public class VacuumBedSettings : HseSerializableSettings
+    {
+        public virtual char VaccumBedPort { get; set; }
+
+        public virtual int VaccumBedOutput { get; set; }
+
+        public virtual char PressureSensorPort { get; set; }
+
+        public virtual int PressureSensorInput { get; set; }
+    }
+}

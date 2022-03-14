@@ -1,6 +1,8 @@
-﻿namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters
+﻿using Essentium3D.HAL.Builder.Models;
+
+namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedMappingParameterDefaults : HseSerializableSettings
+    public class BedMapSettings : HseSerializableSettings
     {
         /// <summary>
         /// Y Position reference for Bed Map Grid
@@ -56,26 +58,5 @@
         /// Default Z Speed for Mapping Routines
         /// </summary>
         public virtual double RoutineZSpeed { get; set; } = 30;
-
-        /// <summary>
-        /// Legacy support
-        /// </summary>
-        public BedMappingParametersType Convert()
-        {
-            return new BedMappingParametersType()
-            {
-                ZTopoDisipationPosition = ZTopoDisipationPosition,
-                ErrMapStartIndexes = ErrMapStartIndexes,
-                MappingGridStartY = MappingGridStartY,
-                MappingGridStartZ = MappingGridStartZ,
-                RoutineXYSpeed = RoutineXYSpeed,
-                RoutineZSpeed = RoutineZSpeed,
-                SafeDistance = SafeDistance,
-                IncrementX = IncrementX,
-                IncrementY = IncrementY,
-                GridNxM = GridNxM,
-                MinZ = MinZ,
-            };
-        }
     }
 }

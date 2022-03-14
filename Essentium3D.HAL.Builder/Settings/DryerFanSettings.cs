@@ -12,7 +12,8 @@ namespace Essentium3D.HAL.Builder.Settings
 {
     public class DryerFanSettings : DigitalOutputProfileSettings
     {
-        public DigitalOutput DigitalOutput { get; set; }
-        public TimeSpan Interval { get; set; }
+        public virtual DigitalOutput DigitalOutput { get; set; }
+
+        public virtual TimeSpan Interval { get; set; }
     }
 }

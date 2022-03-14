@@ -1,14 +1,15 @@
 ﻿using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Support.Controllers;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.HAL.Builder.Controllers
 {
-    public class DryerFan : DigitalOutputController
+    public class DryerFanController : DigitalOutputController
     {
         #region Properties
 
@@ -18,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Constructor
 
-        public DryerFan(DryerFanSettings settings) : base(settings, settings.Interval)
+        public DryerFanController(DryerFanSettings settings) : base(settings, settings.Interval)
         {
             DryerFanSettings = settings ?? throw new Exception($"Settings cannot be null");
             OutputChanged += DryerFan_OutputChanged;
@@ -39,13 +40,13 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Methods
 
-        public DryerFan Start()
+        public DryerFanController Start()
         {
             Start(false);
 
             return this;
         }
-        
+
         #endregion Methods
     }
 }

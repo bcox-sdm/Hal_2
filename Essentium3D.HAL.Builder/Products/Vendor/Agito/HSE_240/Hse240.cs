@@ -310,18 +310,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFilePaths.AXES_FOLDER}");
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths.FEATURES_FOLDER}");
 
-            {
-                // JJF -- Test defaults and derrived
-                // Note: Can use reflection to load all parameters automatically from a directory if we use fully qualified types in json settings.
-                // Note: Alternatively, we can use reflection and filter by all SerializableSettings type.
-
-                var bedMapFile = $"{ConfigFilePath}{HSEFileNames.BED_MAPPING_PARAMS}";
-
-                BedMappingParameters = HseSerializableSettings.Load<BedMappingParameterDefaults>(bedMapFile).Convert();
-                BedMappingParameters = HseSerializableSettings.Load<BedMappingParameters240>(bedMapFile).Convert();
-                BedMappingParameters = default(BedMappingParametersType);
-            }
-
             CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{ConfigFilePath}{HSEFileNames.CNC_PARAMS}");
             AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{ConfigFilePath}{HSEFilePaths.AGITO_FOLDER}{HSEFileNames.AGITO_PARAMS}"));
             UserParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{ConfigFilePath}{HSEFileNames.USER_PARAMS}"));
