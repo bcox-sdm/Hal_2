@@ -7,7 +7,7 @@ using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
+namespace Essentium3D.HAL.Builder.Models
 {
     public class AgitoSwapAxisStatus : ISwapAxisStatus  //QM-1021
     {
@@ -23,17 +23,17 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
         {
             //List<DigitalInput> touchSensors = ;
 
-            foreach(SwapToolHead swapHead in _swapController.SwapToolHeadList)
+            foreach (SwapToolHead swapHead in _swapController.SwapToolHeadList)
             {
-                TouchSensors.Add(new AgitoStatusItem<bool>(swapHead.TouchSensor.Axis, "DInPort", x => (x & (1 << swapHead.TouchSensor.InputNum - 1)) != 0));
+                TouchSensors.Add(new AgitoStatusItem<bool>(swapHead.TouchSensor.Axis, "DInPort", x => (x & 1 << swapHead.TouchSensor.InputNum - 1) != 0));
             }
-            
+
             // Creating agito status item.
             //foreach(DigitalInput touchSensor in touchSensors)
             //{
             //    TouchSensors.Add(new AgitoStatusItem<bool>(touchSensor.Axis, "DInPort", x => (x & (1 << touchSensor.InputNum - 1)) != 0));
             //}
-            
+
 
             List<IStatusItemBase> statusItems = new List<IStatusItemBase>
             {
@@ -41,7 +41,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
             };
 
             // Adding agito status item to the list.
-            foreach(IStatusItemBase touchSensor in TouchSensors)
+            foreach (IStatusItemBase touchSensor in TouchSensors)
             {
                 statusItems.Add(touchSensor);
             }

@@ -1,8 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
+using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking
 {

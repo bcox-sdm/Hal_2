@@ -1,5 +1,6 @@
 ﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis;
+using Essentium3D.HAL.Builder.Models;
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;

@@ -11,8 +11,6 @@ using System;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Domain.Utilities;
 using System.IO;
@@ -26,7 +24,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.HAL.Builder.Enumerations;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+namespace Essentium3D.HAL.Builder.Models
 {
     /// <summary>
     /// Use for methods that are common to multiple machines but not necessary for representing a generic FDM machine
@@ -79,7 +77,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         }
 
         public abstract TopoState GetTopoState();
-        
+
         public abstract void SetTopoState(TopoState state);
 
         #endregion Public

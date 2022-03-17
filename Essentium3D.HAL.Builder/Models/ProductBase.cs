@@ -3,20 +3,18 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using System;
 using System.IO;
 using System.Threading;
 using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+namespace Essentium3D.HAL.Builder.Models
 {
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
@@ -197,7 +195,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 var isHoming = false;
                 _toolHeads.ForEach(t => isHoming |= t.IsHoming);
-               
+
                 return isHoming;
             }
         }
@@ -208,7 +206,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
             {
                 var isHomeSuccessful = true;
                 _toolHeads.ForEach(t => isHomeSuccessful &= t.IsHomeSuccessful);
-                
+
                 return isHomeSuccessful;
             }
         }
@@ -258,7 +256,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 CreateStatus();
                 CreateGcodes();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 throw ex;
             }
@@ -410,9 +408,9 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
 
         public void GroupMoveRelative(MoveRelativeCommand distances)
         {
-            _currentToolhead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
-            _currentToolhead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? this.XYSpeed : distances.XYSpeed);
-            _currentToolhead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? this.ZSpeed : distances.ZSpeed);
+            _currentToolhead.X.MoveRelative(distances.X < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.X, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
+            _currentToolhead.Y.MoveRelative(distances.Y < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Y, distances.XYSpeed == 0 ? XYSpeed : distances.XYSpeed);
+            _currentToolhead.Z.MoveRelative(distances.Z < 0 ? Directions.NEGATIVE : Directions.POSITIVE, distances.Z, distances.ZSpeed == 0 ? ZSpeed : distances.ZSpeed);
         }
 
         public virtual void DisableAll()

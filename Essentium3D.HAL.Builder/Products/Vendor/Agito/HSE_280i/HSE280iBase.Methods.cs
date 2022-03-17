@@ -18,7 +18,6 @@ using System.Threading.Tasks;
 using System.Text;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Data;

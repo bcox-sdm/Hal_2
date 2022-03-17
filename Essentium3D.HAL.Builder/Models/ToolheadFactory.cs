@@ -1,13 +1,12 @@
 ﻿using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using System.IO;
 using Newtonsoft.Json;
 using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Data;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
+namespace Essentium3D.HAL.Builder.Models
 {
     public sealed class ToolheadFactory
     {

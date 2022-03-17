@@ -8,11 +8,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
+namespace Essentium3D.HAL.Builder.Models
 {
     public class AgitoHeater : Axis, IHeaterHSE
     {
-        public List<Register> Registers { get;  set; }
+        public List<Register> Registers { get; set; }
         public Messenger CncMessenger { get; set; }
 
         public Register Reg_TemperatureReference { get; internal set; }
@@ -22,11 +22,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         public Register Reg_MaxLimit { get; internal set; }
 
         public Register Reg_MinLimit { get; internal set; }
-        public Register Reg_Kp { get;  set; }
-        public Register Reg_Ki { get;  set; }
-        public Register Reg_Kd { get;  set; }
-        public Register Reg_FFW { get;  set; }
-        public Register Reg_TemperatureSetFlag { get; set;  }
+        public Register Reg_Kp { get; set; }
+        public Register Reg_Ki { get; set; }
+        public Register Reg_Kd { get; set; }
+        public Register Reg_FFW { get; set; }
+        public Register Reg_TemperatureSetFlag { get; set; }
         public double HomePosition { get; set; }
 
 
@@ -44,7 +44,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             Registers.Add(Reg_Kd);
             Registers.Add(Reg_FFW);
             Registers.Add(Reg_TemperatureSetFlag);
-            if ((Registers.Count == 0) || (Registers.FindAll(reg => reg == null).Any()))
+            if (Registers.Count == 0 || Registers.FindAll(reg => reg == null).Any())
             {
                 //TODO: Create Exception for product or HAL builder
                 throw new Exception("null element on extruder registers");
@@ -55,18 +55,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         {
             Registers = new List<Register>();
             HeaterID = heaterID;
-            this.ConFltMaskList = new List<ConFlt> { ConFlt.POS_ERROR_LIMIT, ConFlt.VEL_ERROR_LIMIT };
+            ConFltMaskList = new List<ConFlt> { ConFlt.POS_ERROR_LIMIT, ConFlt.VEL_ERROR_LIMIT };
         }
 
         public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger, HSE_HeaterID heaterID) : this(configuration, axisMessenger, heaterID)
         {
-            this.CncMessenger = cncMessenger;
+            CncMessenger = cncMessenger;
         }
 
         public void SetTemp(double temp)
         {
-            CncMessenger.SetRegister<int>(Reg_TemperatureReference.ToString(),
-                (int) (temp * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER));
+            CncMessenger.SetRegister(Reg_TemperatureReference.ToString(),
+                (int)(temp * AuxiliaryConstants.C_TO_MILLI_C_MULTIPLIER));
             CncMessenger.SetRegister(Reg_TemperatureSetFlag.ToString(), 1);
         }
 

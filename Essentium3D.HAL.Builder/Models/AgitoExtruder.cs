@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
+namespace Essentium3D.HAL.Builder.Models
 {
     public class AgitoExtruder : Axis, IExtruderHSE
     {
@@ -25,14 +25,15 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         private Queue<int> SavedRegisterValues;
         public double HomePosition { get; set; }
 
-        public double KValue {
+        public double KValue
+        {
             get
             {
-                return Messenger.GetRegister<double>(CncKValue.ToString()) / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER;
+                return Messenger.GetRegister<double>(CncKValue.ToString()) / AuxiliaryConstants.K_VALUE_MULTIPLIER;
             }
             set
             {
-                Messenger.SetRegister<double>(CncKValue.ToString(), value * AuxiliaryConstants.K_VALUE_MULTIPLIER);
+                Messenger.SetRegister(CncKValue.ToString(), value * AuxiliaryConstants.K_VALUE_MULTIPLIER);
             }
         }
 
@@ -47,7 +48,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
             Registers.Add(CncRatio);
             Registers.Add(CncKValue);
             Registers.Add(JamDetectionCounter);
-            if ((Registers.Count == 0) || (Registers.Any(t => t == null)))
+            if (Registers.Count == 0 || Registers.Any(t => t == null))
             {
                 //TODO: Create Exception for product or HAL builder
                 throw new Exception("null element on extruder registers");
@@ -64,7 +65,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
 
         public void SetPosition(double position)
         {
-            base.SetPosition(position, useEncoder: false);
+            SetPosition(position, useEncoder: false);
         }
 
         /// <summary>
@@ -89,18 +90,18 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes
         {
             foreach (Register r in Registers)
             {
-                Messenger.SetRegister<int>(r.ToString(), SavedRegisterValues.Dequeue());
+                Messenger.SetRegister(r.ToString(), SavedRegisterValues.Dequeue());
             }
             if (usePTP)
             {
-                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)ExtruderMotionModeType.PTP);
+                Messenger.SetRegister(CncMotionMode.ToString(), (int)ExtruderMotionModeType.PTP);
             }
             else
             {
-                Messenger.SetRegister<int>(CncMotionMode.ToString(), (int)ExtruderMotionModeType.SYNC);
+                Messenger.SetRegister(CncMotionMode.ToString(), (int)ExtruderMotionModeType.SYNC);
             }
         }
 
-        public void ResetJamCounter() => Messenger.SetRegister<int>(JamDetectionCounter.ToString(), 0);
+        public void ResetJamCounter() => Messenger.SetRegister(JamDetectionCounter.ToString(), 0);
     }
 }

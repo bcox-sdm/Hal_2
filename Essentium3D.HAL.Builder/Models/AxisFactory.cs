@@ -1,10 +1,10 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory.Interfaces;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using System.IO;
 using Newtonsoft.Json;
 using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.HAL.Builder.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
+namespace Essentium3D.HAL.Builder.Models
 {
     public sealed class AxisFactory : IFactory<Axis>
     {
@@ -24,7 +24,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
             {
                 return instance;
             }
-            
+
         }
         #endregion
 

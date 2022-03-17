@@ -1,11 +1,10 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Registers;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.Agito.Core;
+using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i
 {

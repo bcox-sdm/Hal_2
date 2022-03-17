@@ -4,7 +4,7 @@ using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Enumerations;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+namespace Essentium3D.HAL.Builder.Models
 {
     public abstract class HseProduct : ProductBase, IProduct
     {

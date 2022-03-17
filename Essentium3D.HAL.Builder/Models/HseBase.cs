@@ -22,9 +22,9 @@ using MathNet.Numerics.LinearAlgebra.Double;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
+namespace Essentium3D.HAL.Builder.Models
 {
     public abstract class HseBase : HseProduct, IHseBase
     {
@@ -204,7 +204,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
         public override void CreateStatus()
         {
             // Load Configuration 
-            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>(($"{ConfigFilePath}{HSEFileNames.STATUS_PARAMS}"));
+            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>($"{ConfigFilePath}{HSEFileNames.STATUS_PARAMS}");
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
@@ -219,7 +219,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}"));
+            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}");
 
             _alarmsMonitor = new AgitoMonitor(_messengers, eventParameters.EventRefreshPeriod);
 
@@ -373,11 +373,11 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito
                     return temp < Math.Max(100, standbyTemp);
                 }
 
-                return Math.Abs((setpoint - temp)) <= (setpoint * (percentThreshold / 100.0));
+                return Math.Abs(setpoint - temp) <= setpoint * (percentThreshold / 100.0);
             }
             else
             {
-                return temp > (setpoint * (100 - percentThreshold) / 100);
+                return temp > setpoint * (100 - percentThreshold) / 100;
             }
         }
 

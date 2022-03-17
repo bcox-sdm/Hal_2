@@ -22,7 +22,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
-using Essentium3D.HAL.Builder.Products.Agito.Vendor.Domain.Swap_Axis;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;

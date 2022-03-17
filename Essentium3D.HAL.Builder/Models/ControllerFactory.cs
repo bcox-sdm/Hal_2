@@ -4,7 +4,7 @@ using Essentium3D.HAL.Builder.Data;
 
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
+namespace Essentium3D.HAL.Builder.Models
 {
     public sealed class ControllerFactory
     {
@@ -24,12 +24,12 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
             {
                 return instance;
             }
-            
+
         }
         #endregion
 
 
-        public Controller Create(string configurationPropertiesFile,  List<Axis> axesList, Messenger messenger)
+        public Controller Create(string configurationPropertiesFile, List<Axis> axesList, Messenger messenger)
         {
             ControllerConfiguration configuration = ConfigurationFileManager.LoadConfigurationFile<ControllerConfiguration>(configurationPropertiesFile);
 

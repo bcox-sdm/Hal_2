@@ -2,13 +2,14 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
+namespace Essentium3D.HAL.Builder.Models
 {
 
     /// <summary>
@@ -31,56 +32,56 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Swap_Axis
         public int FastHome
         {
             get => Messenger.GetRegister<int>(_fastHome_Reg.ToString());
-            set => Messenger.SetRegister<int>(_fastHome_Reg.ToString(), value);
+            set => Messenger.SetRegister(_fastHome_Reg.ToString(), value);
         }
         public int SlowHome
         {
             get => Messenger.GetRegister<int>(_slowHome_Reg.ToString());
-            set => Messenger.SetRegister<int>(_slowHome_Reg.ToString(), value);
+            set => Messenger.SetRegister(_slowHome_Reg.ToString(), value);
         }
         public int SwapSpeed
         {
             get => Messenger.GetRegister<int>(_swapSpeed_Reg.ToString());
-            set => Messenger.SetRegister<int>(_swapSpeed_Reg.ToString(), value);
+            set => Messenger.SetRegister(_swapSpeed_Reg.ToString(), value);
         }
         public int T0ToReference
         {
             get => Messenger.GetRegister<int>(_T0ToReference_Reg.ToString());
-            set => Messenger.SetRegister<int>(_T0ToReference_Reg.ToString(), value);
+            set => Messenger.SetRegister(_T0ToReference_Reg.ToString(), value);
         }
         public int T1ToReference
         {
             get => Messenger.GetRegister<int>(_T1ToReference_Reg.ToString());
-            set => Messenger.SetRegister<int>(_T1ToReference_Reg.ToString(), value);
+            set => Messenger.SetRegister(_T1ToReference_Reg.ToString(), value);
         }
         public int ActiveHead
         {
             get => Messenger.GetRegister<int>(_ActiveHead_Reg.ToString());
-            set => Messenger.SetRegister<int>(_ActiveHead_Reg.ToString(), value);
+            set => Messenger.SetRegister(_ActiveHead_Reg.ToString(), value);
         }
         public int JamRecoverSpeed
         {
             get => Messenger.GetRegister<int>(_JamRecoverSpeed_Reg.ToString());
-            set => Messenger.SetRegister<int>(_JamRecoverSpeed_Reg.ToString(), value);
+            set => Messenger.SetRegister(_JamRecoverSpeed_Reg.ToString(), value);
         }
         public int T0_JamRecoverDistance
         {
             get => Messenger.GetRegister<int>(_T0_JamRecoverDistance_Reg.ToString());
-            set => Messenger.SetRegister<int>(_T0_JamRecoverDistance_Reg.ToString(), value);
+            set => Messenger.SetRegister(_T0_JamRecoverDistance_Reg.ToString(), value);
         }
         public int T1_JamRecoverDistance
         {
             get => Messenger.GetRegister<int>(_T1_JamRecoverDistance_Reg.ToString());
-            set => Messenger.SetRegister<int>(_T1_JamRecoverDistance_Reg.ToString(), value);
+            set => Messenger.SetRegister(_T1_JamRecoverDistance_Reg.ToString(), value);
         }
         #endregion Properties
 
         #region Constructor
-        public SwapAxis(PortId portId, Messenger messenger, List<SwapToolHead> swapToolHeads) : base( portId, messenger)
+        public SwapAxis(PortId portId, Messenger messenger, List<SwapToolHead> swapToolHeads) : base(portId, messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }
-        public SwapAxis(AxisConfiguration configuration, Messenger messenger, List<SwapToolHead> swapToolHeads) : base(configuration,messenger)
+        public SwapAxis(AxisConfiguration configuration, Messenger messenger, List<SwapToolHead> swapToolHeads) : base(configuration, messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }

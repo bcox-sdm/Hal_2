@@ -2,7 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.CNCAxes;
+using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.IOs;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;

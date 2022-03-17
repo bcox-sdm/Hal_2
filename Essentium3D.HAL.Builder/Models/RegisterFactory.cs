@@ -1,9 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Reflection;
 using System.Xml;
+
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
-namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
+namespace Essentium3D.HAL.Builder.Models
 {
     public class RegisterFactory
     {
@@ -30,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
             }
         }
         #endregion
-        
+
         public Register Create(string code)
         {
             return new Register(code);
@@ -63,7 +64,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.Factory
                 // IsLiteral determines if its value is written at  compile time and not changeable
                 // IsInitOnly determine if the field can be set in the body of the constructor
                 // For C# a field which is readonly keyword would have both true but a const field would have only IsLiteral equal to true
-                if (fieldInfo.IsLiteral && !fieldInfo.IsInitOnly) 
+                if (fieldInfo.IsLiteral && !fieldInfo.IsInitOnly)
                 {
                     string name = fieldInfo.Name;
                     string code = fieldInfo.GetValue(null) as string;
