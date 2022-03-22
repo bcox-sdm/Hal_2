@@ -1,7 +1,8 @@
 {
-  "TouchDistance_T0": 175,
-  "TouchDistance_T1": 175,
+  "TouchDistance_T0": 200,
+  "TouchDistance_T1": 200,
   "RefDistance_T0": -2400,
+  "RefDistance_T1": 2400,
   "DitherAmplitude": 0.45,
   "DitherRate": 20,
   "DitherWait": 5

@@ -253,7 +253,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             Mcode190 M190 = new Mcode190();
             Mcode191 M191 = new Mcode191();
             Mcode192 M192 = new Mcode192();
-            Mcode255 M255 = new Mcode255();
             Mcode420 M420 = new Mcode420();
 
             // Add machine specific mcodes to dictionary
@@ -263,7 +262,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             Codes.Add("M190", M190);
             Codes.Add("M191", M191);
             Codes.Add("M192", M192);
-            Codes.Add("M255", M255);
             Codes.Add("M420", M420);
 
             // ------- Create Tcodes --------------//
@@ -282,7 +280,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             PeripheralRegister M190Reg = new PeripheralRegister();
             PeripheralRegister M191Reg = new PeripheralRegister();
             PeripheralRegister M192Reg = new PeripheralRegister();
-            PeripheralRegister M255Reg = new PeripheralRegister();
 
             // Store request and set registers. 
             M140Reg.requestReg = M140.RequestReg;
@@ -297,8 +294,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             M191Reg.setPointReg = M191.SetPointReg;
             M192Reg.requestReg = M192.RequestReg;
             M192Reg.setPointReg = M192.SetPointReg;
-            M255Reg.requestReg = M255.RequestReg;
-            M255Reg.setPointReg = M255.SetPointReg;
 
             // Add registers to dictionary
             PeripheralMcodeRegisters.Add(140, M140Reg);
@@ -307,7 +302,6 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
             PeripheralMcodeRegisters.Add(190, M190Reg);
             PeripheralMcodeRegisters.Add(191, M191Reg);
             PeripheralMcodeRegisters.Add(192, M192Reg);
-            PeripheralMcodeRegisters.Add(255, M255Reg);
         }
 
         public override void CreateToolHead()
@@ -2852,7 +2846,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 }
 
                 // Set temp for hozzle
-                double loadTemp = UserParameters.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
+                double loadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(loadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -2958,7 +2952,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 if (filamentLoaded)
                 {
                     int purgeTime = AutofilamentFeederParameters.LoadPurgeTimeSeconds;
-                    double purgeTemp = UserParameters.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
+                    double purgeTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
                     ToolHeads[(int)thID].Heater.SetTemp(purgeTemp);
 
                     //Start running the E axis
@@ -3055,7 +3049,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = UserParameters.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
+                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 

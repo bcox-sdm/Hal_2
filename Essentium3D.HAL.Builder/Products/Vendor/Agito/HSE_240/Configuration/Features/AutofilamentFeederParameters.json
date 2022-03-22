@@ -1,9 +1,17 @@
 {
-  "FeederState": [ "NotLoaded", "NotLoaded", "NotLoaded", "NotLoaded" ],
-  "FeederMaterial": [
+  "FeederStates": [
+    "NotLoaded",
+    "NotLoaded",
+    "NotLoaded",
+    "NotLoaded"
+  ],
+  "FeederMaterials": [
     "None",
     "None",
     "None",
     "None"
-  ]
-  }
+  ],
+  "MaxTimeLoadSeconds": 60,
+  "MaxTimeUnloadSeconds": 60,
+  "LoadPurgeTimeSeconds": 25
+}

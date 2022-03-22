@@ -9,6 +9,7 @@ namespace Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.GcodeClasses.Mco
     /// </summary>
     public class Mcode255 : McodeRequestSet
     {
+        // Meant for flash fuse, which does not yet exist on the 240 (may some day).
         public Mcode255()
         {
             throw new System.NotImplementedException();
