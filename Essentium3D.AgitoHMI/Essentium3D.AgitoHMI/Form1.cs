@@ -20,8 +20,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
@@ -43,7 +41,7 @@ namespace Essentium3D.AgitoHMI
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
-        private string _autofilamentFeederParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.AUTOFILAMENT_FEEDER_PARAMS}";
+        private string _autofilamentFeederParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
 
         public class FormTextWriter : TextWriter
@@ -1322,7 +1320,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            string machineParamsPath = $"{HSEFilePaths.ESSENTIUM_FOLDER}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.CALIBRATION_PARAMS}";
+            string machineParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.CALIBRATION_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationParameters, Formatting.Indented));
         }
 

@@ -1,28 +1,18 @@
 ﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Status;
 using System;
 using System.Threading;
 using System.Text;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Gcodes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes.Blocking;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter.BaseGcodeClasses.Mcodes;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
 using MathNet.Numerics.LinearAlgebra;
 using System.IO;
 using MathNet.Numerics.LinearAlgebra.Double;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.GcodeConverter;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -204,7 +194,7 @@ namespace Essentium3D.HAL.Builder.Models
         public override void CreateStatus()
         {
             // Load Configuration 
-            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>($"{ConfigFilePath}{HSEFileNames.STATUS_PARAMS}");
+            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
@@ -219,7 +209,7 @@ namespace Essentium3D.HAL.Builder.Models
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>($"{ConfigFilePath}{HSEFileNames.EVENT_PARAMS}");
+            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}");
 
             _alarmsMonitor = new AgitoMonitor(_messengers, eventParameters.EventRefreshPeriod);
 
@@ -405,7 +395,7 @@ namespace Essentium3D.HAL.Builder.Models
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"Firmware needs to be upgraded to " + HSEVersions.MIN_FW_VERSION.ToString()));
+                        $"Firmware needs to be upgraded to {DataManager.Instance.MinFwVersion}"));
                     Logger.WriteLine("Firmware Version: Older than expected or error parsing version");
                 }
                 else
@@ -423,7 +413,7 @@ namespace Essentium3D.HAL.Builder.Models
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"UP version needs to be upgraded to " + HSEVersions.MIN_UP_VERSION.ToString()));
+                        $"UP version needs to be upgraded to {DataManager.Instance.MinUpVersion}"));
                     Logger.WriteLine("User Program Version: Older than expected or error parsing version");
                 }
                 else

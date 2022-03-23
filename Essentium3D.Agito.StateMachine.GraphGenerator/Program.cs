@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 using Essentium3D.Agito.StateMachine.Process;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.Agito.StateMachine.GraphGenerator
 {

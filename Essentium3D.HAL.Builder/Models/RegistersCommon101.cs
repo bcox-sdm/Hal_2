@@ -53,6 +53,9 @@
         public string EXTRUDER_TARGET_E0 { get; } = "DUserParam[1]";    //From file: controller101.cnc_extruder.pup2
         public string PART_FAN_T0_ENABLE { get; } = "DUserParam[20]";   //From file: controller101.fancontrol.pup2
         public string PART_FAN_T1_ENABLE { get; } = "GUserParam[20]";     //From file: controller101.fancontrol.pup2
+        public string ERR_MAP_SWAP_ACTIVE { get; } = "AGenData[348]";  //From file: Controller0.Routines.pup2 (Used in M420 Mcode)
+        public string ENABLE_TOPO { get; } = "AGenData[349]";  //From file: Controller0.Routines.pup2
+        public string ERRMAP_TOOLHEAD { get; } = "AGenData[350]";	//From file: Controller0.Routines.pup2 (Used in M420 Mcode)
 
         #endregion Properties
     }

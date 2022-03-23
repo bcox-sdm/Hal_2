@@ -11,7 +11,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
+using Essentium3D.HAL.Builder.Models;
 using Essentium3D.ModelLibrary.Printer.Client;
 
 using Stateless;

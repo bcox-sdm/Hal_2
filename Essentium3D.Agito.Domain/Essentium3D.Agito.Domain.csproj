@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Essentium3D.Agito.ErrorHandler\Essentium3D.Agito.ErrorHandler.csproj" />
+    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj" />
   </ItemGroup>
 
   <ItemGroup>

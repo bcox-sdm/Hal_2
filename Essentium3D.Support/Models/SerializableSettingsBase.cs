@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
+using Newtonsoft.Json.Converters;
 
 namespace Essentium3D.Support.Models
 {
@@ -17,7 +18,7 @@ namespace Essentium3D.Support.Models
 
         protected static JsonSerializerSettings JsonConverterSettings { get; set; } = GetDefaultJsonSettings();
 
-        public string FileName { get; set; }
+        public virtual string FileName { get; set; }
 
         #endregion Properties
 
@@ -69,7 +70,7 @@ namespace Essentium3D.Support.Models
         {
             return new JsonSerializerSettings
             {
-                Converters = new JsonConverter[] { new Newtonsoft.Json.Converters.StringEnumConverter(), },
+                Converters = new JsonConverter[] { new StringEnumConverter(), },
                 TypeNameHandling = TypeNameHandling.None,
             };
         }

@@ -9,9 +9,6 @@ using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Alarms;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
@@ -26,11 +23,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using Newtonsoft.Json.Linq;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
 using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -1144,7 +1140,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.CurrentToolHead.Configuration.TriggerDistance = Distance;
 
             // serialize JSON directly to a file
-            string toolheadParamsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFilePaths.AGITO_FOLDER}T{(int)_product.ActiveToolHeadId}.json";
+            string toolheadParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFilePaths280.AGITO_FOLDER}T{(int)_product.ActiveToolHeadId}.json";
             File.WriteAllText(toolheadParamsPath, JsonConvert.SerializeObject(_product.CurrentToolHead.Configuration, Formatting.Indented));
         }
 
@@ -1278,11 +1274,11 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.BedMappingParameters.ZTopoDisipationPosition = value;
 
             // serialize JSON directly to a file
-            string paramsPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
+            string paramsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
             File.WriteAllText(paramsPath, JsonConvert.SerializeObject(_product.BedMappingParameters, Formatting.Indented));
 
             // serialize JSON directly to a file
-            string configPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.CONFIG_FOLDER}{HSEFileNames.BED_MAPPING_PARAMS}";
+            string configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
 
             BedMappingParametersType config = JsonConvert.DeserializeObject<BedMappingParametersType>(File.ReadAllText(configPath));
 
@@ -1297,7 +1293,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num = (int)(value * 10000);
 
             // serialize JSON directly to a file
-            string configPath = $"{HSEFilePaths.CONFIG_BASE_PATH}{HSEFilePaths.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames.TOOLHEAD_0 : HSEFileNames.TOOLHEAD_1)}";
+            string configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames280.TOOLHEAD_0 : HSEFileNames280.TOOLHEAD_1)}";
 
             ToolHeadParametersType toolHeadConfig = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText(configPath));
 

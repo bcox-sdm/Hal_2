@@ -209,8 +209,4 @@
     </None>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Products\Vendor\Agito\Domain\Swap_Axis\" />
-  </ItemGroup>
-
 </Project>

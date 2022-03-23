@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
 using System.IO;
 using Newtonsoft.Json;
 using Essentium3D.Agito.Core;

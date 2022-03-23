@@ -1,7 +1,8 @@
 ﻿using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Peripherals;
+using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Support.Models;
 using Essentium3D.Support.Settings;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

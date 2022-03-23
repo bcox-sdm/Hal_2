@@ -1,9 +1,6 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_240.Configuration;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.HSE_280i.Configuration;
 
 using System;
 using System.Collections.Generic;
@@ -24,10 +21,22 @@ namespace Essentium3D.HAL.Builder.Data
         #region Properties
 
         public static DataManager Instance { get; } = new DataManager();
-        
+
         public bool Is240Product => _product is Hse240Product ? true : false;
 
         public List<Controller> Controllers => Product.Controllers;
+
+        public Version MinFwVersion => Is240Product ? HSEVersions240.MIN_FW_VERSION : HSEVersions280.MIN_FW_VERSION;
+
+        public Version MinUpVersion => Is240Product ? HSEVersions240.MIN_UP_VERSION : HSEVersions280.MIN_UP_VERSION;
+
+        public Registers240 Registers240 { get; } = new Registers240();
+        
+        public Registers280 Registers280 { get; } = new Registers280();
+
+        public RegistersCommon101 Registers101 { get; } = new RegistersCommon101();
+        
+        public RegistersCommon103 Registers103 { get; } = new RegistersCommon103();
 
         private HseProduct Product => GetProductOrThrow();
 
@@ -53,8 +62,8 @@ namespace Essentium3D.HAL.Builder.Data
 
         public List<int> CompareFirmwareVersions()
         {
-            var firmwareVersion280 = Products.Vendor.Agito.HSE_280i.Configuration.HSEVersions.MIN_FW_VERSION;
-            var firmwareVersion240 = Products.Vendor.Agito.HSE_240.Configuration.HSEVersions.MIN_FW_VERSION;
+            var firmwareVersion280 = HSEVersions280.MIN_FW_VERSION;
+            var firmwareVersion240 = HSEVersions240.MIN_FW_VERSION;
             var minFirmwareVersion = Is240Product ? firmwareVersion240 : firmwareVersion280;
             var versions = new List<int>();
 
