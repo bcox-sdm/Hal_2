@@ -31,5 +31,14 @@
     [ 0, -10 ],
     [ 0, 10 ]
   ],
-  "MappingXStart": 215
+  "MappingXStart": 215,
+  "MaxExtruderErrorMMDefault": 0.0,
+  "MaxExtruderErrorMMPrinting": 0.0,
+  "Hozzle_CTE_Num": 0,
+  "Hozzle_CTE_Den": 1,
+  "TriggerDistance": 0.0,
+  "BedXLimits": [ 0.0, 0.0, 0.0 ],
+  "BedYLimits": [ 0.0, 0.0, 0.0 ],
+  "LoadToruqeThreshold": 0.35,
+  "CalibrationStartPoints": [ 0.0, 0.0, 0.0 ]
 }

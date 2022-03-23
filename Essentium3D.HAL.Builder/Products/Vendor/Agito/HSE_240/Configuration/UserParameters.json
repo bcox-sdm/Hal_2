@@ -13,14 +13,5 @@
   "BellowParkTimer": 300000,
   "BypassOpenDoorZPrimeCheck": false,
   "DefaultTextEditor": "notepad.exe",
-  "WaitForCooldownOnResume": false,
-  "Materials": {
-    "None": [ 100, 100, 100 ],
-    "TPU": [ 250, 260, 260],
-    "PCTG": [ 270, 280, 280 ],
-    "HTN": [ 300, 320, 330 ],
-    "HTNCF": [ 260, 285, 300 ],
-    "S10": [ 245, 245, 245],
-    "ULTEM": [ 360, 370, 370]
-  }
+  "WaitForCooldownOnResume": false
 }
