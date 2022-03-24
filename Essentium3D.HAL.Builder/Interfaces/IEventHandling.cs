@@ -1,6 +1,6 @@
 ﻿using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Settings;
 
 using System;
 using System.Collections.Generic;
@@ -18,20 +18,20 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         List<IControllerAlarm> ControllerAlarmList { get; }
 
-        EventParametersType EventParameters { get; set; }
+        EventSettings EventParameters { get; set; }
 
         HSE_Events Events { get; set; }
-        
+
         HSE_Events DisableEvents { get; set; }
-        
+
         string Location { get; set; }
-        
+
         string EventMessage { get; set; }
 
         string ReportVendorSpecificError();
-        
+
         void OnCriticalErrorEvent(HAL_EventArgs args);
-        
+
         void OnNonCriticalErrorEvent(HAL_EventArgs args);
     }
 }

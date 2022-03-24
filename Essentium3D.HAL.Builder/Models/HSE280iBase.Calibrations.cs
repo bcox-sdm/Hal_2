@@ -1,24 +1,24 @@
-﻿using System;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Algorithms.BedLeveling;
+using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
+
+using MathNet.Numerics.LinearAlgebra;
+using MathNet.Numerics.LinearAlgebra.Double;
+
 using Newtonsoft.Json;
+
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
-using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary;
 using System.Numerics;
-using Essentium3D.Algorithms.BedLeveling;
-using MathNet.Numerics.LinearAlgebra;
-using MathNet.Numerics.LinearAlgebra.Double;
-using Essentium3D.HAL.Builder.Data;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -1285,7 +1285,7 @@ namespace Essentium3D.HAL.Builder.Models
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            BedMapResultsType currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultsType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
+            var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -2086,7 +2086,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public void ReloadCalibrationConfig()
         {
-            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.CALIBRATION_PARAMS}"));
+            CalibrationParameters = JsonConvert.DeserializeObject<CalibrationSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.CALIBRATION_PARAMS}"));
         }
 
         /// <summary>
@@ -2094,8 +2094,8 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public void ReloadBedParameters()
         {
-            BedParameters = JsonConvert.DeserializeObject<BedParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
-            SyncBedParameters = JsonConvert.DeserializeObject<SyncBedParametersType>(File.ReadAllText($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
+            BedParameters = JsonConvert.DeserializeObject<BedSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
+            SyncBedParameters = JsonConvert.DeserializeObject<SyncBedSettings>(File.ReadAllText($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
         }
 
         /// <summary>
@@ -2103,7 +2103,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public void ReloadOffsets()
         {
-            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}");
+            var toolHeadConfig = HseSerializableSettings.Load<ToolHeadSettings>($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}");
             _toolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
 
@@ -2116,7 +2116,7 @@ namespace Essentium3D.HAL.Builder.Models
             // serialize JSON directly to a file
             string configPath = $"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}";
 
-            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            var toolHeadConfig = HseSerializableSettings.Load<ToolHeadSettings>(configPath);
 
             toolHeadConfig.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, toolHeadConfig.Offsets[3] };
 
@@ -2133,7 +2133,7 @@ namespace Essentium3D.HAL.Builder.Models
             // serialize JSON directly to a file
             string configPath = $"{ConfigFilePath}{HSEFileNames280.TOOLHEAD_N(toolhead)}";
 
-            ToolHeadParametersType config = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            var config = HseSerializableSettings.Load<ToolHeadSettings>(configPath);
 
             config.CalibrationStartPoints[0] = center.Item1;
             config.CalibrationStartPoints[1] = center.Item2;
@@ -2151,7 +2151,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             string configPath = $"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}T{toolhead}.json";
 
-            ToolHeadParametersType toolHeadParameters = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            var toolHeadParameters = HseSerializableSettings.Load<ToolHeadSettings>(configPath);
 
             Console.WriteLine(configPath);
 

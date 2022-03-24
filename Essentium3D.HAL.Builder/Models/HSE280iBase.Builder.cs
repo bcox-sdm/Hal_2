@@ -1,17 +1,11 @@
-﻿using System;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Newtonsoft.Json;
+using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Builder.Settings;
+
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
-using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -142,13 +136,13 @@ namespace Essentium3D.HAL.Builder.Models
         public override void CreatePeripherals()
         {
             //Configure Calibration Sensor
-            CalibrationSensorConfigType calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfigType>(($"{featuresPath}{HSEFileNames280.CALIBRATION_SENSOR_CONFIG}"));
+            var calSensorConfig = HseSerializableSettings.Load<CalibrationSensorSettings>(($"{featuresPath}{HSEFileNames280.CALIBRATION_SENSOR_CONFIG}"));
 
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
-            BuildVolumeLightsConfigType bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfigType>(($"{featuresPath}{HSEFileNames280.BUILD_VOLUME_LIGHTS_CONFIG}"));
+            var bvLightsConfig = HseSerializableSettings.Load<BuildVolumeLightSettings>(($"{featuresPath}{HSEFileNames280.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
@@ -157,7 +151,7 @@ namespace Essentium3D.HAL.Builder.Models
             BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             // Configure Vacuum Bed
-            VacuumBedConfigType vacuumConfig = ConfigurationFileManager.LoadConfigurationFile<VacuumBedConfigType>(($"{featuresPath}{HSEFileNames280.VACUUM_BED_CONFIG}"));
+            var vacuumConfig =HseSerializableSettings.Load<VacuumBedSettings>(($"{featuresPath}{HSEFileNames280.VACUUM_BED_CONFIG}"));
 
             Axis vacuumBedPort = Controller101Axes.First(a => a.PortIdChar == vacuumConfig.VaccumBedPort);
             VacuumBed = new DigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);
@@ -174,17 +168,17 @@ namespace Essentium3D.HAL.Builder.Models
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFilePaths280.AXES_FOLDER}");
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths280.FEATURES_FOLDER}");
 
-            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{ConfigFilePath}{HSEFileNames280.CNC_PARAMS}");
-            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
-            UserParameters =  ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(($"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}"));
-            CalibrationParameters =  ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>(($"{featuresPath}{HSEFileNames280.CALIBRATION_PARAMS}"));
-            BedMappingParameters =  ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));
-            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>(($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
-            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
-            BedLevelPoints = ConfigurationFileManager.LoadConfigurationFile<BedLevelPointsType>(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
-            BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>(($"{featuresPath}{HSEFileNames280.BEAST_MODE_PARAMS}"));
-            SyncBedParameters = ConfigurationFileManager.LoadConfigurationFile<SyncBedParametersType>(($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
-            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>(($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}"));
+            CNCParameters =HseSerializableSettings.Load<CncSettings>($"{ConfigFilePath}{HSEFileNames280.CNC_PARAMS}");
+            AgitoParameters =HseSerializableSettings.Load<AgitoSettings>(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
+            UserParameters =HseSerializableSettings.Load<UserSettings>(($"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}"));
+            CalibrationParameters =HseSerializableSettings.Load<CalibrationSettings>(($"{featuresPath}{HSEFileNames280.CALIBRATION_PARAMS}"));
+            BedMappingParameters =HseSerializableSettings.Load<BedMapSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));
+            BedParameters =HseSerializableSettings.Load<BedSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
+            BedMapResults =HseSerializableSettings.Load<BedMapResultSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
+            BedLevelPoints =HseSerializableSettings.Load<BedLevelPointSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
+            BeastModeParameters =HseSerializableSettings.Load<BeastModeSettings>(($"{featuresPath}{HSEFileNames280.BEAST_MODE_PARAMS}"));
+            SyncBedParameters =HseSerializableSettings.Load<SyncBedSettings>(($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
+            EventParameters =HseSerializableSettings.Load<EventSettings>(($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}"));
         }
 
         /// <summary>
@@ -237,7 +231,7 @@ namespace Essentium3D.HAL.Builder.Models
             Codes.Add("M192", M192);
             Codes.Add("M255", M255);
             Codes.Add("M420", M420);
-            
+
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
             Tcode0_280 T0 = new Tcode0_280();

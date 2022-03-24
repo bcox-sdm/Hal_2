@@ -1,12 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Data;
-
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.HAL.Builder.Models
+﻿namespace Essentium3D.HAL.Builder.Models
 {
     /// <summary>
     /// Sets IR1 Temp

@@ -1,25 +1,8 @@
-﻿using Essentium3D.Agito;
-using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Core;
-using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Enumerations;
+
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain.Utilities;
-using System.IO;
-using Newtonsoft.Json;
-using System.Net.Sockets;
-using System.Net;
-using System.Diagnostics;
-using Essentium3D.Agito.Domain.Interfaces;
-using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.HAL.Builder.Models
 {

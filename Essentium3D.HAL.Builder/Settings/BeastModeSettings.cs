@@ -7,10 +7,10 @@ namespace Essentium3D.HAL.Builder.Settings
     /// </summary>
     public class BeastModeSettings : HseSerializableSettings
     {
-        public virtual  bool EnableBeastModeExtrusion { get; set; }
+        public virtual bool EnableBeastModeExtrusion { get; set; } = true;
 
-        public virtual  int JamCounterThreshold { get; set; }
+        public virtual int JamCounterThreshold { get; set; } = 8;
 
-        public virtual  int JamTimePeriod { get; set; }
+        public virtual int JamTimePeriod { get; set; } = 12000;
     }
 }

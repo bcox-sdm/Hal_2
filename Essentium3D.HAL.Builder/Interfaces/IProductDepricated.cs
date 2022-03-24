@@ -1,9 +1,4 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using System.Threading;
-using Essentium3D.Agito.Core;
-using MathNet.Numerics.LinearAlgebra;
 using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.HAL.Builder.Interfaces

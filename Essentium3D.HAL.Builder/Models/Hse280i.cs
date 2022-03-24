@@ -1,16 +1,12 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
+﻿using Essentium3D.HAL.Builder.Controllers;
+using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Support.Controllers;
-using Essentium3D.Support.Extensions;
+using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Support.Models;
-using Essentium3D.Support.Settings;
+
 using System;
 using System.Collections.Generic;
-using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Settings;
-using Essentium3D.HAL.Builder.Controllers;
-using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.HAL.Builder.Models
 {

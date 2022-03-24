@@ -1,9 +1,6 @@
-﻿using System;
+﻿using Essentium3D.HAL.Builder.Interfaces;
+
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Models
 {

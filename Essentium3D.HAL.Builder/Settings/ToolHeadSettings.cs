@@ -5,30 +5,6 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class ToolHead280T0Settings : ToolHeadSettings
-    {
-        public override int Id { get; set; } = 0;
-        public override int TouchSensorInputNum { get; set; } = 0;
-    }
-    
-    public class ToolHead280T1Settings : ToolHeadSettings
-    {
-        public override int Id { get; set; } = 1;
-        public override int TouchSensorInputNum { get; set; } = 0;
-    }
-    
-    public class ToolHead240T0Settings : ToolHeadSettings
-    {
-        public override int Id { get; set; } = 0;
-        public override int TouchSensorInputNum { get; set; } = 9;
-    }
-   
-    public class ToolHead240T1Settings : ToolHeadSettings
-    {
-        public override int Id { get; set; } = 1;
-        public override int TouchSensorInputNum { get; set; } = 10;
-    }
-
     public class ToolHeadSettings : HseSerializableSettings
     {
         public virtual int Id { get; set; }
@@ -87,5 +63,8 @@ namespace Essentium3D.HAL.Builder.Settings
         /// Starting point per toolhead defined in X,Y,Z coordiantes
         /// </summary>
         public virtual double[] CalibrationStartPoints { get; set; }
+
+        // JJF -- All toolheads have this now?
+        public double LoadToruqeThreshold { get; set; }
     }
 }

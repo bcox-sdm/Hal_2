@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Settings;
+
 using Newtonsoft.Json;
+
 using System.IO;
 using System.Threading;
-using System;
-using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -25,13 +25,13 @@ namespace Essentium3D.HAL.Builder.Models
             // Retract
             if (retractExtruder)
             {
-                double eSpeed = ToolHeads[0].ParkParameters[parkOption][(int) ParkArgs.ESpeed];
+                double eSpeed = ToolHeads[0].ParkParameters[parkOption][(int)ParkArgs.ESpeed];
                 ToolHeads[0].Extruder.MoveRelative(Directions.NEGATIVE,
-                    CurrentToolHead.ParkParameters[parkOption][(int) ParkArgs.E], eSpeed);
+                    CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
 
-                eSpeed = ToolHeads[1].ParkParameters[parkOption][(int) ParkArgs.ESpeed];
+                eSpeed = ToolHeads[1].ParkParameters[parkOption][(int)ParkArgs.ESpeed];
                 ToolHeads[1].Extruder.MoveRelative(Directions.NEGATIVE,
-                    CurrentToolHead.ParkParameters[parkOption][(int) ParkArgs.E], eSpeed);
+                    CurrentToolHead.ParkParameters[parkOption][(int)ParkArgs.E], eSpeed);
             }
 
             // Move Bed Down
@@ -134,7 +134,7 @@ namespace Essentium3D.HAL.Builder.Models
                     X1.SetPositionLimits(_toolHeads[1].BedXLimits[0], _toolHeads[1].BedXLimits[1]);
                     break;
             }
-           
+
         }
 
         public override void BedHomeRoughTouch()
@@ -269,7 +269,7 @@ namespace Essentium3D.HAL.Builder.Models
             SetFullBed(-1);
 
             // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences.
-            if(toolHead > 0)
+            if (toolHead > 0)
                 Z0.SetPositionLimits(BedParameters.MinLimit - 2, BedParameters.MaxLimit);
 
             Logger.WriteLine($"Moving Z down:{BedMappingParameters.SafeDistance}");
@@ -361,7 +361,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             foreach (var toolhead in _toolHeads)
             {
-                ToolHeadParametersType toolheadParams = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}T{(int)toolhead.ID}.json"));
+                var toolheadParams = JsonConvert.DeserializeObject<ToolHeadSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}T{(int)toolhead.ID}.json"));
                 toolhead.TriggerDistance = toolheadParams.TriggerDistance;
             }
         }

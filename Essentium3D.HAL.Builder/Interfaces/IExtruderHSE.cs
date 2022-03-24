@@ -1,16 +1,9 @@
-﻿using Essentium3D.Agito.Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Essentium3D.HAL.Builder.Interfaces
+﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IExtruderHSE : IAxisHSE
     {
         double KValue { get; set; }
-         // For future Exturder only functions
+        // For future Exturder only functions
     }
 }
 

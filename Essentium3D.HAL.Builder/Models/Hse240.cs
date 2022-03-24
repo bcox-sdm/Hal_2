@@ -1,31 +1,32 @@
-﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using System.Collections.Generic;
-using System.Linq;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
+
+using MathNet.Numerics.LinearAlgebra;
+using MathNet.Numerics.LinearAlgebra.Double;
+
+using Newtonsoft.Json;
+
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.Agito.Domain.Utilities;
-using System.IO;
-using Newtonsoft.Json;
-using System.Net.Sockets;
-using System.Net;
-using System.Diagnostics;
-using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary;
-using MathNet.Numerics.LinearAlgebra;
-using MathNet.Numerics.LinearAlgebra.Double;
-using System.Reflection;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters.Features;
-using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.Support.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -75,14 +76,14 @@ namespace Essentium3D.HAL.Builder.Models
         #region Properties
 
         // Filament Swap Peripheral
-        public AutofilamentFeederParametersType AutofilamentFeederParameters { get; internal set; }
-        public FilamentSwapParametersType FilamentSwapParameters { get; internal set; }
+        public AutoFilamentFeederSettings AutofilamentFeederParameters { get; internal set; }
+        public FilamentSwapSettings FilamentSwapParameters { get; internal set; }
 
         // Swap Axis Peripheral
-        public SwapParametersType SwapParameters { get; internal set; }
+        public SwapSettings SwapParameters { get; internal set; }
         public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
-        public MachineSoftEnableConfigType MachineSoftEnableConfig { get; internal set; }
+        public SoftEnableSettings MachineSoftEnableConfig { get; internal set; }
 
         protected SwapAxis SwapAxis { get; set; }
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
@@ -129,7 +130,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public string ClearCoreMessage => GetClearCoreMessage();
 
-        public CalibrationParametersType CalibrationParameters { get; set; }
+        public CalibrationSettings CalibrationParameters { get; set; }
 
         public Registers240 Registers240 { get; } = new Registers240();
 
@@ -358,13 +359,13 @@ namespace Essentium3D.HAL.Builder.Models
             McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
 
             //Configure Calibration Sensor
-            CalibrationSensorConfigType calSensorConfig = ConfigurationFileManager.LoadConfigurationFile<CalibrationSensorConfigType>($"{featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
+            var calSensorConfig = CalibrationSensorSettings.Load<CalibrationSensorSettings>($"{featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
 
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
-            BuildVolumeLightsConfigType bvLightsConfig = ConfigurationFileManager.LoadConfigurationFile<BuildVolumeLightsConfigType>($"{featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
+            var bvLightsConfig = BuildVolumeLightSettings.Load<BuildVolumeLightSettings>($"{featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
@@ -386,22 +387,22 @@ namespace Essentium3D.HAL.Builder.Models
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}");
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePathCommon.FEATURES_FOLDER}");
 
-            CNCParameters = ConfigurationFileManager.LoadConfigurationFile<CNCParametersType>($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}");
-            AgitoParameters = ConfigurationFileManager.LoadConfigurationFile<AgitoParametersType>($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}");
-            UserParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}");
-            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
-            CalibrationParameters = ConfigurationFileManager.LoadConfigurationFile<CalibrationParametersType>($"{featuresPath}{HSEFileNames240.CALIBRATION_PARAMS}");
-            BedMappingParameters = ConfigurationFileManager.LoadConfigurationFile<BedMappingParametersType>($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}");
-            BedParameters = ConfigurationFileManager.LoadConfigurationFile<BedParametersType>($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}");
-            BedMapResults = ConfigurationFileManager.LoadConfigurationFile<BedMapResultsType>($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}");
-            BeastModeParameters = ConfigurationFileManager.LoadConfigurationFile<BeastModeParametersType>($"{featuresPath}{HSEFileNames240.BEAST_MODE_PARAMS}");
-            EventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
+            CNCParameters = HseSerializableSettings.Load<CncSettings>($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}");
+            AgitoParameters = HseSerializableSettings.Load<AgitoSettings>($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}");
+            UserParameters = HseSerializableSettings.Load<UserSettings>($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}");
+            EventParameters = HseSerializableSettings.Load<EventSettings>($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
+            CalibrationParameters = HseSerializableSettings.Load<CalibrationSettings>($"{featuresPath}{HSEFileNames240.CALIBRATION_PARAMS}");
+            BedMappingParameters = HseSerializableSettings.Load<BedMapSettings>($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}");
+            BedParameters = HseSerializableSettings.Load<BedSettings>($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}");
+            BedMapResults = HseSerializableSettings.Load<BedMapResultSettings>($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}");
+            BeastModeParameters = HseSerializableSettings.Load<BeastModeSettings>($"{featuresPath}{HSEFileNames240.BEAST_MODE_PARAMS}");
+            EventParameters = HseSerializableSettings.Load<EventSettings>($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
 
             // HSE 240 Specific
-            AutofilamentFeederParameters = ConfigurationFileManager.LoadConfigurationFile<AutofilamentFeederParametersType>($"{featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}");
-            FilamentSwapParameters = ConfigurationFileManager.LoadConfigurationFile<FilamentSwapParametersType>($"{featuresPath}{HSEFileNames240.FILAMENT_PARAMS}");
-            SwapParameters = ConfigurationFileManager.LoadConfigurationFile<SwapParametersType>($"{featuresPath}{HSEFileNames240.SWAP_PARAMS}");
-            MachineSoftEnableConfig = ConfigurationFileManager.LoadConfigurationFile<MachineSoftEnableConfigType>($"{featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}");
+            AutofilamentFeederParameters = HseSerializableSettings.Load<AutoFilamentFeederSettings>($"{featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}");
+            FilamentSwapParameters = HseSerializableSettings.Load<FilamentSwapSettings>($"{featuresPath}{HSEFileNames240.FILAMENT_PARAMS}");
+            SwapParameters = HseSerializableSettings.Load<SwapSettings>($"{featuresPath}{HSEFileNames240.SWAP_PARAMS}");
+            MachineSoftEnableConfig = HseSerializableSettings.Load<SoftEnableSettings>($"{featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}");
         }
 
         #endregion Build
@@ -769,7 +770,7 @@ namespace Essentium3D.HAL.Builder.Models
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            BedMapResultsType currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultsType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}"));
+            var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}"));
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -1185,7 +1186,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             string configPath = $"{ConfigFilePath}{HSEFileNames240.TOOLHEAD_N(toolhead)}";
 
-            ToolHeadParametersType toolHeadParameters = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            var toolHeadParameters = HseSerializableSettings.Load<ToolHeadSettings>(configPath);
 
             Console.WriteLine(configPath);
 
@@ -1203,7 +1204,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             string configPath = $"{ConfigFilePath}{HSEFileNames240.TOOLHEAD_N(toolhead)}";
 
-            ToolHeadParametersType config = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            var config = HseSerializableSettings.Load<ToolHeadSettings>(configPath);
 
             config.CalibrationStartPoints[0] = center.Item1;
             config.CalibrationStartPoints[1] = center.Item2;
@@ -2016,7 +2017,7 @@ namespace Essentium3D.HAL.Builder.Models
         public void SaveOffsets((double, double, double) offsets)
         {
             var configPath = $"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_1}";
-            var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            var toolHeadConfig = HseSerializableSettings.Load<ToolHeadSettings>(configPath);
 
             toolHeadConfig.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, toolHeadConfig.Offsets[3] };
 
@@ -2076,7 +2077,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void ReloadOffsets()
         {
-            var toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_1}");
+            var toolHeadConfig = HseSerializableSettings.Load<ToolHeadSettings>($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_1}");
 
             _toolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
@@ -3303,7 +3304,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         private void ReloadBedParameters()
         {
-            BedParameters = JsonConvert.DeserializeObject<BedParametersType>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}"));
+            BedParameters = JsonConvert.DeserializeObject<BedSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}"));
         }
 
         public void StartDither(HSE_ToolHeadID toolHeadID)

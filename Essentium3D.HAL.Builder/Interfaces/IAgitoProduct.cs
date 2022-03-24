@@ -1,10 +1,5 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
@@ -27,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns></returns>
         string ReportPrintProgress();
 
-        AgitoParametersType AgitoParameters { get; }
+        AgitoSettings AgitoParameters { get; }
         /// <summary>
         /// Returns string reporting the extruder registers needed to troubleshoot Essentium Function on Agito Controllers
         /// </summary>

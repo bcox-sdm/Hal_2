@@ -1,13 +1,10 @@
-﻿using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
-using System.Collections.Generic;
-using System.Linq;
-using System;
-using Essentium3D.Agito.Domain.Utilities;
-using System.Configuration;
 using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Interfaces;
+
+using System;
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {

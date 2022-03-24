@@ -2,8 +2,6 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Models;
 
-using Newtonsoft.Json;
-
 using System;
 using System.IO;
 

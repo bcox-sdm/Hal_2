@@ -1,5 +1,4 @@
-﻿using System;
-using Essentium3D.HAL.Builder.Data;
+﻿using Essentium3D.HAL.Builder.Data;
 
 namespace Essentium3D.HAL.Builder.Models
 {

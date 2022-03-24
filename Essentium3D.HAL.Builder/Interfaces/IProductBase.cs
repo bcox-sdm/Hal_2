@@ -1,10 +1,6 @@
-﻿using System.Collections.Generic;
-using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using System.Threading;
-using Essentium3D.Agito.Core;
-using MathNet.Numerics.LinearAlgebra;
+﻿using Essentium3D.HAL.Builder.Settings;
+
+using System.Collections.Generic;
 
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
@@ -35,22 +31,22 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
-        CNCParametersType CNCParameters { get; set; }
+        CncSettings CNCParameters { get; set; }
 
         /// <summary>
         /// AgitoParameters
         /// </summary>
-        AgitoParametersType AgitoParameters { get; }
+        AgitoSettings AgitoParameters { get; }
 
         /// <summary>
         /// UserParameters
         /// </summary>
-        UserParametersType UserParameters { get; set; }
+        UserSettings UserParameters { get; set; }
 
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
-        BedParametersType BedParameters { get; set; }
+        BedSettings BedParameters { get; set; }
 
         /// <summary>
         /// Returns the index of the current active toolhead

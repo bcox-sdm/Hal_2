@@ -1,18 +1,15 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using System.Collections.Generic;
-using System.Linq;
-using System;
-using System.Threading;
-using System.Text;
-using MathNet.Numerics.LinearAlgebra;
-using System.IO;
-using MathNet.Numerics.LinearAlgebra.Double;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -41,7 +38,7 @@ namespace Essentium3D.HAL.Builder.Models
         private bool _latchCritialError;
         protected List<Messenger> _messengers;
         protected List<Controller> _controllers;
-        protected BeastModeParametersType BeastModeParameters;
+        protected BeastModeSettings BeastModeParameters;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
@@ -55,7 +52,7 @@ namespace Essentium3D.HAL.Builder.Models
         public abstract string ConfigFilePath { get; }
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
-        public EventParametersType EventParameters { get; set; }
+        public EventSettings EventParameters { get; set; }
         public HSE_Events Events { get; set; }
         public HSE_Events DisableEvents { get; set; }
         public string Location { get; set; }
@@ -194,7 +191,7 @@ namespace Essentium3D.HAL.Builder.Models
         public override void CreateStatus()
         {
             // Load Configuration 
-            var statusParameters = ConfigurationFileManager.LoadConfigurationFile<StatusParametersType>($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
+            var statusParameters = HseSerializableSettings.Load<StatusSettings>($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
@@ -209,7 +206,7 @@ namespace Essentium3D.HAL.Builder.Models
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            EventParametersType eventParameters = ConfigurationFileManager.LoadConfigurationFile<EventParametersType>($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}");
+            var eventParameters = HseSerializableSettings.Load<EventSettings>($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}");
 
             _alarmsMonitor = new AgitoMonitor(_messengers, eventParameters.EventRefreshPeriod);
 

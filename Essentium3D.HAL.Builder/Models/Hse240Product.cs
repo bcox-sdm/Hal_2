@@ -4,8 +4,9 @@ using Essentium3D.HAL.Builder.Controllers;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Support.Models;
-using System.Collections.Generic;
+
 using System;
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {

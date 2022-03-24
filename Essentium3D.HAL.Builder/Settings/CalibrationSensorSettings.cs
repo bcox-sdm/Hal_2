@@ -4,8 +4,8 @@ namespace Essentium3D.HAL.Builder.Settings
 {
     public class CalibrationSensorSettings : HseSerializableSettings
     {
-        public virtual char CalibrationSensorPort { get; set; }
+        public virtual char CalibrationSensorPort { get; set; } = 'C';
 
-        public virtual int CalibrationSensorInput { get; set; }
+        public virtual int CalibrationSensorInput { get; set; } = 5;
     }
 }

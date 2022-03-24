@@ -1,7 +1,7 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
+
 using System.Collections.Generic;
-using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.HAL.Builder.Models
 {

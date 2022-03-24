@@ -1,9 +1,0 @@
-{
-  "MinZ": 1.5,
-  "FlatNumberOfPoints": 70,
-  "FlatIncrement": 0.1,
-  "FlatButtonDiameter": 3.0,
-  "SafeDistance": 25.0,
-  "RoutineXYSpeed": 700.0,
-  "RoutineZSpeed": 30.0
-}

@@ -1,8 +1,8 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -12,8 +12,8 @@ namespace Essentium3D.HAL.Builder.Models
 
         public string FileDirectory { get; set; }
         public string FileName { get; set; }
-        public BedMappingParametersType BedMappingParameters { get; set; }
-        public BedMapResultsType BedMapResults { get; set; }
+        public BedMapSettings BedMappingParameters { get; set; }
+        public BedMapResultSettings BedMapResults { get; set; }
 
         public abstract double PrintProgress { get; }
         public abstract TopoState TopoEnable { get; set; }

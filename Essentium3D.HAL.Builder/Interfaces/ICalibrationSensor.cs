@@ -1,6 +1,4 @@
-﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.Support.Interfaces;
+﻿using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
@@ -15,7 +13,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Monitoring variable
         /// </summary>
-        IStatusItem<bool> CalibrationSensorStatus { get;}
+        IStatusItem<bool> CalibrationSensorStatus { get; }
 
     }
 }

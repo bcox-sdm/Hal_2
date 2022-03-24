@@ -1,17 +1,16 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Settings;
 
-using System;
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
     public sealed class ConversionState
     {
-        public CNCParametersType CNCParameters { get; internal set; }
-        public BedParametersType BedParameters { get; internal set; }
+        public CncSettings CNCParameters { get; internal set; }
+        public BedSettings BedParameters { get; internal set; }
 
         public ConversionState()
         {
@@ -27,9 +26,9 @@ namespace Essentium3D.HAL.Builder.Models
         public double MirrorModeCenter { get; set; }
         public int[] LastPosition = new int[(int)PortId.Last];
 
-        public void InitializeParameters(CNCParametersType cncParameters, BedParametersType bedParameters)
+        public void InitializeParameters(CncSettings cncParameters, BedSettings bedParameters)
         {
-            CNCParameters = new CNCParametersType
+            CNCParameters = new CncSettings
             {
                 AgitoInternalFeedRateOverride = cncParameters.AgitoInternalFeedRateOverride,
                 PathAcceleration = cncParameters.PathAcceleration,

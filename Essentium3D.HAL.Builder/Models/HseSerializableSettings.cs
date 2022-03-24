@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Support.Models;
-using Newtonsoft.Json.Converters;
+
 using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 namespace Essentium3D.HAL.Builder.Models
 {

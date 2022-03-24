@@ -1,12 +1,13 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Domain.Enums;
 using Essentium3D.Gnode;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -21,15 +22,15 @@ namespace Essentium3D.HAL.Builder.Models
         private List<CNCSegment> _segmentBuffer { get; }
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
-        private readonly CNCParametersType _cncParameters;
-        private readonly BedParametersType _bedParameters;
+        private readonly CncSettings _cncParameters;
+        private readonly BedSettings _bedParameters;
         private readonly List<AgitoToolhead> _toolheads;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
         private readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolhead> toolheads, CncSettings cncParameters, BedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);

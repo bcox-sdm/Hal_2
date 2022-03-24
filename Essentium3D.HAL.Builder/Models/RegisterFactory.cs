@@ -1,8 +1,7 @@
-﻿using System.Collections.Generic;
-using System.Reflection;
-using System.Xml;
+﻿using Essentium3D.Agito.Domain;
 
-using Essentium3D.Agito.Domain;
+using System.Collections.Generic;
+using System.Reflection;
 namespace Essentium3D.HAL.Builder.Models
 {
     public class RegisterFactory

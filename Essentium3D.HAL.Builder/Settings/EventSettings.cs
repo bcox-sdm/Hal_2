@@ -1,11 +1,5 @@
 ﻿using Essentium3D.HAL.Builder.Models;
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Essentium3D.HAL.Builder.Settings
 {
     /// <summary>
@@ -13,10 +7,10 @@ namespace Essentium3D.HAL.Builder.Settings
     /// </summary>
     public class EventSettings : HseSerializableSettings
     {
-        public virtual int EventRefreshPeriod { get; set; }
+        public virtual int EventRefreshPeriod { get; set; } = 100;
 
-        public virtual bool EnableVersionCheck { get; set; }
+        public virtual bool EnableVersionCheck { get; set; } = true;
 
-        public virtual double TimeOut_ResetPrograms { get; set; }
+        public virtual double TimeOut_ResetPrograms { get; set; } = 8000;
     }
 }

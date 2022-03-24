@@ -15,7 +15,7 @@ namespace Essentium3D.HAL.Builder.Settings
         public virtual double MappingGridStartZ { get; set; } = 3;
 
         /// <summary>
-        /// Delta X distance to generate sampling grid [User units]
+        /// Delta X distance to generate sampling grid [User units].
         /// </summary>
         public virtual double IncrementX { get; set; } = 70;
 

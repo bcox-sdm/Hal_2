@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface ISwapAxisStatus: IStatus
+    public interface ISwapAxisStatus : IStatus
     {
         List<IStatusItem<bool>> TouchSensors { get; }
     }

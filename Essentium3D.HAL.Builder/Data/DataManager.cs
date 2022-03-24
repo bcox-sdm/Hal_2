@@ -1,12 +1,8 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Models;
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Data
 {
@@ -31,11 +27,11 @@ namespace Essentium3D.HAL.Builder.Data
         public Version MinUpVersion => Is240Product ? HSEVersions240.MIN_UP_VERSION : HSEVersions280.MIN_UP_VERSION;
 
         public Registers240 Registers240 { get; } = new Registers240();
-        
+
         public Registers280 Registers280 { get; } = new Registers280();
 
         public RegistersCommon101 Registers101 { get; } = new RegistersCommon101();
-        
+
         public RegistersCommon103 Registers103 { get; } = new RegistersCommon103();
 
         private HseProduct Product => GetProductOrThrow();

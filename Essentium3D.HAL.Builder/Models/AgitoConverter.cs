@@ -1,16 +1,17 @@
-﻿using Essentium3D.Agito.Core.Segments;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Gnode;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
-using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -22,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Models
         private ConversionState _conversionState = new ConversionState();
         private Dictionary<string, ICode> _Codes = new Dictionary<string, ICode>();
 
-        public AgitoConverter(List<AgitoToolhead> toolHeads, CNCParametersType cncParameters, BedParametersType bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
+        public AgitoConverter(List<AgitoToolhead> toolHeads, CncSettings cncParameters, BedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);

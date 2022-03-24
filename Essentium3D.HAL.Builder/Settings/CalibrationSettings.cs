@@ -7,36 +7,36 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.
         /// </summary>
-        public virtual double MinZ { get; set; }
+        public virtual double MinZ { get; set; } = 1.5;
 
         /// <summary>
         /// Number of probes
         /// </summary>
-        public virtual int FlatNumberOfPoints { get; set; }
+        public virtual int FlatNumberOfPoints { get; set; } = 70;
 
         /// <summary>
         /// Distance between individual probes
         /// </summary>
-        public virtual double FlatIncrement { get; set; }
+        public virtual double FlatIncrement { get; set; } = 0.1;
 
         /// <summary>
         /// Diameter of Flat Button
         /// </summary>
-        public virtual double FlatButtonDiameter { get; set; }
+        public virtual double FlatButtonDiameter { get; set; } = 3;
 
         /// <summary>
         /// Safe distance before starting Calibration routine
         /// </summary>
-        public virtual double SafeDistance { get; set; }
+        public virtual double SafeDistance { get; set; } = 25;
 
         /// <summary>
         /// Default XY Speed for Calibration routine
         /// </summary>
-        public virtual double RoutineXYSpeed { get; set; }
+        public virtual double RoutineXYSpeed { get; set; } = 700;
 
         /// <summary>
         /// Default Z Speed for Calibration routine
         /// </summary>
-        public virtual double RoutineZSpeed { get; set; }
+        public virtual double RoutineZSpeed { get; set; } = 30;
     }
 }

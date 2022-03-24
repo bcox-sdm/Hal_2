@@ -2,9 +2,8 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.Support.Interfaces;
-
+using Essentium3D.HAL.Builder.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,9 +57,9 @@ namespace Essentium3D.HAL.Builder.Models
         public double MappingXStart { get; set; }
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
-        public ToolHeadParametersType Configuration { get; set; }
+        public ToolHeadSettings Configuration { get; set; }
 
-        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadParametersType toolHeadConfig)
+        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, ToolHeadSettings toolHeadConfig)
         {
             Configuration = toolHeadConfig;
             _x = axes.First(axis => (axis as AgitoMainAxis).ID == HSE_AxisID.X0 || (axis as AgitoMainAxis).ID == HSE_AxisID.X1) as AgitoMainAxis;

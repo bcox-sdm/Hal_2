@@ -1,14 +1,13 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using System.IO;
 using System.Threading;
-using Newtonsoft.Json;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -56,22 +55,22 @@ namespace Essentium3D.HAL.Builder.Models
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
-        public CNCParametersType CNCParameters { get; set; }
+        public CncSettings CNCParameters { get; set; }
 
         /// <summary>
         /// AgitoParameters
         /// </summary>
-        public AgitoParametersType AgitoParameters { get; internal set; }
+        public AgitoSettings AgitoParameters { get; internal set; }
 
         /// <summary>
         /// UserParameters
         /// </summary>
-        public UserParametersType UserParameters { get; set; }
+        public UserSettings UserParameters { get; set; }
 
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
-        public BedParametersType BedParameters { get; set; }
+        public BedSettings BedParameters { get; set; }
 
         /// <summary>
         /// ToolHeadStatusList

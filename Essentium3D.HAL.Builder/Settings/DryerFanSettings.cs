@@ -1,13 +1,7 @@
-﻿using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Models;
-using Essentium3D.Support.Models;
+﻿using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Support.Settings;
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Settings
 {

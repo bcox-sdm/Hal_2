@@ -1,9 +1,8 @@
-﻿using System.Collections.Generic;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using System.IO;
-using Newtonsoft.Json;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Builder.Settings;
+
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -35,7 +34,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public AgitoToolhead Create(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, string configurationPropertiesFile)
         {
-            ToolHeadParametersType toolheadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configurationPropertiesFile);
+            var toolheadConfig = HseSerializableSettings.Load<ToolHeadSettings>(configurationPropertiesFile);
             return new AgitoToolhead(axes, extruder, heater, toolheadConfig);
         }
 

@@ -1,9 +1,5 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito;
-using System.Threading;
-using Essentium3D.Agito.Core;
-using MathNet.Numerics.LinearAlgebra;
+using Essentium3D.HAL.Builder.Settings;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.HAL.Builder.Interfaces
@@ -13,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Contains the Calibration parameters
         /// </summary>
-        CalibrationParametersType CalibrationParameters { get; set; }
+        CalibrationSettings CalibrationParameters { get; set; }
         /// <summary>
         /// Initialize Touch Routine
         /// </summary>

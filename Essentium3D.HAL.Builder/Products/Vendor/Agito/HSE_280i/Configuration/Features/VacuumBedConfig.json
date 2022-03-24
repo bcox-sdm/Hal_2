@@ -1,6 +1,0 @@
-{
-  "VaccumBedPort": "C",
-  "VaccumBedOutput": 2,
-  "PressureSensorPort": "A",
-  "PressureSensorInput": 5
-}

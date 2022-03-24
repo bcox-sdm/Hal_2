@@ -1,11 +1,10 @@
-﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
+﻿using Essentium3D.HAL.Builder.Enumerations;
 
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface ISyncAxesAlarms : IStatus , IAlarm
+    public interface ISyncAxesAlarms : IStatus, IAlarm
     {
         IStatusItem<bool> IsSynchronized { get; }
         HSE_AxisErrorCodes Z2_Errors { get; }

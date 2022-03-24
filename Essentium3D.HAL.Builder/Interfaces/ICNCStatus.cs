@@ -10,7 +10,7 @@
 
         IStatusItem<int> InMotionId { get; }
 
-        IStatusItem<int> LastInBufferId { get;  }
+        IStatusItem<int> LastInBufferId { get; }
 
         IStatusItem<double> Progress { get; }
 

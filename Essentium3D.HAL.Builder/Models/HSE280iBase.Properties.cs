@@ -1,18 +1,10 @@
-﻿using System;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Essentium3D.Support.Interfaces;
 using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Support.Interfaces;
+
+using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -26,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region FOR PRODUCTS WITH SYNC BED 
 
-        public SyncBedParametersType SyncBedParameters { get; set; }
+        public SyncBedSettings SyncBedParameters { get; set; }
 
         /// <summary>
         /// Bed Axes
@@ -88,8 +80,8 @@ namespace Essentium3D.HAL.Builder.Models
 
 
         #region Feature Parameters
-        public CalibrationParametersType CalibrationParameters { get; set; }
-        public BedLevelPointsType BedLevelPoints { get; set; }
+        public CalibrationSettings CalibrationParameters { get; set; }
+        public BedLevelPointSettings BedLevelPoints { get; set; }
 
         #endregion
 

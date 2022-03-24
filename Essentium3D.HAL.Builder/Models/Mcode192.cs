@@ -1,7 +1,4 @@
-﻿
-using System;
-
-namespace Essentium3D.HAL.Builder.Models
+﻿namespace Essentium3D.HAL.Builder.Models
 {
     /// <summary>
     /// Sets IR2 temp and waits until it reaches temp

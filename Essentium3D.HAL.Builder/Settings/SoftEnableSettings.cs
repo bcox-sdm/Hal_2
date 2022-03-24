@@ -2,10 +2,10 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class SoftEnableSettings: HseSerializableSettings
+    public class SoftEnableSettings : HseSerializableSettings
     {
-        public virtual char SoftEnablePort { get; set; }
+        public virtual char SoftEnablePort { get; set; } = 'C';
 
-        public virtual int SoftEnableOutput { get; set; }
+        public virtual int SoftEnableOutput { get; set; } = 2;
     }
 }

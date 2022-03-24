@@ -1,13 +1,8 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
 
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -52,7 +47,7 @@ namespace Essentium3D.HAL.Builder.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & (1 << (CalibrationSensor as DigitalInput).InputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-            SyncBedStatus =  new AgitoSyncBedStatus(SynchronizedAxes);
+            SyncBedStatus = new AgitoSyncBedStatus(SynchronizedAxes);
             _statusMonitor.agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus).CreateStatusList());
 
             DigitalInput pressureSensor = PressureAlarm as DigitalInput;

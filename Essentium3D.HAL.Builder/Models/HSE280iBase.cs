@@ -1,15 +1,9 @@
-﻿using System;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
-using Newtonsoft.Json;
-using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Interfaces;
+
+using System;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Text;
 
 namespace Essentium3D.HAL.Builder.Models
@@ -62,7 +56,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             return sb.ToString();
         }
-    
+
         // Move to HSEBase as abstract and HSE280iBAse as explicit ALL BELOW this line
         /// <summary>
         /// Main function to validate system and create Alarms

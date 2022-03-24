@@ -1,16 +1,11 @@
 ﻿using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface ISwapAxis
     {
-        SwapParametersType SwapParameters { get;}
+        SwapSettings SwapParameters { get; }
         ISwapAxisStatus SwapAxisStatus { get; set; }
 
         void SetSwapAxisParameters();

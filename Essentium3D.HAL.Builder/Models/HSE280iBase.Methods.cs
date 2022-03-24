@@ -1,22 +1,22 @@
-﻿using System;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.Agito.Core;
+﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
+using Essentium3D.Framework.ModelLibrary.Printer.Client;
+using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.ModelLibrary.Printer.Client;
+
 using Newtonsoft.Json;
+
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Text;
-using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -287,9 +287,9 @@ namespace Essentium3D.HAL.Builder.Models
                     StandByTempetureH1 = UserParameters.ToolheadStandbyTemps[ActiveToolHeadId],
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
-                    UtilityPositionX =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
-                    UtilityPositionY =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Y],
-                    UtilityPositionZ =_currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Z],
+                    UtilityPositionX = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
+                    UtilityPositionY = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Y],
+                    UtilityPositionZ = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.Z],
                 },
                 PrintFile = "",
                 ProbeDistance = 0,
@@ -886,8 +886,8 @@ namespace Essentium3D.HAL.Builder.Models
                     }
                     if (tempRef != null && temp != null)
                     {
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, 2*i + 1);
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, 2*i + 2);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, 2 * i + 1);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, 2 * i + 2);
                     }
                 }
                 // ADD CNC Segment ID
@@ -987,7 +987,7 @@ namespace Essentium3D.HAL.Builder.Models
             // serialize JSON directly to a file
             string configPath = $"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}";
 
-            UserParametersType userParameters = ConfigurationFileManager.LoadConfigurationFile<UserParametersType>(configPath);
+            var userParameters = UserSettings.Load<UserSettings>(configPath); // ConfigurationFileManager.LoadConfigurationFile<UserSettings>(configPath);
 
             userParameters.ToolheadStandbyTemps[id] = temp;
 
@@ -1003,7 +1003,7 @@ namespace Essentium3D.HAL.Builder.Models
             // serialize JSON directly to a file
             string configPath = $"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{configFile}";
 
-            ToolHeadParametersType toolHeadConfig = ConfigurationFileManager.LoadConfigurationFile<ToolHeadParametersType>(configPath);
+            var toolHeadConfig = ToolHeadSettings.Load<ToolHeadSettings>(configPath);// ConfigurationFileManager.LoadConfigurationFile<ToolHeadSettings>(configPath);
 
             toolHeadConfig.ParkParameters = _toolHeads[id].ParkParameters;
 
