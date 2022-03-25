@@ -8,8 +8,8 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public sealed class ToolheadFactory
     {
-        // Simpler thread safe singleton https://csharpindepth.com/Articles/Singleton
-        public ToolheadFactory Instance { get; } = new ToolheadFactory();
+        // Reference - Simpler thread safe singleton https://csharpindepth.com/Articles/Singleton
+        public static ToolheadFactory Instance { get; } = new ToolheadFactory();
 
         private ToolheadFactory()
         {

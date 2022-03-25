@@ -5,6 +5,19 @@ using Newtonsoft.Json.Converters;
 
 namespace Essentium3D.HAL.Builder.Models
 {
+    public class HseSerializableSettings<T> : SerializableSettings<T> where T : SerializableSettingsBase, new()
+    {
+        public HseSerializableSettings(string file) : base (file)
+        {
+
+        }
+
+        public HseSerializableSettings()
+        {
+
+        }
+    }
+
     public class HseSerializableSettings : SerializableSettingsBase
     {
         public HseSerializableSettings()

@@ -27,6 +27,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -48,13 +49,11 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Members
 
-
-        private string featuresPath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.FEATURES_FOLDER}";
         protected string axisFilePath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}";
-
         protected string LogDataFilePath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePathCommon.LOG_DATA_FOLDER}";
-
-
+        protected Register _toolHeadTrigger_Reg;
+        protected Register _toolHeadState_Reg;
+        private string _featuresPath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.FEATURES_FOLDER}";
         private static int clearCorePort = 8888;
         private IPEndPoint RemoteEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.8"), clearCorePort);
         private Socket server = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
@@ -68,8 +67,6 @@ namespace Essentium3D.HAL.Builder.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
-        protected Register _toolHeadTrigger_Reg;
-        protected Register _toolHeadState_Reg;
 
         #endregion Members
 
@@ -359,13 +356,13 @@ namespace Essentium3D.HAL.Builder.Models
             McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
 
             //Configure Calibration Sensor
-            var calSensorConfig = CalibrationSensorSettings.Load<CalibrationSensorSettings>($"{featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
+            var calSensorConfig = CalibrationSensorSettings.Load<CalibrationSensorSettings>($"{_featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
 
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
-            var bvLightsConfig = BuildVolumeLightSettings.Load<BuildVolumeLightSettings>($"{featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
+            var bvLightsConfig = BuildVolumeLightSettings.Load<BuildVolumeLightSettings>($"{_featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
@@ -384,25 +381,27 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreateParameters()
         {
-            Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}");
-            Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePathCommon.FEATURES_FOLDER}");
+            Directory.CreateDirectory($@"{ConfigFilePath}\Flaggs\{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}");
+            Directory.CreateDirectory($@"{ConfigFilePath}\Flaggs\{HSEFilePathCommon.FEATURES_FOLDER}");
 
-            CNCParameters = HseSerializableSettings.Load<CncSettings>($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}");
-            AgitoParameters = HseSerializableSettings.Load<AgitoSettings>($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}");
-            UserParameters = HseSerializableSettings.Load<UserSettings>($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}");
-            EventParameters = HseSerializableSettings.Load<EventSettings>($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
-            CalibrationParameters = HseSerializableSettings.Load<CalibrationSettings>($"{featuresPath}{HSEFileNames240.CALIBRATION_PARAMS}");
-            BedMappingParameters = HseSerializableSettings.Load<BedMapSettings>($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}");
-            BedParameters = HseSerializableSettings.Load<BedSettings>($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}");
-            BedMapResults = HseSerializableSettings.Load<BedMapResultSettings>($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}");
-            BeastModeParameters = HseSerializableSettings.Load<BeastModeSettings>($"{featuresPath}{HSEFileNames240.BEAST_MODE_PARAMS}");
-            EventParameters = HseSerializableSettings.Load<EventSettings>($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
+            var configPath = $@"{ConfigFilePath}\Flaggs\";
+            var featurePath = $@"{_featuresPath}\Flaggs\";
 
-            // HSE 240 Specific
-            AutofilamentFeederParameters = HseSerializableSettings.Load<AutoFilamentFeederSettings>($"{featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}");
-            FilamentSwapParameters = HseSerializableSettings.Load<FilamentSwapSettings>($"{featuresPath}{HSEFileNames240.FILAMENT_PARAMS}");
-            SwapParameters = HseSerializableSettings.Load<SwapSettings>($"{featuresPath}{HSEFileNames240.SWAP_PARAMS}");
-            MachineSoftEnableConfig = HseSerializableSettings.Load<SoftEnableSettings>($"{featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}");
+            AgitoParameters = HseSerializableSettings<AgitoSettings>.Load($"{configPath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Save();
+            BedMappingParameters = HseSerializableSettings<BedMapSettings>.Create($"{configPath}{HSEFileNames240.BED_MAPPING_PARAMS}");
+            BedMapResults = HseSerializableSettings<BedMapResultSettings>.Create($"{configPath}{HSEFileNames240.BED_MAP_RESULTS}");
+            EventParameters = HseSerializableSettings<EventSettings>.Create($"{configPath}{HSEFileNames240.EVENT_PARAMS}");
+            EventParameters = HseSerializableSettings<EventSettings>.Create($"{configPath}{HSEFileNames240.EVENT_PARAMS}");
+            UserParameters = HseSerializableSettings<UserSettings>.Create($"{configPath}{HSEFileNames240.USER_PARAMS}");
+            CNCParameters = HseSerializableSettings<CncSettings>.Create($"{configPath}{HSEFileNames240.CNC_PARAMS}");
+            BedParameters = HseSerializableSettings<BedSettings>.Create($"{configPath}{HSEFileNames240.BED_PARAMS}");
+
+            AutofilamentFeederParameters = HseSerializableSettings<AutoFilamentFeederSettings>.Create($"{featurePath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}");
+            MachineSoftEnableConfig = HseSerializableSettings<SoftEnableSettings>.Create($"{featurePath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}");
+            FilamentSwapParameters = HseSerializableSettings<FilamentSwapSettings>.Create($"{featurePath}{HSEFileNames240.FILAMENT_PARAMS}");
+            CalibrationParameters = HseSerializableSettings<CalibrationSettings>.Create($"{featurePath}{HSEFileNames240.CALIBRATION_PARAMS}");
+            BeastModeParameters = HseSerializableSettings<BeastModeSettings>.Create($"{featurePath}{HSEFileNames240.BEAST_MODE_PARAMS}");
+            SwapParameters = HseSerializableSettings<SwapSettings>.Create($"{featurePath}{HSEFileNames240.SWAP_PARAMS}");
         }
 
         #endregion Build
