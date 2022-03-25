@@ -381,22 +381,19 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreateParameters()
         {
-            var configPath = $@"{ConfigFilePath}\Flaggs\";
-            var featurePath = $@"{configPath}\Features\"; // $@"{_featuresPath}";
-
-            AgitoSettings = AgitoSettings.Bootstrap($"{configPath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}");
-            BedMapResultSettings = BedMapResultSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_MAP_RESULTS}");
-            BedMapSettings = BedMapSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_MAPPING_PARAMS}");
-            EventSettings = EventSettings.Bootstrap($"{configPath}{HSEFileNames240.EVENT_PARAMS}");
-            UserSettings = UserSettings.Bootstrap($"{configPath}{HSEFileNames240.USER_PARAMS}");
-            BedSettings = BedSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_PARAMS}");
-            CncSettings = CncSettings.Bootstrap($"{configPath}{HSEFileNames240.CNC_PARAMS}");
-            AutoFilamentFeederSettings = AutoFilamentFeederSettings.Bootstrap($"{featurePath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}");
-            SoftEnableSettings = SoftEnableSettings.Bootstrap($"{featurePath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}");
-            FilamentSwapSettings = FilamentSwapSettings.Bootstrap($"{featurePath}{HSEFileNames240.FILAMENT_PARAMS}");
-            CalibrationSettings = CalibrationSettings.Bootstrap($"{featurePath}{HSEFileNames240.CALIBRATION_PARAMS}");
-            BeastModeSettings = BeastModeSettings.Bootstrap($"{featurePath}{HSEFileNames240.BEAST_MODE_PARAMS}");
-            SwapSettings = SwapSettings.Bootstrap($"{featurePath}{HSEFileNames240.SWAP_PARAMS}");
+            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Backup().Save();
+            BedMapResultSettings = BedMapResultSettings.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
+            BedMapSettings = BedMapSettings.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}").Backup().Save();
+            EventSettings = EventSettings.Load($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}").Backup().Save();
+            UserSettings = UserSettings.Load($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}").Backup().Save();
+            BedSettings = BedSettings.Load($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}").Backup().Save();
+            CncSettings = CncSettings.Load($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}").Backup().Save();
+            AutoFilamentFeederSettings = AutoFilamentFeederSettings.Load($"{_featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}").Backup().Save();
+            SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
+            FilamentSwapSettings = FilamentSwapSettings.Load($"{_featuresPath}{HSEFileNames240.FILAMENT_PARAMS}").Backup().Save();
+            CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_PARAMS}").Backup().Save();
+            BeastModeSettings = BeastModeSettings.Load($"{_featuresPath}{HSEFileNames240.BEAST_MODE_PARAMS}").Backup().Save();
+            SwapSettings = SwapSettings.Load($"{_featuresPath}{HSEFileNames240.SWAP_PARAMS}").Backup().Save();
         }
 
         #endregion Build

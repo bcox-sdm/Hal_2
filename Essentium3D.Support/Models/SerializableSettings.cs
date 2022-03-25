@@ -44,6 +44,16 @@ namespace Essentium3D.Support.Models
             return t;
         }
 
+        new public T Backup(string file)
+        {
+            return base.Backup(file) as T;
+        }
+
+        new public T Backup()
+        {
+            return base.Backup() as T;
+        }
+
         new public T Save()
         {
             return base.Save() as T;
@@ -71,6 +81,19 @@ namespace Essentium3D.Support.Models
         #endregion Constructor
 
         #region Methods
+        new public virtual SerializableSettings Backup(string file)
+        {
+            base.Backup(file);
+
+            return this;
+        }
+
+        new public virtual SerializableSettings Backup()
+        {
+            base.Backup();
+
+            return this;
+        }
 
         new public virtual SerializableSettings Save(string file)
         {
