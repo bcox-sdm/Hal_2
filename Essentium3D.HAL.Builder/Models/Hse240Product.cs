@@ -36,7 +36,7 @@ namespace Essentium3D.HAL.Builder.Models
             var settings = new DryerFanSettings()
             {
                 DigitalProfiles = new Dictionary<int, Cycle>() { [0] = purge, [1] = production },
-                FileName = $@"{ConfigFilePath}\Flaggs\DryerFanSettings.json",
+                File = $@"{ConfigFilePath}\Flaggs\DryerFanSettings.json",
                 DigitalOutput = new DigitalOutput(axis, axisId),
                 Interval = TimeSpan.FromMilliseconds(10),
             };

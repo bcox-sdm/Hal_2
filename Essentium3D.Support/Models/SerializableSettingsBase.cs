@@ -14,7 +14,7 @@ namespace Essentium3D.Support.Models
 
         protected static JsonSerializerSettings JsonConverterSettings { get; set; } = GetDefaultJsonSettings();
 
-        public virtual string FileName { get; set; }
+        public virtual string File { get; set; }
 
         #endregion Properties
 
@@ -22,7 +22,7 @@ namespace Essentium3D.Support.Models
 
         public SerializableSettingsBase(string fileName)
         {
-            FileName = FileExtensions.Clean(fileName) ?? throw new Exception("Filename cannot be null or empty");
+            File = FileExtensions.Clean(fileName) ?? throw new Exception("Filename cannot be null or empty");
         }
 
         public SerializableSettingsBase()
@@ -34,32 +34,36 @@ namespace Essentium3D.Support.Models
 
         #region Methods
 
-        public virtual void Save(string fileName)
+        public virtual void Save(string file)
         {
-            FileName = FileExtensions.Clean(fileName);
-            FileExtensions.Write(fileName, JsonConvert.SerializeObject(this, Formatting.Indented, JsonConverterSettings));
+            File = FileExtensions.Clean(file);
+
+            FileExtensions.Write(file, JsonConvert.SerializeObject(this, Formatting.Indented, JsonConverterSettings));
         }
 
         public virtual void Save()
         {
-            Save(string.IsNullOrEmpty(FileName) ? throw new Exception($"Filename cannot be null") : FileName);
+            Save(string.IsNullOrEmpty(File) ? throw new Exception($"Filename cannot be null") : File);
         }
 
-        public virtual bool Backup(string fileName)
+        public virtual bool Backup(string file)
         {
-            return FileExtensions.CreateBackupFileInFolder(fileName);
+            return FileExtensions.CreateBackupFileInFolder(file);
         }
 
         public virtual bool Backup()
         {
-            return Backup(string.IsNullOrEmpty(FileName) ? throw new Exception($"Filename cannot be null") : FileName);
+            return Backup(string.IsNullOrEmpty(File) ? throw new Exception($"Filename cannot be null") : File);
         }
 
-        public static T Load<T>(string file) where T : new()
+        public static T Load<T>(string file) where T : ISerializableSettings, new()
         {
             var exists = FileExtensions.Exists(file);
+            var t = exists ? JsonConvert.DeserializeObject<T>(FileExtensions.ReadAll(file), JsonConverterSettings) : new T();
 
-            return exists ? JsonConvert.DeserializeObject<T>(FileExtensions.ReadAll(file), JsonConverterSettings) : new T();
+            t.File = file;
+
+            return t;
         }
 
         public static JsonSerializerSettings GetDefaultJsonSettings()

@@ -381,15 +381,12 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreateParameters()
         {
-            Directory.CreateDirectory($@"{ConfigFilePath}\Flaggs\{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}");
-            Directory.CreateDirectory($@"{ConfigFilePath}\Flaggs\{HSEFilePathCommon.FEATURES_FOLDER}");
-
             var configPath = $@"{ConfigFilePath}\Flaggs\";
-            var featurePath = $@"{_featuresPath}\Flaggs\";
+            var featurePath = $@"{configPath}\Features\"; // $@"{_featuresPath}";
 
             AgitoSettings = AgitoSettings.Bootstrap($"{configPath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}");
-            BedMapSettings = BedMapSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_MAPPING_PARAMS}");
             BedMapResultSettings = BedMapResultSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_MAP_RESULTS}");
+            BedMapSettings = BedMapSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_MAPPING_PARAMS}");
             EventSettings = EventSettings.Bootstrap($"{configPath}{HSEFileNames240.EVENT_PARAMS}");
             UserSettings = UserSettings.Bootstrap($"{configPath}{HSEFileNames240.USER_PARAMS}");
             BedSettings = BedSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_PARAMS}");

@@ -67,7 +67,7 @@ namespace Essentium3D.Support.Controllers
 
         public IDigitalProfileSettings Load()
         {
-            var settings = SerializableSettingsBase.Load<DigitalProfileSettings>(Settings.FileName);
+            var settings = SerializableSettingsBase.Load<DigitalProfileSettings>(Settings.File);
 
             return Update(settings);
         }

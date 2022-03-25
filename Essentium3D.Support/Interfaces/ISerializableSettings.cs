@@ -4,7 +4,7 @@ namespace Essentium3D.Support.Interfaces
 {
     public interface ISerializableSettings
     {
-        string FileName { get; set; }
+        string File { get; set; }
 
         bool Backup();
         bool Backup(string file);
