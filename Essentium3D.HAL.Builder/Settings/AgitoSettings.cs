@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class AgitoSettings : HseSerializableSettings
+    public class AgitoSettings : HseSerializableSettings<AgitoSettings>
     {
         public virtual bool DisableBulkSegments { get; set; } = false;
     }

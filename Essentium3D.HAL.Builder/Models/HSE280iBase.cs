@@ -111,9 +111,9 @@ namespace Essentium3D.HAL.Builder.Models
                 else
                 {
                     double currentTime = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
-                    if ((currentTime - _jamTimerStart[(int)thAlarm.ID]) >= BeastModeParameters.JamTimePeriod)
+                    if ((currentTime - _jamTimerStart[(int)thAlarm.ID]) >= BeastModeSettings.JamTimePeriod)
                     {
-                        if (thAlarm.JammingCounter.Value >= BeastModeParameters.JamCounterThreshold)
+                        if (thAlarm.JammingCounter.Value >= BeastModeSettings.JamCounterThreshold)
                         {
                             Events |= HSE_Events.EXTRUDER_JAM_DETECTION;
                             StringBuilder sb = new StringBuilder();

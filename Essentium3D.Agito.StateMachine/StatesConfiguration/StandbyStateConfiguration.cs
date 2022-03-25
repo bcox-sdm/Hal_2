@@ -73,7 +73,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Standby OnEntry");
 
             _prevBVTemp = 0;
-            _bellowTimer = new Timer(BellowTimerTask, null, _product.UserParameters.BellowParkTimer ?? 30000, _product.UserParameters.BellowParkTimer ?? 30000);
+            _bellowTimer = new Timer(BellowTimerTask, null, _product.UserSettings.BellowParkTimer ?? 30000, _product.UserSettings.BellowParkTimer ?? 30000);
 
             try
             {
@@ -98,7 +98,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 foreach (IToolHeadHSE toolHead in _product.ToolHeads)
                 {
-                    toolHead.Heater.SetTemp(_product.UserParameters.ToolheadStandbyTemps[(int)toolHead.ID]);
+                    toolHead.Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[(int)toolHead.ID]);
                 }
             }
             catch (Exception ex)

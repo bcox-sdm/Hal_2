@@ -38,7 +38,7 @@ namespace Essentium3D.HAL.Builder.Models
         private bool _latchCritialError;
         protected List<Messenger> _messengers;
         protected List<Controller> _controllers;
-        protected BeastModeSettings BeastModeParameters;
+        protected BeastModeSettings BeastModeSettings;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;
@@ -52,7 +52,7 @@ namespace Essentium3D.HAL.Builder.Models
         public abstract string ConfigFilePath { get; }
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
-        public EventSettings EventParameters { get; set; }
+        public EventSettings EventSettings { get; set; }
         public HSE_Events Events { get; set; }
         public HSE_Events DisableEvents { get; set; }
         public string Location { get; set; }
@@ -248,7 +248,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
             if (successful)
             {
-                if (EventParameters.EnableVersionCheck)
+                if (EventSettings.EnableVersionCheck)
                 {
                     Logger.WriteLine("\n***** Checking Versions ****");
                     ValidateVersions();
@@ -347,7 +347,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             // default to active toolhead
             toolhead = toolhead == -1 ? (int)_currentToolhead.ID : toolhead;
-            double standbyTemp = UserParameters.ToolheadStandbyTemps[toolhead];
+            double standbyTemp = UserSettings.ToolheadStandbyTemps[toolhead];
 
             double temp = ToolHeads[toolhead].Heater.GetTemp();
             double setpoint = ToolHeads[toolhead].Heater.GetSetPoint();

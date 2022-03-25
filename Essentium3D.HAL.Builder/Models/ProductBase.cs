@@ -55,22 +55,22 @@ namespace Essentium3D.HAL.Builder.Models
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
-        public CncSettings CNCParameters { get; set; }
+        public CncSettings CncSettings { get; set; }
 
         /// <summary>
         /// AgitoParameters
         /// </summary>
-        public AgitoSettings AgitoParameters { get; internal set; }
+        public AgitoSettings AgitoSettings { get; internal set; }
 
         /// <summary>
         /// UserParameters
         /// </summary>
-        public UserSettings UserParameters { get; set; }
+        public UserSettings UserSettings { get; set; }
 
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
-        public BedSettings BedParameters { get; set; }
+        public BedSettings BedSettings { get; set; }
 
         /// <summary>
         /// ToolHeadStatusList
@@ -143,17 +143,17 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         protected List<AgitoExtruder> Extruders { get; set; }
 
-        public double XYDistance { get => UserParameters.XYDistance; set => UserParameters.XYDistance = value; }
+        public double XYDistance { get => UserSettings.XYDistance; set => UserSettings.XYDistance = value; }
 
-        public double ZDistance { get => UserParameters.ZDistance; set => UserParameters.ZDistance = value; }
+        public double ZDistance { get => UserSettings.ZDistance; set => UserSettings.ZDistance = value; }
 
-        public double EDistance { get => UserParameters.EDistance; set => UserParameters.EDistance = value; }
+        public double EDistance { get => UserSettings.EDistance; set => UserSettings.EDistance = value; }
 
-        public double XYSpeed { get => UserParameters.XYSpeed; set => UserParameters.XYSpeed = value; }
+        public double XYSpeed { get => UserSettings.XYSpeed; set => UserSettings.XYSpeed = value; }
 
-        public double ZSpeed { get => UserParameters.ZSpeed; set => UserParameters.ZSpeed = value; }
+        public double ZSpeed { get => UserSettings.ZSpeed; set => UserSettings.ZSpeed = value; }
 
-        public double ESpeed { get => UserParameters.ESpeed; set => UserParameters.ESpeed = value; }
+        public double ESpeed { get => UserSettings.ESpeed; set => UserSettings.ESpeed = value; }
 
         public int ActiveToolHeadId { get; set; }
 
@@ -371,7 +371,7 @@ namespace Essentium3D.HAL.Builder.Models
             zLimitOffset = _toolHeads[0].Offsets[2];
 
             Z0.Disable();
-            Z0.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
+            Z0.SetPositionLimits(BedSettings.MinLimit + zLimitOffset, BedSettings.MaxLimit);
             Z0.Enable();
         }
 

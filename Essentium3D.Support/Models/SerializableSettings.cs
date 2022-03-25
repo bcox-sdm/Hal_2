@@ -9,7 +9,7 @@ using Newtonsoft.Json.Converters;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class SerializableSettings<T> : SerializableSettingsBase where T : SerializableSettingsBase, new()
+    public abstract class SerializableSettings<T> : SerializableSettings where T : SerializableSettingsBase, new()
     {
         public SerializableSettings(string file) : base(file)
         {
@@ -21,44 +21,37 @@ namespace Essentium3D.Support.Models
 
         }
 
+        public static T Load(string file)
+        {
+            return Load<T>(file);
+        }
+
+        public static T Create(string file)
+        {
+            var t = new T();
+
+            t.Save(file);
+
+            return t;
+        }
+
+        public static T Bootstrap(string file)
+        {
+            var t = Load(file);
+
+            t.Save();
+
+            return t;
+        }
+
         new public T Save()
         {
             return base.Save() as T;
         }
 
-        new public T Save(string fileName)
+        new public T Save(string file)
         {
-            return base.Save(fileName) as T;
-        }
-
-        public static T Load(string file)
-        {
-            return Load<T>(file) as T;
-        }
-
-        public static T Create(string file)
-        {
-            return Create<T>(file) as T;
-        }
-
-        new public static T Load(string file) 
-        {
-            return SerializableSettingsBase.Load<T>(file);
-        }
-
-        public static T Create(string file)
-        {
-            return Load<T>(file).Save<T>();
-        }
-
-        public virtual T Save(string file)
-        {
-            return Save(file) as T;
-        }
-
-        public virtual T Save()
-        {
-            return Save() as T;
+            return base.Save(file) as T;
         }
     }
 
@@ -71,7 +64,7 @@ namespace Essentium3D.Support.Models
 
         #region Constructor
 
-        public SerializableSettings(string fileName) : base(fileName)
+        public SerializableSettings(string file) : base(file)
         {
         }
 

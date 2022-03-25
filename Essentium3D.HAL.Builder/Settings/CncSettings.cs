@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class CncSettings : HseSerializableSettings
+    public class CncSettings : HseSerializableSettings<CncSettings>
     {
         public virtual double PathAcceleration { get; set; } = 10000;
 

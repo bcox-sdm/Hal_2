@@ -5,7 +5,7 @@ namespace Essentium3D.HAL.Builder.Settings
     /// <summary>
     /// This contains all parameters that are modified often by the common user
     /// </summary>
-    public class EventSettings : HseSerializableSettings
+    public class EventSettings : HseSerializableSettings<EventSettings>
     {
         public virtual int EventRefreshPeriod { get; set; } = 100;
 

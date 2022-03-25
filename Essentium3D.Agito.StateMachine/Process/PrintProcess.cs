@@ -24,9 +24,9 @@ using System.Threading.Tasks;
 using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 using Newtonsoft.Json.Linq;
-using Essentium3D.HAL.Builder.Products.Vendor.Agito.Domain.Parameters;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -429,7 +429,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 _product.ActiveToolHeadId = toolheadIndex;
 
-                List<double[]> results = toolheadIndex == 0 ? _product.BedMapResults.BedMapResultsT0 : _product.BedMapResults.BedMapResultsT1;
+                List<double[]> results = toolheadIndex == 0 ? _product.BedMapResultSettings.BedMapResultsT0 : _product.BedMapResultSettings.BedMapResultsT1;
 
                 // load existing planarization plot
                 if (results == null) return;
@@ -1271,16 +1271,15 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetDecayHeight(double value)
         {
             _product.TopoDisipationDistance = value;
-            _product.BedMappingParameters.ZTopoDisipationPosition = value;
+            _product.BedMapSettings.ZTopoDisipationPosition = value;
 
             // serialize JSON directly to a file
             string paramsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
-            File.WriteAllText(paramsPath, JsonConvert.SerializeObject(_product.BedMappingParameters, Formatting.Indented));
+            File.WriteAllText(paramsPath, JsonConvert.SerializeObject(_product.BedMapSettings, Formatting.Indented));
 
             // serialize JSON directly to a file
-            string configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
-
-            BedMappingParametersType config = JsonConvert.DeserializeObject<BedMappingParametersType>(File.ReadAllText(configPath));
+            var configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
+            var config = JsonConvert.DeserializeObject<BedMapSettings>(File.ReadAllText(configPath));
 
             config.ZTopoDisipationPosition = value;
 
@@ -1293,9 +1292,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num = (int)(value * 10000);
 
             // serialize JSON directly to a file
-            string configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames280.TOOLHEAD_0 : HSEFileNames280.TOOLHEAD_1)}";
-
-            ToolHeadParametersType toolHeadConfig = JsonConvert.DeserializeObject<ToolHeadParametersType>(File.ReadAllText(configPath));
+            var configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames280.TOOLHEAD_0 : HSEFileNames280.TOOLHEAD_1)}";
+            var toolHeadConfig = JsonConvert.DeserializeObject<ToolHeadSettings>(File.ReadAllText(configPath));
 
             toolHeadConfig.Hozzle_CTE_Den = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den;
             toolHeadConfig.Hozzle_CTE_Num = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num;

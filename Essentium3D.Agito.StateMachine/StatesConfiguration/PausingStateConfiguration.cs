@@ -107,7 +107,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             // Lower temps last so we don't cool down then drag the print with a stuck hozzleforeach (IToolHeadHSE toolHead in _product.ToolHeads)
             foreach (var toolHead in _product.ToolHeads)
             {
-                toolHead.Heater.SetTemp(_product.UserParameters.ToolheadStandbyTemps[(int)toolHead.ID]);
+                toolHead.Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[(int)toolHead.ID]);
             }
 
             _machine.Fire(MainTrigger.PauseDone);

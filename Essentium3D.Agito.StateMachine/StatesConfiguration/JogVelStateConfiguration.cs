@@ -74,8 +74,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Thread.Sleep(100);
 
-            _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - _product.CNCParameters.ToolHeadSafeDistance);
-            _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + _product.CNCParameters.ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
+            _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - _product.CncSettings.ToolHeadSafeDistance);
+            _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + _product.CncSettings.ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
         }
 
     }

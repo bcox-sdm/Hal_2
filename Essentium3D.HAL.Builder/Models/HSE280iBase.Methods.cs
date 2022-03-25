@@ -284,7 +284,7 @@ namespace Essentium3D.HAL.Builder.Models
                     ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
                     ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = UserParameters.ToolheadStandbyTemps[ActiveToolHeadId],
+                    StandByTempetureH1 = UserSettings.ToolheadStandbyTemps[ActiveToolHeadId],
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
                     UtilityPositionX = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
@@ -419,7 +419,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
             if (SyncBedParameters.SkipSyncedHome)
-                Thread.Sleep(BedParameters.HomeWait);
+                Thread.Sleep(BedSettings.HomeWait);
 
             foreach (AgitoMainAxis axis in MainAxes)
             {
@@ -457,10 +457,10 @@ namespace Essentium3D.HAL.Builder.Models
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-            BedParameters.MaxLimit = Math.Round(BedParameters.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+            BedSettings.MaxLimit = Math.Round(BedSettings.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
                                                                                                              // serialize JSON directly to a file
             string bedParamsPath = $"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}";
-            File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedParameters, Formatting.Indented));
+            File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedSettings, Formatting.Indented));
 
             SetDefaultLimits();
 
@@ -505,9 +505,9 @@ namespace Essentium3D.HAL.Builder.Models
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
 
             //Set home positions
-            Z0.SetPosition(BedParameters.HomePosition);
-            Z2.SetPosition(BedParameters.HomePosition);
-            Z3.SetPosition(BedParameters.HomePosition);
+            Z0.SetPosition(BedSettings.HomePosition);
+            Z2.SetPosition(BedSettings.HomePosition);
+            Z3.SetPosition(BedSettings.HomePosition);
 
             // Re-enable everything for sync
             Z0.Enable();
@@ -533,7 +533,7 @@ namespace Essentium3D.HAL.Builder.Models
                 zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
 
             Z0.Disable();
-            Z0.SetPositionLimits(BedParameters.MinLimit + zLimitOffset, BedParameters.MaxLimit);
+            Z0.SetPositionLimits(BedSettings.MinLimit + zLimitOffset, BedSettings.MaxLimit);
             Z0.Enable();
         }
 
@@ -657,7 +657,7 @@ namespace Essentium3D.HAL.Builder.Models
             SyncAxes_Disable();
 
             SetDefaultLimits();
-            SafeToolHeadDistance = CNCParameters.ToolHeadSafeDistance;
+            SafeToolHeadDistance = CncSettings.ToolHeadSafeDistance;
             EnableDynamicJogLimits = true;
             // Close all relays
             Logger.WriteLine("Resetting Hozzle Safety Relay...");
@@ -679,10 +679,10 @@ namespace Essentium3D.HAL.Builder.Models
             Recover();
             IsChecking = false;
 
-            Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.BM_ENABLE_E0, BeastModeParameters.EnableBeastModeExtrusion);
-            Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.BM_ENABLE_E1, BeastModeParameters.EnableBeastModeExtrusion);
+            Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.BM_ENABLE_E0, BeastModeSettings.EnableBeastModeExtrusion);
+            Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.BM_ENABLE_E1, BeastModeSettings.EnableBeastModeExtrusion);
 
-            string bmEnable = BeastModeParameters.EnableBeastModeExtrusion ? "Enabled" : "Disabled";
+            string bmEnable = BeastModeSettings.EnableBeastModeExtrusion ? "Enabled" : "Disabled";
             Logger.WriteLine($"Best Mode Extrusion: {bmEnable}");
 
             Logger.WriteLine("Done Prepare Machine Routine");
@@ -690,7 +690,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void SetStandbyTemp(double temp)
         {
-            UserParameters.ToolheadStandbyTemps[(int)_currentToolhead.ID] = temp;
+            UserSettings.ToolheadStandbyTemps[(int)_currentToolhead.ID] = temp;
 
         }
 
@@ -789,9 +789,9 @@ namespace Essentium3D.HAL.Builder.Models
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((EventParameters.TimeOut_ResetPrograms))))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventSettings.TimeOut_ResetPrograms))))
             {
-                SafeToolHeadDistance = CNCParameters.ToolHeadSafeDistance;
+                SafeToolHeadDistance = CncSettings.ToolHeadSafeDistance;
                 EnableDynamicJogLimits = true;
                 return;
             }
@@ -854,7 +854,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void OpenLatestDataLog()
         {
-            Process.Start(UserParameters.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
         private void ConfigureLogger(Controller controller, bool isMainCNC = false)
@@ -927,7 +927,7 @@ namespace Essentium3D.HAL.Builder.Models
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((EventParameters.TimeOut_ResetPrograms))))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventSettings.TimeOut_ResetPrograms))))
                 return;
             else
             {
@@ -1012,7 +1012,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter(_toolHeads, CNCParameters, BedParameters, Codes);
+            var _converter = new AgitoConverter(_toolHeads, CncSettings, BedSettings, Codes);
 
             GCodeUtilities gcu = new GCodeUtilities();
 

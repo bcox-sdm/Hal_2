@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class SyncBedSettings : HseSerializableSettings
+    public class SyncBedSettings : HseSerializableSettings<SyncBedSettings>
     {
         /// <summary>
         /// Phase for Z2 axis

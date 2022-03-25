@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Models
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolhead>(), CNCParameters, BedParameters, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolhead>(), CncSettings, BedSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
 
             // Buffer Preparation
             Controller101.CNCA.Clear();
@@ -29,7 +29,7 @@ namespace Essentium3D.HAL.Builder.Models
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteLine($"Downloading Segments...");
-            FillBuffer(CNCParameters.ComputerBufferSize);
+            FillBuffer(CncSettings.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller101.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
             _toolHeads.ForEach(t => t._extruder.ResetJamCounter());
             Controller101.CNCA.Start();
@@ -125,7 +125,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                         if (subSegments.Count > 0)
                         {
-                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoParameters.DisableBulkSegments);
+                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
                             subSegments.Clear();
                         }
 
@@ -194,7 +194,7 @@ namespace Essentium3D.HAL.Builder.Models
             foreach (AgitoToolhead t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, UserParameters.WaitForCooldownOnResume), 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, UserSettings.WaitForCooldownOnResume), 60 * 1000);
             }
 
             // Do Z motion last

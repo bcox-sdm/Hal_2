@@ -63,9 +63,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Ready OnEntry");
 
             // load existing planarization plot
-            if (_product.BedMapResults.BedMapResultsT0 != null)
+            if (_product.BedMapResultSettings.BedMapResultsT0 != null)
             {
-                foreach (double[] t in _product.BedMapResults.BedMapResultsT0)
+                foreach (double[] t in _product.BedMapResultSettings.BedMapResultsT0)
                 {
                     ((HSE280iBase)_product).BedMappingResults.Values.Add(new Point3D()
                     {
@@ -82,7 +82,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 foreach (IToolHeadHSE toolHead in _product.ToolHeads)
                 {
-                    toolHead.Heater.SetTemp(_product.UserParameters.ToolheadStandbyTemps[(int)toolHead.ID]);
+                    toolHead.Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[(int)toolHead.ID]);
                 }
                 _machine.Fire(MainTrigger.GoToStandby);
             }

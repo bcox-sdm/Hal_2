@@ -14,7 +14,12 @@ namespace Essentium3D.HAL.Builder.Models
 
         public HseSerializableSettings()
         {
-
+            JsonConverterSettings = new JsonSerializerSettings()
+            {
+                Converters = new JsonConverter[] { new StringEnumConverter(), },
+                MissingMemberHandling = MissingMemberHandling.Error,
+                TypeNameHandling = TypeNameHandling.None,
+            };
         }
     }
 

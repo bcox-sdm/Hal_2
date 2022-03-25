@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedMapSettings : HseSerializableSettings
+    public class BedMapSettings : HseSerializableSettings<BedMapSettings>
     {
         /// <summary>
         /// Y Position reference for Bed Map Grid

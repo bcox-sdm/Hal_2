@@ -151,13 +151,13 @@ namespace Essentium3D.AgitoHMI
 
         private void InitializeScreen()
         {
-            tbZJogSpeed.Text = $"{_product.UserParameters.ZSpeed}";
-            tbXYJogSpeed.Text = $"{_product.UserParameters.XYSpeed}";
+            tbZJogSpeed.Text = $"{_product.UserSettings.ZSpeed}";
+            tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
             tbXoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[0]}";
             tbYoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[1]}";
             tbZoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[2]}";
             tbHoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[3]}";
-            extruderUpDown.Value = (decimal)_product.UserParameters.ESpeed;
+            extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
             //tbAutoT0X.Text = $"{product.CalibrationParameters.T0StartX:F2}";
             //tbAutoT0Y.Text = $"{product.CalibrationParameters.T0StartY:F2}";
@@ -514,7 +514,7 @@ namespace Essentium3D.AgitoHMI
                                 _product.MCodeFFRequest = false;
                             }
 
-                            Thread.Sleep(_product.CNCParameters.PrintLoopPeriod ?? 1000);
+                            Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                         }
                         catch (Exception ex)
                         {
@@ -1176,7 +1176,7 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine($"Waiting for hozzle to settle at ref temp");
 
-                var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
+                var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                 // heat hozzle to reference temp to account for thermal expansion
                 _product.CurrentToolHead.Heater.Enable();

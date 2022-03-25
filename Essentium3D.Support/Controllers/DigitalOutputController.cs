@@ -6,6 +6,7 @@ using Essentium3D.Support.Enumerations;
 using System.Collections.Generic;
 using Essentium3D.Support.Models;
 using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Controllers
 {
@@ -42,13 +43,13 @@ namespace Essentium3D.Support.Controllers
         #region Properties
 
         public bool DigitalOutput { get => _digitalOutput; set => OnDigitalOutputChanged(value); }
-        public DigitalOutputProfileSettings Settings { get; protected set; }
+        public IDigitalProfileSettings Settings { get; protected set; }
 
         #endregion Properties
 
         #region Constructor
 
-        public DigitalOutputController(DigitalOutputProfileSettings settings, TimeSpan interval) : this(interval)
+        public DigitalOutputController(IDigitalProfileSettings settings, TimeSpan interval) : this(interval)
         {
             Update(settings);
         }
@@ -64,28 +65,28 @@ namespace Essentium3D.Support.Controllers
 
         #region Public
 
-        public DigitalOutputProfileSettings Load()
+        public IDigitalProfileSettings Load()
         {
-            var settings = SerializableSettingsBase.Load<DigitalOutputProfileSettings>(Settings.FileName);
+            var settings = SerializableSettingsBase.Load<DigitalProfileSettings>(Settings.FileName);
 
             return Update(settings);
         }
 
-        public DigitalOutputProfileSettings Save()
+        public IDigitalProfileSettings Save()
         {
             Settings.Save();
 
             return Settings;
         }
 
-        public DigitalOutputProfileSettings Backup()
+        public IDigitalProfileSettings Backup()
         {
             Settings.Backup();
 
             return Settings;
         }
 
-        public DigitalOutputProfileSettings Update(DigitalOutputProfileSettings settings)
+        public IDigitalProfileSettings Update(IDigitalProfileSettings settings)
         {
             var state = State;
 
@@ -110,7 +111,7 @@ namespace Essentium3D.Support.Controllers
 
         protected override void StatePolling(int interval = 0)
         {
-            var cycle = Settings.TimingProfilesMs[_profileIndex];
+            var cycle = Settings.DigitalProfiles[_profileIndex];
             var idealElapsedMs = _index++ * LastPollingInterval;
             var highTimeMs = cycle.High.Milliseconds;
             var lowTimeMs = cycle.Low.Milliseconds;
@@ -172,8 +173,8 @@ namespace Essentium3D.Support.Controllers
 
             void IncrementProfile()
             {
-                var setting = Settings.TimingProfilesMs[_profileIndex];
-                var count = Settings.TimingProfilesMs.Count;
+                var setting = Settings.DigitalProfiles[_profileIndex];
+                var count = Settings.DigitalProfiles.Count;
                 var index = _profileIndex;
 
                 if (_cycleCounter[index]++ >= setting.MaxCount)
@@ -230,9 +231,9 @@ namespace Essentium3D.Support.Controllers
             }
         }
 
-        private void ResetCycleCounter(DigitalOutputProfileSettings settings)
+        private void ResetCycleCounter(IDigitalProfileSettings settings)
         {
-            var count = settings.TimingProfilesMs.Count;
+            var count = settings.DigitalProfiles.Count;
 
             _cycleCounter = new Dictionary<int, int>();
 

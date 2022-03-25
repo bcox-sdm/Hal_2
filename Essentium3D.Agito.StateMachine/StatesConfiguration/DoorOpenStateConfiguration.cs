@@ -60,7 +60,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     Thread.Sleep(100);
                 }
 
-                if (_product.UserParameters.BypassOpenDoorZPrimeCheck ?? false)
+                if (_product.UserSettings.BypassOpenDoorZPrimeCheck ?? false)
                 {
                     ActiveTouchDone = true;
                 }

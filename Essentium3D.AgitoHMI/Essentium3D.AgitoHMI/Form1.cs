@@ -107,7 +107,7 @@ namespace Essentium3D.AgitoHMI
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
 
                 ToolheadDropdown.DataSource = toolheads;
-                var materials = new List<string>(_product.FilamentSwapParameters.Materials.Keys);
+                var materials = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
 
                 cbMaterial1.DataSource = materials;
                 cbMaterial2.DataSource = materials;
@@ -173,13 +173,13 @@ namespace Essentium3D.AgitoHMI
             //var startY = _toolHeads[0].Configuration.CalibrationStartPoints[1];
             //var startZ = _toolHeads[0].Configuration.CalibrationStartPoints[2];
 
-            tbZJogSpeed.Text = $"{_product.UserParameters.ZSpeed}";
-            tbXYJogSpeed.Text = $"{_product.UserParameters.XYSpeed}";
+            tbZJogSpeed.Text = $"{_product.UserSettings.ZSpeed}";
+            tbXYJogSpeed.Text = $"{_product.UserSettings.XYSpeed}";
             tbXoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[0]}";
             tbYoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[1]}";
             tbZoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[2]}";
             tbHoffsetT1.Text = $"{_product.ToolHeads[1].Offsets[3]}";
-            extruderUpDown.Value = (decimal)_product.UserParameters.ESpeed;
+            extruderUpDown.Value = (decimal)_product.UserSettings.ESpeed;
 
             tbAutoT0X.Text = $"{_product.ToolHeads[0].Configuration.CalibrationStartPoints[0]:F2}";
             tbAutoT0Y.Text = $"{_product.ToolHeads[0].Configuration.CalibrationStartPoints[1]:F2}";
@@ -205,22 +205,22 @@ namespace Essentium3D.AgitoHMI
             // reference
             // var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
-            tbAutoMinZ.Text = $"{_product.CalibrationParameters.MinZ:F3}";
-            tbAutoRefTemp0.Text = $"{_product.UserParameters.ToolheadStandbyTemps[0]:F3}";
-            tbAutoRefTemp1.Text = $"{_product.UserParameters.ToolheadStandbyTemps[1]:F3}";
+            tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
+            tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
+            tbAutoRefTemp1.Text = $"{_product.UserSettings.ToolheadStandbyTemps[1]:F3}";
 
             // Commented out will figure out when we actually work with the UI. AlexiE
             //T0CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.ToolHeads[0].T0CalibrationMethod);
             //T1CalType.SelectedIndex = Array.FindIndex(calTypesEnum, i => i == _product.CalibrationParameters.T1CalibrationMethod);
 
-            tbACFlatInc.Text = $"{_product.CalibrationParameters.FlatIncrement:F3}";
-            tbACFlatN.Text = $"{_product.CalibrationParameters.FlatNumberOfPoints}";
+            tbACFlatInc.Text = $"{_product.CalibrationSettings.FlatIncrement:F3}";
+            tbACFlatN.Text = $"{_product.CalibrationSettings.FlatNumberOfPoints}";
 
             // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.ONE];
-            cbMaterial2.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.TWO];
-            cbMaterial3.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.THREE];
-            cbMaterial4.SelectedItem = _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.FOUR];
+            cbMaterial1.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
+            cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
+            cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
+            cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
 
             EnabelGrinderCntrls(true);
         }
@@ -235,26 +235,26 @@ namespace Essentium3D.AgitoHMI
        
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
         
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.TWO]  = (string)cbMaterial2.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO]  = (string)cbMaterial2.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
         
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.THREE]  = (string)cbMaterial3.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE]  = (string)cbMaterial3.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
         
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutofilamentFeederParameters.FeederMaterials[(int)Feeder.FOUR]  = (string)cbMaterial4.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutofilamentFeederParameters, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR]  = (string)cbMaterial4.SelectedItem;
+            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
         
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -566,7 +566,7 @@ namespace Essentium3D.AgitoHMI
                                     swapingFilament = true;
                                     break;
                                 }
-                                Thread.Sleep(_product.CNCParameters.PrintLoopPeriod ?? 1000);
+                                Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                             }
                             catch (Exception ex)
                             {
@@ -656,8 +656,8 @@ namespace Essentium3D.AgitoHMI
             Thread.Sleep(500);
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
-            _product.ToolHeads[0].Heater.SetTemp(_product.UserParameters.ToolheadStandbyTemps[0]);
-            _product.ToolHeads[1].Heater.SetTemp(_product.UserParameters.ToolheadStandbyTemps[1]);
+            _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
+            _product.ToolHeads[1].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[1]);
         }
 
         private void DisableAllHozzles()
@@ -1253,16 +1253,16 @@ namespace Essentium3D.AgitoHMI
                 //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
                 //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                _product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
-                _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
-                _product.UserParameters.ToolheadStandbyTemps[1] = double.Parse(tbAutoRefTemp1.Text);
+                _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
+                _product.UserSettings.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
+                _product.UserSettings.ToolheadStandbyTemps[1] = double.Parse(tbAutoRefTemp1.Text);
 
                 // Commented out will figure out when we actually work with the UI. AlexiE
                 //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
                 //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
-                _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
+                _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1305,15 +1305,15 @@ namespace Essentium3D.AgitoHMI
                 //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
                 //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                _product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
-                _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
+                _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
+                _product.UserSettings.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
 
                 // Commented out will figure out when we actually work with the UI. AlexiE
                 //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
                 //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
-                _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
+                _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1321,7 +1321,7 @@ namespace Essentium3D.AgitoHMI
             }
 
             string machineParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.CALIBRATION_PARAMS}";
-            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationParameters, Formatting.Indented));
+            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
         }
 
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
@@ -1402,8 +1402,8 @@ namespace Essentium3D.AgitoHMI
                 //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
                 //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
-                _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
+                _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1420,7 +1420,7 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
-                    var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
+                    var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                     // heat hozzle to reference temp to account for thermal expansion
                     _product.CurrentToolHead.Heater.SetTemp(refTemp);
@@ -1650,15 +1650,15 @@ namespace Essentium3D.AgitoHMI
                 //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
                 //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
 
-                _product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
-                _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
-                _product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp1.Text);
+                _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
+                _product.UserSettings.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
+                _product.UserSettings.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp1.Text);
 
                 //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
                 //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
-                _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
+                _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
+                _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1675,7 +1675,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
+                var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
                     // heat hozzle to reference temp to account for thermal expansion
                     _product.CurrentToolHead.Heater.SetTemp(refTemp);
@@ -1771,9 +1771,9 @@ namespace Essentium3D.AgitoHMI
             Task.Run(() =>
             {
                 Feeder activeCanister;
-                if (_product.AutofilamentFeederParameters.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
+                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
                     activeCanister = Feeder.ONE;
-                else if (_product.AutofilamentFeederParameters.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
+                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
                     activeCanister = Feeder.TWO;
                 else
                 {
@@ -1789,9 +1789,9 @@ namespace Essentium3D.AgitoHMI
             Task.Run(() =>
             {
                 Feeder activeCanister;
-                if (_product.AutofilamentFeederParameters.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
+                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
                     activeCanister = Feeder.THREE;
-                else if (_product.AutofilamentFeederParameters.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
+                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
                     activeCanister = Feeder.FOUR;
                 else
                 {

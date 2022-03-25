@@ -4,6 +4,11 @@ namespace Essentium3D.Support.Interfaces
 {
     public interface ISerializableSettings
     {
-        void Save(string fileName);
+        string FileName { get; set; }
+
+        bool Backup();
+        bool Backup(string file);
+        void Save();
+        void Save(string file);
     }
 }

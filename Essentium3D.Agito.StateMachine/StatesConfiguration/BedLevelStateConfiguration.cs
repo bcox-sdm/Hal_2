@@ -71,7 +71,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     }
                 }
 
-                _product.ToolHeads[0].Z.SetPositionLimits(_product.BedParameters.MinLimit, _product.BedParameters.MaxLimit);
+                _product.ToolHeads[0].Z.SetPositionLimits(_product.BedSettings.MinLimit, _product.BedSettings.MaxLimit);
                 _product.ToolHeads[0].Extruder.Disable();
 
                 if (_product.IsHse240())

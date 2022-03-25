@@ -70,7 +70,8 @@
     <Compile Include="Models\ValueChangeEventArgs.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Models\SerializableSettings.cs" />
-    <Compile Include="Settings\DigitalOutputProfileSettings.cs" />
+    <Compile Include="Settings\DigitalProfileSettings.cs" />
+    <Compile Include="Interfaces\IDigitalProfileSettings.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Data\" />

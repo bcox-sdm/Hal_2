@@ -168,17 +168,17 @@ namespace Essentium3D.HAL.Builder.Models
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFilePaths280.AXES_FOLDER}");
             Directory.CreateDirectory($"{ConfigFilePath}{HSEFilePaths280.FEATURES_FOLDER}");
 
-            CNCParameters =HseSerializableSettings.Load<CncSettings>($"{ConfigFilePath}{HSEFileNames280.CNC_PARAMS}");
-            AgitoParameters =HseSerializableSettings.Load<AgitoSettings>(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
-            UserParameters =HseSerializableSettings.Load<UserSettings>(($"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}"));
+            CncSettings =HseSerializableSettings.Load<CncSettings>($"{ConfigFilePath}{HSEFileNames280.CNC_PARAMS}");
+            AgitoSettings =HseSerializableSettings.Load<AgitoSettings>(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
+            UserSettings =HseSerializableSettings.Load<UserSettings>(($"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}"));
             CalibrationParameters =HseSerializableSettings.Load<CalibrationSettings>(($"{featuresPath}{HSEFileNames280.CALIBRATION_PARAMS}"));
-            BedMappingParameters =HseSerializableSettings.Load<BedMapSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));
-            BedParameters =HseSerializableSettings.Load<BedSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
-            BedMapResults =HseSerializableSettings.Load<BedMapResultSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
+            BedMapSettings =HseSerializableSettings.Load<BedMapSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));
+            BedSettings =HseSerializableSettings.Load<BedSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
+            BedMapResultSettings =HseSerializableSettings.Load<BedMapResultSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
             BedLevelPoints =HseSerializableSettings.Load<BedLevelPointSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
-            BeastModeParameters =HseSerializableSettings.Load<BeastModeSettings>(($"{featuresPath}{HSEFileNames280.BEAST_MODE_PARAMS}"));
+            BeastModeSettings =HseSerializableSettings.Load<BeastModeSettings>(($"{featuresPath}{HSEFileNames280.BEAST_MODE_PARAMS}"));
             SyncBedParameters =HseSerializableSettings.Load<SyncBedSettings>(($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
-            EventParameters =HseSerializableSettings.Load<EventSettings>(($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}"));
+            EventSettings =HseSerializableSettings.Load<EventSettings>(($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}"));
         }
 
         /// <summary>

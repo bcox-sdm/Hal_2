@@ -73,14 +73,14 @@ namespace Essentium3D.HAL.Builder.Models
         #region Properties
 
         // Filament Swap Peripheral
-        public AutoFilamentFeederSettings AutofilamentFeederParameters { get; internal set; }
-        public FilamentSwapSettings FilamentSwapParameters { get; internal set; }
+        public AutoFilamentFeederSettings AutoFilamentFeederSettings { get; internal set; }
+        public FilamentSwapSettings FilamentSwapSettings { get; internal set; }
 
         // Swap Axis Peripheral
-        public SwapSettings SwapParameters { get; internal set; }
+        public SwapSettings SwapSettings { get; internal set; }
         public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
-        public SoftEnableSettings MachineSoftEnableConfig { get; internal set; }
+        public SoftEnableSettings SoftEnableSettings { get; internal set; }
 
         protected SwapAxis SwapAxis { get; set; }
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
@@ -127,7 +127,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public string ClearCoreMessage => GetClearCoreMessage();
 
-        public CalibrationSettings CalibrationParameters { get; set; }
+        public CalibrationSettings CalibrationSettings { get; set; }
 
         public Registers240 Registers240 { get; } = new Registers240();
 
@@ -370,8 +370,8 @@ namespace Essentium3D.HAL.Builder.Models
             Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
             BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
-            Axis softEnablePort = Controller101Axes.First(a => a.PortIdChar == MachineSoftEnableConfig.SoftEnablePort);
-            SoftEnable = new DigitalOutput(softEnablePort, MachineSoftEnableConfig.SoftEnableOutput);
+            Axis softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
+            SoftEnable = new DigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
@@ -387,21 +387,19 @@ namespace Essentium3D.HAL.Builder.Models
             var configPath = $@"{ConfigFilePath}\Flaggs\";
             var featurePath = $@"{_featuresPath}\Flaggs\";
 
-            AgitoParameters = HseSerializableSettings<AgitoSettings>.Load($"{configPath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Save();
-            BedMappingParameters = HseSerializableSettings<BedMapSettings>.Create($"{configPath}{HSEFileNames240.BED_MAPPING_PARAMS}");
-            BedMapResults = HseSerializableSettings<BedMapResultSettings>.Create($"{configPath}{HSEFileNames240.BED_MAP_RESULTS}");
-            EventParameters = HseSerializableSettings<EventSettings>.Create($"{configPath}{HSEFileNames240.EVENT_PARAMS}");
-            EventParameters = HseSerializableSettings<EventSettings>.Create($"{configPath}{HSEFileNames240.EVENT_PARAMS}");
-            UserParameters = HseSerializableSettings<UserSettings>.Create($"{configPath}{HSEFileNames240.USER_PARAMS}");
-            CNCParameters = HseSerializableSettings<CncSettings>.Create($"{configPath}{HSEFileNames240.CNC_PARAMS}");
-            BedParameters = HseSerializableSettings<BedSettings>.Create($"{configPath}{HSEFileNames240.BED_PARAMS}");
-
-            AutofilamentFeederParameters = HseSerializableSettings<AutoFilamentFeederSettings>.Create($"{featurePath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}");
-            MachineSoftEnableConfig = HseSerializableSettings<SoftEnableSettings>.Create($"{featurePath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}");
-            FilamentSwapParameters = HseSerializableSettings<FilamentSwapSettings>.Create($"{featurePath}{HSEFileNames240.FILAMENT_PARAMS}");
-            CalibrationParameters = HseSerializableSettings<CalibrationSettings>.Create($"{featurePath}{HSEFileNames240.CALIBRATION_PARAMS}");
-            BeastModeParameters = HseSerializableSettings<BeastModeSettings>.Create($"{featurePath}{HSEFileNames240.BEAST_MODE_PARAMS}");
-            SwapParameters = HseSerializableSettings<SwapSettings>.Create($"{featurePath}{HSEFileNames240.SWAP_PARAMS}");
+            AgitoSettings = AgitoSettings.Bootstrap($"{configPath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}");
+            BedMapSettings = BedMapSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_MAPPING_PARAMS}");
+            BedMapResultSettings = BedMapResultSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_MAP_RESULTS}");
+            EventSettings = EventSettings.Bootstrap($"{configPath}{HSEFileNames240.EVENT_PARAMS}");
+            UserSettings = UserSettings.Bootstrap($"{configPath}{HSEFileNames240.USER_PARAMS}");
+            BedSettings = BedSettings.Bootstrap($"{configPath}{HSEFileNames240.BED_PARAMS}");
+            CncSettings = CncSettings.Bootstrap($"{configPath}{HSEFileNames240.CNC_PARAMS}");
+            AutoFilamentFeederSettings = AutoFilamentFeederSettings.Bootstrap($"{featurePath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}");
+            SoftEnableSettings = SoftEnableSettings.Bootstrap($"{featurePath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}");
+            FilamentSwapSettings = FilamentSwapSettings.Bootstrap($"{featurePath}{HSEFileNames240.FILAMENT_PARAMS}");
+            CalibrationSettings = CalibrationSettings.Bootstrap($"{featurePath}{HSEFileNames240.CALIBRATION_PARAMS}");
+            BeastModeSettings = BeastModeSettings.Bootstrap($"{featurePath}{HSEFileNames240.BEAST_MODE_PARAMS}");
+            SwapSettings = SwapSettings.Bootstrap($"{featurePath}{HSEFileNames240.SWAP_PARAMS}");
         }
 
         #endregion Build
@@ -428,8 +426,8 @@ namespace Essentium3D.HAL.Builder.Models
 
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
-            Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
-            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedParameters.TouchLowSpeed));
+            Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -448,8 +446,8 @@ namespace Essentium3D.HAL.Builder.Models
             _toolHeads[ActiveToolHeadId]._extruder.Disable();
 
             Z0.Enable();
-            Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedParameters.TouchFastSpeed));
-            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedParameters.TouchLowSpeed));
+            Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -484,7 +482,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             //Update Machine Parameters
             _currentToolhead.Z.HomePosition += Math.Round(z_offsets, 3);
-            double newZmaxLimt = Math.Round(_currentToolhead.Z.HomePosition + BedParameters.MaxLimOffset, 0); // Set Z max limit to ZHome + 1mm.
+            double newZmaxLimt = Math.Round(_currentToolhead.Z.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 1mm.
             _currentToolhead.Z.SetPositionLimits(_currentToolhead.Z.MinPositionLimit, newZmaxLimt);
 
             Zconfiguration.HomePosition = _currentToolhead.Z.HomePosition;
@@ -527,7 +525,7 @@ namespace Essentium3D.HAL.Builder.Models
             Logger.WriteLine($"X, Y, and Z motors enabled");
 
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[ActiveToolHeadId]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+            _toolHeads[ActiveToolHeadId]._heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
             _toolHeads[ActiveToolHeadId]._heater.Enable();
             _toolHeads[ActiveToolHeadId]._extruder.Disable();
 
@@ -548,10 +546,10 @@ namespace Essentium3D.HAL.Builder.Models
             Logger.WriteLine($"Topo Disabled");
 
             // Open up negative position limit on Z axis during ABL.
-            _currentToolhead.Z.SetPositionLimits(BedParameters.MinZ, _currentToolhead.Z.MaxPositionLimit);
+            _currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, _currentToolhead.Z.MaxPositionLimit);
 
             // Move to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: UserParameters.ZSpeed);
+            _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -561,8 +559,8 @@ namespace Essentium3D.HAL.Builder.Models
                 return;
 
             // Move to XY start postion
-            _currentToolhead.X.MoveAbsolute(position: BedParameters.RoughTouchPosition[0], speed: BedParameters.RoutineXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: BedParameters.RoughTouchPosition[1], speed: BedParameters.RoutineXYSpeed);
+            _currentToolhead.X.MoveAbsolute(position: BedSettings.RoughTouchPosition[0], speed: BedSettings.RoutineXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: BedSettings.RoughTouchPosition[1], speed: BedSettings.RoutineXYSpeed);
 
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
@@ -596,7 +594,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             double sample = GetTouchSample() + _currentToolhead.TriggerDistance;
 
-            if (Math.Abs(sample) > BedParameters.MaxOffsetCompensationLimit)
+            if (Math.Abs(sample) > BedSettings.MaxOffsetCompensationLimit)
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
@@ -609,7 +607,7 @@ namespace Essentium3D.HAL.Builder.Models
             double zOffsets = -sample;
             ApplyZOffsets(zOffsets);
 
-            _currentToolhead.Z.MoveAbsolute(BedParameters.SafeDistance, BedParameters.RoutineZSpeed);// UserParameters.ZSpeed);
+            _currentToolhead.Z.MoveAbsolute(BedSettings.SafeDistance, BedSettings.RoutineZSpeed);// UserParameters.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -637,7 +635,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             _mre.Set();
 
-            double refTemp = UserParameters.ToolheadStandbyTemps[toolHead];
+            double refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
 
 
             // heat hozzle to reference temp to account for thermal expansion
@@ -655,16 +653,16 @@ namespace Essentium3D.HAL.Builder.Models
             // Set X grid start parameter based on head
             double startX = ToolHeads[toolHead].MappingXStart;
 
-            double startY = BedMappingParameters.MappingGridStartY;
-            double startZ = BedMappingParameters.MappingGridStartZ;
+            double startY = BedMapSettings.MappingGridStartY;
+            double startZ = BedMapSettings.MappingGridStartZ;
 
-            double minZ = BedMappingParameters.MinZ;
+            double minZ = BedMapSettings.MinZ;
 
-            double xInc = BedMappingParameters.IncrementX;
-            double yInc = BedMappingParameters.IncrementY;
+            double xInc = BedMapSettings.IncrementX;
+            double yInc = BedMapSettings.IncrementY;
 
-            int xN = BedMappingParameters.GridNxM[0];
-            int yN = BedMappingParameters.GridNxM[1];
+            int xN = BedMapSettings.GridNxM[0];
+            int yN = BedMapSettings.GridNxM[1];
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
@@ -672,7 +670,7 @@ namespace Essentium3D.HAL.Builder.Models
             MoveToPoint(
             startX,
             startY,
-           BedMappingParameters.SafeDistance, false);
+           BedMapSettings.SafeDistance, false);
 
             while (_currentToolhead.IsInMotion)
             {
@@ -683,7 +681,7 @@ namespace Essentium3D.HAL.Builder.Models
                 return;
 
             // Move Z to safe position.
-            ToolHeads[toolHead].Z.MoveAbsolute(BedMappingParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
+            ToolHeads[toolHead].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -696,7 +694,7 @@ namespace Essentium3D.HAL.Builder.Models
             GridProbeResult gpResults = GridProbe((startX, startY, startZ), (xInc, yInc), (xN, yN), 1, minZ, toolHead, false, "", true);
 
             // Move Z down to avoid collision with calibration sensor.
-            ToolHeads[toolHead].Z.MoveAbsolute(BedMappingParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
+            ToolHeads[toolHead].Z.MoveAbsolute(BedMapSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -740,9 +738,9 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             if (toolHead == 0)
-                BedMapResults.BedMapResultsT0 = bmResults;
+                BedMapResultSettings.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedMapResults.BedMapResultsT1 = bmResults;
+                BedMapResultSettings.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -751,7 +749,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.BED_MAP_RESULTS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
         }
@@ -774,25 +772,25 @@ namespace Essentium3D.HAL.Builder.Models
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
-            ErrMapInptsXAxis.NumberOfRows = BedMappingParameters.GridNxM[0];
-            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedMappingParameters.IncrementX);
+            ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
+            ErrMapInptsXAxis.Increment = _toolHeads[toolHead]._x.ConvertToCounts(BedMapSettings.IncrementX);
 
             ErrMapInptsYAxis.PortID = _toolHeads[toolHead]._y.PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedMappingParameters.MappingGridStartY);
-            ErrMapInptsYAxis.NumberOfRows = BedMappingParameters.GridNxM[1];
-            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedMappingParameters.IncrementY);
+            ErrMapInptsYAxis.StartPos = _toolHeads[toolHead]._y.ConvertToCounts(BedMapSettings.MappingGridStartY);
+            ErrMapInptsYAxis.NumberOfRows = BedMapSettings.GridNxM[1];
+            ErrMapInptsYAxis.Increment = _toolHeads[toolHead]._y.ConvertToCounts(BedMapSettings.IncrementY);
 
             ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsZAxis.StartPos = 0;
             ErrMapInptsZAxis.NumberOfRows = 2;
-            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedMappingParameters.ZTopoDisipationPosition);
+            ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
             // Get the count of the full data table. Used to offset data index for Zeros tables.
             int mapCount = (ErrMapInptsXAxis.NumberOfRows + 2) * ErrMapInptsYAxis.NumberOfRows * ErrMapInptsZAxis.NumberOfRows;
-            int Map0ZerosStartIndex = BedMappingParameters.ErrMapStartIndexes[0] + mapCount;
-            int Map1ZerosStartIndex = BedMappingParameters.ErrMapStartIndexes[1] + mapCount;
+            int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
+            int Map1ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[1] + mapCount;
 
             if (toolHead == 0)
             {
@@ -812,7 +810,7 @@ namespace Essentium3D.HAL.Builder.Models
                 Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
                 Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_START_INDEX, BedMappingParameters.ErrMapStartIndexes[0]);
+                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_START_INDEX, BedMapSettings.ErrMapStartIndexes[0]);
 
                 // Set index for zero map at the end of where the current map is stored. 
                 Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
@@ -835,7 +833,7 @@ namespace Essentium3D.HAL.Builder.Models
                 Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
                 Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_START_INDEX, BedMappingParameters.ErrMapStartIndexes[1]);
+                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_START_INDEX, BedMapSettings.ErrMapStartIndexes[1]);
 
                 // Set index for zero map at the end of where the current map is stored. 
                 Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
@@ -880,12 +878,12 @@ namespace Essentium3D.HAL.Builder.Models
             if (toolHead == 0)
             {
                 headMap = currentBedMapValues.BedMapResultsT0;
-                tableStartIndex = BedMappingParameters.ErrMapStartIndexes[0];
+                tableStartIndex = BedMapSettings.ErrMapStartIndexes[0];
             }
             else if (toolHead == 1)
             {
                 headMap = currentBedMapValues.BedMapResultsT1;
-                tableStartIndex = BedMappingParameters.ErrMapStartIndexes[1];
+                tableStartIndex = BedMapSettings.ErrMapStartIndexes[1];
             }
             else
             {
@@ -982,8 +980,8 @@ namespace Essentium3D.HAL.Builder.Models
                 OnRaiseCalibrationProgressUpdate();
 
                 // Move Z down to safe distance to avoid crashing
-                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, BedMappingParameters.RoutineZSpeed);
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, BedMapSettings.RoutineZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -1006,7 +1004,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 // Preheat T0 to reference temp to account for thermal expansion
                 Console.WriteLine("Heating T0");
-                _toolHeads[0]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[0]);
+                _toolHeads[0]._heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
                 _toolHeads[0]._heater.Enable();
                 _toolHeads[0]._extruder.Disable();
 
@@ -1033,7 +1031,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 // Run T0 lock trigger distance routine
                 Console.WriteLine($"Starting TriggerDistanceCalibration for T0");
-                double lockAndTrigMinZ = CalibrationParameters.MinZ;
+                double lockAndTrigMinZ = CalibrationSettings.MinZ;
                 if (!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0) && xT0 != -1 && yT0 != -1 && zT0 != -1)
                 {
                     double T0TriggerDistance = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
@@ -1065,13 +1063,13 @@ namespace Essentium3D.HAL.Builder.Models
 
                 // Heat T1 to reference temp to account for thermal expansion
                 Console.WriteLine("Heating T1");
-                _toolHeads[1]._heater.SetTemp(UserParameters.ToolheadStandbyTemps[1]);
+                _toolHeads[1]._heater.SetTemp(UserSettings.ToolheadStandbyTemps[1]);
                 _toolHeads[1]._heater.Enable();
                 _toolHeads[1]._extruder.Disable();
 
                 // Move down to safe Z distance
-                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -1124,8 +1122,8 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 // Move Z down to safe distance to avoid crashing
-                Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-                CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+                Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+                CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
                 // Wait for Z movement to finish
                 while (CurrentToolHead.Z.IsInMotion)
@@ -1256,16 +1254,16 @@ namespace Essentium3D.HAL.Builder.Models
             if (isBedMapping)
             {
                 CalibrationMinZ = minZ;
-                safeDistance = BedMappingParameters.SafeDistance;
-                routineXYSpeed = BedMappingParameters.RoutineXYSpeed;
-                routineZSpeed = BedMappingParameters.RoutineZSpeed;
+                safeDistance = BedMapSettings.SafeDistance;
+                routineXYSpeed = BedMapSettings.RoutineXYSpeed;
+                routineZSpeed = BedMapSettings.RoutineZSpeed;
             }
             else
             {
                 CalibrationMinZ = startZ - minZ;
-                safeDistance = CalibrationParameters.SafeDistance;
-                routineXYSpeed = CalibrationParameters.RoutineXYSpeed;
-                routineZSpeed = CalibrationParameters.RoutineZSpeed;
+                safeDistance = CalibrationSettings.SafeDistance;
+                routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
+                routineZSpeed = CalibrationSettings.RoutineZSpeed;
             }
 
             // If not called from bed mapping, move away in Z
@@ -1507,10 +1505,10 @@ namespace Essentium3D.HAL.Builder.Models
             var startX = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[0];
             var startY = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[1];
             var startZ = _toolHeads[useToolHead].Configuration.CalibrationStartPoints[2];
-            var inc = CalibrationParameters.FlatIncrement;
-            var n = CalibrationParameters.FlatNumberOfPoints;
-            var minZ = CalibrationParameters.MinZ;
-            var sensorDiameter = CalibrationParameters.FlatButtonDiameter;
+            var inc = CalibrationSettings.FlatIncrement;
+            var n = CalibrationSettings.FlatNumberOfPoints;
+            var minZ = CalibrationSettings.MinZ;
+            var sensorDiameter = CalibrationSettings.FlatButtonDiameter;
 
             return ToolHeadFlatAutoCalibration((startX, startY, startZ), inc, n, sensorDiameter, minZ, toolHead);
         }
@@ -1532,8 +1530,8 @@ namespace Essentium3D.HAL.Builder.Models
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z down to a safe distance
-            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            CurrentToolHead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
             // Wait for Z move to finish
             while (CurrentToolHead.Z.IsInMotion)
             {
@@ -1549,8 +1547,8 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Go to center of button
             Console.WriteLine($"Moving to center of button");
-            currentToolhead.X.MoveAbsolute(startX, CalibrationParameters.RoutineXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, CalibrationParameters.RoutineXYSpeed);
+            currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
 
             // Wait for move to finish
             while (currentToolhead.IsInMotion)
@@ -1607,7 +1605,7 @@ namespace Essentium3D.HAL.Builder.Models
             _currentCalibrationStage = 0;
 
             // Writing MinZ to be slim to avoid angled hozzle contact. 
-            minZ = CalibrationParameters.MinZ;
+            minZ = CalibrationSettings.MinZ;
 
             List<(double, double, double, TriggerSourceType)> xResult = GridProbe((startX - sensorDiameter, startY, startZ), (increment, 0), (n, 1), 1, minZ, toolHead, true, "X").ProbeList;
             if (!_mre.WaitOne(100))
@@ -1647,8 +1645,8 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Move Z down to safe distance
-            Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Console.WriteLine($"Done probing, moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead._z.IsInMotion)
@@ -1671,8 +1669,8 @@ namespace Essentium3D.HAL.Builder.Models
             AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z to safe distance
-            Console.WriteLine($"Moving Z to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1686,7 +1684,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // heat hozzle to reference temp to account for thermal expansion
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
-            currentToolhead._heater.SetTemp(UserParameters.ToolheadStandbyTemps[currentToolhead.GetId()]);
+            currentToolhead._heater.SetTemp(UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
             currentToolhead._heater.Enable();
 
             // wait for hozzle heat up or cool down
@@ -1701,8 +1699,8 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Moze to start XYZ over button
             Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
-            currentToolhead.X.MoveAbsolute(startX, CalibrationParameters.RoutineXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, CalibrationParameters.RoutineXYSpeed);
+            currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
 
             while (currentToolhead.IsInMotion)
             {
@@ -1711,7 +1709,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             Console.WriteLine($"Moving Z to start position {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1745,8 +1743,8 @@ namespace Essentium3D.HAL.Builder.Models
             TriggerSourceType source = GetCalibrationTouchSource();
 
             // Move Z to safe distance
-            Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveAbsolute(CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1761,7 +1759,7 @@ namespace Essentium3D.HAL.Builder.Models
             SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
 
             Console.WriteLine($"Move Z to start position {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1796,7 +1794,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Move Z to safe distance
             Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
-            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead.Z.IsInMotion)
@@ -1825,8 +1823,8 @@ namespace Essentium3D.HAL.Builder.Models
             SetToolhead(currentToolhead.ID, ToolHeadMode.PRINT_MODE);
 
             // Move Z to safe distance
-            Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Console.WriteLine($"Moving Z Down by {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead.Z.IsInMotion)
@@ -1849,7 +1847,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // heat hozzle to reference temp to account for thermal expansion
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
-            currentToolhead._heater.SetTemp(UserParameters.ToolheadStandbyTemps[currentToolhead.GetId()]);
+            currentToolhead._heater.SetTemp(UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
             currentToolhead._heater.Enable();
 
             // wait for hozzle heat up or cool down
@@ -1863,8 +1861,8 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Move tool to center of button
             Console.WriteLine($"Moving head to start {startX:F2} {startY:F2}");
-            currentToolhead.X.MoveAbsolute(startX, CalibrationParameters.RoutineXYSpeed);
-            currentToolhead.Y.MoveAbsolute(startY, CalibrationParameters.RoutineXYSpeed);
+            currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
 
             // Wait for move to finish
             while (currentToolhead.IsInMotion)
@@ -1875,7 +1873,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Move Z down
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             // Wait for Z move to finish
             while (currentToolhead.Z.IsInMotion)
@@ -1912,7 +1910,7 @@ namespace Essentium3D.HAL.Builder.Models
             _currentToolhead.TriggerDistance = 0;
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1951,7 +1949,7 @@ namespace Essentium3D.HAL.Builder.Models
             SetDefaultLimits();
 
             Console.WriteLine($"Moving Z to start {startZ:F3}");
-            currentToolhead.Z.MoveAbsolute(startZ, CalibrationParameters.RoutineZSpeed);
+            currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1960,8 +1958,8 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Move Z to safe distance
-            Console.WriteLine($"Moving Z Down by {CalibrationParameters.SafeDistance:F2}");
-            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationParameters.SafeDistance, CalibrationParameters.RoutineZSpeed);
+            Console.WriteLine($"Moving Z Down by {CalibrationSettings.SafeDistance:F2}");
+            currentToolhead.Z.MoveRelative(Directions.POSITIVE, CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
@@ -1996,7 +1994,7 @@ namespace Essentium3D.HAL.Builder.Models
             var startY = _toolHeads[toolHead].Configuration.CalibrationStartPoints[1];
             var startZ = _toolHeads[toolHead].Configuration.CalibrationStartPoints[2];
 
-            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
+            return TriggerDistanceCalibration((startX, startY, startZ), CalibrationSettings.MinZ, _toolHead);
         }
 
         public double LockDistanceCalibration(int toolHead = -1)
@@ -2010,7 +2008,7 @@ namespace Essentium3D.HAL.Builder.Models
             var startY = _toolHeads[toolHead].Configuration.CalibrationStartPoints[1];
             var startZ = _toolHeads[toolHead].Configuration.CalibrationStartPoints[2];
 
-            return LockDistanceCalibration((startX, startY, startZ), CalibrationParameters.MinZ, _toolHead);
+            return LockDistanceCalibration((startX, startY, startZ), CalibrationSettings.MinZ, _toolHead);
         }
 
         public void SaveOffsets((double, double, double) offsets)
@@ -2034,7 +2032,7 @@ namespace Essentium3D.HAL.Builder.Models
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CNCParameters, BedParameters, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
 
             // Buffer Preparation
@@ -2044,10 +2042,10 @@ namespace Essentium3D.HAL.Builder.Models
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteLine($"Downloading Segments...");
-            FillBuffer(CNCParameters.ComputerBufferSize);
+            FillBuffer(CncSettings.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
-            _toolHeads.ForEach(t => t._extruder.RptWait = SwapParameters.DitherWait);
+            _toolHeads.ForEach(t => t._extruder.RptWait = SwapSettings.DitherWait);
 
             Controller101.CNCA.Start();
         }
@@ -2138,7 +2136,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                         if (subSegments.Count > 0)
                         {
-                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoParameters.DisableBulkSegments);
+                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
                             subSegments.Clear();
                         }
 
@@ -2342,7 +2340,7 @@ namespace Essentium3D.HAL.Builder.Models
                     ParkPositionY = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y],
                     ParkPositionZ = _currentToolhead.ParkParameters[ParkOptions.Purge][(int)ParkArgs.Z],
                     StandByTempetureBed = 60,
-                    StandByTempetureH1 = UserParameters.ToolheadStandbyTemps[ActiveToolHeadId],
+                    StandByTempetureH1 = UserSettings.ToolheadStandbyTemps[ActiveToolHeadId],
                     StandByTempetureIR1 = 20,
                     StandByTempetureIR2 = 20,
                     UtilityPositionX = _currentToolhead.ParkParameters[ParkOptions.Door][(int)ParkArgs.X],
@@ -2377,10 +2375,10 @@ namespace Essentium3D.HAL.Builder.Models
         public void SetSwapAxisParameters()
         {
             // Set the swap axis registers from configs: TODO: Move this somehwhere more legit. 
-            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapParameters.TouchDistance_T0;
-            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapParameters.TouchDistance_T1;
-            SwapAxis.T0ToReference = SwapParameters.RefDistance_T0;
-            SwapAxis.T1ToReference = SwapParameters.RefDistance_T1;
+            SwapAxis.SwapToolHeadList[0].TouchDistance = SwapSettings.TouchDistance_T0;
+            SwapAxis.SwapToolHeadList[1].TouchDistance = SwapSettings.TouchDistance_T1;
+            SwapAxis.T0ToReference = SwapSettings.RefDistance_T0;
+            SwapAxis.T1ToReference = SwapSettings.RefDistance_T1;
         }
 
         public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode)
@@ -2426,7 +2424,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
             Z0.Home();
-            Thread.Sleep(BedParameters.HomeWait);
+            Thread.Sleep(BedSettings.HomeWait);
             foreach (AgitoMainAxis axis in MainAxes)
             {
                 if (axis == Z0)
@@ -2566,7 +2564,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void OpenDataBack()
         {
-            Process.Start(UserParameters.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }
 
         public void SendMessagetoClearCore(string msg)
@@ -2580,7 +2578,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             UpdateCanisterState(canister, FeederState.Error);
 
-            ToolHeads[(int)thID].Heater.SetTemp(UserParameters.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+            ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
             ToolHeads[(int)thID].Extruder.Stop();
         }
         /// <summary>
@@ -2590,11 +2588,11 @@ namespace Essentium3D.HAL.Builder.Models
         /// <param name="canState"></param>
         private void UpdateCanisterState(Feeder canister, FeederState canState)
         {
-            AutofilamentFeederParameters.FeederStates[(int)canister] = canState;
+            AutoFilamentFeederSettings.FeederStates[(int)canister] = canState;
 
             // serialize JSON directly to a file
             string autofilamentFeederConfigPath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}";
-            File.WriteAllText(autofilamentFeederConfigPath, JsonConvert.SerializeObject(AutofilamentFeederParameters, Formatting.Indented));
+            File.WriteAllText(autofilamentFeederConfigPath, JsonConvert.SerializeObject(AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         public void FeederMotionForPrintReadyCanister(FeederMotion feederMotion)
@@ -2604,18 +2602,18 @@ namespace Essentium3D.HAL.Builder.Models
             // Send active canister to clear core based on which canister has filamnet loaded to the head and which head is active. 
             if (ActiveToolHeadId == 0)
             {
-                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
                     SendMessagetoClearCore(Feeder.ONE.ToString());
-                else if (AutofilamentFeederParameters.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
+                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
                     SendMessagetoClearCore(Feeder.TWO.ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
             if (ActiveToolHeadId == 1)
             {
-                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
                     SendMessagetoClearCore(Feeder.THREE.ToString());
-                else if (AutofilamentFeederParameters.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
+                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
                     SendMessagetoClearCore(Feeder.FOUR.ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
@@ -2663,7 +2661,7 @@ namespace Essentium3D.HAL.Builder.Models
         public void PushPrintReadyCansiters()
         {
             int feeder = (int)Feeder.ONE;
-            foreach (FeederState fs in AutofilamentFeederParameters.FeederStates)
+            foreach (FeederState fs in AutoFilamentFeederSettings.FeederStates)
             {
                 if (fs == FeederState.PrintReady)
                 {
@@ -2720,11 +2718,11 @@ namespace Essentium3D.HAL.Builder.Models
             string unLoadingMaterial;
             if (activeCanBeforeSwap == Feeder.ONE)
             {
-                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.TWO] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.Preloaded)
                 {
                     loadFeeder = Feeder.TWO;
-                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.ONE];
-                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.TWO];
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
                 }
                 else
                 {
@@ -2734,11 +2732,11 @@ namespace Essentium3D.HAL.Builder.Models
             }
             else if (activeCanBeforeSwap == Feeder.TWO)
             {
-                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.ONE] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.Preloaded)
                 {
                     loadFeeder = Feeder.ONE;
-                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.TWO];
-                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.ONE];
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
                 }
                 else
                 {
@@ -2748,11 +2746,11 @@ namespace Essentium3D.HAL.Builder.Models
             }
             else if (activeCanBeforeSwap == Feeder.THREE)
             {
-                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.FOUR] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.Preloaded)
                 {
                     loadFeeder = Feeder.FOUR;
-                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.THREE];
-                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.FOUR];
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
                 }
                 else
                 {
@@ -2762,11 +2760,11 @@ namespace Essentium3D.HAL.Builder.Models
             }
             else if (activeCanBeforeSwap == Feeder.FOUR)
             {
-                if (AutofilamentFeederParameters.FeederStates[(int)Feeder.THREE] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.Preloaded)
                 {
                     loadFeeder = Feeder.THREE;
-                    unLoadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.FOUR];
-                    loadingMaterial = AutofilamentFeederParameters.FeederMaterials[(int)Feeder.THREE];
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
                 }
                 else
                 {
@@ -2836,7 +2834,7 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 // Set temp for hozzle
-                double loadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
+                double loadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(loadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -2899,7 +2897,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 double ECurrentThreshold = _currentToolhead.Configuration.LoadToruqeThreshold;
                 double ECurrentSmoothed = 0;
-                int maxTimeThreshold = AutofilamentFeederParameters.MaxTimeLoadSeconds;
+                int maxTimeThreshold = AutoFilamentFeederSettings.MaxTimeLoadSeconds;
                 bool filamentLoaded = false;
                 int instancesToAverage = 10;
 
@@ -2941,8 +2939,8 @@ namespace Essentium3D.HAL.Builder.Models
                 ///////////////////////////////////////////////////////////////////////////////
                 if (filamentLoaded)
                 {
-                    int purgeTime = AutofilamentFeederParameters.LoadPurgeTimeSeconds;
-                    double purgeTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
+                    int purgeTime = AutoFilamentFeederSettings.LoadPurgeTimeSeconds;
+                    double purgeTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
                     ToolHeads[(int)thID].Heater.SetTemp(purgeTemp);
 
                     //Start running the E axis
@@ -2984,7 +2982,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 if (filamentLoaded)
                 {
-                    ToolHeads[(int)thID].Heater.SetTemp(UserParameters.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+                    ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
                     ToolHeads[(int)thID].Extruder.Stop();
                     return true;
                 }
@@ -3039,7 +3037,7 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = FilamentSwapParameters.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
+                double unloadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -3098,7 +3096,7 @@ namespace Essentium3D.HAL.Builder.Models
                 Stopwatch stopWatch = new Stopwatch();
                 stopWatch.Start();
 
-                int maxTimeThreshold = AutofilamentFeederParameters.MaxTimeUnloadSeconds;
+                int maxTimeThreshold = AutoFilamentFeederSettings.MaxTimeUnloadSeconds;
                 bool filamentUnloaded = false;
                 //int instancesToAverage = 10;
 
@@ -3129,7 +3127,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 }
 
-                ToolHeads[(int)thID].Heater.SetTemp(UserParameters.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+                ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
                 ToolHeads[(int)thID].Extruder.Stop();
 
                 if (!filamentUnloaded)
@@ -3303,7 +3301,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         private void ReloadBedParameters()
         {
-            BedParameters = JsonConvert.DeserializeObject<BedSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}"));
+            BedSettings = JsonConvert.DeserializeObject<BedSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}"));
         }
 
         public void StartDither(HSE_ToolHeadID toolHeadID)
@@ -3358,9 +3356,9 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             if (toolHead == 0)
-                BedMapResults.BedMapResultsT0 = bmResults;
+                BedMapResultSettings.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedMapResults.BedMapResultsT1 = bmResults;
+                BedMapResultSettings.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -3369,7 +3367,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.BED_MAP_RESULTS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
         }
 
         private Axis GetAxisByAxisId(HSE_AxisID axisId)

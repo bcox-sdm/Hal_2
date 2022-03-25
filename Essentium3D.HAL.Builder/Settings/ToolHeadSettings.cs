@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class ToolHeadSettings : HseSerializableSettings
+    public class ToolHeadSettings : HseSerializableSettings<ToolHeadSettings>
     {
         public virtual int Id { get; set; }
 

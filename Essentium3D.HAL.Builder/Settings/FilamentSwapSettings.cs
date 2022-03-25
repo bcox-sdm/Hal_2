@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class FilamentSwapSettings : HseSerializableSettings
+    public class FilamentSwapSettings : HseSerializableSettings<FilamentSwapSettings>
     {
         public virtual Dictionary<string, double[]> Materials { get; set; } = new Dictionary<string, double[]>()
         {

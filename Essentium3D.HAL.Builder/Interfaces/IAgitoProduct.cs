@@ -22,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns></returns>
         string ReportPrintProgress();
 
-        AgitoSettings AgitoParameters { get; }
+        AgitoSettings AgitoSettings { get; }
         /// <summary>
         /// Returns string reporting the extruder registers needed to troubleshoot Essentium Function on Agito Controllers
         /// </summary>

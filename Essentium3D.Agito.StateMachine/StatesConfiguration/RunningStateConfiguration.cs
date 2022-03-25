@@ -174,7 +174,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                         }
 
                         Logger.WriteLine($"{_product.ReportPrintProgress()}");
-                        Thread.Sleep(_product.CNCParameters.PrintLoopPeriod ?? 100);
+                        Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 100);
                         if (_product.IsAborted)
                         {
                             break;

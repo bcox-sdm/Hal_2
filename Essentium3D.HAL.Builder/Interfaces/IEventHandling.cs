@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         List<IControllerAlarm> ControllerAlarmList { get; }
 
-        EventSettings EventParameters { get; set; }
+        EventSettings EventSettings { get; set; }
 
         HSE_Events Events { get; set; }
 

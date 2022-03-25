@@ -5,7 +5,7 @@ namespace Essentium3D.HAL.Builder.Settings
     /// <summary>
     /// This contains all parameters that are modified often by the common user
     /// </summary>
-    public class UserSettings : HseSerializableSettings
+    public class UserSettings : HseSerializableSettings<UserSettings>
     {
         //TODO: Maybe add Toolhead Offsets
         /// <summary>

@@ -122,10 +122,10 @@ namespace Essentium3D.HAL.Builder.Models
             {
                 case 0:
                     X0.SetPositionLimits(_toolHeads[0].BedXLimits[0], _toolHeads[0].BedXLimits[1]);
-                    X1.SetPositionLimits(_toolHeads[0].BedXLimits[1] + CNCParameters.ToolHeadSafeDistance, _toolHeads[1].BedXLimits[1]);
+                    X1.SetPositionLimits(_toolHeads[0].BedXLimits[1] + CncSettings.ToolHeadSafeDistance, _toolHeads[1].BedXLimits[1]);
                     break;
                 case 1:
-                    X0.SetPositionLimits(_toolHeads[0].BedXLimits[0], _toolHeads[1].BedXLimits[0] - CNCParameters.ToolHeadSafeDistance);
+                    X0.SetPositionLimits(_toolHeads[0].BedXLimits[0], _toolHeads[1].BedXLimits[0] - CncSettings.ToolHeadSafeDistance);
                     X1.SetPositionLimits(_toolHeads[1].BedXLimits[0], _toolHeads[1].BedXLimits[1]);
                     break;
                 case -1:
@@ -164,7 +164,7 @@ namespace Essentium3D.HAL.Builder.Models
             Logger.WriteLine($"Parking T1");
 
             Logger.WriteLine($"Moving Z down");
-            Z0.MoveAbsolute(position: BedParameters.RoughTouchPosition[2], speed: BedParameters.RoutineZSpeed);
+            Z0.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: BedSettings.RoutineZSpeed);
             while (Z0.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -174,8 +174,8 @@ namespace Essentium3D.HAL.Builder.Models
                 return;
 
             Logger.WriteLine($"Parking T1 X and Y");
-            T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedParameters.RoutineXYSpeed);
-            T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedParameters.RoutineXYSpeed);
+            T1.X.MoveAbsolute(position: T1.X.HomePosition, speed: BedSettings.RoutineXYSpeed);
+            T1.Y.MoveAbsolute(position: T1.Y.HomePosition, speed: BedSettings.RoutineXYSpeed);
             while (T1.IsInMotion || T1.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -270,17 +270,17 @@ namespace Essentium3D.HAL.Builder.Models
 
             // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences.
             if (toolHead > 0)
-                Z0.SetPositionLimits(BedParameters.MinLimit - 2, BedParameters.MaxLimit);
+                Z0.SetPositionLimits(BedSettings.MinLimit - 2, BedSettings.MaxLimit);
 
-            Logger.WriteLine($"Moving Z down:{BedMappingParameters.SafeDistance}");
+            Logger.WriteLine($"Moving Z down:{BedMapSettings.SafeDistance}");
 
             // Move unused head out of way.
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
-            ZSpeed = UserParameters.ZSpeed;
+            ZSpeed = UserSettings.ZSpeed;
             MoveToPoint(
                 _currentToolhead._x.HomePosition,
                 _currentToolhead._y.HomePosition,
-                BedMappingParameters.SafeDistance, false);
+                BedMapSettings.SafeDistance, false);
 
             while (_currentToolhead.IsInMotion)
             {
@@ -328,15 +328,15 @@ namespace Essentium3D.HAL.Builder.Models
             if (toolHead > 0)
                 Z0.SetPositionLimits(Z0.InitialConfiguration.MinPositionLimit + -2, Z0.InitialConfiguration.MaxPositionLimit);
 
-            Logger.WriteLine($"Moving Z down:{BedMappingParameters.SafeDistance}");
+            Logger.WriteLine($"Moving Z down:{BedMapSettings.SafeDistance}");
 
             // Move unused head out of way.
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
-            ZSpeed = UserParameters.ZSpeed;
+            ZSpeed = UserSettings.ZSpeed;
             MoveToPoint(
                 _currentToolhead._x.HomePosition,
                 _currentToolhead._y.HomePosition,
-                BedMappingParameters.SafeDistance, false);
+                BedMapSettings.SafeDistance, false);
 
             while (_currentToolhead.IsInMotion)
             {

@@ -94,7 +94,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public bool up103Done { get; internal set; }
 
-        public override double TopoDisipationDistance { get => BedMappingParameters.ZTopoDisipationPosition; set => BedMappingParameters.ZTopoDisipationPosition = value; }
+        public override double TopoDisipationDistance { get => BedMapSettings.ZTopoDisipationPosition; set => BedMapSettings.ZTopoDisipationPosition = value; }
 
         public override bool IsHoming
         {

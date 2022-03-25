@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BuildVolumeLightSettings : HseSerializableSettings
+    public class BuildVolumeLightSettings : HseSerializableSettings<BuildVolumeLightSettings>
     {
         public virtual char BuildVolumeLights1Port { get; set; } = 'A';
 
