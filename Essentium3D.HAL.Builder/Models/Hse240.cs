@@ -9,12 +9,10 @@ using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
-
+using Essentium3D.Support.Extensions;
 using MathNet.Numerics.LinearAlgebra;
 using MathNet.Numerics.LinearAlgebra.Double;
-
 using Newtonsoft.Json;
-
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -356,13 +354,13 @@ namespace Essentium3D.HAL.Builder.Models
             McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
 
             //Configure Calibration Sensor
-            var calSensorConfig = CalibrationSensorSettings.Load<CalibrationSensorSettings>($"{_featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
+            var calSensorConfig = CalibrationSensorSettings.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
 
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
-            var bvLightsConfig = BuildVolumeLightSettings.Load<BuildVolumeLightSettings>($"{_featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
+            var bvLightsConfig = BuildVolumeLightSettings.Load($"{_featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);

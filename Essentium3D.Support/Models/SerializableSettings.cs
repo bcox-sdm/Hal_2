@@ -24,7 +24,7 @@ namespace Essentium3D.Support.Models
 
         public static T Load(string file)
         {
-            return Load<T>(file);
+            return SerializableSettingsBase.Load<T>(file);
         }
 
         public static T Create(string file)
@@ -82,6 +82,12 @@ namespace Essentium3D.Support.Models
         #endregion Constructor
 
         #region Methods
+
+        new public static SerializableSettings Load<T>(string file) where T : class, ISerializableSettings, new()
+        {
+            return SerializableSettingsBase.Load<T>(file) as SerializableSettings;
+        }
+
         new public virtual SerializableSettings Backup(string file)
         {
             base.Backup(file);

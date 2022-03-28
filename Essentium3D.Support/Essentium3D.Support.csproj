@@ -49,6 +49,7 @@
     <Compile Include="Extensions\FileExtensions.cs" />
     <Compile Include="Extensions\IoExtensions.cs" />
     <Compile Include="Extensions\MathExtensions.cs" />
+    <Compile Include="Extensions\ModelExtensions.cs" />
     <Compile Include="Extensions\StringExtensions.cs" />
     <Compile Include="Interfaces\IDigitalInput.cs" />
     <Compile Include="Interfaces\IDigitalIo.cs" />
