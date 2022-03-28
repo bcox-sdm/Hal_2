@@ -6,10 +6,11 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Essentium3D.Support.Extensions;
 using Newtonsoft.Json.Converters;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class SerializableSettings<T> : SerializableSettings where T : SerializableSettingsBase, new()
+    public abstract class SerializableSettings<T> : SerializableSettings where T : class, ISerializableSettings, new()
     {
         public SerializableSettings(string file) : base(file)
         {
