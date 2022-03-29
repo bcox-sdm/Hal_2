@@ -33,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Models
             var axis = default(Axis); // DataManager.Instance.Controllers[0].AxesList[0];
             var axisId = 0;
 
-            var settings = new DryerFanSettings()
+            var settings = new DryerFanSettings280()
             {
                 DigitalProfiles = new Dictionary<int, Cycle>() { [0] = purge, [1] = production },
                 File = $@"{ConfigFilePath}\Flaggs\DryerFanSettings.json",

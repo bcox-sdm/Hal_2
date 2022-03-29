@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class VacuumBedSettings : HseSerializableSettings<VacuumBedSettings>
+    public class VacuumBedSettings1 : HseSerializableSettings<VacuumBedSettings1>
     {
         public virtual char VaccumBedPort { get; set; } = 'C';
 

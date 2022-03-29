@@ -2,11 +2,11 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class SwapSettings : HseSerializableSettings<SwapSettings>
+    public class SwapSettings240 : HseSerializableSettings<SwapSettings240>
     {
-        public virtual double DitherAmplitude { get; set; } = 0.45;
+        public virtual double DitherAmplitude { get; set; } = 800;
 
-        public virtual double DitherRate { get; set; } = 20;
+        public virtual double DitherRate { get; set; } = 5;
 
         public virtual int DitherWait { get; set; } = 5;
 

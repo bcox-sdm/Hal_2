@@ -1,13 +1,16 @@
 ﻿using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Support.Interfaces;
+using System;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedMapSettings : HseSerializableSettings<BedMapSettings>
+
+    public class BedMapSettings1 : HseSerializableSettings<BedMapSettings1>
     {
         /// <summary>
         /// Y Position reference for Bed Map Grid
         /// </summary>
-        public virtual double MappingGridStartY { get; set; } = 30;
+        public virtual double MappingGridStartY { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
 
         /// <summary>
         /// Z Position for starting each touch routine on each point of the grid
@@ -17,17 +20,17 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Delta X distance to generate sampling grid [User units].
         /// </summary>
-        public virtual double IncrementX { get; set; } = 70;
+        public virtual double IncrementX { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
 
         /// <summary>
         /// Delta Y distance to generate sampling grid [User units]
         /// </summary>
-        public virtual double IncrementY { get; set; } = 90;
+        public virtual double IncrementY { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
 
         /// <summary>
         /// Number of points in the grid defined as [Row, Columns] 
         /// </summary>
-        public virtual int[] GridNxM { get; set; } = new int[] { 9, 6 };
+        public virtual int[] GridNxM { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
 
         /// <summary>
         /// Sets the Bed position where Topo is completly dissipated
@@ -52,11 +55,11 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Default XY Speed for Mapping Routines
         /// </summary>
-        public virtual double RoutineXYSpeed { get; set; } = 700;
+        public virtual double RoutineXYSpeed { get; set; } = 550;
 
         /// <summary>
         /// Default Z Speed for Mapping Routines
         /// </summary>
-        public virtual double RoutineZSpeed { get; set; } = 30;
+        public virtual double RoutineZSpeed { get; set; } = 10;
     }
 }

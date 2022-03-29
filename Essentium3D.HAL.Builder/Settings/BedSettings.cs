@@ -1,8 +1,9 @@
 ﻿using Essentium3D.HAL.Builder.Models;
+using System;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedSettings : HseSerializableSettings<BedSettings>
+    public class BedSettings1 : HseSerializableSettings<BedSettings1>
     {
         /// <summary>
         /// Wait time after starting Z home to start XY home
@@ -22,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Bed Home Position
         /// </summary>
-        public virtual double HomePosition { get; set; } = 600;
+        public virtual double HomePosition { get; set; } = 375;
 
         /// <summary>
         /// Minimum allowed position for Bed
@@ -32,7 +33,7 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Maximum allowed position for Bed
         /// </summary>
-        public virtual double MaxLimit { get; set; } = 620;
+        public virtual double MaxLimit { get; set; } = 377;
 
         /// <summary>
         /// Relative distance measured from Home Position to help set MaxLimit
@@ -42,7 +43,7 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// X, Y, Z Position for Rough touch Initial Search
         /// </summary>
-        public virtual double[] RoughTouchPosition { get; set; } = new double[] { 400, 250, 25 };
+        public virtual double[] RoughTouchPosition { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); } 
 
         /// <summary>
         /// Maximum allowed parallel offset compensation during Bed leveling calculations
@@ -63,11 +64,11 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Default XY Speed for Bed Routines
         /// </summary>
-        public virtual double RoutineXYSpeed { get; set; } = 700;
+        public virtual double RoutineXYSpeed { get; set; } = 550;
 
         /// <summary>
         /// Default Z Speed for Bed Routines
         /// </summary>
-        public virtual double RoutineZSpeed { get; set; } = 50;
+        public virtual double RoutineZSpeed { get; set; } = 10;
     }
 }

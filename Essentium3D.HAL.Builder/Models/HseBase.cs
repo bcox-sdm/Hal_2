@@ -38,7 +38,7 @@ namespace Essentium3D.HAL.Builder.Models
         private bool _latchCritialError;
         protected List<Messenger> _messengers;
         protected List<Controller> _controllers;
-        protected BeastModeSettings BeastModeSettings;
+        protected BeastModeSettings280 BeastModeSettings;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
         public event EventHandler<HAL_EventArgs> NonCriticalEvent;
         public event EventHandler<HAL_EventArgs> CriticalEvent;

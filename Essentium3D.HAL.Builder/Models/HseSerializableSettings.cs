@@ -1,18 +1,25 @@
-﻿using Essentium3D.Support.Models;
-
+﻿using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class HseSerializableSettings<T> : SerializableSettings<T> where T : SerializableSettingsBase, new()
+    public class HseSerializableSettings<T> : SerializableSettings<T> where T : class, ISerializableSettings, new()
     {
+        protected readonly string OverrideError = "Must override";
+
         public HseSerializableSettings(string file) : base (file)
         {
-
+            SetDefaults();
         }
 
         public HseSerializableSettings()
+        {
+            SetDefaults();
+        }
+
+        private void SetDefaults()
         {
             JsonConverterSettings = new JsonSerializerSettings()
             {
@@ -25,7 +32,17 @@ namespace Essentium3D.HAL.Builder.Models
 
     public class HseSerializableSettings : SerializableSettingsBase
     {
+        public HseSerializableSettings(string file) : base(file)
+        {
+            SetDefaults();
+        }
+
         public HseSerializableSettings()
+        {
+            SetDefaults();
+        }
+
+        private void SetDefaults()
         {
             JsonConverterSettings = new JsonSerializerSettings()
             {

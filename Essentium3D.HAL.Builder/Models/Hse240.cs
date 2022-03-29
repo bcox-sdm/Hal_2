@@ -73,14 +73,14 @@ namespace Essentium3D.HAL.Builder.Models
         #region Properties
 
         // Filament Swap Peripheral
-        public AutoFilamentFeederSettings AutoFilamentFeederSettings { get; internal set; }
-        public FilamentSwapSettings FilamentSwapSettings { get; internal set; }
+        public AutoFilamentFeederSettings240 AutoFilamentFeederSettings { get; internal set; }
+        public FilamentSwapSettings240 FilamentSwapSettings { get; internal set; }
 
         // Swap Axis Peripheral
-        public SwapSettings SwapSettings { get; internal set; }
+        public SwapSettings240 SwapSettings { get; internal set; }
         public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
-        public SoftEnableSettings SoftEnableSettings { get; internal set; }
+        public SoftEnableSettings240 SoftEnableSettings { get; internal set; }
 
         protected SwapAxis SwapAxis { get; set; }
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
@@ -388,12 +388,12 @@ namespace Essentium3D.HAL.Builder.Models
             UserSettings = UserSettings.Load($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}").Backup().Save();
             BedSettings = BedSettings.Load($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}").Backup().Save();
             CncSettings = CncSettings.Load($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}").Backup().Save();
-            AutoFilamentFeederSettings = AutoFilamentFeederSettings.Load($"{_featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}").Backup().Save();
-            SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
-            FilamentSwapSettings = FilamentSwapSettings.Load($"{_featuresPath}{HSEFileNames240.FILAMENT_PARAMS}").Backup().Save();
+            AutoFilamentFeederSettings = AutoFilamentFeederSettings240.Load($"{_featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}").Backup().Save();
+            SoftEnableSettings = SoftEnableSettings240.Load($"{_featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
+            FilamentSwapSettings = FilamentSwapSettings240.Load($"{_featuresPath}{HSEFileNames240.FILAMENT_PARAMS}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_PARAMS}").Backup().Save();
-            BeastModeSettings = BeastModeSettings.Load($"{_featuresPath}{HSEFileNames240.BEAST_MODE_PARAMS}").Backup().Save();
-            SwapSettings = SwapSettings.Load($"{_featuresPath}{HSEFileNames240.SWAP_PARAMS}").Backup().Save();
+            BeastModeSettings = BeastModeSettings280.Load($"{_featuresPath}{HSEFileNames240.BEAST_MODE_PARAMS}").Backup().Save();
+            SwapSettings = SwapSettings240.Load($"{_featuresPath}{HSEFileNames240.SWAP_PARAMS}").Backup().Save();
         }
 
         #endregion Build

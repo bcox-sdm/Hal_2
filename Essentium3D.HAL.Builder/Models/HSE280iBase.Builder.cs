@@ -175,9 +175,9 @@ namespace Essentium3D.HAL.Builder.Models
             BedMapSettings =HseSerializableSettings.Load<BedMapSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));
             BedSettings =HseSerializableSettings.Load<BedSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
             BedMapResultSettings =HseSerializableSettings.Load<BedMapResultSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
-            BedLevelPoints =HseSerializableSettings.Load<BedLevelPointSettings>(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
-            BeastModeSettings =HseSerializableSettings.Load<BeastModeSettings>(($"{featuresPath}{HSEFileNames280.BEAST_MODE_PARAMS}"));
-            SyncBedParameters =HseSerializableSettings.Load<SyncBedSettings>(($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
+            BedLevelPoints =HseSerializableSettings.Load<BedLevelPointSettings280>(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
+            BeastModeSettings =HseSerializableSettings.Load<BeastModeSettings280>(($"{featuresPath}{HSEFileNames280.BEAST_MODE_PARAMS}"));
+            SyncBedParameters =HseSerializableSettings.Load<SyncBedSettings280>(($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
             EventSettings =HseSerializableSettings.Load<EventSettings>(($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}"));
         }
 

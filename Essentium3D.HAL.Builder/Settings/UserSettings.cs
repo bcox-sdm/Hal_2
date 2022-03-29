@@ -5,7 +5,7 @@ namespace Essentium3D.HAL.Builder.Settings
     /// <summary>
     /// This contains all parameters that are modified often by the common user
     /// </summary>
-    public class UserSettings : HseSerializableSettings<UserSettings>
+    public class UserSettings1 : HseSerializableSettings<UserSettings1>
     {
         //TODO: Maybe add Toolhead Offsets
         /// <summary>
@@ -31,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Stores the default speed to move on X and Y
         /// </summary>
-        public virtual double XYSpeed { get; set; } = 250;
+        public virtual double XYSpeed { get; set; } = 100;
 
         /// <summary>
         /// Stores the default speed to move on Z
@@ -41,31 +41,11 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Stores the default speed to move on E
         /// </summary>
-        public virtual double ESpeed { get; set; } = 10;
-
-        /// <summary>
-        /// Temperature in celsius for bellow park to activate on
-        /// </summary>
-        public virtual int? BellowParkThresholdTemp { get; set; } = 150;
-
-        /// <summary>
-        /// Period in ms for thales bellow park timer to poll for HT temps
-        /// </summary>
-        public virtual int? BellowParkTimer { get; set; } = 300000;
-
-        /// <summary>
-        /// If true, the Open Door state will not do an initial check for the z-prime sensor functionality
-        /// </summary>
-        public virtual bool? BypassOpenDoorZPrimeCheck { get; set; } = false;
+        public virtual double ESpeed { get; set; } = 5;
 
         /// <summary>
         /// Default editor for opening logs in AgitoHMI
         /// </summary>
         public virtual string DefaultTextEditor { get; set; } = "notepad.exe";
-
-        /// <summary>
-        /// Deprecated: Used for experimenting with cooldown wait when resuming pause
-        /// </summary>
-        public virtual bool WaitForCooldownOnResume { get; set; } = false;
     }
 }

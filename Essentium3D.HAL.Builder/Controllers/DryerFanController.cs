@@ -9,13 +9,13 @@ namespace Essentium3D.HAL.Builder.Controllers
     {
         #region Properties
 
-        public DryerFanSettings DryerFanSettings { get; private set; }
+        public DryerFanSettings280 DryerFanSettings { get; private set; }
 
         #endregion Properties
 
         #region Constructor
 
-        public DryerFanController(DryerFanSettings settings) : base(settings, settings.Interval)
+        public DryerFanController(DryerFanSettings280 settings) : base(settings, settings.Interval)
         {
             DryerFanSettings = settings ?? throw new Exception($"Settings cannot be null");
             OutputChanged += DryerFan_OutputChanged;

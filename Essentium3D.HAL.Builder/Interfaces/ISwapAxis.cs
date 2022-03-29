@@ -5,7 +5,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface ISwapAxis
     {
-        SwapSettings SwapSettings { get; }
+        SwapSettings240 SwapSettings { get; }
         ISwapAxisStatus SwapAxisStatus { get; set; }
 
         void SetSwapAxisParameters();

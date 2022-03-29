@@ -5,8 +5,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IAutoFilamentSwap
     {
-        AutoFilamentFeederSettings AutoFilamentFeederSettings { get; }
-        FilamentSwapSettings FilamentSwapSettings { get; }
+        AutoFilamentFeederSettings240 AutoFilamentFeederSettings { get; }
+        FilamentSwapSettings240 FilamentSwapSettings { get; }
 
         bool CanisterLoad(Feeder canisterNum, string canisterMaterial);
         bool CanisterUnload(Feeder canisterNum, string canisterMaterial);

@@ -121,20 +121,19 @@ namespace Essentium3D.HAL.Builder.Models
             switch (toolhead)
             {
                 case 0:
-                    X0.SetPositionLimits(_toolHeads[0].BedXLimits[0], _toolHeads[0].BedXLimits[1]);
-                    X1.SetPositionLimits(_toolHeads[0].BedXLimits[1] + CncSettings.ToolHeadSafeDistance, _toolHeads[1].BedXLimits[1]);
+                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[0].X.MaxPositionLimit);
+                    X1.SetPositionLimits(_toolHeads[0].X.MaxPositionLimit + CncSettings.ToolHeadSafeDistance, _toolHeads[1].X.MaxPositionLimit);
                     break;
                 case 1:
-                    X0.SetPositionLimits(_toolHeads[0].BedXLimits[0], _toolHeads[1].BedXLimits[0] - CncSettings.ToolHeadSafeDistance);
-                    X1.SetPositionLimits(_toolHeads[1].BedXLimits[0], _toolHeads[1].BedXLimits[1]);
+                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[1].X.MinPositionLimit - CncSettings.ToolHeadSafeDistance);
+                    X1.SetPositionLimits(_toolHeads[1].X.MinPositionLimit, _toolHeads[1].X.MinPositionLimit);
                     break;
                 case -1:
                 default:
-                    X0.SetPositionLimits(_toolHeads[0].BedXLimits[0], _toolHeads[0].BedXLimits[1]);
-                    X1.SetPositionLimits(_toolHeads[1].BedXLimits[0], _toolHeads[1].BedXLimits[1]);
+                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[0].X.MaxPositionLimit);
+                    X1.SetPositionLimits(_toolHeads[1].X.MinPositionLimit, _toolHeads[1].X.MaxPositionLimit);
                     break;
             }
-
         }
 
         public override void BedHomeRoughTouch()

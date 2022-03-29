@@ -5,8 +5,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface ISynchronizedBed
     {
-        SyncBedSettings SyncBedParameters { get; set; }
-        BedLevelPointSettings BedLevelPoints { get; set; }
+        SyncBedSettings280 SyncBedParameters { get; set; }
+        BedLevelPointSettings280 BedLevelPoints { get; set; }
         ISyncBedStatus SyncBedStatus { get; }
         ISyncAxesAlarms SyncAxesAlarms { get; }
         /// <summary>

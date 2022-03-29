@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class SyncBedSettings : HseSerializableSettings<SyncBedSettings>
+    public class SyncBedSettings280 : HseSerializableSettings<SyncBedSettings280>
     {
         /// <summary>
         /// Phase for Z2 axis
@@ -77,7 +77,7 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Enable Synchorinized Bed Homing
         /// </summary>
-        public virtual bool SkipSyncedHome { get; set; } = true;
+        public virtual bool SkipSyncedHome { get; set; } = false;
 
         /// <summary>
         /// Desired Home Speed for initial search

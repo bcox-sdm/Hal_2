@@ -6,7 +6,7 @@ using System.Collections.Generic;
 namespace Essentium3D.HAL.Builder.Settings
 {
     //TODO: Create a Parameters folder on HAL.Domain for parameters that are not Agito dependent
-    public class AutoFilamentFeederSettings : HseSerializableSettings<AutoFilamentFeederSettings>
+    public class AutoFilamentFeederSettings240 : HseSerializableSettings<AutoFilamentFeederSettings240>
     {
         public virtual List<FeederState> FeederStates { get; set; } = new List<FeederState>() { FeederState.NotLoaded, FeederState.NotLoaded, FeederState.NotLoaded, FeederState.NotLoaded };
 

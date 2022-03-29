@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class DryerFanSettings : HseSerializableSettings<DryerFanSettings>, IDigitalProfileSettings
+    public class DryerFanSettings280 : HseSerializableSettings<DryerFanSettings280>, IDigitalProfileSettings
     {
         #region Properties
 

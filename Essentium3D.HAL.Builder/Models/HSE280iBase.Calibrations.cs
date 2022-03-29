@@ -2095,7 +2095,7 @@ namespace Essentium3D.HAL.Builder.Models
         public void ReloadBedParameters()
         {
             BedSettings = JsonConvert.DeserializeObject<BedSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
-            SyncBedParameters = JsonConvert.DeserializeObject<SyncBedSettings>(File.ReadAllText($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
+            SyncBedParameters = JsonConvert.DeserializeObject<SyncBedSettings280>(File.ReadAllText($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
         }
 
         /// <summary>

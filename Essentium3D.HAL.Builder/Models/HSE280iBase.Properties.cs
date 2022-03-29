@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region FOR PRODUCTS WITH SYNC BED 
 
-        public SyncBedSettings SyncBedParameters { get; set; }
+        public SyncBedSettings280 SyncBedParameters { get; set; }
 
         /// <summary>
         /// Bed Axes
@@ -81,7 +81,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Feature Parameters
         public CalibrationSettings CalibrationParameters { get; set; }
-        public BedLevelPointSettings BedLevelPoints { get; set; }
+        public BedLevelPointSettings280 BedLevelPoints { get; set; }
 
         #endregion
 

@@ -6,10 +6,11 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Essentium3D.Support.Extensions;
 using Newtonsoft.Json.Converters;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Models
 {
-    public abstract class SerializableSettings<T> : SerializableSettings where T : SerializableSettingsBase, new()
+    public abstract class SerializableSettings<T> : SerializableSettings where T : class, ISerializableSettings, new()
     {
         public SerializableSettings(string file) : base(file)
         {
@@ -81,6 +82,12 @@ namespace Essentium3D.Support.Models
         #endregion Constructor
 
         #region Methods
+
+        new public static T Load<T>(string file) where T : class, ISerializableSettings, new()
+        {
+            return SerializableSettingsBase.Load<T>(file) as T;
+        }
+
         new public virtual SerializableSettings Backup(string file)
         {
             base.Backup(file);

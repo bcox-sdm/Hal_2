@@ -1,9 +1,10 @@
 ﻿using Essentium3D.Support.Models;
 using System.Dynamic;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Agito.Domain.Configuration
 {
-    public class AxisConfiguration : SerializableSettingsBase
+    public class AxisConfiguration : hseserializablesettings
     {
         public string Port { get; set; }
         public string CNCName { get; set; }

@@ -1,13 +1,14 @@
 ﻿using Essentium3D.HAL.Builder.Models;
+using System;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class CalibrationSettings : HseSerializableSettings<CalibrationSettings>
+    public class CalibrationSettings1 : HseSerializableSettings<CalibrationSettings1>
     {
         /// <summary>
         /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.
         /// </summary>
-        public virtual double MinZ { get; set; } = 1.5;
+        public virtual double MinZ { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
 
         /// <summary>
         /// Number of probes
@@ -22,7 +23,7 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Diameter of Flat Button
         /// </summary>
-        public virtual double FlatButtonDiameter { get; set; } = 3;
+        public virtual double FlatButtonDiameter { get; set; } = 3.0;
 
         /// <summary>
         /// Safe distance before starting Calibration routine
@@ -32,11 +33,11 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Default XY Speed for Calibration routine
         /// </summary>
-        public virtual double RoutineXYSpeed { get; set; } = 700;
+        public virtual double RoutineXYSpeed { get; set; } = 550;
 
         /// <summary>
         /// Default Z Speed for Calibration routine
         /// </summary>
-        public virtual double RoutineZSpeed { get; set; } = 30;
+        public virtual double RoutineZSpeed { get; set; } = 10;
     }
 }

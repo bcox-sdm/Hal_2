@@ -2,7 +2,8 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class CncSettings : HseSerializableSettings<CncSettings>
+
+    public class CncSettings1 : HseSerializableSettings<CncSettings1>
     {
         public virtual double PathAcceleration { get; set; } = 10000;
 
@@ -10,9 +11,9 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public virtual double PathJerk { get; set; } = 6;
 
-        public virtual double VerticalAcceleration { get; set; } = 1000;
+        public virtual double VerticalAcceleration { get; set; } = 300;
 
-        public virtual double VerticalDeceleration { get; set; } = 1000;
+        public virtual double VerticalDeceleration { get; set; } = 300;
 
         public virtual double VerticalJerk { get; set; } = 6;
 
@@ -22,8 +23,6 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public virtual int AgitoInternalFeedRateOverride { get; set; } = 100;
 
-        public virtual double[] CopyModeXOffset { get; set; } = new double[] { 0, 400 };
-
         public virtual bool UseDecelSmoothing { get; set; } = true;
 
         public virtual int DecelSmoothingLookBack { get; set; } = 15;
@@ -32,14 +31,10 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public virtual double AccelRatio_SmoothLookAhead { get; set; } = 0.5;
 
-        public virtual double MirrorModeCenter { get; set; } = 450;
-
-        public virtual int ToolHeadSafeDistance { get; set; } = 150;
-
         /// <summary>
         /// Period in ms for print buffer refill loop
         /// </summary>
-        public virtual int? PrintLoopPeriod { get; set; } = 500;
+        public virtual int? PrintLoopPeriod { get; set; } = 100;
 
         /// <summary>
         /// Number of segments that could be stored during conversion
