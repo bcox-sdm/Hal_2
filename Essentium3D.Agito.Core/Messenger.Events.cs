@@ -84,8 +84,5 @@ namespace Essentium3D.Agito.Core
             throw new AgitoException(AgitoWrapperErrorCodes.API_COMMS_ERROR, obj);
         }
         #endregion
-
-
-
     }
 }

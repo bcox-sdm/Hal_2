@@ -1,10 +1,10 @@
-﻿using Essentium3D.Agito.Domain.Corner;
+﻿using Essentium3D.Support.Models;
 
 namespace Essentium3D.Agito.Domain.Configuration
 {
-    public class MessagingConfiguration
+    public class MessagingConfiguration : AgitoSerializableSettings<MessagingConfiguration>
     {
-        public string IpAddress { get; set; }
-        public ControllerType AACommControllerType { get; set; }
+        public virtual string IpAddress { get; set; }
+        public virtual ControllerType AACommControllerType { get; set; }
     }
 }

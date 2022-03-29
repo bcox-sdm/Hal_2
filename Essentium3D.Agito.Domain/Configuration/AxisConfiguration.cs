@@ -1,26 +1,19 @@
-﻿using Essentium3D.Support.Models;
-using System.Dynamic;
-using Essentium3D.Support.Interfaces;
-
-namespace Essentium3D.Agito.Domain.Configuration
+﻿namespace Essentium3D.Agito.Domain.Configuration
 {
-    public class AxisConfiguration : hseserializablesettings
+    public class AxisConfiguration : AgitoSerializableSettings<AxisConfiguration>
     {
-        public string Port { get; set; }
-        public string CNCName { get; set; }
-        public int MaxAcceleration { get; set; }
-
-        public int MaxDeceleration { get; set; }
-
-        public int EmergencyDeceleration { get; set; }
-
-        public int MaxJerk { get; set; }
-        public double UserUnitsNumerator { get; set; }
-        public double UserUnitsDenominator { get; set; }
-        public double HomePosition { get; set; }
-        public double MinPositionLimit { get; set; }
-        public double MaxPositionLimit { get; set; }
-        public double JumpVelocity { get; set; }
-        public int HomeSensorInput { get; set; }
+        public virtual string Port { get; set; }
+        public virtual string CNCName { get; set; }
+        public virtual int MaxAcceleration { get; set; }
+        public virtual int MaxDeceleration { get; set; }
+        public virtual int EmergencyDeceleration { get; set; }
+        public virtual int MaxJerk { get; set; }
+        public virtual double UserUnitsNumerator { get; set; }
+        public virtual double UserUnitsDenominator { get; set; }
+        public virtual double HomePosition { get; set; }
+        public virtual double MinPositionLimit { get; set; }
+        public virtual double MaxPositionLimit { get; set; }
+        public virtual double JumpVelocity { get; set; }
+        public virtual int HomeSensorInput { get; set; }
     }
 }
