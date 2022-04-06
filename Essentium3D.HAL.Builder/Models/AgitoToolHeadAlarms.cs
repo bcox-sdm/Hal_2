@@ -61,9 +61,9 @@ namespace Essentium3D.HAL.Builder.Models
 
         public bool isJammed { get => _jamCounterActivated || E_Errors.HasFlag(HSE_AxisErrorCodes.POSITION_ERROR); }
 
-        private readonly AgitoToolhead _toolHead;
+        private readonly AgitoToolheadBase _toolHead;
 
-        public AgitoToolHeadAlarms(AgitoToolhead toolhead, bool enableZMonitor = true)
+        public AgitoToolHeadAlarms(AgitoToolheadBase toolhead, bool enableZMonitor = true)
         {
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;

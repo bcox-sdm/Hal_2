@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// BedMappingParametersType
         /// </summary>
-        BedMapSettings BedMapSettings { get; set; }
+        BedMapSettingsBase BedMapSettings { get; set; }
 
         /// <summary>
         /// Stores the File Directory that will be used to construct the File Path together with FileName

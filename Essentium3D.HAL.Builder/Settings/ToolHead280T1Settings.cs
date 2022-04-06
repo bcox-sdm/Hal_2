@@ -1,24 +1,28 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Support.Interfaces;
+
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class ToolHead280T1Settings : ToolHeadSettings
+    public class ToolHead280T1Settings : ToolHeadSettingsBase<ToolHead280T1Settings>, IToolHead280Settings
     {
         public override int Id { get; set; } = 1;
-        
+
         public override char TouchSensorPort { get; set; } = 'E';
-        
+
         public override int TouchSensorInputNum { get; set; } = 8;
-        
+
         public override Dictionary<ParkOptions, double[]> ParkParameters { get; set; } = GetParkParameters();
-        
+
         public override double G27_P0_1_Z { get; set; } = 6.5;
-        
+
         public override int HozzleSafetyInputNum { get; set; } = 5;
-        
+
         public override int HozzleSafetyCloseOutputNum { get; set; } = 1;
-        
+
         public override int HozzleSafetyOpenOutputNum { get; set; } = 2;
 
         public override int[] OffsetRTD { get; set; } = { -105, -96 };

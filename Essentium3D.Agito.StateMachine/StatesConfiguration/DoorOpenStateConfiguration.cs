@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -60,7 +61,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     Thread.Sleep(100);
                 }
 
-                if (_product.UserSettings.BypassOpenDoorZPrimeCheck ?? false)
+                if ((_product.UserSettings as UserSettings280)?.BypassOpenDoorZPrimeCheck ?? false)
                 {
                     ActiveTouchDone = true;
                 }

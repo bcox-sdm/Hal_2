@@ -9,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface IToolHeadHSE
     {
-        ToolHeadSettings Configuration { get; }
+        IToolHeadSettings Settings { get; }
         HSE_ToolHeadID ID { get; }
         IHeaterHSE Heater { get; }
         IExtruderHSE Extruder { get; }
@@ -31,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         double MappingXStart { get; set; }
         double MaxExtruderErrorMMDefault { get; set; }
         double MaxExtruderErrorMMPrinting { get; set; }
-        double[] BedXLimits { get; set; }
-        double[] BedYLimits { get; set; }
+        //double[] BedXLimits { get; set; }
+        //double[] BedYLimits { get; set; }
     }
 }

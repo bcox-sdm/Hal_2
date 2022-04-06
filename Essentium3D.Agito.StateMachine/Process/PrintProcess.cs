@@ -290,7 +290,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             im.PauseReady = RunningStateConfiguration.PauseReady;
             im.PrintReady = false;
 
-            im.HozzleCte = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num / (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den;
+            im.HozzleCte = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Num / (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Den;
             im.ZDisipationPos = _product.TopoDisipationDistance;
 
             // implement a rolling mean to smooth out extruder velocity curve
@@ -1137,11 +1137,11 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void SetTriggerDistance(double Distance)
         {
             _product.CurrentToolHead.TriggerDistance = Distance;
-            _product.CurrentToolHead.Configuration.TriggerDistance = Distance;
+            _product.CurrentToolHead.Settings.TriggerDistance = Distance;
 
             // serialize JSON directly to a file
             string toolheadParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFilePaths280.AGITO_FOLDER}T{(int)_product.ActiveToolHeadId}.json";
-            File.WriteAllText(toolheadParamsPath, JsonConvert.SerializeObject(_product.CurrentToolHead.Configuration, Formatting.Indented));
+            File.WriteAllText(toolheadParamsPath, JsonConvert.SerializeObject(_product.CurrentToolHead.Settings, Formatting.Indented));
         }
 
         /// <summary>
@@ -1279,24 +1279,24 @@ namespace Essentium3D.Agito.StateMachine.Process
 
             // serialize JSON directly to a file
             var configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
-            var config = JsonConvert.DeserializeObject<BedMapSettings>(File.ReadAllText(configPath));
+            var config = BedMapSettings280.Load(configPath);
 
             config.ZTopoDisipationPosition = value;
 
-            File.WriteAllText(configPath, JsonConvert.SerializeObject(config, Formatting.Indented));
+            config.Save();
         }
 
         public void SetHozzleCTE(double value)
         {
-            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den = 10000;
-            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num = (int)(value * 10000);
+            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Den = 10000;
+            (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Num = (int)(value * 10000);
 
             // serialize JSON directly to a file
             var configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames280.TOOLHEAD_0 : HSEFileNames280.TOOLHEAD_1)}";
-            var toolHeadConfig = JsonConvert.DeserializeObject<ToolHeadSettings>(File.ReadAllText(configPath));
+            var toolHeadConfig = _product.ActiveToolHeadId == 0 ? ToolHead280T0Settings.Load(configPath) as IToolHead280Settings : ToolHead280T1Settings.Load(configPath) as IToolHead280Settings;
 
-            toolHeadConfig.Hozzle_CTE_Den = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Den;
-            toolHeadConfig.Hozzle_CTE_Num = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolhead).HozzleCTE_Num;
+            toolHeadConfig.Hozzle_CTE_Den = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Den;
+            toolHeadConfig.Hozzle_CTE_Num = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Num;
 
             File.WriteAllText(configPath, JsonConvert.SerializeObject(toolHeadConfig, Formatting.Indented));
         }

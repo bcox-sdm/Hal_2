@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class CalibrationSettings240 : CalibrationSettings1
+    public class CalibrationSettings240 : CalibrationSettingsBase<CalibrationSettings240>
     {
         /// <summary>
         /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.

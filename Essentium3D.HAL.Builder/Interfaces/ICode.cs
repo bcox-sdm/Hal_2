@@ -7,6 +7,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
 {
     public interface ICode
     {
-        List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState);
+        List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState);
     }
 }

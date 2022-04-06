@@ -7,9 +7,9 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public abstract class Tcode : ICode
     {
-        abstract protected List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState);
+        abstract protected List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState);
 
-        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolhead> toolHeads, ConversionState conversionState)
+        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             return _convert(node, toolHeads, conversionState);
         }

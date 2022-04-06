@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class ToolHead240T1Settings : ToolHeadSettings
+    public class ToolHead240T1Settings : ToolHeadSettingsBase<ToolHead240T1Settings>
     {
         public override int Id { get; set; } = 1;
        

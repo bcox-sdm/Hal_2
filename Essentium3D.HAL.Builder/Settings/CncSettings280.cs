@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class CncSettings280 : CncSettings1
+    public class CncSettings280 : CncSettingsBase
     {
         public override double VerticalAcceleration { get; set; } = 1000;
 
@@ -11,5 +11,15 @@
         public virtual double MirrorModeCenter { get; set; } = 450;
 
         public virtual int ToolHeadSafeDistance { get; set; } = 150;
+
+        public new CncSettings280 Copy()
+        {
+            var copy = base.Copy() as CncSettings280;
+
+            copy.CopyModeXOffset = CopyModeXOffset;
+            copy.MirrorModeCenter = MirrorModeCenter;
+
+            return copy;
+        }
     }
 }

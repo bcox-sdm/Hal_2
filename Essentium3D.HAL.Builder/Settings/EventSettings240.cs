@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class EventSettings240 : EventSettings1
+    public class EventSettings240 : EventSettingsCommon
     {
 
     }

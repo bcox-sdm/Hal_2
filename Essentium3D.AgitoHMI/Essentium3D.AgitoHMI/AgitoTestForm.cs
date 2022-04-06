@@ -25,7 +25,7 @@ namespace Essentium3D.AgitoHMI
         private string filePath = string.Empty;
         private bool connected;
         private bool _UIbuttonsStatus;
-        private readonly IHse280 _product;
+        private readonly Hse280iProduct _product;
         private readonly bool[] heaterEnabled = { false, false };
         private readonly int[] heaterTemps = { 220, 220 };
         private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
@@ -1426,8 +1426,8 @@ namespace Essentium3D.AgitoHMI
                 //product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
                 //product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
-                _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
+               _product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
+               _product.CalibrationParameters.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {

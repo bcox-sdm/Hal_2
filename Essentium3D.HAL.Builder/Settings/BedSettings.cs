@@ -3,7 +3,7 @@ using System;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedSettings1 : HseSerializableSettings<BedSettings1>
+    public class BedSettingsBase : HseSerializableSettings<BedSettingsBase>
     {
         /// <summary>
         /// Wait time after starting Z home to start XY home

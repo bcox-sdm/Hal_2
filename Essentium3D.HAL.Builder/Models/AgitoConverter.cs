@@ -5,7 +5,6 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Gnode;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
-
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,13 +16,13 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public class AgitoConverter
     {
-        List<AgitoToolhead> ToolHeads { get; }
+        List<AgitoToolheadBase> ToolHeads { get; }
         public int ComputerBufferSize { get; set; } = 10000;
 
-        private ConversionState _conversionState = new ConversionState();
+        private ConversionStateBase _conversionState = new ConversionStateCommon();
         private Dictionary<string, ICode> _Codes = new Dictionary<string, ICode>();
 
-        public AgitoConverter(List<AgitoToolhead> toolHeads, CncSettings cncParameters, BedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
+        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsBase cncParameters, BedSettingsBase bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);
@@ -36,8 +35,6 @@ namespace Essentium3D.HAL.Builder.Models
         /// <returns></returns>
         public List<CNCSegment> CreateInitialConfigurations()
         {
-
-
             List<CNCSegment> configuration = new List<CNCSegment>();
             Axis axis = (Axis)ToolHeads[0].X;
             T5SetVectorParams vectorConfiguration = new T5SetVectorParams(_conversionState.CNCParameters.AgitoInternalFeedRateOverride,

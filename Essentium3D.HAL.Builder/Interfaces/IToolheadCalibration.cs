@@ -9,7 +9,8 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Contains the Calibration parameters
         /// </summary>
-        CalibrationSettings CalibrationParameters { get; set; }
+        // CalibrationSettingsBase CalibrationParameters { get; set; } // JJF -- This is product specific. 
+
         /// <summary>
         /// Initialize Touch Routine
         /// </summary>

@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         List<IControllerAlarm> ControllerAlarmList { get; }
 
-        EventSettings EventSettings { get; set; }
+        //EventSettings1 EventSettings { get; set; } // JJF -- Machine specific settings shouldnt be in interface
 
         HSE_Events Events { get; set; }
 

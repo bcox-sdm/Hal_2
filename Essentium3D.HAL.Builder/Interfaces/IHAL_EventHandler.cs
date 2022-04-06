@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Contains the Initial Parameters loaded and Build time
         /// </summary>
-        EventSettings Configuration { get; set; }
+        EventSettingsCommon Configuration { get; set; }
         HSE_Events Events { get; }
         string Location { get; }
         string EventMessage { get; }

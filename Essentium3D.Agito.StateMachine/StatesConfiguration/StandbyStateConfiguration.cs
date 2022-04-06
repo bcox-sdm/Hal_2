@@ -12,6 +12,7 @@ using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
 
 using Stateless;
@@ -73,7 +74,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Standby OnEntry");
 
             _prevBVTemp = 0;
-            _bellowTimer = new Timer(BellowTimerTask, null, _product.UserSettings.BellowParkTimer ?? 30000, _product.UserSettings.BellowParkTimer ?? 30000);
+
+            if (_product is IHse280)
+            {
+                _bellowTimer = new Timer(BellowTimerTask, null, (_product.UserSettings as UserSettings280).BellowParkTimer ?? 30000, (_product.UserSettings as UserSettings280).BellowParkTimer ?? 30000);
+            }
 
             try
             {
@@ -85,7 +90,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            ((HSE280iBase) _product).GoodStateFlag = true;
+            ((HSE280iBase)_product).GoodStateFlag = true;
             _printProcess.ToJson();
         }
 
@@ -107,7 +112,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 _machine.Fire(MainTrigger.CriticalError);
             }
 
-            ((HSE280iBase) _product).GoodStateFlag = true;
+            ((HSE280iBase)_product).GoodStateFlag = true;
             _printProcess.ToJson();
         }
 
@@ -137,7 +142,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         private static void OnExit()
         {
-            _bellowTimer?.Dispose();
+            if (_product is IHse280)
+            {
+                _bellowTimer?.Dispose();
+            }
+
             Logger.WriteLine("In Standby OnExit");
         }
     }

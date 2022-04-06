@@ -9,6 +9,8 @@ using Essentium3D.HAL.Builder.Models;
 using Stateless;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.HAL.Builder.Settings;
+using System;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -83,9 +85,20 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             Thread.Sleep(100);
 
-            _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - _product.CncSettings.ToolHeadSafeDistance);
-            _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + _product.CncSettings.ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
+            if (_product is IHse280)
+            {
+                _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - (_product.CncSettings as CncSettings280).ToolHeadSafeDistance);
+                _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + (_product.CncSettings as CncSettings280).ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
+            }
+            else if (_product is IHse240)
+            {
+                _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position);
+                _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position, _product.ToolHeads[1].X.MaxPositionLimit);
+            }
+            else
+            {
+                throw new Exception($@"Encountered unsupported product {_product}");
+            }
         }
-
     }
 }

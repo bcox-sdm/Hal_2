@@ -3,7 +3,7 @@
 namespace Essentium3D.HAL.Builder.Settings
 {
 
-    public class CncSettings1 : HseSerializableSettings<CncSettings1>
+    public class CncSettingsBase : HseSerializableSettings<CncSettingsBase>
     {
         public virtual double PathAcceleration { get; set; } = 10000;
 
@@ -42,5 +42,21 @@ namespace Essentium3D.HAL.Builder.Settings
         public virtual int ComputerBufferSize { get; set; } = 10000;
 
         public virtual int? StreamBufferSize { get; set; } = 50;
+
+        public CncSettingsBase Copy()
+        {
+            return new CncSettingsBase
+            {
+                AgitoInternalFeedRateOverride = AgitoInternalFeedRateOverride,
+                PathAcceleration = PathAcceleration,
+                PathDeceleration = PathDeceleration,
+                PathJerk = PathJerk,
+                VerticalAcceleration = VerticalAcceleration,
+                VerticalDeceleration = VerticalDeceleration,
+                VerticalJerk = VerticalJerk,
+                HomingXYSpeed = HomingXYSpeed,
+                ApplyJumpVelocity = ApplyJumpVelocity,
+            };
+        }
     }
 }

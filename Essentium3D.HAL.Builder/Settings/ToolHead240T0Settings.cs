@@ -1,24 +1,25 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class ToolHead240T0Settings : ToolHeadSettings
+    public class ToolHead240T0Settings : ToolHeadSettingsBase<ToolHead240T0Settings>, IToolHead240Settings
     {
         public override int Id { get; set; } = 0;
-       
+
         public override char TouchSensorPort { get; set; } = 'G';
-        
+
         public override int TouchSensorInputNum { get; set; } = 1;
 
         public override Dictionary<ParkOptions, double[]> ParkParameters { get; set; } = GetParkParameters();
-        
+
         public override double G27_P0_1_Z { get; set; } = 3.0;
-        
+
         public override int HozzleSafetyInputNum { get; set; } = 5;
-        
+
         public override int HozzleSafetyCloseOutputNum { get; set; } = 1;
-        
+
         public override int HozzleSafetyOpenOutputNum { get; set; } = 2;
 
         public override int[] OffsetRTD { get; set; } = { -43 };
@@ -51,21 +52,15 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public override double TriggerDistance { get; set; } = .3;
 
-        /// <summary>
-        /// Starting point per toolhead defined in X,Y,Z coordiantes
-        /// </summary>
         public override double[] CalibrationStartPoints { get; set; } = { 152.25, 372.25, 4.65 };
 
         public virtual double LoadToruqeThreshold { get; set; } = .3;
-
-
-
 
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {
             return new Dictionary<WipeOptions, List<double[]>>()
             {
-                [WipeOptions.Blade] = new List<double[]> {new double[]{ 43, 0 }, new double[] { 43, -30 } } ,
+                [WipeOptions.Blade] = new List<double[]> { new double[] { 43, 0 }, new double[] { 43, -30 } },
                 [WipeOptions.Brush] = new List<double[]> { new double[] { 43, 0 }, new double[] { 43, -30 } },
                 [WipeOptions.Both] = new List<double[]> { new double[] { 43, 0 }, new double[] { 43, -30 } }
             };

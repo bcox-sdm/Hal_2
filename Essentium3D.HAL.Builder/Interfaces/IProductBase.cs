@@ -31,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Contains the initial CNC configuration that will be used to convert Gcode to Agito CNCSegments
         /// </summary>
-        CncSettings CncSettings { get; set; }
+        CncSettingsBase CncSettings { get; set; }
 
         /// <summary>
         /// AgitoParameters
@@ -41,12 +41,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// UserParameters
         /// </summary>
-        UserSettings UserSettings { get; set; }
+        UserSettings1 UserSettings { get; set; }
 
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
-        BedSettings BedSettings { get; set; }
+        BedSettingsBase BedSettings { get; set; }
 
         /// <summary>
         /// Returns the index of the current active toolhead

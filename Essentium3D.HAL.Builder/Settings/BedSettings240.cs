@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedSettings240 : BedSettings1
+    public class BedSettings240 : BedSettingsBase
     {
         /// <summary>
         /// Relative distance measured from Home Position to help set MaxLimit

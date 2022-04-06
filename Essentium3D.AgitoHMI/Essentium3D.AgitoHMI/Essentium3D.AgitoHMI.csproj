@@ -155,6 +155,24 @@
     <Compile Include="Help.Designer.cs">
       <DependentUpon>Help.cs</DependentUpon>
     </Compile>
+    <Compile Include="Hse240.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Hse240.Designer.cs">
+      <DependentUpon>Hse240.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Hse280.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Hse280.Designer.cs">
+      <DependentUpon>Hse280.cs</DependentUpon>
+    </Compile>
+    <Compile Include="HseBase.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="HseBase.Designer.cs">
+      <DependentUpon>HseBase.cs</DependentUpon>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="AgitoTestForm.resx">
@@ -165,6 +183,15 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Help.resx">
       <DependentUpon>Help.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Hse240.resx">
+      <DependentUpon>Hse240.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Hse280.resx">
+      <DependentUpon>Hse280.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="HseBase.resx">
+      <DependentUpon>HseBase.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
