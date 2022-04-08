@@ -20,7 +20,7 @@ namespace Essentium3D.AgitoHMI
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(_run240Hmi ?  new Hse240() : new Hse280() as Form);
+            Application.Run(_run240Hmi ?  new AgitoTestFormHse240() : new AgitoTestFormHse280() as Form);
         }
     }
 }

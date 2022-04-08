@@ -1,9 +1,10 @@
 ﻿using Essentium3D.Agito.Domain;
+using Essentium3D.HAL.Builder.Interfaces;
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class ToolHead240T1Settings : ToolHeadSettingsBase<ToolHead240T1Settings>
+    public class ToolHead240T1Settings : ToolHeadSettingsBase<ToolHead240T1Settings>, IToolHead240Settings
     {
         public override int Id { get; set; } = 1;
        

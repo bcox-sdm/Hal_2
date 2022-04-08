@@ -1,10 +1,17 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Support.Interfaces;
 using System;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedSettingsBase : HseSerializableSettings<BedSettingsBase>
+    public abstract class BedSettingsBase<T> : HseSerializableSettings<T>, IBedSettings where T : class, ISerializableSettings, new() 
     {
+        /// <summary>
+        /// X, Y, Z Position for Rough touch Initial Search
+        /// </summary>
+        public abstract double[] RoughTouchPosition { get; set; }
+
         /// <summary>
         /// Wait time after starting Z home to start XY home
         /// </summary>
@@ -39,11 +46,6 @@ namespace Essentium3D.HAL.Builder.Settings
         /// Relative distance measured from Home Position to help set MaxLimit
         /// </summary>
         public virtual double MaxLimOffset { get; set; } = 25;
-
-        /// <summary>
-        /// X, Y, Z Position for Rough touch Initial Search
-        /// </summary>
-        public virtual double[] RoughTouchPosition { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); } 
 
         /// <summary>
         /// Maximum allowed parallel offset compensation during Bed leveling calculations

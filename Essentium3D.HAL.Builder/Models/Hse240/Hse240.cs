@@ -26,6 +26,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Support.Models;
+using Essentium3D.HAL.Builder.Extensions;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -47,7 +48,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Members
 
-        protected string axisFilePath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}";
+        protected string _axisFilePath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}";
         protected string LogDataFilePath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePathCommon.LOG_DATA_FOLDER}";
         protected Register _toolHeadTrigger_Reg;
         protected Register _toolHeadState_Reg;
@@ -157,12 +158,12 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreateAxes()
         {
-            X0 = MainAxisFactory.Instance.Create<X0_240>($"{axisFilePath}{HSEFileNames240.X}", Messenger101); //X xml configuration file
-            Y0 = MainAxisFactory.Instance.Create<Y0_240>($"{axisFilePath}{HSEFileNames240.Y}", Messenger101); //Y xml configuration file
-            Z0 = MainAxisFactory.Instance.Create<Z1_240>($"{axisFilePath}{HSEFileNames240.Z}", Messenger101); //Z1 xml configuration file
-            E0 = ExtruderFactory.Instance.Create<E0_240>($"{axisFilePath}{HSEFileNames240.E}", Messenger101); //E xml configuration file
-            H0 = HeaterFactory.Instance.Create<H0_240>($"{axisFilePath}{HSEFileNames240.H0}", Messenger101, Messenger101); //H xml configuration file
-            H1 = HeaterFactory.Instance.Create<H1_240>($"{axisFilePath}{HSEFileNames240.H1}", Messenger101, Messenger101); //H xml configuration file
+            X0 = CreateAxisFromFile($"{_axisFilePath}{HSEFileNames240.X}", Messenger101); // MainAxisFactory.Instance.Create<X0_240>($"{axisFilePath}{HSEFileNames240.X}", Messenger101); //X xml configuration file
+            Y0 = CreateAxisFromFile($"{_axisFilePath}{HSEFileNames240.Y}", Messenger101); // Y xml configuration file
+            Z0 = CreateAxisFromFile($"{_axisFilePath}{HSEFileNames240.Z}", Messenger101); // Z1 xml configuration file
+            E0 = ExtruderFactory.Instance.Create($"{_axisFilePath}{HSEFileNames240.E}", Messenger101); //E xml configuration file
+            H0 = HeaterFactory.Instance.Create($"{_axisFilePath}{HSEFileNames240.H0}", Messenger101, Messenger101); //H xml configuration file
+            H1 = HeaterFactory.Instance.Create($"{_axisFilePath}{HSEFileNames240.H1}", Messenger101, Messenger101); //H xml configuration file
         }
 
         public override void CreateAxesList()
@@ -354,13 +355,13 @@ namespace Essentium3D.HAL.Builder.Models
             McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
 
             //Configure Calibration Sensor
-            var calSensorConfig = CalibrationSensorSettings1.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
+            var calSensorConfig = CalibrationSensorSettings240.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
 
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
-            var bvLightsConfig = BuildVolumeLightSettings1.Load($"{_featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
+            var bvLightsConfig = BuildVolumeLightSettings240.Load($"{_featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
@@ -381,11 +382,11 @@ namespace Essentium3D.HAL.Builder.Models
         {
             AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Backup().Save();
             BedMapResultSettings = BedMapResultSettings.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
-            BedMapSettings = BedMapSettingsBase.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}").Backup().Save();
+            BedMapSettings = BedMapSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}").Backup().Save();
-            UserSettings = UserSettings1.Load($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}").Backup().Save();
-            BedSettings = BedSettingsBase.Load($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}").Backup().Save();
-            CncSettings = CncSettingsBase.Load($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}").Backup().Save();
+            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}").Backup().Save();
+            BedSettings = BedSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}").Backup().Save();
+            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}").Backup().Save();
             AutoFilamentFeederSettings = AutoFilamentFeederSettings240.Load($"{_featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}").Backup().Save();
             SoftEnableSettings = SoftEnableSettings240.Load($"{_featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
             FilamentSwapSettings = FilamentSwapSettings240.Load($"{_featuresPath}{HSEFileNames240.FILAMENT_PARAMS}").Backup().Save();
@@ -3435,8 +3436,14 @@ namespace Essentium3D.HAL.Builder.Models
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
         }
 
-        #endregion Private
+        private AgitoMainAxis CreateAxisFromFile(string file, Messenger messenger)
+        {
+            var settings = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(file));
 
-        #endregion Methods
+            return new AgitoMainAxis(settings, messenger);
+        }
+            #endregion Private
+
+            #endregion Methods
+        }
     }
-}

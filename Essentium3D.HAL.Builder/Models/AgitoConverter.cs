@@ -22,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Models
         private ConversionStateBase _conversionState = new ConversionStateCommon();
         private Dictionary<string, ICode> _Codes = new Dictionary<string, ICode>();
 
-        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsBase cncParameters, BedSettingsBase bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
+        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);

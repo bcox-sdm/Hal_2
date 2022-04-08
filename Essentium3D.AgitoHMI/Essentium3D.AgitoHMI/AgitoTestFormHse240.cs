@@ -26,7 +26,7 @@ using Essentium3D.HAL.Builder.Models;
 
 namespace Essentium3D.AgitoHMI
 {
-    public partial class Form1 : Form
+    public partial class AgitoTestFormHse240 : Form
     {
         private string filePath = string.Empty;
         private bool connected;
@@ -93,7 +93,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        public Form1()
+        public AgitoTestFormHse240()
         {
             InitializeComponent();
             Console.SetOut(new FormTextWriter(stringBuilder));

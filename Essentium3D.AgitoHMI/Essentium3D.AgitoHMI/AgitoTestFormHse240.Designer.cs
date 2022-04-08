@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.AgitoHMI
 {
-    partial class Form1
+    partial class AgitoTestFormHse240
     {
         /// <summary>
         /// Required designer variable.

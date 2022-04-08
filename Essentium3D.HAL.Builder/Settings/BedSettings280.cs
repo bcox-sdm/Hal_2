@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedSettings280 : BedSettingsBase
+    public class BedSettings280 : BedSettingsBase<BedSettings280>
     {
         /// <summary>
         /// Bed Home Position

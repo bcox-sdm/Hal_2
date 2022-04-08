@@ -15,5 +15,20 @@ namespace Essentium3D.Support.Extensions
         {
             return string.IsNullOrEmpty(value);
         }
+
+        /// <summary>
+        /// Converts a string value to the corresponding enum value.
+        /// </summary>
+        public static T ParseEnum<T>(this string source) //where T : new()
+        {
+            try
+            {
+                return (T)Enum.Parse(typeof(T), source);
+            }
+            catch
+            {
+                return default(T);
+            }
+        }
     }
 }

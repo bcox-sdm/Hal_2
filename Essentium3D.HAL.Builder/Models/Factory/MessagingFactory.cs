@@ -18,8 +18,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public Messenger Create(string configurationPropertiesFile)
         {
-
-            MessagingConfiguration configuration = JsonConvert.DeserializeObject<MessagingConfiguration>(File.ReadAllText(configurationPropertiesFile));
+            var configuration = JsonConvert.DeserializeObject<MessagingConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
             return new Messenger(configuration);
         }

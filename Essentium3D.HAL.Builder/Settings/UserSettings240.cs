@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class UserSettings240 : UserSettings1
+    public class UserSettings240 : UserSettingsCommon
     {
         /// <summary>
         /// Stores the default distance to move on a relative motion of X and Y

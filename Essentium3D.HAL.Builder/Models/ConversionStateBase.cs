@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
 using System.Collections.Generic;
 
@@ -14,14 +15,14 @@ namespace Essentium3D.HAL.Builder.Models
     public interface IConversionState
     {
         double BedMaxLimit { get; set; }
-        BedSettingsBase BedParameters { get; }
-        CncSettingsBase CNCParameters { get; }
+        IBedSettings BedParameters { get; }
+        CncSettingsCommon CNCParameters { get; }
         bool IsLastMotionBlocking { get; set; }
         bool IsLastZMotion { get; set; }
         double[] LastEratio { get; set; }
         PrintMode PrintMode { get; set; }
 
-        void InitializeParameters(CncSettingsBase cncParameters, BedSettingsBase bedParameters);
+        void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters);
     }
 
     public abstract class ConversionStateBase : IConversionState
@@ -32,16 +33,15 @@ namespace Essentium3D.HAL.Builder.Models
         public bool IsLastMotionBlocking { get; set; } = true;
         public bool IsLastZMotion { get; set; } = false;
         public double BedMaxLimit { get; set; } = 600;
-
-        public CncSettingsBase CNCParameters { get; protected set; }
-        public BedSettingsBase BedParameters { get; protected set; }
+        public CncSettingsCommon CNCParameters { get; protected set; }
+        public IBedSettings BedParameters { get; protected set; }
 
         public ConversionStateBase()
         {
             
         }
 
-        public void InitializeParameters(CncSettingsBase cncParameters, BedSettingsBase bedParameters)
+        public void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters)
         {
             PrintMode = PrintMode.SEQUENTIAL_MODE;
             CNCParameters = cncParameters.Copy();

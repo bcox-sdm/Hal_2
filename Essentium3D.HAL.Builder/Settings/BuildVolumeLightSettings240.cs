@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BuildVolumeLightSettings240 : BuildVolumeLightSettings1
+    public class BuildVolumeLightSettings240 : BuildVolumeLightSettingsBase<BuildVolumeLightSettings240>
     {
         public override char BuildVolumeLights1Port { get; set; } = 'E';
 

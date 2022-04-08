@@ -56,10 +56,17 @@ namespace Essentium3D.Support.Models
             return Backup(string.IsNullOrEmpty(File) ? throw new Exception($"Filename cannot be null") : File);
         }
 
-        public static T Load<T>(string file) where T : ISerializableSettings, new()
+        public static T Deserialize<T>(string file) where T : new()
         {
             var exists = FileExtensions.Exists(file);
             var t = exists ? JsonConvert.DeserializeObject<T>(FileExtensions.ReadAll(file), JsonConverterSettings) : new T();
+
+            return t;
+        }
+
+        public static T Load<T>(string file) where T : ISerializableSettings, new()
+        {
+            var t = Deserialize<T>(file);
 
             t.File = file;
 

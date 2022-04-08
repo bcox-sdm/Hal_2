@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public string FileDirectory { get; set; }
         public string FileName { get; set; }
-        public BedMapSettingsBase BedMapSettings { get; set; }
+        public IBedMapSettings BedMapSettings { get; set; }
         public BedMapResultSettings BedMapResultSettings { get; set; }
 
         public abstract double PrintProgress { get; }

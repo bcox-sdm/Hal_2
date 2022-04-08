@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedMapSettings280 : BedMapSettingsBase
+    public class BedMapSettings280 : BedMapSettingsBase<BedMapSettings280>
     {
         /// <summary>
         /// Y Position reference for Bed Map Grid

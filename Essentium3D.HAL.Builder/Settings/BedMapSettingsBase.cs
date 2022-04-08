@@ -1,31 +1,36 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Support.Interfaces;
 
 using System;
 
+namespace Essentium3D.HAL.Builder.Interfaces
+{
+}
+
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class BedMapSettingsBase : HseSerializableSettings<BedMapSettingsBase>
+    public abstract class BedMapSettingsBase<T> : HseSerializableSettings<T>, IBedMapSettings where T : class, ISerializableSettings, new() // HseSerializableSettings<BedMapSettingsBase>
     {
         /// <summary>
         /// Y Position reference for Bed Map Grid
         /// </summary>
-        public virtual double MappingGridStartY { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
+        public abstract double MappingGridStartY { get; set; }
 
         /// <summary>
         /// Delta X distance to generate sampling grid [User units].
         /// </summary>
-        public virtual double IncrementX { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
+        public abstract double IncrementX { get; set; }
 
         /// <summary>
         /// Delta Y distance to generate sampling grid [User units]
         /// </summary>
-        public virtual double IncrementY { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
+        public abstract double IncrementY { get; set; }
 
         /// <summary>
         /// Number of points in the grid defined as [Row, Columns] 
         /// </summary>
-        public virtual int[] GridNxM { get => throw new Exception(OverrideError); set => throw new Exception(OverrideError); }
+        public abstract int[] GridNxM { get; set; }
 
         /// <summary>
         /// Z Position for starting each touch routine on each point of the grid

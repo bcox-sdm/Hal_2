@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class CncSettings240 : CncSettingsBase
+    public class CncSettings240 : CncSettingsCommon
     {
         public new CncSettings240 Copy()
         {

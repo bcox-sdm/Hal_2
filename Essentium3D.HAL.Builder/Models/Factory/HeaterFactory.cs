@@ -19,14 +19,14 @@ namespace Essentium3D.HAL.Builder.Models
 
         }
 
-        public AgitoHeater Create<T>(string file, Messenger axisMessenger, Messenger cncMessenger) where T : AxisConfiguration
-        {
-            var configuration = AxisConfiguration.Load(file) as T;
+        //public AgitoHeater Create<T>(string file, Messenger axisMessenger, Messenger cncMessenger) where T : AxisConfiguration
+        //{
+        //    var configuration = AxisConfiguration.Load(file) as T;
 
-            Enum.TryParse(configuration.CNCName, out HSE_HeaterID id);
+        //    Enum.TryParse(configuration.CNCName, out HSE_HeaterID id);
 
-            return new AgitoHeater(configuration, axisMessenger, cncMessenger, id);
-        }
+        //    return new AgitoHeater(configuration, axisMessenger, cncMessenger, id);
+        //}
 
         public AgitoHeater Create(string propertiesConfigurationFile, Messenger messenger)
         {

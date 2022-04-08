@@ -8,9 +8,6 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public class HseSerializableSettings<T> : SerializableSettings<T> where T : class, ISerializableSettings, new()
     {
-        // JJF -- Get rid of poor-mans abstract pattern. replace with abstract 
-        protected readonly string OverrideError = "Must override";
-
         public HseSerializableSettings(string file) : base(file)
         {
             SetDefaults();

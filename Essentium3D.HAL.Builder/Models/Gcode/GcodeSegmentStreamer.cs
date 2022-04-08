@@ -22,15 +22,15 @@ namespace Essentium3D.HAL.Builder.Models
         private List<CNCSegment> _segmentBuffer { get; }
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
-        private readonly CncSettingsBase _cncParameters;
-        private readonly BedSettingsBase _bedParameters;
+        private readonly CncSettingsCommon _cncParameters;
+        private readonly IBedSettings _bedParameters;
         private readonly List<AgitoToolheadBase> _toolheads;
         private int _bufSize { get; }
         private int _currentSegment { get; set; }
         private readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsBase cncParameters, BedSettingsBase bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
+        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);

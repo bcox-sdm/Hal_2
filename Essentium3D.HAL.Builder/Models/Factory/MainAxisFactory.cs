@@ -20,14 +20,14 @@ namespace Essentium3D.HAL.Builder.Models
 
         }
 
-        public AgitoMainAxis Create<T>(string settings, Messenger messenger) where T : AxisConfiguration
-        {
-            var configuration = AxisConfiguration.Load(settings) as T;
+        //public AgitoMainAxis Create<T>(string settings, Messenger messenger) where T : AxisConfiguration
+        //{
+        //    var configuration = AxisConfiguration.Load(settings) as T;
 
-            Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
+        //    Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
 
-            return new AgitoMainAxis(configuration, messenger, id);
-        }
+        //    return new AgitoMainAxis(configuration, messenger, id);
+        //}
 
         public AgitoMainAxis Create(string configurationPropertiesFile, Messenger messenger)
         {

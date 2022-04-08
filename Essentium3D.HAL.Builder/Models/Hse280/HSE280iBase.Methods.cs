@@ -987,7 +987,7 @@ namespace Essentium3D.HAL.Builder.Models
             // serialize JSON directly to a file
             string configPath = $"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}";
 
-            var userParameters = UserSettings1.Load(configPath); // ConfigurationFileManager.LoadConfigurationFile<UserSettings>(configPath);
+            var userParameters = UserSettingsCommon.Load(configPath); // ConfigurationFileManager.LoadConfigurationFile<UserSettings>(configPath);
 
             userParameters.ToolheadStandbyTemps[id] = temp;
 

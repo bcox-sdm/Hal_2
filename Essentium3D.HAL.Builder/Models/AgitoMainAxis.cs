@@ -3,6 +3,7 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -22,6 +23,16 @@ namespace Essentium3D.HAL.Builder.Models
             {
                 ErrorMap.MapErrOffset = value;
             }
+        }
+
+        /// <summary>
+        /// Creates an Agito main axis using the <see cref="HSE_AxisID"/> from the specified <see cref="AxisConfiguration"/>.
+        /// </summary>
+        /// <param name="configuration"></param>
+        /// <param name="axisMessenger"></param>
+        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<HSE_AxisID>())
+        {
+
         }
 
         public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, HSE_AxisID axisId) : base(configuration, axisMessenger)

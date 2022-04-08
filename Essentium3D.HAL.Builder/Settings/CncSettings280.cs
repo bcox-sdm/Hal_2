@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Settings
 {
-    public class CncSettings280 : CncSettingsBase
+    public class CncSettings280 : CncSettingsCommon
     {
         public override double VerticalAcceleration { get; set; } = 1000;
 
