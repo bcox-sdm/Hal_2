@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    interface IAnalogInput
+    internal interface IAnalogInput
     {
         /// <summary>
         /// Gain in: Voltage = Gain*(RawInput + Offset)

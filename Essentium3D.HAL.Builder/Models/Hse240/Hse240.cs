@@ -296,7 +296,7 @@ namespace Essentium3D.HAL.Builder.Models
             var settingsT0 = ToolHead240T0Settings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_0}");
             var settingsT1 = ToolHead240T1Settings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_1}");
 
-            SwapToolHead swapT0 = new SwapToolHead(Messenger101)
+            var swapT0 = new SwapToolHead(Messenger101)
             {
                 PrintPosition_Reg = new Register(Registers240.Controller101.T0_PrintPosition),
                 StartHome_Reg = new Register(Registers240.Controller101.T0_StartHome),
@@ -305,10 +305,10 @@ namespace Essentium3D.HAL.Builder.Models
                 TouchDistance_Reg = new Register(Registers240.Controller101.T0_TouchDistance),
                 JamRecover_Reg = new Register(Controller101_Registers240_DEPRICATED.T0_JamRecover),
                 Dither_Reg = new Register(Controller101_Registers240_DEPRICATED.Dither),
-                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Configuration.TouchSensorPort.ToString()), Messenger101), T0.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
-            SwapToolHead swapT1 = new SwapToolHead(Messenger101)
+            var swapT1 = new SwapToolHead(Messenger101)
             {
                 PrintPosition_Reg = new Register(Registers240.Controller101.T1_PrintPosition),
                 StartHome_Reg = new Register(Registers240.Controller101.T1_StartHome),
@@ -317,7 +317,7 @@ namespace Essentium3D.HAL.Builder.Models
                 TouchDistance_Reg = new Register(Registers240.Controller101.T1_TouchDistance),
                 JamRecover_Reg = new Register(Controller101_Registers240_DEPRICATED.T1_JamRecover),
                 Dither_Reg = new Register(Controller101_Registers240_DEPRICATED.Dither),
-                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Configuration.TouchSensorPort.ToString()), Messenger101), T1.Configuration.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
+                //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
             SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
@@ -344,6 +344,9 @@ namespace Essentium3D.HAL.Builder.Models
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
+
+            SwapAxis.SwapToolHeadList[0].TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
+            SwapAxis.SwapToolHeadList[1].TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
 
             _toolHeads.Add(T0);
             _toolHeads.Add(T1);
@@ -499,7 +502,7 @@ namespace Essentium3D.HAL.Builder.Models
         public override void BedHomeRoughTouch()
         {
             //TODO:  BedHomeRoughTouch is too different between HSE 280 and HSE 240, I added this not implemented as a reminder to check which is the best of the two -- JM
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
             if (zWasManuallyZeroed)
             {
                 Logger.WriteLine("You must home before performing Find Z Zero because you manually zeroed the bed.");

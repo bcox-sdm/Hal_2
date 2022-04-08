@@ -261,7 +261,7 @@ namespace Essentium3D.AgitoHMI
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
             {
-                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Enable();
+                _product.ToolHeads[ToolheadDropdown.SelectedIndex].Heater.Disable();
 
                 btnSetHeaterTemp.Enabled = false;
                 heaterEnabled[ToolheadDropdown.SelectedIndex] = false;
@@ -689,7 +689,7 @@ namespace Essentium3D.AgitoHMI
             //ToolheadDropdown.Enabled = enableDisable;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
-            btnAutoBedLevel.Enabled = enableDisable;
+            btnBedHomeRoughTouch.Enabled = enableDisable;
             btnExtrude.Enabled = enableDisable;
             btnRetract.Enabled = enableDisable;
             ToolheadXLimit.Enabled = false;
@@ -710,7 +710,7 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteLine("Aborted");
         }
 
-        private void btnAutoBedLevel_Click(object sender, EventArgs e)
+        private void btnBedHomeRoughTouch_Click(object sender, EventArgs e)
         {
             Task.Run(() =>
             {

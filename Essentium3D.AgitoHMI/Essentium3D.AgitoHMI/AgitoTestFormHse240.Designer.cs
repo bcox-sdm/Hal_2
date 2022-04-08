@@ -100,7 +100,7 @@
             this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lbCalVal = new System.Windows.Forms.ToolStripStatusLabel();
             this.btnAbort = new System.Windows.Forms.Button();
-            this.btnAutoBedLevel = new System.Windows.Forms.Button();
+            this.btnBedHomeRoughTouch = new System.Windows.Forms.Button();
             this.lblRetract = new System.Windows.Forms.Label();
             this.btnRetract = new System.Windows.Forms.Button();
             this.btnExtrude = new System.Windows.Forms.Button();
@@ -953,13 +953,13 @@
             // 
             // btnAutoBedLevel
             // 
-            this.btnAutoBedLevel.Location = new System.Drawing.Point(12, 107);
-            this.btnAutoBedLevel.Name = "btnAutoBedLevel";
-            this.btnAutoBedLevel.Size = new System.Drawing.Size(128, 45);
-            this.btnAutoBedLevel.TabIndex = 37;
-            this.btnAutoBedLevel.Text = "Find Z Zero";
-            this.btnAutoBedLevel.UseVisualStyleBackColor = true;
-            this.btnAutoBedLevel.Click += new System.EventHandler(this.btnAutoBedLevel_Click);
+            this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(12, 107);
+            this.btnBedHomeRoughTouch.Name = "btnAutoBedLevel";
+            this.btnBedHomeRoughTouch.Size = new System.Drawing.Size(128, 45);
+            this.btnBedHomeRoughTouch.TabIndex = 37;
+            this.btnBedHomeRoughTouch.Text = "Find Z Zero";
+            this.btnBedHomeRoughTouch.UseVisualStyleBackColor = true;
+            this.btnBedHomeRoughTouch.Click += new System.EventHandler(this.btnBedHomeRoughTouch_Click);
             // 
             // lblRetract
             // 
@@ -2969,7 +2969,7 @@
             this.Controls.Add(this.btnExtrude);
             this.Controls.Add(this.btnRetract);
             this.Controls.Add(this.lblRetract);
-            this.Controls.Add(this.btnAutoBedLevel);
+            this.Controls.Add(this.btnBedHomeRoughTouch);
             this.Controls.Add(this.btnAbort);
             this.Controls.Add(this.LimitValue);
             this.Controls.Add(this.lblLimitX);
@@ -3101,7 +3101,7 @@
         private System.Windows.Forms.ToolStripStatusLabel lblT1;
         private System.Windows.Forms.ToolStripStatusLabel T1Val;
         private System.Windows.Forms.Button btnAbort;
-        private System.Windows.Forms.Button btnAutoBedLevel;
+        private System.Windows.Forms.Button btnBedHomeRoughTouch;
         private System.Windows.Forms.Label lblRetract;
         private System.Windows.Forms.Button btnRetract;
         private System.Windows.Forms.Button btnExtrude;
