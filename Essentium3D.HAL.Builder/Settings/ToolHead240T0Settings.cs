@@ -90,8 +90,8 @@ namespace Essentium3D.HAL.Builder.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 215, 370, 0, 5, 200, 30, 30 },
-                [ParkOptions.Purge] = new double[] { 215, 380, 0, 5, 60, 50, 30 },
+                [ParkOptions.G27_M125] = new double[] { 215, 360, 0, 5, 200, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 215, 360, 0, 5, 60, 50, 30 },
                 [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 60, 50, 30 },
                 [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 60, 30, 30 }
             };

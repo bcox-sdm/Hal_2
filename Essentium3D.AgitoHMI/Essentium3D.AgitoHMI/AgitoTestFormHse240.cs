@@ -1481,42 +1481,41 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnCommutateAxes_Click(object sender, EventArgs e)
+        private async void btnCommutateAxes_Click(object sender, EventArgs e)
         {
             try
             {
                 EnableUIButtons(false);
                 Logger.WriteLine($"Commutating X Y Axes...");
-                _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE); // This is Hse280iBase.Methods but should be put in a lower class. AlexiE
-                Thread.Sleep(1000);
+
+                await Task.Run(() =>
+                {
+                    _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                });
 
                 bool comtSuccessful = true;
-                foreach (IToolHeadHSE th in _product.ToolHeads)
+
+                if (_product.ToolHeads[0].X.IsCommutated)
                 {
-                    Logger.WriteLine($" {th.ID}");
-                    if (th.X.IsCommutated)
-                    {
-                        Logger.WriteLine($" X{(int)th.ID} Commutation Successful");
-                    }
-                    else
-                    {
-                        Logger.WriteLine($" X{(int)th.ID} Commutation Failed");
-                        comtSuccessful &= false;
-                    }
-                    if (th.Y.IsCommutated)
-                    {
-                        Logger.WriteLine($" X{(int)th.ID} Commutation Successful");
-                    }
-                    else
-                    {
-                        Logger.WriteLine($" Y{(int)th.ID} Commutation Failed");
-                        comtSuccessful &= false;
-                    }
+                    Logger.WriteLine($" X0 Commutation Successful");
                 }
+                else
+                {
+                    Logger.WriteLine($" X0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+                if (_product.ToolHeads[0].Y.IsCommutated)
+                {
+                    Logger.WriteLine($" Y0 Commutation Successful");
+                }
+                else
+                {
+                    Logger.WriteLine($" Y0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+
                 if (comtSuccessful)
                     EnableUIButtons(true);
-
-
 
             }
             catch (Exception ex)
