@@ -9,6 +9,7 @@ using Essentium3D.Support.Models;
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -103,7 +104,14 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void ResetControllerPrograms()
         {
-            throw new NotImplementedException();
+            Controller101.UPManager.HaltAll();
+            Controller101.UPManager.ResetAll();
+            Controller101.UPManager.RunMainTask();
+
+            while (Controller101.UPManager.ProgStat[1] == Agito.Domain.ThreadState.Halted)
+            {
+                Thread.Sleep(500);
+            }
         }
 
         public void StartRefreshData(int refreshRate = 0)

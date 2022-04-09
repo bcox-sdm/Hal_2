@@ -52,7 +52,7 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public override double TriggerDistance { get; set; } = .3;
 
-        public override double[] CalibrationStartPoints { get; set; } = { 152.25, 372.25, 4.65 };
+        public override double[] CalibrationStartPoints { get; set; } = {142, 346.25, 4.65 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
         public virtual double LoadToruqeThreshold { get; set; } = .3;
 

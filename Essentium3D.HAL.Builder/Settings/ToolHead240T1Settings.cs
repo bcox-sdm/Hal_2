@@ -57,7 +57,7 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Starting point per toolhead defined in X,Y,Z coordiantes
         /// </summary>
-        public override double[] CalibrationStartPoints { get; set; } = { 99.75, 372.2, 4.7 };
+        public override double[] CalibrationStartPoints { get; set; } = {89.5, 345.75, 5 };//{ 99.75, 372.2, 4.7 }; Commented out only for Alpha machine, I think these are right for betas.
 
         private static Dictionary<WipeOptions, List<double[]>> GetWipeMovements()
         {
