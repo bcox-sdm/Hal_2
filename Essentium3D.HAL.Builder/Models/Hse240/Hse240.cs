@@ -228,9 +228,11 @@ namespace Essentium3D.HAL.Builder.Models
             base.CreateGcodes();
 
             // Create insances of machine specific gcode classes
+            Gcode1_240 G1 = new Gcode1_240();
             Gcode12_240 G12 = new Gcode12_240();
             Gcode27_240 G27 = new Gcode27_240();
             // Add machine specific gcodes to dictionary
+            Codes.Add("G1", G1);
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
             // Create instances of machine specific mcode classes  
