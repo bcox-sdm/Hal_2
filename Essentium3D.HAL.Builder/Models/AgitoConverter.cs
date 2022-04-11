@@ -58,14 +58,18 @@ namespace Essentium3D.HAL.Builder.Models
 
                 foreach (IToolHeadHSE toolHead in ToolHeads)
                 {
-                    axis = (Axis)toolHead.X;
-                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-                    axis = (Axis)toolHead.Y;
-                    auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
-                    if (toolHead.ID == 0)
+                    // AlexiE - This is a patch and needs a larger refactoring
+                    if(toolHead.ID == 0)
                     {
-                        axis = (Axis)toolHead.Z;
+                        axis = (Axis)toolHead.X;
                         auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                        axis = (Axis)toolHead.Y;
+                        auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                        if (toolHead.ID == 0)
+                        {
+                            axis = (Axis)toolHead.Z;
+                            auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });
+                        }
                     }
                 }
                 T15SetMaximalVelocityJumpParams maximalVelocityConfiguration = new T15SetMaximalVelocityJumpParams(auxMoves, VelocityJumpMode.ApplyJumpMode);
