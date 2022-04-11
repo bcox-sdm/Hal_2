@@ -14,6 +14,7 @@ namespace Essentium3D.HAL.Builder.Models
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
+            // I think this will come out as null on runtime. 
             var conversionState280 = conversionState as ConversionState280;
 
             // Local list to collect all commands

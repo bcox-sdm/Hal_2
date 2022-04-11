@@ -11,7 +11,7 @@ namespace Essentium3D.HAL.Builder.Models
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var conversionState240 = conversionState as ConversionState240;
+            //var conversionState240 = conversionState  as ConversionState240;
 
             // Local list to collect all commands
             var result = new List<CNCSegment>();
@@ -24,7 +24,7 @@ namespace Essentium3D.HAL.Builder.Models
             var isZadded = false;
 
             // Get involved Tool Heads depending of Print Mode
-            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState240);
+            var involvedToolHeads = gCodeUtilites.GetInvolvedToolHeads(node, toolHeads, conversionState);
             var feedRateFactor = Math.Sqrt(1.0 / involvedToolHeads.Count);
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
@@ -53,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState240);
+                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
 
                     if (!isZadded)
                     {
@@ -61,18 +61,18 @@ namespace Essentium3D.HAL.Builder.Models
                         int verticalVectorUnitsToCounts(double x) => zAxis.ConvertToCounts(x);
 
                         // Add Vertical Vector Params if needed
-                        if (!conversionState240.IsLastZMotion) //Check if first Z Motion
+                        if (!conversionState.IsLastZMotion) //Check if first Z Motion
                         {
-                            postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState240.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                           verticalVectorUnitsToCounts(conversionState240.CNCParameters.VerticalAcceleration),
-                                                                           verticalVectorUnitsToCounts(conversionState240.CNCParameters.VerticalDeceleration),
-                                                                           (JerkType)conversionState240.CNCParameters.VerticalJerk));
+                            postCommands.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
+                                                                           verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalAcceleration),
+                                                                           verticalVectorUnitsToCounts(conversionState.CNCParameters.VerticalDeceleration),
+                                                                           (JerkType)conversionState.CNCParameters.VerticalJerk));
                         }
 
                         // Add Z Motion
                         int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
                         postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0));
-                        conversionState240.IsLastZMotion = true;
+                        conversionState.IsLastZMotion = true;
                         isZadded = true;
                     }
                 }
@@ -95,7 +95,7 @@ namespace Essentium3D.HAL.Builder.Models
                                     new int[] { distance, feedRate, 1, (int)ExtruderMotionModeType.PTP },
                                     cncAxisId: registerExtTarget.PortId);
 
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState240);
+                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
                         result.Add(eOnlyMotion);
 
                         if (!node.Arguments.ContainsKey('S'))
@@ -114,12 +114,12 @@ namespace Essentium3D.HAL.Builder.Models
                     {
 
                         double eRatio = node.ERatio * feedRateFactor;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState240);
+                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
                     }
                 }
                 else
                 {
-                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState240);
+                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, conversionState);
                 }
 
             }

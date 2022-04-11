@@ -29,7 +29,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        public List<AgitoToolheadBase> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, ConversionStateBase conversionState)
+        public List<AgitoToolheadBase> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState) //ConversionStateBase
         {
             List<AgitoToolheadBase> involvedToolHeads = new List<AgitoToolheadBase>();
             switch (conversionState.PrintMode)
@@ -57,7 +57,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// <param name="registerExtRatio"></param>
         /// <param name="eRatio"></param>
         /// <param name="toolHeadId"></param>
-        public void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, ConversionStateBase conversionState)
+        public void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, IConversionState conversionState)
         {
             if (conversionState.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
             {
