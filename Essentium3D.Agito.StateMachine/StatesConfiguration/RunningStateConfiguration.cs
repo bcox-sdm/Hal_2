@@ -101,15 +101,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 try
                 {
-                    // If Topo is enabled zero out the Z cal parameter for T1.
-                    if (_product.TopoEnable == TopoState.Enabled)
-                    {
-                        _product.ToolHeads[1].Offsets[2] = 0;
-                    }
-                    else
-                    {
-                        _product.ToolHeads[1].Offsets[2] = zOffset;
-                    }
+                    _product.ToolHeads[1].Offsets[2] = zOffset;
 
                     // set printing position error limit
                     _product.ToolHeads.ForEach(t => t.Extruder.SetMaxPositionError(t.MaxExtruderErrorMMPrinting));

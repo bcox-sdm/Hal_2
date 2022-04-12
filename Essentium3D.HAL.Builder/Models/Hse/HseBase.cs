@@ -88,12 +88,10 @@ namespace Essentium3D.HAL.Builder.Models
 
             // ------- Create Gcodes --------------//
             // Create insances of base gcode classes
-            var G1 = new Gcode1_280();
             var G4 = new Gcode4();
             var G28 = new Gcode28();
-            var G92 = new Gcode92_280();
+            var G92 = new Gcode92();
             // Add base gcodes to dictionary
-            Codes.Add("G1", G1);
             Codes.Add("G4", G4);
             Codes.Add("G28", G28);
             Codes.Add("G92", G92);

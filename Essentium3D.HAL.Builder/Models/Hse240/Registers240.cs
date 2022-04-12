@@ -49,6 +49,8 @@
             public string KP_H1 { get; } = "FUserParam[5]";  //From file: controller101.cnc_heater.pup2
             public string KD_H0 { get; } = "EUserParam[7]";  //From file: controller101.cnc_heater.pup2
             public string KP_H0 { get; } = "EUserParam[5]";  //From file: controller101.cnc_heater.pup2
+
+            // ---------------------- Swap Axis Registers -------------------------//
             public string T0_StartPrintMode { get; } = "GUserParam[1]";
             public string T0_StartTouchMode { get; } = "GUserParam[2]";
             public string T0_StartHome { get; } = "GUserParam[3]";
@@ -63,8 +65,13 @@
             public string SlowHome { get; } = "GUserParam[32]";
             public string SwapSpeed { get; } = "GUserParam[33]";
             public string T0ToReference { get; } = "GUserParam[34]";
-            public string ActiveHead { get; } = "GUserParam[35]";
-
+            public string T0_JamRecover { get; } = "GUserParam[41]";
+            public string T1_JamRecover { get; } = "GUserParam[44]";
+            public string Dither { get; } = "GUserParam[6]";
+            public string T1ToReference { get; } = "GUserParam[36]";
+            public string JamRecoverSpeed { get; } = "GUserParam[42]";
+            public string T0_JamRecoverDistance { get; } = "GUserParam[43]";
+            public string T1_JamRecoverDistance { get; } = "GUserParam[45]";
             #endregion Properties
         }
 

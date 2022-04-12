@@ -8,13 +8,15 @@ namespace Essentium3D.HAL.Builder.Models
 {
     class Tcode0_240 : Tcode
     {
+        public Registers240 Registers240 { get; } = new Registers240();
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;
             var gcu = new GCodeUtilities();
 
             int activeHead = node.Code;
-            int activeHeadReg = gcu.GetRegisterIntFromString(Controller101_Registers240_DEPRICATED.ACTIVE_TOOL_HEAD);
+            int activeHeadReg = gcu.GetRegisterIntFromString(Registers240.Controller101.ACTIVE_TOOL_HEAD);
             List<CNCSegment> result = new List<CNCSegment>();
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());
@@ -32,10 +34,10 @@ namespace Essentium3D.HAL.Builder.Models
             {
                 case 0:
                 default:
-                    StartPrintMode_Register = new Register(Controller101_Registers240_DEPRICATED.T0_StartPrintMode);
+                    StartPrintMode_Register = new Register(Registers240.Controller101.T0_StartPrintMode);
                     break;
                 case 1:
-                    StartPrintMode_Register = new Register(Controller101_Registers240_DEPRICATED.T1_StartPrintMode);
+                    StartPrintMode_Register = new Register(Registers240.Controller101.T1_StartPrintMode);
                     break;
             }
 
