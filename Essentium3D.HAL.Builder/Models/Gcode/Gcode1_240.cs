@@ -11,7 +11,7 @@ namespace Essentium3D.HAL.Builder.Models
     {
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            //var conversionState240 = conversionState  as ConversionState240;
+            //var conversionState240 = conversionState  as conversionState240;
 
             // Local list to collect all commands
             var result = new List<CNCSegment>();
@@ -71,7 +71,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                         // Add Z Motion
                         int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
-                        postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0));
+                        postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
                         conversionState.IsLastZMotion = true;
                         isZadded = true;
                     }

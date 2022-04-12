@@ -67,13 +67,13 @@ namespace Essentium3D.HAL.Builder.Models
 
         public IMcodeStatus McodeStatus { get; set; }
 
-        public IStatusItem<bool> MCodeBedRequest { get => McodeStatus.MCodeBedRequest; set => Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MCODE_REQUEST_BED, value.Value); }
+        public IStatusItem<bool> MCodeBedRequest { get => McodeStatus.MCodeBedRequest; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_BED, value.Value); }
 
-        public IStatusItem<bool> MCodeIR1Request { get => McodeStatus.MCodeIR1Request; set => Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MCODE_REQUEST_IR1, value.Value); }
+        public IStatusItem<bool> MCodeIR1Request { get => McodeStatus.MCodeIR1Request; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_IR1, value.Value); }
 
-        public IStatusItem<bool> MCodeIR2Request { get => McodeStatus.MCodeIR2Request; set => Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MCODE_REQUEST_IR2, value.Value); }
+        public IStatusItem<bool> MCodeIR2Request { get => McodeStatus.MCodeIR2Request; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_IR2, value.Value); }
 
-        public IStatusItem<bool> MCodeFFRequest { get => McodeStatus.MCodeFFRequest; set => Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MCODE_REQUEST_FF, value.Value); }
+        public IStatusItem<bool> MCodeFFRequest { get => McodeStatus.MCodeFFRequest; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_FF, value.Value); }
 
         public override double PrintProgress { get; }
 
@@ -90,6 +90,8 @@ namespace Essentium3D.HAL.Builder.Models
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
         public IStatusItem<LoggerState> LoggerState { get; protected set; }
+
+        public Registers240 Registers240 { get; } = new Registers240();
 
         #endregion Properties
 

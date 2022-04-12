@@ -352,6 +352,8 @@ namespace Essentium3D.AgitoHMI
 
                 // Initialize topo buttons to current topo if disabled or for T0 or T1
                 CheckTopoState();
+                _product.SetSwapAxisParameters();
+
                 btnConnect.Text = "Disconnect";
 
                 // Initialize the Z offset variables

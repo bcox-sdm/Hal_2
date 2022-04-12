@@ -98,7 +98,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                         // Add Z Motion
                         int feedRate = verticalVectorUnitsToCounts(node.Machine.Feedrate);
-                        postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0));
+                        postCommands.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { zAxis.PortId }, new int[] { verticalVectorUnitsToCounts(node.Z + offsets[2]) }, feedRate, endSpeed: 0)); // Adds the Z offset to the Z command per hozzle. 
                         conversionState.IsLastZMotion = true;
                         isZadded = true;
                     }

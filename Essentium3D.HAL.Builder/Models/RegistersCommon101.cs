@@ -19,6 +19,7 @@
         public string MCODE_SETPOINT_FF { get; } = "AGenData[612]";
         public string EXTRUDER_SPEED_E0 { get; } = "DUserParam[2]";     //From file: controller101.cnc_extruder.pup2
         public string EXTRUDER_RATIO_E0 { get; } = "DUserParam[5]";     //From file: controller101.cnc_extruder.pup2
+
         public string JAM_DETECTION_COUNTER_E0 = "DUserParam[9]";
         public string PROBE_SOURCE_CAL { get; } = "AGenData[525]";  //From file: controller101.routines.pup2
         public string PART_FAN_T0_DUTY { get; } = "DUserParam[21]";     //From file: controller101.fancontrol.pup2
@@ -32,6 +33,44 @@
         public string TOUCH_DONE_T1 { get; } = "AGenData[511]";     //From file: controller101.routines.pup2
         public string TOUCH_DONE_T0 { get; } = "AGenData[501]";     //From file: controller101.routines.pup2
         public string SAMPLE_CAL { get; } = "AGenData[523]";    //From file: controller101.routines.pup2
+
+
+        // ---------------------------------- Bed Mapping Registers -------------------------------------//
+        public string MAP0_ENCODER_1 { get; } = "AGenData[351]";    //From file: Controller0.Routines.pup2
+        public string MAP0_ENCODER_2 { get; } = "AGenData[352]";    //From file: Controller0.Routines.pup2
+        public string MAP0_ENCODER_3 { get; } = "AGenData[353]";  //From file: Controller0.Routines.pup2
+        public string MAP0_START_POS_1 { get; } = "AGenData[354]";  //From file: Controller0.Routines.pup2
+        public string MAP0_START_POS_2 { get; } = "AGenData[355]";  //From file: Controller0.Routines.pup2
+        public string MAP0_START_POS_3 { get; } = "AGenData[356]";  //From file: Controller0.Routines.pup2
+        public string MAP0_NUM_ROWS_1 { get; } = "AGenData[357]";   //From file: Controller0.Routines.pup2
+        public string MAP0_NUM_CLMNS_2 { get; } = "AGenData[358]";  //From file: Controller0.Routines.pup2
+        public string MAP0_NUM_LAYERS_3 { get; } = "AGenData[359]";  //From file: Controller0.Routines.pup2
+        public string MAP0_INCREMENT_1 { get; } = "AGenData[360]";  //From file: Controller0.Routines.pup2
+        public string MAP0_INCREMENT_2 { get; } = "AGenData[361]";  //From file: Controller0.Routines.pup2
+        public string MAP0_INCREMENT_3 { get; } = "AGenData[362]";  //From file: Controller0.Routines.pup2 
+        public string MAP0_START_INDEX { get; } = "AGenData[363]";  //From file: Controller0.Routines.pup2
+        public string MAP1_ENCODER_1 { get; } = "AGenData[364]";    //From file: Controller0.Routines.pup2
+        public string MAP1_ENCODER_2 { get; } = "AGenData[365]";    //From file: Controller0.Routines.pup2
+        public string MAP1_ENCODER_3 { get; } = "AGenData[366]";  //From file: Controller0.Routines.pup2
+        public string MAP1_START_POS_1 { get; } = "AGenData[367]";  //From file: Controller0.Routines.pup2
+        public string MAP1_START_POS_2 { get; } = "AGenData[368]";  //From file: Controller0.Routines.pup2
+        public string MAP1_START_POS_3 { get; } = "AGenData[369]";  //From file: Controller0.Routines.pup2
+        public string MAP1_NUM_ROWS_1 { get; } = "AGenData[370]";   //From file: Controller0.Routines.pup2
+        public string MAP1_NUM_CLMNS_2 { get; } = "AGenData[371]";  //From file: Controller0.Routines.pup2
+        public string MAP1_NUM_LAYERS_3 { get; } = "AGenData[372]";  //From file: Controller0.Routines.pup2
+        public string MAP1_INCREMENT_1 { get; } = "AGenData[373]";  //From file: Controller0.Routines.pup2
+        public string MAP1_INCREMENT_2 { get; } = "AGenData[374]";  //From file: Controller0.Routines.pup2
+        public string MAP1_INCREMENT_3 { get; } = "AGenData[375]";  //From file: Controller0.Routines.pup2
+        public string MAP1_START_INDEX { get; } = "AGenData[376]";  //From file: Controller0.Routines.pup2
+        public string MAP0_ZEROS_START_INDEX { get; } = "AGenData[377]";  //From file: Controller0.Routines.pup2
+        public string MAP1_ZEROS_START_INDEX { get; } = "AGenData[378]";  //From file: Controller0.Routines.pup2
+        public string HOZZLE_CTE_NUM_T0 { get; } = "AGenData[379]";  //From file: Controller0.Routines.pup2
+        public string HOZZLE_CTE_DEN_T0 { get; } = "AGenData[380]";  //From file: Controller0.Routines.pup2
+        public string HOZZLE_CTE_NUM_T1 { get; } = "AGenData[381]";  //From file: Controller0.Routines.pup2
+        public string HOZZLE_CTE_DEN_T1 { get; } = "AGenData[382]";  //From file: Controller0.Routines.pup2
+        public string ACTIVE_TOOL_HEAD { get; } = "AGenData[346]";  //From file: Controller0.Routines.pup2 (Written in T0/T1 code)
+
+
         public string EXTRUDER_SYNCHRONIZATION_ENABLED_E0 { get; } = "DUserParam[3]";   //From file: controller101.cnc_extruder.pup2
         public string TEMPERATURE_REFERENCE_LAST_H0 { get; } = "AGenData[205]";     //From file: controller101.cnc_heater.pup2
         public string TEMPERATURE_REFERENCE_LAST_H1 { get; } = "AGenData[215]";     //From file: controller101.cnc_heater.pup2

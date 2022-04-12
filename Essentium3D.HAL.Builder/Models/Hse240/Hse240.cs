@@ -128,7 +128,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public CalibrationSettings240 CalibrationSettings { get; set; }
 
-        public Registers240 Registers240 { get; } = new Registers240();
+        
 
         #endregion Properties
 
@@ -305,8 +305,8 @@ namespace Essentium3D.HAL.Builder.Models
                 StartPrintMode_Reg = new Register(Registers240.Controller101.T0_StartPrintMode),
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T0_StartTouchMode),
                 TouchDistance_Reg = new Register(Registers240.Controller101.T0_TouchDistance),
-                JamRecover_Reg = new Register(Controller101_Registers240_DEPRICATED.T0_JamRecover),
-                Dither_Reg = new Register(Controller101_Registers240_DEPRICATED.Dither),
+                JamRecover_Reg = new Register(Registers240.Controller101.T0_JamRecover),
+                Dither_Reg = new Register(Registers240.Controller101.Dither),
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -317,8 +317,8 @@ namespace Essentium3D.HAL.Builder.Models
                 StartPrintMode_Reg = new Register(Registers240.Controller101.T1_StartPrintMode),
                 StartTouchMode_Reg = new Register(Registers240.Controller101.T1_StartTouchMode),
                 TouchDistance_Reg = new Register(Registers240.Controller101.T1_TouchDistance),
-                JamRecover_Reg = new Register(Controller101_Registers240_DEPRICATED.T1_JamRecover),
-                Dither_Reg = new Register(Controller101_Registers240_DEPRICATED.Dither),
+                JamRecover_Reg = new Register(Registers240.Controller101.T1_JamRecover),
+                Dither_Reg = new Register(Registers240.Controller101.Dither),
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
@@ -328,11 +328,11 @@ namespace Essentium3D.HAL.Builder.Models
                 _slowHome_Reg = new Register(Registers240.Controller101.SlowHome),
                 _swapSpeed_Reg = new Register(Registers240.Controller101.SwapSpeed),
                 _T0ToReference_Reg = new Register(Registers240.Controller101.T0ToReference),
-                _T1ToReference_Reg = new Register(Controller101_Registers240_DEPRICATED.T1ToReference),
-                _ActiveHead_Reg = new Register(Registers240.Controller101.ActiveHead),
-                _JamRecoverSpeed_Reg = new Register(Controller101_Registers240_DEPRICATED.JamRecoverSpeed),
-                _T0_JamRecoverDistance_Reg = new Register(Controller101_Registers240_DEPRICATED.T0_JamRecoverDistance),
-                _T1_JamRecoverDistance_Reg = new Register(Controller101_Registers240_DEPRICATED.T1_JamRecoverDistance)
+                _T1ToReference_Reg = new Register(Registers240.Controller101.T1ToReference),
+                _ActiveHead_Reg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD),
+                _JamRecoverSpeed_Reg = new Register(Registers240.Controller101.JamRecoverSpeed),
+                _T0_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
+                _T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance)
             };
 
             T0 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, settingsT0);
@@ -621,20 +621,9 @@ namespace Essentium3D.HAL.Builder.Models
         /// <param name="toolHead"></param>
         public override void BedMapping(int toolHead = 0)
         {
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
-
-                string location = "Bed Mapping";
-                string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
-                return;
-            }
-
             _mre.Set();
 
             double refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
-
 
             // heat hozzle to reference temp to account for thermal expansion
             _toolHeads[toolHead]._heater.SetTemp(refTemp);
@@ -661,9 +650,19 @@ namespace Essentium3D.HAL.Builder.Models
 
             int xN = BedMapSettings.GridNxM[0];
             int yN = BedMapSettings.GridNxM[1];
+            int zN = 2;
 
-            // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            int mapCount = ((xN + 2) * yN) * zN;
+            if (mapCount > 500)
+            {
+                AbortCalibrationRoutine();
+                string location = "Bed Mapping";
+                string message = $"Number of points in map exceeds 500. Must be less than 500.";
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.CRITICAL_EVENT, location, message));
+                return;
+            }
+
+            TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
 
             MoveToPoint(
             startX,
@@ -715,41 +714,47 @@ namespace Essentium3D.HAL.Builder.Models
             // Reset position limits.
             SetDefaultLimits();
 
-            // Write out Bed Map results to json object
-            List<double[]> bmResults = new List<double[]>();
-            double xVal;
-            double yVal = startY; ;
-
-            //gpResults.ProbeMatrix *= -1;
-
-            for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
+            if (!gpResults.Aborted)
             {
-                xVal = startX;
-                for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
+                // Write out Bed Map results to json object
+                List<double[]> bmResults = new List<double[]>();
+                double xVal;
+                double yVal = startY; ;
+
+                //gpResults.ProbeMatrix *= -1;
+                double hozzleOffset = 0;
+                if (toolHead == 1)
+                    hozzleOffset = _toolHeads[1].Offsets[2];
+
+                for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
                 {
-                    double[] tempPnt = { xVal, yVal, gpResults.ProbeMatrix[i, j] + _currentToolhead.TriggerDistance };
+                    xVal = startX;
+                    for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
+                    {
+                        double[] tempPnt = { xVal, yVal, (-gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset) };
 
-                    bmResults.Add(tempPnt);
-                    xVal += xInc;
+                        bmResults.Add(tempPnt);
+                        xVal += xInc;
+                    }
+                    yVal += yInc;
                 }
-                yVal += yInc;
+
+                if (toolHead == 0)
+                    BedMapResultSettings.BedMapResultsT0 = bmResults;
+                else if (toolHead == 1)
+                    BedMapResultSettings.BedMapResultsT1 = bmResults;
+                else
+                {
+                    Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
+                    return;
+                }
+
+                // serialize JSON directly to a file
+                string bedFineParamsPath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.BED_MAP_RESULTS}";
+                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
+
+                TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
             }
-
-            if (toolHead == 0)
-                BedMapResultSettings.BedMapResultsT0 = bmResults;
-            else if (toolHead == 1)
-                BedMapResultSettings.BedMapResultsT1 = bmResults;
-            else
-            {
-                Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
-                return;
-            }
-
-            // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.BED_MAP_RESULTS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
-
-            TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
         }
 
         /// <summary>
@@ -781,60 +786,68 @@ namespace Essentium3D.HAL.Builder.Models
 
             ErrMapInptsZAxis.PortID = _toolHeads[toolHead]._z.PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
-            ErrMapInptsZAxis.StartPos = 0;
+            ErrMapInptsZAxis.StartPos = _toolHeads[toolHead]._z.ConvertToCounts(_toolHeads[toolHead].Offsets[2]);
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
             // Get the count of the full data table. Used to offset data index for Zeros tables.
-            int mapCount = (ErrMapInptsXAxis.NumberOfRows + 2) * ErrMapInptsYAxis.NumberOfRows * ErrMapInptsZAxis.NumberOfRows;
+            int mapCount = ((ErrMapInptsXAxis.NumberOfRows + 2) * ErrMapInptsYAxis.NumberOfRows) * ErrMapInptsZAxis.NumberOfRows;
+            if (mapCount > 500)
+            {
+                AbortCalibrationRoutine();
+                string location = "Topo Data Write";
+                string message = $"Number of points in map exceeds 500. Must be less than 500.";
+                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.CRITICAL_EVENT, location, message));
+                return;
+            }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
             int Map1ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[1] + mapCount;
 
             if (toolHead == 0)
             {
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment);  // This is so we can set the initial row to zeros.
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment);  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister(Registers240.Controller101.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister(Registers240.Controller101.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_INCREMENT_1, ErrMapInptsXAxis.Increment);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_START_INDEX, BedMapSettings.ErrMapStartIndexes[0]);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_START_INDEX, BedMapSettings.ErrMapStartIndexes[0]);
 
                 // Set index for zero map at the end of where the current map is stored. 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
+                Controller101.SetRegister(Registers240.Controller101.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
             }
             else if (toolHead == 1)
             {
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_1, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment);  // This is so we can set the initial row to zeros.
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment);  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister(Registers240.Controller101.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_START_INDEX, BedMapSettings.ErrMapStartIndexes[1]);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_START_INDEX, BedMapSettings.ErrMapStartIndexes[1]);
 
                 // Set index for zero map at the end of where the current map is stored. 
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
             }
             else
             {
@@ -858,8 +871,10 @@ namespace Essentium3D.HAL.Builder.Models
                 return;
             }
 
+            var decayThirdDimension = true;
+            var forTopo = true;
             // Send data to controller
-            int errMapZerosWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+            int errMapZerosWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex, decayThirdDimension, forTopo);
 
             if (errMapZerosWriteState == 0)
                 Logger.WriteLine("In Writing Zeros Error Map data table: number of elements of error map grid do not match the set number of rows and columns for the grid");
@@ -893,7 +908,7 @@ namespace Essentium3D.HAL.Builder.Models
             List<double> bedMapGrid = new List<double>();
             foreach (double[] point in headMap)
             {
-                bedMapGrid.Add(-point[2]); // Must be a negative to get correct comp direction. 
+                bedMapGrid.Add(point[2]);
             }
 
             _currentToolhead._z.ErrorMap.currentHead = toolHead;
@@ -902,18 +917,19 @@ namespace Essentium3D.HAL.Builder.Models
             fullBedMapDataTable = CreateBedMapDataTable(ErrMapInptsXAxis, ErrMapInptsYAxis, bedMapGrid);
 
             // Send the grid values to the controller. 
-            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex);
+            int errMapWriteState = _currentToolhead._z.ErrorMap.ThreeD(ErrMapInptsXAxis, ErrMapInptsYAxis, ErrMapInptsZAxis, fullBedMapDataTable, tableStartIndex, decayThirdDimension, forTopo);
             if (errMapWriteState == 0)
                 Logger.WriteLine("In Writing Error Map data table: Number of elements of error map grid do not match the set number of rows and columns for the grid");
             if (errMapWriteState == 1)
                 Logger.WriteLine("In Writing Error Map data table: All values for error map were not properly defined.");
             if (errMapWriteState == 2)
                 Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
+
         }
 
         public override TopoState GetTopoState()
         {
-            int isTopoEnabled = Controller101.GetRegister<int>(Controller101_Registers240_DEPRICATED.ENABLE_TOPO);
+            int isTopoEnabled = Controller101.GetRegister<int>(Registers240.Controller101.ENABLE_TOPO);
 
             if (isTopoEnabled == 0) return TopoState.Disabled;
             if (isTopoEnabled == 1) return TopoState.Enabled;
@@ -927,29 +943,29 @@ namespace Essentium3D.HAL.Builder.Models
         {
             if (state == TopoState.Disabled)
             {
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ENABLE_TOPO, 0);
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
                 Thread.Sleep(50);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ERRMAP_TOOLHEAD, -1);
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoState.DisableHead)
             {
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ERRMAP_TOOLHEAD, -1);
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoState.Enabled)
             {
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ENABLE_TOPO, 1);
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
             }
             else if (state == TopoState.SetToT0)
             {
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ENABLE_TOPO, 1);
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ERRMAP_TOOLHEAD, 0);
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0);
             }
             else if (state == TopoState.SetToT1)
             {
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ENABLE_TOPO, 1);
+                Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
-                Controller101.SetRegister(Controller101_Registers240_DEPRICATED.ERRMAP_TOOLHEAD, 1);
+                Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 1);
             }
         }
 
@@ -2429,7 +2445,7 @@ namespace Essentium3D.HAL.Builder.Models
             {
                 case ToolHeadMode.PRINT_MODE:
                     SwapAxis.SwapToolHeadList[(int)toolHeadID].SetPrintMode();
-                    SwapAxis.ActiveHead = (int)toolHeadID; // do we need this? / what is this?
+                    SwapAxis.ActiveHead = (int)toolHeadID; // do we need this? Yes this writes to the user program and is used there.
                     break;
                 case ToolHeadMode.TOUCH_MODE:
                     SwapAxis.SwapToolHeadList[(int)toolHeadID].SetTouchMode();

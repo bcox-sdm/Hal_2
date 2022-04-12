@@ -19,70 +19,19 @@
 
   <ItemGroup>
     <Compile Remove="Products\Vendor\Agito\EventHandler\**" />
-    <Compile Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
     <EmbeddedResource Remove="Products\Vendor\Agito\EventHandler\**" />
-    <EmbeddedResource Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
     <None Remove="Products\Vendor\Agito\EventHandler\**" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Domain\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Remove="Products\Vendor\Agito\HSE_280i\SingleHeadCalibration.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
     <None Remove="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json" />
-    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\Controller101.json" />
-    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\Messenger101.json" />
-    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\T0.json" />
-    <None Remove="Products\Vendor\Agito\HSE_240\Configuration\Agito\T1.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller101.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller103.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Messenger101.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Messenger103.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\T0.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\Agito\T1.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\BedFindParameters.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\CalibrationParameters.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\MachineParameters.json" />
-    <None Remove="Products\Vendor\Agito\HSE_280i\Configuration\ProductParameters.json" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Products\Vendor\Agito\GcodeConverter\Configuration\CNCInitConfig.xml" />
     <EmbeddedResource Include="Products\Vendor\Agito\GcodeConverter\Configuration\InitialValues.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\Controller101.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\Messenger101.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\T0.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_240\Configuration\Agito\T1.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller101.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Controller103.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Messenger101.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Messenger103.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\T0.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Products\Vendor\Agito\HSE_280i\Configuration\Agito\T1.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
 
@@ -103,42 +52,6 @@
 
   <ItemGroup>
     <Reference Include="System.Configuration" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\E0.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\E1.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\H0.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\H1.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\X0.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\X1.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\Y0.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\Y1.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\Z1.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\Z2.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-    <None Update="Products\Vendor\Agito\HSE_280i\Configuration\Agito\Axes\Z3.json">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>
