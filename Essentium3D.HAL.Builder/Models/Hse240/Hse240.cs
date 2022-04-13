@@ -128,7 +128,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public CalibrationSettings240 CalibrationSettings { get; set; }
 
-        
+
 
         #endregion Properties
 
@@ -158,12 +158,12 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreateAxes()
         {
-            X0 = CreateAxisFromFile($"{_axisFilePath}{HSEFileNames240.X}", Messenger101); // MainAxisFactory.Instance.Create<X0_240>($"{axisFilePath}{HSEFileNames240.X}", Messenger101); //X xml configuration file
-            Y0 = CreateAxisFromFile($"{_axisFilePath}{HSEFileNames240.Y}", Messenger101); // Y xml configuration file
-            Z0 = CreateAxisFromFile($"{_axisFilePath}{HSEFileNames240.Z}", Messenger101); // Z1 xml configuration file
-            E0 = ExtruderFactory.Instance.Create($"{_axisFilePath}{HSEFileNames240.E}", Messenger101); //E xml configuration file
-            H0 = HeaterFactory.Instance.Create($"{_axisFilePath}{HSEFileNames240.H0}", Messenger101, Messenger101); //H xml configuration file
-            H1 = HeaterFactory.Instance.Create($"{_axisFilePath}{HSEFileNames240.H1}", Messenger101, Messenger101); //H xml configuration file
+            X0 = new AgitoMainAxis(X0_240.Load($"{_axisFilePath}{HSEFileNames240.X}").Backup().Save().Cast(), Messenger101);
+            Y0 = new AgitoMainAxis(Y0_240.Load($"{_axisFilePath}{HSEFileNames240.Y}").Backup().Save().Cast(), Messenger101);
+            Z0 = new AgitoMainAxis(Z1_240.Load($"{_axisFilePath}{HSEFileNames240.Z}").Backup().Save().Cast(), Messenger101);
+            E0 = new AgitoExtruder(E0_240.Load($"{_axisFilePath}{HSEFileNames240.E}").Backup().Save().Cast(), Messenger101);
+            H0 = new AgitoHeater(H0_240.Load($"{_axisFilePath}{HSEFileNames240.H0}").Backup().Save().Cast(), Messenger101);
+            H1 = new AgitoHeater(H0_240.Load($"{_axisFilePath}{HSEFileNames240.H1}").Backup().Save().Cast(), Messenger101);
         }
 
         public override void CreateAxesList()
@@ -341,7 +341,7 @@ namespace Essentium3D.HAL.Builder.Models
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
 
-            T1 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, settingsT1); 
+            T1 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, settingsT1);
             T1._partFan = new SlowPWM(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
@@ -2515,9 +2515,9 @@ namespace Essentium3D.HAL.Builder.Models
                 th._x.SetPosition(th.X.HomePosition);
                 th._y.SetPosition(th.Y.HomePosition);
                 th._z.SetPosition(th.Z.HomePosition);
-                th._x.Enable();
-                th._y.Enable();
-                th._z.Enable();
+                //th._x.Enable();
+                //th._y.Enable();
+                //th._z.Enable();
             }
 
         }
@@ -3457,14 +3457,8 @@ namespace Essentium3D.HAL.Builder.Models
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
         }
 
-        private AgitoMainAxis CreateAxisFromFile(string file, Messenger messenger)
-        {
-            var settings = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(file));
+        #endregion Private
 
-            return new AgitoMainAxis(settings, messenger);
-        }
-            #endregion Private
-
-            #endregion Methods
-        }
+        #endregion Methods
     }
+}

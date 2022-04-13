@@ -349,12 +349,18 @@ namespace Essentium3D.HAL.Builder.Models
             //Set Limits,
             foreach (AgitoToolheadBase th in _toolHeads)
             {
-                th._x.Disable();
-                th._y.Disable();
-                th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
-                th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
-                th._x.Enable();
-                th._y.Enable();
+                if(th.ID == 0)
+                {
+                    //th._x.Disable();
+                    //th._y.Disable();
+                    th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
+                    th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
+                    double check = th.Y.MaxPositionLimit;
+                    //th._x.SetPositionLimits(th._x.InitialConfiguration.MinPositionLimit, th._x.InitialConfiguration.MaxPositionLimit);
+                    //th._y.SetPositionLimits(th._y.InitialConfiguration.MinPositionLimit, th._y.InitialConfiguration.MaxPositionLimit);
+                    //th._x.Enable();
+                    //th._y.Enable();
+                }
             }
 
             SetZLimits(false);
@@ -370,7 +376,7 @@ namespace Essentium3D.HAL.Builder.Models
             double zLimitOffset;
             zLimitOffset = _toolHeads[0].Offsets[2];
 
-            Z0.Disable();
+            //Z0.Disable();
             Z0.SetPositionLimits(BedSettings.MinLimit + zLimitOffset, BedSettings.MaxLimit);
             Z0.Enable();
         }
