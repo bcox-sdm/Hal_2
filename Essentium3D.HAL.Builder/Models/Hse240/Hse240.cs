@@ -163,7 +163,7 @@ namespace Essentium3D.HAL.Builder.Models
             Z0 = new AgitoMainAxis(Z1_240.Load($"{_axisFilePath}{HSEFileNames240.Z}").Backup().Save().Cast(), Messenger101);
             E0 = new AgitoExtruder(E0_240.Load($"{_axisFilePath}{HSEFileNames240.E}").Backup().Save().Cast(), Messenger101);
             H0 = new AgitoHeater(H0_240.Load($"{_axisFilePath}{HSEFileNames240.H0}").Backup().Save().Cast(), Messenger101);
-            H1 = new AgitoHeater(H0_240.Load($"{_axisFilePath}{HSEFileNames240.H1}").Backup().Save().Cast(), Messenger101);
+            H1 = new AgitoHeater(H1_240.Load($"{_axisFilePath}{HSEFileNames240.H1}").Backup().Save().Cast(), Messenger101);
         }
 
         public override void CreateAxesList()
