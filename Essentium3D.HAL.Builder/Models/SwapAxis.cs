@@ -22,6 +22,11 @@ namespace Essentium3D.HAL.Builder.Models
         public Register _JamRecoverSpeed_Reg { get; internal set; }
         public Register _T0_JamRecoverDistance_Reg { get; internal set; }
         public Register _T1_JamRecoverDistance_Reg { get; internal set; }
+        public Register _DitherRate_Reg { get; internal set; }
+        public Register _DitherAmplitude_Reg { get; internal set; }
+        public Register _DitherWait_Reg { get; internal set; }
+        public Register _SwapMaxTries_Reg { get; internal set; }
+
         public List<SwapToolHead> SwapToolHeadList { get; }
 
         public int FastHome
@@ -69,6 +74,31 @@ namespace Essentium3D.HAL.Builder.Models
             get => Messenger.GetRegister<int>(_T1_JamRecoverDistance_Reg.ToString());
             set => Messenger.SetRegister(_T1_JamRecoverDistance_Reg.ToString(), value);
         }
+
+        public double DitherRate
+        {
+            get => Messenger.GetRegister<double>(DitherRate_Reg.ToString());
+            set => Messenger.SetRegister(DitherRate_Reg.ToString(), value);
+        }
+
+        public double DitherAmplitude
+        {
+            get => Messenger.GetRegister<double>(DitherAmplitude_Reg.ToString());
+            set => Messenger.SetRegister(DitherAmplitude_Reg.ToString(), value);
+        }
+
+        public int DitherWait
+        {
+            get => Messenger.GetRegister<int>(DitherWait_Reg.ToString());
+            set => Messenger.SetRegister(DitherWait_Reg.ToString(), value);
+        }
+
+        public int SwapMaxTries
+        {
+            get => Messenger.GetRegister<int>(SwapMaxTries_Reg.ToString());
+            set => Messenger.SetRegister(SwapMaxTries_Reg.ToString(), value);
+        }
+
         #endregion Properties
 
         #region Constructor

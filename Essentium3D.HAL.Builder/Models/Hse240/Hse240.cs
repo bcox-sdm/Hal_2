@@ -332,7 +332,11 @@ namespace Essentium3D.HAL.Builder.Models
                 _ActiveHead_Reg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD),
                 _JamRecoverSpeed_Reg = new Register(Registers240.Controller101.JamRecoverSpeed),
                 _T0_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
-                _T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance)
+                _T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
+                _DitherRate_Reg = new Register(Registers240.Controller101.DitherRate_Reg),
+                _DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude_Reg),
+                _DitherWait_Reg = new Register(Registers240.Controller101.DitherWait_Reg),
+                _SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
             };
 
             T0 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, settingsT0);
@@ -430,6 +434,86 @@ namespace Essentium3D.HAL.Builder.Models
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
+        public double StartTouchRoutine(double startX, double startY, int toolHead = -1)
+        {
+            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+
+            _toolHeads[ActiveToolHeadId]._extruder.Disable();
+            TopoEnable = TopoState.Disabled;
+            _mreCalibration.Set();
+
+            // Move to Z start postion
+            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: UserParameters.ZSpeed);
+            while (_currentToolhead.Z.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return double.NaN;
+            }
+
+            // Set tool to touch mode then disable extruder
+            Logger.WriteLine($"Switching to TOUCH MODE");
+            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode.TOUCH_MODE);
+            _toolHeads[ActiveToolHeadId]._extruder.Disable();
+            Logger.WriteLine($"Tool now in TOUCH MODE");
+
+            // Keep nozzle at constant temp
+            Logger.WriteLine($"Tool heating up to reference temp");
+            double BedLevelNozzleTemp = CalibrationParameters.refTemp;
+            if (ActiveToolHeadId == 1)
+                BedLevelNozzleTemp = CalibrationParameters.refTemp1;
+            _toolHeads[ActiveToolHeadId]._heater.SetTemp(BedLevelNozzleTemp);
+            _toolHeads[ActiveToolHeadId]._heater.Enable();
+
+            // Wait for nozzle temp to reach setpoint
+            while (Math.Abs(_toolHeads[ActiveToolHeadId].Heater.GetTemp() - _toolHeads[ActiveToolHeadId]._heater.GetSetPoint()) > 10.0)
+            {
+                if (!_mreCalibration.WaitOne(100))
+                    return double.NaN;
+            }
+
+            // Open up negative position limit on Z axis during probe.
+            _currentToolhead.Z.SetPositionLimits(BedFindParameters.RoughTouchMinZ, _currentToolhead.Z.MaxPositionLimit);
+
+            // Move to XY start postion
+            _currentToolhead.X.MoveAbsolute(position: startX, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: startY, speed: BedFindParameters.BedLevelingXYSpeed);
+            while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return double.NaN;
+            }
+
+            // Send flag to User Programs to start the touch routine probe
+            Logger.WriteLine($"Starting Touch Routine at ({startX},{startY})");
+            Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Thread.Sleep(100); //Wait for subroutine to process
+
+            // Wait for probing to complete.
+            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return double.NaN;
+                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+            }
+
+            if (_mreCalibration.WaitOne(100) == false)
+                return double.NaN;
+
+            // Move back to Z start postion
+            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: UserParameters.ZSpeed);
+            while (_currentToolhead.Z.IsInMotion)
+            {
+                if (_mreCalibration.WaitOne(100) == false)
+                    return double.NaN;
+            }
+
+            // Save result
+            double Zsample = GetTouchSample();
+            return Zsample;
+        } // Need to find correct classes
+
         public double GetTouchSample(int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
@@ -439,7 +523,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void StartCalibrationTouchRoutine()
         {
-            Logger.WriteLine($"Starting Touch Routine");
+            Logger.WriteLine($"Starting Cal Touch Routine");
 
             _toolHeads[ActiveToolHeadId]._extruder.Disable();
 
@@ -2434,6 +2518,10 @@ namespace Essentium3D.HAL.Builder.Models
             SwapAxis.SwapToolHeadList[1].TouchDistance = SwapSettings.TouchDistance_T1;
             SwapAxis.T0ToReference = SwapSettings.RefDistance_T0;
             SwapAxis.T1ToReference = SwapSettings.RefDistance_T1;
+            SwapAxis.DitherRate = SwapSettings.DitherRate;
+            SwapAxis.DitherAmplitude = SwapSettings.DitherAmplitude;
+            SwapAxis.DitherWait = SwapSettings.DitherWait;
+            SwapAxis.SwapMaxTries = SwapSettings.SwapMaxTries;
         }
 
         public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode)
