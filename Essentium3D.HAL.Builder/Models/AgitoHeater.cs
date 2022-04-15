@@ -56,11 +56,12 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<HSE_HeaterID>())
         {
-
+            
         }
 
         public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, HSE_HeaterID heaterID) : base(configuration, axisMessenger)
         {
+            CncMessenger = axisMessenger;
             Registers = new List<Register>();
             HeaterID = heaterID;
             ConFltMaskList = new List<ConFlt> { ConFlt.POS_ERROR_LIMIT, ConFlt.VEL_ERROR_LIMIT };

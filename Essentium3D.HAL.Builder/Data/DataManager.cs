@@ -20,6 +20,8 @@ namespace Essentium3D.HAL.Builder.Data
 
         public bool Is240Product => _product is Hse240Product ? true : false;
 
+        public bool Is280Product => !Is240Product;
+
         public List<Controller> Controllers => Product.Controllers;
 
         public Version MinFwVersion => Is240Product ? HSEVersions240.MIN_FW_VERSION : HSEVersions280.MIN_FW_VERSION;
