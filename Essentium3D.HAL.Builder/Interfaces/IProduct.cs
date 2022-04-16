@@ -14,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// BedMapResultsType
         /// </summary>
-        BedMapResultSettings BedMapResultSettings { get; set; }
+        BedMapResultSettingsBase BedMapResults { get; set; }
 
         /// <summary>
         /// BedMappingParametersType

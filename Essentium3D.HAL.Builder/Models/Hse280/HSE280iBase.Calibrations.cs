@@ -989,9 +989,9 @@ namespace Essentium3D.HAL.Builder.Models
             SetDefaultLimits();
 
             if (toolHead == 0)
-                BedMapResultSettings.BedMapResultsT0 = bmResults;
+                BedMapResults.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedMapResultSettings.BedMapResultsT1 = bmResults;
+                BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -1000,7 +1000,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAP_RESULTS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well.
         }
@@ -1010,7 +1010,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public void Trnsfm_ABL_Pnts_Test()
         {
-            List<double[]> bmResults = BedMapResultSettings.BedMapResultsT0;
+            List<double[]> bmResults = BedMapResults.BedMapResultsT0;
             BedLeveler bedLeveler = new BedLeveler();
 
             // Read in Z screw coordinates, used for Z offset calculation.
@@ -1256,9 +1256,9 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             if (toolHead == 0)
-                BedMapResultSettings.BedMapResultsT0 = bmResults;
+                BedMapResults.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedMapResultSettings.BedMapResultsT1 = bmResults;
+                BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -1267,7 +1267,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAP_RESULTS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
         }
@@ -1285,7 +1285,7 @@ namespace Essentium3D.HAL.Builder.Models
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
+            var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings240>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;

@@ -3,6 +3,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
+using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -13,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Models
         public string FileDirectory { get; set; }
         public string FileName { get; set; }
         public IBedMapSettings BedMapSettings { get; set; }
-        public BedMapResultSettings BedMapResultSettings { get; set; }
+        public BedMapResultSettings240 BedMapResults { get; set; }
 
         public abstract double PrintProgress { get; }
         public abstract TopoState TopoEnable { get; set; }

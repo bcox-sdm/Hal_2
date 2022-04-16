@@ -386,7 +386,7 @@ namespace Essentium3D.HAL.Builder.Models
         public override void CreateParameters()
         {
             AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Backup().Save();
-            BedMapResultSettings = BedMapResultSettings.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
+            BedMapResults = BedMapResultSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
             BedMapSettings = BedMapSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}").Backup().Save();
             UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}").Backup().Save();
@@ -623,6 +623,8 @@ namespace Essentium3D.HAL.Builder.Models
         {
             _mre.Set();
 
+            SetToolhead((HSE_ToolHeadID)toolHead, ToolHeadMode.TOUCH_MODE);
+
             double refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
 
             // heat hozzle to reference temp to account for thermal expansion
@@ -740,9 +742,9 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 if (toolHead == 0)
-                    BedMapResultSettings.BedMapResultsT0 = bmResults;
+                    BedMapResults.BedMapResultsT0 = bmResults;
                 else if (toolHead == 1)
-                    BedMapResultSettings.BedMapResultsT1 = bmResults;
+                    BedMapResults.BedMapResultsT1 = bmResults;
                 else
                 {
                     Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -750,8 +752,13 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 // serialize JSON directly to a file
-                string bedFineParamsPath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.BED_MAP_RESULTS}";
-                File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
+                string bedFindParamsPath = $"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}";
+
+                //File.WriteAllText(bedFindParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
+                var bedMapResultsSettings = BedMapResultSettings240.Load(bedFindParamsPath);
+
+                bedMapResultsSettings.BedMapResultsT0 = BedMapResults.BedMapResultsT0;
+                bedMapResultsSettings.Save();
 
                 TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
             }
@@ -770,8 +777,9 @@ namespace Essentium3D.HAL.Builder.Models
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}"));
-
+            //var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResults240>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}"));
+            var currentBedMapValues = BedMapResultSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
+           
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsXAxis.StartPos = _toolHeads[toolHead]._x.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
@@ -3411,9 +3419,9 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             if (toolHead == 0)
-                BedMapResultSettings.BedMapResultsT0 = bmResults;
+                BedMapResults.BedMapResultsT0 = bmResults;
             else if (toolHead == 1)
-                BedMapResultSettings.BedMapResultsT1 = bmResults;
+                BedMapResults.BedMapResultsT1 = bmResults;
             else
             {
                 Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
@@ -3422,7 +3430,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // serialize JSON directly to a file
             string bedFineParamsPath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.BED_MAP_RESULTS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResultSettings, Formatting.Indented));
+            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
         }
 
         private Axis GetAxisByAxisId(HSE_AxisID axisId)
