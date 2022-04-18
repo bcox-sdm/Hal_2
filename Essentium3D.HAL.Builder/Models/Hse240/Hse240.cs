@@ -785,7 +785,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Deserialize Json to read any updated map values.
             //var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResults240>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}"));
-            var currentBedMapValues = BedMapResultSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
+            var currentBedMapValues = BedMapResultSettings240.Load((BedMapResults as BedMapResultSettings240).File);
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
