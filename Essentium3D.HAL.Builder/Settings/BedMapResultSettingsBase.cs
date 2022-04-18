@@ -1,20 +1,22 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Support.Interfaces;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public abstract class BedMapResultSettingsBase<T> : HseSerializableSettings<T>, IBedMapResults where T : class, ISerializableSettings, new()
+    public abstract class BedMapResultSettingsBase<T> : HseSerializableSettings<T>, IBedMapResultSettings where T : class, ISerializableSettings, new()
     {
         /// <summary>
         /// Stores BedMap results for T0
         /// </summary>
-        public abstract List<double[]> BedMapResultsT0 { get; set; }// = GetBedMapResultsT0();
+        public abstract List<double[]> BedMapResultsT0 { get; set; }
 
         /// <summary>
         /// Stores BedMap results for T1
         /// </summary>
-        public abstract List<double[]> BedMapResultsT1 { get; set; }// = GetBedMapResultsT1();
+        public abstract List<double[]> BedMapResultsT1 { get; set; }
 
         #region Methods
 
