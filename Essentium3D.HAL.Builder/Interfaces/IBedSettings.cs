@@ -15,5 +15,10 @@
         double SafeDistance { get; set; }
         double TouchFastSpeed { get; set; }
         double TouchLowSpeed { get; set; }
+        double[] BedSupportLeft { get; set; }
+        double[] BedSupportCenter { get; set; }
+        double[] BedSupportRight { get; set; }
+        double AdjustmentScrewPitch { get; set; }
+        double BedLevelTolerance { get; set; }
     }
 }

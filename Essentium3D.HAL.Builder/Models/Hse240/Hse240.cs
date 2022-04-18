@@ -59,7 +59,7 @@ namespace Essentium3D.HAL.Builder.Models
         private string _clearCoreMsg = "";
         private readonly object _lock = new object();
         private Stopwatch trendStopWatch = new Stopwatch();
-        private double _totalProbeSamples = 1;
+        private double _totalProbeSamples;
         private double _currentProbeSample = 0;
         private double _totalCalibrationStages = 1;
         private double _currentCalibrationStage = 0;
@@ -434,7 +434,7 @@ namespace Essentium3D.HAL.Builder.Models
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
-        public double StartTouchRoutine(double startX, double startY, int toolHead = -1)
+        public double StartTouchRoutine(double[] startXY, int toolHead = -1)
         {
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
@@ -475,8 +475,8 @@ namespace Essentium3D.HAL.Builder.Models
             _currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, _currentToolhead.Z.MaxPositionLimit);
 
             // Move to XY start postion
-            _currentToolhead.X.MoveAbsolute(position: startX, speed: BedSettings.RoutineXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: startY, speed: BedSettings.RoutineXYSpeed);
+            _currentToolhead.X.MoveAbsolute(position: startXY[0], speed: BedSettings.RoutineXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: startXY[1], speed: BedSettings.RoutineXYSpeed);
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
@@ -484,7 +484,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Send flag to User Programs to start the touch routine probe
-            Logger.WriteLine($"Starting Touch Routine at ({startX},{startY})");
+            Logger.WriteLine($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
             Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
@@ -512,7 +512,7 @@ namespace Essentium3D.HAL.Builder.Models
             // Save result
             double Zsample = GetTouchSample();
             return Zsample;
-        } // Need to find correct classes
+        } 
 
         public double GetTouchSample(int toolHead = -1)
         {
@@ -553,7 +553,44 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void StartABL()
         {
-            throw new NotImplementedException();
+            // Set bed support XY positions from config file.
+            double[] bedSupportLeft = BedSettings.BedSupportLeft;
+            double[] bedSupportCenter = BedSettings.BedSupportCenter;
+            double[] bedSupportRight = BedSettings.BedSupportRight;
+            
+            // Define screw pitch.
+            double pitch = BedSettings.AdjustmentScrewPitch; 
+
+            // Define spec that bed has to be planar to.
+            double tolerance = BedSettings.BedLevelTolerance; 
+
+            // Start bed probing.
+            Logger.WriteLine($"Starting manual bed level routine.");
+            double Z1 = StartTouchRoutine(bedSupportLeft); 
+            double Z2 = StartTouchRoutine(bedSupportCenter); 
+            double Z3 = StartTouchRoutine(bedSupportRight); 
+
+            Logger.WriteLine($"Done probing bed.");
+            Logger.WriteLine($"Z1: {Z1} [mm].");
+            Logger.WriteLine($"Z2: {Z2} [mm].");
+            Logger.WriteLine($"Z3: {Z3} [mm].");
+
+            // Calculate number of screw turns to plane bed.
+            double Z1Turns = (Z2 - Z1) / pitch;
+            double Z3Turns = (Z2 - Z3) / pitch;
+            double range = Math.Max(Math.Abs(Z2 - Z1), Math.Abs(Z3 - Z1));
+
+            // Check to see if bed is in spec.
+            if (range <= tolerance)
+            {
+                Logger.WriteLine($"Bed Z points range of {range} [mm] is within spec of {tolerance} [mm]. No need to adjust.");
+            }
+            else
+            {
+                Logger.WriteLine($"Bed Z points range of {range} [mm] is outside the spec {tolerance} [mm]. Please adjust bed and try again until bed within spec.");
+                Logger.WriteLine($"Adjust front left support by {Z1Turns} turns (Negative: CW, Positive: CCW).");
+                Logger.WriteLine($"Adjust front right support by {Z3Turns} turns (Negative: CW, Positive: CCW).");
+            }
         }
 
         public void ApplyZOffsets(double z_offsets)
@@ -1059,23 +1096,24 @@ namespace Essentium3D.HAL.Builder.Models
 
             try
             {
-                // Load X starts for limits (do we still need these?)
-                double startX0 = _toolHeads[0].Settings.CalibrationStartPoints[0];
-                double startX1 = _toolHeads[1].Settings.CalibrationStartPoints[0];
+                // Initialize values we want calibrated.
                 double xT0, yT0, zT0;
                 double xT1, yT1, zT1;
+
+                // This was manually found and accounts for the trigger deflection distance and an average bed squishiness. Should be found for different bed surfaces.
+                double deflectionConstant = .06;
 
                 // Start stopwatch so we can time calibration routine
                 Stopwatch sw = new Stopwatch();
                 sw.Start();
-
                 resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
-
                 _totalHeadsCalibrating = 2;
                 _currentProbeSample = 0;
                 _currentCalibrationStage = 0;
                 _currentHeadCalibrating = 0;
                 OnRaiseCalibrationProgressUpdate();
+
+                #region T0 Calibration 
 
                 // Move Z down to safe distance to avoid crashing
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
@@ -1117,22 +1155,17 @@ namespace Essentium3D.HAL.Builder.Models
                         return (-1, -1, -1);
                 }
 
-                // Run TO calibration routine
+                // Run T0 XYZ Calibration.
                 Console.WriteLine("Starting ToolHeadFlatAutoCalibration for T0");
                 (xT0, yT0, zT0) = ToolHeadFlatAutoCalibration(0);
-
-                // This was manually found and accounts for the trigger deflection distance and an average bed squishiness. Should be found for different bed surfaces.
-                double deflectionConstant = .06;
-
-                // T0 routine done
                 Console.WriteLine($"Done Calibrating T0 {xT0} {yT0} {zT0}");
 
-                // Run T0 lock trigger distance routine
+                // Run T0 lock trigger distance routine.
                 Console.WriteLine($"Starting TriggerDistanceCalibration for T0");
                 double lockAndTrigMinZ = CalibrationSettings.MinZ;
                 if (!double.IsNaN(xT0) && !double.IsNaN(yT0) && !double.IsNaN(zT0) && xT0 != -1 && yT0 != -1 && zT0 != -1)
                 {
-                    double T0TriggerDistance = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
+                    (double T0Zsample, double T0TriggerDistance) = TriggerDistanceCalibration((xT0, yT0, zT0 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 0);
                     Logger.WriteLine("T0 Trigger Distance: " + T0TriggerDistance.ToString());
                     if (T0TriggerDistance <= 0 || double.IsNaN(T0TriggerDistance))
                     {
@@ -1143,6 +1176,7 @@ namespace Essentium3D.HAL.Builder.Models
                     _toolHeads[0].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(0, fullTriggerOffset);
                     SaveStartingCenter(0, (xT0, yT0, zT0 + fullTriggerOffset));
+                    zT0 = T0Zsample;
                 }
 
                 // Disable T0 heater to avoid degredation of material
@@ -1155,6 +1189,9 @@ namespace Essentium3D.HAL.Builder.Models
                     return (-1, -1, -1);
                 }
 
+                #endregion T0 Calibration 
+
+                #region T1 Calibration
 
                 // Start prepping T1 for cal routine
                 _currentHeadCalibrating = 1;
@@ -1187,15 +1224,16 @@ namespace Essentium3D.HAL.Builder.Models
                         return (-1, -1, -1);
                 }
 
-                // Run T1 calibration routine
+                // Run T1 XYZ Calibration.
                 Console.WriteLine($"Starting ToolHeadFlatAutoCalibration for T1");
                 (xT1, yT1, zT1) = ToolHeadFlatAutoCalibration(1);
+                Console.WriteLine($"Done Calibrating T1 {xT1} {yT1} {zT1}");
 
-                // Run T1 lock trigger distance routine
+                // Run T1 lock trigger distance routine.
                 Console.WriteLine($"Starting TriggerDistanceCalibration for T1");
                 if (!double.IsNaN(xT1) && !double.IsNaN(yT1) && !double.IsNaN(zT1) && xT1 != -1 && yT1 != -1 && zT1 != -1)
                 {
-                    double T1TriggerDistance = TriggerDistanceCalibration((xT1, yT1, zT1 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 1);
+                    (double T1Zsample, double T1TriggerDistance) = TriggerDistanceCalibration((xT1, yT1, zT1 - lockAndTrigMinZ), minZ: lockAndTrigMinZ, toolHead: 1);
                     Logger.WriteLine("T1 Trigger Distance: " + T1TriggerDistance.ToString());
                     if (T1TriggerDistance <= 0 || double.IsNaN(T1TriggerDistance))
                     {
@@ -1207,48 +1245,51 @@ namespace Essentium3D.HAL.Builder.Models
                     _toolHeads[1].TriggerDistance = fullTriggerOffset;
                     SaveTriggerDistance(1, fullTriggerOffset);
                     SaveStartingCenter(1, (xT1, yT1, zT1 + fullTriggerOffset));
+                    zT1 = T1Zsample;
                 }
 
-                // Disable T1 heater to avoid degredation of material
+                // Disable T1 heater to avoid degredation of material.
                 _toolHeads[1]._heater.Disable();
 
-                // Wait for heater to cool
+                // Wait for heater to cool.
                 if (!_mre.WaitOne(100))
                 {
                     Logger.WriteLine("Aborting");
                     return (-1, -1, -1);
                 }
 
-                // Move Z down to safe distance to avoid crashing
+                #endregion T1 Calibration
+
+                // Move Z down to safe distance to avoid crashing.
                 Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
                 CurrentToolHead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
-                // Wait for Z movement to finish
+                // Wait for Z movement to finish.
                 while (CurrentToolHead.Z.IsInMotion)
                 {
                     if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
                 }
 
-                // Park Head in X&Y 
+                // Park Head in X&Y.
                 Console.WriteLine("Routine over, parking head");
-                CurrentToolHead.X.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
-                CurrentToolHead.Y.MoveAbsolute(CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y], CurrentToolHead.ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+                CurrentToolHead.X.MoveAbsolute(_toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.X], _toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
+                CurrentToolHead.Y.MoveAbsolute(_toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.Y], _toolHeads[1].ParkParameters[ParkOptions.G27_M125][(int)ParkArgs.XYSpeed]);
 
-                // Wait for park X&Y movement to finish
+                // Wait for park X&Y movement to finish.
                 while (CurrentToolHead.IsInMotion)
                 {
                     if (!_mre.WaitOne(100))
                         return (-1, -1, -1);
                 }
 
-                // Stop timer, routine done
+                // Stop timer, routine done.
                 sw.Stop();
 
-                // Print offset results of calibration routine
+                // Print offset results of calibration routine.
                 Console.WriteLine("Centers:");
-                Console.WriteLine($"T0: {xT0:F3} {yT0:F3} {zT0:F3}");
-                Console.WriteLine($"T1: {xT1:F3} {yT1:F3} {zT1:F3}");
+                Console.WriteLine($"T0: {xT0:F3} {yT0:F3}");
+                Console.WriteLine($"T1: {xT1:F3} {yT1:F3}");
                 Console.WriteLine("Offsets (T1 - T0):");
                 Console.WriteLine($"x: {xT1 - xT0}");
                 Console.WriteLine($"y: {yT1 - yT0}");
@@ -1257,8 +1298,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 resultsDir = "";
 
-                // Return offsets
-                // Saves offsets to variable used by Gcode converter and configs
+                // Return offsets.
                 (double, double, double) T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0 };
                 SaveOffsets(T1Offsets);
@@ -1798,7 +1838,7 @@ namespace Essentium3D.HAL.Builder.Models
             return (xc, yc, maxSample);
         }
 
-        public double TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
+        public (double, double) TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
         {
             _mre.Set();
 
@@ -1808,36 +1848,36 @@ namespace Essentium3D.HAL.Builder.Models
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            // Move Z to safe distance
+            // Move Z to safe distance.
             Console.WriteLine($"Moving Z to safe distance of {CalibrationSettings.SafeDistance:F2}");
             currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
             // Set current tool head to print mode. 
             Console.WriteLine($"Set tool to PRINT MODE");
             SetToolhead(currentToolhead.ID, ToolHeadMode.PRINT_MODE);
 
-            // heat hozzle to reference temp to account for thermal expansion
+            // Heat hozzle to reference temp.
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
             currentToolhead._heater.SetTemp(UserSettings.ToolheadStandbyTemps[currentToolhead.GetId()]);
             currentToolhead._heater.Enable();
 
-            // wait for hozzle heat up or cool down
+            // Wait for hozzle heat up or cool down.
             while (Math.Abs(currentToolhead.Heater.GetTemp() - currentToolhead._heater.GetSetPoint()) > 10.0)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
-            // Disable Extruder
+            // Disable Extruder.
             currentToolhead.Extruder.Disable();
 
-            // Moze to start XYZ over button
+            // Moze to start XYZ.
             Console.WriteLine($"Moving head to {startX:F2} {startY:F2}");
             currentToolhead.X.MoveAbsolute(startX, CalibrationSettings.RoutineXYSpeed);
             currentToolhead.Y.MoveAbsolute(startY, CalibrationSettings.RoutineXYSpeed);
@@ -1845,7 +1885,7 @@ namespace Essentium3D.HAL.Builder.Models
             while (currentToolhead.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
             Console.WriteLine($"Moving Z to start position {startZ:F3}");
@@ -1854,25 +1894,25 @@ namespace Essentium3D.HAL.Builder.Models
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
-            // Start CalTouch
+            // Run Cal Touch in Print Mode.
             Console.WriteLine("Start CalTouch in PRINT MODE");
             StartCalibrationTouchRoutine();
             Console.WriteLine("Probing");
 
-            // Wait for routine
+            // Wait for routine to finish.
             while (!IsCalibrationTouchActive)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
             while (currentToolhead._z.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
             Console.WriteLine("Done");
@@ -1880,16 +1920,17 @@ namespace Essentium3D.HAL.Builder.Models
             Thread.Sleep(50);
 
             double calSample = GetCalibrationTouchSample();
-            TriggerSourceType source = GetCalibrationTouchSource();
+            TriggerSourceType touchSource = GetCalibrationTouchSource();
+            Console.WriteLine($" Source: { Enum.GetName(typeof(TriggerSourceType), touchSource)}");
 
-            // Move Z to safe distance
+            // Move Z to safe distance.
             Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationSettings.SafeDistance:F2}");
             currentToolhead.Z.MoveAbsolute(CalibrationSettings.SafeDistance, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
             //_currentToolhead.TriggerDistance = 0;
@@ -1898,55 +1939,61 @@ namespace Essentium3D.HAL.Builder.Models
             Console.WriteLine($"Set tool to TOUCH MODE");
             SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
 
+            // Move to start Z.
             Console.WriteLine($"Move Z to start position {startZ:F3}");
             currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
-            // Start CalTouch
-            Console.WriteLine("Start CalTouch in TOUCH MODE");
-            StartCalibrationTouchRoutine();
+            if (ActiveToolHeadTrigger)
+            {
+                Logger.WriteLine("Sensor is already pressed please check the system");
+                return (double.NaN, double.NaN);
+            }
+
+            // Run Start Touch in Touch Mode.
+            Console.WriteLine("Start Touch in TOUCH MODE");
+            StartTouchRoutine();
             Console.WriteLine("Probing");
 
-            // Wait for routine
-            while (!IsCalibrationTouchActive)
+            // Wait for routine to finish.
+            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
             {
-                if (!_mre.WaitOne(100))
-                    return double.NaN;
+                if (_mre.WaitOne(100) == false)
+                    return (double.NaN, double.NaN);
+                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
             }
 
-            while (currentToolhead._z.IsInMotion)
-            {
-                if (!_mre.WaitOne(100))
-                    return double.NaN;
-            }
+            if (_mre.WaitOne(100) == false)
+                return (double.NaN, double.NaN);
 
             Console.WriteLine("Done");
 
             Thread.Sleep(50);
 
-            double touchCalSample = GetCalibrationTouchSample();
-            TriggerSourceType touchSource = GetCalibrationTouchSource();
-
-            // Move Z to safe distance
+            double touchCalSample = GetTouchSample();
+            TriggerSourceType calSource = GetCalibrationTouchSource();
+            Console.WriteLine($" Source: { Enum.GetName(typeof(TriggerSourceType), calSource)}");
+            
+            // Move Z to safe distance.
             Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
             currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
 
-            // Wait for Z move to finish
+            // Wait for Z move to finish.
             while (currentToolhead.Z.IsInMotion)
             {
                 if (!_mre.WaitOne(100))
-                    return double.NaN;
+                    return (double.NaN, double.NaN);
             }
 
-            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {calSample - touchCalSample:F3} : {Enum.GetName(typeof(TriggerSourceType), source)}");
+            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {calSample - touchCalSample:F3}");
 
-            // Save results
-            return calSample - touchCalSample;
+            // Save results.
+            return (calSample, calSample - touchCalSample);
         }
 
         public double LockDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
@@ -2123,7 +2170,7 @@ namespace Essentium3D.HAL.Builder.Models
             return lockOffset;
         }
 
-        public double TriggerDistanceCalibration(int toolHead = -1)
+        public (double, double) TriggerDistanceCalibration(int toolHead = -1)
         {
             var _toolHead = toolHead;
 
