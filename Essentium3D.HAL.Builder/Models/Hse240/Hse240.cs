@@ -436,17 +436,17 @@ namespace Essentium3D.HAL.Builder.Models
 
         public double StartTouchRoutine(double startX, double startY, int toolHead = -1)
         {
-            AgitoToolhead currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _toolHeads[ActiveToolHeadId]._extruder.Disable();
             TopoEnable = TopoState.Disabled;
-            _mreCalibration.Set();
+            _mre.Set();
 
             // Move to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: UserParameters.ZSpeed);
+            _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return double.NaN;
             }
 
@@ -458,28 +458,28 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Keep nozzle at constant temp
             Logger.WriteLine($"Tool heating up to reference temp");
-            double BedLevelNozzleTemp = CalibrationParameters.refTemp;
+            double BedLevelNozzleTemp = (UserSettings.ToolheadStandbyTemps[0]);
             if (ActiveToolHeadId == 1)
-                BedLevelNozzleTemp = CalibrationParameters.refTemp1;
+                BedLevelNozzleTemp = (UserSettings.ToolheadStandbyTemps[1]);
             _toolHeads[ActiveToolHeadId]._heater.SetTemp(BedLevelNozzleTemp);
             _toolHeads[ActiveToolHeadId]._heater.Enable();
 
             // Wait for nozzle temp to reach setpoint
             while (Math.Abs(_toolHeads[ActiveToolHeadId].Heater.GetTemp() - _toolHeads[ActiveToolHeadId]._heater.GetSetPoint()) > 10.0)
             {
-                if (!_mreCalibration.WaitOne(100))
+                if (!_mre.WaitOne(100))
                     return double.NaN;
             }
 
             // Open up negative position limit on Z axis during probe.
-            _currentToolhead.Z.SetPositionLimits(BedFindParameters.RoughTouchMinZ, _currentToolhead.Z.MaxPositionLimit);
+            _currentToolhead.Z.SetPositionLimits(BedSettings.MinZ, _currentToolhead.Z.MaxPositionLimit);
 
             // Move to XY start postion
-            _currentToolhead.X.MoveAbsolute(position: startX, speed: BedFindParameters.BedLevelingXYSpeed);
-            _currentToolhead.Y.MoveAbsolute(position: startY, speed: BedFindParameters.BedLevelingXYSpeed);
+            _currentToolhead.X.MoveAbsolute(position: startX, speed: BedSettings.RoutineXYSpeed);
+            _currentToolhead.Y.MoveAbsolute(position: startY, speed: BedSettings.RoutineXYSpeed);
             while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return double.NaN;
             }
 
@@ -493,19 +493,19 @@ namespace Essentium3D.HAL.Builder.Models
             // Wait for probing to complete.
             while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return double.NaN;
                 Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
             }
 
-            if (_mreCalibration.WaitOne(100) == false)
+            if (_mre.WaitOne(100) == false)
                 return double.NaN;
 
             // Move back to Z start postion
-            _currentToolhead.Z.MoveAbsolute(position: BedFindParameters.RoughTouch_Z_Pos, speed: UserParameters.ZSpeed);
+            _currentToolhead.Z.MoveAbsolute(position: BedSettings.RoughTouchPosition[2], speed: UserSettings.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
             {
-                if (_mreCalibration.WaitOne(100) == false)
+                if (_mre.WaitOne(100) == false)
                     return double.NaN;
             }
 
