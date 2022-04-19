@@ -13,31 +13,6 @@ namespace Essentium3D.HAL.Builder.Settings
         public abstract double[] RoughTouchPosition { get; set; }
 
         /// <summary>
-        /// XY location of front left bed suport.
-        /// </summary>
-        public abstract double[] BedSupportLeft { get; set; }
-
-        /// <summary>
-        /// XY location of back center bed suport.
-        /// </summary>
-        public abstract double[] BedSupportCenter { get; set; }
-
-        /// <summary>
-        /// XY location of front right bed suport.
-        /// </summary>
-        public abstract double[] BedSupportRight { get; set; }
-
-        /// <summary>
-        /// Adjustment scrwe pitch used in bed suports.
-        /// </summary>
-        public abstract double AdjustmentScrewPitch { get; set; }
-
-        /// <summary>
-        /// Tolerance that the bed should be level within. 
-        /// </summary>
-        public abstract double BedLevelTolerance { get; set; }
-
-        /// <summary>
         /// Wait time after starting Z home to start XY home
         /// </summary>
         public virtual int HomeWait { get; set; } = 3000;

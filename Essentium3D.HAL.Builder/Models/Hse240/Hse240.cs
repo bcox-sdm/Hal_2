@@ -324,19 +324,19 @@ namespace Essentium3D.HAL.Builder.Models
 
             SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
             {
-                _fastHome_Reg = new Register(Registers240.Controller101.FastHome),
-                _slowHome_Reg = new Register(Registers240.Controller101.SlowHome),
-                _swapSpeed_Reg = new Register(Registers240.Controller101.SwapSpeed),
-                _T0ToReference_Reg = new Register(Registers240.Controller101.T0ToReference),
-                _T1ToReference_Reg = new Register(Registers240.Controller101.T1ToReference),
-                _ActiveHead_Reg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD),
-                _JamRecoverSpeed_Reg = new Register(Registers240.Controller101.JamRecoverSpeed),
-                _T0_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
-                _T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
-                _DitherRate_Reg = new Register(Registers240.Controller101.DitherRate_Reg),
-                _DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude_Reg),
-                _DitherWait_Reg = new Register(Registers240.Controller101.DitherWait_Reg),
-                _SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
+                FastHome_Reg = new Register(Registers240.Controller101.FastHome),
+                SlowHome_Reg = new Register(Registers240.Controller101.SlowHome),
+                SwapSpeed_Reg = new Register(Registers240.Controller101.SwapSpeed),
+                T0ToReference_Reg = new Register(Registers240.Controller101.T0ToReference),
+                T1ToReference_Reg = new Register(Registers240.Controller101.T1ToReference),
+                ActiveHead_Reg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD),
+                JamRecoverSpeed_Reg = new Register(Registers240.Controller101.JamRecoverSpeed),
+                T0_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T0_JamRecoverDistance),
+                T1_JamRecoverDistance_Reg = new Register(Registers240.Controller101.T1_JamRecoverDistance),
+                DitherRate_Reg = new Register(Registers240.Controller101.DitherRate_Reg),
+                DitherAmplitude_Reg = new Register(Registers240.Controller101.DitherAmplitude_Reg),
+                DitherWait_Reg = new Register(Registers240.Controller101.DitherWait_Reg),
+                SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
             };
 
             T0 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, settingsT0);
@@ -553,22 +553,17 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void StartABL()
         {
-            // Set bed support XY positions from config file.
-            double[] bedSupportLeft = BedSettings.BedSupportLeft;
-            double[] bedSupportCenter = BedSettings.BedSupportCenter;
-            double[] bedSupportRight = BedSettings.BedSupportRight;
-            
-            // Define screw pitch.
-            double pitch = BedSettings.AdjustmentScrewPitch; 
+            var bedSupportLeft = (BedSettings as BedSettings240).BedSupportLeft;
+            var bedSupportCenter = (BedSettings as BedSettings240).BedSupportCenter;
+            var bedSupportRight = (BedSettings as BedSettings240).BedSupportRight;
+            var pitch = (BedSettings as BedSettings240).AdjustmentScrewPitch; 
+            var tolerance = (BedSettings as BedSettings240).BedLevelTolerance; 
 
-            // Define spec that bed has to be planar to.
-            double tolerance = BedSettings.BedLevelTolerance; 
-
-            // Start bed probing.
             Logger.WriteLine($"Starting manual bed level routine.");
-            double Z1 = StartTouchRoutine(bedSupportLeft); 
-            double Z2 = StartTouchRoutine(bedSupportCenter); 
-            double Z3 = StartTouchRoutine(bedSupportRight); 
+
+            var Z1 = StartTouchRoutine(bedSupportLeft); 
+            var Z2 = StartTouchRoutine(bedSupportCenter); 
+            var Z3 = StartTouchRoutine(bedSupportRight); 
 
             Logger.WriteLine($"Done probing bed.");
             Logger.WriteLine($"Z1: {Z1} [mm].");
@@ -576,11 +571,10 @@ namespace Essentium3D.HAL.Builder.Models
             Logger.WriteLine($"Z3: {Z3} [mm].");
 
             // Calculate number of screw turns to plane bed.
-            double Z1Turns = (Z2 - Z1) / pitch;
-            double Z3Turns = (Z2 - Z3) / pitch;
-            double range = Math.Max(Math.Abs(Z2 - Z1), Math.Abs(Z3 - Z1));
+            var Z1Turns = (Z2 - Z1) / pitch;
+            var Z3Turns = (Z2 - Z3) / pitch;
+            var range = Math.Max(Math.Abs(Z2 - Z1), Math.Abs(Z3 - Z1));
 
-            // Check to see if bed is in spec.
             if (range <= tolerance)
             {
                 Logger.WriteLine($"Bed Z points range of {range} [mm] is within spec of {tolerance} [mm]. No need to adjust.");
@@ -1106,6 +1100,7 @@ namespace Essentium3D.HAL.Builder.Models
                 // Start stopwatch so we can time calibration routine
                 Stopwatch sw = new Stopwatch();
                 sw.Start();
+
                 resultsDir = $"offcal{DateTime.Now:yyyy-MM-dd_HH-mm}";
                 _totalHeadsCalibrating = 2;
                 _currentProbeSample = 0;
@@ -1299,7 +1294,7 @@ namespace Essentium3D.HAL.Builder.Models
                 resultsDir = "";
 
                 // Return offsets.
-                (double, double, double) T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
+                var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0 };
                 SaveOffsets(T1Offsets);
                 ; return T1Offsets;

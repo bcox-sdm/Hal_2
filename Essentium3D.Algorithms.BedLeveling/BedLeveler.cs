@@ -56,7 +56,7 @@ namespace Essentium3D.Algorithms.BedLeveling
             //Obtain direction cosines
             double theta2, theta3;
             theta2 = GetAngle(normVec, vectorZ1Z2) + ConvertDegToRad(90);
-            theta3 = GetAngle(normVec, vectorZ1Z3) + ConvertDegToRad(90); ;
+            theta3 = GetAngle(normVec, vectorZ1Z3) + ConvertDegToRad(90); 
 
             //Find Offset
             double k = normVec.X * (p1.X + _origin.X) + normVec.Y * (p1.Y + _origin.Y) + normVec.Z * p1.Z;
