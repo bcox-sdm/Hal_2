@@ -77,8 +77,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override double PrintProgress { get; }
 
-        public override TopoState TopoEnable { get; set; }
-
         public override double DynamicZOffset { get; set; }
 
         public override double TopoDisipationDistance { get; set; }

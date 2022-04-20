@@ -217,16 +217,6 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         List<double> SetMapTable
         {
-            //get
-            //{
-            //    for (int i = 0; i < value.Length; i++)
-            //    {
-            //        double tableVal = value[i];
-            //        int tableIndex = i + 1;
-            //        _messenger.SetParameter<int>($"MapTable[" + tableIndex.ToString() + "]", (int)tableVal, _axis.PortIdChar);
-            //    }
-            //    return
-            //}
             set
             {
                 int tableStartIndex = TableStartIndex;
@@ -400,8 +390,8 @@ namespace Essentium3D.Agito.Core.Features
                     storedMapType = MapType.Mapping_3D;
 
                 EncoderFeedback_1 = GetEncoderFeedback(ErrMapEncoder1.PortID, ErrMapEncoder1.MainorAux);
-                StartPosition_1 = ErrMapEncoder1.StartPos - ErrMapEncoder1.Increment; // This is so we can set the initial row to zeros. 
-                NumberOfRows_1 = ErrMapEncoder1.NumberOfRows + 2;
+                StartPosition_1 = ErrMapEncoder1.StartPos; 
+                NumberOfRows_1 = ErrMapEncoder1.NumberOfRows;
                 Increment_1 = ErrMapEncoder1.Increment;
 
                 EncoderFeedback_2 = GetEncoderFeedback(ErrMapEncoder2.PortID, ErrMapEncoder2.MainorAux);

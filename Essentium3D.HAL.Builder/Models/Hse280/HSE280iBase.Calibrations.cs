@@ -1305,6 +1305,11 @@ namespace Essentium3D.HAL.Builder.Models
             ErrMapInptsZAxis.NumberOfRows = 2;
             ErrMapInptsZAxis.Increment = _toolHeads[toolHead]._z.ConvertToCounts(BedMapSettings.ZTopoDisipationPosition);
 
+            // AlexiE - took this out off AgitoCore Error Map when working on the 240 integration and wanted to take a stab at putting it in the 280.
+            // This is so we can make room for padding the X rows with zeros.
+            ErrMapInptsXAxis.StartPos -= ErrMapInptsXAxis.Increment;
+            ErrMapInptsXAxis.NumberOfRows += 2;
+
             // Get the count of the full data table. Used to offset data index for Zeros tables.
             int mapCount = ((ErrMapInptsXAxis.NumberOfRows + 2) * ErrMapInptsYAxis.NumberOfRows) * ErrMapInptsZAxis.NumberOfRows;
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1316,11 +1321,11 @@ namespace Essentium3D.HAL.Builder.Models
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
@@ -1339,11 +1344,11 @@ namespace Essentium3D.HAL.Builder.Models
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_ENCODER_2, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_ENCODER_3, (int)_currentToolhead._z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_POS_1, (ErrMapInptsXAxis.StartPos - ErrMapInptsXAxis.Increment));  // This is so we can set the initial row to zeros.
+                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows + 2); // This is to make room for the extra two rows of zeros.
+                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
@@ -1431,7 +1436,39 @@ namespace Essentium3D.HAL.Builder.Models
                 Logger.WriteLine("In Writing Error Map data table: Axis still in motion when trying to write parameters.");
         }
 
+        /// <summary>
+        /// Creates the full data set for bed mapping including row of padded zeros on both ends of the table in the X direction. 
+        /// As well as a second layer of zeros for decay, if chosen.
+        /// </summary>
+        /// <param name="ErrMapEncoder1"></param>
+        /// <param name="ErrMapEncoder2"></param>
+        /// <param name="bedMapData"></param>
+        /// <param name="decayThirdDim"></param>
+        /// <returns></returns>
+        public override List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
+        {
+            // Insert zeros on X axis edges so that during an err map swap there are no discontinuities. 
+            List<double> errMapList = bedMapData.ToList();
+            List<double> errMapZeroEdge = new List<double>();
+            for (int i = 0; i < ErrMapEncoder2.NumberOfRows; i++)
+            {
+                errMapZeroEdge.Add(0);
+                errMapZeroEdge.AddRange(errMapList.GetRange(0, ErrMapEncoder1.NumberOfRows));
+                errMapZeroEdge.Add(0);
+                errMapList.RemoveRange(0, ErrMapEncoder1.NumberOfRows);
+            }
 
+            if (decayThirdDim)
+            {
+                // Currently, this assumes there is only two layers of the 3D map.
+                //  - First layer is the main 2D map.
+                //  - Second layer is all zeros.
+                //  - Any layer more than that will also be initialized t zeros.
+                errMapZeroEdge.AddRange(Enumerable.Repeat(0.0, errMapZeroEdge.Count));
+            }
+
+            return errMapZeroEdge;
+        }
 
         /// <summary>
         /// Probe space in a n*
