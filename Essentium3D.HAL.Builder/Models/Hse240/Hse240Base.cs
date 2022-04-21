@@ -77,6 +77,8 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override double PrintProgress { get; }
 
+        public virtual bool IsPrintPaused { get; set; }
+
         public override TopoState TopoEnable { get; set; }
 
         public override double DynamicZOffset { get; set; }
@@ -102,6 +104,16 @@ namespace Essentium3D.HAL.Builder.Models
         public override void AbortCalibrationRoutine()
         {
             throw new BaseNotImplementedException();
+        }
+
+        
+        public override void AbortAll()
+        {
+            IsAborted = true;
+            IsPrintPaused = false;
+            AbortCalibrationRoutine();
+            base.AbortAll();
+            TopoEnable = TopoState.DisableHead;
         }
 
         public override void BedHomeRoughTouch()

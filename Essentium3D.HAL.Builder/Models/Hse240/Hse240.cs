@@ -122,7 +122,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
-        public bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
+        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
 
         public string ClearCoreMessage => GetClearCoreMessage();
 
@@ -3305,7 +3305,6 @@ namespace Essentium3D.HAL.Builder.Models
                     // Break out if there is an error
                     if (!_mre.WaitOne(100))
                     {
-                        //LoadUnloadAbort(canisterNum, false, thID);
                         LoadUnloadAbort(canisterNum, thID);
                         return false;
                     }
