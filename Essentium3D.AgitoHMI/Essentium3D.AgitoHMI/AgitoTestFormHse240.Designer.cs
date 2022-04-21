@@ -170,6 +170,7 @@
             this.btnDoStep = new System.Windows.Forms.Button();
             this.cbStepMode = new System.Windows.Forms.CheckBox();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.buttonHelp = new System.Windows.Forms.Button();
             this.tcCanisters = new System.Windows.Forms.TabControl();
             this.tbCanister1 = new System.Windows.Forms.TabPage();
             this.btnUnloadCan1 = new System.Windows.Forms.Button();
@@ -270,8 +271,9 @@
             this.label35 = new System.Windows.Forms.Label();
             this.btnBedMapping = new System.Windows.Forms.Button();
             this.bgTopoControls = new System.Windows.Forms.GroupBox();
-            this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnEnableT0_Topo = new System.Windows.Forms.RadioButton();
+            this.rbtnEnableT1_Topo = new System.Windows.Forms.RadioButton();
+            this.rbtnEnable_Topo = new System.Windows.Forms.RadioButton();
             this.rbtnDisableTopo = new System.Windows.Forms.RadioButton();
             this.btnMapBedIteration = new System.Windows.Forms.Button();
             this.tbIterations = new System.Windows.Forms.TextBox();
@@ -289,7 +291,6 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
-            this.buttonHelp = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -951,10 +952,10 @@
             this.btnAbort.UseVisualStyleBackColor = false;
             this.btnAbort.Click += new System.EventHandler(this.btnAbort_Click);
             // 
-            // btnAutoBedLevel
+            // btnBedHomeRoughTouch
             // 
             this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(12, 107);
-            this.btnBedHomeRoughTouch.Name = "btnAutoBedLevel";
+            this.btnBedHomeRoughTouch.Name = "btnBedHomeRoughTouch";
             this.btnBedHomeRoughTouch.Size = new System.Drawing.Size(128, 45);
             this.btnBedHomeRoughTouch.TabIndex = 37;
             this.btnBedHomeRoughTouch.Text = "Find Z Zero";
@@ -1700,6 +1701,16 @@
             this.groupBox7.TabIndex = 88;
             this.groupBox7.TabStop = false;
             this.groupBox7.Text = "CNC controls";
+            // 
+            // buttonHelp
+            // 
+            this.buttonHelp.Location = new System.Drawing.Point(7, 155);
+            this.buttonHelp.Name = "buttonHelp";
+            this.buttonHelp.Size = new System.Drawing.Size(161, 45);
+            this.buttonHelp.TabIndex = 103;
+            this.buttonHelp.Text = "Help";
+            this.buttonHelp.UseVisualStyleBackColor = true;
+            this.buttonHelp.Click += new System.EventHandler(this.buttonHelp_Click);
             // 
             // tcCanisters
             // 
@@ -2703,8 +2714,9 @@
             // 
             // bgTopoControls
             // 
-            this.bgTopoControls.Controls.Add(this.rbtnEnableT1_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnEnableT0_Topo);
+            this.bgTopoControls.Controls.Add(this.rbtnEnableT1_Topo);
+            this.bgTopoControls.Controls.Add(this.rbtnEnable_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnDisableTopo);
             this.bgTopoControls.Location = new System.Drawing.Point(872, 29);
             this.bgTopoControls.Name = "bgTopoControls";
@@ -2713,30 +2725,39 @@
             this.bgTopoControls.TabStop = false;
             this.bgTopoControls.Text = "Topo Enable";
             // 
+            // rbtnEnableT0_Topo
+            // 
+            this.rbtnEnableT0_Topo.AutoSize = true;
+            this.rbtnEnableT0_Topo.Location = new System.Drawing.Point(7, 67);
+            this.rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
+            this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(74, 17);
+            this.rbtnEnableT0_Topo.TabIndex = 3;
+            this.rbtnEnableT0_Topo.Text = "Enable T0";
+            this.rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
+            this.rbtnEnableT0_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT0_Topo_CheckedChanged);
+            // 
             // rbtnEnableT1_Topo
             // 
             this.rbtnEnableT1_Topo.AutoSize = true;
-            this.rbtnEnableT1_Topo.Enabled = false;
-            this.rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 77);
+            this.rbtnEnableT1_Topo.Location = new System.Drawing.Point(7, 95);
             this.rbtnEnableT1_Topo.Name = "rbtnEnableT1_Topo";
             this.rbtnEnableT1_Topo.Size = new System.Drawing.Size(74, 17);
             this.rbtnEnableT1_Topo.TabIndex = 2;
             this.rbtnEnableT1_Topo.Text = "Enable T1";
             this.rbtnEnableT1_Topo.UseVisualStyleBackColor = true;
-            this.rbtnEnableT1_Topo.Visible = false;
             this.rbtnEnableT1_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT1_Topo_CheckedChanged);
             // 
-            // rbtnEnableT0_Topo
+            // rbtnEnable_Topo
             // 
-            this.rbtnEnableT0_Topo.AutoSize = true;
-            this.rbtnEnableT0_Topo.Enabled = false;
-            this.rbtnEnableT0_Topo.Location = new System.Drawing.Point(7, 51);
-            this.rbtnEnableT0_Topo.Name = "rbtnEnableT0_Topo";
-            this.rbtnEnableT0_Topo.Size = new System.Drawing.Size(58, 17);
-            this.rbtnEnableT0_Topo.TabIndex = 1;
-            this.rbtnEnableT0_Topo.Text = "Enable";
-            this.rbtnEnableT0_Topo.UseVisualStyleBackColor = true;
-            this.rbtnEnableT0_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnableT0_Topo_CheckedChanged);
+            this.rbtnEnable_Topo.AutoSize = true;
+            this.rbtnEnable_Topo.Enabled = false;
+            this.rbtnEnable_Topo.Location = new System.Drawing.Point(6, 44);
+            this.rbtnEnable_Topo.Name = "rbtnEnable_Topo";
+            this.rbtnEnable_Topo.Size = new System.Drawing.Size(58, 17);
+            this.rbtnEnable_Topo.TabIndex = 1;
+            this.rbtnEnable_Topo.Text = "Enable";
+            this.rbtnEnable_Topo.UseVisualStyleBackColor = true;
+            this.rbtnEnable_Topo.CheckedChanged += new System.EventHandler(this.rbtnEnable_Topo_CheckedChanged);
             // 
             // rbtnDisableTopo
             // 
@@ -2917,17 +2938,7 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
-            // buttonHelp
-            // 
-            this.buttonHelp.Location = new System.Drawing.Point(7, 155);
-            this.buttonHelp.Name = "buttonHelp";
-            this.buttonHelp.Size = new System.Drawing.Size(161, 45);
-            this.buttonHelp.TabIndex = 103;
-            this.buttonHelp.Text = "Help";
-            this.buttonHelp.UseVisualStyleBackColor = true;
-            this.buttonHelp.Click += new System.EventHandler(this.buttonHelp_Click);
-            // 
-            // Form1
+            // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -2990,7 +3001,7 @@
             this.Controls.Add(this.btnConnect);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
-            this.Name = "Form1";
+            this.Name = "AgitoTestFormHse240";
             this.Text = "Agito HAL HMI Version: 0.0.0";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseDoubleClick);
@@ -3265,7 +3276,7 @@
         private System.Windows.Forms.CheckBox cbVacuumBed;
         private System.Windows.Forms.GroupBox bgTopoControls;
         private System.Windows.Forms.RadioButton rbtnEnableT1_Topo;
-        private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
+        private System.Windows.Forms.RadioButton rbtnEnable_Topo;
         private System.Windows.Forms.RadioButton rbtnDisableTopo;
         private System.Windows.Forms.Button btnTriggerDistanceCalibration;
         private System.Windows.Forms.CheckBox cbBVLights;
@@ -3310,6 +3321,7 @@
         private System.Windows.Forms.Button btnUnloadCan4;
         private System.Windows.Forms.Button btnLoadCan4;
         private System.Windows.Forms.Button buttonHelp;
+        private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
     }
 }
 

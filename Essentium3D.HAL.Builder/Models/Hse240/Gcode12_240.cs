@@ -2,7 +2,8 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-
+using Essentium3D.Gnode;
+using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,8 +17,17 @@ namespace Essentium3D.HAL.Builder.Models
     /// </summary>
     public class Gcode12_240 : Gcode
     {
+        private readonly GnodeFactory _gnodeFactory = new GnodeFactory();
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
+            // Create dictionary of Tcodes that can be iterated over so we can switch to the wiping head.  
+            var T0 = new Tcode0_240();
+            var T1 = new Tcode1_240();
+            Dictionary<int, ICode> tCodes = new Dictionary<int, ICode>();
+            tCodes.Add(0, T0);
+            tCodes.Add(1, T1);
+
             var cs = conversionState as ConversionStateBase;
             List<CNCSegment> result = new List<CNCSegment>();
             GCodeUtilities gCodeUtilites = new GCodeUtilities();
@@ -40,6 +50,13 @@ namespace Essentium3D.HAL.Builder.Models
             {
                 AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
 
+                // Need to create a gnode for the Tcommand otherwise it will try and feed a G12 to a Tcommand. 
+                Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{(int)toolHead.ID}");
+
+                // Swap tool to same head commanded for wipes.
+                List<CNCSegment> tSegments = tCodes[toolHead.GetId()].Convert(tnode, toolHeads, conversionState);
+                result.AddRange(tSegments);
+
                 Axis xAxis = toolHead._x;
                 Axis yAxis = toolHead._y;
 
@@ -51,51 +68,48 @@ namespace Essentium3D.HAL.Builder.Models
 
                 foreach (double[] move in wp.wipeMoves)
                 {
-
                     List<AxisMove> axisMotions = new List<AxisMove>();
                     axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wp.wipePosition[0] + move[0]) });
                     axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wp.wipePosition[1] + move[1]) });
                     T1LinearMove newSegment = new T1LinearMove(axisMotions, xAxis.ConvertToCounts(wp.wipeFeedrate), xAxis.ConvertToCounts(wp.wipeFeedrate));
                     result.Add(newSegment.GetSegment());
                 }
+                result.Last().EndVelocity = 0;
             }
             else // All Heads move
             {
-                List<AgitoToolheadBase> tools = (from toolhead in toolHeads
-                                             select toolhead as AgitoToolheadBase).ToList();
+                //AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
 
-                WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
-                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                int wipeFeedrateCounts = ((Axis)tools[0].X).ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
-
-                for (int i = 0; i < tools[0].WipeMoves[WipeOptions.Blade].Count; ++i)
+                foreach(var toolHead in toolHeads)
                 {
-                    List<AxisMove> axisMotions = new List<AxisMove>();
+                    // Need to create a gnode for the Tcommand otherwise it will try and feed a G12 to a Tcommand. 
+                    Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{(int)toolHead.ID}"); 
 
-                    foreach (AgitoToolheadBase toolHead in tools)
+                    // Swap tool to same head commanded for wipes.
+                    List<CNCSegment>tSegments = tCodes[toolHead.GetId()].Convert(tnode, toolHeads, conversionState);
+                    result.AddRange(tSegments);
+
+                    Axis xAxis = toolHead._x;
+                    Axis yAxis = toolHead._y;
+
+                    WipeParameters wp = GetWipeParameters(wipeID, toolHead);
+
+                    AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
+                    Register registerExtRatio = eAxis.CncRatio;
+                    gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
+
+                    foreach (double[] move in wp.wipeMoves)
                     {
-                        WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
-                        AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
-                        Register registerExtRatio = eAxis.CncRatio;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
-                        Axis xAxis = toolHead._x;
-                        Axis yAxis = toolHead._y;
-
-                        double[] wipePosition = wp.wipePosition;
-                        double[] wipeMove = wp.wipeMoves[i];
-
-                        axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
-                        axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
+                        List<AxisMove> axisMotions = new List<AxisMove>();
+                        axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wp.wipePosition[0] + move[0]) });
+                        axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wp.wipePosition[1] + move[1]) });
+                        T1LinearMove newSegment = new T1LinearMove(axisMotions, xAxis.ConvertToCounts(wp.wipeFeedrate), xAxis.ConvertToCounts(wp.wipeFeedrate));
+                        result.Add(newSegment.GetSegment());
                     }
-
-                    T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
-                    result.Add(newSegment.GetSegment());
+                    result.Last().EndVelocity = 0;
                 }
-            }
-            if (result.Count > 0)
-            {
-                result.Last().EndVelocity = 0;
+
             }
 
             return result;

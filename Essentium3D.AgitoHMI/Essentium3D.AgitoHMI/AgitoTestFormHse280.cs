@@ -452,11 +452,7 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 try
                 {
-                    // If Topo is enabled zero out the Z cal parameters for T1.
-                    if (_product.TopoEnable == TopoState.Enabled)
-                        _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text) };
-                    else
-                        _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
+                    _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
                 }
                 catch (Exception ex)
                 {

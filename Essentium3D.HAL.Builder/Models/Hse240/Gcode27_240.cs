@@ -2,7 +2,8 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-
+using Essentium3D.Gnode;
+using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,9 +15,17 @@ namespace Essentium3D.HAL.Builder.Models
     /// </summary>
     class Gcode27_240 : Gcode
     {
+        private readonly GnodeFactory _gnodeFactory = new GnodeFactory();
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            var cs = conversionState as ConversionStateBase;
+            // Create dictionary of Tcodes that can be iterated over so we can switch to the wiping head.  
+            var T0 = new Tcode0_240();
+            var T1 = new Tcode1_240();
+            Dictionary<int, ICode> tCodes = new Dictionary<int, ICode>();
+            tCodes.Add(0, T0);
+            tCodes.Add(1, T1);
+
+            var cs = conversionState as ConversionState240;
             List<CNCSegment> result = new List<CNCSegment>();
             GCodeUtilities gCodeUtilites = new GCodeUtilities();
 
@@ -64,52 +73,39 @@ namespace Essentium3D.HAL.Builder.Models
                 conversionState.IsLastZMotion = false;
             }
 
+            // Initialize head ID to 0 so case of no Tcommand with act on T0.
+            int toolHeadID  = node.Arguments.ContainsKey('T')? (int)node.Arguments['T'] : 0;
+
+            // Need to create a gnode for the Tcommand otherwise it will try and feed a G12 to a Tcommand. 
+            Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{toolHeadID}");
+
+            // Swap tool to same head commanded for wipes.
+            List<CNCSegment> tSegments = tCodes[toolHeadID].Convert(tnode, toolHeads, conversionState);
+            result.AddRange(tSegments);
+
             _G27_XY_Move(node, toolHeads, result);
 
             return result;
         }
-
+        
         private void _G27_XY_Move(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, List<CNCSegment> result)
         {
             ParkOptions prkOptions = ParkOptions_Scode(node);
 
-            if (node.Arguments.ContainsKey('T')) // Specific head is selected
-            {
-                AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
+            // Initialize head ID to 0 so case of no Tcommand with act on T0.
+            int toolHeadID = node.Arguments.ContainsKey('T') ? (int)node.Arguments['T'] : 0;
 
-                Axis xAxis = toolHead._x;
-                Axis yAxis = toolHead._y;
-                int feedrate = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.XYSpeed]);
+            AgitoToolheadBase toolHead  = toolHeads[toolHeadID];
 
-                List<AxisMove> axisMotions = new List<AxisMove>();
-                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
-                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
-                T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
-                result.Add(newSegment.GetSegment());
-            }
-            else // All Heads move
-            {
-                List<AgitoToolheadBase> tools = (from toolhead in toolHeads
-                                             select toolhead as AgitoToolheadBase).ToList();
+            Axis xAxis = toolHead._x;
+            Axis yAxis = toolHead._y;
+            int feedrate = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.XYSpeed]);
 
-                double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-                double parkSpeed = tools[0].ParkParameters[prkOptions][(int)ParkArgs.XYSpeed];
-                int feedrate = ((Axis)tools[0].X).ConvertToCounts(parkSpeed * feedrateMultiplier);
-
-                List<AxisMove> axisMotions = new List<AxisMove>();
-
-                foreach (AgitoToolheadBase toolHead in tools)
-                {
-                    Axis xAxis = toolHead._x;
-                    Axis yAxis = toolHead._y;
-
-                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
-                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
-                }
-
-                T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
-                result.Add(newSegment.GetSegment());
-            }
+            List<AxisMove> axisMotions = new List<AxisMove>();
+            axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
+            axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
+            T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
+            result.Add(newSegment.GetSegment());
         }
 
         private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)

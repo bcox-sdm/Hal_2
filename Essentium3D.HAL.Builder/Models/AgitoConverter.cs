@@ -16,17 +16,27 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public class AgitoConverter
     {
-        List<AgitoToolheadBase> ToolHeads { get; }
-        public int ComputerBufferSize { get; set; } = 10000;
+        private IConversionState _conversionState;
+        private Dictionary<string, ICode> _codes = new Dictionary<string, ICode>();
 
-        private ConversionStateBase _conversionState = new ConversionStateCommon();
-        private Dictionary<string, ICode> _Codes = new Dictionary<string, ICode>();
+        public List<AgitoToolheadBase> ToolHeads { get; }
+
+        public int ComputerBufferSize { get; set; } = 10000;
 
         public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
+            if (Data.DataManager.Instance.Is240Product)
+            {
+                _conversionState = new ConversionState240();
+            }
+            else
+            {
+                _conversionState = new ConversionState280();
+            }
+
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);
-            _Codes = codes;  // Change the pass in to be all inclusive Codes dictionary. Alexi
+            _codes = codes;  // Change the pass in to be all inclusive Codes dictionary. Alexi
         }
 
         /// <summary>
@@ -134,9 +144,9 @@ namespace Essentium3D.HAL.Builder.Models
         public List<CNCSegment> ParseGnodeToSegment(Gnode.Gnode node)
         {
             // New way
-            if (_Codes.ContainsKey(node.Command.ToString() + node.Code.ToString()))
+            if (_codes.ContainsKey(node.Command.ToString() + node.Code.ToString()))
             {
-                List<CNCSegment> gcodeSegments = _Codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
+                List<CNCSegment> gcodeSegments = _codes[node.Command.ToString() + node.Code.ToString()].Convert(node, ToolHeads, _conversionState);
                 _conversionState.UpdatePositions(gcodeSegments);
 
                 return gcodeSegments;

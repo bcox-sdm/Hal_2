@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Settings;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
 namespace Essentium3D.HAL.Builder.Interfaces
@@ -14,7 +13,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// BedMapResultsType
         /// </summary>
-        BedMapResultSettings BedMapResultSettings { get; set; }
+        IBedMapResultSettings BedMapResults { get; set; }
 
         /// <summary>
         /// BedMappingParametersType

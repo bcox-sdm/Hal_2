@@ -23,6 +23,7 @@ using System.Linq;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -232,31 +233,31 @@ namespace Essentium3D.AgitoHMI
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
             btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
         }
-       
+
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
             File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
-        
+
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO]  = (string)cbMaterial2.SelectedItem;
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
             File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
-        
+
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE]  = (string)cbMaterial3.SelectedItem;
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
             File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
-        
+
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR]  = (string)cbMaterial4.SelectedItem;
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
             File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
-        
+
         private void EnableHeater_Click(object sender, EventArgs e)
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
@@ -379,7 +380,7 @@ namespace Essentium3D.AgitoHMI
                 }
                 else if (currentTopo == TopoState.Enabled)
                 {
-                    rbtnEnableT0_Topo.Checked = true;
+                    rbtnEnable_Topo.Checked = true;
                 }
                 else if (currentTopo == TopoState.Enabled)
                 {
@@ -503,11 +504,7 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 try
                 {
-                    // If Topo for T1 is enabled zero out the Z cal parameter.
-                    if (_product.TopoEnable == TopoState.Enabled)
-                        _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text) };
-                    else
-                        _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
+                    _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
 
                 }
                 catch (Exception ex)
@@ -698,8 +695,9 @@ namespace Essentium3D.AgitoHMI
             btnResetLimit.Enabled = false;
             btnBedMapping.Enabled = enableDisable;
             rbtnDisableTopo.Enabled = enableDisable;
+            rbtnEnable_Topo.Enabled = enableDisable;
             rbtnEnableT0_Topo.Enabled = enableDisable;
-            //rbtnEnableT1_Topo.Enabled = enableDisable;
+            rbtnEnableT1_Topo.Enabled = enableDisable;
             _UIbuttonsStatus = enableDisable;
         }
 
@@ -728,9 +726,9 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void btnBedMapping_Click(object sender, EventArgs e)
+        private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
         }
 
         //readonly HSE_240 _product = new HSE_240();
@@ -1340,16 +1338,20 @@ namespace Essentium3D.AgitoHMI
                 _product.TopoEnable = TopoState.Disabled;
         }
 
+        private void rbtnEnable_Topo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnEnable_Topo.Checked)
+                _product.TopoEnable = TopoState.Enabled;
+        }
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
-                _product.TopoEnable = TopoState.Enabled;
+                _product.TopoEnable = TopoState.SetToT0;
         }
-
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT1_Topo.Checked)
-                _product.TopoEnable = TopoState.Enabled;
+                _product.TopoEnable = TopoState.SetToT1;
         }
 
         //private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
@@ -1680,13 +1682,13 @@ namespace Essentium3D.AgitoHMI
             {
                 var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
-                    // heat hozzle to reference temp to account for thermal expansion
-                    _product.CurrentToolHead.Heater.SetTemp(refTemp);
+                // heat hozzle to reference temp to account for thermal expansion
+                _product.CurrentToolHead.Heater.SetTemp(refTemp);
                 _product.CurrentToolHead.Heater.Enable();
                 _product.CurrentToolHead.Extruder.Disable();
 
-                    // wait for hozzle heat up or cool down
-                    while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
                 {
                     if (!_mreEvent.WaitOne(100))
                         return;
@@ -1909,5 +1911,7 @@ namespace Essentium3D.AgitoHMI
                 BringToFront();
             };
         }
+
+
     }
 }

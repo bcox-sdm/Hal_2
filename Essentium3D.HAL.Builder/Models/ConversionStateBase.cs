@@ -23,6 +23,7 @@ namespace Essentium3D.HAL.Builder.Models
         PrintMode PrintMode { get; set; }
 
         void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters);
+        void UpdatePositions(List<CNCSegment> segmentList);
     }
 
     public abstract class ConversionStateBase : IConversionState
@@ -51,7 +52,7 @@ namespace Essentium3D.HAL.Builder.Models
             IsLastZMotion = false;
         }
 
-        internal void UpdatePositions(List<CNCSegment> segmentList)
+        public void UpdatePositions(List<CNCSegment> segmentList)
         {
             if (segmentList == null)
             {

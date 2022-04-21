@@ -429,7 +429,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             {
                 _product.ActiveToolHeadId = toolheadIndex;
 
-                List<double[]> results = toolheadIndex == 0 ? _product.BedMapResultSettings.BedMapResultsT0 : _product.BedMapResultSettings.BedMapResultsT1;
+                List<double[]> results = toolheadIndex == 0 ? _product.BedMapResults.BedMapResultsT0 : _product.BedMapResults.BedMapResultsT1;
 
                 // load existing planarization plot
                 if (results == null) return;

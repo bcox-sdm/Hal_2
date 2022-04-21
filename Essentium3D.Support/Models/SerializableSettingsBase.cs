@@ -75,9 +75,16 @@ namespace Essentium3D.Support.Models
 
         public static JsonSerializerSettings GetDefaultJsonSettings()
         {
+            // Using option ObjectCreationHandling.Replace specifies that lists be replaced rather than appended upon deserialization. 
+            // Using option MissingMemberHandling.Ignore will allow for extraneous fields to exist in the json file without raising error
+            // Type name handling specifies whether to use fully qualified names of objects. 
+            // StringEnumConverter allows automatic deserialization from/to string and enum. 
+
             return new JsonSerializerSettings
             {
                 Converters = new JsonConverter[] { new StringEnumConverter(), },
+                ObjectCreationHandling = ObjectCreationHandling.Replace,
+                MissingMemberHandling = MissingMemberHandling.Ignore,
                 TypeNameHandling = TypeNameHandling.None,
             };
         }
