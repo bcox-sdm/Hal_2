@@ -207,6 +207,7 @@ namespace Essentium3D.AgitoHMI
             // var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
             tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
+            tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
             tbAutoRefTemp1.Text = $"{_product.UserSettings.ToolheadStandbyTemps[1]:F3}";
 
@@ -1322,8 +1323,13 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            string machineParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.CALIBRATION_PARAMS}";
-            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
+            //(_product.ToolHeads[0].Settings as ToolHead240T0Settings).Save();
+            //(_product.ToolHeads[1].Settings as ToolHead240T1Settings).Save();
+            //(_product.UserSettings as UserSettings240).Save();
+            //(_product.CalibrationSettings as CalibrationSettings240).Save();
+
+            //string machineParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.CALIBRATION_PARAMS}";
+            //File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
         }
 
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
@@ -1369,44 +1375,10 @@ namespace Essentium3D.AgitoHMI
 
         private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
         {
-            //_product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-
-            //var startX = _toolHeads[0].Configuration.CalibrationStartPoints[0];
-            //var startY = _toolHeads[0].Configuration.CalibrationStartPoints[1];
-            //var startZ = _toolHeads[0].Configuration.CalibrationStartPoints[2];
-
             try
             {
                 // Disable topo
                 _product.TopoEnable = TopoState.Disabled;
-
-                //_product.ToolHeads[0].Configuration.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                //_product.ToolHeads[0].Configuration.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                //_product.ToolHeads[0].Configuration.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-
-                //_product.ToolHeads[1].Configuration.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                //_product.ToolHeads[1].Configuration.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                //_product.ToolHeads[1].Configuration.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
-
-
-                //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
-                //_product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
-
-                //_product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
-                //_product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
-
-                //_product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
-                //_product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
-
-                //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
-                //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
-
-                //_product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
-                //_product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
-                //_product.UserParameters.ToolheadStandbyTemps[1] = double.Parse(tbAutoRefTemp1.Text);
-
-                //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
-                //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
                 _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
@@ -1415,35 +1387,26 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine($"{ex}");
             }
-            //if (_product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
-            //    _product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
-            //{
-            //    MessageBox.Show("Trigger Distance Calibration needs FlatSensor calibration to be setup", "ZPrime Calibration", MessageBoxButtons.OK);
-            //}
-            //else
+            _mreEvent.Set();
+
+            Task.Run(() =>
             {
-                _mreEvent.Set();
+                var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
-                Task.Run(() =>
+                // heat hozzle to reference temp to account for thermal expansion
+                _product.CurrentToolHead.Heater.SetTemp(refTemp);
+                _product.CurrentToolHead.Heater.Enable();
+                _product.CurrentToolHead.Extruder.Disable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
                 {
-                    var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
+                    if (!_mreEvent.WaitOne(100))
+                        return;
+                }
 
-                    // heat hozzle to reference temp to account for thermal expansion
-                    _product.CurrentToolHead.Heater.SetTemp(refTemp);
-                    _product.CurrentToolHead.Heater.Enable();
-                    _product.CurrentToolHead.Extruder.Disable();
-
-                    // wait for hozzle heat up or cool down
-                    while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
-                    {
-                        if (!_mreEvent.WaitOne(100))
-                            return;
-                    }
-
-                    _product.TriggerDistanceCalibration();
-
-                });
-            }
+                _product.TriggerDistanceCalibration(_product.ActiveToolHeadId);
+            });
         }
 
         private void cbBVLights_CheckedChanged(object sender, EventArgs e)
@@ -1912,6 +1875,12 @@ namespace Essentium3D.AgitoHMI
             };
         }
 
-
+        private void btnBedLevel_Click(object sender, EventArgs e)
+        {
+            Task.Run(() =>
+            {
+                _product.StartABL();
+            });
+        }
     }
 }

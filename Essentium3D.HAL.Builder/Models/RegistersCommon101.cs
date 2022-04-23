@@ -68,6 +68,8 @@
         public string HOZZLE_CTE_DEN_T0 { get; } = "AGenData[380]";  //From file: Controller0.Routines.pup2
         public string HOZZLE_CTE_NUM_T1 { get; } = "AGenData[381]";  //From file: Controller0.Routines.pup2
         public string HOZZLE_CTE_DEN_T1 { get; } = "AGenData[382]";  //From file: Controller0.Routines.pup2
+        public string HOZZLE_REF_TEMP_T0 { get; } = "AGenData[383]";  //From file: Controller0.Routines.pup2
+        public string HOZZLE_REF_TEMP_T1 { get; } = "AGenData[384]";  //From file: Controller0.Routines.pup2
         public string ACTIVE_TOOL_HEAD { get; } = "AGenData[346]";  //From file: Controller0.Routines.pup2 (Written in T0/T1 code)
 
 

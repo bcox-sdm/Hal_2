@@ -344,12 +344,18 @@ namespace Essentium3D.HAL.Builder.Models
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
+            T0.Reg_HozzleCTE_Num = new Register(Registers240.Controller101.HOZZLE_CTE_NUM_T0);
+            T0.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T0);
+            T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
 
             T1 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, settingsT1);
             T1._partFan = new SlowPWM(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
+            T1.Reg_HozzleCTE_Num = new Register(Registers240.Controller101.HOZZLE_CTE_NUM_T1);
+            T1.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T1);
+            T1.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T1);
 
             SwapAxis.SwapToolHeadList[0].TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
             SwapAxis.SwapToolHeadList[1].TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
@@ -458,10 +464,8 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Keep nozzle at constant temp
             Logger.WriteLine($"Tool heating up to reference temp");
-            double BedLevelNozzleTemp = (UserSettings.ToolheadStandbyTemps[0]);
-            if (ActiveToolHeadId == 1)
-                BedLevelNozzleTemp = (UserSettings.ToolheadStandbyTemps[1]);
-            _toolHeads[ActiveToolHeadId]._heater.SetTemp(BedLevelNozzleTemp);
+            var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
+            _toolHeads[ActiveToolHeadId]._heater.SetTemp(refTemp);
             _toolHeads[ActiveToolHeadId]._heater.Enable();
 
             // Wait for nozzle temp to reach setpoint
@@ -637,8 +641,9 @@ namespace Essentium3D.HAL.Builder.Models
 
             Logger.WriteLine($"X, Y, and Z motors enabled");
 
+            double refTemp = UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()];
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[ActiveToolHeadId]._heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
+            _toolHeads[ActiveToolHeadId]._heater.SetTemp(refTemp);
             _toolHeads[ActiveToolHeadId]._heater.Enable();
             _toolHeads[ActiveToolHeadId]._extruder.Disable();
 
@@ -719,6 +724,10 @@ namespace Essentium3D.HAL.Builder.Models
             // Apply the offset
             double zOffsets = -sample;
             ApplyZOffsets(zOffsets);
+
+            // Set the ref temp for CTE in the user programs if this routine runs. 
+            Controller101.SetRegister<int>(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
+
 
             _currentToolhead.Z.MoveAbsolute(BedSettings.SafeDistance, BedSettings.RoutineZSpeed);// UserParameters.ZSpeed);
             while (_currentToolhead.Z.IsInMotion)
@@ -883,6 +892,9 @@ namespace Essentium3D.HAL.Builder.Models
                 (BedMapResults as BedMapResultSettings240).Save();
 
                 TopoDataWrite(toolHead);
+
+                // Set the ref temp for CTE in the user programs if this routine runs. 
+                Controller101.SetRegister<int>(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
             }
         }
 
@@ -1343,7 +1355,14 @@ namespace Essentium3D.HAL.Builder.Models
                 var T1Offsets = (xT1 - xT0, yT1 - yT0, zT1 - zT0);
                 _toolHeads[1].Offsets = new[] { xT1 - xT0, yT1 - yT0, zT1 - zT0 };
                 SaveOffsets(T1Offsets);
-                ; return T1Offsets;
+
+                // Set the ref temp for CTE in the user programs if this routine runs. 
+                _toolHeads.ForEach(t =>
+                {
+                    Controller101.SetRegister<int>(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
+                });
+
+                return T1Offsets;
             }
             catch (Exception ex)
             {

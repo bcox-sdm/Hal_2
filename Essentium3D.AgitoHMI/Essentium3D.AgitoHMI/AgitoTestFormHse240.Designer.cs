@@ -291,6 +291,7 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
+            this.btnBedLevel = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1282,6 +1283,7 @@
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.btnBedLevel);
             this.groupBox1.Controls.Add(this.lbZ3Home);
             this.groupBox1.Controls.Add(this.label13);
             this.groupBox1.Controls.Add(this.lbZ2Home);
@@ -2938,6 +2940,16 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
+            // btnBedLevel
+            // 
+            this.btnBedLevel.Location = new System.Drawing.Point(110, 81);
+            this.btnBedLevel.Name = "btnBedLevel";
+            this.btnBedLevel.Size = new System.Drawing.Size(92, 24);
+            this.btnBedLevel.TabIndex = 79;
+            this.btnBedLevel.Text = "Bed Level";
+            this.btnBedLevel.UseVisualStyleBackColor = true;
+            this.btnBedLevel.Click += new System.EventHandler(this.btnBedLevel_Click);
+            // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -3322,6 +3334,7 @@
         private System.Windows.Forms.Button btnLoadCan4;
         private System.Windows.Forms.Button buttonHelp;
         private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
+        private System.Windows.Forms.Button btnBedLevel;
     }
 }
 

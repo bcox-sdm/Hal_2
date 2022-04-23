@@ -259,6 +259,13 @@ namespace Essentium3D.HAL.Builder.Models
                 t.HozzleSafetyRelayClose.Set(true);
                 Thread.Sleep(100);
                 t.HozzleSafetyRelayClose.Set(false);
+
+                //send the hozzle CTE ratio to the user programs. 
+                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
+                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
+
+
+                Controller101.SetRegister<int>(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
             });
 
             Logger.WriteLine("Recovering Standby Machine Status...");

@@ -46,9 +46,9 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public override double MaxExtruderErrorMMPrinting { get; set; } = 130;
 
-        public override int Hozzle_CTE_Num { get; set; } = 5;
+        public override int Hozzle_CTE_Num { get; set; } = 1;
 
-        public override int Hozzle_CTE_Den { get; set; } = 10000;
+        public override int Hozzle_CTE_Den { get; set; } = 2;
 
         public override double TriggerDistance { get; set; } = .3;
 
