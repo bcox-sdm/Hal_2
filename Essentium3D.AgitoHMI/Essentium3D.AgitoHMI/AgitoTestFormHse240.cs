@@ -527,6 +527,9 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
+                    if (cbAutoStartStop.Checked)
+                        _product.StartDataBack();
+
                     string runoutMsg = "";
                     bool swapingFilament = false;
                     while (!_product.IsAborted)
@@ -571,6 +574,8 @@ namespace Essentium3D.AgitoHMI
                             catch (Exception ex)
                             {
                                 Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                                if (cbAutoStartStop.Checked)
+                                    _product.StopDataBack();
                             }
                         }
 
@@ -580,10 +585,17 @@ namespace Essentium3D.AgitoHMI
                             Pause();
                             bool isSwapSuccessful = _product.InPrintSwap(runoutMsg);
                             if (!isSwapSuccessful)
+                            {
+                                if (cbAutoStartStop.Checked)
+                                    _product.StopDataBack();
+                                
                                 _product.AbortAll();
+                            }
                         }
                         else
                         {
+                            if (cbAutoStartStop.Checked)
+                                _product.StopDataBack();
                             break;
                         }
                     }

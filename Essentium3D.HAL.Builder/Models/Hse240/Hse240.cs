@@ -2801,27 +2801,29 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void StartDataBack()
         {
-
+            // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
             ConfigureLogger(Controller101);
             Controller101.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
             Controller101.DataLogger.LogFilePath = LogDataFilePath;
-            List<string> columnNames = new List<string> { "TimeStamp[sec]", "Logging ID",
+            List<string> columnNames = new List<string> { "TimeStamp[sec]", "Samples",
                 "X_PosRef", "X_Pos", "X_VelRef", "X_Vel", "X_Current",
                 "Y_PosRef", "Y_Pos", "Y_VelRef", "Y_Vel", "Y_Current",
                 "Z_PosRef", "Z_Pos", "Z_VelRef", "Z_Vel", "Z_Current",
                 "E_PosRef", "E_Pos", "E_VelRef", "E_Vel", "E_Current",
-                "H0_TempRef", "H0_Temp", "T0_PartFanDuty", "T0_PartFanEnable",  "H0_Current",
-                "H1_TempRef", "H1_Temp", "T1_PartFanDuty", "T1_PartFanEnable",  "H1_Current",
-                "S_PosRef", "S_Pos", "S_VelRef", "S_Vel", "S_Current",
-                "CNC_SegmentID", "SwapState"};
+                "H0_TempRef", "H0_Temp", "T0_PartFanDuty", "T0_PartFanEnable", "H0_Current",
+                "H1_TempRef", "H1_Temp", "T1_PartFanDuty", "T1_PartFanEnable", "H1_Current",
+                "Swap_PosRef", "Swap_Pos", "Swap_VelRef", "Swap_Vel", "Swap_Current",
+                "CNC_SegmentID", "ActiveHead"};
+
             LoggerHeader loggerHeader = new LoggerHeader
             {
+                Version = new Version("1.0.1"),  // <---- CHANGE HERE 
+                ProductModel = "HSE 240",
                 ColumnNames = columnNames,
-                Description = $"This file contains Axis data of: X, Y, E, Z, H0/1, CNC Segment ID, ActiveToolHead\n" +
+                Description = $"This file contains Axis data of: X, Y, Z, E H0/1, CNC Segment ID, ActiveToolHead\n" +
                 $"Convertions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
                 FileName = FileName,
                 MachineID = "000",
-                Agito_Rev = Assembly.GetExecutingAssembly().GetName().Version,
             };
             Controller101.DataLogger.StartUploadTimer(loggerHeader);
 
@@ -3436,14 +3438,16 @@ namespace Essentium3D.HAL.Builder.Models
 
         protected void ConfigureLogger(Controller controller)
         {
-            // Port     A B C D E  F  G    H
-            // Group    1 2 3 4 5  6  7    8
-            // Axis     X Y Z E H0 H1 Swap
-
-            controller.DataLogger.Gap = controller.InitialConfiguration.DataLoggerGap;
+            int check = controller.InitialConfiguration.DataLoggerGap;
+            controller.DataLogger.Gap = check; 
             controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
             controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
+            controller.AxesList.RemoveAll( s => s.PortId == H0.PortId || s.PortId == H1.PortId); // Remove Heaters from axis list so they can be manually added below. 
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
+
+            //// Port     A B C D E  F  G      H
+            //// Group    1 2 3 4 5  6  7      8
+            //// Axis     X Y Z E H0 H1 Swap  Misc
 
             // H0
             Register tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H0);
@@ -3456,6 +3460,7 @@ namespace Essentium3D.HAL.Builder.Models
             controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._heater, $"MotorCurr", isArray: false, 0, group, 5);
 
             // H1
             tempRef = new Register(Registers240.Controller101.TEMPERATURE_REFERENCE_H1);
@@ -3468,6 +3473,8 @@ namespace Essentium3D.HAL.Builder.Models
             controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[1]._heater, $"MotorCurr", isArray: false, 0, group, 5);
+
 
             // Swap Axis
 
@@ -3479,9 +3486,12 @@ namespace Essentium3D.HAL.Builder.Models
             controller.DataLogger.ConfigureLogDataEntry(SwapAxis, "MotorCurr", false, 0, group, entryNum: 5);
 
             // ADD CNC Segment ID
+            Register activeHeadReg = new Register(Registers240.Controller101.ACTIVE_TOOL_HEAD);
             group = 8;
             controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group: group, 1);
-            controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"{activeHeadReg.ArrayType}", isArray: true, activeHeadReg.Index, group, 2);
+
+           // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
         }
 
         #endregion Protected

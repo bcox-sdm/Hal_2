@@ -133,6 +133,7 @@
             this.btnSyncEnable = new System.Windows.Forms.Button();
             this.button1 = new System.Windows.Forms.Button();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.btnBedLevel = new System.Windows.Forms.Button();
             this.lbZ3Home = new System.Windows.Forms.Label();
             this.label13 = new System.Windows.Forms.Label();
             this.lbZ2Home = new System.Windows.Forms.Label();
@@ -291,7 +292,7 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
-            this.btnBedLevel = new System.Windows.Forms.Button();
+            this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1302,6 +1303,16 @@
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Sync Axes";
             // 
+            // btnBedLevel
+            // 
+            this.btnBedLevel.Location = new System.Drawing.Point(110, 81);
+            this.btnBedLevel.Name = "btnBedLevel";
+            this.btnBedLevel.Size = new System.Drawing.Size(92, 24);
+            this.btnBedLevel.TabIndex = 79;
+            this.btnBedLevel.Text = "Bed Level";
+            this.btnBedLevel.UseVisualStyleBackColor = true;
+            this.btnBedLevel.Click += new System.EventHandler(this.btnBedLevel_Click);
+            // 
             // lbZ3Home
             // 
             this.lbZ3Home.AutoSize = true;
@@ -1410,9 +1421,9 @@
             this.groupBox3.Controls.Add(this.numUDfirstLayer);
             this.groupBox3.Controls.Add(this.btnDownFirstLayer);
             this.groupBox3.Controls.Add(this.btnUpFirstLayer);
-            this.groupBox3.Location = new System.Drawing.Point(985, 29);
+            this.groupBox3.Location = new System.Drawing.Point(985, 18);
             this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(171, 106);
+            this.groupBox3.Size = new System.Drawing.Size(171, 117);
             this.groupBox3.TabIndex = 75;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Bed Adjustment";
@@ -1543,7 +1554,7 @@
             // 
             // btnOpenDataBack
             // 
-            this.btnOpenDataBack.Location = new System.Drawing.Point(41, 76);
+            this.btnOpenDataBack.Location = new System.Drawing.Point(41, 69);
             this.btnOpenDataBack.Name = "btnOpenDataBack";
             this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnOpenDataBack.TabIndex = 53;
@@ -1553,7 +1564,7 @@
             // 
             // btnStopDataBack
             // 
-            this.btnStopDataBack.Location = new System.Drawing.Point(41, 47);
+            this.btnStopDataBack.Location = new System.Drawing.Point(41, 44);
             this.btnStopDataBack.Name = "btnStopDataBack";
             this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
             this.btnStopDataBack.TabIndex = 52;
@@ -1579,12 +1590,13 @@
             // 
             // groupBox6
             // 
+            this.groupBox6.Controls.Add(this.cbAutoStartStop);
             this.groupBox6.Controls.Add(this.btnOpenDataBack);
             this.groupBox6.Controls.Add(this.btnStopDataBack);
             this.groupBox6.Controls.Add(this.btnStartDataBack);
-            this.groupBox6.Location = new System.Drawing.Point(1162, 29);
+            this.groupBox6.Location = new System.Drawing.Point(1162, 18);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(173, 105);
+            this.groupBox6.Size = new System.Drawing.Size(173, 117);
             this.groupBox6.TabIndex = 78;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Data Logging";
@@ -2720,7 +2732,7 @@
             this.bgTopoControls.Controls.Add(this.rbtnEnableT1_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnEnable_Topo);
             this.bgTopoControls.Controls.Add(this.rbtnDisableTopo);
-            this.bgTopoControls.Location = new System.Drawing.Point(872, 29);
+            this.bgTopoControls.Location = new System.Drawing.Point(872, 18);
             this.bgTopoControls.Name = "bgTopoControls";
             this.bgTopoControls.Size = new System.Drawing.Size(107, 117);
             this.bgTopoControls.TabIndex = 94;
@@ -2777,7 +2789,7 @@
             // 
             // btnMapBedIteration
             // 
-            this.btnMapBedIteration.Location = new System.Drawing.Point(1341, 36);
+            this.btnMapBedIteration.Location = new System.Drawing.Point(1341, 28);
             this.btnMapBedIteration.Name = "btnMapBedIteration";
             this.btnMapBedIteration.Size = new System.Drawing.Size(128, 45);
             this.btnMapBedIteration.TabIndex = 95;
@@ -2940,15 +2952,17 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
-            // btnBedLevel
+            // cbAutoStartStop
             // 
-            this.btnBedLevel.Location = new System.Drawing.Point(110, 81);
-            this.btnBedLevel.Name = "btnBedLevel";
-            this.btnBedLevel.Size = new System.Drawing.Size(92, 24);
-            this.btnBedLevel.TabIndex = 79;
-            this.btnBedLevel.Text = "Bed Level";
-            this.btnBedLevel.UseVisualStyleBackColor = true;
-            this.btnBedLevel.Click += new System.EventHandler(this.btnBedLevel_Click);
+            this.cbAutoStartStop.AutoSize = true;
+            this.cbAutoStartStop.Checked = true;
+            this.cbAutoStartStop.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.cbAutoStartStop.Location = new System.Drawing.Point(41, 94);
+            this.cbAutoStartStop.Name = "cbAutoStartStop";
+            this.cbAutoStartStop.Size = new System.Drawing.Size(100, 17);
+            this.cbAutoStartStop.TabIndex = 54;
+            this.cbAutoStartStop.Text = "Auto Start/Stop";
+            this.cbAutoStartStop.UseVisualStyleBackColor = true;
             // 
             // AgitoTestFormHse240
             // 
@@ -3035,6 +3049,7 @@
             this.groupBox4.PerformLayout();
             this.groupBox5.ResumeLayout(false);
             this.groupBox6.ResumeLayout(false);
+            this.groupBox6.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).EndInit();
             this.groupBox7.ResumeLayout(false);
             this.groupBox7.PerformLayout();
@@ -3335,6 +3350,7 @@
         private System.Windows.Forms.Button buttonHelp;
         private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
         private System.Windows.Forms.Button btnBedLevel;
+        private System.Windows.Forms.CheckBox cbAutoStartStop;
     }
 }
 

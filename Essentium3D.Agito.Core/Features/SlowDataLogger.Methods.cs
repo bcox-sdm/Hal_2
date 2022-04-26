@@ -16,6 +16,7 @@ namespace Essentium3D.Agito.Core.Features
         private int _numberOfVariables;
         private double _timeStamp;
         private double _timeGap;
+        private bool _useNewVariableLogger;
 
         #endregion
 
@@ -51,10 +52,28 @@ namespace Essentium3D.Agito.Core.Features
         /// </summary>
         public void Restart(LoggerHeader customHeader = null)
         {
-            _timeGap = GetAbout()[0] * PERIOD_IN_SECONDS;
+            // Start and Stop quickly to get valid data from GetAbout
+            Enable();
+            Disable();
+
+            _timeGap = GetAbout()[0];
+            _useNewVariableLogger = _timeGap == -1;
+
+            if (_useNewVariableLogger)
+            {
+                // Get last session data
+                double gap = Gap * 0.001;
+                double samples = Math.Floor(gap / PERIOD_IN_SECONDS);
+                _timeGap = samples * PERIOD_IN_SECONDS;
+            }
+            else
+            {
+                _timeGap = _timeGap * PERIOD_IN_SECONDS;
+            }
+
             int[] data = GetAbout().Skip(3).ToArray(); // skip extra info
             CanDescriptionBuilder cdb = new CanDescriptionBuilder(); // use this to parse the can messages
-            
+
             // Create Default Column Names
             List<string> headerColumns = new List<string>(); // new header
             headerColumns.Add("TimeStamp,id");
@@ -81,18 +100,15 @@ namespace Essentium3D.Agito.Core.Features
             }
 
             customHeader.TimeGap = _timeGap;
-            
+
             Disable();
             using (StreamWriter w = File.CreateText($"{LogFilePath}{LogFileName}"))
             {
-                w.WriteLine(customHeader.ToString());
+                w.Write(customHeader.ToString());
             }
             _timeStamp = 0;
             Enable();
         }
-
-        
-
 
         /// <summary>
         /// Starts pulling AllStat data
@@ -132,7 +148,6 @@ namespace Essentium3D.Agito.Core.Features
             }
         }
 
-
         /// <summary>
         /// Loads a canCode to the a specific group and entry number
         /// </summary>
@@ -151,7 +166,7 @@ namespace Essentium3D.Agito.Core.Features
                 throw new AgitoException(AgitoWrapperErrorCodes.GROUP_NOT_VALID, $"Access invalid to group: {group}");
             if (entryNum > 5 | entryNum < 1)
                 throw new AgitoException(AgitoWrapperErrorCodes.GROUP_ENTRY_NOT_VALID, $"Access invalid to group entry: {entryNum}");
-            int paramsIndex = (group - 1)*5 + entryNum;
+            int paramsIndex = (group - 1) * 5 + entryNum;
             _messenger.SetParameter<int>($"LoggerParams[{paramsIndex}]", complexCanCode);
         }
 
@@ -201,9 +216,5 @@ namespace Essentium3D.Agito.Core.Features
 
             return aboutData;
         }
-
-
-
-
     }
 }
