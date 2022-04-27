@@ -385,7 +385,7 @@ namespace Essentium3D.HAL.Builder.Models
             zLimitOffset = _toolHeads[0].Offsets[2];
 
             //Z0.Disable();
-            Z0.SetPositionLimits(BedSettings.MinLimit + zLimitOffset, BedSettings.MaxLimit);
+            Z0.SetPositionLimits(Z0.MinPositionLimit + zLimitOffset, Z0.MaxPositionLimit);
             Z0.Enable();
         }
 

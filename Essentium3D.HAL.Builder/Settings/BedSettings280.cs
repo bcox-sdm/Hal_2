@@ -3,16 +3,6 @@
     public class BedSettings280 : BedSettingsBase<BedSettings280>
     {
         /// <summary>
-        /// Bed Home Position
-        /// </summary>
-        public override double HomePosition { get; set; } = 600;
-
-        /// <summary>
-        /// Maximum allowed position for Bed
-        /// </summary>
-        public override double MaxLimit { get; set; } = 620;
-
-        /// <summary>
         /// Relative distance measured from Home Position to help set MaxLimit
         /// </summary>
         public override double MaxLimOffset { get; set; } = 25;

@@ -108,12 +108,15 @@ namespace Essentium3D.AgitoHMI
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
 
                 ToolheadDropdown.DataSource = toolheads;
-                var materials = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials1 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials2 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials3 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials4 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
 
-                cbMaterial1.DataSource = materials;
-                cbMaterial2.DataSource = materials;
-                cbMaterial3.DataSource = materials;
-                cbMaterial4.DataSource = materials;
+                cbMaterial1.DataSource = materials1;
+                cbMaterial2.DataSource = materials2;
+                cbMaterial3.DataSource = materials3;
+                cbMaterial4.DataSource = materials4;
                 T0CalType.DataSource = calTypes.Clone();
                 T1CalType.DataSource = calTypes.Clone();
 
@@ -238,25 +241,29 @@ namespace Essentium3D.AgitoHMI
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.Save();
+            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.Save();
+            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.Save();
+            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.Save();
+            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -1702,7 +1709,7 @@ namespace Essentium3D.AgitoHMI
         }
         private void tcCanisterSelect(object sender, EventArgs e)
         {
-            int activeCanisterAxis = tcCanisters.SelectedIndex + 1; // add one because canisters are 1 indexed and C# is 0 indexed
+            int activeCanisterAxis = tcCanisters.SelectedIndex;
             _product.SendMessagetoClearCore(activeCanisterAxis.ToString());
         }
 

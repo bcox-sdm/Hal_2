@@ -268,7 +268,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // If doing bed mapping with T1, then increase Z limit range to account for possible mechanical differences.
             if (toolHead > 0)
-                Z0.SetPositionLimits(BedSettings.MinLimit - 2, BedSettings.MaxLimit);
+                Z0.SetPositionLimits(Z0.MinPositionLimit - 2, Z0.MaxPositionLimit);
 
             Logger.WriteLine($"Moving Z down:{BedMapSettings.SafeDistance}");
 

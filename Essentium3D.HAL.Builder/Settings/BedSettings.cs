@@ -30,22 +30,22 @@ namespace Essentium3D.HAL.Builder.Settings
         /// <summary>
         /// Bed Home Position
         /// </summary>
-        public virtual double HomePosition { get; set; } = 375;
+        //public virtual double HomePosition { get; set; } = 375;
 
         /// <summary>
         /// Minimum allowed position for Bed
         /// </summary>
-        public virtual double MinLimit { get; set; } = -5;
+        //public virtual double MinLimit { get; set; } = -5;
 
         /// <summary>
         /// Maximum allowed position for Bed
         /// </summary>
-        public virtual double MaxLimit { get; set; } = 377;
+       // public virtual double MaxLimit { get; set; } = 377;
 
         /// <summary>
         /// Relative distance measured from Home Position to help set MaxLimit
         /// </summary>
-        public virtual double MaxLimOffset { get; set; } = 25;
+        public virtual double MaxLimOffset { get; set; } = 2;
 
         /// <summary>
         /// Maximum allowed parallel offset compensation during Bed leveling calculations

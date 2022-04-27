@@ -5,7 +5,7 @@
         /// <summary>
         /// Relative distance measured from Home Position to help set MaxLimit
         /// </summary>
-        public override double MaxLimOffset { get; set; } = 25;
+        public override double MaxLimOffset { get; set; } = 2;
 
         /// <summary>
         /// X, Y, Z Position for Rough touch Initial Search

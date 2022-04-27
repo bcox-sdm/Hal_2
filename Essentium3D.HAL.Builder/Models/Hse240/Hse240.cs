@@ -594,20 +594,22 @@ namespace Essentium3D.HAL.Builder.Models
         public void ApplyZOffsets(double z_offsets)
         {
             //AxisConfiguration AxisParameters = new AxisConfiguration();
-            string ZParamsFP = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}{HSEFileNames240.Z}";
-            AxisConfiguration Zconfiguration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(ZParamsFP));
+            //string ZParamsFP = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}{HSEFileNames240.Z}";
+            //AxisConfiguration Zconfiguration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(ZParamsFP));
+
+            Z1_240 z1Settings = Z1_240.Load($"{_axisFilePath}{HSEFileNames240.Z}");
 
             //Update Machine Parameters
             _currentToolhead.Z.HomePosition += Math.Round(z_offsets, 3);
             double newZmaxLimt = Math.Round(_currentToolhead.Z.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 1mm.
             _currentToolhead.Z.SetPositionLimits(_currentToolhead.Z.MinPositionLimit, newZmaxLimt);
 
-            Zconfiguration.HomePosition = _currentToolhead.Z.HomePosition;
-            Zconfiguration.MaxPositionLimit = newZmaxLimt;
+            z1Settings.HomePosition = _currentToolhead.Z.HomePosition;
+            z1Settings.MaxPositionLimit = newZmaxLimt;
 
             // serialize JSON directly to a file
-
-            File.WriteAllText(ZParamsFP, JsonConvert.SerializeObject(Zconfiguration, Formatting.Indented));
+            z1Settings.Save();
+            //File.WriteAllText(ZParamsFP, JsonConvert.SerializeObject(Zconfiguration, Formatting.Indented));
 
             // Update limits
             SetDefaultLimits();
@@ -2863,8 +2865,7 @@ namespace Essentium3D.HAL.Builder.Models
             AutoFilamentFeederSettings.FeederStates[(int)canister] = canState;
 
             // serialize JSON directly to a file
-            string autofilamentFeederConfigPath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}";
-            File.WriteAllText(autofilamentFeederConfigPath, JsonConvert.SerializeObject(AutoFilamentFeederSettings, Formatting.Indented));
+            AutoFilamentFeederSettings.Save();
         }
 
         public void FeederMotionForPrintReadyCanister(FeederMotion feederMotion)
@@ -3591,62 +3592,6 @@ namespace Essentium3D.HAL.Builder.Models
         public void StopDither()
         {
             CurrentToolHead.Extruder.Stop();
-        }
-
-        private void WriteBedMapResults(int toolHead, double startX, double startY, double xInc, double yInc, GridProbeResult gpResults)
-        {
-            var bmResults = new List<double[]>();
-            double xVal;
-            double yVal = startY; ;
-
-            gpResults.ProbeMatrix *= -1;
-
-            for (int i = 0; i < gpResults.ProbeMatrix.RowCount; i++)
-            {
-                xVal = startX;
-                for (int j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
-                {
-                    var tempPnt = new double[]
-                    {
-                        (float)xVal,
-                        (float)yVal,
-                        (float)(gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance)
-                    };
-
-                    bmResults.Add(tempPnt);
-                    xVal += xInc;
-                }
-                yVal += yInc;
-            }
-
-            string timeStamp = string.Format("{0:yyyy-MM-dd_HH-mm-ss-fff}", DateTime.Now);
-
-            Directory.CreateDirectory(HSEFilePathCommon.BED_MAP_LOG_FOLDER);
-            string path = HSEFilePathCommon.BED_MAP_LOG_FOLDER + timeStamp + ".txt";
-            //*************** For Terry Testing *******************//
-            using (StreamWriter sw = new StreamWriter(path))
-            {
-                sw.WriteLine("X[mm] Y[mm] Z[mm]");
-
-                foreach (var crdnt in bmResults)
-                {
-                    sw.WriteLine($"{crdnt[0]},{crdnt[1]},{crdnt[2]}");
-                }
-            }
-
-            if (toolHead == 0)
-                BedMapResults.BedMapResultsT0 = bmResults;
-            else if (toolHead == 1)
-                BedMapResults.BedMapResultsT1 = bmResults;
-            else
-            {
-                Logger.WriteLine("Invalid toolhead input for writing output file. Contact Essentium");
-                return;
-            }
-
-            // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.BED_MAP_RESULTS}";
-            File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
         }
 
         private Axis GetAxisByAxisId(HSE_AxisID axisId)

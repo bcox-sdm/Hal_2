@@ -181,8 +181,8 @@ namespace Essentium3D.HAL.Builder.Models
             // Add Z Motion
             int feedRate = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.ZSpeed]);
             int newZPositionCnts = verticalVectorUnitsToCounts(ths[0].ParkParameters[prkOptions][(int)ParkArgs.Z]) + cs.LastPosition[(int)z.PortId];
-            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(cs.BedParameters.MaxLimit) ?
-                verticalVectorUnitsToCounts(cs.BedParameters.MaxLimit) : newZPositionCnts;
+            newZPositionCnts = newZPositionCnts > verticalVectorUnitsToCounts(z.MaxPositionLimit) ?
+                verticalVectorUnitsToCounts(z.MaxPositionLimit) : newZPositionCnts;
             results.Add(CNCSegmentTypes.Get_T1_LinearMotion(new List<PortId> { z.PortId },
                 new int[] { newZPositionCnts },
                 feedRate, endSpeed: 0));

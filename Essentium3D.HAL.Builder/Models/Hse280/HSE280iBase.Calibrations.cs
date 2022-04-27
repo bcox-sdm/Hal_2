@@ -450,7 +450,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
-                Logger.WriteLine($"Z Home Changed to : {BedSettings.HomePosition}");
+                Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
 
                 ABLIterations.Values.Add(new Iteration()
                 {
@@ -730,7 +730,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
-                Logger.WriteLine($"Z Home Changed to : {BedSettings.HomePosition}");
+                Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
 
 
                 // Reset position limits after successful ABl.
@@ -803,10 +803,10 @@ namespace Essentium3D.HAL.Builder.Models
             double currentZ3offset = Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers280_DEPRICATED.OFFSET_Z3));
 
             //Update Bed and Sync Bed Parameters
-            BedSettings.HomePosition += Math.Round(z_offsets[0], 3);
+            Z0.HomePosition += Math.Round(z_offsets[0], 3);
             SyncBedParameters.PhaseZ2 += Math.Round(z_offsets[1], 3);
             SyncBedParameters.PhaseZ3 += Math.Round(z_offsets[2], 3);
-            BedSettings.MaxLimit = Math.Round(BedSettings.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+            Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + Z0.MaxPositionLimit, 0); // Set Z max limit to ZHome + 5mm.
 
             // serialize JSON directly to a file
             string BedParamsPath = $"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}";
