@@ -3565,7 +3565,7 @@ namespace Essentium3D.HAL.Builder.Models
                         {
                             UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
                         }
-                        else if (clearCoreMessage == "H")
+                        else if (clearCoreMessage == "Received Test")
                         {
                             Console.WriteLine("Recieved CC msg: " + clearCoreMessage);
                         }

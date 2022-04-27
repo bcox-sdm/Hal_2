@@ -160,6 +160,7 @@
             this.btnStartDataBack = new System.Windows.Forms.Button();
             this.statusStripWorker = new System.ComponentModel.BackgroundWorker();
             this.groupBox6 = new System.Windows.Forms.GroupBox();
+            this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
             this.btnStopCNC = new System.Windows.Forms.Button();
             this.btnPauseCNC = new System.Windows.Forms.Button();
             this.btnResumeCNC = new System.Windows.Forms.Button();
@@ -292,7 +293,8 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
-            this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
+            this.btnJogUp = new System.Windows.Forms.Button();
+            this.btnJogDown = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1601,6 +1603,18 @@
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Data Logging";
             // 
+            // cbAutoStartStop
+            // 
+            this.cbAutoStartStop.AutoSize = true;
+            this.cbAutoStartStop.Checked = true;
+            this.cbAutoStartStop.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.cbAutoStartStop.Location = new System.Drawing.Point(41, 94);
+            this.cbAutoStartStop.Name = "cbAutoStartStop";
+            this.cbAutoStartStop.Size = new System.Drawing.Size(100, 17);
+            this.cbAutoStartStop.TabIndex = 54;
+            this.cbAutoStartStop.Text = "Auto Start/Stop";
+            this.cbAutoStartStop.UseVisualStyleBackColor = true;
+            // 
             // btnStopCNC
             // 
             this.btnStopCNC.Location = new System.Drawing.Point(36, 17);
@@ -1736,8 +1750,9 @@
             this.tcCanisters.Margin = new System.Windows.Forms.Padding(2);
             this.tcCanisters.Name = "tcCanisters";
             this.tcCanisters.SelectedIndex = 0;
-            this.tcCanisters.Size = new System.Drawing.Size(141, 130);
+            this.tcCanisters.Size = new System.Drawing.Size(141, 114);
             this.tcCanisters.TabIndex = 88;
+            this.tcCanisters.SelectedIndexChanged += new System.EventHandler(this.tcCanisterSelect);
             // 
             // tbCanister1
             // 
@@ -1748,15 +1763,14 @@
             this.tbCanister1.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister1.Name = "tbCanister1";
             this.tbCanister1.Padding = new System.Windows.Forms.Padding(2);
-            this.tbCanister1.Size = new System.Drawing.Size(133, 104);
+            this.tbCanister1.Size = new System.Drawing.Size(133, 88);
             this.tbCanister1.TabIndex = 0;
             this.tbCanister1.Text = "Canister 1";
             this.tbCanister1.UseVisualStyleBackColor = true;
-            this.tbCanister1.Click += new System.EventHandler(this.tbCanister1_click);
             // 
             // btnUnloadCan1
             // 
-            this.btnUnloadCan1.Location = new System.Drawing.Point(28, 75);
+            this.btnUnloadCan1.Location = new System.Drawing.Point(28, 61);
             this.btnUnloadCan1.Name = "btnUnloadCan1";
             this.btnUnloadCan1.Size = new System.Drawing.Size(75, 23);
             this.btnUnloadCan1.TabIndex = 4;
@@ -1766,7 +1780,7 @@
             // 
             // btnLoadCan1
             // 
-            this.btnLoadCan1.Location = new System.Drawing.Point(27, 49);
+            this.btnLoadCan1.Location = new System.Drawing.Point(27, 35);
             this.btnLoadCan1.Name = "btnLoadCan1";
             this.btnLoadCan1.Size = new System.Drawing.Size(75, 23);
             this.btnLoadCan1.TabIndex = 1;
@@ -1777,7 +1791,7 @@
             // cbMaterial1
             // 
             this.cbMaterial1.FormattingEnabled = true;
-            this.cbMaterial1.Location = new System.Drawing.Point(20, 21);
+            this.cbMaterial1.Location = new System.Drawing.Point(20, 7);
             this.cbMaterial1.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial1.Name = "cbMaterial1";
             this.cbMaterial1.Size = new System.Drawing.Size(92, 21);
@@ -1797,11 +1811,10 @@
             this.tbCanister2.TabIndex = 1;
             this.tbCanister2.Text = "Canister 2";
             this.tbCanister2.UseVisualStyleBackColor = true;
-            this.tbCanister2.Click += new System.EventHandler(this.tbCanister2_click);
             // 
             // btnUnloadCan2
             // 
-            this.btnUnloadCan2.Location = new System.Drawing.Point(29, 76);
+            this.btnUnloadCan2.Location = new System.Drawing.Point(29, 62);
             this.btnUnloadCan2.Name = "btnUnloadCan2";
             this.btnUnloadCan2.Size = new System.Drawing.Size(75, 23);
             this.btnUnloadCan2.TabIndex = 3;
@@ -1811,7 +1824,7 @@
             // 
             // btnLoadCan2
             // 
-            this.btnLoadCan2.Location = new System.Drawing.Point(28, 47);
+            this.btnLoadCan2.Location = new System.Drawing.Point(28, 33);
             this.btnLoadCan2.Name = "btnLoadCan2";
             this.btnLoadCan2.Size = new System.Drawing.Size(75, 23);
             this.btnLoadCan2.TabIndex = 2;
@@ -1822,7 +1835,7 @@
             // cbMaterial2
             // 
             this.cbMaterial2.FormattingEnabled = true;
-            this.cbMaterial2.Location = new System.Drawing.Point(21, 20);
+            this.cbMaterial2.Location = new System.Drawing.Point(21, 6);
             this.cbMaterial2.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial2.Name = "cbMaterial2";
             this.cbMaterial2.Size = new System.Drawing.Size(92, 21);
@@ -1842,11 +1855,10 @@
             this.tbCanister3.TabIndex = 2;
             this.tbCanister3.Text = "Canister 3";
             this.tbCanister3.UseVisualStyleBackColor = true;
-            this.tbCanister3.Click += new System.EventHandler(this.tbCanister3_click);
             // 
             // btnUnloadCan3
             // 
-            this.btnUnloadCan3.Location = new System.Drawing.Point(29, 75);
+            this.btnUnloadCan3.Location = new System.Drawing.Point(29, 62);
             this.btnUnloadCan3.Name = "btnUnloadCan3";
             this.btnUnloadCan3.Size = new System.Drawing.Size(75, 23);
             this.btnUnloadCan3.TabIndex = 5;
@@ -1856,7 +1868,7 @@
             // 
             // btnLoadCan3
             // 
-            this.btnLoadCan3.Location = new System.Drawing.Point(28, 46);
+            this.btnLoadCan3.Location = new System.Drawing.Point(28, 33);
             this.btnLoadCan3.Name = "btnLoadCan3";
             this.btnLoadCan3.Size = new System.Drawing.Size(75, 23);
             this.btnLoadCan3.TabIndex = 4;
@@ -1867,7 +1879,7 @@
             // cbMaterial3
             // 
             this.cbMaterial3.FormattingEnabled = true;
-            this.cbMaterial3.Location = new System.Drawing.Point(20, 20);
+            this.cbMaterial3.Location = new System.Drawing.Point(20, 7);
             this.cbMaterial3.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial3.Name = "cbMaterial3";
             this.cbMaterial3.Size = new System.Drawing.Size(92, 21);
@@ -1887,11 +1899,10 @@
             this.tbCanister4.TabIndex = 3;
             this.tbCanister4.Text = "Canister 4";
             this.tbCanister4.UseVisualStyleBackColor = true;
-            this.tbCanister4.Click += new System.EventHandler(this.tbCanister4_click);
             // 
             // btnUnloadCan4
             // 
-            this.btnUnloadCan4.Location = new System.Drawing.Point(29, 77);
+            this.btnUnloadCan4.Location = new System.Drawing.Point(29, 63);
             this.btnUnloadCan4.Name = "btnUnloadCan4";
             this.btnUnloadCan4.Size = new System.Drawing.Size(75, 23);
             this.btnUnloadCan4.TabIndex = 7;
@@ -1901,7 +1912,7 @@
             // 
             // btnLoadCan4
             // 
-            this.btnLoadCan4.Location = new System.Drawing.Point(28, 48);
+            this.btnLoadCan4.Location = new System.Drawing.Point(28, 34);
             this.btnLoadCan4.Name = "btnLoadCan4";
             this.btnLoadCan4.Size = new System.Drawing.Size(75, 23);
             this.btnLoadCan4.TabIndex = 6;
@@ -1912,7 +1923,7 @@
             // cbMaterial4
             // 
             this.cbMaterial4.FormattingEnabled = true;
-            this.cbMaterial4.Location = new System.Drawing.Point(20, 20);
+            this.cbMaterial4.Location = new System.Drawing.Point(20, 6);
             this.cbMaterial4.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial4.Name = "cbMaterial4";
             this.cbMaterial4.Size = new System.Drawing.Size(92, 21);
@@ -2912,19 +2923,21 @@
             // 
             // groupBox11
             // 
+            this.groupBox11.Controls.Add(this.btnJogDown);
+            this.groupBox11.Controls.Add(this.btnJogUp);
             this.groupBox11.Controls.Add(this.tcCanisters);
             this.groupBox11.Controls.Add(this.btnSwapLaneT1);
             this.groupBox11.Controls.Add(this.btnSwapLaneT0);
-            this.groupBox11.Location = new System.Drawing.Point(1341, 334);
+            this.groupBox11.Location = new System.Drawing.Point(1341, 328);
             this.groupBox11.Name = "groupBox11";
-            this.groupBox11.Size = new System.Drawing.Size(153, 223);
+            this.groupBox11.Size = new System.Drawing.Size(153, 229);
             this.groupBox11.TabIndex = 101;
             this.groupBox11.TabStop = false;
             this.groupBox11.Text = "Grinders";
             // 
             // btnSwapLaneT1
             // 
-            this.btnSwapLaneT1.Location = new System.Drawing.Point(21, 190);
+            this.btnSwapLaneT1.Location = new System.Drawing.Point(21, 196);
             this.btnSwapLaneT1.Name = "btnSwapLaneT1";
             this.btnSwapLaneT1.Size = new System.Drawing.Size(106, 23);
             this.btnSwapLaneT1.TabIndex = 5;
@@ -2934,7 +2947,7 @@
             // 
             // btnSwapLaneT0
             // 
-            this.btnSwapLaneT0.Location = new System.Drawing.Point(21, 156);
+            this.btnSwapLaneT0.Location = new System.Drawing.Point(21, 168);
             this.btnSwapLaneT0.Name = "btnSwapLaneT0";
             this.btnSwapLaneT0.Size = new System.Drawing.Size(106, 23);
             this.btnSwapLaneT0.TabIndex = 4;
@@ -2952,17 +2965,27 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
-            // cbAutoStartStop
+            // btnJogUp
             // 
-            this.cbAutoStartStop.AutoSize = true;
-            this.cbAutoStartStop.Checked = true;
-            this.cbAutoStartStop.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.cbAutoStartStop.Location = new System.Drawing.Point(41, 94);
-            this.cbAutoStartStop.Name = "cbAutoStartStop";
-            this.cbAutoStartStop.Size = new System.Drawing.Size(100, 17);
-            this.cbAutoStartStop.TabIndex = 54;
-            this.cbAutoStartStop.Text = "Auto Start/Stop";
-            this.cbAutoStartStop.UseVisualStyleBackColor = true;
+            this.btnJogUp.Location = new System.Drawing.Point(9, 137);
+            this.btnJogUp.Name = "btnJogUp";
+            this.btnJogUp.Size = new System.Drawing.Size(59, 23);
+            this.btnJogUp.TabIndex = 89;
+            this.btnJogUp.Text = "Jog Up";
+            this.btnJogUp.UseVisualStyleBackColor = true;
+            this.btnJogUp.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnJogUpClick);
+            this.btnJogUp.MouseUp += new System.Windows.Forms.MouseEventHandler(this.btnJogUpRelease);
+            // 
+            // btnJogDown
+            // 
+            this.btnJogDown.Location = new System.Drawing.Point(80, 137);
+            this.btnJogDown.Name = "btnJogDown";
+            this.btnJogDown.Size = new System.Drawing.Size(67, 23);
+            this.btnJogDown.TabIndex = 90;
+            this.btnJogDown.Text = "Jog Down";
+            this.btnJogDown.UseVisualStyleBackColor = true;
+            this.btnJogDown.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnJogDownClick);
+            this.btnJogDown.MouseUp += new System.Windows.Forms.MouseEventHandler(this.btnJogDownRelease);
             // 
             // AgitoTestFormHse240
             // 
@@ -3351,6 +3374,8 @@
         private System.Windows.Forms.RadioButton rbtnEnableT0_Topo;
         private System.Windows.Forms.Button btnBedLevel;
         private System.Windows.Forms.CheckBox cbAutoStartStop;
+        private System.Windows.Forms.Button btnJogDown;
+        private System.Windows.Forms.Button btnJogUp;
     }
 }
 

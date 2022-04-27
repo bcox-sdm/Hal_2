@@ -1700,54 +1700,15 @@ namespace Essentium3D.AgitoHMI
                 }
             });
         }
-        private void tbCanister1_click(object sender, EventArgs e)
+        private void tcCanisterSelect(object sender, EventArgs e)
         {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.ONE.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
+            int activeCanisterAxis = tcCanisters.SelectedIndex + 1; // add one because canisters are 1 indexed and C# is 0 indexed
+            _product.SendMessagetoClearCore(activeCanisterAxis.ToString());
         }
-        private void tbCanister2_click(object sender, EventArgs e)
-        {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.TWO.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
-        }
-        private void tbCanister3_click(object sender, EventArgs e)
-        {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.THREE.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
-        }
-        private void tbCanister4_click(object sender, EventArgs e)
-        {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.FOUR.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
-        }
-
 
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
+            //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
                 Feeder activeCanister;
