@@ -242,28 +242,24 @@ namespace Essentium3D.AgitoHMI
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
             _product.AutoFilamentFeederSettings.Save();
-            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
             _product.AutoFilamentFeederSettings.Save();
-            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
             _product.AutoFilamentFeederSettings.Save();
-            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
             _product.AutoFilamentFeederSettings.Save();
-            //File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
         }
 
         private void EnableHeater_Click(object sender, EventArgs e)
@@ -1751,65 +1747,79 @@ namespace Essentium3D.AgitoHMI
         }
         private void btnLoadCan1_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial1.SelectedItem;
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.ONE, (string)cbMaterial1.SelectedItem);
+                _product.CanisterLoad(Feeder.ONE, material);
             });
         }
 
         private void btnUnloadCan1_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial1.SelectedItem;
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.ONE, (string)cbMaterial1.SelectedItem);
+                _product.CanisterUnload(Feeder.ONE, material);
             });
         }
 
         private void btnLoadCan2_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial2.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.TWO, (string)cbMaterial2.SelectedItem);
+                _product.CanisterLoad(Feeder.TWO, material);
             });
         }
 
         private void btnUnloadCan2_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial2.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.TWO, (string)cbMaterial2.SelectedItem);
+                _product.CanisterUnload(Feeder.TWO, material);
             });
         }
 
         private void btnLoadCan3_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial3.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.THREE, (string)cbMaterial3.SelectedItem);
+                _product.CanisterLoad(Feeder.THREE, material);
             });
         }
 
         private void btnUnloadCan3_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial3.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.THREE, (string)cbMaterial3.SelectedItem);
+                _product.CanisterUnload(Feeder.THREE, material);
             });
         }
 
         private void btnLoadCan4_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial4.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.FOUR, (string)cbMaterial4.SelectedItem);
+                _product.CanisterLoad(Feeder.FOUR, material);
             });
         }
 
         private void btnUnloadCan4_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial4.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.FOUR, (string)cbMaterial4.SelectedItem);
+                _product.CanisterUnload(Feeder.FOUR, material);
             });
         }
         private void btnJogUpClick(object sender, EventArgs e)

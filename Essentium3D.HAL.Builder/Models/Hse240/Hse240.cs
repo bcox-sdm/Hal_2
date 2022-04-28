@@ -593,10 +593,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void ApplyZOffsets(double z_offsets)
         {
-            //AxisConfiguration AxisParameters = new AxisConfiguration();
-            //string ZParamsFP = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}{HSEFileNames240.Z}";
-            //AxisConfiguration Zconfiguration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(ZParamsFP));
-
             Z1_240 z1Settings = Z1_240.Load($"{_axisFilePath}{HSEFileNames240.Z}");
 
             //Update Machine Parameters
@@ -913,7 +909,6 @@ namespace Essentium3D.HAL.Builder.Models
             var ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            //var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResults240>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}"));
             var currentBedMapValues = BedMapResultSettings240.Load((BedMapResults as BedMapResultSettings240).File);
 
             ErrMapInptsXAxis.PortID = _toolHeads[toolHead]._x.PortId;
@@ -2876,18 +2871,18 @@ namespace Essentium3D.HAL.Builder.Models
             if (ActiveToolHeadId == 0)
             {
                 if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                    SendMessagetoClearCore(Feeder.ONE.ToString());
+                    SendMessagetoClearCore(((int)Feeder.ONE).ToString());
                 else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                    SendMessagetoClearCore(Feeder.TWO.ToString());
+                    SendMessagetoClearCore(((int)Feeder.TWO).ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
             if (ActiveToolHeadId == 1)
             {
                 if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
-                    SendMessagetoClearCore(Feeder.THREE.ToString());
+                    SendMessagetoClearCore(((int)Feeder.THREE).ToString());
                 else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
-                    SendMessagetoClearCore(Feeder.FOUR.ToString());
+                    SendMessagetoClearCore(((int)Feeder.FOUR).ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
@@ -3082,7 +3077,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 // Writes the active canister to the ClearCore. 
                 Logger.WriteLine("Sending Active canister " + canisterName + "To CleareCore");
-                SendMessagetoClearCore(canisterNum.ToString());
+                SendMessagetoClearCore(((int)canisterNum).ToString());
 
                 double EPurgeVel = 5;
                 double xPurge;
@@ -3285,7 +3280,7 @@ namespace Essentium3D.HAL.Builder.Models
                 _mre.Set();
 
                 // Send unload canister to clear core. 
-                SendMessagetoClearCore(canisterNum.ToString());
+                SendMessagetoClearCore(((int)canisterNum).ToString());
 
                 _clearCoreMsg = ""; // Reset CC message before starting routine.
                 double EPurgeVel = 5;
@@ -3376,7 +3371,7 @@ namespace Essentium3D.HAL.Builder.Models
                 List<double> currentBuff = new List<double>();
 
                 //int slidingAverageWindow = 5000; // Milliseconds
-                string canUpperSensor = "UPT_" + canisterNum.ToString(); // Upper triger x, released. 
+                string canUpperSensor = "UPT_" + ((int)canisterNum).ToString(); // Upper triger x, released. 
                                                                          // Check if filament was loaded for set period of time.
                 while (stopWatch.Elapsed.TotalSeconds < maxTimeThreshold)
                 {
