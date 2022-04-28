@@ -82,8 +82,9 @@ namespace Essentium3D.HAL.Builder.Models
         public Register Reg_TouchSample { get; internal set; }
         public Register Reg_StartTouchRoutine { get; internal set; }
         public Register Reg_TouchDone { get; internal set; }
-        public Register Reg_HozzleCTE_Num { get; set; }
+        public Register Reg_HozzleCTE_Num { get; set; } 
         public Register Reg_HozzleCTE_Den { get; set; }
+        public Register Reg_RefTemp { get; set; }
         public int HozzleCTE_Num { get; set; }
         public int HozzleCTE_Den { get; set; }
         public Dictionary<WipeOptions, double[]> WipePosition { get; set; }

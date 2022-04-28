@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public class Y0_240 : AxisConfiguration
+    public class Y0_240 : AxisSettingsBase<Y0_240> // AxisConfiguration
     {
         public override string Port { get; set; } = "B";
         public override string CNCName { get; set; } = "Y0";

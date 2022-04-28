@@ -60,7 +60,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns>Returns GridProbeResult containing matrix and list of sampled points</returns>
         GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1,
             bool dumpToCsv = false, string filenamePrefix = "", bool inPlanarization = false);  // TODO: Removal/refactor
-        double TriggerDistanceCalibration(int toolHead = -1);
+
         /// <summary>
         /// Save the print state
         /// </summary>

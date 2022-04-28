@@ -63,9 +63,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             Logger.WriteLine("In Ready OnEntry");
 
             // load existing planarization plot
-            if (_product.BedMapResultSettings.BedMapResultsT0 != null)
+            if (_product.BedMapResults.BedMapResultsT0 != null)
             {
-                foreach (double[] t in _product.BedMapResultSettings.BedMapResultsT0)
+                foreach (double[] t in _product.BedMapResults.BedMapResultsT0)
                 {
                     ((HSE280iBase)_product).BedMappingResults.Values.Add(new Point3D()
                     {

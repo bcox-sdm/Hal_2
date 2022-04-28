@@ -3,10 +3,10 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -53,6 +53,14 @@ namespace Essentium3D.HAL.Builder.Models
                 //TODO: Create Exception for product or HAL builder
                 throw new Exception("null element on extruder registers");
             }
+        }
+
+        /// <summary>
+        /// Creates an <see cref="AgitoExtruder"/> using the <see cref="AxisConfiguration.CNCName"/> as the <seealso cref="HSE_AxisID"/>.
+        /// </summary>
+        public AgitoExtruder(AxisConfiguration configuration, Messenger messenger) : this(configuration, messenger, configuration.CNCName.ParseEnum<HSE_AxisID>())
+        {
+
         }
 
         public AgitoExtruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID extruderID) : base(configuration, messenger)

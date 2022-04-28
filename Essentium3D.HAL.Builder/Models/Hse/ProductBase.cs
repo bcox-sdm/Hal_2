@@ -3,7 +3,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
-
+using MoreLinq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +42,10 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Properties
 
+        protected List<Axis> AllToolheadXY => _toolHeads.Select(t => new List<Axis>() { t._x, t._y, }).SelectMany(t => t).ToList();
+
         public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
+
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
 
         public double Feedrate => GetFeedRate();
@@ -339,24 +342,35 @@ namespace Essentium3D.HAL.Builder.Models
         }
 
         public abstract bool HomeAll();
-
+        
         /// <summary>
         /// Set all axes back to default axis limits
         /// restricted XY travel to prevent crossover and machine parameter Z1 values
         /// </summary>
         protected void SetDefaultLimits()
         {
+            // Alexie - Need to make a change to .MinPositionLimit (and max) those properties read/write from the controller
+            //          They do not actually return the config values. 
             //Set Limits,
-            foreach (AgitoToolheadBase th in _toolHeads)
-            {
-                th._x.Disable();
-                th._y.Disable();
-                th._x.SetPositionLimits(th.X.MinPositionLimit, th.X.MaxPositionLimit);
-                th._y.SetPositionLimits(th.Y.MinPositionLimit, th.Y.MaxPositionLimit);
-                th._x.Enable();
-                th._y.Enable();
-            }
+            //foreach (var axis in AllToolheadXY)
+            //{
+            //    //th._x.Disable();
+            //    //th._y.Disable();
+            //    axis.SetPositionLimits(axis.MinPositionLimit, axis.MaxPositionLimit);
+            //    axis.SetPositionLimits(axis.MinPositionLimit, axis.MaxPositionLimit);
+            //    //th._x.Enable();
+            //    //th._y.Enable();
+            //}
 
+            // Delete this once you get the above working.
+            foreach (var th in _toolHeads)
+            {
+                if(th.ID == 0)
+                {
+                    th._x.SetPositionLimits(th._x.InitialConfiguration.MinPositionLimit, th._x.InitialConfiguration.MaxPositionLimit);
+                    th._y.SetPositionLimits(th._y.InitialConfiguration.MinPositionLimit, th._y.InitialConfiguration.MaxPositionLimit);
+                }
+            }
             SetZLimits(false);
         }
 
@@ -370,8 +384,8 @@ namespace Essentium3D.HAL.Builder.Models
             double zLimitOffset;
             zLimitOffset = _toolHeads[0].Offsets[2];
 
-            Z0.Disable();
-            Z0.SetPositionLimits(BedSettings.MinLimit + zLimitOffset, BedSettings.MaxLimit);
+            //Z0.Disable();
+            Z0.SetPositionLimits(Z0.MinPositionLimit + zLimitOffset, Z0.MaxPositionLimit);
             Z0.Enable();
         }
 

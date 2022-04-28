@@ -23,6 +23,7 @@ using System.Linq;
 using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -107,12 +108,15 @@ namespace Essentium3D.AgitoHMI
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
 
                 ToolheadDropdown.DataSource = toolheads;
-                var materials = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials1 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials2 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials3 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
+                var materials4 = new List<string>(_product.FilamentSwapSettings.Materials.Keys);
 
-                cbMaterial1.DataSource = materials;
-                cbMaterial2.DataSource = materials;
-                cbMaterial3.DataSource = materials;
-                cbMaterial4.DataSource = materials;
+                cbMaterial1.DataSource = materials1;
+                cbMaterial2.DataSource = materials2;
+                cbMaterial3.DataSource = materials3;
+                cbMaterial4.DataSource = materials4;
                 T0CalType.DataSource = calTypes.Clone();
                 T1CalType.DataSource = calTypes.Clone();
 
@@ -206,6 +210,7 @@ namespace Essentium3D.AgitoHMI
             // var refTemp = _product.UserParameters.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
             tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
+            tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
             tbAutoRefTemp1.Text = $"{_product.UserSettings.ToolheadStandbyTemps[1]:F3}";
 
@@ -232,31 +237,31 @@ namespace Essentium3D.AgitoHMI
             btnSetHeaterTemp.Enabled = heaterEnabled[ToolheadDropdown.SelectedIndex];
             btnEnableHeater.Text = heaterEnabled[ToolheadDropdown.SelectedIndex] ? "Disable" : "Enable";
         }
-       
+
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.Save();
         }
-        
+
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO]  = (string)cbMaterial2.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
+            _product.AutoFilamentFeederSettings.Save();
         }
-        
+
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE]  = (string)cbMaterial3.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
+            _product.AutoFilamentFeederSettings.Save();
         }
-        
+
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR]  = (string)cbMaterial4.SelectedItem;
-            File.WriteAllText(_autofilamentFeederParamsPath, JsonConvert.SerializeObject(_product.AutoFilamentFeederSettings, Formatting.Indented));
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
+            _product.AutoFilamentFeederSettings.Save();
         }
-        
+
         private void EnableHeater_Click(object sender, EventArgs e)
         {
             if (heaterEnabled[ToolheadDropdown.SelectedIndex])
@@ -379,7 +384,7 @@ namespace Essentium3D.AgitoHMI
                 }
                 else if (currentTopo == TopoState.Enabled)
                 {
-                    rbtnEnableT0_Topo.Checked = true;
+                    rbtnEnable_Topo.Checked = true;
                 }
                 else if (currentTopo == TopoState.Enabled)
                 {
@@ -503,11 +508,7 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 try
                 {
-                    // If Topo for T1 is enabled zero out the Z cal parameter.
-                    if (_product.TopoEnable == TopoState.Enabled)
-                        _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), 0, double.Parse(tbHoffsetT1.Text) };
-                    else
-                        _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
+                    _product.ToolHeads[1].Offsets = new double[] { double.Parse(tbXoffsetT1.Text), double.Parse(tbYoffsetT1.Text), double.Parse(tbZoffsetT1.Text), double.Parse(tbHoffsetT1.Text) };
 
                 }
                 catch (Exception ex)
@@ -529,6 +530,9 @@ namespace Essentium3D.AgitoHMI
 
                 Task.Run(() =>
                 {
+                    if (cbAutoStartStop.Checked)
+                        _product.StartDataBack();
+
                     string runoutMsg = "";
                     bool swapingFilament = false;
                     while (!_product.IsAborted)
@@ -573,6 +577,8 @@ namespace Essentium3D.AgitoHMI
                             catch (Exception ex)
                             {
                                 Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
+                                if (cbAutoStartStop.Checked)
+                                    _product.StopDataBack();
                             }
                         }
 
@@ -582,10 +588,17 @@ namespace Essentium3D.AgitoHMI
                             Pause();
                             bool isSwapSuccessful = _product.InPrintSwap(runoutMsg);
                             if (!isSwapSuccessful)
+                            {
+                                if (cbAutoStartStop.Checked)
+                                    _product.StopDataBack();
+                                
                                 _product.AbortAll();
+                            }
                         }
                         else
                         {
+                            if (cbAutoStartStop.Checked)
+                                _product.StopDataBack();
                             break;
                         }
                     }
@@ -698,8 +711,9 @@ namespace Essentium3D.AgitoHMI
             btnResetLimit.Enabled = false;
             btnBedMapping.Enabled = enableDisable;
             rbtnDisableTopo.Enabled = enableDisable;
+            rbtnEnable_Topo.Enabled = enableDisable;
             rbtnEnableT0_Topo.Enabled = enableDisable;
-            //rbtnEnableT1_Topo.Enabled = enableDisable;
+            rbtnEnableT1_Topo.Enabled = enableDisable;
             _UIbuttonsStatus = enableDisable;
         }
 
@@ -728,9 +742,9 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void btnBedMapping_Click(object sender, EventArgs e)
+        private async void btnBedMapping_Click(object sender, EventArgs e)
         {
-            Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
+            await Task.Run(() => _product.BedMapping(_product.ActiveToolHeadId));
         }
 
         //readonly HSE_240 _product = new HSE_240();
@@ -1324,8 +1338,13 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            string machineParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.CALIBRATION_PARAMS}";
-            File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
+            //(_product.ToolHeads[0].Settings as ToolHead240T0Settings).Save();
+            //(_product.ToolHeads[1].Settings as ToolHead240T1Settings).Save();
+            //(_product.UserSettings as UserSettings240).Save();
+            //(_product.CalibrationSettings as CalibrationSettings240).Save();
+
+            //string machineParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.CALIBRATION_PARAMS}";
+            //File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));
         }
 
         private void cbVacuumBed_CheckedChanged(object sender, EventArgs e)
@@ -1340,16 +1359,20 @@ namespace Essentium3D.AgitoHMI
                 _product.TopoEnable = TopoState.Disabled;
         }
 
+        private void rbtnEnable_Topo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnEnable_Topo.Checked)
+                _product.TopoEnable = TopoState.Enabled;
+        }
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
-                _product.TopoEnable = TopoState.Enabled;
+                _product.TopoEnable = TopoState.SetToT0;
         }
-
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT1_Topo.Checked)
-                _product.TopoEnable = TopoState.Enabled;
+                _product.TopoEnable = TopoState.SetToT1;
         }
 
         //private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
@@ -1367,44 +1390,10 @@ namespace Essentium3D.AgitoHMI
 
         private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
         {
-            //_product.CalibrationParameters.FlatIncrement = double.Parse(tbACFlatInc.Text);
-
-            //var startX = _toolHeads[0].Configuration.CalibrationStartPoints[0];
-            //var startY = _toolHeads[0].Configuration.CalibrationStartPoints[1];
-            //var startZ = _toolHeads[0].Configuration.CalibrationStartPoints[2];
-
             try
             {
                 // Disable topo
                 _product.TopoEnable = TopoState.Disabled;
-
-                //_product.ToolHeads[0].Configuration.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
-                //_product.ToolHeads[0].Configuration.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
-                //_product.ToolHeads[0].Configuration.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-
-                //_product.ToolHeads[1].Configuration.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                //_product.ToolHeads[1].Configuration.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                //_product.ToolHeads[1].Configuration.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
-
-
-                //_product.CalibrationParameters.CoarseIncrement = double.Parse(tbACIncCoarse.Text);
-                //_product.CalibrationParameters.FineIncrement = double.Parse(tbACIncFine.Text);
-
-                //_product.CalibrationParameters.CoastGridN = int.Parse(tbACGridNCoarse.Text);
-                //_product.CalibrationParameters.FineGridN = int.Parse(tbACGridNFine.Text);
-
-                //_product.CalibrationParameters.CoarseIncrementSmall = double.Parse(tbACSmallIncCoarse.Text);
-                //_product.CalibrationParameters.FineIncrementSmall = double.Parse(tbACSmallIncFine.Text);
-
-                //_product.CalibrationParameters.CoastGridNSmall = int.Parse(tbACSmallGridNCoarse.Text);
-                //_product.CalibrationParameters.FineGridNSmall = int.Parse(tbACSmallGridNFine.Text);
-
-                //_product.CalibrationParameters.MinZ = double.Parse(tbAutoMinZ.Text);
-                //_product.UserParameters.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
-                //_product.UserParameters.ToolheadStandbyTemps[1] = double.Parse(tbAutoRefTemp1.Text);
-
-                //_product.CalibrationParameters.T0CalibrationMethod = calTypesEnum[T0CalType.SelectedIndex];
-                //_product.CalibrationParameters.T1CalibrationMethod = calTypesEnum[T1CalType.SelectedIndex];
 
                 _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
                 _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
@@ -1413,35 +1402,26 @@ namespace Essentium3D.AgitoHMI
             {
                 Logger.WriteLine($"{ex}");
             }
-            //if (_product.CalibrationParameters.T0CalibrationMethod != CalibrationType.FlatSensor ||
-            //    _product.CalibrationParameters.T1CalibrationMethod != CalibrationType.FlatSensor)
-            //{
-            //    MessageBox.Show("Trigger Distance Calibration needs FlatSensor calibration to be setup", "ZPrime Calibration", MessageBoxButtons.OK);
-            //}
-            //else
+            _mreEvent.Set();
+
+            Task.Run(() =>
             {
-                _mreEvent.Set();
+                var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
-                Task.Run(() =>
+                // heat hozzle to reference temp to account for thermal expansion
+                _product.CurrentToolHead.Heater.SetTemp(refTemp);
+                _product.CurrentToolHead.Heater.Enable();
+                _product.CurrentToolHead.Extruder.Disable();
+
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
                 {
-                    var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
+                    if (!_mreEvent.WaitOne(100))
+                        return;
+                }
 
-                    // heat hozzle to reference temp to account for thermal expansion
-                    _product.CurrentToolHead.Heater.SetTemp(refTemp);
-                    _product.CurrentToolHead.Heater.Enable();
-                    _product.CurrentToolHead.Extruder.Disable();
-
-                    // wait for hozzle heat up or cool down
-                    while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
-                    {
-                        if (!_mreEvent.WaitOne(100))
-                            return;
-                    }
-
-                    _product.TriggerDistanceCalibration();
-
-                });
-            }
+                _product.TriggerDistanceCalibration(_product.ActiveToolHeadId);
+            });
         }
 
         private void cbBVLights_CheckedChanged(object sender, EventArgs e)
@@ -1680,13 +1660,13 @@ namespace Essentium3D.AgitoHMI
             {
                 var refTemp = _product.UserSettings.ToolheadStandbyTemps[_product.ActiveToolHeadId];
 
-                    // heat hozzle to reference temp to account for thermal expansion
-                    _product.CurrentToolHead.Heater.SetTemp(refTemp);
+                // heat hozzle to reference temp to account for thermal expansion
+                _product.CurrentToolHead.Heater.SetTemp(refTemp);
                 _product.CurrentToolHead.Heater.Enable();
                 _product.CurrentToolHead.Extruder.Disable();
 
-                    // wait for hozzle heat up or cool down
-                    while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
+                // wait for hozzle heat up or cool down
+                while (Math.Abs(_product.CurrentToolHead.Heater.GetTemp() - _product.CurrentToolHead.Heater.GetSetPoint()) > 10.0)
                 {
                     if (!_mreEvent.WaitOne(100))
                         return;
@@ -1723,54 +1703,15 @@ namespace Essentium3D.AgitoHMI
                 }
             });
         }
-        private void tbCanister1_click(object sender, EventArgs e)
+        private void tcCanisterSelect(object sender, EventArgs e)
         {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.ONE.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
+            int activeCanisterAxis = tcCanisters.SelectedIndex;
+            _product.SendMessagetoClearCore(activeCanisterAxis.ToString());
         }
-        private void tbCanister2_click(object sender, EventArgs e)
-        {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.TWO.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
-        }
-        private void tbCanister3_click(object sender, EventArgs e)
-        {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.THREE.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
-        }
-        private void tbCanister4_click(object sender, EventArgs e)
-        {
-            try
-            {
-                _product.SendMessagetoClearCore(Feeder.FOUR.ToString());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error opening/writing to serial port :: " + ex.Message, "Error!");
-            }
-        }
-
 
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
+            //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
                 Feeder activeCanister;
@@ -1806,65 +1747,79 @@ namespace Essentium3D.AgitoHMI
         }
         private void btnLoadCan1_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial1.SelectedItem;
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.ONE, (string)cbMaterial1.SelectedItem);
+                _product.CanisterLoad(Feeder.ONE, material);
             });
         }
 
         private void btnUnloadCan1_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial1.SelectedItem;
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.ONE, (string)cbMaterial1.SelectedItem);
+                _product.CanisterUnload(Feeder.ONE, material);
             });
         }
 
         private void btnLoadCan2_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial2.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.TWO, (string)cbMaterial2.SelectedItem);
+                _product.CanisterLoad(Feeder.TWO, material);
             });
         }
 
         private void btnUnloadCan2_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial2.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.TWO, (string)cbMaterial2.SelectedItem);
+                _product.CanisterUnload(Feeder.TWO, material);
             });
         }
 
         private void btnLoadCan3_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial3.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.THREE, (string)cbMaterial3.SelectedItem);
+                _product.CanisterLoad(Feeder.THREE, material);
             });
         }
 
         private void btnUnloadCan3_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial3.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.THREE, (string)cbMaterial3.SelectedItem);
+                _product.CanisterUnload(Feeder.THREE, material);
             });
         }
 
         private void btnLoadCan4_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial4.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder.FOUR, (string)cbMaterial4.SelectedItem);
+                _product.CanisterLoad(Feeder.FOUR, material);
             });
         }
 
         private void btnUnloadCan4_Click(object sender, EventArgs e)
         {
+            string material = (string)cbMaterial4.SelectedItem;
+
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder.FOUR, (string)cbMaterial4.SelectedItem);
+                _product.CanisterUnload(Feeder.FOUR, material);
             });
         }
         private void btnJogUpClick(object sender, EventArgs e)
@@ -1908,6 +1863,14 @@ namespace Essentium3D.AgitoHMI
 
                 BringToFront();
             };
+        }
+
+        private void btnBedLevel_Click(object sender, EventArgs e)
+        {
+            Task.Run(() =>
+            {
+                _product.StartABL();
+            });
         }
     }
 }

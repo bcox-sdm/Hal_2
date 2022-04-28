@@ -17,6 +17,26 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public class Hse240Product : Hse240, IAgitoProduct
     {
+        #region Description
+
+        /*
+         * Developer:
+         * 
+         *  Hse240Product   - Represents the highest level object. Represents the entire functionality and behavior of the product. (Arguably rename to Hse240)
+         *                    For example, we could have a product line with slight variations of the Hse240, but most functionality is the same. (Ex Hse240A, Hse240B, etc)
+         *                  
+         *  Hse240          - Represents intermediate level object. Implements most of the behavior, but leaves some top level functionality for derrived class (Arguably rename to Hse240Product). 
+         *                    For example, we could have a product line with slight variations of the Hse240, but most functionality is the same. (Ex Hse240A, Hse240B, etc)
+         *  
+         *  Hse240Base      - Represents the most basic functionality and behavior of the prodcut. 
+         *  HseCommon       - Represents common FDM behavior
+         *  HseBase         - Represents the most basic FDM behaviors
+         *  HseProduct      - Represents a basic FDM robot
+         *  ProductBase     - Represents the most basic FDM robot. 
+         */
+
+        #endregion Description
+
         #region Properties
 
         private DryerFanController DryerFan { get; set; }

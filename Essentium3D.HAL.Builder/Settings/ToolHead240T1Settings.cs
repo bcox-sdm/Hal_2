@@ -46,9 +46,9 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public override double MaxExtruderErrorMMPrinting { get; set; } = 130;
 
-        public override int Hozzle_CTE_Num { get; set; } = 5;
+        public override int Hozzle_CTE_Num { get; set; } = 1;
 
-        public override int Hozzle_CTE_Den { get; set; } = 10000;
+        public override int Hozzle_CTE_Den { get; set; } = 2;
 
         public override double TriggerDistance { get; set; } = .3;
 
@@ -93,10 +93,10 @@ namespace Essentium3D.HAL.Builder.Settings
         {
             return new Dictionary<ParkOptions, double[]>()
             {
-                [ParkOptions.G27_M125] = new double[] { 268.0, 360.0, 0.0, 5.0, 200.0, 30.0, 30.0 },
-                [ParkOptions.Purge] = new double[] { 268.0, 360.0, 0.0, 5.0, 60.0, 50.0, 30.0 },
-                [ParkOptions.Door] = new double[] { 250.0, 250.0, 250.0, 5.0, 60.0, 50.0, 30.0 },
-                [ParkOptions.Bellows] = new double[] { 250.0, 250.0, 250.0, 0.0, 60.0, 30.0, 30.0 }
+                [ParkOptions.G27_M125] = new double[] { 280, 370, 0, 5, 200, 30, 30 },
+                [ParkOptions.Purge] = new double[] { 290, 383, 0, 5, 60, 50, 30 },
+                [ParkOptions.Door] = new double[] { 250, 250, 250, 5, 60, 50, 30 },
+                [ParkOptions.Bellows] = new double[] { 250, 250, 250, 0, 60, 30, 30 }
             };
         }
     }

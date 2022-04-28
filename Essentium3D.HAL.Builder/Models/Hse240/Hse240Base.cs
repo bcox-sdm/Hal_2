@@ -77,6 +77,8 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override double PrintProgress { get; }
 
+        public virtual bool IsPrintPaused { get; set; }
+
         public override TopoState TopoEnable { get; set; }
 
         public override double DynamicZOffset { get; set; }
@@ -102,6 +104,16 @@ namespace Essentium3D.HAL.Builder.Models
         public override void AbortCalibrationRoutine()
         {
             throw new BaseNotImplementedException();
+        }
+
+        
+        public override void AbortAll()
+        {
+            IsAborted = true;
+            IsPrintPaused = false;
+            AbortCalibrationRoutine();
+            base.AbortAll();
+            TopoEnable = TopoState.DisableHead;
         }
 
         public override void BedHomeRoughTouch()
@@ -247,6 +259,13 @@ namespace Essentium3D.HAL.Builder.Models
                 t.HozzleSafetyRelayClose.Set(true);
                 Thread.Sleep(100);
                 t.HozzleSafetyRelayClose.Set(false);
+
+                //send the hozzle CTE ratio to the user programs. 
+                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
+                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
+
+
+                Controller101.SetRegister<int>(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
             });
 
             Logger.WriteLine("Recovering Standby Machine Status...");

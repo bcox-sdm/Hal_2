@@ -457,7 +457,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
-            BedSettings.MaxLimit = Math.Round(BedSettings.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+            Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
                                                                                                        // serialize JSON directly to a file
             string bedParamsPath = $"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}";
             File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedSettings, Formatting.Indented));
@@ -505,9 +505,9 @@ namespace Essentium3D.HAL.Builder.Models
             Z3.SetPositionLimits(Z3.InitialConfiguration.MinPositionLimit, Z3.InitialConfiguration.MaxPositionLimit);
 
             //Set home positions
-            Z0.SetPosition(BedSettings.HomePosition);
-            Z2.SetPosition(BedSettings.HomePosition);
-            Z3.SetPosition(BedSettings.HomePosition);
+            Z0.SetPosition(Z0.HomePosition);
+            Z2.SetPosition(Z0.HomePosition);
+            Z3.SetPosition(Z0.HomePosition);
 
             // Re-enable everything for sync
             Z0.Enable();
@@ -533,7 +533,7 @@ namespace Essentium3D.HAL.Builder.Models
                 zLimitOffset = Math.Max(_toolHeads[0].Offsets[2], _toolHeads[1].Offsets[2]);
 
             Z0.Disable();
-            Z0.SetPositionLimits(BedSettings.MinLimit + zLimitOffset, BedSettings.MaxLimit);
+            Z0.SetPositionLimits(Z0.MinPositionLimit + zLimitOffset, Z0.MaxPositionLimit);
             Z0.Enable();
         }
 

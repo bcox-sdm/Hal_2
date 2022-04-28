@@ -6,9 +6,11 @@ namespace Essentium3D.HAL.Builder.Settings
     {
         public virtual double DitherAmplitude { get; set; } = 800;
 
-        public virtual double DitherRate { get; set; } = 5;
+        public virtual double DitherRate { get; set; } = 12000;
 
         public virtual int DitherWait { get; set; } = 5;
+
+        public virtual int SwapMaxTries { get; set; } = 5;
 
         public virtual int TouchDistance_T0 { get; set; } = 200;
 

@@ -72,6 +72,11 @@
             public string JamRecoverSpeed { get; } = "GUserParam[42]";
             public string T0_JamRecoverDistance { get; } = "GUserParam[43]";
             public string T1_JamRecoverDistance { get; } = "GUserParam[45]";
+            public string DitherRate_Reg { get; } = "GUserParam[46]";
+            public string DitherAmplitude_Reg { get; } = "GUserParam[47]";
+            public string DitherWait_Reg { get; } = "GUserParam[48]";
+            public string SwapMaxTries_Reg { get; } = "GUserParam[49]";
+
             #endregion Properties
         }
 

@@ -3,7 +3,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Support.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,8 +51,17 @@ namespace Essentium3D.HAL.Builder.Models
             }
         }
 
+        /// <summary>
+        /// Creates a new <see cref="AgitoHeater"/> using the <see cref="AxisConfiguration.CNCName"/> as the <seealso cref="HSE_HeaterID"/>.
+        /// </summary>
+        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<HSE_HeaterID>())
+        {
+            
+        }
+
         public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, HSE_HeaterID heaterID) : base(configuration, axisMessenger)
         {
+            CncMessenger = axisMessenger;
             Registers = new List<Register>();
             HeaterID = heaterID;
             ConFltMaskList = new List<ConFlt> { ConFlt.POS_ERROR_LIMIT, ConFlt.VEL_ERROR_LIMIT };
