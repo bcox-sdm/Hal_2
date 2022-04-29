@@ -79,8 +79,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         public virtual bool IsPrintPaused { get; set; }
 
-        public override TopoState TopoEnable { get; set; }
-
         public override double DynamicZOffset { get; set; }
 
         public override double TopoDisipationDistance { get; set; }
@@ -243,6 +241,17 @@ namespace Essentium3D.HAL.Builder.Models
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
         }
+        
+        /// <summary>
+        /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
+        /// </summary>
+        public void SoftwarePowerEnable()
+        {
+
+            SoftEnable.Set(true);
+            Thread.Sleep(100); //Wait for subroutine to process
+            SoftEnable.Set(false);
+        }
 
         public sealed override void PrepareMachine()
         {
@@ -267,6 +276,8 @@ namespace Essentium3D.HAL.Builder.Models
 
                 Controller101.SetRegister<int>(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
             });
+
+            SoftwarePowerEnable();
 
             Logger.WriteLine("Recovering Standby Machine Status...");
             Recover();

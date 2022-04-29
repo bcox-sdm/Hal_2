@@ -555,6 +555,7 @@ namespace Essentium3D.HAL.Builder.Models
             return (TriggerSourceType)(object)Controller101.GetRegister<int>(Registers240.Controller101.PROBE_SOURCE_CAL);
         }
 
+
         public void StartABL()
         {
             var bedSupportLeft = (BedSettings as BedSettings240).BedSupportLeft;
@@ -2674,17 +2675,6 @@ namespace Essentium3D.HAL.Builder.Models
             CurrentToolHead.Extruder.Stop();
 
             Logger.WriteLine("Tool Swap Complete!");
-        }
-
-        /// <summary>
-        /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
-        /// </summary>
-        public void SoftwarePowerEnable()
-        {
-
-            SoftEnable.Set(true);
-            Thread.Sleep(100); //Wait for subroutine to process
-            SoftEnable.Set(false);
         }
 
         public override bool HomeAll()
