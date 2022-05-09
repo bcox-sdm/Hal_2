@@ -3230,6 +3230,8 @@ namespace Essentium3D.HAL.Builder.Models
                     }
                     ToolHeads[(int)thID].Extruder.Stop();
                     Logger.WriteLine("Fillament succesfully loaded and purged.");
+                    // Send message that filament successfully unloaded so we can set the feeder torque to a higher value for the next load.
+                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.LoadSuccess));
                 }
                 else
                 {
@@ -3371,6 +3373,8 @@ namespace Essentium3D.HAL.Builder.Models
                         UpdateCanisterState(canisterNum, FeederState.NotLoaded);
                         _clearCoreMsg = ""; // Reset CC message.
                         Logger.WriteLine("Filament Successfully Unloaded.");
+                        // Send message that filament successfully unloaded so we can set the feeder torque to a higher value for the next load.
+                        SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.UnloadSuccess));
 
                         break;
                     }
