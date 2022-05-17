@@ -4,6 +4,8 @@
     {
         PUSH,
         PULL,
-        STOP
+        STOP,
+        LoadSuccess,
+        UnloadSuccess,
     }
 }
