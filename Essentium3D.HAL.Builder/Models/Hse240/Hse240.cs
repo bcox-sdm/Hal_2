@@ -1498,7 +1498,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
             else
             {
-                CalibrationMinZ = startZ - minZ;
+                CalibrationMinZ = startZ + minZ;
                 safeDistance = CalibrationSettings.SafeDistance;
                 routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
                 routineZSpeed = CalibrationSettings.RoutineZSpeed;
