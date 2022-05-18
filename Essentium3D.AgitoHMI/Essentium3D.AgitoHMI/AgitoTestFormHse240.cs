@@ -1274,18 +1274,12 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
-            if (int.TryParse(tbPartFan.Text, out int fanSpeed))
-            {
-                _product.SetPartBlowerFans(fanSpeed);
-            }
+            _product.SetPartBlowerFans((int)partFanUpDown.Value);
         }
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
         {
-            if (int.TryParse(tbBVFanDutyCycle.Text, out int bvFanSpeed))
-            {
-                _product.SetBuildVolumeBlowerFans(bvFanSpeed);
-            }
+            _product.SetBuildVolumeBlowerFans((int)buildVolumeFanUpDown.Value);
         }
 
         private void btnSaveCalConfig_Click(object sender, EventArgs e)

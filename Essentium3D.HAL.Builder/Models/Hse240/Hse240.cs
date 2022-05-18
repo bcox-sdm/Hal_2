@@ -3462,9 +3462,9 @@ namespace Essentium3D.HAL.Builder.Models
                     SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.BVLight2, 10000, 1);
 
 
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan1, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan1, 100, 1); // Set the duty cycle here because we only enable or disable to use.
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan3, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan3, 100, 1); // Set the duty cycle here because we only enable or disable to use.
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, 0, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan5, 0, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan6, 0, 1);
@@ -3486,8 +3486,8 @@ namespace Essentium3D.HAL.Builder.Models
                     SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, false, 1);
                     SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower2, false, 1);
 
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight1, false, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight2, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight1, true, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight2, true, 1);
 
 
                     SerialFanLightsDevice.SetGlobalEnable(true, 1);
@@ -3498,6 +3498,8 @@ namespace Essentium3D.HAL.Builder.Models
         }
         public void SetBuildVolumeBlowerFans(int dutyCycle)
         {
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, true, 1);
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower2, true, 1);
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, dutyCycle, 1);
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, dutyCycle, 1);
         }
