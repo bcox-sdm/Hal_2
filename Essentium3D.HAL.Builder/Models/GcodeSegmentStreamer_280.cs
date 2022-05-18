@@ -1,0 +1,18 @@
+﻿using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Settings;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.HAL.Builder.Models
+{
+    public class GcodeSegmentStreamer_280 : GcodeSegmentStreamer
+    {
+        public GcodeSegmentStreamer_280(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false) : base(gcodeFileName, toolheads, cncParameters, bedParameters, codes, attachToPrint)
+        {
+            _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);
+        }
+    }
+}

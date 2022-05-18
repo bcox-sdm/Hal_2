@@ -2289,7 +2289,7 @@ namespace Essentium3D.HAL.Builder.Models
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer_240(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
 
             // Buffer Preparation

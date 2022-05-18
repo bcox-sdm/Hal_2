@@ -16,7 +16,7 @@ namespace Essentium3D.HAL.Builder.Models
         public int TotalGcodeLines { get; }
         public string FileName { get; }
         public int LastProcessedGcodeLine { get; private set; }
-        private AgitoConverter _converter { get; }
+        protected AgitoConverter _converter { get; set; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
         private List<CNCSegment> _segmentBuffer { get; }
@@ -33,7 +33,6 @@ namespace Essentium3D.HAL.Builder.Models
         public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
-            _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);
             _cncParameters = cncParameters;
             _bedParameters = bedParameters;
             _toolheads = toolheads;
