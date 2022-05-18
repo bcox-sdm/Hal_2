@@ -27,6 +27,7 @@ using System.Threading.Tasks;
 using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Support.Models;
 using Essentium3D.HAL.Builder.Extensions;
+using Essentium3D.Peripherals.LL.SerialFan;
 
 namespace Essentium3D.HAL.Builder.Models
 {
@@ -47,7 +48,7 @@ namespace Essentium3D.HAL.Builder.Models
         #endregion Description
 
         #region Members
-
+        
         protected string _axisFilePath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}";
         protected string LogDataFilePath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePathCommon.LOG_DATA_FOLDER}";
         protected Register _toolHeadTrigger_Reg;
@@ -66,7 +67,7 @@ namespace Essentium3D.HAL.Builder.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
-
+        
         #endregion Members
 
         #region Properties
@@ -128,6 +129,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public CalibrationSettings240 CalibrationSettings { get; set; }
 
+        public SerialFanDevice SerialFanLightsDevice { get; } = new SerialFanDevice();
 
 
         #endregion Properties
@@ -374,15 +376,6 @@ namespace Essentium3D.HAL.Builder.Models
 
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
-
-            //Configure Build Volume Lights
-            var bvLightsConfig = BuildVolumeLightSettings240.Load($"{_featuresPath}{HSEFileNames240.BUILD_VOLUME_LIGHTS_CONFIG}");
-
-            Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
-            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
-
-            Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
-            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             Axis softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
             SoftEnable = new DigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
@@ -3420,6 +3413,127 @@ namespace Essentium3D.HAL.Builder.Models
             SendMessagetoClearCore("JogDownClick");
         }
 
+        public void InitializeFanAndLights()
+        {
+            if (!SerialFanLightsDevice.IsConnected())
+            {
+                var success = SerialFanLightsDevice.AutoConnect();
+
+                if (success)
+                {
+                    /*
+                        Please default the BV Blower PWM Frequency to 8KHz
+                        Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
+                        For Part Blower Fans, please default the frequency to 4KHz
+                        For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
+                        For Heat Break Fans, it doesn't matter as it is just ON/OFF control
+                        Interface Board (HSE 240)
+
+                        Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
+                        Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
+
+                        Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
+                        Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
+
+                        Fan 7 (Left BV DC Blower Fan) 50%/8000
+                        Fan 8 (Right BV DC Blower Fan) 50%/8000
+
+                        Lght 1 (Left side BV Light) 50%/10000
+                        Lght 2 (Right side BV Light) 50%/10000
+                    */
+                    List<int> boards = SerialFanLightsDevice.BoardDiscovery(2);
+
+                    if (boards[0] != 1)
+                    {
+                        throw new Exception($"Serial Board Not Found");
+                    }
+
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan1, 4000, 1);
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan2, 4000, 1);
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan3, 4000, 1);
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan4, 4000, 1);
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan5, 4000, 1);
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan6, 4000, 1);
+
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Blower1, 8000, 1);
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Blower2, 8000, 1);
+
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.BVLight1, 10000, 1);
+                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.BVLight2, 10000, 1);
+
+
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan1, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan3, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan5, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan6, 0, 1);
+
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, 0, 1);
+                    
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.BVLight1, 50, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.BVLight2, 50, 1);
+
+
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan1, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan3, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan5, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan6, false, 1);
+
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower2, false, 1);
+
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight1, false, 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight2, false, 1);
+
+
+                    SerialFanLightsDevice.SetGlobalEnable(true, 1);
+
+                    Logger.WriteLine("Fan Board Setup");
+                }
+            }
+        }
+        public void SetBuildVolumeBlowerFans(int dutyCycle)
+        {
+            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, dutyCycle, 1);
+            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, dutyCycle, 1);
+        }
+        public void SetPartBlowerFans(int fanSpeed)
+        {
+            switch (CurrentToolHead.ID)
+            {
+                case HSE_ToolHeadID.T0:
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, (fanSpeed > 0), 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
+                    break;
+                case HSE_ToolHeadID.T1:
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, (fanSpeed > 0), 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
+                    break;
+            }
+        }
+        public void UpdatePartBlowerFans()
+        {
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, ToolHeadStatusList[0].PartFanEnable.Value == ON_OFF.ON, 1);
+            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, ToolHeadStatusList[0].PartFanDuty.Value, 1);
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanEnable.Value == ON_OFF.ON, 1);
+            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanDuty.Value, 1);
+        }
+        public void ControlHeatbreakFan(double h0Temp, double h1Temp)
+        {
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan1, h0Temp > 40.0, 1);
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan3, h1Temp > 40.0, 1);
+        }
+        public void SetBuildVolumeLights(bool lightsChecked)
+        {
+            string state = lightsChecked ? "Enabled" : "Disabled";
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight1, lightsChecked, 1);
+            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight2, lightsChecked, 1);
+            Logger.WriteLine($"Build Volume Lights {state}");
+        }
         #endregion Other
 
         #endregion Public
@@ -3602,14 +3716,6 @@ namespace Essentium3D.HAL.Builder.Models
 
             McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101, });
             _statusMonitor.agitoStatusItems.AddRange((McodeStatus as AgitoMcodeStatus).CreateStatusList());
-
-            DigitalOutput buildVolumeLights1 = BuildVolumeLights[0] as DigitalOutput;
-            BuildVolumeLightsStatus[0] = new AgitoStatusItem<bool>(buildVolumeLights1.Axis, "DOutPort", x => (x & 1 << buildVolumeLights1.OutputNum - 1) != 0);
-            _statusMonitor.agitoStatusItems.Add(BuildVolumeLightsStatus[0]);
-
-            DigitalOutput buildVolumeLights2 = BuildVolumeLights[1] as DigitalOutput;
-            BuildVolumeLightsStatus[1] = new AgitoStatusItem<bool>(buildVolumeLights2.Axis, "DOutPort", x => (x & 1 << buildVolumeLights2.OutputNum - 1) != 0);
-            _statusMonitor.agitoStatusItems.Add(BuildVolumeLightsStatus[1]);
 
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);

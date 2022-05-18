@@ -24,7 +24,7 @@ using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Settings;
-using Essentium3D.Peripherals.LL.SerialFan;
+
 
 namespace Essentium3D.AgitoHMI
 {
@@ -46,7 +46,7 @@ namespace Essentium3D.AgitoHMI
         private string _autofilamentFeederParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
 
-        private SerialFanDevice serialFanDevice = new SerialFanDevice();
+        
 
         public class FormTextWriter : TextWriter
         {
@@ -324,9 +324,9 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                if (serialFanDevice.IsConnected())
+                if (_product.SerialFanLightsDevice.IsConnected())
                 {
-                    serialFanDevice.Disconnect();
+                    _product.SerialFanLightsDevice.Disconnect();
                 }
 
                 connected = false;
@@ -355,86 +355,7 @@ namespace Essentium3D.AgitoHMI
                     throw new Exception($"Product is not an agito product.");
                 }
 
-                if (!serialFanDevice.IsConnected())
-                {
-                    var success = serialFanDevice.AutoConnect();
-
-                    if (success)
-                    {
-                        /*
-                         *  Please default the BV Blower PWM Frequency to 8KHz
-                            Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
-                            For Part Blower Fans, please default the frequency to 4KHz
-                            For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
-                            For Heat Break Fans, it doesn't matter as it is just ON/OFF control
-                            Interface Board (HSE 240)
-
-                            Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
-                            Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
-
-                            Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
-                            Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
-
-                            Fan 7 (Left BV DC Blower Fan) 50%/8000
-                            Fan 8 (Right BV DC Blower Fan) 50%/8000
-
-                            Lght 1 (Left side BV Light) 50%/10000
-                            Lght 2 (Right side BV Light) 50%/10000
-                        */
-                        List<int> boards = serialFanDevice.BoardDiscovery(2);
-
-                        if (boards[0] != 1)
-                        {
-                            throw new Exception($"Serial Board Not Found");
-                        }
-
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan1, 4000, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan2, 4000, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan3, 4000, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan4, 4000, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan5, 4000, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan6, 4000, 1);
-
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Blower1, 8000, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Blower2, 8000, 1);
-
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.BVLight1, 10000, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.BVLight2, 10000, 1);
-
-
-                        serialFanDevice.SetPWMChannelDutyCycle(PWMChannel.Fan1, 100, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan2, 0, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan3, 100, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan4, 0, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan5, 0, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Fan6, 0, 1);
-
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Blower1, 50, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.Blower2, 50, 1);
-
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.BVLight1, 50, 1);
-                        serialFanDevice.SetPWMChannelFrequency(PWMChannel.BVLight2, 50, 1);
-
-
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan1, false, 1);
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan2, false, 1);
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan3, false, 1);
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan4, false, 1);
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan5, false, 1);
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan6, false, 1);
-
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Blower1, false, 1);
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Blower2, false, 1);
-
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.BVLight1, false, 1);
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.BVLight2, false, 1);
-
-
-                        serialFanDevice.SetGlobalEnable(true, 1);
-
-                        Logger.WriteLine("Fan Board Setup");
-                    }
-                }
+                _product.InitializeFanAndLights();
 
                 connected = true;
 
@@ -662,10 +583,7 @@ namespace Essentium3D.AgitoHMI
                                     break;
                                 }
 
-                                serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan2, _product.ToolHeadStatusList[0].PartFanEnable.Value == ON_OFF.ON, 1);
-                                serialFanDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, _product.ToolHeadStatusList[0].PartFanDuty.Value, 1);
-                                serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan4, _product.ToolHeadStatusList[1].PartFanEnable.Value == ON_OFF.ON, 1);
-                                serialFanDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, _product.ToolHeadStatusList[1].PartFanDuty.Value, 1);
+                                _product.UpdatePartBlowerFans();
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                             }
@@ -938,34 +856,6 @@ namespace Essentium3D.AgitoHMI
             lbTotalAdjustment.Text = $"{adj - (double)numUDfirstLayer.Value:F3}";
         }
 
-        private void btnSynceEnable_Click(object sender, EventArgs e)
-        {
-            Logger.WriteLine("SyncAxes Not Available on 240");
-        }
-
-        private void btnSyncDisable_Click(object sender, EventArgs e)
-        {
-            Logger.WriteLine("SyncAxes Not Available on 240");
-        }
-
-        private void btnSyncRestart_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                Logger.WriteLine("SyncAxes Not Available on 240");
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine(ex.Message);
-            }
-
-        }
-
-        private void btnSyncAbort_Click(object sender, EventArgs e)
-        {
-            Logger.WriteLine("SyncAxes Not Available on 240");
-        }
-
         private void btnCheckSystem_Click(object sender, EventArgs e)
         {
             try
@@ -1148,7 +1038,7 @@ namespace Essentium3D.AgitoHMI
                     // CheckTopoState();
                     //ReadClearCoreMsg();
 
-                    controlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
+                    _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
                 }
             }
             catch (AgitoException ex)
@@ -1162,12 +1052,6 @@ namespace Essentium3D.AgitoHMI
             {
 
             }
-        }
-
-        private void controlHeatbreakFan(double h0Temp, double h1Temp)
-        {
-            serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan1, h0Temp > 40.0, 1);
-            serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan3, h1Temp > 40.0, 1);
         }
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
@@ -1392,20 +1276,15 @@ namespace Essentium3D.AgitoHMI
         {
             if (int.TryParse(tbPartFan.Text, out int fanSpeed))
             {
-                _product.CurrentToolHead.PartFan.Enable = (fanSpeed > 0); // enable fan when set over 0
-                _product.CurrentToolHead.PartFan.DutyCycle = fanSpeed;
+                _product.SetPartBlowerFans(fanSpeed);
+            }
+        }
 
-                switch (_product.CurrentToolHead.ID)
-                {
-                    case HSE_ToolHeadID.T0:
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan2, (fanSpeed > 0), 1);
-                        serialFanDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
-                        break;
-                    case HSE_ToolHeadID.T1:
-                        serialFanDevice.SetPWMChannelEnable(PWMChannel.Fan4, (fanSpeed > 0), 1);
-                        serialFanDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
-                        break;
-                }
+        private void btnSetBVFans_Click(object sender, EventArgs e)
+        {
+            if (int.TryParse(tbBVFanDutyCycle.Text, out int bvFanSpeed))
+            {
+                _product.SetBuildVolumeBlowerFans(bvFanSpeed);
             }
         }
 
@@ -1538,12 +1417,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.BuildVolumeLights[0].Set(cbBVLights.Checked);
-                _product.BuildVolumeLights[1].Set(cbBVLights.Checked);
-                string state = cbBVLights.Checked ? "Enabled" : "Disabled";
-                serialFanDevice.SetPWMChannelEnable(PWMChannel.BVLight1, cbBVLights.Checked, 1);
-                serialFanDevice.SetPWMChannelEnable(PWMChannel.BVLight2, cbBVLights.Checked, 1);
-                Logger.WriteLine($"Build Volume Lights {state}");
+                _product.SetBuildVolumeLights(cbBVLights.Checked);
             }
             catch (Exception ex)
             {
@@ -1984,5 +1858,7 @@ namespace Essentium3D.AgitoHMI
                 _product.StartABL();
             });
         }
+
+
     }
 }
