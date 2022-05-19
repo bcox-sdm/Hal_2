@@ -47,9 +47,6 @@ namespace Essentium3D.HAL.Builder.Models
         /// Controls the the enabing of 80v power to the machine.
         /// </summary>
         public IDigitalOutput SoftEnable { get; set; }
-        public IDigitalOutput[] BuildVolumeLights { get; set; } = new IDigitalOutput[2];
-
-        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; } = new IStatusItem<bool>[2];
 
         public IStatusItem<int> MCodeBedSetPoint { get; }
 

@@ -38,6 +38,7 @@
   <ItemGroup>
     <PackageReference Include="Essentium3D.Framework.ModelLibrary" Version="0.1.55" />
     <PackageReference Include="Essentium3D.Gnode" Version="0.6.1" />
+    <PackageReference Include="Essentium3D.Peripherals.LL.SerialFan" Version="1.0.1" />
     <PackageReference Include="MathNet.Numerics" Version="4.15.0" />
     <PackageReference Include="morelinq" Version="3.3.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
