@@ -2472,8 +2472,8 @@ namespace Essentium3D.HAL.Builder.Models
             base.CreateStatus();
 
             // Add all product specific Status
-            CNCStatus = new AgitoCNCStatus(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus).CreateStatusList());
+            CNCStatus = new AgitoCNCStatus240(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus240).CreateStatusList());
 
             //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
             //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());

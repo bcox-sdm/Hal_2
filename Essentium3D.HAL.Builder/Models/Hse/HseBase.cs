@@ -43,7 +43,7 @@ namespace Essentium3D.HAL.Builder.Models
         protected BeastModeSettings280 BeastModeSettings;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
         protected ManualResetEvent _mre = new ManualResetEvent(true);
-        protected GcodeSegmentStreamer _gcodeSegmentStreamer;
+        protected GcodeSegmentStreamerBase _gcodeSegmentStreamer;
         protected int _gcodeTotal = 0;
 
         #endregion Members

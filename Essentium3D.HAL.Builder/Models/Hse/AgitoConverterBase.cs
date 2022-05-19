@@ -14,26 +14,17 @@ using System.Threading.Tasks.Dataflow;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoConverter
+    public abstract class AgitoConverterBase
     {
-        private IConversionState _conversionState;
+        protected IConversionState _conversionState;
         private Dictionary<string, ICode> _codes = new Dictionary<string, ICode>();
 
         public List<AgitoToolheadBase> ToolHeads { get; }
 
         public int ComputerBufferSize { get; set; } = 10000;
 
-        public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
+        public AgitoConverterBase(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
-            if (Data.DataManager.Instance.Is240Product)
-            {
-                _conversionState = new ConversionState240();
-            }
-            else
-            {
-                _conversionState = new ConversionState280();
-            }
-
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);
             _codes = codes;  // Change the pass in to be all inclusive Codes dictionary. Alexi

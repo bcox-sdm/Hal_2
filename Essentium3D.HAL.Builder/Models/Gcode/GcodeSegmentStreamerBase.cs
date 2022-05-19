@@ -11,12 +11,12 @@ using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class GcodeSegmentStreamer
+    public abstract class GcodeSegmentStreamerBase
     {
         public int TotalGcodeLines { get; }
         public string FileName { get; }
         public int LastProcessedGcodeLine { get; private set; }
-        protected AgitoConverter _converter { get; set; }
+        protected AgitoConverterBase _converter { get; set; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
         private List<CNCSegment> _segmentBuffer { get; }
@@ -30,7 +30,7 @@ namespace Essentium3D.HAL.Builder.Models
         private readonly List<int> _segmentToGcodeLine = new List<int>();
         private bool _closed;
 
-        public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
+        public GcodeSegmentStreamerBase(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false)
         {
             FileName = gcodeFileName;
             _cncParameters = cncParameters;

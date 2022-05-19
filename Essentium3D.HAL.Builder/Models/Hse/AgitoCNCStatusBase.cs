@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoCNCStatus : ICNCStatus
+    public abstract class AgitoCNCStatusBase : ICNCStatus
     {
 
         public IStatusItem<bool> IsPrinting { get; private set; }
@@ -21,7 +21,7 @@ namespace Essentium3D.HAL.Builder.Models
         private readonly CNC _cnc;
         private readonly Controller _controller;
 
-        public AgitoCNCStatus(Controller controller)
+        public AgitoCNCStatusBase(Controller controller)
         {
             _controller = controller;
             _cnc = controller.CNCA;

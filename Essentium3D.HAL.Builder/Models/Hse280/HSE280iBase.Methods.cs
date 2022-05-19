@@ -1029,7 +1029,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter(_toolHeads, CncSettings, BedSettings, Codes);
+            var _converter = new AgitoConverterBase(_toolHeads, CncSettings, BedSettings, Codes);
 
             GCodeUtilities gcu = new GCodeUtilities();
 
