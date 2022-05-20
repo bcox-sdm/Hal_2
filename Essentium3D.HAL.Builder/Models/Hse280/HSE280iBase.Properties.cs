@@ -214,40 +214,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
-        public bool MCodeBedRequest
-        {
-            get => McodeStatus.MCodeBedRequest.Value;
-            set => Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.MCODE_REQUEST_BED, value);
-        }
-
-        public int MCodeBedSetpoint => McodeStatus.MCodeBedSetPoint.Value;
-
-        public bool MCodeIR1Request
-        {
-            get => McodeStatus.MCodeIR1Request.Value;
-            set => Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.MCODE_REQUEST_IR1, value);
-        }
-
-        public int MCodeIR1Setpoint => McodeStatus.MCodeIR1SetPoint.Value;
-
-        public bool MCodeIR2Request
-        {
-            get => McodeStatus.MCodeIR2Request.Value;
-            set => Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.MCODE_REQUEST_IR2, value);
-        }
-
-        public int MCodeIR2Setpoint => McodeStatus.MCodeIR2SetPoint.Value;
-
-        public bool MCodeFFRequest
-        {
-            get => McodeStatus.MCodeFFRequest.Value;
-            set => Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.MCODE_REQUEST_FF, value);
-        }
-
-        public int MCodeFFSetpoint => McodeStatus.MCodeFFSetPoint.Value;
-
-        public int MCodeFFPotSetpoint => McodeStatus.MCodeFFPotSetPoint.Value;
-
         public double CalibrationMinZ
         {
             get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.MIN_Z_CAL));

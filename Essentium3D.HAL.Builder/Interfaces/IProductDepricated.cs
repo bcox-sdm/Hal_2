@@ -55,14 +55,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         bool IsPrinting { get; }
 
-        // ---------------------------
-
-        // Considering making a generalized object that looks at the Mcode argument and does something??
-        bool MCodeBedRequest { get; set; }
-        bool MCodeIR1Request { get; set; }
-        bool MCodeIR2Request { get; set; }
-        bool MCodeFFRequest { get; set; }
-
         // ----------------------------------------------------------
         // Refactored Out
 

@@ -12,8 +12,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         public IStatusItem<LoggerState> LoggerState { get; set; }
 
-        public IMcodeStatus McodeStatus { get; set; }
-
         public IStatusItem<bool>[] BuildVolumeLightsStatus { get; set; } = new IStatusItem<bool>[2];
 
         public IStatusItem<bool> CalibrationSensorStatus { get; set; }
@@ -32,9 +30,6 @@ namespace Essentium3D.HAL.Builder.Models
         {
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
-
-            McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101, Messenger103 });
-            _statusMonitor.agitoStatusItems.AddRange((McodeStatus as AgitoMcodeStatus).CreateStatusList());
 
             DigitalOutput buildVolumeLights1 = BuildVolumeLights[0] as DigitalOutput;
             BuildVolumeLightsStatus[0] = new AgitoStatusItem<bool>(buildVolumeLights1.Axis, "DOutPort", x => (x & (1 << buildVolumeLights1.OutputNum - 1)) != 0);

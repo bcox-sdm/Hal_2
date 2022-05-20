@@ -78,7 +78,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         // Swap Axis Peripheral
         public SwapSettings240 SwapSettings { get; internal set; }
-        public ISwapAxisStatus SwapAxisStatus { get; set; } // I think this needs to go into some other inherited class but not sure - Alexi
 
         public SoftEnableSettings240 SoftEnableSettings { get; internal set; }
 
@@ -106,14 +105,6 @@ namespace Essentium3D.HAL.Builder.Models
         protected AgitoHeater H1 { get; set; }
 
         protected AgitoToolheadBase T1 { get; set; }
-
-        public IStatusItem<int> MCodeFFSetpoint { get => McodeStatus.MCodeFFSetPoint; }
-
-        public IStatusItem<int> MCodeIR2Setpoint { get => McodeStatus.MCodeIR2SetPoint; }
-
-        public IStatusItem<int> MCodeIR1Setpoint { get => McodeStatus.MCodeIR1SetPoint; }
-
-        public IStatusItem<int> MCodeBedSetpoint { get => McodeStatus.MCodeBedSetPoint; }
 
         public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Registers240.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(Registers240.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
 
@@ -368,9 +359,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreatePeripherals()
         {
-            //TODO: What is McodeStatus?????
-            McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101 });
-
             //Configure Calibration Sensor
             var calSensorConfig = CalibrationSensorSettings240.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
 
@@ -3770,9 +3758,6 @@ namespace Essentium3D.HAL.Builder.Models
         {
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
-
-            McodeStatus = new AgitoMcodeStatus(new List<Messenger> { Messenger101, });
-            _statusMonitor.agitoStatusItems.AddRange((McodeStatus as AgitoMcodeStatus).CreateStatusList());
 
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);

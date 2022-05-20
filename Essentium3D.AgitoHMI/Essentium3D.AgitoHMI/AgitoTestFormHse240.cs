@@ -39,7 +39,6 @@ namespace Essentium3D.AgitoHMI
         private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
         private readonly string[] calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
         private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
-        private readonly ISwapAxisStatus swapAxisStatus;
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
@@ -123,7 +122,6 @@ namespace Essentium3D.AgitoHMI
                 T0CalType.DataSource = calTypes.Clone();
                 T1CalType.DataSource = calTypes.Clone();
 
-                swapAxisStatus = _product.SwapAxisStatus;
                 this.Text = VersionLabel;
                 InitializeScreen();
             }
@@ -830,7 +828,6 @@ namespace Essentium3D.AgitoHMI
                     if (!_mreEvent.WaitOne(300))
                         return;
 
-                    //Logger.WriteLine($"Sensor: {swapAxisStatus.TouchSensors[(int)_product.CurrentToolHead.ID].Value}");
                     Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
@@ -1038,8 +1035,6 @@ namespace Essentium3D.AgitoHMI
                     });
 
                     //Sensors
-                    //Touch0Val.Text = $@"{swapAxisStatus.TouchSensors[0].Value}"; //$@"{statusT0.TouchSensor.Value}";
-                    //Touch1Val.Text = $@"{swapAxisStatus.TouchSensors[1].Value}";
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";

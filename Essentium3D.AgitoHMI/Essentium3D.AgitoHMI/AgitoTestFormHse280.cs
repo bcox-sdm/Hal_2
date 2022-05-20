@@ -493,23 +493,6 @@ namespace Essentium3D.AgitoHMI
 
                             isPrinting = _product.IsPrinting;
 
-                            if (_product.MCodeBedRequest)
-                            {
-                                _product.MCodeBedRequest = false;
-                            }
-                            if (_product.MCodeIR1Request)
-                            {
-                                _product.MCodeIR1Request = false;
-                            }
-                            if (_product.MCodeIR2Request)
-                            {
-                                _product.MCodeIR2Request = false;
-                            }
-                            if (_product.MCodeFFRequest)
-                            {
-                                _product.MCodeFFRequest = false;
-                            }
-
                             Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                         }
                         catch (Exception ex)

@@ -48,29 +48,9 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public IDigitalOutput SoftEnable { get; set; }
 
-        public IStatusItem<int> MCodeBedSetPoint { get; }
-
-        public IStatusItem<int> MCodeIR1SetPoint { get; }
-
-        public IStatusItem<int> MCodeIR2SetPoint { get; }
-
-        public IStatusItem<int> MCodeFFSetPoint { get; }
-
-        public IStatusItem<int> MCodeFFPotSetPoint { get; }
-
         public IDigitalInput CalibrationSensor { get; protected set; }
 
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
-
-        public IMcodeStatus McodeStatus { get; set; }
-
-        public IStatusItem<bool> MCodeBedRequest { get => McodeStatus.MCodeBedRequest; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_BED, value.Value); }
-
-        public IStatusItem<bool> MCodeIR1Request { get => McodeStatus.MCodeIR1Request; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_IR1, value.Value); }
-
-        public IStatusItem<bool> MCodeIR2Request { get => McodeStatus.MCodeIR2Request; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_IR2, value.Value); }
-
-        public IStatusItem<bool> MCodeFFRequest { get => McodeStatus.MCodeFFRequest; set => Controller101.SetRegister(Registers240.Controller101.MCODE_REQUEST_FF, value.Value); }
 
         public override double PrintProgress { get; }
 
