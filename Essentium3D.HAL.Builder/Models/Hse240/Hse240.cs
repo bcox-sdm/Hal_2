@@ -2876,6 +2876,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             SendMessagetoClearCore(clearCoreMsg); // Send motion command to canister.
         }
+
         public void ToolHeadExtrude(double velocity)
         {
             CurrentToolHead.Extruder.SetPosition(0);
@@ -2887,6 +2888,7 @@ namespace Essentium3D.HAL.Builder.Models
             // Command the grinder that has filament in the active head, to push up. 
             FeederMotionForPrintReadyCanister(FeederMotion.PUSH);
         }
+
         public void ToolHeadRetract(double velocity)
         {
             CurrentToolHead.Extruder.SetPosition(0);
@@ -2898,6 +2900,7 @@ namespace Essentium3D.HAL.Builder.Models
             // Command the grinder that has filament in the active head, to pull down. 
             FeederMotionForPrintReadyCanister(FeederMotion.PULL);
         }
+
         public void ToolHeadStopExtruderPath()
         {
             CurrentToolHead.Extruder.Stop();
@@ -2905,6 +2908,7 @@ namespace Essentium3D.HAL.Builder.Models
             // Command the grinder that has filament in the active head, to stop. 
             FeederMotionForPrintReadyCanister(FeederMotion.STOP);
         }
+
         /// <summary>
         /// Sends a push command to any print ready canister to
         /// make sure the last command to the canister was not a zero velocity command 
@@ -3224,6 +3228,8 @@ namespace Essentium3D.HAL.Builder.Models
                     ToolHeads[(int)thID].Extruder.Stop();
                     Logger.WriteLine("Fillament succesfully loaded and purged.");
                     // Send message that filament successfully unloaded so we can set the feeder torque to a higher value for the next load.
+                    double loadTorque = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTORQUE];
+                    SendMessagetoClearCore(loadTorque.ToString());
                     SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.LoadSuccess));
                 }
                 else
@@ -3400,17 +3406,38 @@ namespace Essentium3D.HAL.Builder.Models
                 return false;
             }
         }
+
         public void CanisterJogUpClick()
         {
             SendMessagetoClearCore("JogUpClick");
         }
+
         public void CanisterJogRelease()
         {
             SendMessagetoClearCore("JogRelease");
         }
+
         public void CanisterJogDownClick()
         {
             SendMessagetoClearCore("JogDownClick");
+        }
+
+        public void InitializeClearCoreSetting()
+        {
+            foreach (var canisterMaterial in AutoFilamentFeederSettings.FeederMaterials)
+            {
+                var loadTorque = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTORQUE];
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.LOADTORQUE) + ":" + loadTorque.ToString());
+                var printTorque = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.PRINTTORQUE];
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.PRINTTORQUE) + ":" + printTorque.ToString());
+            }
+            //foreach (var kvp in FilamentSwapSettings.Materials)
+            //{
+            //    var loadTorque = kvp.Value[(int)MaterialKeys.LOADTORQUE];
+            //    SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.LOADTORQUE) + ":" + loadTorque.ToString());
+            //    var printTorque = kvp.Value[(int)MaterialKeys.PRINTTORQUE];
+            //    SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.PRINTTORQUE) + ":" + printTorque.ToString());
+            //}
         }
 
         public void InitializeFanAndLights()
@@ -3496,6 +3523,7 @@ namespace Essentium3D.HAL.Builder.Models
                 }
             }
         }
+
         public void SetBuildVolumeBlowerFans(int dutyCycle)
         {
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, true, 1);
@@ -3503,6 +3531,7 @@ namespace Essentium3D.HAL.Builder.Models
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, dutyCycle, 1);
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, dutyCycle, 1);
         }
+
         public void SetPartBlowerFans(int fanSpeed)
         {
             switch (CurrentToolHead.ID)
@@ -3517,6 +3546,7 @@ namespace Essentium3D.HAL.Builder.Models
                     break;
             }
         }
+
         public void UpdatePartBlowerFans()
         {
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, ToolHeadStatusList[0].PartFanEnable.Value == ON_OFF.ON, 1);
@@ -3524,11 +3554,13 @@ namespace Essentium3D.HAL.Builder.Models
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanEnable.Value == ON_OFF.ON, 1);
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanDuty.Value, 1);
         }
+
         public void ControlHeatbreakFan(double h0Temp, double h1Temp)
         {
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan1, h0Temp > 40.0, 1);
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan3, h1Temp > 40.0, 1);
         }
+
         public void SetBuildVolumeLights(bool lightsChecked)
         {
             string state = lightsChecked ? "Enabled" : "Disabled";

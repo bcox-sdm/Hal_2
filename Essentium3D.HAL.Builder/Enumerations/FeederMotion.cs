@@ -6,6 +6,6 @@
         PULL,
         STOP,
         LoadSuccess,
-        UnloadSuccess,
+        UnloadSuccess
     }
 }

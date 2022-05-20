@@ -5,6 +5,7 @@
         LOADTEMP = 0,
         UNLOADTEMP = 1,
         PURGETEMP = 2,
-        LOADTORQUETHRESHOLD = 3
+        LOADTORQUE = 3,
+        PRINTTORQUE = 4,
     }
 }

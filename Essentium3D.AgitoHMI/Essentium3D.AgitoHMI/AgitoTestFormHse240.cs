@@ -356,6 +356,7 @@ namespace Essentium3D.AgitoHMI
                 }
 
                 _product.InitializeFanAndLights();
+                _product.InitializeClearCoreSetting();
 
                 connected = true;
 

@@ -8,13 +8,13 @@ namespace Essentium3D.HAL.Builder.Settings
     {
         public virtual Dictionary<string, double[]> Materials { get; set; } = new Dictionary<string, double[]>()
         {
-            ["None"] = new double[] { 100, 100, 100 },
-            ["TPU"] = new double[] { 250, 260, 260 },
-            ["PCTG"] = new double[] { 270, 280, 280 },
-            ["HTN"] = new double[] { 300, 320, 330 },
-            ["HTNCF"] = new double[] { 260, 285, 300 },
-            ["S10"] = new double[] { 245, 245, 245 },
-            ["ULTEM"] = new double[] { 360, 370, 370 },
+            ["None"] = new double[] { 100, 100, 100, 7.5, 5.5 },
+            ["TPU"] = new double[] { 250, 260, 260, 7.5, 5.5 },
+            ["PCTG"] = new double[] { 270, 280, 280, 7.5, 5.5 },
+            ["HTN"] = new double[] { 300, 320, 330,  7.5, 5.5 },
+            ["HTNCF"] = new double[] { 260, 285, 300, 7.5, 5.5 },
+            ["S10"] = new double[] { 245, 245, 245,  7.5, 5.5 },
+            ["ULTEM"] = new double[] { 360, 370, 370, 7.5, 5.5 }
         };
     }
 }
