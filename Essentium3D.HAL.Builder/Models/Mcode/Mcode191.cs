@@ -9,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Models
     {
         public Mcode191()
         {
-            var registers = DataManager.Instance.Registers101;
+            var registers = new RegistersCommon101();
             var gcu = new GCodeUtilities();
 
             // Define request register.

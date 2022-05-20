@@ -8,7 +8,7 @@ using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoSyncAxesAlarms : ISyncAxesAlarms
+    public class AgitoSyncAxesAlarms280 : ISyncAxesAlarms
     {
 
 
@@ -39,7 +39,7 @@ namespace Essentium3D.HAL.Builder.Models
         private readonly Messenger _messenger;
 
 
-        public AgitoSyncAxesAlarms(List<Axis> syncAxes)
+        public AgitoSyncAxesAlarms280(List<Axis> syncAxes)
         {
             _syncAxes = syncAxes;
             _messenger = _syncAxes[0].Messenger;

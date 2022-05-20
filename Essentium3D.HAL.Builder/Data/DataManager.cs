@@ -32,10 +32,6 @@ namespace Essentium3D.HAL.Builder.Data
 
         public Registers280 Registers280 { get; } = new Registers280();
 
-        public RegistersCommon101 Registers101 { get; } = new RegistersCommon101();
-
-        public RegistersCommon103 Registers103 { get; } = new RegistersCommon103();
-
         private HseProduct Product => GetProductOrThrow();
 
         #endregion Properties

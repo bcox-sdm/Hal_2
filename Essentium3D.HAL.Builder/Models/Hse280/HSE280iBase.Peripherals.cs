@@ -47,8 +47,8 @@ namespace Essentium3D.HAL.Builder.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & (1 << (CalibrationSensor as DigitalInput).InputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-            SyncBedStatus = new AgitoSyncBedStatus(SynchronizedAxes);
-            _statusMonitor.agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus).CreateStatusList());
+            SyncBedStatus = new AgitoSyncBedStatus280(SynchronizedAxes);
+            _statusMonitor.agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus280).CreateStatusList());
 
             DigitalInput pressureSensor = PressureAlarm as DigitalInput;
             PressureSensorStatus = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
@@ -58,8 +58,8 @@ namespace Essentium3D.HAL.Builder.Models
             VacuumBedStatus = new AgitoStatusItem<bool>(vacuumBed.Axis, "DOutPort", x => (x & (1 << vacuumBed.OutputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(VacuumBedStatus);
 
-            SyncAxesAlarms = new AgitoSyncAxesAlarms(SynchronizedAxes);
-            _alarmsMonitor.agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
+            SyncAxesAlarms = new AgitoSyncAxesAlarms280(SynchronizedAxes);
+            _alarmsMonitor.agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms280).CreateStatusList());
         }
     }
 }

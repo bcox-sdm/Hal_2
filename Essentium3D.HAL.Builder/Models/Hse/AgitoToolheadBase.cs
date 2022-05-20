@@ -10,42 +10,6 @@ using System.Linq;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoToolhead240 : AgitoToolheadBase
-    {
-        public new IToolHead240Settings Settings { get; protected set; }
-
-        public AgitoToolhead240(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHeadSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
-        {
-            Settings = base.Settings as IToolHead240Settings;
-        }
-
-        public override void ConfigureRTD()
-        {
-            RTD_101.Gain = Settings.GainRTD[0];
-            RTD_101.Offset = Settings.OffsetRTD[0];
-        }
-    }
-
-    public class AgitoToolhead280 : AgitoToolheadBase
-    {
-        public new IToolHead280Settings Settings { get; protected set; }
-        internal IAnalogInput RTD_103 { get; private set; }
-
-        public AgitoToolhead280(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHead280Settings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
-        {
-            Settings = base.Settings as IToolHead280Settings;
-            RTD_103 = new AnalogInput(_heater, 1);
-        }
-
-        public override void ConfigureRTD()
-        {
-            RTD_101.Gain = Settings.GainRTD[0];
-            RTD_103.Gain = Settings.GainRTD[1];
-            RTD_101.Offset = Settings.OffsetRTD[0];
-            RTD_103.Offset = Settings.OffsetRTD[1];
-        }
-    }
-
     public abstract class AgitoToolheadBase : IToolHeadHSE
     {
         public HSE_ToolHeadID ID { get; }

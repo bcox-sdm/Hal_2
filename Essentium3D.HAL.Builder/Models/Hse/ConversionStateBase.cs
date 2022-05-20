@@ -7,25 +7,6 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class ConversionStateCommon : ConversionStateBase
-    {
-
-    }
-
-    public interface IConversionState
-    {
-        double BedMaxLimit { get; set; }
-        IBedSettings BedParameters { get; }
-        CncSettingsCommon CNCParameters { get; }
-        bool IsLastMotionBlocking { get; set; }
-        bool IsLastZMotion { get; set; }
-        double[] LastEratio { get; set; }
-        PrintMode PrintMode { get; set; }
-
-        void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters);
-        void UpdatePositions(List<CNCSegment> segmentList);
-    }
-
     public abstract class ConversionStateBase : IConversionState
     {
         public PrintMode PrintMode { get; set; } = PrintMode.SEQUENTIAL_MODE;

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoSyncBedStatus : ISyncBedStatus
+    public class AgitoSyncBedStatus280 : ISyncBedStatus
     {
 
         public IStatusItem<HomingStatType> HomingStatZ3 { get; private set; }
@@ -16,7 +16,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         private readonly List<Axis> _syncAxes;
 
-        public AgitoSyncBedStatus(List<Axis> syncAxes)
+        public AgitoSyncBedStatus280(List<Axis> syncAxes)
         {
             _syncAxes = syncAxes;
         }
