@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    class Tcode0_240 : Tcode
+    class Tcode0_240 : TcodeBase
     {
         public Registers240 Registers240 { get; } = new Registers240();
 

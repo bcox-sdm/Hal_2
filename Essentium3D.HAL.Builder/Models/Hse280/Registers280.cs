@@ -12,10 +12,13 @@
 
         #region Nested
 
-        public class Controller103Registers : RegistersCommon103
+        public class Controller103Registers : RegistersCommon
         {
             #region Properties
-
+            public sealed override string TEMPERATURE_REFERENCE_H1 { get; } = "AGenData[302]";  //From file: Controller103.tempcontrol.pup2
+            public sealed override string TEMPERATURE_REFERENCE_H0 { get; } = "AGenData[301]"; //From file: Controller103.tempcontrol.pup2
+            public sealed override string TEMPERATURE_H1 { get; } = "DUserParam[1]";    //From file: Controller103.tempcontrol.pup2
+            public sealed override string TEMPERATURE_H0 { get; } = "CUserParam[1]";   //From file: Controller103.tempcontrol.pup2
             public string FEED_FORWARD_COMPENSATION_H0 { get; } = "CUserParam[14]"; //From file: Controller103.tempcontrol.pup2
             public string FEED_FORWARD_COMPENSATION_H1 { get; } = "DUserParam[14]"; //From file: Controller103.tempcontrol.pup2
             public string TEMPERATURE_ERROR_LAST_H0 { get; } = "CUserParam[9]"; //From file: Controller103.tempcontrol.pup2

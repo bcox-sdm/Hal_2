@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    class Tcode1_240 : Tcode
+    class Tcode1_240 : TcodeBase
     {
         public Registers240 Registers240 { get; } = new Registers240();
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
