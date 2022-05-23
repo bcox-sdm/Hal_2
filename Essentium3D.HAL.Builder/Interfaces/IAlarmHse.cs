@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IAlarm
+    public interface IAlarmHse
     {
         string ReportVendorError();
     }

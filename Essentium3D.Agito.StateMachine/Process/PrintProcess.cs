@@ -278,7 +278,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 im.lightOnOff = true; // TODO: check 240 BVL situation
             }
             
-            im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoState.Enabled;
+            im.EnableTopo = _product.IsConnected && _product.TopoEnable == TopoStateHse.Enabled;
 
             im.SubStatus = null;
 
@@ -522,7 +522,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     if (_product.ControllerAlarmList.Any(p =>
                         p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
                     {
-                        (_product as IAgitoProduct)?.ResetControllerPrograms();
+                        (_product as IAgitoProductHse)?.ResetControllerPrograms();
 
                         Thread.Sleep(6500);
                     }
@@ -1260,7 +1260,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
         public void EnableTopo(bool value)
         {
-            _product.TopoEnable = value ? TopoState.Enabled : TopoState.Disabled;
+            _product.TopoEnable = value ? TopoStateHse.Enabled : TopoStateHse.Disabled;
         }
 
         public void SetFirstLayerOffset(double value)

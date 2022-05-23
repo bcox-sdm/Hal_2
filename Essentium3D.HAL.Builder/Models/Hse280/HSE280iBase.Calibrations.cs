@@ -169,7 +169,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
             Z0.MinPositionLimit = BedSettings.MinZ;
@@ -276,7 +276,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
             Z0.SetPositionLimits(SyncBedParameters.MinZ, Z0.InitialConfiguration.MaxPositionLimit);
@@ -533,7 +533,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
             Z0.MinPositionLimit = SyncBedParameters.MinZ;
@@ -875,7 +875,7 @@ namespace Essentium3D.HAL.Builder.Models
             int yN = BedMapSettings.GridNxM[1];
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
 
             MoveToPoint(
             startX,
@@ -1183,7 +1183,7 @@ namespace Essentium3D.HAL.Builder.Models
             int yN = BedMapSettings.GridNxM[1];
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
 
             MoveToPoint(
             startX,

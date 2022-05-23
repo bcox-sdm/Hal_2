@@ -34,14 +34,14 @@ namespace Essentium3D.HAL.Builder.Models
             List<AgitoToolheadBase> involvedToolHeads = new List<AgitoToolheadBase>();
             switch (conversionState.PrintMode)
             {
-                case PrintMode.SEQUENTIAL_MODE:
-                case PrintMode.INDEPENDENT_MODE:
+                case PrintModeHse.SEQUENTIAL_MODE:
+                case PrintModeHse.INDEPENDENT_MODE:
                     involvedToolHeads.Add(toolHeads[node.Machine.ActiveTool]);
                     break;
-                case PrintMode.COPY_MODE:
+                case PrintModeHse.COPY_MODE:
                     toolHeads.ForEach(th => involvedToolHeads.Add(th));
                     break;
-                case PrintMode.MIRROR_MODE:
+                case PrintModeHse.MIRROR_MODE:
                     toolHeads.ForEach(th => involvedToolHeads.Add(th));
                     break;
                 default:

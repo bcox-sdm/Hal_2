@@ -9,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public abstract class ConversionStateBase : IConversionState
     {
-        public PrintMode PrintMode { get; set; } = PrintMode.SEQUENTIAL_MODE;
+        public PrintModeHse PrintMode { get; set; } = PrintModeHse.SEQUENTIAL_MODE;
         public double[] LastEratio { get; set; } = new double[] { 0, 0 };
         public int[] LastPosition = new int[(int)PortId.Last];
         public bool IsLastMotionBlocking { get; set; } = true;
@@ -25,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters)
         {
-            PrintMode = PrintMode.SEQUENTIAL_MODE;
+            PrintMode = PrintModeHse.SEQUENTIAL_MODE;
             CNCParameters = cncParameters.Copy();
             LastEratio = new double[] { 0, 0 };
             BedParameters = bedParameters;

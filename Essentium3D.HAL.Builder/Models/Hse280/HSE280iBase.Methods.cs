@@ -59,7 +59,7 @@ namespace Essentium3D.HAL.Builder.Models
             {
                 SyncAxes_Abort();
             }
-            TopoEnable = TopoState.DisableHead;
+            TopoEnable = TopoStateHse.DisableHead;
         }
 
         /// <summary>
@@ -321,7 +321,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             int i = 0;
 
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
 
             if (!IsSynchronized)
             {
@@ -1062,41 +1062,41 @@ namespace Essentium3D.HAL.Builder.Models
             return axis;
         }
 
-        public override TopoState GetTopoState()
+        public override TopoStateHse GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO);
 
-            if (isTopoEnabled == 0) return TopoState.Disabled;
-            if (isTopoEnabled == 1) return TopoState.Enabled;
+            if (isTopoEnabled == 0) return TopoStateHse.Disabled;
+            if (isTopoEnabled == 1) return TopoStateHse.Enabled;
 
             Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
-            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
-            return TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled; // Disable it so that the user does not get stuck.
+            return TopoStateHse.Disabled;
         }
 
-        public override void SetTopoState(TopoState state)
+        public override void SetTopoState(TopoStateHse state)
         {
-            if (state == TopoState.Disabled)
+            if (state == TopoStateHse.Disabled)
             {
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 0);
                 Thread.Sleep(50);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoState.DisableHead)
+            else if (state == TopoStateHse.DisableHead)
             {
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoState.Enabled)
+            else if (state == TopoStateHse.Enabled)
             {
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 1);
             }
-            else if (state == TopoState.SetToT0)
+            else if (state == TopoStateHse.SetToT0)
             {
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ERRMAP_TOOLHEAD, 0);
             }
-            else if (state == TopoState.SetToT1)
+            else if (state == TopoStateHse.SetToT1)
             {
                 Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 1);
                 Thread.Sleep(50);

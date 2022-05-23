@@ -63,7 +63,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// <summary>
         /// AgitoParameters
         /// </summary>
-        public AgitoSettings AgitoSettings { get; internal set; }
+        public AgitoSettingsHse AgitoSettings { get; internal set; }
 
         /// <summary>
         /// UserParameters

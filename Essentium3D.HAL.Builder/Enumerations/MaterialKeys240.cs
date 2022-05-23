@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Enumerations
 {
-    public enum MaterialKeys
+    public enum MaterialKeys240
     {
         LOADTEMP = 0,
         UNLOADTEMP = 1,

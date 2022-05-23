@@ -3,7 +3,7 @@ using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IAgitoProduct
+    public interface IAgitoProductHse
     {
         /// <summary>
         /// Start the refresh rate of pulling parameters from the controllers
@@ -22,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <returns></returns>
         string ReportPrintProgress();
 
-        AgitoSettings AgitoSettings { get; }
+        AgitoSettingsHse AgitoSettings { get; }
         /// <summary>
         /// Returns string reporting the extruder registers needed to troubleshoot Essentium Function on Agito Controllers
         /// </summary>

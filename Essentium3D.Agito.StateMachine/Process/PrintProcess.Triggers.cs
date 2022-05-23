@@ -35,7 +35,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             (_product as HSE280iBase)?.CloseGCodeStream();
             _product.StopCNC();
             Stop();
-            _product.TopoEnable = TopoState.DisableHead;
+            _product.TopoEnable = TopoStateHse.DisableHead;
             if (!(((_product as IHse280)?.IsSynchronized) ?? true))
             {
                 Fire(MainTrigger.CriticalError);

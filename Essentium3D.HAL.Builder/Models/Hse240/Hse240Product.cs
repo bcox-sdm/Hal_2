@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class Hse240Product : Hse240, IAgitoProduct
+    public class Hse240Product : Hse240, IAgitoProductHse
     {
         #region Description
 

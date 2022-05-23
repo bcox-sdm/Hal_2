@@ -15,7 +15,7 @@ namespace Essentium3D.HAL.Builder.Models
         public IBedMapSettings BedMapSettings { get; set; }
         public IBedMapResultSettings BedMapResults { get; set; }
         public abstract double PrintProgress { get; }
-        public abstract TopoState TopoEnable { get; set; }
+        public abstract TopoStateHse TopoEnable { get; set; }
         public abstract double DynamicZOffset { get; set; }
         public abstract double TopoDisipationDistance { get; set; }
 

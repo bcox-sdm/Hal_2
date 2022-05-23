@@ -7,7 +7,7 @@ using System.IO;
 
 namespace Essentium3D.HAL.Builder.Data
 {
-    public static class ConfigurationFileManager
+    public static class ConfigurationFileManagerHse
     {
         public static T LoadConfigurationFile<T>(string fileName) where T : IConfigParameters, new()
         {

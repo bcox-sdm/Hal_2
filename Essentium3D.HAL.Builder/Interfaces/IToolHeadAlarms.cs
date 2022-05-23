@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IToolHeadAlarms : IStatus, IAlarm
+    public interface IToolHeadAlarms : IStatus, IAlarmHse
     {
         HSE_ToolHeadID ID { get; }
         HSE_AxisErrorCodes X_Errors { get; }

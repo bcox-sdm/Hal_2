@@ -50,12 +50,12 @@ namespace Essentium3D.HAL.Builder.Models
                 {
                     switch (conversionState280.PrintMode)
                     {
-                        case PrintMode.SEQUENTIAL_MODE:
+                        case PrintModeHse.SEQUENTIAL_MODE:
                             break;
-                        case PrintMode.COPY_MODE:
+                        case PrintModeHse.COPY_MODE:
                             xPosition += conversionState280.CopyModeXOffset[(int)toolHead.ID];
                             break;
-                        case PrintMode.MIRROR_MODE:
+                        case PrintModeHse.MIRROR_MODE:
                             switch (toolHead.ID)
                             {
                                 case HSE_ToolHeadID.T0:

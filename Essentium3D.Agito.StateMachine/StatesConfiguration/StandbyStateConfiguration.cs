@@ -98,7 +98,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             Logger.WriteLine("In Standby OnPrintDone");
             ((HSE280iBase)_product).CloseGCodeStream();
-            _product.TopoEnable = TopoState.DisableHead;
+            _product.TopoEnable = TopoStateHse.DisableHead;
             try
             {
                 foreach (IToolHeadHSE toolHead in _product.ToolHeads)

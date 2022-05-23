@@ -8,7 +8,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         SwapSettings240 SwapSettings { get; }
 
         void SetSwapAxisParameters();
-        void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode);
+        void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode240 mode);
 
         void StartDither(HSE_ToolHeadID toolHeadID);
         void StopDither();

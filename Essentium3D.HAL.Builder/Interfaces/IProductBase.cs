@@ -36,7 +36,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// AgitoParameters
         /// </summary>
-        AgitoSettings AgitoSettings { get; }
+        AgitoSettingsHse AgitoSettings { get; }
 
         /// <summary>
         /// UserParameters

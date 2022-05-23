@@ -54,9 +54,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 {
                     Logger.WriteLine("Commutating Axes");
 
-                    if (_product is IAgitoProduct)
+                    if (_product is IAgitoProductHse)
                     {
-                        (_product as IAgitoProduct).CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                        (_product as IAgitoProductHse).CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
                     }
                     else
                     {

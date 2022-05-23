@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Enumerations
 {
-    public enum FeederState
+    public enum FeederState240
     {
         PrintReady = 1,
         Preloaded = 2,

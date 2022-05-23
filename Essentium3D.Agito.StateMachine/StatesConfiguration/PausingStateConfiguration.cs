@@ -45,9 +45,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
 
-            if (_product is IAgitoProduct)
+            if (_product is IAgitoProductHse)
             {
-                (_product as IAgitoProduct).PushPrintState();
+                (_product as IAgitoProductHse).PushPrintState();
             }
             else
             {

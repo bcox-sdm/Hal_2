@@ -35,7 +35,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Enables or disables topo
         /// </summary>
-        TopoState TopoEnable { get; set; }
+        TopoStateHse TopoEnable { get; set; }
         /// <summary>
         /// Read/Writes regitister for user Z offset, such as thicker/thinner. 
         /// </summary>

@@ -54,7 +54,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 
                 // Setup topo
                 _product.ToolHeads.ForEach(t => (_product as HSE280iBase)?.TopoDataWrite((int)t.ID));
-                _product.TopoEnable = TopoState.DisableHead;
+                _product.TopoEnable = TopoStateHse.DisableHead;
 
                 _product.ToolHeads[0].Heater.Disable();
                 _product.ToolHeads[1].Heater.Disable();

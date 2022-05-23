@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Enumerations
 {
-    public enum FeederMotion
+    public enum FeederMotion240
     {
         PUSH,
         PULL,

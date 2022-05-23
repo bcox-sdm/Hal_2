@@ -164,7 +164,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public override void CreateParameters()
         {
-            AgitoSettings = AgitoSettings.Load(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
+            AgitoSettings = AgitoSettingsHse.Load(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
             BedMapResults = BedMapResultSettings240.Load(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
             BedLevelPoints = BedLevelPointSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
             BedMapSettings = BedMapSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));

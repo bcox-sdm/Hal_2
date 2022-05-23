@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Enumerations
 {
-    public enum Feeder
+    public enum Feeder240
     {
         ONE = 0,
         TWO = 1,

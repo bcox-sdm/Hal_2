@@ -86,7 +86,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
 
-        public ToolHeadMode ToolHeadMode_Reg => (ToolHeadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
+        public ToolHeadMode240 ToolHeadMode_Reg => (ToolHeadMode240)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
 
         // HSE 240 Properties
 
@@ -376,7 +376,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreateParameters()
         {
-            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Backup().Save();
+            AgitoSettings = AgitoSettingsHse.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Backup().Save();
             BedMapResults = BedMapResultSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
             BedMapSettings = BedMapSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}").Backup().Save();
@@ -426,7 +426,7 @@ namespace Essentium3D.HAL.Builder.Models
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _toolHeads[ActiveToolHeadId]._extruder.Disable();
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
             _mre.Set();
 
             // Move to Z start postion
@@ -439,7 +439,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Set tool to touch mode then disable extruder
             Logger.WriteLine($"Switching to TOUCH MODE");
-            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode.TOUCH_MODE);
+            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode240.TOUCH_MODE);
             _toolHeads[ActiveToolHeadId]._extruder.Disable();
             Logger.WriteLine($"Tool now in TOUCH MODE");
 
@@ -611,7 +611,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             _mre.Set();
-            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode.TOUCH_MODE);
+            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode240.TOUCH_MODE);
 
             Logger.WriteLine($"Tool now in touch mode");
 
@@ -639,7 +639,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled;
 
             Logger.WriteLine($"Topo Disabled");
 
@@ -727,7 +727,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             _mre.Set();
 
-            SetToolhead((HSE_ToolHeadID)toolHead, ToolHeadMode.TOUCH_MODE);
+            SetToolhead((HSE_ToolHeadID)toolHead, ToolHeadMode240.TOUCH_MODE);
 
             var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
 
@@ -766,7 +766,7 @@ namespace Essentium3D.HAL.Builder.Models
                 return;
             }
 
-            TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
+            TopoEnable = TopoEnable == TopoStateHse.Disabled ? TopoStateHse.Disabled : TopoStateHse.DisableHead;
 
             MoveToPoint(startX, startY, BedMapSettings.SafeDistance, false);
 
@@ -1079,41 +1079,41 @@ namespace Essentium3D.HAL.Builder.Models
             return bedMapData;
         }
         //public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
-        public override TopoState GetTopoState()
+        public override TopoStateHse GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(Registers240.Controller101.ENABLE_TOPO);
 
-            if (isTopoEnabled == 0) return TopoState.Disabled;
-            if (isTopoEnabled == 1) return TopoState.Enabled;
+            if (isTopoEnabled == 0) return TopoStateHse.Disabled;
+            if (isTopoEnabled == 1) return TopoStateHse.Enabled;
 
             Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
-            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
-            return TopoState.Disabled;
+            TopoEnable = TopoStateHse.Disabled; // Disable it so that the user does not get stuck.
+            return TopoStateHse.Disabled;
         }
 
-        public override void SetTopoState(TopoState state)
+        public override void SetTopoState(TopoStateHse state)
         {
-            if (state == TopoState.Disabled)
+            if (state == TopoStateHse.Disabled)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
                 Thread.Sleep(50);
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoState.DisableHead)
+            else if (state == TopoStateHse.DisableHead)
             {
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoState.Enabled)
+            else if (state == TopoStateHse.Enabled)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
             }
-            else if (state == TopoState.SetToT0)
+            else if (state == TopoStateHse.SetToT0)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0);
             }
-            else if (state == TopoState.SetToT1)
+            else if (state == TopoStateHse.SetToT1)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
@@ -1178,7 +1178,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 // Set T0 to touch mode 
                 Console.WriteLine($"Setting T0 to TOUCH MODE");
-                SetToolhead(HSE_ToolHeadID.T0, ToolHeadMode.TOUCH_MODE);
+                SetToolhead(HSE_ToolHeadID.T0, ToolHeadMode240.TOUCH_MODE);
 
                 // Wait for T0 to reach temp
                 while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0]._heater.GetSetPoint()) > 10.0)
@@ -1247,7 +1247,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 // Set T1 to touch mode 
                 Console.WriteLine($"Setting T1 to TOUCH MODE");
-                SetToolhead(HSE_ToolHeadID.T1, ToolHeadMode.TOUCH_MODE);
+                SetToolhead(HSE_ToolHeadID.T1, ToolHeadMode240.TOUCH_MODE);
 
                 // Wait for T1 to reach temp
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1]._heater.GetSetPoint()) > 10.0)
@@ -1780,7 +1780,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Set current tool head to touch mode. 
             Console.WriteLine($"Setting tool to TOUCH MODE");
-            SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
+            SetToolhead(currentToolhead.ID, ToolHeadMode240.TOUCH_MODE);
 
             _totalCalibrationStages = 2;
 
@@ -1919,7 +1919,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Set current tool head to print mode. 
             Console.WriteLine($"Set tool to PRINT MODE");
-            SetToolhead(currentToolhead.ID, ToolHeadMode.PRINT_MODE);
+            SetToolhead(currentToolhead.ID, ToolHeadMode240.PRINT_MODE);
 
             // Heat hozzle to reference temp.
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
@@ -1996,7 +1996,7 @@ namespace Essentium3D.HAL.Builder.Models
 
             // Set current tool head to touch mode.
             Console.WriteLine($"Set tool to TOUCH MODE");
-            SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
+            SetToolhead(currentToolhead.ID, ToolHeadMode240.TOUCH_MODE);
 
             // Move to start Z.
             Console.WriteLine($"Move Z to start position {startZ:F3}");
@@ -2066,7 +2066,7 @@ namespace Essentium3D.HAL.Builder.Models
             var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Set current tool head to print mode. 
-            SetToolhead(currentToolhead.ID, ToolHeadMode.PRINT_MODE);
+            SetToolhead(currentToolhead.ID, ToolHeadMode240.PRINT_MODE);
 
             // Move Z to safe distance
             Console.WriteLine($"Moving Z Down by {CalibrationSettings.SafeDistance:F2}");
@@ -2165,7 +2165,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
             // Set current tool head to touch mode. 
-            SetToolhead(currentToolhead.ID, ToolHeadMode.TOUCH_MODE);
+            SetToolhead(currentToolhead.ID, ToolHeadMode240.TOUCH_MODE);
 
             // Start cal routine
             Console.WriteLine("Start ZPrime Probe");
@@ -2272,7 +2272,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void StartCNC()
         {
-            SetToolhead(_currentToolhead.ID, ToolHeadMode.PRINT_MODE);
+            SetToolhead(_currentToolhead.ID, ToolHeadMode240.PRINT_MODE);
             IsPrintPaused = false;
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
@@ -2630,18 +2630,18 @@ namespace Essentium3D.HAL.Builder.Models
             SwapAxis.SwapMaxTries = SwapSettings.SwapMaxTries;
         }
 
-        public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode mode)
+        public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode240 mode)
         {
             int currentTool = SwapAxis.ActiveHead;
             Logger.WriteLine($"Changing toolhead from {currentTool} to {toolHeadID}, {mode}");
 
             switch (mode)
             {
-                case ToolHeadMode.PRINT_MODE:
+                case ToolHeadMode240.PRINT_MODE:
                     SwapAxis.SwapToolHeadList[(int)toolHeadID].SetPrintMode();
                     SwapAxis.ActiveHead = (int)toolHeadID; // do we need this? Yes this writes to the user program and is used there.
                     break;
-                case ToolHeadMode.TOUCH_MODE:
+                case ToolHeadMode240.TOUCH_MODE:
                     SwapAxis.SwapToolHeadList[(int)toolHeadID].SetTouchMode();
                     SwapAxis.ActiveHead = (int)toolHeadID;
                     break;
@@ -2814,9 +2814,9 @@ namespace Essentium3D.HAL.Builder.Models
             server.SendTo(data, data.Length, SocketFlags.None, RemoteEndPoint);
         }
 
-        private void LoadUnloadAbort(Feeder canister, HSE_ToolHeadID thID)
+        private void LoadUnloadAbort(Feeder240 canister, HSE_ToolHeadID thID)
         {
-            UpdateCanisterState(canister, FeederState.Error);
+            UpdateCanisterState(canister, FeederState240.Error);
 
             ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
             ToolHeads[(int)thID].Extruder.Stop();
@@ -2826,7 +2826,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         /// <param name="canister"></param>
         /// <param name="canState"></param>
-        private void UpdateCanisterState(Feeder canister, FeederState canState)
+        private void UpdateCanisterState(Feeder240 canister, FeederState240 canState)
         {
             AutoFilamentFeederSettings.FeederStates[(int)canister] = canState;
 
@@ -2834,26 +2834,26 @@ namespace Essentium3D.HAL.Builder.Models
             AutoFilamentFeederSettings.Save();
         }
 
-        public void FeederMotionForPrintReadyCanister(FeederMotion feederMotion)
+        public void FeederMotionForPrintReadyCanister(FeederMotion240 feederMotion)
         {
-            string clearCoreMsg = Enum.GetName(typeof(FeederMotion), feederMotion);
+            string clearCoreMsg = Enum.GetName(typeof(FeederMotion240), feederMotion);
 
             // Send active canister to clear core based on which canister has filamnet loaded to the head and which head is active. 
             if (ActiveToolHeadId == 0)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.ONE).ToString());
-                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.TWO).ToString());
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.ONE] == FeederState240.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder240.ONE).ToString());
+                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.TWO] == FeederState240.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder240.TWO).ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
             if (ActiveToolHeadId == 1)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.THREE).ToString());
-                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder.FOUR).ToString());
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.THREE] == FeederState240.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder240.THREE).ToString());
+                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.FOUR] == FeederState240.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder240.FOUR).ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
@@ -2874,7 +2874,7 @@ namespace Essentium3D.HAL.Builder.Models
                 CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, velocity);
 
             // Command the grinder that has filament in the active head, to push up. 
-            FeederMotionForPrintReadyCanister(FeederMotion.PUSH);
+            FeederMotionForPrintReadyCanister(FeederMotion240.PUSH);
         }
 
         public void ToolHeadRetract(double velocity)
@@ -2886,7 +2886,7 @@ namespace Essentium3D.HAL.Builder.Models
                 CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, velocity);
 
             // Command the grinder that has filament in the active head, to pull down. 
-            FeederMotionForPrintReadyCanister(FeederMotion.PULL);
+            FeederMotionForPrintReadyCanister(FeederMotion240.PULL);
         }
 
         public void ToolHeadStopExtruderPath()
@@ -2894,7 +2894,7 @@ namespace Essentium3D.HAL.Builder.Models
             CurrentToolHead.Extruder.Stop();
 
             // Command the grinder that has filament in the active head, to stop. 
-            FeederMotionForPrintReadyCanister(FeederMotion.STOP);
+            FeederMotionForPrintReadyCanister(FeederMotion240.STOP);
         }
 
         /// <summary>
@@ -2903,14 +2903,14 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public void PushPrintReadyCansiters()
         {
-            int feeder = (int)Feeder.ONE;
-            foreach (FeederState fs in AutoFilamentFeederSettings.FeederStates)
+            int feeder = (int)Feeder240.ONE;
+            foreach (FeederState240 fs in AutoFilamentFeederSettings.FeederStates)
             {
-                if (fs == FeederState.PrintReady)
+                if (fs == FeederState240.PrintReady)
                 {
                     SendMessagetoClearCore(feeder.ToString());
                     Thread.Sleep(5);
-                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
+                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion240), FeederMotion240.PUSH));
                     Thread.Sleep(5);
                 }
                 feeder++;
@@ -2925,15 +2925,15 @@ namespace Essentium3D.HAL.Builder.Models
         public bool InPrintSwap(string runOutSensorReleased)
         {
             _mre.Set();
-            Feeder canRunout;
+            Feeder240 canRunout;
             if (runOutSensorReleased == "LSR_0")
-                canRunout = Feeder.ONE;
+                canRunout = Feeder240.ONE;
             else if (runOutSensorReleased == "LSR_1")
-                canRunout = Feeder.TWO;
+                canRunout = Feeder240.TWO;
             else if (runOutSensorReleased == "LSR_2")
-                canRunout = Feeder.THREE;
+                canRunout = Feeder240.THREE;
             else if (runOutSensorReleased == "LSR_3")
-                canRunout = Feeder.FOUR;
+                canRunout = Feeder240.FOUR;
             else
             {
                 Logger.WriteLine("Invalid canister read from clear core.");
@@ -2954,18 +2954,18 @@ namespace Essentium3D.HAL.Builder.Models
             return isSwapSuccessful;
         }
 
-        public bool FillamentSwap(Feeder activeCanBeforeSwap)
+        public bool FillamentSwap(Feeder240 activeCanBeforeSwap)
         {
-            Feeder loadFeeder;
+            Feeder240 loadFeeder;
             string loadingMaterial;
             string unLoadingMaterial;
-            if (activeCanBeforeSwap == Feeder.ONE)
+            if (activeCanBeforeSwap == Feeder240.ONE)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.TWO] == FeederState240.Preloaded)
                 {
-                    loadFeeder = Feeder.TWO;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
+                    loadFeeder = Feeder240.TWO;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.ONE];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.TWO];
                 }
                 else
                 {
@@ -2973,13 +2973,13 @@ namespace Essentium3D.HAL.Builder.Models
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == Feeder.TWO)
+            else if (activeCanBeforeSwap == Feeder240.TWO)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.ONE] == FeederState240.Preloaded)
                 {
-                    loadFeeder = Feeder.ONE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
+                    loadFeeder = Feeder240.ONE;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.TWO];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.ONE];
                 }
                 else
                 {
@@ -2987,13 +2987,13 @@ namespace Essentium3D.HAL.Builder.Models
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == Feeder.THREE)
+            else if (activeCanBeforeSwap == Feeder240.THREE)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.FOUR] == FeederState240.Preloaded)
                 {
-                    loadFeeder = Feeder.FOUR;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
+                    loadFeeder = Feeder240.FOUR;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.THREE];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.FOUR];
                 }
                 else
                 {
@@ -3001,13 +3001,13 @@ namespace Essentium3D.HAL.Builder.Models
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == Feeder.FOUR)
+            else if (activeCanBeforeSwap == Feeder240.FOUR)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.THREE] == FeederState240.Preloaded)
                 {
-                    loadFeeder = Feeder.THREE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
+                    loadFeeder = Feeder240.THREE;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.FOUR];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.THREE];
                 }
                 else
                 {
@@ -3036,12 +3036,12 @@ namespace Essentium3D.HAL.Builder.Models
             return false;
         }
 
-        public bool CanisterLoad(Feeder canisterNum, string canisterMaterial)
+        public bool CanisterLoad(Feeder240 canisterNum, string canisterMaterial)
         {
             SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
 
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
-            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
+            string canisterName = Enum.GetName(typeof(Feeder240), canisterNum);
             if (canisterMaterial == "None")
             {
 
@@ -3061,13 +3061,13 @@ namespace Essentium3D.HAL.Builder.Models
                 double yPurge = 383;
 
                 // set head based on active canister
-                ToolHeadMode thMode = ToolHeadMode.PRINT_MODE;
-                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
+                ToolHeadMode240 thMode = ToolHeadMode240.PRINT_MODE;
+                if (canisterNum == Feeder240.ONE || canisterNum == Feeder240.TWO)
                 {
                     thID = HSE_ToolHeadID.T0;
                     xPurge = 215;
                 }
-                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
+                else if (canisterNum == Feeder240.THREE || canisterNum == Feeder240.FOUR)
                 {
                     thID = HSE_ToolHeadID.T1;
                     xPurge = 268;
@@ -3079,7 +3079,7 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 // Set temp for hozzle
-                double loadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
+                double loadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys240.LOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(loadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -3125,7 +3125,7 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 // Send command to load filament to clearcore. 
-                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
+                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion240), FeederMotion240.PUSH));
 
                 ToolHeads[(int)thID].Extruder.Stop();
                 ToolHeads[(int)thID].Extruder.SetPosition(0);
@@ -3168,7 +3168,7 @@ namespace Essentium3D.HAL.Builder.Models
                     if (ECurrentSmoothed > ECurrentThreshold)
                     {
                         filamentLoaded = true;
-                        UpdateCanisterState(canisterNum, FeederState.PrintReady); // Update the state of the canister. 
+                        UpdateCanisterState(canisterNum, FeederState240.PrintReady); // Update the state of the canister. 
                         break;
                     }
 
@@ -3185,7 +3185,7 @@ namespace Essentium3D.HAL.Builder.Models
                 if (filamentLoaded)
                 {
                     int purgeTime = AutoFilamentFeederSettings.LoadPurgeTimeSeconds;
-                    double purgeTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
+                    double purgeTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys240.PURGETEMP];
                     ToolHeads[(int)thID].Heater.SetTemp(purgeTemp);
 
                     //Start running the E axis
@@ -3243,12 +3243,12 @@ namespace Essentium3D.HAL.Builder.Models
             }
         }
 
-        public bool CanisterUnload(Feeder canisterNum, string canisterMaterial)
+        public bool CanisterUnload(Feeder240 canisterNum, string canisterMaterial)
         {
             SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
 
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
-            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
+            string canisterName = Enum.GetName(typeof(Feeder240), canisterNum);
             if (canisterMaterial == "None")
             {
                 Logger.WriteLine($"Canister {canisterName} has no material selected.");
@@ -3267,13 +3267,13 @@ namespace Essentium3D.HAL.Builder.Models
                 double xUnload;
                 double yUnload = 383;
                 // set head based on active canister
-                ToolHeadMode thMode = ToolHeadMode.PRINT_MODE;
-                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
+                ToolHeadMode240 thMode = ToolHeadMode240.PRINT_MODE;
+                if (canisterNum == Feeder240.ONE || canisterNum == Feeder240.TWO)
                 {
                     thID = HSE_ToolHeadID.T0;
                     xUnload = 215;
                 }
-                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
+                else if (canisterNum == Feeder240.THREE || canisterNum == Feeder240.FOUR)
                 {
                     thID = HSE_ToolHeadID.T1;
                     xUnload = 268;
@@ -3285,7 +3285,7 @@ namespace Essentium3D.HAL.Builder.Models
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
+                double unloadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys240.UNLOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -3331,7 +3331,7 @@ namespace Essentium3D.HAL.Builder.Models
 
 
                 // Send unload command to clear core
-                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PULL));
+                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion240), FeederMotion240.PULL));
 
                 ToolHeads[(int)thID].Extruder.Stop();
                 ToolHeads[(int)thID].Extruder.SetPosition(0);
@@ -3358,7 +3358,7 @@ namespace Essentium3D.HAL.Builder.Models
                     if (_clearCoreMsg == canUpperSensor)
                     {
                         filamentUnloaded = true;
-                        UpdateCanisterState(canisterNum, FeederState.NotLoaded);
+                        UpdateCanisterState(canisterNum, FeederState240.NotLoaded);
                         _clearCoreMsg = ""; // Reset CC message.
                         Logger.WriteLine("Filament Successfully Unloaded.");
                         break;
@@ -3684,35 +3684,35 @@ namespace Essentium3D.HAL.Builder.Models
 
                         if (_clearCoreMsg == "Feeder1_ReadyState")
                         {
-                            UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder240.ONE, FeederState240.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder2_ReadyState")
                         {
-                            UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder240.TWO, FeederState240.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder3_ReadyState")
                         {
-                            UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder240.THREE, FeederState240.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder4_ReadyState")
                         {
-                            UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
+                            UpdateCanisterState(Feeder240.FOUR, FeederState240.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder1_EmptyState")
                         {
-                            UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder240.ONE, FeederState240.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder2_EmptyState")
                         {
-                            UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder240.TWO, FeederState240.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder3_EmptyState")
                         {
-                            UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder240.THREE, FeederState240.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder4_EmptyState")
                         {
-                            UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
+                            UpdateCanisterState(Feeder240.FOUR, FeederState240.NotLoaded);
                         }
                         else if (clearCoreMessage == "Received Test")
                         {

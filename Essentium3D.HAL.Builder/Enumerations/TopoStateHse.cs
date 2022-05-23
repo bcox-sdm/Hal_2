@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Enumerations
 {
-    public enum TopoState
+    public enum TopoStateHse
     {
         Disabled = 0,
         DisableHead = 1,

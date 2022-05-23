@@ -14,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Models
         bool IsLastMotionBlocking { get; set; }
         bool IsLastZMotion { get; set; }
         double[] LastEratio { get; set; }
-        PrintMode PrintMode { get; set; }
+        PrintModeHse PrintMode { get; set; }
 
         void InitializeParameters(CncSettingsCommon cncParameters, IBedSettings bedParameters);
         void UpdatePositions(List<CNCSegment> segmentList);

@@ -34,7 +34,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Properties
 
-        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+        public override TopoStateHse TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
         #endregion Properties
 
@@ -56,9 +56,9 @@ namespace Essentium3D.HAL.Builder.Models
             _gcodeSegmentStreamer?.Close();
         }
 
-        public abstract TopoState GetTopoState();
+        public abstract TopoStateHse GetTopoState();
 
-        public abstract void SetTopoState(TopoState state);
+        public abstract void SetTopoState(TopoStateHse state);
 
         #endregion Public
 

@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Enumerations
 {
-    public enum PrintMode
+    public enum PrintModeHse
     {
         SEQUENTIAL_MODE = 0,
         COPY_MODE = 2,

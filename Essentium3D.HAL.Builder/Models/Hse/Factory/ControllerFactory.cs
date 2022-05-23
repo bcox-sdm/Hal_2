@@ -19,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public Controller Create(string configurationPropertiesFile, List<Axis> axesList, Messenger messenger)
         {
-            ControllerConfiguration configuration = ConfigurationFileManager.LoadConfigurationFile<ControllerConfiguration>(configurationPropertiesFile);
+            ControllerConfiguration configuration = ConfigurationFileManagerHse.LoadConfigurationFile<ControllerConfiguration>(configurationPropertiesFile);
 
             return new Controller(configuration, messenger, axesList);
         }

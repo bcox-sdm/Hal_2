@@ -88,7 +88,7 @@ namespace Essentium3D.HAL.Builder.Models
             IsPrintPaused = false;
             AbortCalibrationRoutine();
             base.AbortAll();
-            TopoEnable = TopoState.DisableHead;
+            TopoEnable = TopoStateHse.DisableHead;
         }
 
         public override void BedHomeRoughTouch()
@@ -156,12 +156,12 @@ namespace Essentium3D.HAL.Builder.Models
             throw new BaseNotImplementedException();
         }
 
-        public override TopoState GetTopoState()
+        public override TopoStateHse GetTopoState()
         {
             throw new BaseNotImplementedException();
         }
 
-        public override void SetTopoState(TopoState topoState)
+        public override void SetTopoState(TopoStateHse topoState)
         {
             throw new BaseNotImplementedException();
         }

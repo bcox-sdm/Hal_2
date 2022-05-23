@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
             MirrorModeCenter = (CNCParameters as CncSettings280).MirrorModeCenter;
             CopyModeXOffset = (CNCParameters as CncSettings280).CopyModeXOffset;
-            PrintMode = PrintMode.SEQUENTIAL_MODE;
+            PrintMode = PrintModeHse.SEQUENTIAL_MODE;
             CNCParameters = cncParameters.Copy();
             LastEratio = new double[] { 0, 0 };
             BedParameters = bedParameters;
