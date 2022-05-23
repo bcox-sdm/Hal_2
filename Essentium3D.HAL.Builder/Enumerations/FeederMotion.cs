@@ -5,7 +5,5 @@
         PUSH,
         PULL,
         STOP,
-        LoadSuccess,
-        UnloadSuccess
     }
 }

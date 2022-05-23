@@ -3050,6 +3050,8 @@ namespace Essentium3D.HAL.Builder.Models
 
         public bool CanisterLoad(Feeder canisterNum, string canisterMaterial)
         {
+            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
+
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
             string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
             if (canisterMaterial == "None")
@@ -3227,10 +3229,7 @@ namespace Essentium3D.HAL.Builder.Models
                     }
                     ToolHeads[(int)thID].Extruder.Stop();
                     Logger.WriteLine("Fillament succesfully loaded and purged.");
-                    // Send message that filament successfully unloaded so we can set the feeder torque to a higher value for the next load.
-                    double loadTorque = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTORQUE];
-                    SendMessagetoClearCore(loadTorque.ToString());
-                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.LoadSuccess));
+                    SetFeederTorque(canisterMaterial, MaterialKeys.PRINTTORQUE);
                 }
                 else
                 {
@@ -3258,6 +3257,8 @@ namespace Essentium3D.HAL.Builder.Models
 
         public bool CanisterUnload(Feeder canisterNum, string canisterMaterial)
         {
+            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
+
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
             string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
             if (canisterMaterial == "None")
@@ -3372,9 +3373,6 @@ namespace Essentium3D.HAL.Builder.Models
                         UpdateCanisterState(canisterNum, FeederState.NotLoaded);
                         _clearCoreMsg = ""; // Reset CC message.
                         Logger.WriteLine("Filament Successfully Unloaded.");
-                        // Send message that filament successfully unloaded so we can set the feeder torque to a higher value for the next load.
-                        SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.UnloadSuccess));
-
                         break;
                     }
 
@@ -3424,20 +3422,47 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void InitializeClearCoreSetting()
         {
-            foreach (var canisterMaterial in AutoFilamentFeederSettings.FeederMaterials)
+            int i = 0;
+
+            foreach (var feederState in AutoFilamentFeederSettings.FeederStates)
             {
-                var loadTorque = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTORQUE];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.LOADTORQUE) + ":" + loadTorque.ToString());
-                var printTorque = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.PRINTTORQUE];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.PRINTTORQUE) + ":" + printTorque.ToString());
+                var material = AutoFilamentFeederSettings.FeederMaterials[i];
+
+                if (feederState == FeederState.PrintReady)
+                {
+                    SetFeederTorque(material, MaterialKeys.PRINTTORQUE);
+                }
+                else if (feederState == FeederState.NotLoaded)
+                {
+                    SetFeederTorque(material, MaterialKeys.PRELOADTORQUE);
+                }
+                else if (feederState == FeederState.Preloaded)
+                {
+                    SetFeederTorque(material, MaterialKeys.LOADUNLOADTORQUE);
+                }
+
+                i++;
             }
-            //foreach (var kvp in FilamentSwapSettings.Materials)
-            //{
-            //    var loadTorque = kvp.Value[(int)MaterialKeys.LOADTORQUE];
-            //    SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.LOADTORQUE) + ":" + loadTorque.ToString());
-            //    var printTorque = kvp.Value[(int)MaterialKeys.PRINTTORQUE];
-            //    SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), MaterialKeys.PRINTTORQUE) + ":" + printTorque.ToString());
-            //}
+            
+        }
+
+        public void SetFeederTorque(string material, MaterialKeys torqueType)
+        {
+            if (torqueType == MaterialKeys.PRINTTORQUE)
+            {
+                var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
+            }
+            else if (torqueType == MaterialKeys.LOADUNLOADTORQUE)
+            {
+                var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
+            }
+            else if (torqueType == MaterialKeys.PRELOADTORQUE)
+            {
+                var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
+            }
         }
 
         public void InitializeFanAndLights()

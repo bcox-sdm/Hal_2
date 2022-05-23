@@ -1348,11 +1348,13 @@ namespace Essentium3D.AgitoHMI
             if (rbtnEnable_Topo.Checked)
                 _product.TopoEnable = TopoState.Enabled;
         }
+
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
                 _product.TopoEnable = TopoState.SetToT0;
         }
+
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT1_Topo.Checked)
@@ -1684,6 +1686,7 @@ namespace Essentium3D.AgitoHMI
                 }
             });
         }
+
         private void tcCanisterSelect(object sender, EventArgs e)
         {
             int activeCanisterAxis = tcCanisters.SelectedIndex;
@@ -1709,6 +1712,7 @@ namespace Essentium3D.AgitoHMI
                 _product.FillamentSwap(activeCanister);
             });
         }
+
         private void btnSwapLaneT1_Click(object sender, EventArgs e)
         {
             Task.Run(() =>
@@ -1726,9 +1730,11 @@ namespace Essentium3D.AgitoHMI
                 _product.FillamentSwap(activeCanister);
             });
         }
+
         private void btnLoadCan1_Click(object sender, EventArgs e)
         {
             string material = (string)cbMaterial1.SelectedItem;
+
             Task.Run(() =>
             {
                 _product.CanisterLoad(Feeder.ONE, material);
@@ -1738,6 +1744,7 @@ namespace Essentium3D.AgitoHMI
         private void btnUnloadCan1_Click(object sender, EventArgs e)
         {
             string material = (string)cbMaterial1.SelectedItem;
+           
             Task.Run(() =>
             {
                 _product.CanisterUnload(Feeder.ONE, material);
@@ -1803,22 +1810,27 @@ namespace Essentium3D.AgitoHMI
                 _product.CanisterUnload(Feeder.FOUR, material);
             });
         }
+
         private void btnJogUpClick(object sender, EventArgs e)
         {
             _product.CanisterJogUpClick();
         }
+
         private void btnJogUpRelease(object sender, EventArgs e)
         {
             _product.CanisterJogRelease();
         }
+
         private void btnJogDownClick(object sender, EventArgs e)
         {
             _product.CanisterJogDownClick();
         }
+
         private void btnJogDownRelease(object sender, EventArgs e)
         {
             _product.CanisterJogRelease();
         }
+
         private void buttonHelp_Click(object sender, EventArgs e)
         {
             if (_helpOpen)
@@ -1853,7 +1865,6 @@ namespace Essentium3D.AgitoHMI
                 _product.StartABL();
             });
         }
-
 
     }
 }

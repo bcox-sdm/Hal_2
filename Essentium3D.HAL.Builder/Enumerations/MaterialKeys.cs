@@ -5,7 +5,8 @@
         LOADTEMP = 0,
         UNLOADTEMP = 1,
         PURGETEMP = 2,
-        LOADTORQUE = 3,
+        LOADUNLOADTORQUE = 3,
         PRINTTORQUE = 4,
+        PRELOADTORQUE = 5
     }
 }
