@@ -12,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Models
 
     public class Gcode1_280 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             // I think this will come out as null on runtime. 
             var conversionState280 = conversionState as ConversionState280;

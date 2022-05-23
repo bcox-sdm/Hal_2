@@ -14,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Models
     /// </summary>
     class Gcode27_280 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionState280;
             List<CNCSegment> result = new List<CNCSegment>();
@@ -112,7 +112,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
         }
 
-        private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P0(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionState280;
 
@@ -140,7 +140,7 @@ namespace Essentium3D.HAL.Builder.Models
             cs.IsLastZMotion = true;
         }
 
-        private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P1(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionState280;
 
@@ -166,7 +166,7 @@ namespace Essentium3D.HAL.Builder.Models
             cs.IsLastZMotion = true;
         }
 
-        private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionState conversionState)
+        private void _G27_P2(Gnode.Gnode gnode, List<AgitoToolheadBase> ths, Axis z, List<CNCSegment> results, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionState280;
 

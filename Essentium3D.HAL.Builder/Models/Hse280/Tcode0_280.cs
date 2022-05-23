@@ -8,7 +8,7 @@ namespace Essentium3D.HAL.Builder.Models
 {
     class Tcode0_280 : TcodeBase
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             var gcu = new GCodeUtilities();
 

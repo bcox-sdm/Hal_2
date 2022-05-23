@@ -16,7 +16,7 @@ namespace Essentium3D.HAL.Builder.Models
     /// </summary>
     class Gcode12_280 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionStateBase;
             List<CNCSegment> result = new List<CNCSegment>();

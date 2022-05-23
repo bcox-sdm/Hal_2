@@ -3,7 +3,7 @@ using Essentium3D.HAL.Builder.Settings;
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IAutoFilamentSwap
+    public interface IAutoFilamentSwap240
     {
         AutoFilamentFeederSettings240 AutoFilamentFeederSettings { get; }
         FilamentSwapSettings240 FilamentSwapSettings { get; }

@@ -10,7 +10,7 @@ namespace Essentium3D.HAL.Builder.Models
     /// </summary>
     class Gcode4 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
             int msTime = 0;

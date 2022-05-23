@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface ICNCStatus : IStatus
+    public interface ICNCStatusHse : IStatus
     {
         IStatusItem<bool> IsPrinting { get; }
 

@@ -11,7 +11,7 @@ namespace Essentium3D.HAL.Builder.Models
     /// </summary>
     public class Mcode900 : Mcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionStateBase;
             GCodeUtilities gcu = new GCodeUtilities();

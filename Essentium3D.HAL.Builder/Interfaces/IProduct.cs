@@ -13,12 +13,12 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// BedMapResultsType
         /// </summary>
-        IBedMapResultSettings BedMapResults { get; set; }
+        IBedMapResultSettingsHse BedMapResults { get; set; }
 
         /// <summary>
         /// BedMappingParametersType
         /// </summary>
-        IBedMapSettings BedMapSettings { get; set; }
+        IBedMapSettingsHse BedMapSettings { get; set; }
 
         /// <summary>
         /// Stores the File Directory that will be used to construct the File Path together with FileName

@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IBedMapSettings
+    public interface IBedMapSettingsHse
     {
         int[] ErrMapStartIndexes { get; set; }
         int[] GridNxM { get; set; }

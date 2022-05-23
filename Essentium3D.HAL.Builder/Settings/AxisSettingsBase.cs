@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public abstract class AxisSettingsBase<T> : HseSerializableSettings<T>, IAxisSettings where T : class, ISerializableSettings, new()
+    public abstract class AxisSettingsBase<T> : HseSerializableSettings<T>, IAxisSettingsHse where T : class, ISerializableSettings, new()
     {
         public abstract string Port { get; set; }
         public abstract string CNCName { get; set; }

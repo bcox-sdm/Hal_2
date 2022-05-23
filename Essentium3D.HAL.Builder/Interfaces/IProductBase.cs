@@ -46,7 +46,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
-        IBedSettings BedSettings { get; set; }
+        IBedSettingsHse BedSettings { get; set; }
 
         /// <summary>
         /// Returns the index of the current active toolhead

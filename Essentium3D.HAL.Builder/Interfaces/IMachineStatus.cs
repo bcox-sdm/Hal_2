@@ -9,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
     public interface IMachineStatus
     {
         List<IToolHeadStatus> ToolHeadStatusList { get; }
-        ICNCStatus CNCStatus { get; }
+        ICNCStatusHse CNCStatus { get; }
     }
 }
 

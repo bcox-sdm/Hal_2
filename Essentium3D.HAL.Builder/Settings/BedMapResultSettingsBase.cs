@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public abstract class BedMapResultSettingsBase<T> : HseSerializableSettings<T>, IBedMapResultSettings where T : class, ISerializableSettings, new()
+    public abstract class BedMapResultSettingsBase<T> : HseSerializableSettings<T>, IBedMapResultSettingsHse where T : class, ISerializableSettings, new()
     {
         /// <summary>
         /// Stores BedMap results for T0

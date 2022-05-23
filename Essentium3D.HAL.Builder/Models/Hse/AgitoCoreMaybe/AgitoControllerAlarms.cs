@@ -8,7 +8,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoControllerAlarms : IControllerAlarm
+    public class AgitoControllerAlarms : IControllerAlarmHse
     {
         private readonly bool[] _userProgramsMask;
         private readonly Controller _controller;

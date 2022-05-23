@@ -18,7 +18,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         string EventMessage { get; }
         HSE_Events DisableEvents { get; set; }
         List<IToolHeadAlarms> ToolHeadAlarmsList { get; }
-        List<IControllerAlarm> ControllerAlarmList { get; }
+        List<IControllerAlarmHse> ControllerAlarmList { get; }
         ISyncAxesAlarms SyncAxesAlarms { get; }
         IPeripheralsAlarms PeripheralsAlarms { get; }
 

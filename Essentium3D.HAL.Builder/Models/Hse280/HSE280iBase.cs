@@ -145,7 +145,7 @@ namespace Essentium3D.HAL.Builder.Models
                 sbMessage.AppendLine("Synchronization is Disabled");
             }
 
-            foreach (IControllerAlarm controller in ControllerAlarmList)
+            foreach (IControllerAlarmHse controller in ControllerAlarmList)
             {
                 if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {

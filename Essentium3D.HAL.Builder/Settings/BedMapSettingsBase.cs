@@ -10,7 +10,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public abstract class BedMapSettingsBase<T> : HseSerializableSettings<T>, IBedMapSettings where T : class, ISerializableSettings, new() // HseSerializableSettings<BedMapSettingsBase>
+    public abstract class BedMapSettingsBase<T> : HseSerializableSettings<T>, IBedMapSettingsHse where T : class, ISerializableSettings, new() // HseSerializableSettings<BedMapSettingsBase>
     {
         /// <summary>
         /// Y Position reference for Bed Map Grid

@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IBuilder
+    public interface IBuilderHse
     {
         void CreateCommunicationPorts();
         void Build();

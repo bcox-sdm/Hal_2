@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public abstract class AgitoCNCStatusBase : ICNCStatus
+    public abstract class AgitoCNCStatusBase : ICNCStatusHse
     {
 
         public IStatusItem<bool> IsPrinting { get; private set; }

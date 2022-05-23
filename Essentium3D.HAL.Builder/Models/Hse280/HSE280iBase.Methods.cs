@@ -173,7 +173,7 @@ namespace Essentium3D.HAL.Builder.Models
         {
 
             IToolHeadStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
-            ICNCStatus statusCNC = CNCStatus;
+            ICNCStatusHse statusCNC = CNCStatus;
             ISyncBedStatus statusBed = SyncBedStatus;
 
             // start stopwatch on first poll

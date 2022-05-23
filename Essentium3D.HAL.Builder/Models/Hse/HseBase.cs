@@ -52,13 +52,13 @@ namespace Essentium3D.HAL.Builder.Models
 
         public abstract string ConfigFilePath { get; }
         public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
-        public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
+        public List<IControllerAlarmHse> ControllerAlarmList { get; } = new List<IControllerAlarmHse>();
         public EventSettingsCommon EventSettings { get; set; }
         public HSE_Events Events { get; set; }
         public HSE_Events DisableEvents { get; set; }
         public string Location { get; set; }
         public string EventMessage { get; set; }
-        public Dictionary<string, ICode> Codes { get; set; }
+        public Dictionary<string, ICodeHse> Codes { get; set; }
 
         // TODO: Temporary location of property for peripheral registers
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; }
@@ -83,7 +83,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public override void CreateGcodes()
         {
-            Codes = new Dictionary<string, ICode>();
+            Codes = new Dictionary<string, ICodeHse>();
             PeripheralMcodeRegisters = new Dictionary<int, PeripheralRegister>();
 
             // ------- Create Gcodes --------------//
@@ -160,7 +160,7 @@ namespace Essentium3D.HAL.Builder.Models
             }
 
 
-            foreach (IControllerAlarm controller in ControllerAlarmList)
+            foreach (IControllerAlarmHse controller in ControllerAlarmList)
             {
                 if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {

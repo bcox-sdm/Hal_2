@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IControllerAlarm : IStatus, IAlarmHse
+    public interface IControllerAlarmHse : IStatus, IAlarmHse
     {
         string ID { get; }
         HSE_ControllerErrorCodes ControllerErrorCode { get; }

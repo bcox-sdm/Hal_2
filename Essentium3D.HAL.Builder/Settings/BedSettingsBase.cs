@@ -5,7 +5,7 @@ using System;
 
 namespace Essentium3D.HAL.Builder.Settings
 {
-    public abstract class BedSettingsBase<T> : HseSerializableSettings<T>, IBedSettings where T : class, ISerializableSettings, new() 
+    public abstract class BedSettingsBase<T> : HseSerializableSettings<T>, IBedSettingsHse where T : class, ISerializableSettings, new() 
     {
         /// <summary>
         /// X, Y, Z Position for Rough touch Initial Search

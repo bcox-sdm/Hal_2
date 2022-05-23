@@ -19,12 +19,12 @@ namespace Essentium3D.HAL.Builder.Models
     {
         private readonly GnodeFactory _gnodeFactory = new GnodeFactory();
 
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             // Create dictionary of Tcodes that can be iterated over so we can switch to the wiping head.  
             var T0 = new Tcode0_240();
             var T1 = new Tcode1_240();
-            Dictionary<int, ICode> tCodes = new Dictionary<int, ICode>();
+            Dictionary<int, ICodeHse> tCodes = new Dictionary<int, ICodeHse>();
             tCodes.Add(0, T0);
             tCodes.Add(1, T1);
 

@@ -2,7 +2,7 @@
 namespace Essentium3D.HAL.Builder.Interfaces
 {
     /// <remarks> This is FFF printing</remarks>
-    public interface IHseBase : IProduct, IEventHandling
+    public interface IHseBase : IProduct, IEventHandlingHse
     {
 
     }

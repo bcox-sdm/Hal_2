@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IAxisSettings
+    public interface IAxisSettingsHse
     {
         string CNCName { get; set; }
         int EmergencyDeceleration { get; set; }

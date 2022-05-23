@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IBuildVolumeLights
+    public interface IBuildVolumeLightsHse
     {
         /// <summary>
         /// Controls the Build Volume Lights

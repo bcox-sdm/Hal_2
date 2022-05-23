@@ -8,14 +8,14 @@ using System.Diagnostics;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public abstract class McodeBlocking : ICode
+    public abstract class McodeBlocking : ICodeHse
     {
         protected int blockingRegister = -999;
         protected TriggerType blockingTrigger = TriggerType.EqualTo;
         protected int blockingValue = 0;
-        protected abstract List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState);
+        protected abstract List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState);
 
-        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        public List<CNCSegment> Convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionStateBase;
             var segments = _convert(node, toolHeads, conversionState);

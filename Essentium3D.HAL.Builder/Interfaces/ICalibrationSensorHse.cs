@@ -2,7 +2,7 @@
 
 namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface ICalibrationSensor
+    public interface ICalibrationSensorHse
     {
         // Peripherals are all going to machine specific Interfaces
         /// <summary>

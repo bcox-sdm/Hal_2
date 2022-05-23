@@ -10,7 +10,7 @@ namespace Essentium3D.HAL.Builder.Models
 {
     public class AgitoConverter_240 : AgitoConverterBase
     {
-        public AgitoConverter_240(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, bedParameters, codes)
+        public AgitoConverter_240(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettingsHse bedParameters, Dictionary<string, ICodeHse> codes) : base(toolHeads, cncParameters, bedParameters, codes)
         {
             _conversionState = new ConversionState240();
         }

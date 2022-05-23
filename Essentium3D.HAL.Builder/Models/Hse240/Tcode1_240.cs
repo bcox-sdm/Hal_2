@@ -9,7 +9,7 @@ namespace Essentium3D.HAL.Builder.Models
     class Tcode1_240 : TcodeBase
     {
         public Registers240 Registers240 { get; } = new Registers240();
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             var cs = conversionState as ConversionStateBase;
             var gcu = new GCodeUtilities();

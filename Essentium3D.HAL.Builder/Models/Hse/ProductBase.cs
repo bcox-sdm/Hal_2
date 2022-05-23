@@ -14,7 +14,7 @@ namespace Essentium3D.HAL.Builder.Models
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
-    public abstract class ProductBase : IBuilder, IProductBase, IMachineStatus
+    public abstract class ProductBase : IBuilderHse, IProductBase, IMachineStatus
     {
         #region Description
         /*
@@ -73,7 +73,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
-        public IBedSettings BedSettings { get; set; }
+        public IBedSettingsHse BedSettings { get; set; }
 
         /// <summary>
         /// ToolHeadStatusList
@@ -83,7 +83,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// <summary>
         /// CNCStatus
         /// </summary>
-        public ICNCStatus CNCStatus { get; protected set; }
+        public ICNCStatusHse CNCStatus { get; protected set; }
 
         /// <summary>
         /// Main T0 Gantry Axes

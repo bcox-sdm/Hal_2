@@ -884,7 +884,7 @@ namespace Essentium3D.AgitoHMI
 
                 IToolHeadStatus statusT0 = _product.ToolHeadStatusList[0];
                 IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
-                ICNCStatus statusCNC = _product.CNCStatus;
+                ICNCStatusHse statusCNC = _product.CNCStatus;
                 ISyncBedStatus statusBed = _product.SyncBedStatus;
 
                 //Alarms
@@ -892,8 +892,8 @@ namespace Essentium3D.AgitoHMI
                 ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms;
                 IToolHeadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
                 IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
-                IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
-                IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
+                IControllerAlarmHse alarmsController101 = _product.ControllerAlarmList[0];
+                IControllerAlarmHse alarmsController103 = _product.ControllerAlarmList[1];
 
                 string sbText = stringBuilder.ToString();
 

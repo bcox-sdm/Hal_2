@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.HAL.Builder.Interfaces
 {
-    public interface IBedSettings
+    public interface IBedSettingsHse
     {
         //double HomePosition { get; set; }
         int HomeWait { get; set; }
