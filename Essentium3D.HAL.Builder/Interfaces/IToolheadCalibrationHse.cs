@@ -1,10 +1,9 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Settings;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
-    public interface IToolheadCalibration
+    public interface IToolheadCalibrationHse
     {
         /// <summary>
         /// Contains the Calibration parameters

@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.ComponentModel;
 using System.Configuration;
@@ -15,8 +14,12 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
 using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Models;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -882,16 +885,16 @@ namespace Essentium3D.AgitoHMI
                 product.ActiveToolHead = initialToolhead;
                 */
 
-                IToolHeadStatus statusT0 = _product.ToolHeadStatusList[0];
-                IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
+                IToolHeadStatusHse statusT0 = _product.ToolHeadStatusList[0];
+                IToolHeadStatusHse statusT1 = _product.ToolHeadStatusList[1];
                 ICNCStatusHse statusCNC = _product.CNCStatus;
-                ISyncBedStatus statusBed = _product.SyncBedStatus;
+                ISyncBedStatusHse280 statusBed = _product.SyncBedStatus;
 
                 //Alarms
                 //IHAL_EventHandler alarms = (_product.HAL_EventHandler as HSE240EventHandler); // For now. 
-                ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms;
-                IToolHeadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
-                IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                ISyncAxesAlarmsHse280 alarmsSyncAxes = _product.SyncAxesAlarms;
+                IToolHeadAlarmsHse alarmsT0 = _product.ToolHeadAlarmsList[0];
+                IToolHeadAlarmsHse alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarmHse alarmsController101 = _product.ControllerAlarmList[0];
                 IControllerAlarmHse alarmsController103 = _product.ControllerAlarmList[1];
 

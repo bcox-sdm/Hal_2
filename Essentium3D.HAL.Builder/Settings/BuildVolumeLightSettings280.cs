@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.HAL.Builder.Settings
+﻿using Essentium3D.Hse.Settings;
+
+namespace Essentium3D.Hse280.Settings
 {
     public class BuildVolumeLightSettings280 : BuildVolumeLightSettingsBase<BuildVolumeLightSettings280>
     {

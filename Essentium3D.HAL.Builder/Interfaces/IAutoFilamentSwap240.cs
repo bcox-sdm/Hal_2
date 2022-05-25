@@ -1,7 +1,7 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Settings;
+﻿using Essentium3D.Hse240.Enumerations;
+using Essentium3D.Hse240.Settings;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse240.Interfaces
 {
     public interface IAutoFilamentSwap240
     {

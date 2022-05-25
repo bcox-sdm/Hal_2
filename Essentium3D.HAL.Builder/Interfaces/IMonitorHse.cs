@@ -1,8 +1,8 @@
 ﻿using System;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
-    public interface IMonitor
+    public interface IMonitorHse
     {
         /// <summary>
         /// Used to establish the period of the monitoring task

@@ -1,11 +1,11 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 using System;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse.Settings
 {
-    public abstract class BedSettingsBase<T> : HseSerializableSettings<T>, IBedSettingsHse where T : class, ISerializableSettings, new() 
+    public abstract class BedSettingsBase<T> : HseSerializableSettings<T>, IBedSettingsHse where T : class, ISerializableSettings, new()
     {
         /// <summary>
         /// X, Y, Z Position for Rough touch Initial Search

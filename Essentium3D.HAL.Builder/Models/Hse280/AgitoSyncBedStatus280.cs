@@ -1,18 +1,19 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Interfaces;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
-    public class AgitoSyncBedStatus280 : ISyncBedStatus
+    public class AgitoSyncBedStatus280 : ISyncBedStatusHse280
     {
 
-        public IStatusItem<HomingStatType> HomingStatZ3 { get; private set; }
-        public IStatusItem<HomingStatType> HomingStatZ2 { get; private set; }
-        public IStatusItem<double> PositionZ3 { get; private set; }
-        public IStatusItem<double> PositionZ2 { get; private set; }
+        public IStatusItemHse<HomingStatType> HomingStatZ3 { get; private set; }
+        public IStatusItemHse<HomingStatType> HomingStatZ2 { get; private set; }
+        public IStatusItemHse<double> PositionZ3 { get; private set; }
+        public IStatusItemHse<double> PositionZ2 { get; private set; }
 
         private readonly List<Axis> _syncAxes;
 
@@ -21,7 +22,7 @@ namespace Essentium3D.HAL.Builder.Models
             _syncAxes = syncAxes;
         }
 
-        public List<IStatusItemBase> CreateStatusList()
+        public List<IStatusItemBaseHse> CreateStatusList()
         {
 
             HomingStatZ2 = new AgitoStatusItem<HomingStatType>(_syncAxes[0], "HomingStat", x => (HomingStatType)x);
@@ -30,7 +31,7 @@ namespace Essentium3D.HAL.Builder.Models
             PositionZ3 = new AgitoStatusItem<double>(_syncAxes[1], "Pos", x => _syncAxes[1].ConvertToUserUnits(x));
 
 
-            List<IStatusItemBase> statusItems = new List<IStatusItemBase>
+            List<IStatusItemBaseHse> statusItems = new List<IStatusItemBaseHse>
             {
                 HomingStatZ3,
                 HomingStatZ2,

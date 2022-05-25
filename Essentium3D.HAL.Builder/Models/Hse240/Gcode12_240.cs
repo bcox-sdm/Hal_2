@@ -3,12 +3,14 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Gnode;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     /// <summary>
     /// Cleaning Routine: 
@@ -80,13 +82,13 @@ namespace Essentium3D.HAL.Builder.Models
             {
                 //AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
 
-                foreach(var toolHead in toolHeads)
+                foreach (var toolHead in toolHeads)
                 {
                     // Need to create a gnode for the Tcommand otherwise it will try and feed a G12 to a Tcommand. 
-                    Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{(int)toolHead.ID}"); 
+                    Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{(int)toolHead.ID}");
 
                     // Swap tool to same head commanded for wipes.
-                    List<CNCSegment>tSegments = tCodes[toolHead.GetId()].Convert(tnode, toolHeads, conversionState);
+                    List<CNCSegment> tSegments = tCodes[toolHead.GetId()].Convert(tnode, toolHeads, conversionState);
                     result.AddRange(tSegments);
 
                     Axis xAxis = toolHead._x;

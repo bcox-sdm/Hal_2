@@ -1,14 +1,14 @@
 ﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse280.Settings;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse280.Interfaces
 {
-    public interface ISynchronizedBed
+    public interface ISynchronizedBedHse280
     {
         SyncBedSettings280 SyncBedParameters { get; set; }
         BedLevelPointSettings280 BedLevelPoints { get; set; }
-        ISyncBedStatus SyncBedStatus { get; }
-        ISyncAxesAlarms SyncAxesAlarms { get; }
+        ISyncBedStatusHse280 SyncBedStatus { get; }
+        ISyncAxesAlarmsHse280 SyncAxesAlarms { get; }
         /// <summary>
         /// Returns true if the Z axes are synchronized
         /// </summary>

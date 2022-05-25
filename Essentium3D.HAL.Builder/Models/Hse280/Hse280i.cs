@@ -1,20 +1,17 @@
-﻿using Essentium3D.HAL.Builder.Controllers;
-using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
+﻿using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Support.Models;
 
 using System;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     public partial class Hse280iProduct : HSE280iBase, IHse280
     {
         #region Properties
-
-        public DryerFanController DryerFan { get; private set; }
 
         #endregion Properties    
 
@@ -22,7 +19,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public Hse280iProduct()
         {
-            DryerFan = CreateDryerFan().Start();
+
         }
 
         #endregion Constructor
@@ -39,24 +36,6 @@ namespace Essentium3D.HAL.Builder.Models
         public void SetHeaterTemp(double temp)
         {
             throw new NotImplementedException();
-        }
-
-        private DryerFanController CreateDryerFan()
-        {
-            var production = new Cycle(new PeriodHigh(2500), new PeriodLow(10000), name: "Production");
-            var purge = new Cycle(new PeriodHigh(30000), new PeriodLow(10000), 1, "Purge");
-            var axis = DataManager.Instance.Controllers[0].AxesList[0];
-            var axisId = 0;
-
-            var settings = new DryerFanSettings280()
-            {
-                DigitalProfiles = new Dictionary<int, Cycle>() { [0] = purge, [1] = production },
-                File = $@"{DryerFanSettingsPath}\DryerFanSettings.json",
-                DigitalOutput = new DigitalOutput(axis, axisId),
-                Interval = TimeSpan.FromMilliseconds(10),
-            };
-
-            return new DryerFanController(settings);
         }
 
         #endregion Methods

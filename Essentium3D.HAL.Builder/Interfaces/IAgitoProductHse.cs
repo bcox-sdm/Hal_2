@@ -1,7 +1,7 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Settings;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IAgitoProductHse
     {

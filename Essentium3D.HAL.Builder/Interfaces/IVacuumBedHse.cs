@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Support.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
-    public interface IVacuumBed
+    public interface IVacuumBedHse
     {
 
-        IStatusItem<bool> PressureSensorStatus { get; }
-        IStatusItem<bool> VacuumBedStatus { get; }
+        IStatusItemHse<bool> PressureSensorStatus { get; }
+        IStatusItemHse<bool> VacuumBedStatus { get; }
 
         /// <summary>
         /// Controls the Vacuum Bed Pump

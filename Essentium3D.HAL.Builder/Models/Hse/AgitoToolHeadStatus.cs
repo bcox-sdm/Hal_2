@@ -1,54 +1,54 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
-    public class AgitoToolHeadStatus : IToolHeadStatus
+    public class AgitoToolHeadStatus : IToolHeadStatusHse
     {
-        public IStatusItem<double> PositionX { get; private set; }
+        public IStatusItemHse<double> PositionX { get; private set; }
 
-        public IStatusItem<double> PositionY { get; private set; }
+        public IStatusItemHse<double> PositionY { get; private set; }
 
-        public IStatusItem<double> PositionZ { get; private set; }
+        public IStatusItemHse<double> PositionZ { get; private set; }
 
-        public IStatusItem<double> PositionE { get; private set; }
+        public IStatusItemHse<double> PositionE { get; private set; }
 
-        public IStatusItem<double> VelX { get; private set; }
+        public IStatusItemHse<double> VelX { get; private set; }
 
-        public IStatusItem<double> VelY { get; private set; }
+        public IStatusItemHse<double> VelY { get; private set; }
 
-        public IStatusItem<double> VelZ { get; private set; }
+        public IStatusItemHse<double> VelZ { get; private set; }
 
-        public IStatusItem<double> VelE { get; private set; }
+        public IStatusItemHse<double> VelE { get; private set; }
 
-        public IStatusItem<double> HTemperature { get; private set; }
+        public IStatusItemHse<double> HTemperature { get; private set; }
 
-        public IStatusItem<double> HTargetTemperature { get; private set; }
+        public IStatusItemHse<double> HTargetTemperature { get; private set; }
 
-        public IStatusItem<ON_OFF> HEnable { get; private set; }
+        public IStatusItemHse<ON_OFF> HEnable { get; private set; }
 
-        public IStatusItem<int> PartFanDuty { get; private set; }
+        public IStatusItemHse<int> PartFanDuty { get; private set; }
 
-        public IStatusItem<ON_OFF> PartFanEnable { get; private set; }
+        public IStatusItemHse<ON_OFF> PartFanEnable { get; private set; }
 
-        public IStatusItem<bool> TouchSensor { get; private set; }
+        public IStatusItemHse<bool> TouchSensor { get; private set; }
 
-        public IStatusItem<double> ECurrent { get; private set; }
+        public IStatusItemHse<double> ECurrent { get; private set; }
 
-        public IStatusItem<double> HCurrent { get; private set; }
+        public IStatusItemHse<double> HCurrent { get; private set; }
 
-        public IStatusItem<HomingStatType> HomingStatX { get; private set; }
+        public IStatusItemHse<HomingStatType> HomingStatX { get; private set; }
 
-        public IStatusItem<HomingStatType> HomingStatY { get; private set; }
+        public IStatusItemHse<HomingStatType> HomingStatY { get; private set; }
 
-        public IStatusItem<HomingStatType> HomingStatZ { get; private set; }
+        public IStatusItemHse<HomingStatType> HomingStatZ { get; private set; }
 
-        public IStatusItem<double> Speed => new AgitoStatusItem<double>(_toolHead._x, "Vel[1]", x => Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
+        public IStatusItemHse<double> Speed => new AgitoStatusItem<double>(_toolHead._x, "Vel[1]", x => Math.Sqrt(Math.Pow(VelX.Value, 2) + Math.Pow(VelY.Value, 2)));
 
-        public IStatusItem<double> KValue { get; private set; }
+        public IStatusItemHse<double> KValue { get; private set; }
 
         private readonly AgitoToolheadBase _toolHead;
 
@@ -57,7 +57,7 @@ namespace Essentium3D.HAL.Builder.Models
             _toolHead = toolhead;
         }
 
-        public List<IStatusItemBase> CreateStatusList()
+        public List<IStatusItemBaseHse> CreateStatusList()
         {
 
             DigitalInput touchSensor = _toolHead.TouchSensor as DigitalInput;
@@ -83,7 +83,7 @@ namespace Essentium3D.HAL.Builder.Models
             HomingStatY = new AgitoStatusItem<HomingStatType>(_toolHead._y, "HomingStat", x => (HomingStatType)x);
             HomingStatZ = new AgitoStatusItem<HomingStatType>(_toolHead._z, "HomingStat", x => (HomingStatType)x);
             KValue = new AgitoStatusItem<double>(_toolHead._extruder.Messenger, _toolHead._extruder.CncKValue.ToString(), x => x / (double)AuxiliaryConstants.K_VALUE_MULTIPLIER);
-            List<IStatusItemBase> statusItems = new List<IStatusItemBase>
+            List<IStatusItemBaseHse> statusItems = new List<IStatusItemBaseHse>
             {
                 PositionX,
                 PositionY,

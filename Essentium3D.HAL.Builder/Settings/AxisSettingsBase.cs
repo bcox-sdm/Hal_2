@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse.Settings
 {
     public abstract class AxisSettingsBase<T> : HseSerializableSettings<T>, IAxisSettingsHse where T : class, ISerializableSettings, new()
     {

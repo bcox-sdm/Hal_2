@@ -1,27 +1,28 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
-    public class AgitoSyncAxesAlarms280 : ISyncAxesAlarms
+    public class AgitoSyncAxesAlarms280 : ISyncAxesAlarmsHse280
     {
 
 
-        public IStatusItem<bool> IsSynchronized { get; private set; }
+        public IStatusItemHse<bool> IsSynchronized { get; private set; }
         public HSE_AxisErrorCodes Z2_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ2.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ2.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z2.Value);
         public HSE_AxisErrorCodes Z3_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ3.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ3.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z3.Value);
 
         internal AgitoStatusItem<ConFlt> ConFltZ2 { get; private set; }
         internal AgitoStatusItem<ConFlt> ConFltZ3 { get; private set; }
-        public IStatusItem<StatReg> StatRegZ2 { get; private set; }
-        public IStatusItem<StatReg> StatRegZ3 { get; private set; }
-        public IStatusItem<CiStatus_1> CiStatus_1_Z2 { get; private set; }
-        public IStatusItem<CiStatus_1> CiStatus_1_Z3 { get; private set; }
+        public IStatusItemHse<StatReg> StatRegZ2 { get; private set; }
+        public IStatusItemHse<StatReg> StatRegZ3 { get; private set; }
+        public IStatusItemHse<CiStatus_1> CiStatus_1_Z2 { get; private set; }
+        public IStatusItemHse<CiStatus_1> CiStatus_1_Z3 { get; private set; }
 
 
         public List<HSE_AxisErrorCodes> AxisList => GetAxisList();
@@ -63,9 +64,9 @@ namespace Essentium3D.HAL.Builder.Models
 
         }
 
-        public List<IStatusItemBase> CreateStatusList()
+        public List<IStatusItemBaseHse> CreateStatusList()
         {
-            List<IStatusItemBase> statusItems = new List<IStatusItemBase>
+            List<IStatusItemBaseHse> statusItems = new List<IStatusItemBaseHse>
             {
                 ConFltZ2,
                 ConFltZ3,

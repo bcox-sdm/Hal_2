@@ -1,4 +1,5 @@
 ﻿using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 using Essentium3D.Support.Settings;
@@ -6,7 +7,7 @@ using Essentium3D.Support.Settings;
 using System;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse280.Settings
 {
     public class DryerFanSettings280 : HseSerializableSettings<DryerFanSettings280>, IDigitalProfileSettings
     {

@@ -4,7 +4,7 @@ using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Interfaces;
 using Stateless;
 using System;
 using System.Linq;

@@ -1,7 +1,7 @@
-﻿
+﻿using Essentium3D.Hse.Settings;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse240.Settings
 {
     public class BedMapResultSettings240 : BedMapResultSettingsBase<BedMapResultSettings240>
     {

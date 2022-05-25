@@ -1,11 +1,11 @@
 ﻿using Essentium3D.Agito.Domain.Interfaces;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Models;
 
 using System;
 using System.IO;
 
-namespace Essentium3D.HAL.Builder.Data
+namespace Essentium3D.Hse.Data
 {
     public static class ConfigurationFileManagerHse
     {

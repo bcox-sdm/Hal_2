@@ -1,6 +1,8 @@
-﻿namespace Essentium3D.HAL.Builder.Interfaces
+﻿using Essentium3D.Hse.Interfaces;
+
+namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IHse240Peripherals : IPeripheralsBase, ICalibrationSensorHse, IAutoFilamentSwap240, ISwapAxis
+    public interface IHse240Peripherals : IPeripheralsBaseHse, ICalibrationSensorHse, IAutoFilamentSwap240, ISwapAxisHse
     {
         // TODO: JM: Move to Base after refactoring StatusHandler
         // IStatusItem<LoggerState> LoggerState { get; }

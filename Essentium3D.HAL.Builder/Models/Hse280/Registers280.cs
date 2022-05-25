@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.HAL.Builder.Models
+﻿using Essentium3D.Hse.Models;
+
+namespace Essentium3D.Hse280.Models
 {
     public class Registers280
     {

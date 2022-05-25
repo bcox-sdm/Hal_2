@@ -1,9 +1,8 @@
 ﻿using Essentium3D.Agito.Core.Segments;
-using Essentium3D.HAL.Builder.Models;
-
+using Essentium3D.Hse.Models;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface ICodeHse
     {

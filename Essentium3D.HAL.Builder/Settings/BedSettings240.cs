@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.HAL.Builder.Settings
+﻿using Essentium3D.Hse.Settings;
+
+namespace Essentium3D.Hse240.Settings
 {
     public class BedSettings240 : BedSettingsBase<BedSettings240>
     {

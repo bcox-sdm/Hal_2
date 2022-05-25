@@ -1,7 +1,6 @@
-﻿
-using System;
+﻿using System;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     public static class HSEVersions240
     {

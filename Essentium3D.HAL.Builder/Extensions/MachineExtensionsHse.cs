@@ -1,12 +1,12 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Models;
 
-namespace Essentium3D.HAL.Builder.Extensions
+namespace Essentium3D.Hse.Extensions
 {
-    public static class MachineExtensions
+    public static class MachineExtensionsHse
     {
         public static void SetAGenData101<T>(this ProductBase prodBase, int reg, T val)
         {
-            prodBase.Controller101.SetRegister<T>($"AGenData[{reg}]", val);
+            prodBase.Controller101.SetRegister($"AGenData[{reg}]", val);
         }
 
         public static T GetAGenData101<T>(this ProductBase prodBase, int reg)

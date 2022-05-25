@@ -1,6 +1,8 @@
-﻿namespace Essentium3D.HAL.Builder.Settings
+﻿using Essentium3D.Hse.Settings;
+
+namespace Essentium3D.Hse280.Settings
 {
-    public class VacuumBedSettings280 : VacuumBedSettings1
+    public class VacuumBedSettings280 : VacuumBedSettings
     {
         public override char VaccumBedPort { get; set; } = 'C';
 

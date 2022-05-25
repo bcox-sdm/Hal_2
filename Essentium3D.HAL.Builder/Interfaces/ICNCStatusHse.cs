@@ -1,19 +1,19 @@
-﻿namespace Essentium3D.HAL.Builder.Interfaces
+﻿namespace Essentium3D.Hse.Interfaces
 {
-    public interface ICNCStatusHse : IStatus
+    public interface ICNCStatusHse : IStatusHse
     {
-        IStatusItem<bool> IsPrinting { get; }
+        IStatusItemHse<bool> IsPrinting { get; }
 
-        IStatusItem<double> FeedRate { get; }
+        IStatusItemHse<double> FeedRate { get; }
 
-        IStatusItem<int> FeedRateOverride { get; }
+        IStatusItemHse<int> FeedRateOverride { get; }
 
-        IStatusItem<int> InMotionId { get; }
+        IStatusItemHse<int> InMotionId { get; }
 
-        IStatusItem<int> LastInBufferId { get; }
+        IStatusItemHse<int> LastInBufferId { get; }
 
-        IStatusItem<double> Progress { get; }
+        IStatusItemHse<double> Progress { get; }
 
-        IStatusItem<int> FIFOInvolvedAxes { get; }
+        IStatusItemHse<int> FIFOInvolvedAxes { get; }
     }
 }

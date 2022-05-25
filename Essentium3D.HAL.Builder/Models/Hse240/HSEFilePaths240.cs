@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.HAL.Builder.Models
+﻿using Essentium3D.Hse.Models;
+
+namespace Essentium3D.Hse240.Models
 {
     public class HSEFilePaths240 : HSEFilePathCommon
     {

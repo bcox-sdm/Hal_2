@@ -2,15 +2,14 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public class GCodeUtilities
     {

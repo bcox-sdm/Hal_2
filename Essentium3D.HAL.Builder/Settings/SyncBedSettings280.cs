@@ -1,6 +1,6 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Models;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse280.Settings
 {
     public class SyncBedSettings280 : HseSerializableSettings<SyncBedSettings280>
     {

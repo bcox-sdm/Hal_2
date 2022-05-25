@@ -1,10 +1,10 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Controllers;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Support.Models;
 
 using System;
@@ -13,7 +13,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     public class Hse240Product : Hse240, IAgitoProductHse
     {
@@ -39,8 +39,6 @@ namespace Essentium3D.HAL.Builder.Models
 
         #region Properties
 
-        private DryerFanController DryerFan { get; set; }
-
         #endregion Properties
 
         #region Constructor
@@ -49,24 +47,6 @@ namespace Essentium3D.HAL.Builder.Models
         {
             // JJF -- Remove after using 240 to test. 
             // DryerFan = CreateDryerFan().Start();
-        }
-
-        private DryerFanController CreateDryerFan()
-        {
-            var production = new Cycle(new PeriodHigh(2500), new PeriodLow(10000), name: "Production");
-            var purge = new Cycle(new PeriodHigh(30000), new PeriodLow(10000), 1, "Purge");
-            var axis = default(Axis); // DataManager.Instance.Controllers[0].AxesList[0];
-            var axisId = 0;
-
-            var settings = new DryerFanSettings280()
-            {
-                DigitalProfiles = new Dictionary<int, Cycle>() { [0] = purge, [1] = production },
-                File = $@"{ConfigFilePath}\Flaggs\DryerFanSettings.json",
-                DigitalOutput = new DigitalOutput(axis, axisId),
-                Interval = TimeSpan.FromMilliseconds(10),
-            };
-
-            return new DryerFanController(settings);
         }
 
         #endregion Constructor
@@ -85,12 +65,12 @@ namespace Essentium3D.HAL.Builder.Models
                 return; // Do not commutate if not needed.
 
             // Only need to do for T0 because T1 shares the same xy axes. 
-            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE)) 
+            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
             {
                 T0._x.CommutationMode = comtMode;
                 T0._x.StartCommutation();
             }
-            if(!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
             {
                 T0._y.CommutationMode = comtMode;
                 T0._y.StartCommutation();

@@ -2,7 +2,6 @@
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
 //using Essentium3D.HAL.Builder.Products.Agito.HSE_240NS.Configuration;
-using Essentium3D.HAL.Builder.Interfaces;
 using Newtonsoft.Json;
 using System;
 using System.ComponentModel;
@@ -21,10 +20,12 @@ using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.HAL.Builder.Settings;
-
+using Essentium3D.Hse240.Enumerations;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Models;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -962,15 +963,15 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                IToolHeadStatus statusT0 = _product.ToolHeadStatusList[0];
-                IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
+                IToolHeadStatusHse statusT0 = _product.ToolHeadStatusList[0];
+                IToolHeadStatusHse statusT1 = _product.ToolHeadStatusList[1];
                 ICNCStatusHse statusCNC = _product.CNCStatus;
                 // ISyncBedStatus statusBed = _product.SyncBedStatus; // no syncronized bed on 240 may have to change hmi here AlexiE
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                IToolHeadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
-                IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                IToolHeadAlarmsHse alarmsT0 = _product.ToolHeadAlarmsList[0];
+                IToolHeadAlarmsHse alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarmHse alarmsController101 = _product.ControllerAlarmList[0];
 
                 string sbText = stringBuilder.ToString();

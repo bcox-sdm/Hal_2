@@ -2,10 +2,11 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     public class Gcode1_240 : Gcode
     {

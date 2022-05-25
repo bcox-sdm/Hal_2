@@ -1,15 +1,16 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
 
 using System.Collections.Generic;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.HAL.Builder.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IToolHeadHSE
     {
-        IToolHeadSettings Settings { get; }
+        IToolHeadSettingsHse Settings { get; }
         HSE_ToolHeadID ID { get; }
         IHeaterHSE Heater { get; }
         IExtruderHSE Extruder { get; }

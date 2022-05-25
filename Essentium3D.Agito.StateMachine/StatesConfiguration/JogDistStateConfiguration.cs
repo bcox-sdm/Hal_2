@@ -4,10 +4,11 @@ using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Settings;
-
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse280.Settings;
 using Stateless;
 
 using System;

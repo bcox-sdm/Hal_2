@@ -1,10 +1,13 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Settings;
-
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Models;
+using Essentium3D.Hse280.Settings;
 using System.Collections.Generic;
+using Essentium3D.HAL.Builder.Models;
 
-namespace Essentium3D.HAL.Builder.Models
+
+namespace Essentium3D.Hse280.Models
 {
     public partial class Hse280iProduct
     {

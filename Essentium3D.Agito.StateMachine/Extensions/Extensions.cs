@@ -1,7 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse280.Interfaces;
 using System;
 
 namespace Essentium3D.Agito.StateMachine.Extensions

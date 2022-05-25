@@ -1,8 +1,9 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse240.Interfaces;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse240.Settings
 {
     public class ToolHead240T0Settings : ToolHeadSettingsBase<ToolHead240T0Settings>, IToolHead240Settings
     {
@@ -52,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Settings
 
         public override double TriggerDistance { get; set; } = .3;
 
-        public override double[] CalibrationStartPoints { get; set; } = {142, 346.25, 4.65 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
+        public override double[] CalibrationStartPoints { get; set; } = { 142, 346.25, 4.65 };// { 152.25, 372.25, 4.65 }; Commented out only for Alpha machine, I think these are right for betas.
 
         public virtual double LoadToruqeThreshold { get; set; } = .3;
 

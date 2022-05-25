@@ -8,7 +8,6 @@ using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
@@ -24,9 +23,14 @@ using System.Threading.Tasks;
 using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 using Newtonsoft.Json.Linq;
-using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Models;
+using Essentium3D.Hse280.Settings;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {

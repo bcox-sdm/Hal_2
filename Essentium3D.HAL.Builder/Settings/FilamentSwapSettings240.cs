@@ -1,8 +1,7 @@
-﻿using Essentium3D.HAL.Builder.Models;
-
+﻿using Essentium3D.Hse.Models;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse240.Settings
 {
     public class FilamentSwapSettings240 : HseSerializableSettings<FilamentSwapSettings240>
     {

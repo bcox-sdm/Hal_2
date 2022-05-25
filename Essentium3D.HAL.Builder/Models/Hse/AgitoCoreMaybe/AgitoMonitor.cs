@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +10,7 @@ using System.Timers;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoMonitor : IMonitor
+    public class AgitoMonitor : IMonitorHse
     {
         // IMonitor Properties
         public int RefreshCycle { get; set; }
@@ -23,8 +22,8 @@ namespace Essentium3D.HAL.Builder.Models
 
         // Bulk Message variables
         internal readonly List<Messenger> _messengers;
-        internal List<IStatusItemBase> agitoStatusItems = new List<IStatusItemBase>();
-        List<List<IStatusItemBase>> _messengersItemsList = new List<List<IStatusItemBase>>();
+        internal List<IStatusItemBaseHse> agitoStatusItems = new List<IStatusItemBaseHse>();
+        List<List<IStatusItemBaseHse>> _messengersItemsList = new List<List<IStatusItemBaseHse>>();
         List<string> _BulkMessageList = new List<string>();
 
         public AgitoMonitor(List<Messenger> messengers, int refreshTime)
@@ -72,11 +71,11 @@ namespace Essentium3D.HAL.Builder.Models
 
         private void SplitListInMessengers()
         {
-            _messengersItemsList = new List<List<IStatusItemBase>>();
+            _messengersItemsList = new List<List<IStatusItemBaseHse>>();
 
             for (int i = 0; i < _messengers.Count; i++)
             {
-                _messengersItemsList.Add(agitoStatusItems.Where(items => ((IAgitoStatusItemBase)items).Messenger == _messengers[i]).ToList());
+                _messengersItemsList.Add(agitoStatusItems.Where(items => ((IAgitoStatusItemBaseHse)items).Messenger == _messengers[i]).ToList());
             }
         }
 
@@ -89,10 +88,10 @@ namespace Essentium3D.HAL.Builder.Models
         {
             _BulkMessageList = new List<string>();
 
-            foreach (List<IStatusItemBase> itemList in _messengersItemsList)
+            foreach (List<IStatusItemBaseHse> itemList in _messengersItemsList)
             {
                 StringBuilder sb = new StringBuilder();
-                itemList.ForEach(item => sb.Append(((IAgitoStatusItemBase)item).Message + ";"));
+                itemList.ForEach(item => sb.Append(((IAgitoStatusItemBaseHse)item).Message + ";"));
                 _BulkMessageList.Add(sb.ToString());
             }
         }
@@ -105,7 +104,7 @@ namespace Essentium3D.HAL.Builder.Models
                 {
                     string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
                     string[] results = response.Split('>');
-                    List<IStatusItemBase> items = _messengersItemsList[i];
+                    List<IStatusItemBaseHse> items = _messengersItemsList[i];
 
                     for (int j = 0; j < results.Length; j++)
                     {

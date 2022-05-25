@@ -1,14 +1,14 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public class AgitoHeater : Axis, IHeaterHSE
     {
@@ -56,7 +56,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// </summary>
         public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<HSE_HeaterID>())
         {
-            
+
         }
 
         public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, HSE_HeaterID heaterID) : base(configuration, axisMessenger)

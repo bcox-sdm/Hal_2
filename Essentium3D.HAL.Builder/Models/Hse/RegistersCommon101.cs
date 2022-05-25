@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.HAL.Builder.Models
+﻿namespace Essentium3D.Hse.Models
 {
     public class RegistersCommon101 : RegistersCommon
     {

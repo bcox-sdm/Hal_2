@@ -1,9 +1,9 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.Hse.Enumerations;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
-    public interface IProductDepricated
+    public interface IProductDepricatedHse
     {
         // -------------------------------------------
         // JJF -- AMC style needs to go away? 

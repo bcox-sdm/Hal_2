@@ -1,12 +1,14 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Enumerations;
+using Essentium3D.Hse280.Interfaces;
 using System;
 using System.Diagnostics;
 using System.Text;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     /// <summary>
     /// Base single head implementation. 
@@ -66,7 +68,7 @@ namespace Essentium3D.HAL.Builder.Models
             StringBuilder sbMessage = new StringBuilder();
 
             // General Axes Errors
-            foreach (IToolHeadAlarms thAlarm in ToolHeadAlarmsList)
+            foreach (IToolHeadAlarmsHse thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
@@ -262,7 +264,7 @@ namespace Essentium3D.HAL.Builder.Models
         private bool CheckChamberBoard()
         {
             bool isChamberFuse = true;
-            foreach (IToolHeadAlarms th in ToolHeadAlarmsList)
+            foreach (IToolHeadAlarmsHse th in ToolHeadAlarmsList)
             {
                 isChamberFuse &= ((th.X_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
                 isChamberFuse &= ((th.Y_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.NO_ERROR);
@@ -286,7 +288,7 @@ namespace Essentium3D.HAL.Builder.Models
         private bool CheckSafetySystem()
         {
             bool isSafetySystem = true;
-            foreach (IToolHeadAlarms th in ToolHeadAlarmsList)
+            foreach (IToolHeadAlarmsHse th in ToolHeadAlarmsList)
             {
                 isSafetySystem &= ((th.X_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);
                 isSafetySystem &= ((th.Y_Errors & HSE_AxisErrorCodes.UNDER_VOLTAGE) == HSE_AxisErrorCodes.UNDER_VOLTAGE);

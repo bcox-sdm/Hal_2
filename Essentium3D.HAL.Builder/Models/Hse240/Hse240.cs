@@ -5,8 +5,6 @@ using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Extensions;
@@ -24,12 +22,19 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Support.Models;
 using Essentium3D.HAL.Builder.Extensions;
 using Essentium3D.Peripherals.LL.SerialFan;
+using Essentium3D.Hse240.Enumerations;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse240.Settings;
+using Essentium3D.Hse280.Settings;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     public class Hse240 : Hse240Base, IHse240Peripherals
     {
@@ -48,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Models
         #endregion Description
 
         #region Members
-        
+
         protected string _axisFilePath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}";
         protected string LogDataFilePath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePathCommon.LOG_DATA_FOLDER}";
         protected Register _toolHeadTrigger_Reg;
@@ -67,7 +72,7 @@ namespace Essentium3D.HAL.Builder.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
-        
+
         #endregion Members
 
         #region Properties
@@ -350,8 +355,8 @@ namespace Essentium3D.HAL.Builder.Models
             T1.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T1);
             T1.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T1);
 
-            SwapAxis.SwapToolHeadList[0].TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
-            SwapAxis.SwapToolHeadList[1].TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
+            SwapAxis.SwapToolHeadList[0].TouchSensor = new DigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
+            SwapAxis.SwapToolHeadList[1].TouchSensor = new DigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
 
             _toolHeads.Add(T0);
             _toolHeads.Add(T1);
@@ -472,7 +477,7 @@ namespace Essentium3D.HAL.Builder.Models
             Logger.WriteLine($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
             Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
-            Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
 
             // Wait for probing to complete.
@@ -497,7 +502,7 @@ namespace Essentium3D.HAL.Builder.Models
             // Save result
             double Zsample = GetTouchSample();
             return Zsample;
-        } 
+        }
 
         public double GetTouchSample(int toolHead = -1)
         {
@@ -542,14 +547,14 @@ namespace Essentium3D.HAL.Builder.Models
             var bedSupportLeft = (BedSettings as BedSettings240).BedSupportLeft;
             var bedSupportCenter = (BedSettings as BedSettings240).BedSupportCenter;
             var bedSupportRight = (BedSettings as BedSettings240).BedSupportRight;
-            var pitch = (BedSettings as BedSettings240).AdjustmentScrewPitch; 
-            var tolerance = (BedSettings as BedSettings240).BedLevelTolerance; 
+            var pitch = (BedSettings as BedSettings240).AdjustmentScrewPitch;
+            var tolerance = (BedSettings as BedSettings240).BedLevelTolerance;
 
             Logger.WriteLine($"Starting manual bed level routine.");
 
-            var Z1 = StartTouchRoutine(bedSupportLeft); 
-            var Z2 = StartTouchRoutine(bedSupportCenter); 
-            var Z3 = StartTouchRoutine(bedSupportRight); 
+            var Z1 = StartTouchRoutine(bedSupportLeft);
+            var Z2 = StartTouchRoutine(bedSupportCenter);
+            var Z3 = StartTouchRoutine(bedSupportRight);
 
             Logger.WriteLine($"Done probing bed.");
             Logger.WriteLine($"Z1: {Z1} [mm].");
@@ -706,7 +711,7 @@ namespace Essentium3D.HAL.Builder.Models
             ApplyZOffsets(zOffsets);
 
             // Set the ref temp for CTE in the user programs if this routine runs. 
-            Controller101.SetRegister<int>(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
+            Controller101.SetRegister(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
 
 
             _currentToolhead.Z.MoveAbsolute(BedSettings.SafeDistance, BedSettings.RoutineZSpeed);// UserParameters.ZSpeed);
@@ -755,7 +760,7 @@ namespace Essentium3D.HAL.Builder.Models
             var xN = BedMapSettings.GridNxM[0];
             var yN = BedMapSettings.GridNxM[1];
             var zN = 2;
-            var mapCount = ((xN + 2) * yN) * zN;
+            var mapCount = (xN + 2) * yN * zN;
 
             if (mapCount > 500)
             {
@@ -845,7 +850,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                     for (var j = 0; j < gpResults.ProbeMatrix.ColumnCount; j++)
                     {
-                        var tempPnt = new double[] { xVal, yVal, (-gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset) };
+                        var tempPnt = new double[] { xVal, yVal, -gpResults.ProbeMatrix[i, j] - _currentToolhead.TriggerDistance + hozzleOffset };
 
                         bmResults.Add(tempPnt);
                         xVal += xInc;
@@ -874,7 +879,7 @@ namespace Essentium3D.HAL.Builder.Models
                 TopoDataWrite(toolHead);
 
                 // Set the ref temp for CTE in the user programs if this routine runs. 
-                Controller101.SetRegister<int>(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
+                Controller101.SetRegister(_currentToolhead.Reg_RefTemp.ToString(), (int)refTemp);
             }
         }
 
@@ -915,7 +920,7 @@ namespace Essentium3D.HAL.Builder.Models
             ErrMapInptsYAxis.NumberOfRows += 1;
 
             // Get the count of the full data table. Used to offset data index for Zeros tables.
-            int mapCount = ((ErrMapInptsXAxis.NumberOfRows) * ErrMapInptsYAxis.NumberOfRows) * ErrMapInptsZAxis.NumberOfRows;
+            int mapCount = ErrMapInptsXAxis.NumberOfRows * ErrMapInptsYAxis.NumberOfRows * ErrMapInptsZAxis.NumberOfRows;
             if (mapCount > 500)
             {
                 AbortCalibrationRoutine();
@@ -937,7 +942,7 @@ namespace Essentium3D.HAL.Builder.Models
                 Controller101.SetRegister(Registers240.Controller101.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller101.SetRegister(Registers240.Controller101.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister(Registers240.Controller101.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows); 
+                Controller101.SetRegister(Registers240.Controller101.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
                 Controller101.SetRegister(Registers240.Controller101.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller101.SetRegister(Registers240.Controller101.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
@@ -960,8 +965,8 @@ namespace Essentium3D.HAL.Builder.Models
                 Controller101.SetRegister(Registers240.Controller101.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
                 Controller101.SetRegister(Registers240.Controller101.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows); 
-                Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);  
+                Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
+                Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
                 Controller101.SetRegister(Registers240.Controller101.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
                 Controller101.SetRegister(Registers240.Controller101.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
@@ -1338,7 +1343,7 @@ namespace Essentium3D.HAL.Builder.Models
                 // Set the ref temp for CTE in the user programs if this routine runs. 
                 _toolHeads.ForEach(t =>
                 {
-                    Controller101.SetRegister<int>(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
+                    Controller101.SetRegister(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
                 });
 
                 return T1Offsets;
@@ -2037,7 +2042,7 @@ namespace Essentium3D.HAL.Builder.Models
             double touchCalSample = GetTouchSample();
             TriggerSourceType calSource = GetCalibrationTouchSource();
             Console.WriteLine($" Source: { Enum.GetName(typeof(TriggerSourceType), calSource)}");
-            
+
             // Move Z to safe distance.
             Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
             currentToolhead.Z.MoveAbsolute(startZ, CalibrationSettings.RoutineZSpeed);
@@ -3352,7 +3357,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                 //int slidingAverageWindow = 5000; // Milliseconds
                 string canUpperSensor = "UPT_" + ((int)canisterNum).ToString(); // Upper triger x, released. 
-                                                                         // Check if filament was loaded for set period of time.
+                                                                                // Check if filament was loaded for set period of time.
                 while (stopWatch.Elapsed.TotalSeconds < maxTimeThreshold)
                 {
                     if (_clearCoreMsg == canUpperSensor)
@@ -3508,7 +3513,7 @@ namespace Essentium3D.HAL.Builder.Models
 
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, 0, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, 0, 1);
-                    
+
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.BVLight1, 50, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.BVLight2, 50, 1);
 
@@ -3547,11 +3552,11 @@ namespace Essentium3D.HAL.Builder.Models
             switch (CurrentToolHead.ID)
             {
                 case HSE_ToolHeadID.T0:
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, (fanSpeed > 0), 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, fanSpeed > 0, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
                     break;
                 case HSE_ToolHeadID.T1:
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, (fanSpeed > 0), 1);
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, fanSpeed > 0, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
                     break;
             }
@@ -3588,10 +3593,10 @@ namespace Essentium3D.HAL.Builder.Models
         protected void ConfigureLogger(Controller controller)
         {
             int check = controller.InitialConfiguration.DataLoggerGap;
-            controller.DataLogger.Gap = check; 
+            controller.DataLogger.Gap = check;
             controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
             controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
-            controller.AxesList.RemoveAll( s => s.PortId == H0.PortId || s.PortId == H1.PortId); // Remove Heaters from axis list so they can be manually added below. 
+            controller.AxesList.RemoveAll(s => s.PortId == H0.PortId || s.PortId == H1.PortId); // Remove Heaters from axis list so they can be manually added below. 
             controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
 
             //// Port     A B C D E  F  G      H
@@ -3640,7 +3645,7 @@ namespace Essentium3D.HAL.Builder.Models
             controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group: group, 1);
             controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"{activeHeadReg.ArrayType}", isArray: true, activeHeadReg.Index, group, 2);
 
-           // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
+            // controller.DataLogger.ConfigureLogDataEntry(SwapAxis, $"UserParam", isArray: true, index: 35, group: group, 2);
         }
 
         #endregion Protected

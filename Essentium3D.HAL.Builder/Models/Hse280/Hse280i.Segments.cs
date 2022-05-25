@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.HAL.Builder.Models
+﻿namespace Essentium3D.Hse280.Models
 {
     public partial class Hse280iProduct
     {

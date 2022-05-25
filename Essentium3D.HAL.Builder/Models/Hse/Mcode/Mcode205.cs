@@ -2,11 +2,10 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-
 using System.Collections.Generic;
 
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Set Advance Settings as defined in MarlinFW: https://marlinfw.org/docs/gcode/M205.html

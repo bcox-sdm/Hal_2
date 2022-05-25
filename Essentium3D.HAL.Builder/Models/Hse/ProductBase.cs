@@ -1,20 +1,20 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Settings;
 using MoreLinq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
-    public abstract class ProductBase : IBuilderHse, IProductBase, IMachineStatus
+    public abstract class ProductBase : IBuilderHse, IProductBaseHse, IMachineStatusHse
     {
         #region Description
         /*
@@ -78,7 +78,7 @@ namespace Essentium3D.HAL.Builder.Models
         /// <summary>
         /// ToolHeadStatusList
         /// </summary>
-        public List<IToolHeadStatus> ToolHeadStatusList { get; protected set; } = new List<IToolHeadStatus>();
+        public List<IToolHeadStatusHse> ToolHeadStatusList { get; protected set; } = new List<IToolHeadStatusHse>();
 
         /// <summary>
         /// CNCStatus
@@ -342,7 +342,7 @@ namespace Essentium3D.HAL.Builder.Models
         }
 
         public abstract bool HomeAll();
-        
+
         /// <summary>
         /// Set all axes back to default axis limits
         /// restricted XY travel to prevent crossover and machine parameter Z1 values
@@ -365,7 +365,7 @@ namespace Essentium3D.HAL.Builder.Models
             // Delete this once you get the above working.
             foreach (var th in _toolHeads)
             {
-                if(th.ID == 0)
+                if (th.ID == 0)
                 {
                     th._x.SetPositionLimits(th._x.InitialConfiguration.MinPositionLimit, th._x.InitialConfiguration.MaxPositionLimit);
                     th._y.SetPositionLimits(th._y.InitialConfiguration.MinPositionLimit, th._y.InitialConfiguration.MaxPositionLimit);

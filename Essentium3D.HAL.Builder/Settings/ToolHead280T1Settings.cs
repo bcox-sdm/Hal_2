@@ -1,11 +1,12 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Support.Interfaces;
 
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse280.Settings
 {
     public class ToolHead280T1Settings : ToolHeadSettingsBase<ToolHead280T1Settings>, IToolHead280Settings
     {

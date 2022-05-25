@@ -1,12 +1,11 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Settings;
-
+﻿using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IEventHandlingHse
     {
@@ -14,7 +13,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
 
         event EventHandler<HAL_EventArgs> CriticalEvent;
 
-        List<IToolHeadAlarms> ToolHeadAlarmsList { get; }
+        List<IToolHeadAlarmsHse> ToolHeadAlarmsList { get; }
 
         List<IControllerAlarmHse> ControllerAlarmList { get; }
 

@@ -2,12 +2,12 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-
+using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     /// <summary>
     /// Park the nozzle at a predefined XYZ position
@@ -90,7 +90,7 @@ namespace Essentium3D.HAL.Builder.Models
             else // All Heads move
             {
                 List<AgitoToolheadBase> tools = (from toolhead in toolHeads
-                                             select toolhead as AgitoToolheadBase).ToList();
+                                                 select toolhead as AgitoToolheadBase).ToList();
 
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
                 double parkSpeed = tools[0].ParkParameters[prkOptions][(int)ParkArgs.XYSpeed];

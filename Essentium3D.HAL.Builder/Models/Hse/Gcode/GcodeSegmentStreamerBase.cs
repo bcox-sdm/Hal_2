@@ -1,15 +1,14 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Domain.Enums;
 using Essentium3D.Gnode;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Settings;
-
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Settings;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public abstract class GcodeSegmentStreamerBase
     {

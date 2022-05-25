@@ -1,8 +1,8 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Models;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse.Settings
 {
-    public class VacuumBedSettings1 : HseSerializableSettings<VacuumBedSettings1>
+    public class VacuumBedSettings : HseSerializableSettings<VacuumBedSettings>
     {
         public virtual char VaccumBedPort { get; set; } = 'C';
 

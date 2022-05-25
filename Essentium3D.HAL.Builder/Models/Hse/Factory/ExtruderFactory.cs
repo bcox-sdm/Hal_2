@@ -1,18 +1,17 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using Newtonsoft.Json;
 
 using System;
 using System.IO;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
-    public sealed class ExtruderFactory : IFactory<AgitoExtruder>
+    public sealed class ExtruderFactory : IFactoryHse<AgitoExtruder>
     {
-        public static ExtruderFactory Instance { get;  } = new ExtruderFactory();
+        public static ExtruderFactory Instance { get; } = new ExtruderFactory();
 
         private ExtruderFactory()
         {
@@ -25,7 +24,7 @@ namespace Essentium3D.HAL.Builder.Models
             throw new NotImplementedException();
         }
         */
-        
+
         //public AgitoExtruder Create<T>(string settings, Messenger messenger) where T : AxisConfiguration
         //{
         //    var configuration = AxisConfiguration.Load(settings) as T;

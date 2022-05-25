@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Settings

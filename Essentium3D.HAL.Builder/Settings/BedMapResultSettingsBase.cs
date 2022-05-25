@@ -1,10 +1,10 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse.Settings
 {
     public abstract class BedMapResultSettingsBase<T> : HseSerializableSettings<T>, IBedMapResultSettingsHse where T : class, ISerializableSettings, new()
     {

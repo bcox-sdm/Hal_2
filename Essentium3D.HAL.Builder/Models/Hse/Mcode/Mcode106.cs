@@ -1,11 +1,11 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-
+using Essentium3D.HAL.Builder.Models;
 using System.Collections.Generic;
 
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Turn on one of the fans and set its speed.

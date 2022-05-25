@@ -1,6 +1,8 @@
-﻿namespace Essentium3D.HAL.Builder.Settings
+﻿using Essentium3D.Hse.Settings;
+
+namespace Essentium3D.Hse240.Settings
 {
-    public class VacuumBedSettings240 : VacuumBedSettings1
+    public class VacuumBedSettings240 : VacuumBedSettings
     {
 
         // AlexiE - These are not implemented yet for the 240 but they will be soon. At which point real values should be put in below. 

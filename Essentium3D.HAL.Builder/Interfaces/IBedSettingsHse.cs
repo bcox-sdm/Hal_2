@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.HAL.Builder.Interfaces
+﻿namespace Essentium3D.Hse.Interfaces
 {
     public interface IBedSettingsHse
     {
@@ -7,7 +7,7 @@
         //double MaxLimit { get; set; }
         double MaxLimOffset { get; set; }
         double MaxOffsetCompensationLimit { get; set; }
-       // double MinLimit { get; set; }
+        // double MinLimit { get; set; }
         double MinZ { get; set; }
         double[] RoughTouchPosition { get; set; }
         double RoutineXYSpeed { get; set; }

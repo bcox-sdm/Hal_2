@@ -2,12 +2,12 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-
+using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     /// <summary>
     /// Cleaning Routine: 
@@ -62,7 +62,7 @@ namespace Essentium3D.HAL.Builder.Models
             else // All Heads move
             {
                 List<AgitoToolheadBase> tools = (from toolhead in toolHeads
-                                             select toolhead as AgitoToolheadBase).ToList();
+                                                 select toolhead as AgitoToolheadBase).ToList();
 
                 WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
                 double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);

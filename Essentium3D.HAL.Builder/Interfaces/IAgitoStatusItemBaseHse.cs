@@ -1,8 +1,8 @@
 ﻿using Essentium3D.Agito.Core;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
-    public interface IAgitoStatusItemBase
+    public interface IAgitoStatusItemBaseHse
     {
         Messenger Messenger { get; }
         string Message { get; }

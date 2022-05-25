@@ -2,9 +2,12 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse280.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
 
 using Newtonsoft.Json;
@@ -18,7 +21,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     /// <summary>
     /// Base single head implementation. 
@@ -172,9 +175,9 @@ namespace Essentium3D.HAL.Builder.Models
         public override dynamic GetStatus()
         {
 
-            IToolHeadStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
+            IToolHeadStatusHse statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
             ICNCStatusHse statusCNC = CNCStatus;
-            ISyncBedStatus statusBed = SyncBedStatus;
+            ISyncBedStatusHse280 statusBed = SyncBedStatus;
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)

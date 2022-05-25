@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Support.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IBuildVolumeLightsHse
     {
@@ -9,6 +9,6 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// </summary>
         IDigitalOutput[] BuildVolumeLights { get; set; }
 
-        IStatusItem<bool>[] BuildVolumeLightsStatus { get; }
+        IStatusItemHse<bool>[] BuildVolumeLightsStatus { get; }
     }
 }

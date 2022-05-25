@@ -1,9 +1,9 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.HAL.Builder.Models
 {
-    public class AgitoStatusItem<T> : IStatusItem<T>, IAgitoStatusItemBase
+    public class AgitoStatusItem<T> : IStatusItemHse<T>, IAgitoStatusItemBaseHse
     {
         public Messenger Messenger { get; private set; }
         public string Message { get; private set; }

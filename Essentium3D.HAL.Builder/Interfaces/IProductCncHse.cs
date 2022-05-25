@@ -1,11 +1,11 @@
 ﻿using Essentium3D.Agito.Domain;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     /// <summary>
     /// JJF -- Potentially move to own class later.
     /// </summary>
-    public interface IProductCnc
+    public interface IProductCncHse
     {
         /// <summary>
         /// Enables or disables the step mode on the CNC

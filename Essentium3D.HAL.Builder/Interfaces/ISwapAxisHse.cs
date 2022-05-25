@@ -1,9 +1,10 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Settings;
+﻿using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse240.Enumerations;
+using Essentium3D.Hse240.Settings;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
-    public interface ISwapAxis
+    public interface ISwapAxisHse
     {
         SwapSettings240 SwapSettings { get; }
 

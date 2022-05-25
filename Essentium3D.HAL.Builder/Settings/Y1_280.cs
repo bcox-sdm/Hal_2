@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse280.Settings
 {
     public class Y1_280 : AxisConfiguration
     {

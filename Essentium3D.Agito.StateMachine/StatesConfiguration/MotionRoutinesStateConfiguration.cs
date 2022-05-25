@@ -1,10 +1,11 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Interfaces;
 using Stateless;
 
-namespace Essentium3D.Agito.StateMachine.StatesConfiguration { 
+namespace Essentium3D.Agito.StateMachine.StatesConfiguration
+{
     class MotionRoutinesStateConfiguration
     {
         private static IHseBase _product;

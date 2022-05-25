@@ -1,18 +1,18 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.Agito.Core;
 using Newtonsoft.Json;
 using System.IO;
 using System;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
-    public sealed class HeaterFactory : IFactory<AgitoHeater>
+    public sealed class HeaterFactory : IFactoryHse<AgitoHeater>
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}";
 
-        public static HeaterFactory Instance { get;  } = new HeaterFactory();
+        public static HeaterFactory Instance { get; } = new HeaterFactory();
 
         private HeaterFactory()
         {

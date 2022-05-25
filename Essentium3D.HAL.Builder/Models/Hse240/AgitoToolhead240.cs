@@ -1,14 +1,16 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Interfaces;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     public class AgitoToolhead240 : AgitoToolheadBase
     {
         public new IToolHead240Settings Settings { get; protected set; }
 
-        public AgitoToolhead240(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHeadSettings toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
+        public AgitoToolhead240(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHeadSettingsHse toolHeadConfig) : base(axes, extruder, heater, toolHeadConfig)
         {
             Settings = base.Settings as IToolHead240Settings;
         }

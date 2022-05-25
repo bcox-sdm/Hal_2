@@ -1,8 +1,7 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
-
+﻿using Essentium3D.Hse.Enumerations;
 using System;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public class HAL_EventArgs : EventArgs
     {

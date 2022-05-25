@@ -2,17 +2,19 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Settings;
-
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse280.Models;
+using Essentium3D.Hse280.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public abstract class HseBase : HseProduct, IHseBase
     {
@@ -51,7 +53,7 @@ namespace Essentium3D.HAL.Builder.Models
         #region Properties
 
         public abstract string ConfigFilePath { get; }
-        public List<IToolHeadAlarms> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarms>();
+        public List<IToolHeadAlarmsHse> ToolHeadAlarmsList { get; } = new List<IToolHeadAlarmsHse>();
         public List<IControllerAlarmHse> ControllerAlarmList { get; } = new List<IControllerAlarmHse>();
         public EventSettingsCommon EventSettings { get; set; }
         public HSE_Events Events { get; set; }
@@ -121,7 +123,7 @@ namespace Essentium3D.HAL.Builder.Models
             var sbMessage = new StringBuilder();
 
             // General Axes Errors
-            foreach (IToolHeadAlarms thAlarm in ToolHeadAlarmsList)
+            foreach (IToolHeadAlarmsHse thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
@@ -188,13 +190,13 @@ namespace Essentium3D.HAL.Builder.Models
         public override void CreateStatus()
         {
             // Load Configuration 
-            var statusParameters = StatusSettings1.Load($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
+            var statusParameters = StatusSettings.Load($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
 
             // Instiate
-            ToolHeadStatusList = new List<IToolHeadStatus>();
+            ToolHeadStatusList = new List<IToolHeadStatusHse>();
 
             foreach (var toolHead in _toolHeads)
             {

@@ -1,9 +1,8 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
-
+﻿using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Enumerations;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse240.Settings
 {
     //TODO: Create a Parameters folder on HAL.Domain for parameters that are not Agito dependent
     public class AutoFilamentFeederSettings240 : HseSerializableSettings<AutoFilamentFeederSettings240>

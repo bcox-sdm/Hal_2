@@ -1,5 +1,6 @@
-﻿
-namespace Essentium3D.HAL.Builder.Models
+﻿using Essentium3D.HAL.Builder.Models;
+
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Swaps between Error maps. 

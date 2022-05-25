@@ -2,9 +2,9 @@
 
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
-    public interface IToolHeadSettings
+    public interface IToolHeadSettingsHse
     {
         double[] CalibrationStartPoints { get; set; }
         double G27_P0_1_Z { get; set; }

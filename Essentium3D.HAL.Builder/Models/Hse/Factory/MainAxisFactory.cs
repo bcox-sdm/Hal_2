@@ -1,19 +1,19 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
 using Newtonsoft.Json;
 using System.IO;
 using System;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
-    public sealed class MainAxisFactory : IFactory<AgitoMainAxis>
+    public sealed class MainAxisFactory : IFactoryHse<AgitoMainAxis>
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}"; //TODO: remove once tested
 
-        public static MainAxisFactory Instance { get;  } = new MainAxisFactory();
+        public static MainAxisFactory Instance { get; } = new MainAxisFactory();
 
         private MainAxisFactory()
         {

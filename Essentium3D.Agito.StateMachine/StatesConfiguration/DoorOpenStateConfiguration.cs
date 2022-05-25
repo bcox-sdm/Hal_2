@@ -2,15 +2,15 @@
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.HAL.Builder.Models;
 using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Settings;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {

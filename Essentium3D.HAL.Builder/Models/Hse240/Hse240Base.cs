@@ -1,7 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Interfaces;
@@ -10,7 +11,7 @@ using System;
 using System.Text;
 using System.Threading;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     public abstract class Hse240Base : HseCommon
     {
@@ -50,7 +51,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public IDigitalInput CalibrationSensor { get; protected set; }
 
-        public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
+        public IStatusItemHse<bool> CalibrationSensorStatus { get; protected set; }
 
         public override double PrintProgress { get; }
 
@@ -66,7 +67,7 @@ namespace Essentium3D.HAL.Builder.Models
 
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
-        public IStatusItem<LoggerState> LoggerState { get; protected set; }
+        public IStatusItemHse<LoggerState> LoggerState { get; protected set; }
 
         public Registers240 Registers240 { get; } = new Registers240();
 
@@ -81,7 +82,7 @@ namespace Essentium3D.HAL.Builder.Models
             throw new BaseNotImplementedException();
         }
 
-        
+
         public override void AbortAll()
         {
             IsAborted = true;
@@ -218,7 +219,7 @@ namespace Essentium3D.HAL.Builder.Models
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
         }
-        
+
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
@@ -247,11 +248,11 @@ namespace Essentium3D.HAL.Builder.Models
                 t.HozzleSafetyRelayClose.Set(false);
 
                 //send the hozzle CTE ratio to the user programs. 
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
-                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
+                Controller101.SetRegister(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
+                Controller101.SetRegister(t.Reg_HozzleCTE_Den.ToString(), t.Settings.Hozzle_CTE_Den);
 
 
-                Controller101.SetRegister<int>(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
+                Controller101.SetRegister(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
             });
 
             SoftwarePowerEnable();

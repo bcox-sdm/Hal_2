@@ -1,9 +1,7 @@
-﻿using Essentium3D.HAL.Builder.Settings;
-using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Algorithms.BedLeveling;
 using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 
@@ -19,8 +17,12 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse240.Settings;
+using Essentium3D.Hse280.Settings;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     /// <summary>
     /// Base single head implementation. 

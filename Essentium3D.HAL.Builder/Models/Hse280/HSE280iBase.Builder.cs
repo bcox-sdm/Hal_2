@@ -1,13 +1,16 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Settings;
-
+using Essentium3D.Hse.Models;
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse240.Settings;
+using Essentium3D.Hse280.Settings;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     /// <summary>
     /// Base single head implementation. 

@@ -1,13 +1,14 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse280.Settings;
+using Essentium3D.Hse.Models;
 using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Threading;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     public partial class Hse280iProduct
     {

@@ -1,12 +1,12 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
-
+﻿using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse280.Interfaces
 {
-    public interface ISyncAxesAlarms : IStatus, IAlarmHse
+    public interface ISyncAxesAlarmsHse280 : IStatusHse, IAlarmHse
     {
-        IStatusItem<bool> IsSynchronized { get; }
+        IStatusItemHse<bool> IsSynchronized { get; }
         HSE_AxisErrorCodes Z2_Errors { get; }
         HSE_AxisErrorCodes Z3_Errors { get; }
         List<HSE_AxisErrorCodes> AxisList { get; }

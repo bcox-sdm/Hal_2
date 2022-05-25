@@ -1,14 +1,16 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
 using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.HAL.Builder.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.HAL.Builder.Models;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public abstract class AgitoToolheadBase : IToolHeadHSE
     {
@@ -46,7 +48,7 @@ namespace Essentium3D.HAL.Builder.Models
         public Register Reg_TouchSample { get; internal set; }
         public Register Reg_StartTouchRoutine { get; internal set; }
         public Register Reg_TouchDone { get; internal set; }
-        public Register Reg_HozzleCTE_Num { get; set; } 
+        public Register Reg_HozzleCTE_Num { get; set; }
         public Register Reg_HozzleCTE_Den { get; set; }
         public Register Reg_RefTemp { get; set; }
         public int HozzleCTE_Num { get; set; }
@@ -57,9 +59,9 @@ namespace Essentium3D.HAL.Builder.Models
         public double MappingXStart { get; set; }
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
-        public IToolHeadSettings Settings { get; }
+        public IToolHeadSettingsHse Settings { get; }
 
-        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHeadSettings settings)
+        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, IToolHeadSettingsHse settings)
         {
             Settings = settings ?? throw new Exception($@"Settings cannot be null");
 

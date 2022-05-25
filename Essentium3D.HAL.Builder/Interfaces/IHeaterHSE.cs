@@ -1,6 +1,6 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
+﻿using Essentium3D.Hse.Enumerations;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IHeaterHSE
     {

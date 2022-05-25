@@ -1,6 +1,8 @@
-﻿namespace Essentium3D.HAL.Builder.Interfaces
+﻿using Essentium3D.Hse.Interfaces;
+
+namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IToolHead240Settings : IToolHeadSettings
+    public interface IToolHead240Settings : IToolHeadSettingsHse
     {
         double LoadToruqeThreshold { get; set; }
     }

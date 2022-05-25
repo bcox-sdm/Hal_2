@@ -2,7 +2,7 @@
 
 using System.Collections.Generic;
 using System.Reflection;
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public class RegisterFactory
     {

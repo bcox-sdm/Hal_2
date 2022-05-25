@@ -1,7 +1,6 @@
-﻿
-using System;
+﻿using System;
 
-namespace Essentium3D.HAL.Builder.Enumerations
+namespace Essentium3D.Hse280.Enumerations
 {
     [Flags]
     public enum FuseError

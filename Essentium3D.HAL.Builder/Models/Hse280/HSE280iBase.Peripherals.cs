@@ -1,30 +1,30 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Interfaces;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.HAL.Builder.Models;
 
-using System.Collections.Generic;
-
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     public partial class HSE280iBase
     {
         #region Peripheral Status
 
-        public IStatusItem<LoggerState> LoggerState { get; set; }
+        public IStatusItemHse<LoggerState> LoggerState { get; set; }
 
-        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; set; } = new IStatusItem<bool>[2];
+        public IStatusItemHse<bool>[] BuildVolumeLightsStatus { get; set; } = new IStatusItemHse<bool>[2];
 
-        public IStatusItem<bool> CalibrationSensorStatus { get; set; }
+        public IStatusItemHse<bool> CalibrationSensorStatus { get; set; }
 
-        public ISyncBedStatus SyncBedStatus { get; set; }
+        public ISyncBedStatusHse280 SyncBedStatus { get; set; }
 
-        public IStatusItem<bool> PressureSensorStatus { get; private set; }
+        public IStatusItemHse<bool> PressureSensorStatus { get; private set; }
 
-        public IStatusItem<bool> VacuumBedStatus { get; private set; }
+        public IStatusItemHse<bool> VacuumBedStatus { get; private set; }
 
         #endregion Peripheral Status
 
-        public ISyncAxesAlarms SyncAxesAlarms { get; set; }
+        public ISyncAxesAlarmsHse280 SyncAxesAlarms { get; set; }
 
         public void CreatePeripheralStatus()
         {

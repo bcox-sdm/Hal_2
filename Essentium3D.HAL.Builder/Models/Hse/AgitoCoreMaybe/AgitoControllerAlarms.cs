@@ -1,8 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
 
@@ -13,7 +12,7 @@ namespace Essentium3D.HAL.Builder.Models
         private readonly bool[] _userProgramsMask;
         private readonly Controller _controller;
         public string ID { get; }
-        public IStatusItem<ProgStat> ProgramStatus { get; private set; }
+        public IStatusItemHse<ProgStat> ProgramStatus { get; private set; }
         public HSE_ControllerErrorCodes ControllerErrorCode
         {
             get
@@ -35,12 +34,12 @@ namespace Essentium3D.HAL.Builder.Models
             _userProgramsMask = controller.InitialConfiguration.UserProgramsEnabled;
         }
 
-        public List<IStatusItemBase> CreateStatusList()
+        public List<IStatusItemBaseHse> CreateStatusList()
         {
 
             ProgramStatus = new AgitoStatusItem<ProgStat>(_controller.Messenger, "AProgStatAll", x => (ProgStat)x);
 
-            List<IStatusItemBase> statusItems = new List<IStatusItemBase>
+            List<IStatusItemBaseHse> statusItems = new List<IStatusItemBaseHse>
             {
                 ProgramStatus
             };

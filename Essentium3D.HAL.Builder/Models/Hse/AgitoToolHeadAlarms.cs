@@ -1,14 +1,14 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-
+using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
-    public class AgitoToolHeadAlarms : IToolHeadAlarms
+    public class AgitoToolHeadAlarms : IToolHeadAlarmsHse
     {
         public HSE_ToolHeadID ID => _toolHead.ID;
         public HSE_AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
@@ -25,7 +25,7 @@ namespace Essentium3D.HAL.Builder.Models
         public bool isAxisCriticalError => AxisList.Any(a => (a & HSE_AxisErrorCodes.CRITICAL_ERROR) != HSE_AxisErrorCodes.NO_ERROR);
         public bool isAxisNonCriticalError => AxisList.Any(a => (a & HSE_AxisErrorCodes.NON_CRITICAL_ERROR) != HSE_AxisErrorCodes.NO_ERROR);
 
-        public IStatusItem<bool> HozzleSafety { get; private set; }
+        public IStatusItemHse<bool> HozzleSafety { get; private set; }
 
         internal AgitoStatusItem<ConFlt> ConFltX { get; private set; }
         internal AgitoStatusItem<ConFlt> ConFltY { get; private set; }
@@ -41,21 +41,21 @@ namespace Essentium3D.HAL.Builder.Models
         public AgitoStatusItem<HWProtectBits> HWProtectBitsH { get; private set; }
 
 
-        public IStatusItem<StatReg> StatRegX { get; private set; }
-        public IStatusItem<StatReg> StatRegY { get; private set; }
-        public IStatusItem<StatReg> StatRegZ { get; private set; }
-        public IStatusItem<StatReg> StatRegE { get; private set; }
-        public IStatusItem<StatReg> StatRegH { get; private set; }
+        public IStatusItemHse<StatReg> StatRegX { get; private set; }
+        public IStatusItemHse<StatReg> StatRegY { get; private set; }
+        public IStatusItemHse<StatReg> StatRegZ { get; private set; }
+        public IStatusItemHse<StatReg> StatRegE { get; private set; }
+        public IStatusItemHse<StatReg> StatRegH { get; private set; }
 
 
 
-        public IStatusItem<CiStatus_1> CiStatus_1_X { get; private set; }
-        public IStatusItem<CiStatus_1> CiStatus_1_Y { get; private set; }
-        public IStatusItem<CiStatus_1> CiStatus_1_Z { get; private set; }
-        public IStatusItem<CiStatus_1> CiStatus_1_E { get; private set; }
-        public IStatusItem<CiStatus_1> CiStatus_1_H { get; private set; }
+        public IStatusItemHse<CiStatus_1> CiStatus_1_X { get; private set; }
+        public IStatusItemHse<CiStatus_1> CiStatus_1_Y { get; private set; }
+        public IStatusItemHse<CiStatus_1> CiStatus_1_Z { get; private set; }
+        public IStatusItemHse<CiStatus_1> CiStatus_1_E { get; private set; }
+        public IStatusItemHse<CiStatus_1> CiStatus_1_H { get; private set; }
 
-        public IStatusItem<int> JammingCounter { get; private set; }
+        public IStatusItemHse<int> JammingCounter { get; private set; }
 
         internal bool _jamCounterActivated = false;
 
@@ -106,11 +106,11 @@ namespace Essentium3D.HAL.Builder.Models
             JammingCounter = new AgitoStatusItem<int>(_toolHead._extruder, _toolHead._extruder.JamDetectionCounter.Mnemonic, x => x);
         }
 
-        public List<IStatusItemBase> CreateStatusList()
+        public List<IStatusItemBaseHse> CreateStatusList()
         {
 
 
-            List<IStatusItemBase> statusItems = new List<IStatusItemBase>
+            List<IStatusItemBaseHse> statusItems = new List<IStatusItemBaseHse>
             {
                 ConFltX,
                 ConFltY,

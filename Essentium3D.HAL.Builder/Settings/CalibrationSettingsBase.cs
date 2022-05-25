@@ -1,10 +1,10 @@
-﻿using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 
 using System;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse.Settings
 {
     public abstract class CalibrationSettingsBase<T> : HseSerializableSettings<T>, ICalibrationSettingsHse where T : class, ISerializableSettings, new()
     {

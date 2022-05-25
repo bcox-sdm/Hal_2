@@ -1,15 +1,14 @@
-﻿using Essentium3D.HAL.Builder.Settings;
-
+﻿using Essentium3D.Hse.Settings;
 using System.Collections.Generic;
 
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     /// <summary>
     /// The absolute most basic/fundamental parameters common to all machines. 
     /// </summary>
-    public interface IProductBase
+    public interface IProductBaseHse
     {
         /// <summary>
         /// Returns true if any of the axis is in motion

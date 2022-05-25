@@ -5,11 +5,11 @@ using Newtonsoft.Json;
 
 using System.IO;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public class MessagingFactory
     {
-        public static MessagingFactory Instance { get;  } = new MessagingFactory();
+        public static MessagingFactory Instance { get; } = new MessagingFactory();
 
         private MessagingFactory()
         {

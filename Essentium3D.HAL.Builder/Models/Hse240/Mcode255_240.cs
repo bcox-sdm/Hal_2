@@ -1,7 +1,7 @@
-﻿
+﻿using Essentium3D.Hse.Models;
 using System;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse240.Models
 {
     /// <summary>
     /// Sets Flash Fuse power.

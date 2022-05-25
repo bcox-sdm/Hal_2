@@ -1,14 +1,14 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Models;
 
 // JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     /// <summary>
     /// Higher-level parameters of each machine. Still common to all machines. 
     /// </summary>
-    public interface IProduct : IProductBase, IMachineStatus // JJF -- Change IMachineStatus from is a to has a in IProduct[Extended]
+    public interface IProductHse : IProductBaseHse, IMachineStatusHse // JJF -- Change IMachineStatus from is a to has a in IProduct[Extended]
     {
         /// <summary>
         /// BedMapResultsType

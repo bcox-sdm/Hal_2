@@ -1,7 +1,8 @@
-﻿using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Settings;
+﻿using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Settings;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse280.Models
 {
     public sealed class ConversionState280 : ConversionStateBase
     {

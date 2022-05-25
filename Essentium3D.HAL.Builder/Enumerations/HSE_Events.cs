@@ -1,7 +1,6 @@
-﻿
-using System;
+﻿using System;
 
-namespace Essentium3D.HAL.Builder.Enumerations
+namespace Essentium3D.Hse.Enumerations
 {
     /// <summary>
     /// Contains the common errors of an HSE

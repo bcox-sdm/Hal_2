@@ -1,6 +1,6 @@
 ﻿using Essentium3D.Support.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface ICalibrationSensorHse
     {
@@ -13,7 +13,7 @@ namespace Essentium3D.HAL.Builder.Interfaces
         /// <summary>
         /// Monitoring variable
         /// </summary>
-        IStatusItem<bool> CalibrationSensorStatus { get; }
+        IStatusItemHse<bool> CalibrationSensorStatus { get; }
 
     }
 }

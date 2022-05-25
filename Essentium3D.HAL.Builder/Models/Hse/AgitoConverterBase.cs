@@ -3,8 +3,8 @@ using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Gnode;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Settings;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +12,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Threading.Tasks.Dataflow;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     public abstract class AgitoConverterBase
     {
@@ -60,7 +60,7 @@ namespace Essentium3D.HAL.Builder.Models
                 foreach (IToolHeadHSE toolHead in ToolHeads)
                 {
                     // AlexiE - This is a patch and needs a larger refactoring
-                    if(toolHead.ID == 0)
+                    if (toolHead.ID == 0)
                     {
                         axis = (Axis)toolHead.X;
                         auxMoves.Add(new AxisMove() { Port = axis.PortId, TargetPosition = axis.ConvertToCounts(axis.JumpVelocity) });

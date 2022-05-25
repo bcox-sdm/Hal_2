@@ -1,4 +1,6 @@
-﻿namespace Essentium3D.HAL.Builder.Models
+﻿using Essentium3D.HAL.Builder.Models;
+
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Sets bed temp and waits until it reaches temp

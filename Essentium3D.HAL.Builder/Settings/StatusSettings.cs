@@ -1,9 +1,9 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Models;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse.Settings
 {
 
-    public class StatusSettings1 : HseSerializableSettings<StatusSettings1>
+    public class StatusSettings : HseSerializableSettings<StatusSettings>
     {
         public virtual int StatusRefreshPeriod { get; set; } = 500;
     }

@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.HAL.Builder.Enumerations
+﻿namespace Essentium3D.Hse240.Enumerations
 {
     public enum ToolHeadMode240
     {

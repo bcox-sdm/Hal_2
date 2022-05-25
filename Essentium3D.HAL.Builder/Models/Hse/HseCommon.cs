@@ -1,10 +1,9 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Enumerations;
-
+using Essentium3D.Hse.Enumerations;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Use for methods that are common to multiple machines but not necessary for representing a generic FDM machine

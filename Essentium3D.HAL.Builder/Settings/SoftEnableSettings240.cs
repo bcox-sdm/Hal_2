@@ -1,6 +1,6 @@
-﻿using Essentium3D.HAL.Builder.Models;
+﻿using Essentium3D.Hse.Models;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse240.Settings
 {
     public class SoftEnableSettings240 : HseSerializableSettings<SoftEnableSettings240>
     {

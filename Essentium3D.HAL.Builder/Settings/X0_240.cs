@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Hse.Settings;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse240.Settings
 {
     public class X0_240 : AxisSettingsBase<X0_240> // AxisConfiguration
     {

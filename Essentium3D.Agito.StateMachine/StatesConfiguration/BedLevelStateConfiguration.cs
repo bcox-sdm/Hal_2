@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
 using System;
 using System.Collections.Generic;
@@ -11,6 +10,9 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
