@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
@@ -40,6 +40,15 @@
 
   <ItemGroup>
     <Folder Include="Controllers\" />
+    <Folder Include="Enumerations\" />
+    <Folder Include="Extensions\" />
+    <Folder Include="Hse240\Controllers\" />
+    <Folder Include="Hse240\Data\" />
+    <Folder Include="Hse240\Extensions\" />
+    <Folder Include="Hse280\Controllers\" />
+    <Folder Include="Hse280\Data\" />
+    <Folder Include="Hse280\Extensions\" />
+    <Folder Include="HSE\Controllers\" />
   </ItemGroup>
 
 </Project>
