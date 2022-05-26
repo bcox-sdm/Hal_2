@@ -1698,11 +1698,16 @@ namespace Essentium3D.AgitoHMI
             //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
-                Feeder activeCanister;
+                var activeCanister = default(Feeder);
+
                 if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
+                {
                     activeCanister = Feeder.ONE;
+                }
                 else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
+                {
                     activeCanister = Feeder.TWO;
+                }
                 else
                 {
                     Logger.WriteLine("No loaded filament in T0 head.");

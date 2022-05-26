@@ -47,6 +47,7 @@ namespace Essentium3D.HAL.Builder.Models
             JsonConverterSettings = new JsonSerializerSettings()
             {
                 Converters = new JsonConverter[] { new StringEnumConverter(), },
+                ObjectCreationHandling = ObjectCreationHandling.Replace,
                 MissingMemberHandling = MissingMemberHandling.Error,
                 TypeNameHandling = TypeNameHandling.None,
             };

@@ -3422,28 +3422,38 @@ namespace Essentium3D.HAL.Builder.Models
 
         public void InitializeClearCoreSetting()
         {
-            int i = 0;
+            var canisterMaterialList = AutoFilamentFeederSettings.FeederMaterials;
+            var canisterFeederStates = AutoFilamentFeederSettings.FeederStates;
 
-            foreach (var feederState in AutoFilamentFeederSettings.FeederStates)
+            for (var i = 0; i < canisterMaterialList.Count; i++)
             {
-                var material = AutoFilamentFeederSettings.FeederMaterials[i];
+                var material = canisterMaterialList[i];
+                var state = canisterFeederStates[i];
 
-                if (feederState == FeederState.PrintReady)
+                switch (state)
                 {
-                    SetFeederTorque(material, MaterialKeys.PRINTTORQUE);
+                    case FeederState.PrintReady:
+                        {
+                            SetFeederTorque(material, MaterialKeys.PRINTTORQUE);
+                            continue;
+                        }
+                    case FeederState.Preloaded:
+                        {
+                            SetFeederTorque(material, MaterialKeys.LOADUNLOADTORQUE);
+                            continue;
+                        }
+                    case FeederState.NotLoaded:
+                        {
+                            SetFeederTorque(material, MaterialKeys.PRELOADTORQUE);
+                            continue;
+                        }
+                    default:
+                        {
+                            // Ignore? 
+                            break;
+                        }
                 }
-                else if (feederState == FeederState.NotLoaded)
-                {
-                    SetFeederTorque(material, MaterialKeys.PRELOADTORQUE);
-                }
-                else if (feederState == FeederState.Preloaded)
-                {
-                    SetFeederTorque(material, MaterialKeys.LOADUNLOADTORQUE);
-                }
-
-                i++;
             }
-            
         }
 
         public void SetFeederTorque(string material, MaterialKeys torqueType)
@@ -3593,6 +3603,7 @@ namespace Essentium3D.HAL.Builder.Models
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight2, lightsChecked, 1);
             Logger.WriteLine($"Build Volume Lights {state}");
         }
+
         #endregion Other
 
         #endregion Public
