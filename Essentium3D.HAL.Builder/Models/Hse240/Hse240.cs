@@ -3420,39 +3420,26 @@ namespace Essentium3D.HAL.Builder.Models
             SendMessagetoClearCore("JogDownClick");
         }
 
-        public void InitializeClearCoreSetting()
+        public MaterialKeys FindFeederTorqueType(FeederState feederState)
         {
-            var canisterMaterialList = AutoFilamentFeederSettings.FeederMaterials;
-            var canisterFeederStates = AutoFilamentFeederSettings.FeederStates;
-
-            for (var i = 0; i < canisterMaterialList.Count; i++)
+            switch (feederState)
             {
-                var material = canisterMaterialList[i];
-                var state = canisterFeederStates[i];
-
-                switch (state)
-                {
-                    case FeederState.PrintReady:
-                        {
-                            SetFeederTorque(material, MaterialKeys.PRINTTORQUE);
-                            continue;
-                        }
-                    case FeederState.Preloaded:
-                        {
-                            SetFeederTorque(material, MaterialKeys.LOADUNLOADTORQUE);
-                            continue;
-                        }
-                    case FeederState.NotLoaded:
-                        {
-                            SetFeederTorque(material, MaterialKeys.PRELOADTORQUE);
-                            continue;
-                        }
-                    default:
-                        {
-                            // Ignore? 
-                            break;
-                        }
-                }
+                case FeederState.PrintReady:
+                    {
+                        return MaterialKeys.PRINTTORQUE;
+                    }
+                case FeederState.Preloaded:
+                    {
+                        return MaterialKeys.LOADUNLOADTORQUE;
+                    }
+                case FeederState.NotLoaded:
+                    {
+                        return MaterialKeys.PRELOADTORQUE;
+                    }
+                default:
+                    {
+                        return MaterialKeys.LOADTEMP;
+                    }
             }
         }
 

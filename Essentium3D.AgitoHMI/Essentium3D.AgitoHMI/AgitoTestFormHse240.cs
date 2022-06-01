@@ -243,25 +243,45 @@ namespace Essentium3D.AgitoHMI
 
         private void cbMaterial1_SelectedIndexChanged(object sender, EventArgs e)
         {
+            var canisterMaterial = (string)cbMaterial1.SelectedItem;
+            var feederState = _product.AutoFilamentFeederSettings.FeederStates[0];
+            var torqueType = _product.FindFeederTorqueType(feederState);
+
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
+            _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial2_SelectedIndexChanged(object sender, EventArgs e)
         {
+            var canisterMaterial = (string)cbMaterial2.SelectedItem;
+            var feederState = _product.AutoFilamentFeederSettings.FeederStates[1];
+            var torqueType = _product.FindFeederTorqueType(feederState);
+
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
+            _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial3_SelectedIndexChanged(object sender, EventArgs e)
         {
+            var canisterMaterial = (string)cbMaterial3.SelectedItem;
+            var feederState = _product.AutoFilamentFeederSettings.FeederStates[2];
+            var torqueType = _product.FindFeederTorqueType(feederState);
+
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
+            _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
 
         private void cbMaterial4_SelectedIndexChanged(object sender, EventArgs e)
         {
+            var canisterMaterial = (string)cbMaterial4.SelectedItem;
+            var feederState = _product.AutoFilamentFeederSettings.FeederStates[3];
+            var torqueType = _product.FindFeederTorqueType(feederState);
+
             _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
+            _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
 
@@ -356,7 +376,6 @@ namespace Essentium3D.AgitoHMI
                 }
 
                 _product.InitializeFanAndLights();
-                _product.InitializeClearCoreSetting();
 
                 connected = true;
 
