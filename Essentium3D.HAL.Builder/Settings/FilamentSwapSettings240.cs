@@ -14,13 +14,13 @@ namespace Essentium3D.HAL.Builder.Settings
             {
                 // [Material] = { LOADTEMP, UNLOADTEMP, PURGETEMP, LOADUNLOADTORQUE, PRINTTORQUE, PRELOADTORQUE }
 
-                ["None"] = new double[] { 100, 100, 100, 7.5, 5.5, 7.5 },
-                ["TPU"] = new double[] { 250, 260, 260, 7.5, 5.5, 7.5 },
-                ["PCTG"] = new double[] { 270, 280, 280, 7.5, 5.5, 7.5 },
-                ["HTN"] = new double[] { 300, 320, 330, 7.5, 5.5, 7.5 },
-                ["HTNCF"] = new double[] { 260, 285, 300, 7.5, 5.5, 7.5 },
-                ["S10"] = new double[] { 245, 245, 245, 7.5, 5.5, 7.5 },
-                ["ULTEM"] = new double[] { 360, 370, 370, 7.5, 5.5, 7.5 }
+                ["None"] = new double[] { 100, 100, 100, 80, 70, 60 },
+                ["TPU"] = new double[] { 250, 260, 260, 80, 70, 60 },
+                ["PCTG"] = new double[] { 270, 280, 280, 80, 70, 60 },
+                ["HTN"] = new double[] { 300, 320, 330, 80, 70, 60 },
+                ["HTNCF"] = new double[] { 260, 285, 300, 80, 70, 60 },
+                ["S10"] = new double[] { 245, 245, 245, 80, 70, 60 },
+                ["ULTEM"] = new double[] { 360, 370, 370, 80, 70, 60 }
             };
         }
     }
