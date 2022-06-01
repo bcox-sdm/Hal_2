@@ -25,7 +25,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj" />
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj" />
+    <ProjectReference Include="..\Essentium3D.Hse240\Essentium3D.Hse240.csproj" />
+    <ProjectReference Include="..\Essentium3D.Hse280\Essentium3D.Hse280.csproj" />
+    <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
   </ItemGroup>
 
 </Project>

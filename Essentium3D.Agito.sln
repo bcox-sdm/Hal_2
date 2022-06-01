@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.31424.327
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.32014.148
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.Domain", "Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj", "{592CF0AB-4204-403A-B78D-DC939BC0EE2C}"
 EndProject
@@ -14,7 +14,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.StateMach
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Agito.Core", "Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj", "{6323F103-2B31-4515-BEE2-A13A28BF70B3}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.HAL.Builder", "Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.HAL", "Essentium3D.HAL.Builder\Essentium3D.HAL.csproj", "{46EAEE6B-3F1F-4599-A473-BE49814FB030}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.Algorithms.BedLeveling", "Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj", "{54F5841B-5C83-432D-9962-FA9EE87163AC}"
 EndProject

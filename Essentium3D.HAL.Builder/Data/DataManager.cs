@@ -1,7 +1,4 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.Hse.Models;
-using Essentium3D.Hse240.Models;
-using Essentium3D.Hse280.Models;
 using System;
 using System.Collections.Generic;
 

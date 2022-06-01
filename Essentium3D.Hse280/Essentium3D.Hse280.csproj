@@ -31,6 +31,18 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Gnode, Version=1.3.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -41,17 +53,106 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Class1.cs" />
+    <Compile Include="Enumerations\HighVoltageFuseError280.cs" />
+    <Compile Include="Interfaces\IHse280.cs" />
+    <Compile Include="Interfaces\IHse280Peripherals.cs" />
+    <Compile Include="Interfaces\ISyncAxesAlarmsHse280.cs" />
+    <Compile Include="Interfaces\ISyncBedStatusHse280.cs" />
+    <Compile Include="Interfaces\ISynchronizedBedHse280.cs" />
+    <Compile Include="Interfaces\IToolHead280Settings.cs" />
+    <Compile Include="Models\AgitoCNCStatus280.cs" />
+    <Compile Include="Models\AgitoConverter_280.cs" />
+    <Compile Include="Models\AgitoSyncAxesAlarms280.cs" />
+    <Compile Include="Models\AgitoSyncBedStatus280.cs" />
+    <Compile Include="Models\AgitoToolhead280.cs" />
+    <Compile Include="Models\Controller101_Registers280_DEPRICATED.cs" />
+    <Compile Include="Models\Controller103_Registers280_DEPRICATED.cs" />
+    <Compile Include="Models\ConversionState280.cs" />
+    <Compile Include="Models\Gcode12_280.cs" />
+    <Compile Include="Models\Gcode1_280.cs" />
+    <Compile Include="Models\Gcode27_280.cs" />
+    <Compile Include="Models\GcodeSegmentStreamer_280.cs" />
+    <Compile Include="Models\Hse280i.Builder.cs" />
+    <Compile Include="Models\Hse280i.cs" />
+    <Compile Include="Models\Hse280i.Methods.cs" />
+    <Compile Include="Models\Hse280i.Properties.cs" />
+    <Compile Include="Models\Hse280i.Segments.cs" />
+    <Compile Include="Models\HSE280iBase.Builder.cs" />
+    <Compile Include="Models\HSE280iBase.Calibrations.cs" />
+    <Compile Include="Models\HSE280iBase.CNC.cs" />
+    <Compile Include="Models\HSE280iBase.cs" />
+    <Compile Include="Models\HSE280iBase.Methods.cs" />
+    <Compile Include="Models\HSE280iBase.Peripherals.cs" />
+    <Compile Include="Models\HSE280iBase.Properties.cs" />
+    <Compile Include="Models\HSEFileNames280.cs" />
+    <Compile Include="Models\HSEFilePaths280.cs" />
+    <Compile Include="Models\HSEVersions280.cs" />
+    <Compile Include="Models\Mcode255_280.cs" />
+    <Compile Include="Models\Registers280.cs" />
+    <Compile Include="Models\Tcode0_280.cs" />
+    <Compile Include="Models\Tcode1_280.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Settings\BeastModeSettings280.cs" />
+    <Compile Include="Settings\BedLevelPointsSettings280.cs" />
+    <Compile Include="Settings\BedMapSettings280.cs" />
+    <Compile Include="Settings\BedSettings280.cs" />
+    <Compile Include="Settings\BuildVolumeLightSettings280.cs" />
+    <Compile Include="Settings\CalibrationSensorSettings280.cs" />
+    <Compile Include="Settings\CalibrationSettings280.cs" />
+    <Compile Include="Settings\CncSettings280.cs" />
+    <Compile Include="Settings\DryerFanSettings280.cs" />
+    <Compile Include="Settings\E0_280.cs" />
+    <Compile Include="Settings\E1_280.cs" />
+    <Compile Include="Settings\EventSettings280.cs" />
+    <Compile Include="Settings\H0_280.cs" />
+    <Compile Include="Settings\H1_280.cs" />
+    <Compile Include="Settings\SyncBedSettings280.cs" />
+    <Compile Include="Settings\ToolHead280T0Settings.cs" />
+    <Compile Include="Settings\ToolHead280T1Settings.cs" />
+    <Compile Include="Settings\UserSettings280.cs" />
+    <Compile Include="Settings\VacuumBedSettings280.cs" />
+    <Compile Include="Settings\X0_280.cs" />
+    <Compile Include="Settings\X1_280.cs" />
+    <Compile Include="Settings\Y0_280.cs" />
+    <Compile Include="Settings\Y1_280.cs" />
+    <Compile Include="Settings\Z1_280.cs" />
+    <Compile Include="Settings\Z2_280.cs" />
+    <Compile Include="Settings\Z3_280.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Controllers\" />
     <Folder Include="Data\" />
-    <Folder Include="Enumerations\" />
     <Folder Include="Extensions\" />
-    <Folder Include="Interfaces\" />
-    <Folder Include="Models\" />
-    <Folder Include="Settings\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
+      <Project>{e7f83692-477e-4cd0-86c0-eda223495a59}</Project>
+      <Name>Essentium3D.Agito.Core.Segments</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
+      <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
+      <Name>Essentium3D.Agito.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
+      <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
+      <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
+      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
+      <Name>Essentium3D.HAL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj">
+      <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>
+      <Name>Essentium3D.Hse</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj">
+      <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
+      <Name>Essentium3D.Support</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

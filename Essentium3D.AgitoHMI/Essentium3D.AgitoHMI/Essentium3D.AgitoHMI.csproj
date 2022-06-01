@@ -234,9 +234,9 @@
       <Project>{F29BC2A5-5274-4FCC-93C8-C42B007243C7}</Project>
       <Name>Essentium3D.Agito.ErrorHandler</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.Builder.csproj">
+    <ProjectReference Include="..\..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
       <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
-      <Name>Essentium3D.HAL.Builder</Name>
+      <Name>Essentium3D.HAL</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
