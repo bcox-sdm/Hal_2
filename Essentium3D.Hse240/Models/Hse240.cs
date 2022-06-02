@@ -933,9 +933,9 @@ namespace Essentium3D.Hse240.Models
 
             if (toolHead == 0)
             {
-                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_1, (int)_currentToolhead.Z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_2, (int)_currentToolhead.Z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_3, (int)_currentToolhead.Z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP0_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
                 Controller101.SetRegister(Registers240.Controller101.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos);
                 Controller101.SetRegister(Registers240.Controller101.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
@@ -956,9 +956,9 @@ namespace Essentium3D.Hse240.Models
             }
             else if (toolHead == 1)
             {
-                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_1, (int)_currentToolhead.Z.ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_2, (int)_currentToolhead.Z.ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_3, (int)_currentToolhead.Z.ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister(Registers240.Controller101.MAP1_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
                 Controller101.SetRegister(Registers240.Controller101.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos);
                 Controller101.SetRegister(Registers240.Controller101.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
