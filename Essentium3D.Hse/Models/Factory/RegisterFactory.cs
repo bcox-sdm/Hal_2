@@ -1,5 +1,4 @@
 ﻿using Essentium3D.Agito.Domain;
-
 using System.Collections.Generic;
 using System.Reflection;
 namespace Essentium3D.Hse.Models

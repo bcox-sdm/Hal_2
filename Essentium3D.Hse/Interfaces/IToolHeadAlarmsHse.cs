@@ -1,5 +1,4 @@
-﻿using Essentium3D.HAL.Enumerations;
-using Essentium3D.Hse.Enumerations;
+﻿using Essentium3D.Hse.Enumerations;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Interfaces

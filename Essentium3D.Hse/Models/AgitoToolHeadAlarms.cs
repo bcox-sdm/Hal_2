@@ -1,7 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Enumerations;
-using Essentium3D.HAL.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
@@ -92,19 +90,19 @@ namespace Essentium3D.Hse.Models
 
             HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0);
 
-            StatRegX = new AgitoStatusItem<StatReg>(_toolHead._x, "StatReg", x => (StatReg)x);
-            StatRegY = new AgitoStatusItem<StatReg>(_toolHead._y, "StatReg", x => (StatReg)x);
-            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead._z, "StatReg", x => (StatReg)x);
-            StatRegE = new AgitoStatusItem<StatReg>(_toolHead._extruder, "StatReg", x => (StatReg)x);
-            StatRegH = new AgitoStatusItem<StatReg>(_toolHead._heater, "StatReg", x => (StatReg)x);
+            StatRegX = new AgitoStatusItem<StatReg>(_toolHead.X as AgitoMainAxis, "StatReg", x => (StatReg)x);
+            StatRegY = new AgitoStatusItem<StatReg>(_toolHead.Y as AgitoMainAxis, "StatReg", x => (StatReg)x);
+            StatRegZ = new AgitoStatusItem<StatReg>(_toolHead.Z as AgitoMainAxis, "StatReg", x => (StatReg)x);
+            StatRegE = new AgitoStatusItem<StatReg>(_toolHead.Extruder as AgitoExtruder, "StatReg", x => (StatReg)x);
+            StatRegH = new AgitoStatusItem<StatReg>(_toolHead.Heater as AgitoHeater, "StatReg", x => (StatReg)x);
 
-            CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead._x, "CIStatus[1]", x => (CiStatus_1)x);
-            CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead._y, "CIStatus[1]", x => (CiStatus_1)x);
-            CiStatus_1_Z = new AgitoStatusItem<CiStatus_1>(_toolHead._z, "CIStatus[1]", x => (CiStatus_1)x);
-            CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead._extruder, "CIStatus[1]", x => (CiStatus_1)x);
-            CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead._heater, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_X = new AgitoStatusItem<CiStatus_1>(_toolHead.X as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_Y = new AgitoStatusItem<CiStatus_1>(_toolHead.Y as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_Z = new AgitoStatusItem<CiStatus_1>(_toolHead.Z as AgitoMainAxis, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_E = new AgitoStatusItem<CiStatus_1>(_toolHead.Extruder as AgitoExtruder, "CIStatus[1]", x => (CiStatus_1)x);
+            CiStatus_1_H = new AgitoStatusItem<CiStatus_1>(_toolHead.Heater as AgitoHeater, "CIStatus[1]", x => (CiStatus_1)x);
 
-            JammingCounter = new AgitoStatusItem<int>(_toolHead._extruder, _toolHead._extruder.JamDetectionCounter.Mnemonic, x => x);
+            JammingCounter = new AgitoStatusItem<int>(_toolHead.Extruder as AgitoExtruder, (_toolHead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x);
         }
 
         public List<IStatusItemBaseHse> CreateStatusList()

@@ -24,5 +24,7 @@ namespace Essentium3D.Hse.Interfaces
 
         void Reset();
         void ClearErrors();
+        int ConvertToCounts(double userUnits);
+        double ConvertToUserUnits(int counts);
     }
 }

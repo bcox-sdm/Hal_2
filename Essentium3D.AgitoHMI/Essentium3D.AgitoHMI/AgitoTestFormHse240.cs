@@ -19,13 +19,13 @@ using System.Net;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Models;
+using Essentium3D.HAL.Data;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -1713,11 +1713,11 @@ namespace Essentium3D.AgitoHMI
             //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
-                Feeder activeCanister;
-                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
-                    activeCanister = Feeder.ONE;
-                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
-                    activeCanister = Feeder.TWO;
+                Feeder240 activeCanister;
+                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder240.ONE] == FeederState240.PrintReady)
+                    activeCanister = Feeder240.ONE;
+                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder240.TWO] == FeederState240.PrintReady)
+                    activeCanister = Feeder240.TWO;
                 else
                 {
                     Logger.WriteLine("No loaded filament in T0 head.");

@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Data
+namespace Essentium3D.HAL.Data
 {
     public class DataManager
     {

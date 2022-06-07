@@ -1,15 +1,15 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Support.Interfaces;
 
-namespace Essentium3D.HAL.Models
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Classed used to encapsulate the functionality of a digital output
     /// </summary>
     public class DigitalOutput : IDigitalOutput
     {
-        internal Axis Axis;
-        internal int OutputNum;
+        public Axis Axis { get; set; }
+        public int OutputNum { get; set; }
 
         /// <summary>
         /// Ctor for Digital Output requires an Axis and an output number

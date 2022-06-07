@@ -1,7 +1,7 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Enumerations;
+using Essentium3D.Hse.Enumerations;
 
-namespace Essentium3D.HAL.Models
+namespace Essentium3D.Hse.Models
 {
     public static class AgitoErrorMapper
     {
@@ -125,7 +125,7 @@ namespace Essentium3D.HAL.Models
             return resultCode;
         }
 
-        internal static AxisErrorCodes CIStatus_1ToHSEAxisErrors(CiStatus_1 ciStatus)
+        public static AxisErrorCodes CIStatus_1ToHSEAxisErrors(CiStatus_1 ciStatus)
         {
             return ciStatus != CiStatus_1.CONNECTED ? AxisErrorCodes.CONNECTION_ERROR : AxisErrorCodes.NO_ERROR;
         }

@@ -133,7 +133,7 @@ namespace Essentium3D.Hse.Models
 
             WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-            int wipeFeedrateCounts = tools[0]._x.ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
+            int wipeFeedrateCounts = tools[0].X.ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
 
             for (int i = 0; i < tools[0].WipeMoves[(WipeOptions)wipeID].Count; ++i)
             {

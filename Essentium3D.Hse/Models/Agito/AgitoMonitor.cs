@@ -5,9 +5,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Timers;
-using Essentium3D.Support.Interfaces;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hse.Interfaces;
 
-namespace Essentium3D.HAL.Models
+namespace Essentium3D.Hse.Models
 {
     public class AgitoMonitor : IMonitorHse
     {
@@ -20,8 +21,8 @@ namespace Essentium3D.HAL.Models
         private bool _Stopped;
 
         // Bulk Message variables
-        internal readonly List<Messenger> _messengers;
-        internal List<IStatusItemBaseHse> agitoStatusItems = new List<IStatusItemBaseHse>();
+        public readonly List<Messenger> _messengers;
+        public List<IStatusItemBaseHse> agitoStatusItems = new List<IStatusItemBaseHse>();
         List<List<IStatusItemBaseHse>> _messengersItemsList = new List<List<IStatusItemBaseHse>>();
         List<string> _BulkMessageList = new List<string>();
 

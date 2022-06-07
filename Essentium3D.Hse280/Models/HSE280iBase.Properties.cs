@@ -80,6 +80,7 @@ namespace Essentium3D.Hse280.Models
         #region Feature Parameters
 
         public CalibrationSettings280 CalibrationParameters { get; set; }
+        public BeastModeSettings280 BeastModeSettings { get; set; }
 
         public BedLevelPointSettings280 BedLevelPoints { get; set; }
 

@@ -31,8 +31,8 @@ namespace Essentium3D.Hse240.Models
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 var offsets = toolHead.Offsets;
-                var xAxis = toolHead._x;
-                var yAxis = toolHead._y;
+                var xAxis = toolHead.X;
+                var yAxis = toolHead.Y;
 
                 // For Independent Z Axis
                 // Axis zAxis = zAxis = toolHead.Z;
@@ -45,11 +45,11 @@ namespace Essentium3D.Hse240.Models
 
                 if (node.Arguments.ContainsKey('X'))
                 {
-                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xPosition) });
+                    axis.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(xPosition) });
                 }
                 if (node.Arguments.ContainsKey('Y'))
                 {
-                    axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
+                    axis.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(node.Y + offsets[1]) });
                 }
 
                 if (node.Arguments.ContainsKey('Z'))  //Assuming we only have Z only motions
@@ -115,7 +115,7 @@ namespace Essentium3D.Hse240.Models
                     {
 
                         double eRatio = node.ERatio * feedRateFactor;
-                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * xAxis.UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
+                        gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
                     }
                 }
                 else
@@ -133,7 +133,7 @@ namespace Essentium3D.Hse240.Models
             {
 
                 //For XY Vector Parameters Conversions
-                int pathVectorUnitsToCounts(double x) => toolHeads[0]._x.ConvertToCounts(x);
+                int pathVectorUnitsToCounts(double x) => toolHeads[0].X.ConvertToCounts(x);
 
                 if (conversionState.IsLastZMotion) //Check if last is Z Motion
                 {

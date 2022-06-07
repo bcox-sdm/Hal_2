@@ -37,14 +37,31 @@
     <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
     </Reference>
+    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.1.55.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Framework.ModelLibrary.0.1.55\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
+    </Reference>
     <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
     </Reference>
     <Reference Include="Essentium3D.Gnode, Version=1.3.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
     </Reference>
+    <Reference Include="MathNet.Numerics, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\MathNet.Numerics.5.0.0\lib\net461\MathNet.Numerics.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.4.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -94,6 +111,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Settings\BeastModeSettings280.cs" />
     <Compile Include="Settings\BedLevelPointsSettings280.cs" />
+    <Compile Include="Settings\BedMapResultSettings280.cs" />
     <Compile Include="Settings\BedMapSettings280.cs" />
     <Compile Include="Settings\BedSettings280.cs" />
     <Compile Include="Settings\BuildVolumeLightSettings280.cs" />
@@ -136,6 +154,10 @@
     <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
       <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
       <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Algorithms.BedLeveling\Essentium3D.Algorithms.BedLeveling.csproj">
+      <Project>{54f5841b-5c83-432d-9962-fa9ee87163ac}</Project>
+      <Name>Essentium3D.Algorithms.BedLeveling</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
       <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>

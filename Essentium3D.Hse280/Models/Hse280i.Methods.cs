@@ -3,9 +3,7 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse280.Settings;
 using Essentium3D.Hse.Models;
-using Newtonsoft.Json;
 using System;
-using System.IO;
 using System.Threading;
 
 namespace Essentium3D.Hse280.Models
@@ -277,8 +275,8 @@ namespace Essentium3D.Hse280.Models
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
             ZSpeed = UserSettings.ZSpeed;
             MoveToPoint(
-                _currentToolhead._x.HomePosition,
-                _currentToolhead._y.HomePosition,
+                _currentToolhead.X.HomePosition,
+                _currentToolhead.Y.HomePosition,
                 BedMapSettings.SafeDistance, false);
 
             while (_currentToolhead.IsInMotion)
@@ -333,8 +331,8 @@ namespace Essentium3D.Hse280.Models
             ActiveToolHeadId = toolHead == 0 ? 1 : 0;
             ZSpeed = UserSettings.ZSpeed;
             MoveToPoint(
-                _currentToolhead._x.HomePosition,
-                _currentToolhead._y.HomePosition,
+                _currentToolhead.X.HomePosition,
+                _currentToolhead.Y.HomePosition,
                 BedMapSettings.SafeDistance, false);
 
             while (_currentToolhead.IsInMotion)

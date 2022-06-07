@@ -4,7 +4,6 @@ using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
-using Essentium3D.HAL.Models;
 
 namespace Essentium3D.Hse.Models
 {

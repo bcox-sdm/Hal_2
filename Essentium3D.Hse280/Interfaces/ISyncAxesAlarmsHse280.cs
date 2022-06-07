@@ -1,4 +1,4 @@
-﻿using Essentium3D.HAL.Enumerations;
+﻿using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System.Collections.Generic;
 

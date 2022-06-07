@@ -99,13 +99,13 @@ namespace Essentium3D.Hse240.Models
 
             AgitoToolheadBase toolHead = toolHeads[toolHeadID];
 
-            Axis xAxis = toolHead._x;
-            Axis yAxis = toolHead._y;
+            var xAxis = toolHead.X;
+            var yAxis = toolHead.Y;
             int feedrate = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.XYSpeed]);
 
             List<AxisMove> axisMotions = new List<AxisMove>();
-            axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
-            axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
+            axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.X]) });
+            axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(toolHead.ParkParameters[prkOptions][(int)ParkArgs.Y]) });
             T1LinearMove newSegment = new T1LinearMove(axisMotions, feedrate, 0);
             result.Add(newSegment.GetSegment());
         }

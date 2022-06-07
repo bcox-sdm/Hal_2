@@ -13,13 +13,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Data;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Models;
+using Essentium3D.HAL.Data;
 
 namespace Essentium3D.AgitoHMI
 {

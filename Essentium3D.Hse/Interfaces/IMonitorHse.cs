@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Essentium3D.Support.Interfaces
+namespace Essentium3D.Hse.Interfaces
 {
     public interface IMonitorHse
     {

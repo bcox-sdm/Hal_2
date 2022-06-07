@@ -1,17 +1,11 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.Support.Models;
-
-using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -67,13 +61,13 @@ namespace Essentium3D.Hse240.Models
             // Only need to do for T0 because T1 shares the same xy axes. 
             if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
             {
-                T0._x.CommutationMode = comtMode;
-                T0._x.StartCommutation();
+                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.X as AgitoMainAxis).StartCommutation();
             }
             if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
             {
-                T0._y.CommutationMode = comtMode;
-                T0._y.StartCommutation();
+                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.Y as AgitoMainAxis).StartCommutation();
             }
 
 

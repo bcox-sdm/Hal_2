@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain.Configuration;
-using Essentium3D.HAL.Builder.Settings;
 using Newtonsoft.Json;
 using System.IO;
 using System;

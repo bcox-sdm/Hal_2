@@ -25,14 +25,14 @@ namespace Essentium3D.Hse280.Models
             // Buffer Preparation
             Controller101.CNCA.Clear();
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
-            _toolHeads.ForEach(t => t._extruder.Enable());
+            _toolHeads.ForEach(t => t.Extruder.Enable());
             Logger.WriteLine($"Initial Buffer size: {Controller101.CNCA.FreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
             _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
 
             Logger.WriteLine($"Downloading Segments...");
             FillBuffer(CncSettings.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {Controller101.CNCA.FreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
-            _toolHeads.ForEach(t => t._extruder.ResetJamCounter());
+            _toolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
             Controller101.CNCA.Start();
             Controller101.CNCA.Unpause();
         }
@@ -46,13 +46,13 @@ namespace Essentium3D.Hse280.Models
 
             // Buffer Preparation (without clear)
             Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
-            _toolHeads.ForEach(t => t._extruder.Enable());
-            _toolHeads.ForEach(t => t._extruder.ResetJamCounter());
+            _toolHeads.ForEach(t => t.Extruder.Enable());
+            _toolHeads.ForEach(t => (t.Extruder as AgitoExtruder).ResetJamCounter());
             Controller101.CNCA.Start();
 
             foreach (AgitoToolheadBase t in _toolHeads)
             {
-                t._extruder.PopRegisters(usePTP: false);
+                t.Extruder.PopRegisters(usePTP: false);
             }
 
             Thread.Sleep(200);
@@ -163,7 +163,7 @@ namespace Essentium3D.Hse280.Models
                 _axesPrintPositions.Enqueue(t.X.Position);
                 _axesPrintPositions.Enqueue(t.Y.Position);
                 _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
-                t._extruder.PushRegisters();
+                t.Extruder.PushRegisters();
                 Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
             }
 
@@ -181,8 +181,8 @@ namespace Essentium3D.Hse280.Models
                 double hSet = _axesPrintPositions.Dequeue();
 
                 // Heat up
-                t._heater.Enable();
-                t._heater.SetTemp(hSet);
+                t.Heater.Enable();
+                t.Heater.SetTemp(hSet);
 
                 // Move
                 t.X.MoveAbsolute(xPos, XYSpeed);

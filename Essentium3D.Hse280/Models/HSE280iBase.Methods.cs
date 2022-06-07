@@ -488,12 +488,12 @@ namespace Essentium3D.Hse280.Models
 
             foreach (AgitoToolheadBase th in _toolHeads)
             {
-                th._x.Disable();
-                th._y.Disable();
-                th._x.SetPosition(th.X.HomePosition);
-                th._y.SetPosition(th.Y.HomePosition);
-                th._x.Enable();
-                th._y.Enable();
+                th.X.Disable();
+                th.Y.Disable();
+                th.X.SetPosition(th.X.HomePosition);
+                th.Y.SetPosition(th.Y.HomePosition);
+                th.X.Enable();
+                th.Y.Enable();
             }
 
             DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
@@ -602,7 +602,7 @@ namespace Essentium3D.Hse280.Models
         {
             double X = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.X];
             double Y = _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Y];
-            double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
+            double Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOption][(int)ParkArgs.Z];
 
             if (retractExtruder)
             {
@@ -695,11 +695,6 @@ namespace Essentium3D.Hse280.Models
         {
             UserSettings.ToolheadStandbyTemps[(int)_currentToolhead.ID] = temp;
 
-        }
-
-        public Axis GetToolHeadAxis(string axis, int toolId)
-        {
-            return _toolHeads[toolId].GetAxisByKey(axis[0]);
         }
 
         /*
@@ -889,12 +884,12 @@ namespace Essentium3D.Hse280.Models
                     }
                     if (tempRef != null && temp != null)
                     {
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, 2 * i + 1);
-                        controller.DataLogger.ConfigureLogDataEntry(toolhead._extruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, 2 * i + 2);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead.Extruder as AgitoExtruder, $"{tempRef.ArrayType}", isArray: true, tempRef.Index, 8, 2 * i + 1);
+                        controller.DataLogger.ConfigureLogDataEntry(toolhead.Extruder as AgitoExtruder, $"{temp.ArrayType}", isArray: true, temp.Index, 8, 2 * i + 2);
                     }
                 }
                 // ADD CNC Segment ID
-                controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0]._x, $"CNCAStatus", isArray: true, index: 9, group: 8, 5);
+                controller.DataLogger.ConfigureLogDataEntry(_toolHeads[0].X as AgitoMainAxis, $"CNCAStatus", isArray: true, index: 9, group: 8, 5);
             }
         }
 
@@ -917,10 +912,10 @@ namespace Essentium3D.Hse280.Models
             this.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolheadBase th in _toolHeads)
             {
-                th._x.CommutationMode = mode;
-                th._x.StartCommutation();
-                th._y.CommutationMode = mode;
-                th._y.StartCommutation();
+                (th.X as AgitoMainAxis).CommutationMode = mode;
+                (th.X as AgitoMainAxis).StartCommutation();
+                (th.Y as AgitoMainAxis).CommutationMode = mode;
+                (th.Y as AgitoMainAxis).StartCommutation();
             }
             Logger.WriteLine($"Commutating XY Axes...");
             Task task = Task.Run(() =>

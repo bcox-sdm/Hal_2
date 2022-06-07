@@ -202,7 +202,7 @@ namespace Essentium3D.Hse240.Models
         {
             double X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
             double Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
-            double Z = _currentToolhead._z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+            double Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
 
             if (retractExtruder)
             {

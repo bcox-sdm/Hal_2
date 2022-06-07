@@ -1,6 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Settings;
-using Essentium3D.Hse.Enumerations;
+﻿using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Support.Models;
 

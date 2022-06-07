@@ -1,8 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Models;
+using Essentium3D.HAL.Data;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
@@ -40,7 +39,6 @@ namespace Essentium3D.Hse.Models
         private bool _latchCritialError;
         protected List<Messenger> _messengers;
         protected List<Controller> _controllers;
-        protected BeastModeSettings280 BeastModeSettings;
         protected double[] _jamTimerStart = new double[] { 0, 0 };
         protected ManualResetEvent _mre = new ManualResetEvent(true);
         protected GcodeSegmentStreamerBase _gcodeSegmentStreamer;
@@ -102,6 +100,7 @@ namespace Essentium3D.Hse.Models
             var M106 = new Mcode106();
             var M107 = new Mcode107();
             var M109 = new Mcode109();
+            var M205 = new Mcode205();
             var M400 = new Mcode400();
             var M900 = new Mcode900();
             // Add base mcodes to dictionary
@@ -109,6 +108,7 @@ namespace Essentium3D.Hse.Models
             Codes.Add("M106", M106);
             Codes.Add("M107", M107);
             Codes.Add("M109", M109);
+            Codes.Add("M205", M205);
             Codes.Add("M400", M400);
             Codes.Add("M900", M900);
         }

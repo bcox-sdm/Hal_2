@@ -1,12 +1,12 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
+using Essentium3D.HAL.Data;
 
-namespace Essentium3D.HAL.Models
+namespace Essentium3D.Hse.Models
 {
     public class AgitoControllerAlarms : IControllerAlarmHse
     {

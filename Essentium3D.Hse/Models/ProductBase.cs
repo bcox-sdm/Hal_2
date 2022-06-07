@@ -41,8 +41,6 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
 
-        protected List<Axis> AllToolheadXY => _toolHeads.Select(t => new List<Axis>() { t._x, t._y, }).SelectMany(t => t).ToList();
-
         public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
 
         public IToolHeadHSE CurrentToolHead => _currentToolhead;
@@ -117,7 +115,7 @@ namespace Essentium3D.Hse.Models
         /// Agito Controller #0
         /// </summary>
 
-        protected Controller Controller101 { get; set; }
+        public Controller Controller101 { get; set; }
 
         /// <summary>
         /// Controller #0 contains the main axes of T0 and the lead Z axis
@@ -240,7 +238,6 @@ namespace Essentium3D.Hse.Models
             try
             {
                 // JJF -- wrap in try/catch just for debugging 
-
                 CreateParameters();
                 CreateCommunicationPorts();
                 CreateAxes();
@@ -349,24 +346,13 @@ namespace Essentium3D.Hse.Models
         {
             // Alexie - Need to make a change to .MinPositionLimit (and max) those properties read/write from the controller
             //          They do not actually return the config values. 
-            //Set Limits,
-            //foreach (var axis in AllToolheadXY)
-            //{
-            //    //th._x.Disable();
-            //    //th._y.Disable();
-            //    axis.SetPositionLimits(axis.MinPositionLimit, axis.MaxPositionLimit);
-            //    axis.SetPositionLimits(axis.MinPositionLimit, axis.MaxPositionLimit);
-            //    //th._x.Enable();
-            //    //th._y.Enable();
-            //}
 
-            // Delete this once you get the above working.
             foreach (var th in _toolHeads)
             {
                 if (th.ID == 0)
                 {
-                    th._x.SetPositionLimits(th._x.InitialConfiguration.MinPositionLimit, th._x.InitialConfiguration.MaxPositionLimit);
-                    th._y.SetPositionLimits(th._y.InitialConfiguration.MinPositionLimit, th._y.InitialConfiguration.MaxPositionLimit);
+                    th.X.SetPositionLimits((th.X as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.X as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
+                    th.Y.SetPositionLimits((th.Y as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.Y as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
                 }
             }
             SetZLimits(false);

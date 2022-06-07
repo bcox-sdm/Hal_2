@@ -23,8 +23,8 @@ namespace Essentium3D.Hse240.Models
 
             //--------------------------- Head swap code -----------------------//
 
-            Register registerMotionMode = toolHeads[activeHead]._extruder.CncMotionMode;
-            Register registerExtRatio = toolHeads[activeHead]._extruder.CncRatio;
+            Register registerMotionMode = (toolHeads[activeHead].Extruder as AgitoExtruder).CncMotionMode;
+            Register registerExtRatio = (toolHeads[activeHead].Extruder as AgitoExtruder).CncRatio;
 
             // Set Eratio to 0 to avoid unwanted motion
             gcu.SetERatio(result, registerExtRatio, 0, activeHead, cs); // ask jorge Keep?

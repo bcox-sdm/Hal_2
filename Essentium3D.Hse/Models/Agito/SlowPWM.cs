@@ -2,7 +2,7 @@
 using Essentium3D.Agito.Domain;
 using Essentium3D.Support.Interfaces;
 
-namespace Essentium3D.HAL.Models
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Classed used to encapsulate the functionality of a digital output

@@ -43,8 +43,14 @@
     <Reference Include="Essentium3D.Gnode, Version=1.3.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.Gnode.1.3.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
     </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Threading.Tasks.Dataflow, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Dataflow.5.0.0\lib\net461\System.Threading.Tasks.Dataflow.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -55,12 +61,13 @@
   <ItemGroup>
     <Compile Include="Data\ConfigurationFileManagerHse.cs" />
     <Compile Include="Enumerations\HSE_AxisID.cs" />
-    <Compile Include="Enumerations\HSE_ControllerErrorCodes.cs" />
     <Compile Include="Enumerations\HSE_Events.cs" />
     <Compile Include="Enumerations\HSE_HeaterID.cs" />
     <Compile Include="Enumerations\HSE_ToolHeadID.cs" />
     <Compile Include="Enumerations\PrintModeHse.cs" />
     <Compile Include="Enumerations\TopoStateHse.cs" />
+    <Compile Include="Extensions\AxisErrorCodes.cs" />
+    <Compile Include="Extensions\HSE_ControllerErrorCodes.cs" />
     <Compile Include="Extensions\MachineExtensionsHse.cs" />
     <Compile Include="Interfaces\IAgitoProductHse.cs" />
     <Compile Include="Interfaces\IAgitoStatusItemBaseHse.cs" />
@@ -85,6 +92,7 @@
     <Compile Include="Interfaces\IHseBase.cs" />
     <Compile Include="Interfaces\IMachineStatusHse.cs" />
     <Compile Include="Interfaces\IMainAxisHSE.cs" />
+    <Compile Include="Interfaces\IMonitorHse.cs" />
     <Compile Include="Interfaces\IPeripheralsBaseHse.cs" />
     <Compile Include="Interfaces\IProductBaseHse.cs" />
     <Compile Include="Interfaces\IProductCncHse.cs" />
@@ -107,6 +115,14 @@
     <Compile Include="Models\AgitoToolHeadAlarms.cs" />
     <Compile Include="Models\AgitoToolheadBase.cs" />
     <Compile Include="Models\AgitoToolHeadStatus.cs" />
+    <Compile Include="Models\Agito\AgitoControllerAlarms.cs" />
+    <Compile Include="Models\Agito\AgitoErrorMapper.cs" />
+    <Compile Include="Models\Agito\AgitoMonitor.cs" />
+    <Compile Include="Models\Agito\AgitoStatusItem.cs" />
+    <Compile Include="Models\Agito\AnalogInput.cs" />
+    <Compile Include="Models\Agito\DigitalInput.cs" />
+    <Compile Include="Models\Agito\DigitalOutput.cs" />
+    <Compile Include="Models\Agito\SlowPWM.cs" />
     <Compile Include="Models\ConversionStateBase.cs" />
     <Compile Include="Models\Factory\AxisFactory.cs" />
     <Compile Include="Models\Factory\ControllerFactory.cs" />
@@ -164,6 +180,10 @@
     <Compile Include="Settings\CalibrationSettingsBase.cs" />
     <Compile Include="Settings\CncSettings.cs" />
     <Compile Include="Settings\EventSettings.cs" />
+    <Compile Include="Settings\Example\ExampleSettingsBase.cs" />
+    <Compile Include="Settings\Example\ExampleSettingsDemo.cs" />
+    <Compile Include="Settings\Example\SpecificSettings1.cs" />
+    <Compile Include="Settings\Example\SpecificSettings2.cs" />
     <Compile Include="Settings\StatusSettings.cs" />
     <Compile Include="Settings\ToolHeadSettingsBase.cs" />
     <Compile Include="Settings\UserSettingsCommon.cs" />

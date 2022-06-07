@@ -48,7 +48,7 @@ namespace Essentium3D.Hse.Models
             foreach (AgitoToolheadBase th in toolheads)
             {
                 _gnodeFactory.CreateGnode($"T{(int)th.ID}");
-                _gnodeFactory.CreateGnode($"M205 X{th._x.JumpVelocity} Y{th._y.JumpVelocity} Z{th._z.JumpVelocity}");
+                _gnodeFactory.CreateGnode($"M205 X{(th.X as AgitoMainAxis).JumpVelocity} Y{(th.Y as AgitoMainAxis).JumpVelocity} Z{(th.Z as AgitoMainAxis).JumpVelocity}");
             }
 
             _gnodeBuffer = new Dictionary<int, Gnode.Gnode>();
@@ -158,7 +158,7 @@ namespace Essentium3D.Hse.Models
                                     {
                                         double virtualVMax = Math.Sqrt(s * (_cncParameters.AccelRatio_SmoothLookAhead * amax) + (vs * vs + ve * ve) / 2.0);
                                         motionGnodeA.Machine.Feedrate = (float)virtualVMax;
-                                        motionA.Speed = _toolheads[0]._x.ConvertToCounts(virtualVMax);
+                                        motionA.Speed = _toolheads[0].X.ConvertToCounts(virtualVMax);
                                         //Check end velocity matches new speed
                                         motionA.EndVelocity = motionA.EndVelocity > motionA.Speed ? motionA.Speed : motionA.EndVelocity;
                                         motionGnodeA.EndVelocity = motionGnodeA.EndVelocity > motionGnodeA.Machine.Feedrate ? motionGnodeA.Machine.Feedrate : motionGnodeA.EndVelocity;
@@ -219,14 +219,14 @@ namespace Essentium3D.Hse.Models
                                     Utilities.SetCornerVelocity(motionGnodeB, motionGnodeC, VendorType.AGITO);
                                 }
 
-                                double decel = -_toolheads[0]._x.ConvertToCounts(_cncParameters.PathDeceleration);
+                                double decel = -_toolheads[0].X.ConvertToCounts(_cncParameters.PathDeceleration);
 
                                 int speedA = (int)motionA.Speed;
                                 int speedB = (int)motionB.Speed;
 
                                 // use corner velocities for end velocities
-                                int endSpeedA = _toolheads[0]._x.ConvertToCounts(motionGnodeA.EndVelocity);
-                                int endSpeedB = _toolheads[0]._x.ConvertToCounts(motionGnodeB.EndVelocity);
+                                int endSpeedA = _toolheads[0].X.ConvertToCounts(motionGnodeA.EndVelocity);
+                                int endSpeedB = _toolheads[0].X.ConvertToCounts(motionGnodeB.EndVelocity);
 
                                 List<int> endPosA = motionA.Parameters.GetRange(0, motionA.InvolvedAxes.Count);
                                 List<int> endPosB = motionB.Parameters.GetRange(0, motionB.InvolvedAxes.Count);
@@ -255,7 +255,7 @@ namespace Essentium3D.Hse.Models
 
                                         motionA.EndVelocity = (int)vo;
                                         _gnodeBuffer[motionA.GcodeLine].EndVelocity =
-                                            (float)_toolheads[0]._y.ConvertToUserUnits((int)vo);
+                                            (float)_toolheads[0].Y.ConvertToUserUnits((int)vo);
                                     }
 
                                     // leave a note
@@ -268,7 +268,7 @@ namespace Essentium3D.Hse.Models
                                     {
                                         motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
                                         _gnodeBuffer[motionB.GcodeLine].StartVelocity =
-                                            (float)_toolheads[0]._x.ConvertToUserUnits((int)vo);
+                                            (float)_toolheads[0].Y.ConvertToUserUnits((int)vo);
                                     }
                                 }
                                 else

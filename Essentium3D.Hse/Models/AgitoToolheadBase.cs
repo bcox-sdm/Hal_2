@@ -1,13 +1,11 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Support.Interfaces;
-using Essentium3D.HAL.Builder.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
-using Essentium3D.HAL.Models;
 
 namespace Essentium3D.Hse.Models
 {
@@ -36,14 +34,14 @@ namespace Essentium3D.Hse.Models
         //public double[] BedXLimits { get; set; }
         //public double[] BedYLimits { get; set; }
 
-        private AgitoHeater _heater;
-        private AgitoExtruder _extruder;
-        private AgitoMainAxis _x;
-        private AgitoMainAxis _y;
-        private AgitoMainAxis _z;
-        private SlowPWM _partFan;
+        protected AgitoHeater _heater;
+        protected AgitoExtruder _extruder;
+        protected AgitoMainAxis _x;
+        protected AgitoMainAxis _y;
+        protected AgitoMainAxis _z;
+        protected SlowPWM _partFan;
 
-        internal IAnalogInput RTD_101 { get; private set; }
+        protected IAnalogInput RTD_101 { get; private set; }
         public Register Reg_TouchSample { get; set; }
         public Register Reg_StartTouchRoutine { get; set; }
         public Register Reg_TouchDone { get; set; }
@@ -114,7 +112,7 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="cncLetter"></param>
         /// <returns></returns>
-        internal Axis GetAxisByKey(char cncLetter)
+        protected Axis GetAxisByKey(char cncLetter)
         {
             switch (cncLetter)
             {

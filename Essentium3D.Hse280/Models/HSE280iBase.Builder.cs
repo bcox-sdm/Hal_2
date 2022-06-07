@@ -1,15 +1,12 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Data;
 using Essentium3D.Hse.Models;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Settings;
-using Essentium3D.Hse240.Settings;
 using Essentium3D.Hse280.Settings;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Essentium3D.HAL.Models;
 
 namespace Essentium3D.Hse280.Models
 {
@@ -169,7 +166,7 @@ namespace Essentium3D.Hse280.Models
         public override void CreateParameters()
         {
             AgitoSettings = AgitoSettingsHse.Load(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
-            BedMapResults = BedMapResultSettings240.Load(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
+            BedMapResults = BedMapResultSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
             BedLevelPoints = BedLevelPointSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
             BedMapSettings = BedMapSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));
             EventSettings = EventSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}"));

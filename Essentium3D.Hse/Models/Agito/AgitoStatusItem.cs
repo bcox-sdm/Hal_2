@@ -1,7 +1,7 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Hse.Interfaces;
 
-namespace Essentium3D.HAL.Models
+namespace Essentium3D.Hse.Models
 {
     public class AgitoStatusItem<T> : IStatusItemHse<T>, IAgitoStatusItemBaseHse
     {

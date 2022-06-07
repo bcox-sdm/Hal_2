@@ -5,7 +5,6 @@ using Essentium3D.Hse280.Models;
 using Essentium3D.Hse280.Settings;
 using System.Collections.Generic;
 using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Models;
 
 namespace Essentium3D.Hse280.Models
 {

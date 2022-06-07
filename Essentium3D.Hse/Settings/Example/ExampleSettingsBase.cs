@@ -1,7 +1,7 @@
 ﻿using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 
-namespace Essentium3D.HAL.Builder.Settings
+namespace Essentium3D.Hse.Settings
 {
     /// <summary>
     /// If you need a base class mark it as abstract. You can use a mix of default values and leave other values abstract. 

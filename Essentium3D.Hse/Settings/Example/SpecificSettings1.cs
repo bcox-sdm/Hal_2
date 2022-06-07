@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.HAL.Builder.Settings
+﻿namespace Essentium3D.Hse.Settings
 {
     /// <summary>
     /// Use self referencing generic to extend abstract base class values
@@ -13,7 +13,7 @@
         public override double AbstractValue2 { get; set; } = 4;
         public override string AbstractValue3 { get; set; } = "3";
         public override object AbstractValue4 { get; set; } = new { str = "2", value = 1 };
-        public virtual double SpecificSetting1 {get; set;} = double.NaN;
+        public virtual double SpecificSetting1 { get; set; } = double.NaN;
 
         public SpecificSettings1(string file) : base(file)
         {

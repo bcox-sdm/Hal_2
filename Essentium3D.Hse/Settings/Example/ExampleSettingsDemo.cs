@@ -1,4 +1,4 @@
-﻿namespace Essentium3D.HAL.Builder.Settings
+﻿namespace Essentium3D.Hse.Settings
 {
     /// <summary>
     /// Demonstrates serializing/deserializing settings throughout the application. 

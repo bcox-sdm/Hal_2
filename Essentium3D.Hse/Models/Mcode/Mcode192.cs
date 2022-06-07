@@ -1,6 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Models;
-
-namespace Essentium3D.Hse.Models
+﻿namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Sets IR2 temp and waits until it reaches temp

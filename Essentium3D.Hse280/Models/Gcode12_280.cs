@@ -28,8 +28,8 @@ namespace Essentium3D.Hse280.Models
             {
                 //Recover Path Vector Parameters
                 result.Add(CNCSegmentTypes.Get_T5_SetVectorParameter(conversionState.CNCParameters.AgitoInternalFeedRateOverride,
-                                                                toolHeads[0]._x.ConvertToCounts(conversionState.CNCParameters.PathAcceleration),
-                                                                toolHeads[0]._x.ConvertToCounts(conversionState.CNCParameters.PathDeceleration),
+                                                                toolHeads[0].X.ConvertToCounts(conversionState.CNCParameters.PathAcceleration),
+                                                                toolHeads[0].X.ConvertToCounts(conversionState.CNCParameters.PathDeceleration),
                                                                 (JerkType)conversionState.CNCParameters.PathJerk));
 
                 conversionState.IsLastZMotion = false;
@@ -40,8 +40,8 @@ namespace Essentium3D.Hse280.Models
             {
                 AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
 
-                Axis xAxis = toolHead._x;
-                Axis yAxis = toolHead._y;
+                var xAxis = toolHead.X;
+                var yAxis = toolHead.Y;
 
                 WipeParameters wp = GetWipeParameters(wipeID, toolHead);
 
@@ -53,8 +53,8 @@ namespace Essentium3D.Hse280.Models
                 {
 
                     List<AxisMove> axisMotions = new List<AxisMove>();
-                    axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wp.wipePosition[0] + move[0]) });
-                    axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wp.wipePosition[1] + move[1]) });
+                    axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(wp.wipePosition[0] + move[0]) });
+                    axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(wp.wipePosition[1] + move[1]) });
                     T1LinearMove newSegment = new T1LinearMove(axisMotions, xAxis.ConvertToCounts(wp.wipeFeedrate), xAxis.ConvertToCounts(wp.wipeFeedrate));
                     result.Add(newSegment.GetSegment());
                 }
@@ -79,14 +79,14 @@ namespace Essentium3D.Hse280.Models
                         AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
                         Register registerExtRatio = eAxis.CncRatio;
                         gCodeUtilites.SetERatio(result, registerExtRatio, 0, (int)toolHead.ID, cs);
-                        Axis xAxis = toolHead._x;
-                        Axis yAxis = toolHead._y;
+                        var xAxis = toolHead.X;
+                        var yAxis = toolHead.Y;
 
                         double[] wipePosition = wp.wipePosition;
                         double[] wipeMove = wp.wipeMoves[i];
 
-                        axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
-                        axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
+                        axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(wipePosition[0] + wipeMove[0]) });
+                        axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(wipePosition[1] + wipeMove[1]) });
                     }
 
                     T1LinearMove newSegment = new T1LinearMove(axisMotions, wipeFeedrateCounts, wipeFeedrateCounts);
@@ -146,7 +146,7 @@ namespace Essentium3D.Hse280.Models
 
             WipeParameters wp_test = GetWipeParameters(wipeID, tools[0]);
             double feedrateMultiplier = 1.0 / Math.Sqrt(1.0 / tools.Count);
-            int wipeFeedrateCounts = tools[0]._x.ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
+            int wipeFeedrateCounts = tools[0].X.ConvertToCounts(wp_test.wipeFeedrate * feedrateMultiplier);
 
             for (int i = 0; i < tools[0].WipeMoves[(WipeOptions)wipeID].Count; ++i)
             {

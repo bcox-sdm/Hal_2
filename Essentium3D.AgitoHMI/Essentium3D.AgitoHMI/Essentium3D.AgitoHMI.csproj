@@ -238,6 +238,14 @@
       <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
       <Name>Essentium3D.HAL</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\Essentium3D.Hse240\Essentium3D.Hse240.csproj">
+      <Project>{49835E79-3C97-4A18-B851-FFAFE2BACF93}</Project>
+      <Name>Essentium3D.Hse240</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Essentium3D.Hse\Essentium3D.Hse.csproj">
+      <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>
+      <Name>Essentium3D.Hse</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\Essentium3D.Support\Essentium3D.Support.csproj">
       <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
       <Name>Essentium3D.Support</Name>

@@ -56,7 +56,6 @@
     <Compile Include="Interfaces\IDigitalInput.cs" />
     <Compile Include="Interfaces\IDigitalIo.cs" />
     <Compile Include="Interfaces\IDigitalOutput.cs" />
-    <Compile Include="Interfaces\IMonitorHse.cs" />
     <Compile Include="Interfaces\IPulseWidthModulation.cs" />
     <Compile Include="Interfaces\ISerializableSettings.cs" />
     <Compile Include="Enumerations\ControllerState.cs" />

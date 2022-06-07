@@ -1,5 +1,4 @@
 ﻿using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Enumerations;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
@@ -128,7 +127,7 @@ namespace Essentium3D.Hse280.Models
                         //Restart Timer
                         _jamTimerStart[(int)thAlarm.ID] = 0;
                         //Restart Jam Counter On Controller
-                        _toolHeads[(int)thAlarm.ID]._extruder.ResetJamCounter();
+                        (_toolHeads[(int)thAlarm.ID].Extruder as AgitoExtruder).ResetJamCounter();
                     }
                 }
             }

@@ -4,7 +4,7 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Builder.Data;
+using Essentium3D.HAL.Data;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Extensions;
@@ -32,7 +32,6 @@ using Essentium3D.Hse.Models;
 using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Settings;
-using Essentium3D.HAL.Models;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -897,19 +896,19 @@ namespace Essentium3D.Hse240.Models
             // Deserialize Json to read any updated map values.
             var currentBedMapValues = BedMapResultSettings240.Load((BedMapResults as BedMapResultSettings240).File);
 
-            ErrMapInptsXAxis.PortID = _toolHeads[toolHead].X.PortID;
+            ErrMapInptsXAxis.PortID = (_toolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsXAxis.StartPos = _toolHeads[toolHead].X.ConvertToCounts(_toolHeads[toolHead].MappingXStart);
             ErrMapInptsXAxis.NumberOfRows = BedMapSettings.GridNxM[0];
             ErrMapInptsXAxis.Increment = _toolHeads[toolHead].X.ConvertToCounts(BedMapSettings.IncrementX);
 
-            ErrMapInptsYAxis.PortID = _toolHeads[toolHead].Y.PortId;
+            ErrMapInptsYAxis.PortID = (_toolHeads[toolHead].Y as AgitoMainAxis).PortId;
             ErrMapInptsYAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsYAxis.StartPos = _toolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.MappingGridStartY);
             ErrMapInptsYAxis.NumberOfRows = BedMapSettings.GridNxM[1];
             ErrMapInptsYAxis.Increment = _toolHeads[toolHead].Y.ConvertToCounts(BedMapSettings.IncrementY);
 
-            ErrMapInptsZAxis.PortID = _toolHeads[toolHead].Z.PortId;
+            ErrMapInptsZAxis.PortID = (_toolHeads[toolHead].Z as AgitoMainAxis).PortId;
             ErrMapInptsZAxis.MainorAux = MainOrAux.Main;
             ErrMapInptsZAxis.StartPos = _toolHeads[toolHead].Z.ConvertToCounts(_toolHeads[toolHead].Offsets[2]);
             ErrMapInptsZAxis.NumberOfRows = 2;
@@ -2294,7 +2293,7 @@ namespace Essentium3D.Hse240.Models
             FillBuffer(CncSettings.ComputerBufferSize);
             Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
 
-            _toolHeads.ForEach(t => t.Extruder.RptWait = SwapSettings.DitherWait);
+            _toolHeads.ForEach(t => (t.Extruder as Axis).RptWait = SwapSettings.DitherWait);
 
             Controller101.CNCA.Start();
         }
@@ -3042,7 +3041,7 @@ namespace Essentium3D.Hse240.Models
 
         public bool CanisterLoad(Feeder240 canisterNum, string canisterMaterial)
         {
-            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
+            SetFeederTorque(canisterMaterial, MaterialKeys240.LOADUNLOADTORQUE);
 
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
             string canisterName = Enum.GetName(typeof(Feeder240), canisterNum);
@@ -3221,7 +3220,7 @@ namespace Essentium3D.Hse240.Models
                     }
                     ToolHeads[(int)thID].Extruder.Stop();
                     Logger.WriteLine("Fillament succesfully loaded and purged.");
-                    SetFeederTorque(canisterMaterial, MaterialKeys.PRINTTORQUE);
+                    SetFeederTorque(canisterMaterial, MaterialKeys240.PRINTTORQUE);
                 }
                 else
                 {
@@ -3249,7 +3248,7 @@ namespace Essentium3D.Hse240.Models
 
         public bool CanisterUnload(Feeder240 canisterNum, string canisterMaterial)
         {
-            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
+            SetFeederTorque(canisterMaterial, MaterialKeys240.LOADUNLOADTORQUE);
 
             HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
             string canisterName = Enum.GetName(typeof(Feeder240), canisterNum);
@@ -3412,45 +3411,45 @@ namespace Essentium3D.Hse240.Models
             SendMessagetoClearCore("JogDownClick");
         }
 
-        public MaterialKeys FindFeederTorqueType(FeederState feederState)
+        public MaterialKeys240 FindFeederTorqueType(FeederState240 feederState)
         {
             switch (feederState)
             {
-                case FeederState.PrintReady:
+                case FeederState240.PrintReady:
                     {
-                        return MaterialKeys.PRINTTORQUE;
+                        return MaterialKeys240.PRINTTORQUE;
                     }
-                case FeederState.Preloaded:
+                case FeederState240.Preloaded:
                     {
-                        return MaterialKeys.LOADUNLOADTORQUE;
+                        return MaterialKeys240.LOADUNLOADTORQUE;
                     }
-                case FeederState.NotLoaded:
+                case FeederState240.NotLoaded:
                     {
-                        return MaterialKeys.PRELOADTORQUE;
+                        return MaterialKeys240.PRELOADTORQUE;
                     }
                 default:
                     {
-                        return MaterialKeys.LOADTEMP;
+                        return MaterialKeys240.LOADTEMP;
                     }
             }
         }
 
-        public void SetFeederTorque(string material, MaterialKeys torqueType)
+        public void SetFeederTorque(string material, MaterialKeys240 torqueType)
         {
-            if (torqueType == MaterialKeys.PRINTTORQUE)
+            if (torqueType == MaterialKeys240.PRINTTORQUE)
             {
                 var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys240), torqueType) + ":" + torque.ToString());
             }
-            else if (torqueType == MaterialKeys.LOADUNLOADTORQUE)
+            else if (torqueType == MaterialKeys240.LOADUNLOADTORQUE)
             {
                 var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys240), torqueType) + ":" + torque.ToString());
             }
-            else if (torqueType == MaterialKeys.PRELOADTORQUE)
+            else if (torqueType == MaterialKeys240.PRELOADTORQUE)
             {
                 var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys240), torqueType) + ":" + torque.ToString());
             }
         }
 
