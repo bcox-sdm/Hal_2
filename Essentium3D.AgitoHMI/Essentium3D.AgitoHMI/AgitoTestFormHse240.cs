@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-//using Essentium3D.HAL.Builder.Products.Agito.HSE_240NS.Configuration;
 using Newtonsoft.Json;
 using System;
 using System.ComponentModel;
@@ -19,14 +18,11 @@ using System.Net;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Linq;
-using Essentium3D.HAL.Builder.Settings;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Models;
-using Essentium3D.HAL.Data;
-
 namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormHse240 : Form
@@ -106,7 +102,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product = DataManager.Instance.Setup<Hse240Product>(new Hse240Product());
+                _product = new Hse240Product();
                 _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
 

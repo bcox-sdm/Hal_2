@@ -56,7 +56,7 @@ namespace Essentium3D.Hse.Models
 
         public IStatusItemHse<int> JammingCounter { get; private set; }
 
-        internal bool _jamCounterActivated = false;
+        public bool _jamCounterActivated = false;
 
         public bool isJammed { get => _jamCounterActivated || E_Errors.HasFlag(AxisErrorCodes.POSITION_ERROR); }
 

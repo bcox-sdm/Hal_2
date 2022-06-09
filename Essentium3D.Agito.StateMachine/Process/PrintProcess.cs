@@ -23,7 +23,6 @@ using System.Threading.Tasks;
 using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 using Newtonsoft.Json.Linq;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;

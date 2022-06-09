@@ -13,14 +13,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Models;
-using Essentium3D.HAL.Data;
-
 namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormHse280 : Form
@@ -98,7 +95,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product = DataManager.Instance.Setup<Hse280iProduct>(new Hse280iProduct());
+                _product = new Hse280iProduct();
             }
             catch (Exception ex)
             {

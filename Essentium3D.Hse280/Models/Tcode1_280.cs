@@ -11,9 +11,10 @@ namespace Essentium3D.Hse280.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
         {
             var gcu = new GCodeUtilities();
+            var registers = new Registers280();
 
             int activeHead = node.Code;
-            int activeHeadReg = gcu.GetRegisterIntFromString(Controller101_Registers280_DEPRICATED.ACTIVE_TOOL_HEAD);
+            int activeHeadReg = gcu.GetRegisterIntFromString(registers.Controller101.ACTIVE_TOOL_HEAD);
             List<CNCSegment> result = new List<CNCSegment>();
             T9WriteToArray activeHeadtoCNC = new T9WriteToArray(ArrayType.GenData, activeHeadReg, activeHead); // Set flag for Error map swap active.
             result.Add(activeHeadtoCNC.GetSegment());

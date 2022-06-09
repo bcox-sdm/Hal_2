@@ -79,13 +79,13 @@ namespace Essentium3D.Hse280.Models
 
         public void SyncAxes_Enable()
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers280_DEPRICATED.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{registers.Controller103.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
         }
 
         public void SyncAxes_Disable()
 
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers280_DEPRICATED.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
+            Controller103.SetRegister<ON_OFF>($"{registers.Controller103.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
             Logger.WriteLine($"Disabling Sync Axes...");
             SyncAxes_WaitDeSync();
         }
@@ -95,7 +95,7 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public void SyncAxes_Home()
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers280_DEPRICATED.AXES_HOME_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{registers.Controller103.AXES_HOME_Z}", ON_OFF.ON);
         }
 
         /// <summary>
@@ -103,12 +103,12 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public void SyncAxes_Reset()
         {
-            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers280_DEPRICATED.AXES_RESET_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{registers.Controller103.AXES_RESET_Z}", ON_OFF.ON);
             //TODO: Remove while loop
             Logger.WriteLine($"Resetting Sync Axes...");
             Task task = Task.Run(() =>
             {
-                while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller103.GetRegister<bool>($"{Controller103_Registers280_DEPRICATED.AXES_RESET_Z}"))
+                while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller103.GetRegister<bool>($"{registers.Controller103.AXES_RESET_Z}"))
                 {
                     Thread.Sleep(100);
                 }
@@ -130,8 +130,8 @@ namespace Essentium3D.Hse280.Models
         public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
         {
             //TODO: Replace for configuration files
-            Controller103.SetRegister<int>(Controller103_Registers280_DEPRICATED.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
-            Controller103.SetRegister<int>(Controller103_Registers280_DEPRICATED.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
+            Controller103.SetRegister<int>(registers.Controller103.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
+            Controller103.SetRegister<int>(registers.Controller103.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
             Logger.WriteLine($"Applying Sync Axes Offsets...");
             while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
             {
@@ -141,9 +141,9 @@ namespace Essentium3D.Hse280.Models
 
         public void SyncAxes_Abort()
         {
-            if (Controller103.GetRegister<bool>(Controller103_Registers280_DEPRICATED.AXES_HOME_Z))
+            if (Controller103.GetRegister<bool>(registers.Controller103.AXES_HOME_Z))
                 SynchronizedAxes.ForEach(a => a.Abort());
-            Controller103.SetRegister<ON_OFF>($"{Controller103_Registers280_DEPRICATED.AXES_ABORT_Z}", ON_OFF.ON);
+            Controller103.SetRegister<ON_OFF>($"{registers.Controller103.AXES_ABORT_Z}", ON_OFF.ON);
         }
 
         /// <summary>
@@ -682,8 +682,8 @@ namespace Essentium3D.Hse280.Models
             Recover();
             IsChecking = false;
 
-            Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.BM_ENABLE_E0, BeastModeSettings.EnableBeastModeExtrusion);
-            Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.BM_ENABLE_E1, BeastModeSettings.EnableBeastModeExtrusion);
+            Messenger101.SetRegister<bool>(registers.Controller101.BM_ENABLE_E0, BeastModeSettings.EnableBeastModeExtrusion);
+            Messenger101.SetRegister<bool>(registers.Controller101.BM_ENABLE_E1, BeastModeSettings.EnableBeastModeExtrusion);
 
             string bmEnable = BeastModeSettings.EnableBeastModeExtrusion ? "Enabled" : "Disabled";
             Logger.WriteLine($"Best Mode Extrusion: {bmEnable}");
@@ -756,9 +756,9 @@ namespace Essentium3D.Hse280.Models
             sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
             sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
             if (extruderId == 0)
-                sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.PREVIOUS_CNC_VELOCITY_E0)}");
+                sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
             else
-                sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.PREVIOUS_CNC_VELOCITY_E1)}");
+                sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(registers.Controller101.PREVIOUS_CNC_VELOCITY_E1)}");
             return sb.ToString();
         }
 
@@ -872,12 +872,12 @@ namespace Essentium3D.Hse280.Models
                     switch (toolhead.ID)
                     {
                         case HSE_ToolHeadID.T0:
-                            tempRef = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_REFERENCE_H0);
-                            temp = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_H0);
+                            tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H0);
+                            temp = new Register(registers.Controller101.TEMPERATURE_H0);
                             break;
                         case HSE_ToolHeadID.T1:
-                            tempRef = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_REFERENCE_H1);
-                            temp = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_H1);
+                            tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H1);
+                            temp = new Register(registers.Controller101.TEMPERATURE_H1);
                             break;
                         default:
                             break;
@@ -1062,7 +1062,7 @@ namespace Essentium3D.Hse280.Models
 
         public override TopoStateHse GetTopoState()
         {
-            int isTopoEnabled = Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO);
+            int isTopoEnabled = Controller101.GetRegister<int>(registers.Controller101.ENABLE_TOPO);
 
             if (isTopoEnabled == 0) return TopoStateHse.Disabled;
             if (isTopoEnabled == 1) return TopoStateHse.Enabled;
@@ -1076,29 +1076,29 @@ namespace Essentium3D.Hse280.Models
         {
             if (state == TopoStateHse.Disabled)
             {
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 0);
+                Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 0);
                 Thread.Sleep(50);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ERRMAP_TOOLHEAD, -1);
+                Controller101.SetRegister<int>(registers.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoStateHse.DisableHead)
             {
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ERRMAP_TOOLHEAD, -1);
+                Controller101.SetRegister<int>(registers.Controller101.ERRMAP_TOOLHEAD, -1);
             }
             else if (state == TopoStateHse.Enabled)
             {
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 1);
+                Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 1);
             }
             else if (state == TopoStateHse.SetToT0)
             {
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 1);
+                Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ERRMAP_TOOLHEAD, 0);
+                Controller101.SetRegister<int>(registers.Controller101.ERRMAP_TOOLHEAD, 0);
             }
             else if (state == TopoStateHse.SetToT1)
             {
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ENABLE_TOPO, 1);
+                Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ERRMAP_TOOLHEAD, 1);
+                Controller101.SetRegister<int>(registers.Controller101.ERRMAP_TOOLHEAD, 1);
             }
         }
 

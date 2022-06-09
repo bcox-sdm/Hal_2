@@ -9,10 +9,10 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse280.Models;
 using Essentium3D.Hse280.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
 

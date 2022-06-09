@@ -1,5 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Models;
-using Essentium3D.Hse.Models;
+﻿using Essentium3D.Hse.Models;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 using Essentium3D.Support.Settings;

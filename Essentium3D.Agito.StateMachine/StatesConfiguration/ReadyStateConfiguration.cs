@@ -3,12 +3,12 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.ModelLibrary;
 using Stateless;
 using System;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Models;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {

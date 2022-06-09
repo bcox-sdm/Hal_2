@@ -3,7 +3,6 @@ using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
-using Essentium3D.HAL.Builder.Data;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Interfaces;

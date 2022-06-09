@@ -2,6 +2,7 @@
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Settings;
 using Essentium3D.Hse280.Enumerations;
 using Essentium3D.Hse280.Interfaces;
 using System;
@@ -32,6 +33,7 @@ namespace Essentium3D.Hse280.Models
         #region Members
 
         protected Stopwatch _trendStopWatch = new Stopwatch();
+        protected Registers280 registers = new Registers280();
 
         #endregion Members
 
@@ -39,6 +41,10 @@ namespace Essentium3D.Hse280.Models
 
         public HSE280iBase()
         {
+            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
+            _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}");
+            MinFirmwareVersion = HSEVersions280.MIN_FW_VERSION;
+            MinUserProgramVersion = HSEVersions280.MIN_UP_VERSION;
         }
 
         #endregion Constructor

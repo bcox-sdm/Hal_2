@@ -4,7 +4,6 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
-using Essentium3D.HAL.Data;
 
 namespace Essentium3D.Hse.Models
 {
@@ -12,6 +11,8 @@ namespace Essentium3D.Hse.Models
     {
         private readonly bool[] _userProgramsMask;
         private readonly Controller _controller;
+        protected Version _minFirmwareVersion;
+        protected Version _minUsuerProgramVersion;
         public string ID { get; }
         public IStatusItemHse<ProgStat> ProgramStatus { get; private set; }
         public HSE_ControllerErrorCodes ControllerErrorCode
@@ -28,11 +29,13 @@ namespace Essentium3D.Hse.Models
                 return errorCode;
             }
         }
-        public AgitoControllerAlarms(Controller controller)
+        public AgitoControllerAlarms(Controller controller, Dictionary<ControllerWareVersions, Version> minVersions)
         {
             _controller = controller;
             ID = controller.Messenger.IpAddress;
             _userProgramsMask = controller.InitialConfiguration.UserProgramsEnabled;
+            _minFirmwareVersion = minVersions[ControllerWareVersions.Firmware];
+            _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
         }
 
         public List<IStatusItemBaseHse> CreateStatusList()
@@ -73,28 +76,27 @@ namespace Essentium3D.Hse.Models
 
         public int CheckFirmwareVersion()
         {
-            // JJF -- Use Data.DataManager.Instance.CompareFirmwareVersions() instead.
+            var _currentFirmwareVersion = _controller.FirmwareVersion;
 
-            var minFirmwareVersion = Data.DataManager.Instance.MinFwVersion;
-            var currentVersion = _controller.FirmwareVersion;
-
-            return currentVersion.CompareTo(minFirmwareVersion);
+            return _currentFirmwareVersion.CompareTo(_minFirmwareVersion);
         }
 
         public int CheckUserProgramVersion()
         {
-            var minFirmwareVersion = Data.DataManager.Instance.MinUpVersion;
-            var currentVersionStr = _controller.UPManager.ProgInfo;
+            var _currentUsuerProgramVersion = _controller.UPManager.ProgInfo;
+            
             var currentVersion = default(Version);
-            var parseSuccesful = Version.TryParse(currentVersionStr.Split('\r')[8], out currentVersion);
+
+            var parseSuccesful = Version.TryParse(_currentUsuerProgramVersion.Split('\r')[8], out currentVersion);
 
             if (!parseSuccesful)
             {
                 currentVersion = new Version("0.0.0.0");
             }
 
-            return currentVersion.CompareTo(minFirmwareVersion);
+            return currentVersion.CompareTo(_minUsuerProgramVersion);
         }
+
     }
 
 }

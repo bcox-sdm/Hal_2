@@ -49,10 +49,12 @@ namespace Essentium3D.Hse280.Models
 
         internal void InitializeItems()
         {
+            var registers = new Registers280();
+
             ConFltZ2 = new AgitoStatusItem<ConFlt>(_syncAxes[0], "ConFlt", x => (ConFlt)x);
             ConFltZ3 = new AgitoStatusItem<ConFlt>(_syncAxes[1], "ConFlt", x => (ConFlt)x);
 
-            IsSynchronized = new AgitoStatusItem<bool>(_messenger, Controller103_Registers280_DEPRICATED.AXES_SYNCHRONIZE_Z, x => x == 1);
+            IsSynchronized = new AgitoStatusItem<bool>(_messenger, registers.Controller103.AXES_SYNCHRONIZE_Z, x => x == 1);
 
             HWProtectBitsZ2 = new AgitoStatusItem<HWProtectBits>(_syncAxes[0] as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsZ3 = new AgitoStatusItem<HWProtectBits>(_syncAxes[1] as Axis, "HWProtectBits", x => (HWProtectBits)x);

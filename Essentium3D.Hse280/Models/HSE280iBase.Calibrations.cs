@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Algorithms.BedLeveling;
-using Essentium3D.HAL.Data;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using MathNet.Numerics.LinearAlgebra;
@@ -69,9 +68,9 @@ namespace Essentium3D.Hse280.Models
             // Reset position limits if aborted.
             SetDefaultLimits();
 
-            Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.START_TOUCH_ROUTINE_T0, false);
-            Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.START_TOUCH_ROUTINE_T1, false);
-            Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.START_TOUCH_ROUTINE_CAL, false);
+            Controller101.SetRegister<bool>(registers.Controller101.START_TOUCH_ROUTINE_T0, false);
+            Controller101.SetRegister<bool>(registers.Controller101.START_TOUCH_ROUTINE_T1, false);
+            Controller101.SetRegister<bool>(registers.Controller101.START_TOUCH_ROUTINE_CAL, false);
         }
 
         public void StartTouchRoutine(int toolHead = -1)
@@ -89,8 +88,8 @@ namespace Essentium3D.Hse280.Models
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
-            Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<int>(registers.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
             Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -116,9 +115,9 @@ namespace Essentium3D.Hse280.Models
 
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
-            Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
-            Controller101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.START_TOUCH_ROUTINE_CAL, true);
+            Controller101.SetRegister<int>(registers.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<bool>(registers.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
@@ -129,9 +128,9 @@ namespace Essentium3D.Hse280.Models
             return Messenger101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString());
         }
 
-        public double GetCalibrationTouchSample() => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.SAMPLE_CAL));
+        public double GetCalibrationTouchSample() => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.SAMPLE_CAL));
 
-        public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.PROBE_SOURCE_CAL);
+        public TriggerSourceType GetCalibrationTouchSource() => (TriggerSourceType)(object)Controller101.GetRegister<int>(registers.Controller101.PROBE_SOURCE_CAL);
 
         /// <summary>
         /// Triggers ZhomeRoughTouch routine. Single sample in center of bed to compensate the offset from homing
@@ -787,8 +786,8 @@ namespace Essentium3D.Hse280.Models
         private void ReportZOffsets()
         {
             Logger.WriteLine($"Z1 Position: {Z0.Position }");
-            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers280_DEPRICATED.OFFSET_Z2))}");
-            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers280_DEPRICATED.OFFSET_Z3))}");
+            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z2))}");
+            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z3))}");
         }
 
         /// <summary>
@@ -797,8 +796,8 @@ namespace Essentium3D.Hse280.Models
         /// <param name="z_offsets"></param>
         public void ApplyZOffsets(double[] z_offsets)
         {
-            double currentZ2offset = Z2.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers280_DEPRICATED.OFFSET_Z2));
-            double currentZ3offset = Z3.ConvertToUserUnits(Controller103.GetRegister<int>(Controller103_Registers280_DEPRICATED.OFFSET_Z3));
+            double currentZ2offset = Z2.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z2));
+            double currentZ3offset = Z3.ConvertToUserUnits(Controller103.GetRegister<int>(registers.Controller103.OFFSET_Z3));
 
             //Update Bed and Sync Bed Parameters
             Z0.HomePosition += Math.Round(z_offsets[0], 3);
@@ -1315,49 +1314,49 @@ namespace Essentium3D.Hse280.Models
 
             if (toolHead == 0)
             {
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_START_POS_1, ErrMapInptsXAxis.StartPos);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_INCREMENT_1, ErrMapInptsXAxis.Increment);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_START_INDEX, BedMapSettings.ErrMapStartIndexes[0]);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_START_INDEX, BedMapSettings.ErrMapStartIndexes[0]);
 
                 // Set index for zero map at the end of where the current map is stored. 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
+                Controller101.SetRegister<int>(registers.Controller101.MAP0_ZEROS_START_INDEX, Map0ZerosStartIndex);
             }
             else if (toolHead == 1)
             {
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_1, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsXAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_2, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsYAxis.PortID, MainOrAux.Main));
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_ENCODER_3, (int)(_currentToolhead.Z as AgitoMainAxis).ErrorMap.GetEncoderFeedback(ErrMapInptsZAxis.PortID, MainOrAux.Main));
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_START_POS_1, ErrMapInptsXAxis.StartPos);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_START_POS_2, ErrMapInptsYAxis.StartPos);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_START_POS_3, ErrMapInptsZAxis.StartPos);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_NUM_ROWS_1, ErrMapInptsXAxis.NumberOfRows);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_NUM_CLMNS_2, ErrMapInptsYAxis.NumberOfRows);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_NUM_LAYERS_3, ErrMapInptsZAxis.NumberOfRows);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_INCREMENT_1, ErrMapInptsXAxis.Increment);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_INCREMENT_2, ErrMapInptsYAxis.Increment);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_INCREMENT_3, ErrMapInptsZAxis.Increment);
 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_START_INDEX, BedMapSettings.ErrMapStartIndexes[1]);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_START_INDEX, BedMapSettings.ErrMapStartIndexes[1]);
 
                 // Set index for zero map at the end of where the current map is stored. 
-                Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
+                Controller101.SetRegister<int>(registers.Controller101.MAP1_ZEROS_START_INDEX, Map1ZerosStartIndex);
             }
             else
             {

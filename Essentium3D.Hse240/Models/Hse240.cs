@@ -4,7 +4,6 @@ using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Configuration;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
-using Essentium3D.HAL.Data;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Extensions;
@@ -23,13 +22,11 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Support.Models;
-using Essentium3D.HAL.Builder.Extensions;
 using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse.Models;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Settings;
 
@@ -133,7 +130,10 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240()
         {
-
+            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{HSEFileNames240.STATUS_PARAMS}");
+            _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
+            MinFirmwareVersion = HSEVersions240.MIN_FW_VERSION;
+            MinUserProgramVersion = HSEVersions240.MIN_UP_VERSION;
         }
 
         #endregion Constructor

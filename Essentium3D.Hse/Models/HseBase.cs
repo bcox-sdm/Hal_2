@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
-using Essentium3D.HAL.Data;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
@@ -43,6 +42,9 @@ namespace Essentium3D.Hse.Models
         protected ManualResetEvent _mre = new ManualResetEvent(true);
         protected GcodeSegmentStreamerBase _gcodeSegmentStreamer;
         protected int _gcodeTotal = 0;
+        protected StatusSettings _statusSettings;
+        protected EventSettingsCommon _eventSettingsCommon;
+
 
         #endregion Members
 
@@ -60,6 +62,8 @@ namespace Essentium3D.Hse.Models
 
         // TODO: Temporary location of property for peripheral registers
         public Dictionary<int, PeripheralRegister> PeripheralMcodeRegisters { get; set; }
+        public Version MinFirmwareVersion { get; set; }
+        public Version MinUserProgramVersion { get; set; }
 
         #endregion Properties
 
@@ -188,10 +192,9 @@ namespace Essentium3D.Hse.Models
         public override void CreateStatus()
         {
             // Load Configuration 
-            var statusParameters = StatusSettings.Load($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
 
             // create a monitor
-            _statusMonitor = new AgitoMonitor(_messengers, statusParameters.StatusRefreshPeriod);
+            _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
 
             // Instiate
             ToolHeadStatusList = new List<IToolHeadStatusHse>();
@@ -204,9 +207,8 @@ namespace Essentium3D.Hse.Models
                 _statusMonitor.agitoStatusItems.AddRange(toolHeadStatus.CreateStatusList());
             }
 
-            var eventParameters = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}");
 
-            _alarmsMonitor = new AgitoMonitor(_messengers, eventParameters.EventRefreshPeriod);
+            _alarmsMonitor = new AgitoMonitor(_messengers, _eventSettingsCommon.EventRefreshPeriod);
 
             _alarmsMonitor.OnCycleEnded = CheckAlarms;
 
@@ -220,10 +222,16 @@ namespace Essentium3D.Hse.Models
                 _alarmsMonitor.agitoStatusItems.AddRange(toolHeadAlarms.CreateStatusList());
             }
 
+            Dictionary<ControllerWareVersions, Version> controllerWareVersions = new Dictionary<ControllerWareVersions, Version>
+            {
+                {ControllerWareVersions.Firmware, MinFirmwareVersion },
+                {ControllerWareVersions.UserProgram, MinUserProgramVersion }
+            };
+
             // Controller Alarms
             foreach (Controller controller in Controllers)
             {
-                var controllerAlarm = new AgitoControllerAlarms(controller);
+                var controllerAlarm = new AgitoControllerAlarms(controller, controllerWareVersions);
 
                 ControllerAlarmList.Add(controllerAlarm);
 
@@ -393,7 +401,7 @@ namespace Essentium3D.Hse.Models
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"Firmware needs to be upgraded to {DataManager.Instance.MinFwVersion}"));
+                        $"Firmware needs to be upgraded to {MinFirmwareVersion}"));
                     Logger.WriteLine("Firmware Version: Older than expected or error parsing version");
                 }
                 else
@@ -411,7 +419,7 @@ namespace Essentium3D.Hse.Models
                 {
                     OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SOFTWARE_ERROR,
                         $"Controller {ControllerAlarmList[i].ID}",
-                        $"UP version needs to be upgraded to {DataManager.Instance.MinUpVersion}"));
+                        $"UP version needs to be upgraded to {MinUserProgramVersion}"));
                     Logger.WriteLine("User Program Version: Older than expected or error parsing version");
                 }
                 else

@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Models;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse280.Settings;
 using System.Collections.Generic;
@@ -83,25 +82,25 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public override void CreateCncAxes()
         {
-            E0.CncTarget = new Register(Controller101_Registers280_DEPRICATED.EXTRUDER_TARGET_E0);
-            E0.CncKValue = new Register(Controller101_Registers280_DEPRICATED.EXTRUDER_KVALUE_E0);
-            E0.CncMotionMode = new Register(Controller101_Registers280_DEPRICATED.EXTRUDER_MOTION_MODE_E0);
-            E0.CncRatio = new Register(Controller101_Registers280_DEPRICATED.EXTRUDER_RATIO_E0);
-            E0.CncSpeed = new Register(Controller101_Registers280_DEPRICATED.EXTRUDER_SPEED_E0);
-            E0.CncSynchronizationEnabled = new Register(Controller101_Registers280_DEPRICATED.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
-            E0.JamDetectionCounter = new Register(Controller101_Registers280_DEPRICATED.JAM_DETECTION_COUNTER_E0);
+            E0.CncTarget = new Register(registers.Controller101.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(registers.Controller101.EXTRUDER_KVALUE_E0);
+            E0.CncMotionMode = new Register(registers.Controller101.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(registers.Controller101.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(registers.Controller101.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(registers.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.JamDetectionCounter = new Register(registers.Controller101.JAM_DETECTION_COUNTER_E0);
             E0.SetRegisters();
 
-            H0.Reg_AboveTemperature = new Register(Controller101_Registers280_DEPRICATED.ABOVE_TEMPERATURE_H0);
-            H0.Reg_MaxLimit = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_MAX_LIMIT_H0);
-            H0.Reg_MinLimit = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_MIN_LIMIT_H0);
-            H0.Reg_Temperature = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_H0);
-            H0.Reg_TemperatureReference = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_REFERENCE_H0);
-            H0.Reg_Kp = new Register(Controller103_Registers280_DEPRICATED.KP_H0);
-            H0.Reg_Ki = new Register(Controller103_Registers280_DEPRICATED.KI_H0);
-            H0.Reg_Kd = new Register(Controller103_Registers280_DEPRICATED.KD_H0);
-            H0.Reg_FFW = new Register(Controller103_Registers280_DEPRICATED.FEED_FORWARD_COMPENSATION_H0);
-            H0.Reg_TemperatureSetFlag = new Register(Controller101_Registers280_DEPRICATED.TEMPERATURE_SET_FLAG_H0);
+            H0.Reg_AboveTemperature = new Register(registers.Controller101.ABOVE_TEMPERATURE_H0);
+            H0.Reg_MaxLimit = new Register(registers.Controller101.TEMPERATURE_MAX_LIMIT_H0);
+            H0.Reg_MinLimit = new Register(registers.Controller101.TEMPERATURE_MIN_LIMIT_H0);
+            H0.Reg_Temperature = new Register(registers.Controller101.TEMPERATURE_H0);
+            H0.Reg_TemperatureReference = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H0);
+            H0.Reg_Kp = new Register(registers.Controller103.KP_H0);
+            H0.Reg_Ki = new Register(registers.Controller103.KI_H0);
+            H0.Reg_Kd = new Register(registers.Controller103.KD_H0);
+            H0.Reg_FFW = new Register(registers.Controller103.FEED_FORWARD_COMPENSATION_H0);
+            H0.Reg_TemperatureSetFlag = new Register(registers.Controller101.TEMPERATURE_SET_FLAG_H0);
             H0.SetRegisters();
 
             //Initialize CNC Axes
@@ -116,17 +115,17 @@ namespace Essentium3D.Hse280.Models
         public override void CreateToolHead()
         {
             var settings = ToolHead280T0Settings.Load($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_0}");
-            SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(Controller101_Registers280_DEPRICATED.PART_FAN_T1_ENABLE), new Register(Controller101_Registers280_DEPRICATED.PART_FAN_T1_DUTY));
+            SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(registers.Controller101.PART_FAN_T1_ENABLE), new Register(registers.Controller101.PART_FAN_T1_DUTY));
 
             T0 = new AgitoToolhead280(new List<Axis> { X0, Y0, Z0 }, E0, H0, partFanT0, settings);
-            T0.Reg_StartTouchRoutine = new Register(Controller101_Registers280_DEPRICATED.START_TOUCH_ROUTINE_T0);
-            T0.Reg_TouchDone = new Register(Controller101_Registers280_DEPRICATED.TOUCH_DONE_T0);
-            T0.Reg_TouchSample = new Register(Controller101_Registers280_DEPRICATED.SAMPLE_T0);
-            T0.Reg_HozzleCTE_Num = new Register(Controller101_Registers280_DEPRICATED.HOZZLE_CTE_NUM_T0);
-            T0.Reg_HozzleCTE_Den = new Register(Controller101_Registers280_DEPRICATED.HOZZLE_CTE_DEN_T0);
+            T0.Reg_StartTouchRoutine = new Register(registers.Controller101.START_TOUCH_ROUTINE_T0);
+            T0.Reg_TouchDone = new Register(registers.Controller101.TOUCH_DONE_T0);
+            T0.Reg_TouchSample = new Register(registers.Controller101.SAMPLE_T0);
+            T0.Reg_HozzleCTE_Num = new Register(registers.Controller101.HOZZLE_CTE_NUM_T0);
+            T0.Reg_HozzleCTE_Den = new Register(registers.Controller101.HOZZLE_CTE_DEN_T0);
 
-            _enableDynamicJogLimits = new Register(Controller101_Registers280_DEPRICATED.ENABLE_DYNAMIC_JOG_LIMITS);
-            _safeToolHeadDistance = new Register(Controller101_Registers280_DEPRICATED.SAFE_TOOLHEAD_DISTANCE);
+            _enableDynamicJogLimits = new Register(registers.Controller101.ENABLE_DYNAMIC_JOG_LIMITS);
+            _safeToolHeadDistance = new Register(registers.Controller101.SAFE_TOOLHEAD_DISTANCE);
             _toolHeads.Add(T0);
         }
 

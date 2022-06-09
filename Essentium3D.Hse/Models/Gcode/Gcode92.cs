@@ -2,7 +2,6 @@
 using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Models;
 using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
@@ -26,8 +25,8 @@ namespace Essentium3D.Hse.Models
             // Buffer Motions
             foreach (var toolHead in involvedToolHeads)
             {
-                var xAxis = toolHead._x;
-                var yAxis = toolHead._y;
+                var xAxis = toolHead.X;
+                var yAxis = toolHead.Y;
                 var zAxis = (Axis)toolHead.Z;
                 var eAxis = (AgitoExtruder)toolHead.Extruder;
                 var registerExtRatio = eAxis.CncRatio;
@@ -41,11 +40,11 @@ namespace Essentium3D.Hse.Models
 
                     var xOffset =/* conversionState.PrintMode == PrintMode.COPY_MODE ? conversionState.CopyModeXOffset[(int)toolHead.ID] :*/ 0;
 
-                    axis.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
+                    axis.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(node.X + xOffset) });
                 }
                 if (node.Arguments.ContainsKey('Y'))
                 {
-                    axis.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
+                    axis.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(node.Y) });
                 }
                 if (node.Arguments.ContainsKey('Z'))
                 {

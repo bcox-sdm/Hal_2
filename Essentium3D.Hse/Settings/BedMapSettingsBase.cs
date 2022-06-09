@@ -4,10 +4,6 @@ using Essentium3D.Support.Interfaces;
 
 using System;
 
-namespace Essentium3D.HAL.Builder.Interfaces
-{
-}
-
 namespace Essentium3D.Hse.Settings
 {
     public abstract class BedMapSettingsBase<T> : HseSerializableSettings<T>, IBedMapSettingsHse where T : class, ISerializableSettings, new() // HseSerializableSettings<BedMapSettingsBase>

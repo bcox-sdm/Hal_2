@@ -1,5 +1,4 @@
-﻿using Essentium3D.HAL.Data;
-using Essentium3D.Hse.Models;
+﻿using Essentium3D.Hse.Models;
 
 namespace Essentium3D.Hse280.Models
 {

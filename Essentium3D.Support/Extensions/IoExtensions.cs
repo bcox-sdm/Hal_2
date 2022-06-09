@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Support.Extensions

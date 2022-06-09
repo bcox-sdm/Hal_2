@@ -60,6 +60,14 @@
       <Project>{46EAEE6B-3F1F-4599-A473-BE49814FB030}</Project>
       <Name>Essentium3D.HAL</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Hse280\Essentium3D.Hse280.csproj">
+      <Project>{9e057b10-2136-4ba2-9e84-9ab576c9429a}</Project>
+      <Name>Essentium3D.Hse280</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj">
+      <Project>{AFFF0046-1E05-4524-B8CE-FEBFDFCC1612}</Project>
+      <Name>Essentium3D.Hse</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

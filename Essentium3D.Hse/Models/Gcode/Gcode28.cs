@@ -28,13 +28,13 @@ namespace Essentium3D.Hse.Models
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 double[] offsets = toolHead.Offsets;
-                AgitoMainAxis xAxis = toolHead._x;
-                AgitoMainAxis yAxis = toolHead._y;
+                var xAxis = toolHead.X;
+                var yAxis = toolHead.Y;
                 Axis zAxis = (Axis)toolHead.Z;
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
 
-                axisMotions.Add(new AxisMove() { Port = xAxis.PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.HomePosition) });
-                axisMotions.Add(new AxisMove() { Port = yAxis.PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.HomePosition) });
+                axisMotions.Add(new AxisMove() { Port = (xAxis as AgitoMainAxis).PortId, TargetPosition = xAxis.ConvertToCounts(xAxis.HomePosition) });
+                axisMotions.Add(new AxisMove() { Port = (yAxis as AgitoMainAxis).PortId, TargetPosition = yAxis.ConvertToCounts(yAxis.HomePosition) });
 
                 gCodeUtilites.SetERatio(result, eAxis.CncRatio, 0, (int)toolHead.ID, cs);
             }

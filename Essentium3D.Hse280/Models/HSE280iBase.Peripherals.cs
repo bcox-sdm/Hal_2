@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Core;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Hse280.Interfaces;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 

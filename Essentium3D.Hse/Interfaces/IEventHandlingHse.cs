@@ -1,5 +1,4 @@
-﻿using Essentium3D.HAL.Builder.Settings;
-using Essentium3D.Hse.Enumerations;
+﻿using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
 using System;
 using System.Collections.Generic;

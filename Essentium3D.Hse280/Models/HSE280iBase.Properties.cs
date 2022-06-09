@@ -89,7 +89,7 @@ namespace Essentium3D.Hse280.Models
 
         #endregion IMPORTED FROM HSE_BASE
 
-        public bool IsSynchronized => Messenger103.GetRegister<bool>(Controller103_Registers280_DEPRICATED.AXES_SYNCHRONIZE_Z);
+        public bool IsSynchronized => Messenger103.GetRegister<bool>(registers.Controller103.AXES_SYNCHRONIZE_Z);
 
         public bool up101Done { get; internal set; }
 
@@ -123,7 +123,7 @@ namespace Essentium3D.Hse280.Models
 
         public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
 
-        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(Controller101_Registers280_DEPRICATED.TOUCH_DONE_CAL);
+        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(registers.Controller101.TOUCH_DONE_CAL);
 
         public override double PrintProgress
         {
@@ -168,8 +168,8 @@ namespace Essentium3D.Hse280.Models
 
         public bool IsPrintPaused
         {
-            get => Messenger101.GetRegister<bool>(Controller101_Registers280_DEPRICATED.PRINT_PAUSED);
-            set => Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.PRINT_PAUSED, value);
+            get => Messenger101.GetRegister<bool>(registers.Controller101.PRINT_PAUSED);
+            set => Messenger101.SetRegister<bool>(registers.Controller101.PRINT_PAUSED, value);
         }
 
         /// <summary>
@@ -178,8 +178,8 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public bool GoodStateFlag
         {
-            get => Messenger101.GetRegister<bool>(Controller101_Registers280_DEPRICATED.GOOD_STATE_FLAG);
-            set => Messenger101.SetRegister<bool>(Controller101_Registers280_DEPRICATED.GOOD_STATE_FLAG, value);
+            get => Messenger101.GetRegister<bool>(registers.Controller101.GOOD_STATE_FLAG);
+            set => Messenger101.SetRegister<bool>(registers.Controller101.GOOD_STATE_FLAG, value);
         }
 
         public ON_OFF StepMode
@@ -203,28 +203,28 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public int ActiveHeadUp
         {
-            get => Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.ACTIVE_TOOL_HEAD);
-            set => Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.ACTIVE_TOOL_HEAD, value);
+            get => Controller101.GetRegister<int>(registers.Controller101.ACTIVE_TOOL_HEAD);
+            set => Controller101.SetRegister<int>(registers.Controller101.ACTIVE_TOOL_HEAD, value);
         }
 
         public override double DynamicZOffset
         {
-            get => _currentToolhead._z.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.USER_Z_OFFSET));
-            set => Controller101.SetRegister<int>(Controller101_Registers280_DEPRICATED.USER_Z_OFFSET, _currentToolhead._z.ConvertToCounts(value));
+            get => _currentToolhead.Z.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.USER_Z_OFFSET));
+            set => Controller101.SetRegister<int>(registers.Controller101.USER_Z_OFFSET, _currentToolhead.Z.ConvertToCounts(value));
         }
 
         public override TopoStateHse TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
         public double CalibrationMinZ
         {
-            get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.MIN_Z_CAL));
-            set => Controller101.SetRegister(Controller101_Registers280_DEPRICATED.MIN_Z_CAL, Z0.ConvertToCounts(value));
+            get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.MIN_Z_CAL));
+            set => Controller101.SetRegister(registers.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value));
         }
 
         /// <summary>
         /// Returns which sensor was activaded
         /// </summary>
-        public double CalibrationProbeSource => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(Controller101_Registers280_DEPRICATED.PROBE_SOURCE_CAL));
+        public double CalibrationProbeSource => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(registers.Controller101.PROBE_SOURCE_CAL));
 
 
 
