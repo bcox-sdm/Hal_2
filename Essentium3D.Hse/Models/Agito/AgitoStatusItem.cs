@@ -3,7 +3,7 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoStatusItem<T> : IStatusItemHse<T>, IAgitoStatusItemBaseHse
+    public class AgitoStatusItem<T> : IStatusItem<T>, IAgitoStatusItem
     {
         public Messenger Messenger { get; private set; }
         public string Message { get; private set; }

@@ -4,7 +4,7 @@ using Essentium3D.Agito.Domain;
 namespace Essentium3D.Hse.Models
 {
 
-    public class SwapToolHead
+    public class SwapToolhead
     {
         #region Description
         /*
@@ -62,7 +62,7 @@ namespace Essentium3D.Hse.Models
 
         #region Constructor
 
-        public SwapToolHead(Messenger messenger)
+        public SwapToolhead(Messenger messenger)
         {
             _messenger = messenger;
 

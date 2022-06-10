@@ -31,7 +31,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Members
 
-        public override string ConfigFilePath => $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}";
+        public override string ConfigFilePath => $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
 
         private double _totalProbeSamples = 1;
@@ -51,7 +51,7 @@ namespace Essentium3D.Hse240.Models
 
         public IDigitalInput CalibrationSensor { get; protected set; }
 
-        public IStatusItemHse<bool> CalibrationSensorStatus { get; protected set; }
+        public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
 
         public override double PrintProgress { get; }
 
@@ -67,9 +67,9 @@ namespace Essentium3D.Hse240.Models
 
         public FileWatcherList<Point3D> BedMappingResults = new FileWatcherList<Point3D>();
 
-        public IStatusItemHse<LoggerState> LoggerState { get; protected set; }
+        public IStatusItem<LoggerState> LoggerState { get; protected set; }
 
-        public Registers240 Registers240 { get; } = new Registers240();
+        public Registers Registers240 { get; } = new Registers();
 
         #endregion Properties
 
@@ -89,7 +89,7 @@ namespace Essentium3D.Hse240.Models
             IsPrintPaused = false;
             AbortCalibrationRoutine();
             base.AbortAll();
-            TopoEnable = TopoStateHse.DisableHead;
+            TopoEnable = TopoState.DisableHead;
         }
 
         public override void BedHomeRoughTouch()
@@ -157,12 +157,12 @@ namespace Essentium3D.Hse240.Models
             throw new BaseNotImplementedException();
         }
 
-        public override TopoStateHse GetTopoState()
+        public override TopoState GetTopoState()
         {
             throw new BaseNotImplementedException();
         }
 
-        public override void SetTopoState(TopoStateHse topoState)
+        public override void SetTopoState(TopoState topoState)
         {
             throw new BaseNotImplementedException();
         }

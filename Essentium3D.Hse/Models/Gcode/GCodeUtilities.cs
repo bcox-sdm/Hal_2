@@ -28,7 +28,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="node"></param>
         /// <param name="toolHeads"></param>
         /// <returns></returns>
-        public List<AgitoToolheadBase> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState) //ConversionStateBase
+        public List<AgitoToolheadBase> GetInvolvedToolHeads(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState) //ConversionStateBase
         {
             List<AgitoToolheadBase> involvedToolHeads = new List<AgitoToolheadBase>();
             switch (conversionState.PrintMode)
@@ -56,7 +56,7 @@ namespace Essentium3D.Hse.Models
         /// <param name="registerExtRatio"></param>
         /// <param name="eRatio"></param>
         /// <param name="toolHeadId"></param>
-        public void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, IConversionStateHse conversionState)
+        public void SetERatio(List<CNCSegment> result, Register registerExtRatio, int eRatio, int toolHeadId, IConversionState conversionState)
         {
             if (conversionState.LastEratio[toolHeadId] != eRatio) //Check if E ratio is different from 0
             {
@@ -69,7 +69,7 @@ namespace Essentium3D.Hse.Models
             }
             conversionState.LastEratio[toolHeadId] = eRatio;
         }
-        public List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolHeadHSE toolHead, int? feedrateOverride = null)
+        public List<CNCSegment> GenerateParkSegments(ParkOptions park, IToolhead toolHead, int? feedrateOverride = null)
         {
             List<CNCSegment> result = new List<CNCSegment>();
 

@@ -50,11 +50,11 @@ namespace Essentium3D.Hse240.Models
 
         #region Members
 
-        protected string _axisFilePath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.AGITO_FOLDER}{HSEFilePathCommon.AXES_FOLDER}";
-        protected string LogDataFilePath = $"{HSEFilePathCommon.ESSENTIUM_FOLDER}{HSEFilePathCommon.LOG_DATA_FOLDER}";
+        protected string _axisFilePath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}";
+        protected string LogDataFilePath = $"{HseFilePathCommon.ESSENTIUM_FOLDER}{HseFilePathCommon.LOG_DATA_FOLDER}";
         protected Register _toolHeadTrigger_Reg;
         protected Register _toolHeadState_Reg;
-        private string _featuresPath = $"{HSEFilePathCommon.CONFIG_BASE_PATH}{HSEFilePaths240.CONFIG_FOLDER}{HSEFilePathCommon.FEATURES_FOLDER}";
+        private string _featuresPath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.FEATURES_FOLDER}";
         private static int clearCorePort = 8888;
         private IPEndPoint RemoteEndPoint = new IPEndPoint(IPAddress.Parse("172.1.1.8"), clearCorePort);
         private Socket server = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
@@ -74,20 +74,20 @@ namespace Essentium3D.Hse240.Models
         #region Properties
 
         // Filament Swap Peripheral
-        public AutoFilamentFeederSettings240 AutoFilamentFeederSettings { get; internal set; }
-        public FilamentSwapSettings240 FilamentSwapSettings { get; internal set; }
+        public AutoFilamentFeederSettings AutoFilamentFeederSettings { get; internal set; }
+        public FilamentSwapSettings FilamentSwapSettings { get; internal set; }
 
         // Swap Axis Peripheral
-        public SwapSettings240 SwapSettings { get; internal set; }
+        public SwapSettings SwapSettings { get; internal set; }
 
-        public SoftEnableSettings240 SoftEnableSettings { get; internal set; }
+        public SoftEnableSettings SoftEnableSettings { get; internal set; }
 
         protected SwapAxis SwapAxis { get; set; }
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
         public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
 
-        public ToolHeadMode240 ToolHeadMode_Reg => (ToolHeadMode240)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
+        public ToolheadMode ToolHeadMode_Reg => (ToolheadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
 
         // HSE 240 Properties
 
@@ -119,7 +119,7 @@ namespace Essentium3D.Hse240.Models
 
         public string ClearCoreMessage => GetClearCoreMessage();
 
-        public CalibrationSettings240 CalibrationSettings { get; set; }
+        public CalibrationSettings CalibrationSettings { get; set; }
 
         public SerialFanDevice SerialFanLightsDevice { get; } = new SerialFanDevice();
 
@@ -130,10 +130,10 @@ namespace Essentium3D.Hse240.Models
 
         public Hse240()
         {
-            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{HSEFileNames240.STATUS_PARAMS}");
-            _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}");
-            MinFirmwareVersion = HSEVersions240.MIN_FW_VERSION;
-            MinUserProgramVersion = HSEVersions240.MIN_UP_VERSION;
+            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
+            _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
+            MinFirmwareVersion = Versions.MinFw;
+            MinUserProgramVersion = Versions.MinUp;
         }
 
         #endregion Constructor
@@ -146,7 +146,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateCommunicationPorts()
         {
-            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.MESSENGER_101}");
+            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
 
@@ -155,12 +155,12 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateAxes()
         {
-            X0 = new AgitoMainAxis(X0_240.Load($"{_axisFilePath}{HSEFileNames240.X}").Backup().Save().Cast(), Messenger101);
-            Y0 = new AgitoMainAxis(Y0_240.Load($"{_axisFilePath}{HSEFileNames240.Y}").Backup().Save().Cast(), Messenger101);
-            Z0 = new AgitoMainAxis(Z1_240.Load($"{_axisFilePath}{HSEFileNames240.Z}").Backup().Save().Cast(), Messenger101);
-            E0 = new AgitoExtruder(E0_240.Load($"{_axisFilePath}{HSEFileNames240.E}").Backup().Save().Cast(), Messenger101);
-            H0 = new AgitoHeater(H0_240.Load($"{_axisFilePath}{HSEFileNames240.H0}").Backup().Save().Cast(), Messenger101);
-            H1 = new AgitoHeater(H1_240.Load($"{_axisFilePath}{HSEFileNames240.H1}").Backup().Save().Cast(), Messenger101);
+            X0 = new AgitoMainAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), Messenger101);
+            Y0 = new AgitoMainAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), Messenger101);
+            Z0 = new AgitoMainAxis(Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), Messenger101);
+            E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
+            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
+            H1 = new AgitoHeater(Settings.H1.Load($"{_axisFilePath}{FileNames.H1}").Backup().Save().Cast(), Messenger101);
         }
 
         public override void CreateAxesList()
@@ -173,7 +173,7 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateControllers()
         {
-            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
             Controllers = new List<Controller> { Controller101 };
         }
 
@@ -225,9 +225,9 @@ namespace Essentium3D.Hse240.Models
             base.CreateGcodes();
 
             // Create insances of machine specific gcode classes
-            Gcode1_240 G1 = new Gcode1_240();
-            Gcode12_240 G12 = new Gcode12_240();
-            Gcode27_240 G27 = new Gcode27_240();
+            Gcode1 G1 = new Gcode1();
+            Gcode12 G12 = new Gcode12();
+            Gcode27 G27 = new Gcode27();
             // Add machine specific gcodes to dictionary
             Codes.Add("G1", G1);
             Codes.Add("G12", G12);
@@ -252,8 +252,8 @@ namespace Essentium3D.Hse240.Models
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
-            Tcode0_240 T0 = new Tcode0_240();
-            Tcode1_240 T1 = new Tcode1_240();
+            TCode0 T0 = new TCode0();
+            TCode1 T1 = new TCode1();
             // Add machine specific mcodes to dictionary
             Codes.Add("T0", T0);
             Codes.Add("T1", T1);
@@ -292,10 +292,10 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateToolHead()
         {
-            var settingsT0 = ToolHead240T0Settings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_0}").Backup().Save();
-            var settingsT1 = ToolHead240T1Settings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_1}").Backup().Save();
+            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
+            var settingsT1 = ToolheadT1Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}").Backup().Save();
 
-            var swapT0 = new SwapToolHead(Messenger101)
+            var swapT0 = new SwapToolhead(Messenger101)
             {
                 PrintPosition_Reg = new Register(Registers240.Controller101.T0_PrintPosition),
                 StartHome_Reg = new Register(Registers240.Controller101.T0_StartHome),
@@ -307,7 +307,7 @@ namespace Essentium3D.Hse240.Models
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
-            var swapT1 = new SwapToolHead(Messenger101)
+            var swapT1 = new SwapToolhead(Messenger101)
             {
                 PrintPosition_Reg = new Register(Registers240.Controller101.T1_PrintPosition),
                 StartHome_Reg = new Register(Registers240.Controller101.T1_StartHome),
@@ -319,7 +319,7 @@ namespace Essentium3D.Hse240.Models
                 //TouchSensor = new DigitalInput(new Axis((PortId)System.Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum) // Gets swap axis Touch sensor PortID from configs.
             };
 
-            SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<SwapToolHead> { swapT0, swapT1 })
+            SwapAxis = new SwapAxis(PortId.G, Messenger101, new List<SwapToolhead> { swapT0, swapT1 })
             {
                 FastHome_Reg = new Register(Registers240.Controller101.FastHome),
                 SlowHome_Reg = new Register(Registers240.Controller101.SlowHome),
@@ -337,7 +337,7 @@ namespace Essentium3D.Hse240.Models
             };
 
             SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
-            T0 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, partFanT0, settingsT0);
+            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, partFanT0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T0);
@@ -346,7 +346,7 @@ namespace Essentium3D.Hse240.Models
             T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
 
             SlowPWM partFanT1 = new SlowPWM(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
-            T1 = new AgitoToolhead240(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, partFanT1, settingsT1);
+            T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, partFanT1, settingsT1);
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(Registers240.Controller101.SAMPLE_T1);
@@ -364,7 +364,7 @@ namespace Essentium3D.Hse240.Models
         public override void CreatePeripherals()
         {
             //Configure Calibration Sensor
-            var calSensorConfig = CalibrationSensorSettings240.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_SENSOR_CONFIG}");
+            var calSensorConfig = CalibrationSensorSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}");
 
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
@@ -380,18 +380,18 @@ namespace Essentium3D.Hse240.Models
 
         public override void CreateParameters()
         {
-            AgitoSettings = AgitoSettingsHse.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.AGITO_PARAMS}").Backup().Save();
-            BedMapResults = BedMapResultSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAP_RESULTS}").Backup().Save();
-            BedMapSettings = BedMapSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_MAPPING_PARAMS}").Backup().Save();
-            EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.EVENT_PARAMS}").Backup().Save();
-            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.USER_PARAMS}").Backup().Save();
-            BedSettings = BedSettings240.Load($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}").Backup().Save();
-            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames240.CNC_PARAMS}").Backup().Save();
-            AutoFilamentFeederSettings = AutoFilamentFeederSettings240.Load($"{_featuresPath}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}").Backup().Save();
-            SoftEnableSettings = SoftEnableSettings240.Load($"{_featuresPath}{HSEFileNames240.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
-            FilamentSwapSettings = FilamentSwapSettings240.Load($"{_featuresPath}{HSEFileNames240.FILAMENT_PARAMS}").Backup().Save();
-            CalibrationSettings = CalibrationSettings240.Load($"{_featuresPath}{HSEFileNames240.CALIBRATION_PARAMS}").Backup().Save();
-            SwapSettings = SwapSettings240.Load($"{_featuresPath}{HSEFileNames240.SWAP_PARAMS}").Backup().Save();
+            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
+            BedMapResults = BedMapResultSettings.Load($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
+            BedMapSettings = Settings.BedMapSettings.Load($"{base.ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
+            EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
+            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
+            BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
+            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
+            AutoFilamentFeederSettings = AutoFilamentFeederSettings.Load($"{_featuresPath}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}").Backup().Save();
+            SoftEnableSettings = SoftEnableSettings.Load($"{_featuresPath}{FileNames.MACHINE_SOFT_ENABLE_CONFIG}").Backup().Save();
+            FilamentSwapSettings = FilamentSwapSettings.Load($"{_featuresPath}{FileNames.FILAMENT_PARAMS}").Backup().Save();
+            CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
+            SwapSettings = SwapSettings.Load($"{_featuresPath}{FileNames.SWAP_PARAMS}").Backup().Save();
         }
 
         #endregion Build
@@ -429,7 +429,7 @@ namespace Essentium3D.Hse240.Models
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
             _mre.Set();
 
             // Move to Z start postion
@@ -442,7 +442,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set tool to touch mode then disable extruder
             Logger.WriteLine($"Switching to TOUCH MODE");
-            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode240.TOUCH_MODE);
+            SetToolhead((ToolHeadId)ActiveToolHeadId, ToolheadMode.TOUCH_MODE);
             _toolHeads[ActiveToolHeadId].Extruder.Disable();
             Logger.WriteLine($"Tool now in TOUCH MODE");
 
@@ -542,11 +542,11 @@ namespace Essentium3D.Hse240.Models
 
         public void StartABL()
         {
-            var bedSupportLeft = (BedSettings as BedSettings240).BedSupportLeft;
-            var bedSupportCenter = (BedSettings as BedSettings240).BedSupportCenter;
-            var bedSupportRight = (BedSettings as BedSettings240).BedSupportRight;
-            var pitch = (BedSettings as BedSettings240).AdjustmentScrewPitch;
-            var tolerance = (BedSettings as BedSettings240).BedLevelTolerance;
+            var bedSupportLeft = (BedSettings as BedSettings).BedSupportLeft;
+            var bedSupportCenter = (BedSettings as BedSettings).BedSupportCenter;
+            var bedSupportRight = (BedSettings as BedSettings).BedSupportRight;
+            var pitch = (BedSettings as BedSettings).AdjustmentScrewPitch;
+            var tolerance = (BedSettings as BedSettings).BedLevelTolerance;
 
             Logger.WriteLine($"Starting manual bed level routine.");
 
@@ -578,7 +578,7 @@ namespace Essentium3D.Hse240.Models
 
         public void ApplyZOffsets(double z_offsets)
         {
-            Z1_240 z1Settings = Z1_240.Load($"{_axisFilePath}{HSEFileNames240.Z}");
+            Z1 z1Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
 
             //Update Machine Parameters
             _currentToolhead.Z.HomePosition += Math.Round(z_offsets, 3);
@@ -614,7 +614,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             _mre.Set();
-            SetToolhead((HSE_ToolHeadID)ActiveToolHeadId, ToolHeadMode240.TOUCH_MODE);
+            SetToolhead((ToolHeadId)ActiveToolHeadId, ToolheadMode.TOUCH_MODE);
 
             Logger.WriteLine($"Tool now in touch mode");
 
@@ -642,7 +642,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
 
             Logger.WriteLine($"Topo Disabled");
 
@@ -699,7 +699,7 @@ namespace Essentium3D.Hse240.Models
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
-                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT, message));
+                OnNonCriticalErrorEvent(new HseEventArgs(Events.NON_CRICITAL_EVENT, message));
 
                 return;
             }
@@ -730,7 +730,7 @@ namespace Essentium3D.Hse240.Models
         {
             _mre.Set();
 
-            SetToolhead((HSE_ToolHeadID)toolHead, ToolHeadMode240.TOUCH_MODE);
+            SetToolhead((ToolHeadId)toolHead, ToolheadMode.TOUCH_MODE);
 
             var refTemp = UserSettings.ToolheadStandbyTemps[toolHead];
 
@@ -765,11 +765,11 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Bed Mapping";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.CRITICAL_EVENT, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
                 return;
             }
 
-            TopoEnable = TopoEnable == TopoStateHse.Disabled ? TopoStateHse.Disabled : TopoStateHse.DisableHead;
+            TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
 
             MoveToPoint(startX, startY, BedMapSettings.SafeDistance, false);
 
@@ -872,7 +872,7 @@ namespace Essentium3D.Hse240.Models
                     return;
                 }
 
-                (BedMapResults as BedMapResultSettings240).Save();
+                (BedMapResults as BedMapResultSettings).Save();
 
                 TopoDataWrite(toolHead);
 
@@ -894,7 +894,7 @@ namespace Essentium3D.Hse240.Models
             var ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            var currentBedMapValues = BedMapResultSettings240.Load((BedMapResults as BedMapResultSettings240).File);
+            var currentBedMapValues = BedMapResultSettings.Load((BedMapResults as BedMapResultSettings).File);
 
             ErrMapInptsXAxis.PortID = (_toolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -924,7 +924,7 @@ namespace Essentium3D.Hse240.Models
                 AbortCalibrationRoutine();
                 string location = "Topo Data Write";
                 string message = $"Number of points in map exceeds 500. Must be less than 500.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.CRITICAL_EVENT, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.CRITICAL_EVENT, location, message));
                 return;
             }
             int Map0ZerosStartIndex = BedMapSettings.ErrMapStartIndexes[0] + mapCount;
@@ -1082,41 +1082,41 @@ namespace Essentium3D.Hse240.Models
             return bedMapData;
         }
         //public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
-        public override TopoStateHse GetTopoState()
+        public override TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(Registers240.Controller101.ENABLE_TOPO);
 
-            if (isTopoEnabled == 0) return TopoStateHse.Disabled;
-            if (isTopoEnabled == 1) return TopoStateHse.Enabled;
+            if (isTopoEnabled == 0) return TopoState.Disabled;
+            if (isTopoEnabled == 1) return TopoState.Enabled;
 
             Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
-            TopoEnable = TopoStateHse.Disabled; // Disable it so that the user does not get stuck.
-            return TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+            return TopoState.Disabled;
         }
 
-        public override void SetTopoState(TopoStateHse state)
+        public override void SetTopoState(TopoState state)
         {
-            if (state == TopoStateHse.Disabled)
+            if (state == TopoState.Disabled)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 0);
                 Thread.Sleep(50);
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoStateHse.DisableHead)
+            else if (state == TopoState.DisableHead)
             {
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoStateHse.Enabled)
+            else if (state == TopoState.Enabled)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
             }
-            else if (state == TopoStateHse.SetToT0)
+            else if (state == TopoState.SetToT0)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
                 Controller101.SetRegister(Registers240.Controller101.ERRMAP_TOOLHEAD, 0);
             }
-            else if (state == TopoStateHse.SetToT1)
+            else if (state == TopoState.SetToT1)
             {
                 Controller101.SetRegister(Registers240.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
@@ -1181,7 +1181,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Set T0 to touch mode 
                 Console.WriteLine($"Setting T0 to TOUCH MODE");
-                SetToolhead(HSE_ToolHeadID.T0, ToolHeadMode240.TOUCH_MODE);
+                SetToolhead(ToolHeadId.T0, ToolheadMode.TOUCH_MODE);
 
                 // Wait for T0 to reach temp
                 while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
@@ -1250,7 +1250,7 @@ namespace Essentium3D.Hse240.Models
 
                 // Set T1 to touch mode 
                 Console.WriteLine($"Setting T1 to TOUCH MODE");
-                SetToolhead(HSE_ToolHeadID.T1, ToolHeadMode240.TOUCH_MODE);
+                SetToolhead(ToolHeadId.T1, ToolheadMode.TOUCH_MODE);
 
                 // Wait for T1 to reach temp
                 while (Math.Abs(_toolHeads[1].Heater.GetTemp() - _toolHeads[1].Heater.GetSetPoint()) > 10.0)
@@ -1361,13 +1361,13 @@ namespace Essentium3D.Hse240.Models
         /// <param name="triggerDistance"></param>
         public void SaveTriggerDistance(int toolhead, double triggerDistance)
         {
-            var file = $"{ConfigFilePath}{HSEFileNames240.TOOLHEAD_N(toolhead)}";
+            var file = $"{ConfigFilePath}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
                 case 0:
                     {
-                        var settings = ToolHead240T0Settings.Load(file);
+                        var settings = ToolheadT0Settings.Load(file);
 
                         settings.TriggerDistance = triggerDistance;
                         settings.Save();
@@ -1376,7 +1376,7 @@ namespace Essentium3D.Hse240.Models
                     }
                 case 1:
                     {
-                        var settings = ToolHead240T1Settings.Load(file);
+                        var settings = ToolheadT1Settings.Load(file);
 
                         settings.TriggerDistance = triggerDistance;
                         settings.Save();
@@ -1399,13 +1399,13 @@ namespace Essentium3D.Hse240.Models
         /// <param name="center"></param>
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
-            var file = $"{ConfigFilePath}{HSEFileNames240.TOOLHEAD_N(toolhead)}";
+            var file = $"{ConfigFilePath}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
                 case 0:
                     {
-                        var settings = ToolHead240T0Settings.Load(file);
+                        var settings = ToolheadT0Settings.Load(file);
 
                         settings.CalibrationStartPoints[0] = center.Item1;
                         settings.CalibrationStartPoints[1] = center.Item2;
@@ -1416,7 +1416,7 @@ namespace Essentium3D.Hse240.Models
                     }
                 case 1:
                     {
-                        var settings = ToolHead240T1Settings.Load(file);
+                        var settings = ToolheadT1Settings.Load(file);
 
                         settings.CalibrationStartPoints[0] = center.Item1;
                         settings.CalibrationStartPoints[1] = center.Item2;
@@ -1462,7 +1462,7 @@ namespace Essentium3D.Hse240.Models
                 var location = "Grid Probe";
                 var message = $"Z axis not syncronized.";
 
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
 
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
@@ -1783,7 +1783,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set current tool head to touch mode. 
             Console.WriteLine($"Setting tool to TOUCH MODE");
-            SetToolhead(currentToolhead.ID, ToolHeadMode240.TOUCH_MODE);
+            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
 
             _totalCalibrationStages = 2;
 
@@ -1922,7 +1922,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set current tool head to print mode. 
             Console.WriteLine($"Set tool to PRINT MODE");
-            SetToolhead(currentToolhead.ID, ToolHeadMode240.PRINT_MODE);
+            SetToolhead(currentToolhead.ID, ToolheadMode.PRINT_MODE);
 
             // Heat hozzle to reference temp.
             Console.WriteLine($"Heating T{(int)currentToolhead.ID}");
@@ -1999,7 +1999,7 @@ namespace Essentium3D.Hse240.Models
 
             // Set current tool head to touch mode.
             Console.WriteLine($"Set tool to TOUCH MODE");
-            SetToolhead(currentToolhead.ID, ToolHeadMode240.TOUCH_MODE);
+            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
 
             // Move to start Z.
             Console.WriteLine($"Move Z to start position {startZ:F3}");
@@ -2069,7 +2069,7 @@ namespace Essentium3D.Hse240.Models
             var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Set current tool head to print mode. 
-            SetToolhead(currentToolhead.ID, ToolHeadMode240.PRINT_MODE);
+            SetToolhead(currentToolhead.ID, ToolheadMode.PRINT_MODE);
 
             // Move Z to safe distance
             Console.WriteLine($"Moving Z Down by {CalibrationSettings.SafeDistance:F2}");
@@ -2168,7 +2168,7 @@ namespace Essentium3D.Hse240.Models
             }
 
             // Set current tool head to touch mode. 
-            SetToolhead(currentToolhead.ID, ToolHeadMode240.TOUCH_MODE);
+            SetToolhead(currentToolhead.ID, ToolheadMode.TOUCH_MODE);
 
             // Start cal routine
             Console.WriteLine("Start ZPrime Probe");
@@ -2237,7 +2237,7 @@ namespace Essentium3D.Hse240.Models
             var _toolHead = toolHead;
 
             if (_toolHead < 0)
-                _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
+                _toolHead = _currentToolhead.ID == ToolHeadId.T0 ? 0 : 1;
 
             var startX = _toolHeads[toolHead].Settings.CalibrationStartPoints[0];
             var startY = _toolHeads[toolHead].Settings.CalibrationStartPoints[1];
@@ -2251,7 +2251,7 @@ namespace Essentium3D.Hse240.Models
             var _toolHead = toolHead;
 
             if (_toolHead < 0)
-                _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
+                _toolHead = _currentToolhead.ID == ToolHeadId.T0 ? 0 : 1;
 
             var startX = _toolHeads[toolHead].Settings.CalibrationStartPoints[0];
             var startY = _toolHeads[toolHead].Settings.CalibrationStartPoints[1];
@@ -2262,8 +2262,8 @@ namespace Essentium3D.Hse240.Models
 
         public void SaveOffsets((double, double, double) offsets)
         {
-            var file = $"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_1}";
-            var settings = ToolHead240T1Settings.Load(file);
+            var file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}";
+            var settings = ToolheadT1Settings.Load(file);
 
             settings.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, settings.Offsets[3] };
             settings.Save();
@@ -2275,12 +2275,12 @@ namespace Essentium3D.Hse240.Models
 
         public void StartCNC()
         {
-            SetToolhead(_currentToolhead.ID, ToolHeadMode240.PRINT_MODE);
+            SetToolhead(_currentToolhead.ID, ToolheadMode.PRINT_MODE);
             IsPrintPaused = false;
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer_240(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
 
 
             // Buffer Preparation
@@ -2322,7 +2322,7 @@ namespace Essentium3D.Hse240.Models
 
         public void ReloadOffsets()
         {
-            var settings = ToolHead240T1Settings.Load($"{ConfigFilePath}{HSEFilePathCommon.AGITO_FOLDER}{HSEFileNames240.TOOLHEAD_1}");
+            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
 
             _toolHeads[1].Offsets = settings.Offsets;
         }
@@ -2463,8 +2463,8 @@ namespace Essentium3D.Hse240.Models
             base.CreateStatus();
 
             // Add all product specific Status
-            CNCStatus = new AgitoCNCStatus240(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus240).CreateStatusList());
+            CNCStatus = new AgitoCncStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
 
             //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
             //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
@@ -2633,18 +2633,18 @@ namespace Essentium3D.Hse240.Models
             SwapAxis.SwapMaxTries = SwapSettings.SwapMaxTries;
         }
 
-        public void SetToolhead(HSE_ToolHeadID toolHeadID, ToolHeadMode240 mode)
+        public void SetToolhead(ToolHeadId toolHeadID, ToolheadMode mode)
         {
             int currentTool = SwapAxis.ActiveHead;
             Logger.WriteLine($"Changing toolhead from {currentTool} to {toolHeadID}, {mode}");
 
             switch (mode)
             {
-                case ToolHeadMode240.PRINT_MODE:
+                case ToolheadMode.PRINT_MODE:
                     SwapAxis.SwapToolHeadList[(int)toolHeadID].SetPrintMode();
                     SwapAxis.ActiveHead = (int)toolHeadID; // do we need this? Yes this writes to the user program and is used there.
                     break;
-                case ToolHeadMode240.TOUCH_MODE:
+                case ToolheadMode.TOUCH_MODE:
                     SwapAxis.SwapToolHeadList[(int)toolHeadID].SetTouchMode();
                     SwapAxis.ActiveHead = (int)toolHeadID;
                     break;
@@ -2663,7 +2663,7 @@ namespace Essentium3D.Hse240.Models
 
         public override bool HomeAll()
         {
-            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents |= Events.SYNC_AXES_ERROR;
             Z0.Home();
             Thread.Sleep(BedSettings.HomeWait);
             foreach (AgitoMainAxis axis in MainAxes)
@@ -2708,28 +2708,28 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
+        public void Jog(AxisId id, JogType jogType, Directions direction)
         {
             var axis = GetAxisByAxisId(id);
             double distance, speed;
 
             switch (id)
             {
-                case HSE_AxisID.X0:
-                case HSE_AxisID.Y0:
-                case HSE_AxisID.X1:
-                case HSE_AxisID.Y1:
+                case AxisId.X0:
+                case AxisId.Y0:
+                case AxisId.X1:
+                case AxisId.Y1:
                     distance = XYDistance;
                     speed = XYSpeed;
                     break;
 
-                case HSE_AxisID.E0:
-                case HSE_AxisID.E1:
+                case AxisId.E0:
+                case AxisId.E1:
                     distance = EDistance;
                     speed = ESpeed;
                     break;
 
-                case HSE_AxisID.Z1:
+                case AxisId.Z1:
                     distance = ZDistance;
                     speed = ZSpeed;
                     break;
@@ -2817,9 +2817,9 @@ namespace Essentium3D.Hse240.Models
             server.SendTo(data, data.Length, SocketFlags.None, RemoteEndPoint);
         }
 
-        private void LoadUnloadAbort(Feeder240 canister, HSE_ToolHeadID thID)
+        private void LoadUnloadAbort(Feeder canister, ToolHeadId thID)
         {
-            UpdateCanisterState(canister, FeederState240.Error);
+            UpdateCanisterState(canister, FeederState.Error);
 
             ToolHeads[(int)thID].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[_currentToolhead.GetId()]);
             ToolHeads[(int)thID].Extruder.Stop();
@@ -2829,7 +2829,7 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         /// <param name="canister"></param>
         /// <param name="canState"></param>
-        private void UpdateCanisterState(Feeder240 canister, FeederState240 canState)
+        private void UpdateCanisterState(Feeder canister, FeederState canState)
         {
             AutoFilamentFeederSettings.FeederStates[(int)canister] = canState;
 
@@ -2837,26 +2837,26 @@ namespace Essentium3D.Hse240.Models
             AutoFilamentFeederSettings.Save();
         }
 
-        public void FeederMotionForPrintReadyCanister(FeederMotion240 feederMotion)
+        public void FeederMotionForPrintReadyCanister(FeederMotion feederMotion)
         {
-            string clearCoreMsg = Enum.GetName(typeof(FeederMotion240), feederMotion);
+            string clearCoreMsg = Enum.GetName(typeof(FeederMotion), feederMotion);
 
             // Send active canister to clear core based on which canister has filamnet loaded to the head and which head is active. 
             if (ActiveToolHeadId == 0)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.ONE] == FeederState240.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder240.ONE).ToString());
-                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.TWO] == FeederState240.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder240.TWO).ToString());
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder.ONE).ToString());
+                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder.TWO).ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
             if (ActiveToolHeadId == 1)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.THREE] == FeederState240.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder240.THREE).ToString());
-                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.FOUR] == FeederState240.PrintReady)
-                    SendMessagetoClearCore(((int)Feeder240.FOUR).ToString());
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder.THREE).ToString());
+                else if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
+                    SendMessagetoClearCore(((int)Feeder.FOUR).ToString());
                 else
                     return; // If neither canister has filament in the head, no need to send push command. 
             }
@@ -2877,7 +2877,7 @@ namespace Essentium3D.Hse240.Models
                 CurrentToolHead.Extruder.JogVelocity(Directions.POSITIVE, velocity);
 
             // Command the grinder that has filament in the active head, to push up. 
-            FeederMotionForPrintReadyCanister(FeederMotion240.PUSH);
+            FeederMotionForPrintReadyCanister(FeederMotion.PUSH);
         }
 
         public void ToolHeadRetract(double velocity)
@@ -2889,7 +2889,7 @@ namespace Essentium3D.Hse240.Models
                 CurrentToolHead.Extruder.JogVelocity(Directions.NEGATIVE, velocity);
 
             // Command the grinder that has filament in the active head, to pull down. 
-            FeederMotionForPrintReadyCanister(FeederMotion240.PULL);
+            FeederMotionForPrintReadyCanister(FeederMotion.PULL);
         }
 
         public void ToolHeadStopExtruderPath()
@@ -2897,7 +2897,7 @@ namespace Essentium3D.Hse240.Models
             CurrentToolHead.Extruder.Stop();
 
             // Command the grinder that has filament in the active head, to stop. 
-            FeederMotionForPrintReadyCanister(FeederMotion240.STOP);
+            FeederMotionForPrintReadyCanister(FeederMotion.STOP);
         }
 
         /// <summary>
@@ -2906,14 +2906,14 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void PushPrintReadyCansiters()
         {
-            int feeder = (int)Feeder240.ONE;
-            foreach (FeederState240 fs in AutoFilamentFeederSettings.FeederStates)
+            int feeder = (int)Feeder.ONE;
+            foreach (FeederState fs in AutoFilamentFeederSettings.FeederStates)
             {
-                if (fs == FeederState240.PrintReady)
+                if (fs == FeederState.PrintReady)
                 {
                     SendMessagetoClearCore(feeder.ToString());
                     Thread.Sleep(5);
-                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion240), FeederMotion240.PUSH));
+                    SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
                     Thread.Sleep(5);
                 }
                 feeder++;
@@ -2928,15 +2928,15 @@ namespace Essentium3D.Hse240.Models
         public bool InPrintSwap(string runOutSensorReleased)
         {
             _mre.Set();
-            Feeder240 canRunout;
+            Feeder canRunout;
             if (runOutSensorReleased == "LSR_0")
-                canRunout = Feeder240.ONE;
+                canRunout = Feeder.ONE;
             else if (runOutSensorReleased == "LSR_1")
-                canRunout = Feeder240.TWO;
+                canRunout = Feeder.TWO;
             else if (runOutSensorReleased == "LSR_2")
-                canRunout = Feeder240.THREE;
+                canRunout = Feeder.THREE;
             else if (runOutSensorReleased == "LSR_3")
-                canRunout = Feeder240.FOUR;
+                canRunout = Feeder.FOUR;
             else
             {
                 Logger.WriteLine("Invalid canister read from clear core.");
@@ -2957,18 +2957,18 @@ namespace Essentium3D.Hse240.Models
             return isSwapSuccessful;
         }
 
-        public bool FillamentSwap(Feeder240 activeCanBeforeSwap)
+        public bool FillamentSwap(Feeder activeCanBeforeSwap)
         {
-            Feeder240 loadFeeder;
+            Feeder loadFeeder;
             string loadingMaterial;
             string unLoadingMaterial;
-            if (activeCanBeforeSwap == Feeder240.ONE)
+            if (activeCanBeforeSwap == Feeder.ONE)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.TWO] == FeederState240.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.Preloaded)
                 {
-                    loadFeeder = Feeder240.TWO;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.ONE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.TWO];
+                    loadFeeder = Feeder.TWO;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
                 }
                 else
                 {
@@ -2976,13 +2976,13 @@ namespace Essentium3D.Hse240.Models
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == Feeder240.TWO)
+            else if (activeCanBeforeSwap == Feeder.TWO)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.ONE] == FeederState240.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.Preloaded)
                 {
-                    loadFeeder = Feeder240.ONE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.TWO];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.ONE];
+                    loadFeeder = Feeder.ONE;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
                 }
                 else
                 {
@@ -2990,13 +2990,13 @@ namespace Essentium3D.Hse240.Models
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == Feeder240.THREE)
+            else if (activeCanBeforeSwap == Feeder.THREE)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.FOUR] == FeederState240.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.Preloaded)
                 {
-                    loadFeeder = Feeder240.FOUR;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.THREE];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.FOUR];
+                    loadFeeder = Feeder.FOUR;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
                 }
                 else
                 {
@@ -3004,13 +3004,13 @@ namespace Essentium3D.Hse240.Models
                     return false;
                 }
             }
-            else if (activeCanBeforeSwap == Feeder240.FOUR)
+            else if (activeCanBeforeSwap == Feeder.FOUR)
             {
-                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder240.THREE] == FeederState240.Preloaded)
+                if (AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.Preloaded)
                 {
-                    loadFeeder = Feeder240.THREE;
-                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.FOUR];
-                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.THREE];
+                    loadFeeder = Feeder.THREE;
+                    unLoadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
+                    loadingMaterial = AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
                 }
                 else
                 {
@@ -3039,12 +3039,12 @@ namespace Essentium3D.Hse240.Models
             return false;
         }
 
-        public bool CanisterLoad(Feeder240 canisterNum, string canisterMaterial)
+        public bool CanisterLoad(Feeder canisterNum, string canisterMaterial)
         {
-            SetFeederTorque(canisterMaterial, MaterialKeys240.LOADUNLOADTORQUE);
+            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
 
-            HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
-            string canisterName = Enum.GetName(typeof(Feeder240), canisterNum);
+            ToolHeadId thID = ToolHeadId.T0;
+            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
             if (canisterMaterial == "None")
             {
 
@@ -3064,15 +3064,15 @@ namespace Essentium3D.Hse240.Models
                 double yPurge = 383;
 
                 // set head based on active canister
-                ToolHeadMode240 thMode = ToolHeadMode240.PRINT_MODE;
-                if (canisterNum == Feeder240.ONE || canisterNum == Feeder240.TWO)
+                ToolheadMode thMode = ToolheadMode.PRINT_MODE;
+                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
                 {
-                    thID = HSE_ToolHeadID.T0;
+                    thID = ToolHeadId.T0;
                     xPurge = 215;
                 }
-                else if (canisterNum == Feeder240.THREE || canisterNum == Feeder240.FOUR)
+                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
                 {
-                    thID = HSE_ToolHeadID.T1;
+                    thID = ToolHeadId.T1;
                     xPurge = 268;
                 }
                 else
@@ -3082,7 +3082,7 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 // Set temp for hozzle
-                double loadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys240.LOADTEMP];
+                double loadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(loadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -3128,22 +3128,22 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 // Send command to load filament to clearcore. 
-                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion240), FeederMotion240.PUSH));
+                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PUSH));
 
                 ToolHeads[(int)thID].Extruder.Stop();
                 ToolHeads[(int)thID].Extruder.SetPosition(0);
 
                 //Start running the E axis
-                if (thID == HSE_ToolHeadID.T1)
+                if (thID == ToolHeadId.T1)
                     ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
-                if (thID == HSE_ToolHeadID.T0)
+                if (thID == ToolHeadId.T0)
                     ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
 
                 // Start timer for max time to complete loading filament.
                 var stopLoadWatch = new Stopwatch();
                 stopLoadWatch.Start();
 
-                var ECurrentThreshold = (_currentToolhead.Settings as IToolHead240Settings).LoadToruqeThreshold;
+                var ECurrentThreshold = (_currentToolhead.Settings as IToolhead240Settings).LoadToruqeThreshold;
                 var ECurrentSmoothed = 0.0;
                 var maxTimeThreshold = AutoFilamentFeederSettings.MaxTimeLoadSeconds;
                 var filamentLoaded = false;
@@ -3171,7 +3171,7 @@ namespace Essentium3D.Hse240.Models
                     if (ECurrentSmoothed > ECurrentThreshold)
                     {
                         filamentLoaded = true;
-                        UpdateCanisterState(canisterNum, FeederState240.PrintReady); // Update the state of the canister. 
+                        UpdateCanisterState(canisterNum, FeederState.PrintReady); // Update the state of the canister. 
                         break;
                     }
 
@@ -3188,7 +3188,7 @@ namespace Essentium3D.Hse240.Models
                 if (filamentLoaded)
                 {
                     int purgeTime = AutoFilamentFeederSettings.LoadPurgeTimeSeconds;
-                    double purgeTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys240.PURGETEMP];
+                    double purgeTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.PURGETEMP];
                     ToolHeads[(int)thID].Heater.SetTemp(purgeTemp);
 
                     //Start running the E axis
@@ -3202,9 +3202,9 @@ namespace Essentium3D.Hse240.Models
                             return true;
                         }
                     }
-                    if (thID == HSE_ToolHeadID.T1)
+                    if (thID == ToolHeadId.T1)
                         ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
-                    if (thID == HSE_ToolHeadID.T0)
+                    if (thID == ToolHeadId.T0)
                         ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
 
                     Stopwatch purgeStopWatch = new Stopwatch();
@@ -3220,7 +3220,7 @@ namespace Essentium3D.Hse240.Models
                     }
                     ToolHeads[(int)thID].Extruder.Stop();
                     Logger.WriteLine("Fillament succesfully loaded and purged.");
-                    SetFeederTorque(canisterMaterial, MaterialKeys240.PRINTTORQUE);
+                    SetFeederTorque(canisterMaterial, MaterialKeys.PRINTTORQUE);
                 }
                 else
                 {
@@ -3246,12 +3246,12 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
-        public bool CanisterUnload(Feeder240 canisterNum, string canisterMaterial)
+        public bool CanisterUnload(Feeder canisterNum, string canisterMaterial)
         {
-            SetFeederTorque(canisterMaterial, MaterialKeys240.LOADUNLOADTORQUE);
+            SetFeederTorque(canisterMaterial, MaterialKeys.LOADUNLOADTORQUE);
 
-            HSE_ToolHeadID thID = HSE_ToolHeadID.T0;
-            string canisterName = Enum.GetName(typeof(Feeder240), canisterNum);
+            ToolHeadId thID = ToolHeadId.T0;
+            string canisterName = Enum.GetName(typeof(Feeder), canisterNum);
             if (canisterMaterial == "None")
             {
                 Logger.WriteLine($"Canister {canisterName} has no material selected.");
@@ -3270,15 +3270,15 @@ namespace Essentium3D.Hse240.Models
                 double xUnload;
                 double yUnload = 383;
                 // set head based on active canister
-                ToolHeadMode240 thMode = ToolHeadMode240.PRINT_MODE;
-                if (canisterNum == Feeder240.ONE || canisterNum == Feeder240.TWO)
+                ToolheadMode thMode = ToolheadMode.PRINT_MODE;
+                if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
                 {
-                    thID = HSE_ToolHeadID.T0;
+                    thID = ToolHeadId.T0;
                     xUnload = 215;
                 }
-                else if (canisterNum == Feeder240.THREE || canisterNum == Feeder240.FOUR)
+                else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
                 {
-                    thID = HSE_ToolHeadID.T1;
+                    thID = ToolHeadId.T1;
                     xUnload = 268;
                 }
                 else
@@ -3288,7 +3288,7 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 // Set temp for hozzle
-                double unloadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys240.UNLOADTEMP];
+                double unloadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
                 ToolHeads[(int)thID].Heater.SetTemp(unloadTemp);
                 ToolHeads[(int)thID].Heater.Enable();
 
@@ -3334,13 +3334,13 @@ namespace Essentium3D.Hse240.Models
 
 
                 // Send unload command to clear core
-                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion240), FeederMotion240.PULL));
+                SendMessagetoClearCore(Enum.GetName(typeof(FeederMotion), FeederMotion.PULL));
 
                 ToolHeads[(int)thID].Extruder.Stop();
                 ToolHeads[(int)thID].Extruder.SetPosition(0);
-                if (thID == HSE_ToolHeadID.T1)
+                if (thID == ToolHeadId.T1)
                     ToolHeads[(int)thID].Extruder.JogVelocity(Directions.POSITIVE, EPurgeVel);
-                if (thID == HSE_ToolHeadID.T0)
+                if (thID == ToolHeadId.T0)
                     ToolHeads[(int)thID].Extruder.JogVelocity(Directions.NEGATIVE, EPurgeVel);
 
                 // Start timer for max time to complete loading filament.
@@ -3361,7 +3361,7 @@ namespace Essentium3D.Hse240.Models
                     if (_clearCoreMsg == canUpperSensor)
                     {
                         filamentUnloaded = true;
-                        UpdateCanisterState(canisterNum, FeederState240.NotLoaded);
+                        UpdateCanisterState(canisterNum, FeederState.NotLoaded);
                         _clearCoreMsg = ""; // Reset CC message.
                         Logger.WriteLine("Filament Successfully Unloaded.");
                         break;
@@ -3411,45 +3411,45 @@ namespace Essentium3D.Hse240.Models
             SendMessagetoClearCore("JogDownClick");
         }
 
-        public MaterialKeys240 FindFeederTorqueType(FeederState240 feederState)
+        public MaterialKeys FindFeederTorqueType(FeederState feederState)
         {
             switch (feederState)
             {
-                case FeederState240.PrintReady:
+                case FeederState.PrintReady:
                     {
-                        return MaterialKeys240.PRINTTORQUE;
+                        return MaterialKeys.PRINTTORQUE;
                     }
-                case FeederState240.Preloaded:
+                case FeederState.Preloaded:
                     {
-                        return MaterialKeys240.LOADUNLOADTORQUE;
+                        return MaterialKeys.LOADUNLOADTORQUE;
                     }
-                case FeederState240.NotLoaded:
+                case FeederState.NotLoaded:
                     {
-                        return MaterialKeys240.PRELOADTORQUE;
+                        return MaterialKeys.PRELOADTORQUE;
                     }
                 default:
                     {
-                        return MaterialKeys240.LOADTEMP;
+                        return MaterialKeys.LOADTEMP;
                     }
             }
         }
 
-        public void SetFeederTorque(string material, MaterialKeys240 torqueType)
+        public void SetFeederTorque(string material, MaterialKeys torqueType)
         {
-            if (torqueType == MaterialKeys240.PRINTTORQUE)
+            if (torqueType == MaterialKeys.PRINTTORQUE)
             {
                 var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys240), torqueType) + ":" + torque.ToString());
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
             }
-            else if (torqueType == MaterialKeys240.LOADUNLOADTORQUE)
+            else if (torqueType == MaterialKeys.LOADUNLOADTORQUE)
             {
                 var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys240), torqueType) + ":" + torque.ToString());
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
             }
-            else if (torqueType == MaterialKeys240.PRELOADTORQUE)
+            else if (torqueType == MaterialKeys.PRELOADTORQUE)
             {
                 var torque = FilamentSwapSettings.Materials[material][(int)torqueType];
-                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys240), torqueType) + ":" + torque.ToString());
+                SendMessagetoClearCore(Enum.GetName(typeof(MaterialKeys), torqueType) + ":" + torque.ToString());
             }
         }
 
@@ -3549,11 +3549,11 @@ namespace Essentium3D.Hse240.Models
         {
             switch (CurrentToolHead.ID)
             {
-                case HSE_ToolHeadID.T0:
+                case ToolHeadId.T0:
                     SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, fanSpeed > 0, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
                     break;
-                case HSE_ToolHeadID.T1:
+                case ToolHeadId.T1:
                     SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, fanSpeed > 0, 1);
                     SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
                     break;
@@ -3687,35 +3687,35 @@ namespace Essentium3D.Hse240.Models
 
                         if (_clearCoreMsg == "Feeder1_ReadyState")
                         {
-                            UpdateCanisterState(Feeder240.ONE, FeederState240.Preloaded);
+                            UpdateCanisterState(Feeder.ONE, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder2_ReadyState")
                         {
-                            UpdateCanisterState(Feeder240.TWO, FeederState240.Preloaded);
+                            UpdateCanisterState(Feeder.TWO, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder3_ReadyState")
                         {
-                            UpdateCanisterState(Feeder240.THREE, FeederState240.Preloaded);
+                            UpdateCanisterState(Feeder.THREE, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder4_ReadyState")
                         {
-                            UpdateCanisterState(Feeder240.FOUR, FeederState240.Preloaded);
+                            UpdateCanisterState(Feeder.FOUR, FeederState.Preloaded);
                         }
                         else if (_clearCoreMsg == "Feeder1_EmptyState")
                         {
-                            UpdateCanisterState(Feeder240.ONE, FeederState240.NotLoaded);
+                            UpdateCanisterState(Feeder.ONE, FeederState.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder2_EmptyState")
                         {
-                            UpdateCanisterState(Feeder240.TWO, FeederState240.NotLoaded);
+                            UpdateCanisterState(Feeder.TWO, FeederState.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder3_EmptyState")
                         {
-                            UpdateCanisterState(Feeder240.THREE, FeederState240.NotLoaded);
+                            UpdateCanisterState(Feeder.THREE, FeederState.NotLoaded);
                         }
                         else if (_clearCoreMsg == "Feeder4_EmptyState")
                         {
-                            UpdateCanisterState(Feeder240.FOUR, FeederState240.NotLoaded);
+                            UpdateCanisterState(Feeder.FOUR, FeederState.NotLoaded);
                         }
                         else if (clearCoreMessage == "Received Test")
                         {
@@ -3732,10 +3732,10 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         private void ReloadBedParameters()
         {
-            BedSettings = BedSettings240.Load(File.ReadAllText($"{ConfigFilePath}{HSEFileNames240.BED_PARAMS}"));
+            BedSettings = Settings.BedSettings.Load(File.ReadAllText($"{base.ConfigFilePath}{FileNames.BED_PARAMS}"));
         }
 
-        public void StartDither(HSE_ToolHeadID toolHeadID)
+        public void StartDither(ToolHeadId toolHeadID)
         {
             SwapAxis.SwapToolHeadList[(int)toolHeadID].Dither();
         }
@@ -3745,7 +3745,7 @@ namespace Essentium3D.Hse240.Models
             CurrentToolHead.Extruder.Stop();
         }
 
-        private Axis GetAxisByAxisId(HSE_AxisID axisId)
+        private Axis GetAxisByAxisId(AxisId axisId)
         {
             // Modifying to be
 
@@ -3753,7 +3753,7 @@ namespace Essentium3D.Hse240.Models
             if (axis == null)
                 axis = Extruders.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
-                throw new HALException($"{axisId} is not declared in product");
+                throw new HseException($"{axisId} is not declared in product");
             return axis;
         }
 

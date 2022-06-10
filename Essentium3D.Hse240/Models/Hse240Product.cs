@@ -9,7 +9,7 @@ using System.Threading;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class Hse240Product : Hse240, IAgitoProductHse
+    public class Hse240Product : Hse240, IAgitoProduct
     {
         #region Description
 
@@ -51,9 +51,9 @@ namespace Essentium3D.Hse240.Models
 
         public void CommutateMainAxes(ComtMode comtMode)
         {
-            DisableEvents |= HSE_Events.AXES_NON_CRITICAL_ERROR;
+            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
 
-            AgitoToolHeadAlarms thAlarm0 = (AgitoToolHeadAlarms)ToolHeadAlarmsList[0];
+            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
 
             if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
                 return; // Do not commutate if not needed.
@@ -79,7 +79,7 @@ namespace Essentium3D.Hse240.Models
                 Logger.WriteLine("Waiting for Commutation.");
             }
 
-            DisableEvents &= ~HSE_Events.AXES_NON_CRITICAL_ERROR;
+            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
         }
 
         public void ConnectAxes()

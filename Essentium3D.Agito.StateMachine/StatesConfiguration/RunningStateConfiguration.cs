@@ -23,7 +23,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static IIOBoardHandler _ioboard;
 
@@ -47,7 +47,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         public static bool PauseReady = false;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
@@ -116,14 +116,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 // Different start and resume sequences
                 if (resume)
                 {
-                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProductHse)?.ReportExtruderRegisters(0)}");
-                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProductHse)?.ReportExtruderRegisters(1)}");
+                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"PreRestored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(1)}");
                     lock (PrintProcess.PauseLock)
                     {
                         _product.RestartCNC();
                     }
-                    Logger.WriteLine($"Restored: {(_product as IAgitoProductHse)?.ReportExtruderRegisters(0)}");
-                    Logger.WriteLine($"Restored: {(_product as IAgitoProductHse)?.ReportExtruderRegisters(1)}");
+                    Logger.WriteLine($"Restored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(0)}");
+                    Logger.WriteLine($"Restored: {(_product as IAgitoProduct)?.ReportExtruderRegisters(1)}");
                 }
                 else
                 {
@@ -155,9 +155,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     {
                         if (segmentsRemain)
                         {
-                            if (_product is IAgitoProductHse)
+                            if (_product is IAgitoProduct)
                             {
-                                segmentsRemain = (_product as IAgitoProductHse).FillBuffer(1000);
+                                segmentsRemain = (_product as IAgitoProduct).FillBuffer(1000);
                             }
                             else
                             {

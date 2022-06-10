@@ -39,7 +39,7 @@ namespace Essentium3D.AgitoHMI
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder stringBuilder = new StringBuilder();
-        private string _autofilamentFeederParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.AUTOFILAMENT_FEEDER_PARAMS}";
+        private string _autofilamentFeederParamsPath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.CONFIG_FOLDER}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
 
         
@@ -137,7 +137,7 @@ namespace Essentium3D.AgitoHMI
 
         }
 
-        private void HAL_EventHandler_NonCriticalEvent(object sender, HAL_EventArgs e)
+        private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
         {
             string message = $"No Action!\n " +
                 $"Please resolve\n" +
@@ -151,7 +151,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void HAL_EventHandler_CriticalEvent(object sender, HAL_EventArgs e)
+        private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
         {
             _product.AbortAll();
             string message = $"MACHINE ABORTED!\n " +
@@ -220,10 +220,10 @@ namespace Essentium3D.AgitoHMI
             tbACFlatN.Text = $"{_product.CalibrationSettings.FlatNumberOfPoints}";
 
             // Initialize canisters materials to what was stored in the canister parameters json
-            cbMaterial1.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.ONE];
-            cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.TWO];
-            cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.THREE];
-            cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.FOUR];
+            cbMaterial1.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE];
+            cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
+            cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
+            cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
 
             EnabelGrinderCntrls(true);
         }
@@ -242,7 +242,7 @@ namespace Essentium3D.AgitoHMI
             var feederState = _product.AutoFilamentFeederSettings.FeederStates[0];
             var torqueType = _product.FindFeederTorqueType(feederState);
 
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.ONE] = (string)cbMaterial1.SelectedItem;
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.ONE] = (string)cbMaterial1.SelectedItem;
             _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
@@ -253,7 +253,7 @@ namespace Essentium3D.AgitoHMI
             var feederState = _product.AutoFilamentFeederSettings.FeederStates[1];
             var torqueType = _product.FindFeederTorqueType(feederState);
 
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.TWO] = (string)cbMaterial2.SelectedItem;
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO] = (string)cbMaterial2.SelectedItem;
             _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
@@ -264,7 +264,7 @@ namespace Essentium3D.AgitoHMI
             var feederState = _product.AutoFilamentFeederSettings.FeederStates[2];
             var torqueType = _product.FindFeederTorqueType(feederState);
 
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.THREE] = (string)cbMaterial3.SelectedItem;
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE] = (string)cbMaterial3.SelectedItem;
             _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
@@ -275,7 +275,7 @@ namespace Essentium3D.AgitoHMI
             var feederState = _product.AutoFilamentFeederSettings.FeederStates[3];
             var torqueType = _product.FindFeederTorqueType(feederState);
 
-            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder240.FOUR] = (string)cbMaterial4.SelectedItem;
+            _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR] = (string)cbMaterial4.SelectedItem;
             _product.SetFeederTorque(canisterMaterial, torqueType);
             _product.AutoFilamentFeederSettings.Save();
         }
@@ -329,7 +329,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     _product.Disconnect();
 
-                    if (_product is IAgitoProductHse)
+                    if (_product is IAgitoProduct)
                     {
                         _product.StopRefreshData();  // I IAgitoProduct is in IHse280. Also this definition is in HSE280iBase but I think should be in a lower class?
                     }
@@ -361,7 +361,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                if (_product is IAgitoProductHse)
+                if (_product is IAgitoProduct)
                 {
                     _product.StartRefreshData(); // This looks like it has no definition? 
                 }
@@ -389,7 +389,7 @@ namespace Essentium3D.AgitoHMI
                 // Initialize the Z offset variables
                 //dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
             }
 
@@ -402,16 +402,16 @@ namespace Essentium3D.AgitoHMI
             //TODO: Add TopoCheck to StatusHandler
             if (_product.IsConnected)
             {
-                TopoStateHse currentTopo = _product.TopoEnable;
-                if (currentTopo == TopoStateHse.Disabled)
+                TopoState currentTopo = _product.TopoEnable;
+                if (currentTopo == TopoState.Disabled)
                 {
                     rbtnDisableTopo.Checked = true;
                 }
-                else if (currentTopo == TopoStateHse.Enabled)
+                else if (currentTopo == TopoState.Enabled)
                 {
                     rbtnEnable_Topo.Checked = true;
                 }
-                else if (currentTopo == TopoStateHse.Enabled)
+                else if (currentTopo == TopoState.Enabled)
                 {
                     rbtnEnableT1_Topo.Checked = true;
                 }
@@ -422,7 +422,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
-            _product.TopoEnable = TopoStateHse.Disabled;
+            _product.TopoEnable = TopoState.Disabled;
 
             EnableUIButtons(false);
 
@@ -448,7 +448,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -815,7 +815,7 @@ namespace Essentium3D.AgitoHMI
         private void btnStartTouch_Click(object sender, EventArgs e)
         {
             _mreEvent.Set();
-            (_product).SetToolhead(_product.CurrentToolHead.ID, ToolHeadMode240.TOUCH_MODE);
+            (_product).SetToolhead(_product.CurrentToolHead.ID, ToolheadMode.TOUCH_MODE);
             _product.StartTouchRoutine();
             Logger.WriteLine($"Touch Routine on T{_product.ActiveToolHeadId} started");
             Task t = Task.Run(() =>
@@ -959,16 +959,16 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                IToolHeadStatusHse statusT0 = _product.ToolHeadStatusList[0];
-                IToolHeadStatusHse statusT1 = _product.ToolHeadStatusList[1];
-                ICNCStatusHse statusCNC = _product.CNCStatus;
+                IToolheadStatus statusT0 = _product.ToolHeadStatusList[0];
+                IToolheadStatus statusT1 = _product.ToolHeadStatusList[1];
+                ICncStatus statusCNC = _product.CNCStatus;
                 // ISyncBedStatus statusBed = _product.SyncBedStatus; // no syncronized bed on 240 may have to change hmi here AlexiE
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
-                IToolHeadAlarmsHse alarmsT0 = _product.ToolHeadAlarmsList[0];
-                IToolHeadAlarmsHse alarmsT1 = _product.ToolHeadAlarmsList[1];
-                IControllerAlarmHse alarmsController101 = _product.ControllerAlarmList[0];
+                ITooleadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
+                ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
                 string sbText = stringBuilder.ToString();
 
@@ -1183,7 +1183,7 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Set();
 
             // Disable Topo
-            _product.TopoEnable = TopoStateHse.Disabled;
+            _product.TopoEnable = TopoState.Disabled;
 
             // Set safe minimum z to bottom trigger
             (_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
@@ -1212,7 +1212,7 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     // Disable Topo
-                    _product.TopoEnable = TopoStateHse.Disabled;
+                    _product.TopoEnable = TopoState.Disabled;
 
                     double startX = double.Parse(tbCalStartX.Text);
                     double startY = double.Parse(tbCalStartY.Text);
@@ -1243,7 +1243,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.TopoEnable = TopoStateHse.Disabled;
+                _product.TopoEnable = TopoState.Disabled;
 
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
@@ -1351,25 +1351,25 @@ namespace Essentium3D.AgitoHMI
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnDisableTopo.Checked)
-                _product.TopoEnable = TopoStateHse.Disabled;
+                _product.TopoEnable = TopoState.Disabled;
         }
 
         private void rbtnEnable_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnable_Topo.Checked)
-                _product.TopoEnable = TopoStateHse.Enabled;
+                _product.TopoEnable = TopoState.Enabled;
         }
 
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
-                _product.TopoEnable = TopoStateHse.SetToT0;
+                _product.TopoEnable = TopoState.SetToT0;
         }
 
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT1_Topo.Checked)
-                _product.TopoEnable = TopoStateHse.SetToT1;
+                _product.TopoEnable = TopoState.SetToT1;
         }
 
         //private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
@@ -1390,7 +1390,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 // Disable topo
-                _product.TopoEnable = TopoStateHse.Disabled;
+                _product.TopoEnable = TopoState.Disabled;
 
                 _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
                 _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
@@ -1561,23 +1561,23 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    ToolHeadMode240 thMode = ToolHeadMode240.PRINT_MODE;
+                    ToolheadMode thMode = ToolheadMode.PRINT_MODE;
                     if (rbTouchMode.Checked)
                     {
-                        thMode = ToolHeadMode240.TOUCH_MODE;
+                        thMode = ToolheadMode.TOUCH_MODE;
                     }
                     if (rbPrintMode.Checked)
                     {
-                        thMode = ToolHeadMode240.PRINT_MODE;
+                        thMode = ToolheadMode.PRINT_MODE;
                     }
-                    HSE_ToolHeadID thSelected = HSE_ToolHeadID.T0;
+                    ToolHeadId thSelected = ToolHeadId.T0;
                     if (rbT0.Checked)
                     {
-                        thSelected = HSE_ToolHeadID.T0;
+                        thSelected = ToolHeadId.T0;
                     }
                     if (rbT1.Checked)
                     {
-                        thSelected = HSE_ToolHeadID.T1;
+                        thSelected = ToolHeadId.T1;
                     }
                     (_product).SetToolhead(thSelected, thMode);
 
@@ -1606,7 +1606,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 // Disable topo
-                _product.TopoEnable = TopoStateHse.Disabled;
+                _product.TopoEnable = TopoState.Disabled;
 
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
@@ -1678,9 +1678,9 @@ namespace Essentium3D.AgitoHMI
             {
                 try
                 {
-                    var print = ToolHeadMode240.PRINT_MODE;
-                    var t0 = HSE_ToolHeadID.T0;
-                    var t1 = HSE_ToolHeadID.T1;
+                    var print = ToolheadMode.PRINT_MODE;
+                    var t0 = ToolHeadId.T0;
+                    var t1 = ToolHeadId.T1;
                     var iterations = 10;
 
                     for (int i = 0; i < iterations; i++)
@@ -1709,11 +1709,11 @@ namespace Essentium3D.AgitoHMI
             //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
-                Feeder240 activeCanister;
-                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder240.ONE] == FeederState240.PrintReady)
-                    activeCanister = Feeder240.ONE;
-                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder240.TWO] == FeederState240.PrintReady)
-                    activeCanister = Feeder240.TWO;
+                Feeder activeCanister;
+                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.ONE] == FeederState.PrintReady)
+                    activeCanister = Feeder.ONE;
+                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.TWO] == FeederState.PrintReady)
+                    activeCanister = Feeder.TWO;
                 else
                 {
                     Logger.WriteLine("No loaded filament in T0 head.");
@@ -1728,11 +1728,11 @@ namespace Essentium3D.AgitoHMI
         {
             Task.Run(() =>
             {
-                Feeder240 activeCanister;
-                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder240.THREE] == FeederState240.PrintReady)
-                    activeCanister = Feeder240.THREE;
-                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder240.FOUR] == FeederState240.PrintReady)
-                    activeCanister = Feeder240.FOUR;
+                Feeder activeCanister;
+                if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.THREE] == FeederState.PrintReady)
+                    activeCanister = Feeder.THREE;
+                else if (_product.AutoFilamentFeederSettings.FeederStates[(int)Feeder.FOUR] == FeederState.PrintReady)
+                    activeCanister = Feeder.FOUR;
                 else
                 {
                     Logger.WriteLine("No loaded filament in T0 head.");
@@ -1748,7 +1748,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder240.ONE, material);
+                _product.CanisterLoad(Feeder.ONE, material);
             });
         }
 
@@ -1758,7 +1758,7 @@ namespace Essentium3D.AgitoHMI
            
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder240.ONE, material);
+                _product.CanisterUnload(Feeder.ONE, material);
             });
         }
 
@@ -1768,7 +1768,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder240.TWO, material);
+                _product.CanisterLoad(Feeder.TWO, material);
             });
         }
 
@@ -1778,7 +1778,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder240.TWO, material);
+                _product.CanisterUnload(Feeder.TWO, material);
             });
         }
 
@@ -1788,7 +1788,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder240.THREE, material);
+                _product.CanisterLoad(Feeder.THREE, material);
             });
         }
 
@@ -1798,7 +1798,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder240.THREE, material);
+                _product.CanisterUnload(Feeder.THREE, material);
             });
         }
 
@@ -1808,7 +1808,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                _product.CanisterLoad(Feeder240.FOUR, material);
+                _product.CanisterLoad(Feeder.FOUR, material);
             });
         }
 
@@ -1818,7 +1818,7 @@ namespace Essentium3D.AgitoHMI
 
             Task.Run(() =>
             {
-                _product.CanisterUnload(Feeder240.FOUR, material);
+                _product.CanisterUnload(Feeder.FOUR, material);
             });
         }
 

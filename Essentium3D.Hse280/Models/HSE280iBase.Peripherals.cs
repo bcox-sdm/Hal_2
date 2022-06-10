@@ -10,21 +10,21 @@ namespace Essentium3D.Hse280.Models
     {
         #region Peripheral Status
 
-        public IStatusItemHse<LoggerState> LoggerState { get; set; }
+        public IStatusItem<LoggerState> LoggerState { get; set; }
 
-        public IStatusItemHse<bool>[] BuildVolumeLightsStatus { get; set; } = new IStatusItemHse<bool>[2];
+        public IStatusItem<bool>[] BuildVolumeLightsStatus { get; set; } = new IStatusItem<bool>[2];
 
-        public IStatusItemHse<bool> CalibrationSensorStatus { get; set; }
+        public IStatusItem<bool> CalibrationSensorStatus { get; set; }
 
-        public ISyncBedStatusHse280 SyncBedStatus { get; set; }
+        public ISyncBedStatus SyncBedStatus { get; set; }
 
-        public IStatusItemHse<bool> PressureSensorStatus { get; private set; }
+        public IStatusItem<bool> PressureSensorStatus { get; private set; }
 
-        public IStatusItemHse<bool> VacuumBedStatus { get; private set; }
+        public IStatusItem<bool> VacuumBedStatus { get; private set; }
 
         #endregion Peripheral Status
 
-        public ISyncAxesAlarmsHse280 SyncAxesAlarms { get; set; }
+        public ISyncAxesAlarms SyncAxesAlarms { get; set; }
 
         public void CreatePeripheralStatus()
         {
@@ -42,8 +42,8 @@ namespace Essentium3D.Hse280.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & (1 << (CalibrationSensor as DigitalInput).InputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-            SyncBedStatus = new AgitoSyncBedStatus280(SynchronizedAxes);
-            _statusMonitor.agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus280).CreateStatusList());
+            SyncBedStatus = new AgitoSyncBedStatus(SynchronizedAxes);
+            _statusMonitor.agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus).CreateStatusList());
 
             DigitalInput pressureSensor = PressureAlarm as DigitalInput;
             PressureSensorStatus = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
@@ -53,8 +53,8 @@ namespace Essentium3D.Hse280.Models
             VacuumBedStatus = new AgitoStatusItem<bool>(vacuumBed.Axis, "DOutPort", x => (x & (1 << vacuumBed.OutputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(VacuumBedStatus);
 
-            SyncAxesAlarms = new AgitoSyncAxesAlarms280(SynchronizedAxes);
-            _alarmsMonitor.agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms280).CreateStatusList());
+            SyncAxesAlarms = new AgitoSyncAxesAlarms(SynchronizedAxes);
+            _alarmsMonitor.agitoStatusItems.AddRange((SyncAxesAlarms as AgitoSyncAxesAlarms).CreateStatusList());
         }
     }
 }

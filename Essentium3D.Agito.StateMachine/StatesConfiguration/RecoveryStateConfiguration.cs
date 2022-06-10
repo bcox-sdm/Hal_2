@@ -13,11 +13,11 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
     public class RecoveryStateConfiguration : IStateConfiguration
     {
 
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Process.PrintProcess _printProcess;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
         {
             _product = routines;
             _machine = machine;

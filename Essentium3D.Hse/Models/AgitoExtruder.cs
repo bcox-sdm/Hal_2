@@ -10,7 +10,7 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoExtruder : Axis, IExtruderHSE
+    public class AgitoExtruder : Axis, IExtruder
     {
         public List<Register> Registers { get; set; }
         public Register CncTarget { get; set; }
@@ -36,7 +36,7 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        public HSE_AxisID ID { get; }
+        public AxisId ID { get; }
 
         public void SetRegisters()
         {
@@ -55,14 +55,14 @@ namespace Essentium3D.Hse.Models
         }
 
         /// <summary>
-        /// Creates an <see cref="AgitoExtruder"/> using the <see cref="AxisConfiguration.CNCName"/> as the <seealso cref="HSE_AxisID"/>.
+        /// Creates an <see cref="AgitoExtruder"/> using the <see cref="AxisConfiguration.CNCName"/> as the <seealso cref="AxisId"/>.
         /// </summary>
-        public AgitoExtruder(AxisConfiguration configuration, Messenger messenger) : this(configuration, messenger, configuration.CNCName.ParseEnum<HSE_AxisID>())
+        public AgitoExtruder(AxisConfiguration configuration, Messenger messenger) : this(configuration, messenger, configuration.CNCName.ParseEnum<AxisId>())
         {
 
         }
 
-        public AgitoExtruder(AxisConfiguration configuration, Messenger messenger, HSE_AxisID extruderID) : base(configuration, messenger)
+        public AgitoExtruder(AxisConfiguration configuration, Messenger messenger, AxisId extruderID) : base(configuration, messenger)
         {
             Registers = new List<Register>();
             SavedRegisterValues = new Queue<int>();

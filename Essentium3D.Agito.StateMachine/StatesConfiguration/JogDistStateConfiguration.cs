@@ -18,14 +18,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     class JogDistStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        private static HSE_AxisID _axisId;
+        private static AxisId _axisId;
         private static Directions _direction;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> jogDistTrigger)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine,
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<AxisId, Directions>> jogDistTrigger)
         {
             _product = routines;
             _machine = machine;
@@ -38,7 +38,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .OnExit(OnExit);
         }
 
-        private static void OnEntry(Tuple<HSE_AxisID, Directions> jogCommand)
+        private static void OnEntry(Tuple<AxisId, Directions> jogCommand)
         {
             Logger.WriteLine("In JogDist OnEntry");
 
@@ -92,8 +92,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             if (_product is IHse280)
             {
-                _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - (_product.CncSettings as CncSettings280).ToolHeadSafeDistance);
-                _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + (_product.CncSettings as CncSettings280).ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
+                _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - (_product.CncSettings as CncSettings).ToolHeadSafeDistance);
+                _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + (_product.CncSettings as CncSettings).ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
             }
             else if (_product is IHse240)
             {

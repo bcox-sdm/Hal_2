@@ -12,7 +12,7 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     class Gcode28 : Gcode
     {
-        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionStateHse conversionState)
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;
 

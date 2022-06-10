@@ -10,7 +10,7 @@ using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoHeater : Axis, IHeaterHSE
+    public class AgitoHeater : Axis, IHeater
     {
         public List<Register> Registers { get; set; }
         public Messenger CncMessenger { get; set; }
@@ -30,7 +30,7 @@ namespace Essentium3D.Hse.Models
         public double HomePosition { get; set; }
 
 
-        public HSE_HeaterID HeaterID { get; }
+        public HeaterId HeaterID { get; }
 
         public void SetRegisters()
         {
@@ -52,14 +52,14 @@ namespace Essentium3D.Hse.Models
         }
 
         /// <summary>
-        /// Creates a new <see cref="AgitoHeater"/> using the <see cref="AxisConfiguration.CNCName"/> as the <seealso cref="HSE_HeaterID"/>.
+        /// Creates a new <see cref="AgitoHeater"/> using the <see cref="AxisConfiguration.CNCName"/> as the <seealso cref="Enumerations.HeaterId"/>.
         /// </summary>
-        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<HSE_HeaterID>())
+        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<HeaterId>())
         {
 
         }
 
-        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, HSE_HeaterID heaterID) : base(configuration, axisMessenger)
+        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, HeaterId heaterID) : base(configuration, axisMessenger)
         {
             CncMessenger = axisMessenger;
             Registers = new List<Register>();
@@ -67,7 +67,7 @@ namespace Essentium3D.Hse.Models
             ConFltMaskList = new List<ConFlt> { ConFlt.POS_ERROR_LIMIT, ConFlt.VEL_ERROR_LIMIT };
         }
 
-        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger, HSE_HeaterID heaterID) : this(configuration, axisMessenger, heaterID)
+        public AgitoHeater(AxisConfiguration configuration, Messenger axisMessenger, Messenger cncMessenger, HeaterId heaterID) : this(configuration, axisMessenger, heaterID)
         {
             CncMessenger = cncMessenger;
         }

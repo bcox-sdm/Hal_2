@@ -33,7 +33,7 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
 
-        public override TopoStateHse TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
         #endregion Properties
 
@@ -55,9 +55,9 @@ namespace Essentium3D.Hse.Models
             _gcodeSegmentStreamer?.Close();
         }
 
-        public abstract TopoStateHse GetTopoState();
+        public abstract TopoState GetTopoState();
 
-        public abstract void SetTopoState(TopoStateHse state);
+        public abstract void SetTopoState(TopoState state);
 
         #endregion Public
 

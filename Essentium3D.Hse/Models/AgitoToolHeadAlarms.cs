@@ -7,9 +7,9 @@ using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoToolHeadAlarms : IToolHeadAlarmsHse
+    public class AgitoToolheadAlarms : ITooleadAlarms
     {
-        public HSE_ToolHeadID ID => _toolHead.ID;
+        public ToolHeadId ID => _toolHead.ID;
         public AxisErrorCodes X_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltX.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegX.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_X.Value);
         public AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegY.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Y.Value);
         public AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z.Value);
@@ -24,7 +24,7 @@ namespace Essentium3D.Hse.Models
         public bool isAxisCriticalError => AxisList.Any(a => (a & AxisErrorCodes.CRITICAL_ERROR) != AxisErrorCodes.NO_ERROR);
         public bool isAxisNonCriticalError => AxisList.Any(a => (a & AxisErrorCodes.NON_CRITICAL_ERROR) != AxisErrorCodes.NO_ERROR);
 
-        public IStatusItemHse<bool> HozzleSafety { get; private set; }
+        public IStatusItem<bool> HozzleSafety { get; private set; }
 
         internal AgitoStatusItem<ConFlt> ConFltX { get; private set; }
         internal AgitoStatusItem<ConFlt> ConFltY { get; private set; }
@@ -40,21 +40,21 @@ namespace Essentium3D.Hse.Models
         public AgitoStatusItem<HWProtectBits> HWProtectBitsH { get; private set; }
 
 
-        public IStatusItemHse<StatReg> StatRegX { get; private set; }
-        public IStatusItemHse<StatReg> StatRegY { get; private set; }
-        public IStatusItemHse<StatReg> StatRegZ { get; private set; }
-        public IStatusItemHse<StatReg> StatRegE { get; private set; }
-        public IStatusItemHse<StatReg> StatRegH { get; private set; }
+        public IStatusItem<StatReg> StatRegX { get; private set; }
+        public IStatusItem<StatReg> StatRegY { get; private set; }
+        public IStatusItem<StatReg> StatRegZ { get; private set; }
+        public IStatusItem<StatReg> StatRegE { get; private set; }
+        public IStatusItem<StatReg> StatRegH { get; private set; }
 
 
 
-        public IStatusItemHse<CiStatus_1> CiStatus_1_X { get; private set; }
-        public IStatusItemHse<CiStatus_1> CiStatus_1_Y { get; private set; }
-        public IStatusItemHse<CiStatus_1> CiStatus_1_Z { get; private set; }
-        public IStatusItemHse<CiStatus_1> CiStatus_1_E { get; private set; }
-        public IStatusItemHse<CiStatus_1> CiStatus_1_H { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_X { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_Y { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_Z { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_E { get; private set; }
+        public IStatusItem<CiStatus_1> CiStatus_1_H { get; private set; }
 
-        public IStatusItemHse<int> JammingCounter { get; private set; }
+        public IStatusItem<int> JammingCounter { get; private set; }
 
         public bool _jamCounterActivated = false;
 
@@ -62,7 +62,7 @@ namespace Essentium3D.Hse.Models
 
         private readonly AgitoToolheadBase _toolHead;
 
-        public AgitoToolHeadAlarms(AgitoToolheadBase toolhead, bool enableZMonitor = true)
+        public AgitoToolheadAlarms(AgitoToolheadBase toolhead, bool enableZMonitor = true)
         {
             _toolHead = toolhead;
             EnableZMonitor = enableZMonitor;
@@ -105,11 +105,11 @@ namespace Essentium3D.Hse.Models
             JammingCounter = new AgitoStatusItem<int>(_toolHead.Extruder as AgitoExtruder, (_toolHead.Extruder as AgitoExtruder).JamDetectionCounter.Mnemonic, x => x);
         }
 
-        public List<IStatusItemBaseHse> CreateStatusList()
+        public List<IStatusItem> CreateStatusList()
         {
 
 
-            List<IStatusItemBaseHse> statusItems = new List<IStatusItemBaseHse>
+            List<IStatusItem> statusItems = new List<IStatusItem>
             {
                 ConFltX,
                 ConFltY,

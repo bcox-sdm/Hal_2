@@ -18,13 +18,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     class BedLevelStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Task _task;
 
         public static bool ABLDone = false;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;

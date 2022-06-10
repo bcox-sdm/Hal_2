@@ -17,7 +17,7 @@ namespace Essentium3D.Hse280.Models
 
         #region FOR PRODUCTS WITH SYNC BED 
 
-        public SyncBedSettings280 SyncBedParameters { get; set; }
+        public SyncBedSettings SyncBedParameters { get; set; }
 
         /// <summary>
         /// Bed Axes
@@ -79,10 +79,10 @@ namespace Essentium3D.Hse280.Models
 
         #region Feature Parameters
 
-        public CalibrationSettings280 CalibrationParameters { get; set; }
-        public BeastModeSettings280 BeastModeSettings { get; set; }
+        public CalibrationSettings CalibrationParameters { get; set; }
+        public BeastModeSettings BeastModeSettings { get; set; }
 
-        public BedLevelPointSettings280 BedLevelPoints { get; set; }
+        public BedLevelPointSettings BedLevelPoints { get; set; }
 
         #endregion
 
@@ -213,7 +213,7 @@ namespace Essentium3D.Hse280.Models
             set => Controller101.SetRegister<int>(registers.Controller101.USER_Z_OFFSET, _currentToolhead.Z.ConvertToCounts(value));
         }
 
-        public override TopoStateHse TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+        public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
 
         public double CalibrationMinZ
         {

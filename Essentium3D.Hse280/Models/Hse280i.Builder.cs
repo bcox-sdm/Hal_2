@@ -15,10 +15,10 @@ namespace Essentium3D.Hse280.Models
         public override void CreateAxes()
         {
             base.CreateAxes();
-            X1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.X1}", Messenger101);
-            Y1 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.Y1}", Messenger101);
-            E1 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.E1}", Messenger101);
-            H1 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.H1}", Messenger103, Messenger101);
+            X1 = MainAxisFactory.Instance.Create($"{axisFilePath}{FileNames.X1}", Messenger101);
+            Y1 = MainAxisFactory.Instance.Create($"{axisFilePath}{FileNames.Y1}", Messenger101);
+            E1 = ExtruderFactory.Instance.Create($"{axisFilePath}{FileNames.E1}", Messenger101);
+            H1 = HeaterFactory.Instance.Create($"{axisFilePath}{FileNames.H1}", Messenger103, Messenger101);
         }
 
         public override void CreateAxesList()
@@ -74,9 +74,9 @@ namespace Essentium3D.Hse280.Models
         {
             base.CreateToolHead();
 
-            var settings = ToolHead280T1Settings.Load($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}");
+            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
             SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(registers.Controller101.PART_FAN_T1_ENABLE), new Register(registers.Controller101.PART_FAN_T1_DUTY));
-            T1 = new AgitoToolhead280(new List<Axis> { X1, Y1, Z0 }, E1, H1, partFanT0, settings);
+            T1 = new AgitoToolhead(new List<Axis> { X1, Y1, Z0 }, E1, H1, partFanT0, settings);
             T1.Reg_StartTouchRoutine = new Register(registers.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(registers.Controller101.TOUCH_DONE_T1);
             T1.Reg_TouchSample = new Register(registers.Controller101.SAMPLE_T1);

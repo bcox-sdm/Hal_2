@@ -16,13 +16,13 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class DoorOpenStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
         public static bool ActiveTouchDone = false;
 
         private static bool _exited = false;
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -51,9 +51,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             {
                 _product.ToolHeads[0].Heater.Disable();
                 _product.ToolHeads[1].Heater.Disable();
-                _product.DisableEvents |= HSE_Events.CRITICAL_EVENT;
-                _product.DisableEvents |= HSE_Events.SAFETY_SYSTEM;
-                _product.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+                _product.DisableEvents |= Events.CRITICAL_EVENT;
+                _product.DisableEvents |= Events.SAFETY_SYSTEM;
+                _product.DisableEvents |= Events.SYNC_AXES_ERROR;
                 (_product as Hse280iProduct)?.Park(ParkOptions.Door);
 
                 while (_product.IsMoving)
@@ -61,7 +61,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     Thread.Sleep(100);
                 }
 
-                if ((_product.UserSettings as UserSettings280)?.BypassOpenDoorZPrimeCheck ?? false)
+                if ((_product.UserSettings as UserSettings)?.BypassOpenDoorZPrimeCheck ?? false)
                 {
                     ActiveTouchDone = true;
                 }
@@ -116,9 +116,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product.ResetLatchedErrors();
             _product.CheckSystem();
 
-            _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
-            _product.DisableEvents &= ~HSE_Events.SAFETY_SYSTEM;
-            _product.DisableEvents &= ~HSE_Events.CRITICAL_EVENT;
+            _product.DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~Events.SAFETY_SYSTEM;
+            _product.DisableEvents &= ~Events.CRITICAL_EVENT;
         }
     }
 }

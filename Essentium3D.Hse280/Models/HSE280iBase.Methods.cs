@@ -62,7 +62,7 @@ namespace Essentium3D.Hse280.Models
             {
                 SyncAxes_Abort();
             }
-            TopoEnable = TopoStateHse.DisableHead;
+            TopoEnable = TopoState.DisableHead;
         }
 
         /// <summary>
@@ -117,7 +117,7 @@ namespace Essentium3D.Hse280.Models
                 return;
             else
             {
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
                 return;
             }
         }
@@ -162,7 +162,7 @@ namespace Essentium3D.Hse280.Models
                 return false;
             else
             {
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
                 return true;
             }
         }
@@ -175,9 +175,9 @@ namespace Essentium3D.Hse280.Models
         public override dynamic GetStatus()
         {
 
-            IToolHeadStatusHse statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
-            ICNCStatusHse statusCNC = CNCStatus;
-            ISyncBedStatusHse280 statusBed = SyncBedStatus;
+            IToolheadStatus statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
+            ICncStatus statusCNC = CNCStatus;
+            ISyncBedStatus statusBed = SyncBedStatus;
 
             // start stopwatch on first poll
             if (!trendStopWatch.IsRunning)
@@ -324,13 +324,13 @@ namespace Essentium3D.Hse280.Models
         {
             int i = 0;
 
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
 
             if (!IsSynchronized)
             {
                 string location = "Homing";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return false;
             }
 
@@ -415,7 +415,7 @@ namespace Essentium3D.Hse280.Models
 
             Logger.WriteLine("Starting De-synced homing sequence.");
             // De-Synced homing routine.
-            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
             SyncAxes_Home();
             Z0.Home();
@@ -442,27 +442,27 @@ namespace Essentium3D.Hse280.Models
                 }
                 if (_mre.WaitOne(100) == false)
                 {
-                    DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+                    DisableEvents &= ~Events.SYNC_AXES_ERROR;
                     return false;
                 }
             }
 
             if (_mre.WaitOne(100) == false)
             {
-                DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+                DisableEvents &= ~Events.SYNC_AXES_ERROR;
                 return false;
             }
 
 
             // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
             SyncAxes_Reset();
-            DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
 
             // This sets the max limit to the home position + offset, no matter the max limit was before. 
             // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
             Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
                                                                                                        // serialize JSON directly to a file
-            string bedParamsPath = $"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}";
+            string bedParamsPath = $"{ConfigFilePath}{FileNames.BED_PARAMS}";
             File.WriteAllText(bedParamsPath, JsonConvert.SerializeObject(BedSettings, Formatting.Indented));
 
             SetDefaultLimits();
@@ -496,7 +496,7 @@ namespace Essentium3D.Hse280.Models
                 th.Y.Enable();
             }
 
-            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Disable();
 
             // Disable motors so SetPosition behaves well
@@ -518,7 +518,7 @@ namespace Essentium3D.Hse280.Models
             Z3.Enable();
 
             SyncAxes_Reset();
-            DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
             SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
         }
 
@@ -546,27 +546,27 @@ namespace Essentium3D.Hse280.Models
             SyncAxes_Reset();
         }
 
-        public void Jog(HSE_AxisID id, JogType jogType, Directions direction)
+        public void Jog(AxisId id, JogType jogType, Directions direction)
         {
             Axis axis = this.GetAxisByAxisId(id);
             double distance, speed;
             switch (id)
             {
-                case HSE_AxisID.X0:
-                case HSE_AxisID.Y0:
-                case HSE_AxisID.X1:
-                case HSE_AxisID.Y1:
+                case AxisId.X0:
+                case AxisId.Y0:
+                case AxisId.X1:
+                case AxisId.Y1:
                     distance = XYDistance;
                     speed = XYSpeed;
                     break;
 
-                case HSE_AxisID.E0:
-                case HSE_AxisID.E1:
+                case AxisId.E0:
+                case AxisId.E1:
                     distance = EDistance;
                     speed = ESpeed;
                     break;
 
-                case HSE_AxisID.Z1:
+                case AxisId.Z1:
                     distance = ZDistance;
                     speed = ZSpeed;
                     break;
@@ -629,7 +629,7 @@ namespace Essentium3D.Hse280.Models
             Heaters.ForEach(h => h.Reset());
             Heaters.ForEach(h => h.Disable());
             IsAborted = false;
-            DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
             IsChecking = false;
         }
 
@@ -642,7 +642,7 @@ namespace Essentium3D.Hse280.Models
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
             MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
-            DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Abort();
             //Wait For SyncAxes Desync
             if (SyncAxes_WaitDeSync())
@@ -660,7 +660,7 @@ namespace Essentium3D.Hse280.Models
             SyncAxes_Disable();
 
             SetDefaultLimits();
-            SafeToolHeadDistance = (CncSettings as CncSettings280).ToolHeadSafeDistance;
+            SafeToolHeadDistance = (CncSettings as CncSettings).ToolHeadSafeDistance;
             EnableDynamicJogLimits = true;
             // Close all relays
             Logger.WriteLine("Resetting Hozzle Safety Relay...");
@@ -787,15 +787,15 @@ namespace Essentium3D.Hse280.Models
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings280).TimeOut_ResetPrograms)))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings).TimeOut_ResetPrograms)))
             {
-                SafeToolHeadDistance = (CncSettings as CncSettings280).ToolHeadSafeDistance;
+                SafeToolHeadDistance = (CncSettings as CncSettings).ToolHeadSafeDistance;
                 EnableDynamicJogLimits = true;
                 return;
             }
             else
             {
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
                 return;
             }
 
@@ -871,11 +871,11 @@ namespace Essentium3D.Hse280.Models
                     Register temp = null;
                     switch (toolhead.ID)
                     {
-                        case HSE_ToolHeadID.T0:
+                        case ToolHeadId.T0:
                             tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H0);
                             temp = new Register(registers.Controller101.TEMPERATURE_H0);
                             break;
-                        case HSE_ToolHeadID.T1:
+                        case ToolHeadId.T1:
                             tempRef = new Register(registers.Controller101.TEMPERATURE_REFERENCE_H1);
                             temp = new Register(registers.Controller101.TEMPERATURE_H1);
                             break;
@@ -909,7 +909,7 @@ namespace Essentium3D.Hse280.Models
 
         public void CommutateMainAxes(ComtMode mode)
         {
-            this.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
+            this.DisableEvents |= Events.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolheadBase th in _toolHeads)
             {
                 (th.X as AgitoMainAxis).CommutationMode = mode;
@@ -925,13 +925,13 @@ namespace Essentium3D.Hse280.Models
                     Thread.Sleep(500);
                 }
             });
-            if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings280).TimeOut_ResetPrograms)))
+            if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings).TimeOut_ResetPrograms)))
                 return;
             else
             {
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+                OnCriticalErrorEvent(new HseEventArgs(Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
             }
-            this.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
+            this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
 
         }
 
@@ -983,7 +983,7 @@ namespace Essentium3D.Hse280.Models
             int id = (toolhead == -1) ? (int)_currentToolhead.ID : toolhead;
 
             // serialize JSON directly to a file
-            string configPath = $"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}";
+            string configPath = $"{ConfigFilePath}{FileNames.USER_PARAMS}";
 
             var userParameters = UserSettingsCommon.Load(configPath); // ConfigurationFileManager.LoadConfigurationFile<UserSettings>(configPath);
 
@@ -1000,8 +1000,8 @@ namespace Essentium3D.Hse280.Models
             {
                 case 0:
                     {
-                        var file = $"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_0}";
-                        var settings = ToolHead280T0Settings.Load(file);
+                        var file = $"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_0}";
+                        var settings = ToolheadT0Settings.Load(file);
 
                         settings.ParkParameters = _toolHeads[id].ParkParameters;
                         settings.Save();
@@ -1010,8 +1010,8 @@ namespace Essentium3D.Hse280.Models
                     }
                 case 1:
                     {
-                        var file = $"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}";
-                        var settings = ToolHead280T1Settings.Load(file);
+                        var file = $"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}";
+                        var settings = ToolheadT1Settings.Load(file);
 
                         settings.ParkParameters = _toolHeads[id].ParkParameters;
                         settings.Save();
@@ -1027,7 +1027,7 @@ namespace Essentium3D.Hse280.Models
 
         public void Wipe(int toolhead)
         {
-            var _converter = new AgitoConverter_280(_toolHeads, CncSettings, BedSettings, Codes);
+            var _converter = new AgitoConverter(_toolHeads, CncSettings, BedSettings, Codes);
 
             GCodeUtilities gcu = new GCodeUtilities();
 
@@ -1048,7 +1048,7 @@ namespace Essentium3D.Hse280.Models
 
         #region Private
 
-        private Axis GetAxisByAxisId(HSE_AxisID axisId)
+        private Axis GetAxisByAxisId(AxisId axisId)
         {
             // Modifying to be
 
@@ -1056,45 +1056,45 @@ namespace Essentium3D.Hse280.Models
             if (axis == null)
                 axis = Extruders.FirstOrDefault(a => a.ID == axisId);
             if (axis == null)
-                throw new HALException($"{axisId} is not declared in product");
+                throw new HseException($"{axisId} is not declared in product");
             return axis;
         }
 
-        public override TopoStateHse GetTopoState()
+        public override TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(registers.Controller101.ENABLE_TOPO);
 
-            if (isTopoEnabled == 0) return TopoStateHse.Disabled;
-            if (isTopoEnabled == 1) return TopoStateHse.Enabled;
+            if (isTopoEnabled == 0) return TopoState.Disabled;
+            if (isTopoEnabled == 1) return TopoState.Enabled;
 
             Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
-            TopoEnable = TopoStateHse.Disabled; // Disable it so that the user does not get stuck.
-            return TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+            return TopoState.Disabled;
         }
 
-        public override void SetTopoState(TopoStateHse state)
+        public override void SetTopoState(TopoState state)
         {
-            if (state == TopoStateHse.Disabled)
+            if (state == TopoState.Disabled)
             {
                 Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 0);
                 Thread.Sleep(50);
                 Controller101.SetRegister<int>(registers.Controller101.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoStateHse.DisableHead)
+            else if (state == TopoState.DisableHead)
             {
                 Controller101.SetRegister<int>(registers.Controller101.ERRMAP_TOOLHEAD, -1);
             }
-            else if (state == TopoStateHse.Enabled)
+            else if (state == TopoState.Enabled)
             {
                 Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 1);
             }
-            else if (state == TopoStateHse.SetToT0)
+            else if (state == TopoState.SetToT0)
             {
                 Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);
                 Controller101.SetRegister<int>(registers.Controller101.ERRMAP_TOOLHEAD, 0);
             }
-            else if (state == TopoStateHse.SetToT1)
+            else if (state == TopoState.SetToT1)
             {
                 Controller101.SetRegister<int>(registers.Controller101.ENABLE_TOPO, 1);
                 Thread.Sleep(50);

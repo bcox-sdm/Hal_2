@@ -14,21 +14,21 @@ namespace Essentium3D.Hse280.Models
     /// </summary>
     public abstract partial class HSE280iBase
     {
-        protected string axisFilePath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFilePaths280.AGITO_FOLDER}{HSEFilePaths280.AXES_FOLDER}";
-        private string featuresPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFilePaths280.FEATURES_FOLDER}";
-        protected string DryerFanSettingsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}";
-        public override string ConfigFilePath => $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}";
-        protected string LogDataFilePath = $"{HSEFilePaths280.ESSENTIUM_FOLDER}{HSEFilePaths280.LOG_DATA_FOLDER}";
+        protected string axisFilePath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePaths.AGITO_FOLDER}{FilePaths.AXES_FOLDER}";
+        private string featuresPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePaths.FEATURES_FOLDER}";
+        protected string DryerFanSettingsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
+        public override string ConfigFilePath => $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
+        protected string LogDataFilePath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}";
 
         /// <summary>
         /// Method to load the Messenger modules
         /// </summary>
         public override void CreateCommunicationPorts()
         {
-            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.MESSENGER_101}");
+            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.MESSENGER_101}");
             Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
 
-            Messenger103 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.MESSENGER_103}");
+            Messenger103 = MessagingFactory.Instance.Create($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.MESSENGER_103}");
             Messenger103.MessageErrorEvent += Messenger103_MessageErrorEvent;
 
             _messengers = new List<Messenger> { Messenger101, Messenger103 };
@@ -39,17 +39,17 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public override void CreateAxes()
         {
-            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.X0}", Messenger101); //X xml configuration file
-            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.Y0}", Messenger101); //Y xml configuration file
-            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.Z1}", Messenger101); //Z1 xml configuration file
-            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.E0}", Messenger101); //E xml configuration file
+            X0 = MainAxisFactory.Instance.Create($"{axisFilePath}{FileNames.X0}", Messenger101); //X xml configuration file
+            Y0 = MainAxisFactory.Instance.Create($"{axisFilePath}{FileNames.Y0}", Messenger101); //Y xml configuration file
+            Z0 = MainAxisFactory.Instance.Create($"{axisFilePath}{FileNames.Z1}", Messenger101); //Z1 xml configuration file
+            E0 = ExtruderFactory.Instance.Create($"{axisFilePath}{FileNames.E0}", Messenger101); //E xml configuration file
 
-            Z2 = AxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.Z2}", Messenger103); //Z2 xml configuration file
-            Z3 = AxisFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.Z3}", Messenger103); //Z3 xml configuration file
+            Z2 = AxisFactory.Instance.Create($"{axisFilePath}{FileNames.Z2}", Messenger103); //Z2 xml configuration file
+            Z3 = AxisFactory.Instance.Create($"{axisFilePath}{FileNames.Z3}", Messenger103); //Z3 xml configuration file
 
             // Messenger101 is the CNC messenger
             // Messenger103 is the default messenger used by non-cnc mode
-            H0 = HeaterFactory.Instance.Create($"{axisFilePath}{HSEFileNames280.H0}", Messenger103, Messenger101); //H xml configuration file
+            H0 = HeaterFactory.Instance.Create($"{axisFilePath}{FileNames.H0}", Messenger103, Messenger101); //H xml configuration file
         }
 
         /// <summary>
@@ -72,8 +72,8 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public override void CreateControllers()
         {
-            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.CONTROLLER_101}", Controller101Axes, Messenger101);
-            Controller103 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.CONTROLLER_103}", Controller103Axes, Messenger103);
+            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controller103 = ControllerFactory.Instance.Create($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.CONTROLLER_103}", Controller103Axes, Messenger103);
             Controllers = new List<Controller> { Controller101, Controller103 };
         }
 
@@ -114,10 +114,10 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public override void CreateToolHead()
         {
-            var settings = ToolHead280T0Settings.Load($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_0}");
+            var settings = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_0}");
             SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(registers.Controller101.PART_FAN_T1_ENABLE), new Register(registers.Controller101.PART_FAN_T1_DUTY));
 
-            T0 = new AgitoToolhead280(new List<Axis> { X0, Y0, Z0 }, E0, H0, partFanT0, settings);
+            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0 }, E0, H0, partFanT0, settings);
             T0.Reg_StartTouchRoutine = new Register(registers.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(registers.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(registers.Controller101.SAMPLE_T0);
@@ -135,13 +135,13 @@ namespace Essentium3D.Hse280.Models
         public override void CreatePeripherals()
         {
             //Configure Calibration Sensor
-            var calSensorConfig = CalibrationSensorSettings280.Load(($"{featuresPath}{HSEFileNames280.CALIBRATION_SENSOR_CONFIG}"));
+            var calSensorConfig = CalibrationSensorSettings.Load(($"{featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}"));
 
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
-            var bvLightsConfig = BuildVolumeLightSettings280.Load(($"{featuresPath}{HSEFileNames280.BUILD_VOLUME_LIGHTS_CONFIG}"));
+            var bvLightsConfig = BuildVolumeLightSettings.Load(($"{featuresPath}{FileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
             BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
@@ -150,7 +150,7 @@ namespace Essentium3D.Hse280.Models
             BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             // Configure Vacuum Bed
-            var vacuumConfig = VacuumBedSettings280.Load(($"{featuresPath}{HSEFileNames280.VACUUM_BED_CONFIG}"));
+            var vacuumConfig = VacuumBedSettings.Load(($"{featuresPath}{FileNames.VACUUM_BED_CONFIG}"));
 
             Axis vacuumBedPort = Controller101Axes.First(a => a.PortIdChar == vacuumConfig.VaccumBedPort);
             VacuumBed = new DigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);
@@ -164,17 +164,17 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public override void CreateParameters()
         {
-            AgitoSettings = AgitoSettingsHse.Load(($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.AGITO_PARAMS}"));
-            BedMapResults = BedMapResultSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
-            BedLevelPoints = BedLevelPointSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_LEVEL_POINTS}"));
-            BedMapSettings = BedMapSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_MAPPING_PARAMS}"));
-            EventSettings = EventSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}"));
-            UserSettings = UserSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.USER_PARAMS}"));
-            BedSettings = BedSettings280.Load(($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
-            CncSettings = CncSettings280.Load($"{ConfigFilePath}{HSEFileNames280.CNC_PARAMS}");
-            CalibrationParameters = CalibrationSettings280.Load(($"{featuresPath}{HSEFileNames280.CALIBRATION_PARAMS}"));
-            BeastModeSettings = BeastModeSettings280.Load(($"{featuresPath}{HSEFileNames280.BEAST_MODE_PARAMS}"));
-            SyncBedParameters = SyncBedSettings280.Load(($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
+            AgitoSettings = AgitoSettings.Load(($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.AGITO_PARAMS}"));
+            BedMapResults = BedMapResultSettings.Load(($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}"));
+            BedLevelPoints = BedLevelPointSettings.Load(($"{ConfigFilePath}{FileNames.BED_LEVEL_POINTS}"));
+            BedMapSettings = Settings.BedMapSettings.Load(($"{ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}"));
+            EventSettings = Settings.EventSettings.Load(($"{ConfigFilePath}{FileNames.EVENT_PARAMS}"));
+            UserSettings = Settings.UserSettings.Load(($"{ConfigFilePath}{FileNames.USER_PARAMS}"));
+            BedSettings = Settings.BedSettings.Load(($"{ConfigFilePath}{FileNames.BED_PARAMS}"));
+            CncSettings = Settings.CncSettings.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}");
+            CalibrationParameters = CalibrationSettings.Load(($"{featuresPath}{FileNames.CALIBRATION_PARAMS}"));
+            BeastModeSettings = BeastModeSettings.Load(($"{featuresPath}{FileNames.BEAST_MODE_PARAMS}"));
+            SyncBedParameters = SyncBedSettings.Load(($"{featuresPath}{FileNames.SYNC_BED_PARAMS}"));
         }
 
         /// <summary>
@@ -185,8 +185,8 @@ namespace Essentium3D.Hse280.Models
             base.CreateStatus();
 
             // Add all product specific Status
-            CNCStatus = new AgitoCNCStatus280(Controller101);
-            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCNCStatus280).CreateStatusList());
+            CNCStatus = new AgitoCncStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
 
             CreatePeripheralStatus();
 
@@ -203,9 +203,9 @@ namespace Essentium3D.Hse280.Models
             base.CreateGcodes();
 
             // Create insances of machine specific gcode classes
-            Gcode1_280 G1 = new Gcode1_280();
-            Gcode12_280 G12 = new Gcode12_280();
-            Gcode27_280 G27 = new Gcode27_280();
+            GCode1 G1 = new GCode1();
+            GCode12 G12 = new GCode12();
+            GCode27 G27 = new GCode27();
             // Add machine specific gcodes to dictionary
             Codes.Add("G1", G1);
             Codes.Add("G12", G12);
@@ -217,7 +217,7 @@ namespace Essentium3D.Hse280.Models
             Mcode190 M190 = new Mcode190();
             Mcode191 M191 = new Mcode191();
             Mcode192 M192 = new Mcode192();
-            Mcode255_280 M255 = new Mcode255_280();
+            MCode255 M255 = new MCode255();
             Mcode420 M420 = new Mcode420();
 
             // Add machine specific mcodes to dictionary
@@ -232,8 +232,8 @@ namespace Essentium3D.Hse280.Models
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
-            Tcode0_280 T0 = new Tcode0_280();
-            Tcode1_280 T1 = new Tcode1_280();
+            TCode0 T0 = new TCode0();
+            TCode1 T1 = new TCode1();
             // Add machine specific mcodes to dictionary
             Codes.Add("T0", T0);
             Codes.Add("T1", T1);

@@ -117,7 +117,7 @@ namespace Essentium3D.AgitoHMI
             InitializeScreen();
         }
 
-        private void HAL_EventHandler_NonCriticalEvent(object sender, HAL_EventArgs e)
+        private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
         {
             string message = $"No Action!\n " +
                 $"Please resolve\n" +
@@ -131,7 +131,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void HAL_EventHandler_CriticalEvent(object sender, HAL_EventArgs e)
+        private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
         {
             if (_product.IsConnected)
                 _product.AbortAll();
@@ -251,7 +251,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     _product.Disconnect();
 
-                    if (_product is IAgitoProductHse)
+                    if (_product is IAgitoProduct)
                     {
                         (_product).StopRefreshData();
                     }
@@ -278,7 +278,7 @@ namespace Essentium3D.AgitoHMI
                     return;
                 }
 
-                if (_product is IAgitoProductHse)
+                if (_product is IAgitoProduct)
                 {
                     (_product).StartRefreshData();
                 }
@@ -302,7 +302,7 @@ namespace Essentium3D.AgitoHMI
                 // Initialize the Z offset variables
                 dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
             }
 
@@ -315,12 +315,12 @@ namespace Essentium3D.AgitoHMI
             //TODO: Add TopoCheck to StatusHandler
             if (connected && _product.IsConnected)
             {
-                TopoStateHse currentTopo = _product.TopoEnable;
-                if (currentTopo == TopoStateHse.Disabled)
+                TopoState currentTopo = _product.TopoEnable;
+                if (currentTopo == TopoState.Disabled)
                 {
                     rbtnDisableTopo.Checked = true;
                 }
-                else if (currentTopo == TopoStateHse.Enabled)
+                else if (currentTopo == TopoState.Enabled)
                 {
                     rbtnEnableTopo.Checked = true;
                 }
@@ -333,7 +333,7 @@ namespace Essentium3D.AgitoHMI
 
         private async void btnHome_Click(object sender, EventArgs e)
         {
-            _product.TopoEnable = TopoStateHse.Disabled;
+            _product.TopoEnable = TopoState.Disabled;
 
             EnableUIButtons(false);
             bool isHomeRoutineSuccesful = false;
@@ -366,7 +366,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -882,18 +882,18 @@ namespace Essentium3D.AgitoHMI
                 product.ActiveToolHead = initialToolhead;
                 */
 
-                IToolHeadStatusHse statusT0 = _product.ToolHeadStatusList[0];
-                IToolHeadStatusHse statusT1 = _product.ToolHeadStatusList[1];
-                ICNCStatusHse statusCNC = _product.CNCStatus;
-                ISyncBedStatusHse280 statusBed = _product.SyncBedStatus;
+                IToolheadStatus statusT0 = _product.ToolHeadStatusList[0];
+                IToolheadStatus statusT1 = _product.ToolHeadStatusList[1];
+                ICncStatus statusCNC = _product.CNCStatus;
+                ISyncBedStatus statusBed = _product.SyncBedStatus;
 
                 //Alarms
                 //IHAL_EventHandler alarms = (_product.HAL_EventHandler as HSE240EventHandler); // For now. 
-                ISyncAxesAlarmsHse280 alarmsSyncAxes = _product.SyncAxesAlarms;
-                IToolHeadAlarmsHse alarmsT0 = _product.ToolHeadAlarmsList[0];
-                IToolHeadAlarmsHse alarmsT1 = _product.ToolHeadAlarmsList[1];
-                IControllerAlarmHse alarmsController101 = _product.ControllerAlarmList[0];
-                IControllerAlarmHse alarmsController103 = _product.ControllerAlarmList[1];
+                ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms;
+                ITooleadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
+                ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
+                IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
 
                 string sbText = stringBuilder.ToString();
 
@@ -966,10 +966,10 @@ namespace Essentium3D.AgitoHMI
                     {
                         switch (_product.CurrentToolHead.ID)
                         {
-                            case HSE_ToolHeadID.T0:
+                            case ToolHeadId.T0:
                                 lbKValue.Text = $@"{statusT0.KValue.Value}";
                                 break;
-                            case HSE_ToolHeadID.T1:
+                            case ToolHeadId.T1:
                                 lbKValue.Text = $@"{statusT1.KValue.Value}";
                                 break;
                             default:
@@ -1146,7 +1146,7 @@ namespace Essentium3D.AgitoHMI
             _mreEvent.Set();
 
             // Disable Topo
-            _product.TopoEnable = TopoStateHse.Disabled;
+            _product.TopoEnable = TopoState.Disabled;
 
             // Set safe minimum z to bottom trigger
             ((HSE280iBase)_product).CalibrationMinZ = double.Parse(tbCalMinZ.Text);
@@ -1191,7 +1191,7 @@ namespace Essentium3D.AgitoHMI
                 try
                 {
                     // Disable Topo
-                    _product.TopoEnable = TopoStateHse.Disabled;
+                    _product.TopoEnable = TopoState.Disabled;
 
                     double startX = double.Parse(tbCalStartX.Text);
                     double startY = double.Parse(tbCalStartY.Text);
@@ -1241,7 +1241,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 // Disable topo
-                _product.TopoEnable = TopoStateHse.Disabled;
+                _product.TopoEnable = TopoState.Disabled;
 
                 //product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
                 //product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
@@ -1329,7 +1329,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            string machineParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.CALIBRATION_PARAMS}";
+            string machineParamsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.CALIBRATION_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationParameters, Formatting.Indented));
         }
 
@@ -1350,25 +1350,25 @@ namespace Essentium3D.AgitoHMI
         private void rbtnDisableTopo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnDisableTopo.Checked)
-                _product.TopoEnable = TopoStateHse.Disabled;
+                _product.TopoEnable = TopoState.Disabled;
         }
       
         private void rbtnEnableTopo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableTopo.Checked)
-                _product.TopoEnable = TopoStateHse.Enabled;
+                _product.TopoEnable = TopoState.Enabled;
         }
         
         private void rbtnEnableT0_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT0_Topo.Checked)
-                _product.TopoEnable = TopoStateHse.SetToT0;
+                _product.TopoEnable = TopoState.SetToT0;
         }
 
         private void rbtnEnableT1_Topo_CheckedChanged(object sender, EventArgs e)
         {
             if (rbtnEnableT1_Topo.Checked)
-                _product.TopoEnable = TopoStateHse.SetToT1;
+                _product.TopoEnable = TopoState.SetToT1;
         }
 
         private void btnTriggerDistanceCalibration_Click(object sender, EventArgs e)
@@ -1376,7 +1376,7 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 // Disable topo
-                _product.TopoEnable = TopoStateHse.Disabled;
+                _product.TopoEnable = TopoState.Disabled;
 
                 //product.CalibrationParameters.T0StartX = double.Parse(tbAutoT0X.Text);
                 //product.CalibrationParameters.T0StartY = double.Parse(tbAutoT0Y.Text);
@@ -1496,7 +1496,7 @@ namespace Essentium3D.AgitoHMI
                 Thread.Sleep(1000);
 
                 bool comtSuccessful = true;
-                foreach (IToolHeadHSE th in _product.ToolHeads)
+                foreach (IToolhead th in _product.ToolHeads)
                 {
                     Logger.WriteLine($" {th.ID}");
                     if (th.X.IsCommutated)
@@ -1572,7 +1572,7 @@ namespace Essentium3D.AgitoHMI
                     Thread.Sleep(500);
                 }
 
-                if (_product is IAgitoProductHse)
+                if (_product is IAgitoProduct)
                 {
                     (_product).StartRefreshData();
                 }

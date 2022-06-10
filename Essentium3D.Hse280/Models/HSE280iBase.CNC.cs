@@ -20,7 +20,7 @@ namespace Essentium3D.Hse280.Models
             // File Conversion
             Logger.WriteLine("Converting Gcode...");
             string fileToProcess = Path.Combine(FileDirectory, FileName);
-            _gcodeSegmentStreamer = new GcodeSegmentStreamer_280(fileToProcess, _toolHeads.ToList<AgitoToolheadBase>(), CncSettings, BedSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads.ToList<AgitoToolheadBase>(), CncSettings, BedSettings, Codes); // JJF -- TAG-MCODE_TEST Codes is null error. CreateGcodes() not called yet in ProductBase
 
             // Buffer Preparation
             Controller101.CNCA.Clear();
@@ -195,7 +195,7 @@ namespace Essentium3D.Hse280.Models
             foreach (AgitoToolheadBase t in _toolHeads)
             {
                 SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
-                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, (UserSettings as UserSettings280).WaitForCooldownOnResume), 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, (int)t.ID, (UserSettings as UserSettings).WaitForCooldownOnResume), 60 * 1000);
             }
 
             // Do Z motion last

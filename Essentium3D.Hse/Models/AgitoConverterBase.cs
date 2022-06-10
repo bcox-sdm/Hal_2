@@ -16,14 +16,14 @@ namespace Essentium3D.Hse.Models
 {
     public abstract class AgitoConverterBase
     {
-        protected IConversionStateHse _conversionState;
-        private Dictionary<string, ICodeHse> _codes = new Dictionary<string, ICodeHse>();
+        protected IConversionState _conversionState;
+        private Dictionary<string, ICode> _codes = new Dictionary<string, ICode>();
 
         public List<AgitoToolheadBase> ToolHeads { get; }
 
         public int ComputerBufferSize { get; set; } = 10000;
 
-        public AgitoConverterBase(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettingsHse bedParameters, Dictionary<string, ICodeHse> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
+        public AgitoConverterBase(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
             _conversionState.InitializeParameters(cncParameters, bedParameters);
@@ -57,7 +57,7 @@ namespace Essentium3D.Hse.Models
             {
                 List<AxisMove> auxMoves = new List<AxisMove>();
 
-                foreach (IToolHeadHSE toolHead in ToolHeads)
+                foreach (IToolhead toolHead in ToolHeads)
                 {
                     // AlexiE - This is a patch and needs a larger refactoring
                     if (toolHead.ID == 0)
@@ -88,7 +88,7 @@ namespace Essentium3D.Hse.Models
         {
 
             List<CNCSegment> segments = new List<CNCSegment>();
-            foreach (IToolHeadHSE toolhead in ToolHeads)
+            foreach (IToolhead toolhead in ToolHeads)
             {
 
                 AgitoExtruder eAxis = (AgitoExtruder)toolhead.Extruder;

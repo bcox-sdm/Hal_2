@@ -7,7 +7,7 @@ using Essentium3D.Hse.Models;
 
 namespace Essentium3D.Hse.Settings
 {
-    public abstract class ToolHeadSettingsBase<T> : HseSerializableSettings<T>, IToolHeadSettingsHse where T : class, ISerializableSettings, new()
+    public abstract class ToolheadSettingsBase<T> : HseSerializableSettings<T>, IToolheadSettings where T : class, ISerializableSettings, new()
     {
         public virtual double[] Offsets { get; set; } = { 0, 0, 0, 0 };
         public abstract int Id { get; set; }

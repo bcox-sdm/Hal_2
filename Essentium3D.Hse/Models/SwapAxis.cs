@@ -40,7 +40,7 @@ namespace Essentium3D.Hse.Models
 
         public Register SwapMaxTries_Reg { get; set; }
 
-        public List<SwapToolHead> SwapToolHeadList { get; }
+        public List<SwapToolhead> SwapToolHeadList { get; }
 
         public int FastHome
         {
@@ -123,16 +123,16 @@ namespace Essentium3D.Hse.Models
         #endregion Properties
 
         #region Constructor
-        public SwapAxis(PortId portId, Messenger messenger, List<SwapToolHead> swapToolHeads) : base(portId, messenger)
+        public SwapAxis(PortId portId, Messenger messenger, List<SwapToolhead> swapToolHeads) : base(portId, messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }
-        public SwapAxis(AxisConfiguration configuration, Messenger messenger, List<SwapToolHead> swapToolHeads) : base(configuration, messenger)
+        public SwapAxis(AxisConfiguration configuration, Messenger messenger, List<SwapToolhead> swapToolHeads) : base(configuration, messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }
 
-        public SwapAxis(Messenger messenger, List<SwapToolHead> swapToolHeads) : base(messenger)
+        public SwapAxis(Messenger messenger, List<SwapToolhead> swapToolHeads) : base(messenger)
         {
             SwapToolHeadList = swapToolHeads;
         }

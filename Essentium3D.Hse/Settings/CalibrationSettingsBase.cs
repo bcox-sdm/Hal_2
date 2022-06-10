@@ -6,7 +6,7 @@ using System;
 
 namespace Essentium3D.Hse.Settings
 {
-    public abstract class CalibrationSettingsBase<T> : HseSerializableSettings<T>, ICalibrationSettingsHse where T : class, ISerializableSettings, new()
+    public abstract class CalibrationSettingsBase<T> : HseSerializableSettings<T>, ICalibrationSettings where T : class, ISerializableSettings, new()
     {
         /// <summary>
         /// Sets the minimum bed height for touch routine, triggers an error if bed position reaches this value.

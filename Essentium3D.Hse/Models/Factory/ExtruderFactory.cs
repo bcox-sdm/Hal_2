@@ -9,7 +9,7 @@ using System.IO;
 
 namespace Essentium3D.Hse.Models
 {
-    public sealed class ExtruderFactory : IFactoryHse<AgitoExtruder>
+    public sealed class ExtruderFactory : IFactory<AgitoExtruder>
     {
         public static ExtruderFactory Instance { get; } = new ExtruderFactory();
 
@@ -39,7 +39,7 @@ namespace Essentium3D.Hse.Models
             AxisConfiguration configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
 
-            Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
+            Enum.TryParse(configuration.CNCName, out AxisId id);
 
             return new AgitoExtruder(configuration, messenger, id);
         }

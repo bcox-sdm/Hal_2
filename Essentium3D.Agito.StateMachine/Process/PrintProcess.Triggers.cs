@@ -35,7 +35,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             (_product as HSE280iBase)?.CloseGCodeStream();
             _product.StopCNC();
             Stop();
-            _product.TopoEnable = TopoStateHse.DisableHead;
+            _product.TopoEnable = TopoState.DisableHead;
             if (!(((_product as IHse280)?.IsSynchronized) ?? true))
             {
                 Fire(MainTrigger.CriticalError);
@@ -60,20 +60,20 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void BedLevel() => Fire(MainTrigger.BedLevel);
         public void Start() => Fire(MainTrigger.Run);
         public void TurnOff() => Fire(MainTrigger.TurnOff);
-        public void Jog(HSE_AxisID axisId, JogType jogType, Directions direction)
+        public void Jog(AxisId axisId, JogType jogType, Directions direction)
         {
             switch (jogType)
             {
                 case JogType.DISTANCE:
                     if (CanFire(MainTrigger.JogDist))
                     {
-                        Machine.Fire(JogDistTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                        Machine.Fire(JogDistTrigger, new Tuple<AxisId, Directions>(axisId, direction));
                     }
                     break;
                 case JogType.VELOCITY:
                     if (CanFire(MainTrigger.JogVel))
                     {
-                        Machine.Fire(JogVelTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                        Machine.Fire(JogVelTrigger, new Tuple<AxisId, Directions>(axisId, direction));
                     }
                     break;
             }

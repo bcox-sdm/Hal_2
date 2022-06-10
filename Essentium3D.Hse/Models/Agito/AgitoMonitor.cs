@@ -10,7 +10,7 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoMonitor : IMonitorHse
+    public class AgitoMonitor : IMonitor
     {
         // IMonitor Properties
         public int RefreshCycle { get; set; }
@@ -22,8 +22,8 @@ namespace Essentium3D.Hse.Models
 
         // Bulk Message variables
         public readonly List<Messenger> _messengers;
-        public List<IStatusItemBaseHse> agitoStatusItems = new List<IStatusItemBaseHse>();
-        List<List<IStatusItemBaseHse>> _messengersItemsList = new List<List<IStatusItemBaseHse>>();
+        public List<IStatusItem> agitoStatusItems = new List<IStatusItem>();
+        List<List<IStatusItem>> _messengersItemsList = new List<List<IStatusItem>>();
         List<string> _BulkMessageList = new List<string>();
 
         public AgitoMonitor(List<Messenger> messengers, int refreshTime)
@@ -71,11 +71,11 @@ namespace Essentium3D.Hse.Models
 
         private void SplitListInMessengers()
         {
-            _messengersItemsList = new List<List<IStatusItemBaseHse>>();
+            _messengersItemsList = new List<List<IStatusItem>>();
 
             for (int i = 0; i < _messengers.Count; i++)
             {
-                _messengersItemsList.Add(agitoStatusItems.Where(items => ((IAgitoStatusItemBaseHse)items).Messenger == _messengers[i]).ToList());
+                _messengersItemsList.Add(agitoStatusItems.Where(items => ((IAgitoStatusItem)items).Messenger == _messengers[i]).ToList());
             }
         }
 
@@ -88,10 +88,10 @@ namespace Essentium3D.Hse.Models
         {
             _BulkMessageList = new List<string>();
 
-            foreach (List<IStatusItemBaseHse> itemList in _messengersItemsList)
+            foreach (List<IStatusItem> itemList in _messengersItemsList)
             {
                 StringBuilder sb = new StringBuilder();
-                itemList.ForEach(item => sb.Append(((IAgitoStatusItemBaseHse)item).Message + ";"));
+                itemList.ForEach(item => sb.Append(((IAgitoStatusItem)item).Message + ";"));
                 _BulkMessageList.Add(sb.ToString());
             }
         }
@@ -104,7 +104,7 @@ namespace Essentium3D.Hse.Models
                 {
                     string response = _messengers[i].SendBulkMessage(_BulkMessageList[i]);
                     string[] results = response.Split('>');
-                    List<IStatusItemBaseHse> items = _messengersItemsList[i];
+                    List<IStatusItem> items = _messengersItemsList[i];
 
                     for (int j = 0; j < results.Length; j++)
                     {

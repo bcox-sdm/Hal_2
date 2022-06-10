@@ -7,24 +7,24 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoMainAxis : Axis, IMainAxisHSE
+    public class AgitoMainAxis : Axis, IMainAxis
     {
-        public HSE_AxisID ID { get; }
+        public AxisId ID { get; }
         public IDigitalInput HomeSensor { get; }
         public double HomePosition { get; set; }
 
 
         /// <summary>
-        /// Creates an Agito main axis using the <see cref="HSE_AxisID"/> from the specified <see cref="AxisConfiguration"/>.
+        /// Creates an Agito main axis using the <see cref="AxisId"/> from the specified <see cref="AxisConfiguration"/>.
         /// </summary>
         /// <param name="configuration"></param>
         /// <param name="axisMessenger"></param>
-        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<HSE_AxisID>())
+        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<AxisId>())
         {
 
         }
 
-        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, HSE_AxisID axisId) : base(configuration, axisMessenger)
+        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, AxisId axisId) : base(configuration, axisMessenger)
         {
             HomeSensor = new DigitalInput(this, configuration.HomeSensorInput);
             HomePosition = configuration.HomePosition;

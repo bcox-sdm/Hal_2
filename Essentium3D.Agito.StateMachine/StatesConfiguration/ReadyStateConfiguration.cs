@@ -15,10 +15,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
     public class ReadyStateConfiguration : IStateConfiguration
     {
 
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
 
             _product = routines;
@@ -47,7 +47,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     _product.StopCNC();
                 }
 
-                _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+                _product.DisableEvents &= ~Events.SYNC_AXES_ERROR;
 
                 _machine.Fire(MainTrigger.GoToStandby);
             }
@@ -80,7 +80,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             try
             {
-                foreach (IToolHeadHSE toolHead in _product.ToolHeads)
+                foreach (IToolhead toolHead in _product.ToolHeads)
                 {
                     toolHead.Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[(int)toolHead.ID]);
                 }

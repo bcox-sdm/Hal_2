@@ -18,7 +18,7 @@ namespace Essentium3D.Hse.Models
 
         public Controller Create(string configurationPropertiesFile, List<Axis> axesList, Messenger messenger)
         {
-            ControllerConfiguration configuration = ConfigurationFileManagerHse.LoadConfigurationFile<ControllerConfiguration>(configurationPropertiesFile);
+            ControllerConfiguration configuration = ConfigurationFileManager.LoadConfigurationFile<ControllerConfiguration>(configurationPropertiesFile);
 
             return new Controller(configuration, messenger, axesList);
         }

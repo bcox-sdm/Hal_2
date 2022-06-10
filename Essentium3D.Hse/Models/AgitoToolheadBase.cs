@@ -9,14 +9,14 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public abstract class AgitoToolheadBase : IToolHeadHSE
+    public abstract class AgitoToolheadBase : IToolhead
     {
-        public HSE_ToolHeadID ID { get; }
-        public IHeaterHSE Heater => _heater;
-        public IExtruderHSE Extruder => _extruder;
-        public IMainAxisHSE X => _x;
-        public IMainAxisHSE Y => _y;
-        public IMainAxisHSE Z => _z;
+        public ToolHeadId ID { get; }
+        public IHeater Heater => _heater;
+        public IExtruder Extruder => _extruder;
+        public IMainAxis X => _x;
+        public IMainAxis Y => _y;
+        public IMainAxis Z => _z;
         public IPulseWidthModulation PartFan => _partFan;
         public IDigitalInput TouchSensor { get; }
         public IDigitalInput HozzleSafetyStatus { get; }
@@ -56,15 +56,15 @@ namespace Essentium3D.Hse.Models
         public double MappingXStart { get; set; }
         public double MaxExtruderErrorMMDefault { get; set; }
         public double MaxExtruderErrorMMPrinting { get; set; }
-        public IToolHeadSettingsHse Settings { get; }
+        public IToolheadSettings Settings { get; }
 
-        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, SlowPWM partFan, IToolHeadSettingsHse settings)
+        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, SlowPWM partFan, IToolheadSettings settings)
         {
             Settings = settings ?? throw new Exception($@"Settings cannot be null");
 
-            _x = axes.First(axis => (axis as AgitoMainAxis).ID == HSE_AxisID.X0 || (axis as AgitoMainAxis).ID == HSE_AxisID.X1) as AgitoMainAxis;
-            _y = axes.First(axis => (axis as AgitoMainAxis).ID == HSE_AxisID.Y0 || (axis as AgitoMainAxis).ID == HSE_AxisID.Y1) as AgitoMainAxis;
-            _z = axes.First(axis => (axis as AgitoMainAxis).ID == HSE_AxisID.Z1) as AgitoMainAxis;
+            _x = axes.First(axis => (axis as AgitoMainAxis).ID == AxisId.X0 || (axis as AgitoMainAxis).ID == AxisId.X1) as AgitoMainAxis;
+            _y = axes.First(axis => (axis as AgitoMainAxis).ID == AxisId.Y0 || (axis as AgitoMainAxis).ID == AxisId.Y1) as AgitoMainAxis;
+            _z = axes.First(axis => (axis as AgitoMainAxis).ID == AxisId.Z1) as AgitoMainAxis;
 
             Offsets = settings.Offsets;
             ParkParameters = settings.ParkParameters;
@@ -73,7 +73,7 @@ namespace Essentium3D.Hse.Models
             _heater = heater;
             _partFan = partFan;
             RTD_101 = new AnalogInput(_extruder, 1);
-            ID = (HSE_ToolHeadID)settings.Id;
+            ID = (ToolHeadId)settings.Id;
             TouchSensor = new DigitalInput(axes.First(axis => axis.PortIdChar == settings.TouchSensorPort), settings.TouchSensorInputNum);
             HozzleSafetyRelayClose = new DigitalOutput(_heater, settings.HozzleSafetyCloseOutputNum);
             HozzleSafetyRelayOpen = new DigitalOutput(_heater, settings.HozzleSafetyOpenOutputNum);

@@ -15,12 +15,12 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class StartedStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
         public static bool StartupComplete = false;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -54,7 +54,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 
                 // Setup topo
                 _product.ToolHeads.ForEach(t => (_product as HSE280iBase)?.TopoDataWrite((int)t.ID));
-                _product.TopoEnable = TopoStateHse.DisableHead;
+                _product.TopoEnable = TopoState.DisableHead;
 
                 _product.ToolHeads[0].Heater.Disable();
                 _product.ToolHeads[1].Heater.Disable();

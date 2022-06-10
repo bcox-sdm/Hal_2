@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IHse240Peripherals : IPeripheralsBaseHse, ICalibrationSensorHse, IAutoFilamentSwap240, ISwapAxisHs240
+    public interface IHse240Peripherals : IPeripherals, ICalibrationSensor, IAutoFilamentSwap, ISwapAxis
     {
         // TODO: JM: Move to Base after refactoring StatusHandler
         // IStatusItem<LoggerState> LoggerState { get; }

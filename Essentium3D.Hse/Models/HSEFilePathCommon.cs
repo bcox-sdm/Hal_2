@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.Hse.Models
 {
-    public class HSEFilePathCommon
+    public class HseFilePathCommon
     {
         public static string CONFIG_BASE_PATH = @"c:\\Essentium\\"; //ESSENTIUM_FOLDER; Commented due issue with null 
         public static string ESSENTIUM_FOLDER = @"c:\\Essentium\\";

@@ -8,7 +8,7 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public sealed class HeaterFactory : IFactoryHse<AgitoHeater>
+    public sealed class HeaterFactory : IFactory<AgitoHeater>
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}";
 
@@ -37,7 +37,7 @@ namespace Essentium3D.Hse.Models
         {
             var configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
-            Enum.TryParse(configuration.CNCName, out HSE_HeaterID id);
+            Enum.TryParse(configuration.CNCName, out HeaterId id);
 
             return new AgitoHeater(configuration, axisMessenger, cncMessenger, id);
         }

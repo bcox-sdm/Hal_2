@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Hse240.Interfaces
 {
-    public interface IToolHead240Settings : IToolHeadSettingsHse
+    public interface IToolhead240Settings : IToolheadSettings
     {
         double LoadToruqeThreshold { get; set; }
     }

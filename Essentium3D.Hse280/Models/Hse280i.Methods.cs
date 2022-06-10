@@ -16,7 +16,7 @@ namespace Essentium3D.Hse280.Models
             {
                 string location = "Park";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -62,7 +62,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -120,10 +120,10 @@ namespace Essentium3D.Hse280.Models
             {
                 case 0:
                     X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[0].X.MaxPositionLimit);
-                    X1.SetPositionLimits(_toolHeads[0].X.MaxPositionLimit + (CncSettings as CncSettings280).ToolHeadSafeDistance, _toolHeads[1].X.MaxPositionLimit);
+                    X1.SetPositionLimits(_toolHeads[0].X.MaxPositionLimit + (CncSettings as CncSettings).ToolHeadSafeDistance, _toolHeads[1].X.MaxPositionLimit);
                     break;
                 case 1:
-                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[1].X.MinPositionLimit - (CncSettings as CncSettings280).ToolHeadSafeDistance);
+                    X0.SetPositionLimits(_toolHeads[0].X.MinPositionLimit, _toolHeads[1].X.MinPositionLimit - (CncSettings as CncSettings).ToolHeadSafeDistance);
                     X1.SetPositionLimits(_toolHeads[1].X.MinPositionLimit, _toolHeads[1].X.MinPositionLimit);
                     break;
                 case -1:
@@ -142,7 +142,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Z Home Rough Touch";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -194,7 +194,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -248,7 +248,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -303,7 +303,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -360,17 +360,17 @@ namespace Essentium3D.Hse280.Models
             {
                 switch (toolhead.ID)
                 {
-                    case HSE_ToolHeadID.T0:
+                    case ToolHeadId.T0:
                         {
-                            var settings = ToolHead280T0Settings.Load($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}T{(int)toolhead.ID}.json");
+                            var settings = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json");
 
                             toolhead.TriggerDistance = settings.TriggerDistance;
 
                             break;
                         }
-                    case HSE_ToolHeadID.T1:
+                    case ToolHeadId.T1:
                         {
-                            var settings = ToolHead280T1Settings.Load($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}T{(int)toolhead.ID}.json");
+                            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}T{(int)toolhead.ID}.json");
 
                             toolhead.TriggerDistance = settings.TriggerDistance;
 

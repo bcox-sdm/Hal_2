@@ -25,7 +25,7 @@ namespace Essentium3D.Hse280.Models
         #region Methods
 
         [Obsolete("This method is depricated", true)]
-        public bool IsJogging(HSE_AxisID axisId)
+        public bool IsJogging(AxisId axisId)
         {
             throw new NotImplementedException();
         }

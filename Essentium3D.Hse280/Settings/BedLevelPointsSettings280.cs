@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse280.Settings
 {
-    public class BedLevelPointSettings280 : HseSerializableSettings<BedLevelPointSettings280>
+    public class BedLevelPointSettings : HseSerializableSettings<BedLevelPointSettings>
     {
         /// <summary>
         /// Bed Leveling points. XY values are used for sampleing and the Z value is the result of the last Bed Level. 

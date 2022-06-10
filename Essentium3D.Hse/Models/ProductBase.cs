@@ -13,7 +13,7 @@ namespace Essentium3D.Hse.Models
     /// <summary>
     /// Base implementation commont to both single and dual head hse products. i.e. dualHeadHse should also derive from hseBase
     /// </summary>
-    public abstract class ProductBase : IBuilderHse, IProductBaseHse, IMachineStatusHse
+    public abstract class ProductBase : IBuilder, IProductBase, IMachineStatus
     {
         #region Description
         /*
@@ -41,9 +41,9 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
 
-        public List<IToolHeadHSE> ToolHeads => _toolHeads.ToList<IToolHeadHSE>();
+        public List<IToolhead> ToolHeads => _toolHeads.ToList<IToolhead>();
 
-        public IToolHeadHSE CurrentToolHead => _currentToolhead;
+        public IToolhead CurrentToolHead => _currentToolhead;
 
         public double Feedrate => GetFeedRate();
 
@@ -60,7 +60,7 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// AgitoParameters
         /// </summary>
-        public AgitoSettingsHse AgitoSettings { get; set; }
+        public AgitoSettings AgitoSettings { get; set; }
 
         /// <summary>
         /// UserParameters
@@ -70,17 +70,17 @@ namespace Essentium3D.Hse.Models
         /// <summary>
         /// Contains all parameters related to bed control
         /// </summary>
-        public IBedSettingsHse BedSettings { get; set; }
+        public IBedSettings BedSettings { get; set; }
 
         /// <summary>
         /// ToolHeadStatusList
         /// </summary>
-        public List<IToolHeadStatusHse> ToolHeadStatusList { get; protected set; } = new List<IToolHeadStatusHse>();
+        public List<IToolheadStatus> ToolHeadStatusList { get; protected set; } = new List<IToolheadStatus>();
 
         /// <summary>
         /// CNCStatus
         /// </summary>
-        public ICNCStatusHse CNCStatus { get; protected set; }
+        public ICncStatus CNCStatus { get; protected set; }
 
         /// <summary>
         /// Main T0 Gantry Axes

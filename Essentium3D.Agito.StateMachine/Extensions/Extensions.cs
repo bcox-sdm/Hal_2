@@ -9,7 +9,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
 {
     public static class Extensions
     {
-        public static bool IsHse240(this IHseBase hseBase)
+        public static bool IsHse240(this IHse hseBase)
         {
             if (hseBase is IHse240)
             {
@@ -19,7 +19,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             return false;
         }
 
-        public static bool IsHse280(this IHseBase hseBase)
+        public static bool IsHse280(this IHse hseBase)
         {
             if (hseBase is IHse280)
             {
@@ -29,31 +29,31 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             return false;
         }
 
-        public static void StopCNC(this IHseBase hseBase)
+        public static void StopCNC(this IHse hseBase)
         {
             (hseBase as IHse240)?.StopCNC();
             (hseBase as IHse280)?.StopCNC();
         }
 
-        public static void StartCNC(this IHseBase hseBase)
+        public static void StartCNC(this IHse hseBase)
         {
             (hseBase as IHse240)?.StartCNC();
             (hseBase as IHse280)?.StartCNC();
         }
 
-        public static void RestartCNC(this IHseBase hseBase)
+        public static void RestartCNC(this IHse hseBase)
         {
             (hseBase as IHse240)?.RestartCNC();
             (hseBase as IHse280)?.RestartCNC();
         }
 
-        public static void AbortCNC(this IHseBase hseBase)
+        public static void AbortCNC(this IHse hseBase)
         {
             (hseBase as IHse240)?.AbortCNC();
             (hseBase as IHse280)?.AbortCNC();
         }
 
-        public static string ReportPrintProgress(this IHseBase hseBase)
+        public static string ReportPrintProgress(this IHse hseBase)
         {
             if (hseBase.IsHse240())
             {
@@ -69,7 +69,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        public static void SetPrintPaused(this IHseBase hseBase, bool paused)
+        public static void SetPrintPaused(this IHse hseBase, bool paused)
         {
             if (hseBase.IsHse280())
             {
@@ -81,7 +81,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        public static bool IsPrintPaused(this IHseBase hseBase)
+        public static bool IsPrintPaused(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -93,7 +93,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        public static bool IsPrinting(this IHseBase hseBase)
+        public static bool IsPrinting(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -105,7 +105,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        public static bool IsSynchronized(this IHseBase hseBase)
+        public static bool IsSynchronized(this IHse hseBase)
         {
             if (hseBase.IsHse240())
             {
@@ -121,7 +121,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        public static bool IsJogging(this IHseBase hseBase, HSE_AxisID id)
+        public static bool IsJogging(this IHse hseBase, AxisId id)
         {
             if (hseBase.IsHse240())
             {
@@ -137,13 +137,13 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        public static void Jog(this IHseBase hseBase, HSE_AxisID id, JogType jogType, Directions direction)
+        public static void Jog(this IHse hseBase, AxisId id, JogType jogType, Directions direction)
         {
             //(hseBase as IHse240)?.Jog(id, jogType, direction);
             (hseBase as IHse280)?.Jog(id, jogType, direction);
         }
 
-        public static double XYSpeed(this IHseBase hseBase)
+        public static double XYSpeed(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -159,7 +159,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static double ZSpeed(this IHseBase hseBase)
+        public static double ZSpeed(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -175,7 +175,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static double ESpeed(this IHseBase hseBase)
+        public static double ESpeed(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -191,7 +191,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static double XYDistance(this IHseBase hseBase)
+        public static double XYDistance(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -207,7 +207,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static double ZDistance(this IHseBase hseBase)
+        public static double ZDistance(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -223,7 +223,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static double EDistance(this IHseBase hseBase)
+        public static double EDistance(this IHse hseBase)
         {
             if (hseBase.IsHse280())
             {
@@ -239,7 +239,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static void SetXYSpeed(this IHseBase hseBase, double val)
+        public static void SetXYSpeed(this IHse hseBase, double val)
         {
             if (hseBase.IsHse280())
             {
@@ -255,7 +255,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static void SetZSpeed(this IHseBase hseBase, double val)
+        public static void SetZSpeed(this IHse hseBase, double val)
         {
             if (hseBase.IsHse280())
             {
@@ -271,7 +271,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static void SetESpeed(this IHseBase hseBase, double val)
+        public static void SetESpeed(this IHse hseBase, double val)
         {
             if (hseBase.IsHse280())
             {
@@ -287,7 +287,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static void SetXYDistance(this IHseBase hseBase, double val)
+        public static void SetXYDistance(this IHse hseBase, double val)
         {
             if (hseBase.IsHse280())
             {
@@ -303,7 +303,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static void SetZDistance(this IHseBase hseBase, double val)
+        public static void SetZDistance(this IHse hseBase, double val)
         {
             if (hseBase.IsHse280())
             {
@@ -319,7 +319,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
         
-        public static void SetEDistance(this IHseBase hseBase, double val)
+        public static void SetEDistance(this IHse hseBase, double val)
         {
             if (hseBase.IsHse280())
             {
@@ -335,9 +335,9 @@ namespace Essentium3D.Agito.StateMachine.Extensions
             }
         }
 
-        public static void StartRefreshData(this IHseBase hseBase)
+        public static void StartRefreshData(this IHse hseBase)
         {
-            (hseBase as IAgitoProductHse)?.StartRefreshData();
+            (hseBase as IAgitoProduct)?.StartRefreshData();
         }
     }
 }

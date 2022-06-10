@@ -33,7 +33,7 @@ namespace Essentium3D.Hse280.Models
         #region Members
 
         protected Stopwatch _trendStopWatch = new Stopwatch();
-        protected Registers280 registers = new Registers280();
+        protected Registers registers = new Registers();
 
         #endregion Members
 
@@ -41,10 +41,10 @@ namespace Essentium3D.Hse280.Models
 
         public HSE280iBase()
         {
-            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{HSEFileNames280.STATUS_PARAMS}");
-            _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{HSEFileNames280.EVENT_PARAMS}");
-            MinFirmwareVersion = HSEVersions280.MIN_FW_VERSION;
-            MinUserProgramVersion = HSEVersions280.MIN_UP_VERSION;
+            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
+            _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
+            MinFirmwareVersion = Versions.MinFw;
+            MinUserProgramVersion = Versions.MinUp;
         }
 
         #endregion Constructor
@@ -74,14 +74,14 @@ namespace Essentium3D.Hse280.Models
             StringBuilder sbMessage = new StringBuilder();
 
             // General Axes Errors
-            foreach (IToolHeadAlarmsHse thAlarm in ToolHeadAlarmsList)
+            foreach (ITooleadAlarms thAlarm in ToolHeadAlarmsList)
             {
                 if (thAlarm.isAxisError)
                 {
                     if (thAlarm.isAxisCriticalError)
                     {
 
-                        Events |= HSE_Events.AXES_CRITICAL_ERRORS;
+                        Events |= Events.AXES_CRITICAL_ERRORS;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                         continue;
@@ -89,22 +89,22 @@ namespace Essentium3D.Hse280.Models
                     if (thAlarm.isAxisNonCriticalError)
                     {
 
-                        Events |= HSE_Events.AXES_NON_CRITICAL_ERROR;
+                        Events |= Events.AXES_NON_CRITICAL_ERROR;
                         Location = $"ToolHead {thAlarm.ID}";
                         sbMessage.AppendLine(thAlarm.ReportVendorError());
                     }
                 }
 
-                if (((thAlarm as AgitoToolHeadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
+                if (((thAlarm as AgitoToolheadAlarms).StatRegE.Value & StatReg.SATURATION_HI_WARNING) == StatReg.SATURATION_HI_WARNING)
                 {
-                    Events |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                    Events |= Events.EXTRUDER_CURRENT_SATURATION;
                     Location = $"ToolHead {thAlarm.ID}.Extruder ";
                     sbMessage.AppendLine($"Current is limited due saturation");
                 }
 
                 if (thAlarm.HozzleSafety.Value)
                 {
-                    Events |= HSE_Events.HOZZLE_SAFETY_BOARD;
+                    Events |= Events.HOZZLE_SAFETY_BOARD;
                     StringBuilder sb = new StringBuilder();
                     sb.Append($"Hozzle {thAlarm.ID}");
                     Location = sb.ToString();
@@ -123,11 +123,11 @@ namespace Essentium3D.Hse280.Models
                     {
                         if (thAlarm.JammingCounter.Value >= BeastModeSettings.JamCounterThreshold)
                         {
-                            Events |= HSE_Events.EXTRUDER_JAM_DETECTION;
+                            Events |= Events.EXTRUDER_JAM_DETECTION;
                             StringBuilder sb = new StringBuilder();
                             sb.Append($"Extruder {thAlarm.ID}");
                             Location = sb.ToString();
-                            ((AgitoToolHeadAlarms)thAlarm)._jamCounterActivated = true;
+                            ((AgitoToolheadAlarms)thAlarm)._jamCounterActivated = true;
                             sbMessage.AppendLine("Jam Detected");
                         }
                         //Restart Timer
@@ -140,7 +140,7 @@ namespace Essentium3D.Hse280.Models
 
             if (SyncAxesAlarms.isAxisError)
             {
-                Events |= HSE_Events.SYNC_AXES_ERROR;
+                Events |= Events.SYNC_AXES_ERROR;
                 Location = $"{((SyncAxesAlarms.Z2_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z2 Axis, ")}" +
                     $"{((SyncAxesAlarms.Z3_Errors != AxisErrorCodes.NO_ERROR) ? "" : "Z3 Axis")}";
                 sbMessage.AppendLine(SyncAxesAlarms.ReportVendorError());
@@ -148,22 +148,22 @@ namespace Essentium3D.Hse280.Models
 
             if (!SyncAxesAlarms.IsSynchronized.Value)
             {
-                Events |= HSE_Events.SYNC_AXES_ERROR;
+                Events |= Events.SYNC_AXES_ERROR;
                 Location = $"Synchronized Axes";
                 sbMessage.AppendLine("Synchronization is Disabled");
             }
 
-            foreach (IControllerAlarmHse controller in ControllerAlarmList)
+            foreach (IControllerAlarm controller in ControllerAlarmList)
             {
-                if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR)
+                if (controller.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR)
                 {
-                    Events |= HSE_Events.USER_PROGRAM_ERROR;
+                    Events |= Events.USER_PROGRAM_ERROR;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
-                if (controller.ControllerErrorCode == HSE_ControllerErrorCodes.DISCONNECTION)
+                if (controller.ControllerErrorCode == ControllerErrorCodes.DISCONNECTION)
                 {
-                    Events |= HSE_Events.COMMUNICATION;
+                    Events |= Events.COMMUNICATION;
                     Location = $"Controller {controller.ID}";
                     sbMessage.AppendLine($"{controller.ControllerErrorCode}");
                 }
@@ -171,44 +171,44 @@ namespace Essentium3D.Hse280.Models
 
             if (VacuumBedStatus.Value && PressureSensorStatus.Value)
             {
-                Events |= HSE_Events.VACUUM_BED_PRESSURE;
+                Events |= Events.VACUUM_BED_PRESSURE;
                 Location = $"Vacuum Bed";
                 sbMessage.AppendLine("Low Pressure detected on Vacuum Bed");
             }
 
             if (CheckEStop())
             {
-                Events |= HSE_Events.E_STOP;
+                Events |= Events.E_STOP;
                 Location = "E-Stop";
                 sbMessage.AppendLine("E-stop has been pressed");
             }
 
             if (CheckChamberBoard())
             {
-                Events |= HSE_Events.FUSE_ERROR;
+                Events |= Events.FUSE_ERROR;
                 Location = "Chamber Board";
                 sbMessage.AppendLine("Check High Voltage Fuse on Chamber board");
             }
 
             if (CheckSafetySystem())
             {
-                Events |= HSE_Events.SAFETY_SYSTEM;
+                Events |= Events.SAFETY_SYSTEM;
                 Location = "Lid or Door";
                 sbMessage.AppendLine("Lid or Door has been opened");
             }
 
-            FuseError fuseError = CheckHighVoltageFuseError();
-            if (fuseError != FuseError.NO_FUSE_ERROR)
+            HighVoltageFuseError fuseError = CheckHighVoltageFuseError();
+            if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR)
             {
-                Events |= HSE_Events.FUSE_ERROR;
+                Events |= Events.FUSE_ERROR;
                 Location = $"High Voltage Fuse {fuseError}";
                 sbMessage.AppendLine($"Check HV Fuse on {fuseError} ");
             }
 
             fuseError = CheckMidVoltageFuseError();
-            if (fuseError != FuseError.NO_FUSE_ERROR)
+            if (fuseError != HighVoltageFuseError.NO_FUSE_ERROR)
             {
-                Events |= HSE_Events.FUSE_ERROR;
+                Events |= Events.FUSE_ERROR;
                 Location = $"Mid Voltage Fuse {fuseError}";
                 sbMessage.AppendLine($"Check Mid Fuse on {fuseError} ");
             }
@@ -219,8 +219,8 @@ namespace Essentium3D.Hse280.Models
 
             // Trigger Events
             ClassifyEventAndExecute(Events,
-                () => { OnCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); },
-                () => { OnNonCriticalErrorEvent(new HAL_EventArgs(Events, Location, EventMessage)); });
+                () => { OnCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); },
+                () => { OnNonCriticalErrorEvent(new HseEventArgs(Events, Location, EventMessage)); });
         }
 
         /// <summary>
@@ -238,9 +238,9 @@ namespace Essentium3D.Hse280.Models
         /// HIGH V T1 Fuse          X   X   X   X	1	1	X   X	0	0	0
         /// HIGH V General Fuse	1	1	0	0	1	1	0	0	0	0	0   0
         /// </remarks>
-        private FuseError CheckHighVoltageFuseError()
+        private HighVoltageFuseError CheckHighVoltageFuseError()
         {
-            FuseError fuseError = FuseError.NO_FUSE_ERROR;
+            HighVoltageFuseError fuseError = HighVoltageFuseError.NO_FUSE_ERROR;
             bool isFuseError_Zaxes = true;
             isFuseError_Zaxes &= ((SyncAxesAlarms.Z2_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
             isFuseError_Zaxes &= ((SyncAxesAlarms.Z3_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
@@ -254,7 +254,7 @@ namespace Essentium3D.Hse280.Models
                     if (ToolHeadAlarmsList[i].EnableZMonitor)
                         isFuseError &= ((ToolHeadAlarmsList[i].Z_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
                     if (isFuseError)
-                        return fuseError | (FuseError)(1 << i);
+                        return fuseError | (HighVoltageFuseError)(1 << i);
                 }
             }
             return fuseError;
@@ -270,7 +270,7 @@ namespace Essentium3D.Hse280.Models
         private bool CheckChamberBoard()
         {
             bool isChamberFuse = true;
-            foreach (IToolHeadAlarmsHse th in ToolHeadAlarmsList)
+            foreach (ITooleadAlarms th in ToolHeadAlarmsList)
             {
                 isChamberFuse &= ((th.X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
                 isChamberFuse &= ((th.Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.NO_ERROR);
@@ -294,7 +294,7 @@ namespace Essentium3D.Hse280.Models
         private bool CheckSafetySystem()
         {
             bool isSafetySystem = true;
-            foreach (IToolHeadAlarmsHse th in ToolHeadAlarmsList)
+            foreach (ITooleadAlarms th in ToolHeadAlarmsList)
             {
                 isSafetySystem &= ((th.X_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
                 isSafetySystem &= ((th.Y_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
@@ -343,9 +343,9 @@ namespace Essentium3D.Hse280.Models
         /// MID V T1 Fuse	    X	X	X   X	0	0	1	1	X   X   X
         /// MID V General Fuse	0	0	1	1	0	0	1	1	X   X   X
         /// </remarks>
-        private FuseError CheckMidVoltageFuseError()
+        private HighVoltageFuseError CheckMidVoltageFuseError()
         {
-            FuseError fuseError = FuseError.NO_FUSE_ERROR;
+            HighVoltageFuseError fuseError = HighVoltageFuseError.NO_FUSE_ERROR;
             bool isFuseError_Zaxes = true;
             if (isFuseError_Zaxes)
             {
@@ -357,7 +357,7 @@ namespace Essentium3D.Hse280.Models
                     isFuseError &= ((ToolHeadAlarmsList[i].E_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
                     isFuseError &= ((ToolHeadAlarmsList[i].H_Errors & AxisErrorCodes.UNDER_VOLTAGE) == AxisErrorCodes.UNDER_VOLTAGE);
                     if (isFuseError)
-                        return fuseError | (FuseError)(1 << i);
+                        return fuseError | (HighVoltageFuseError)(1 << i);
                 }
             }
             return fuseError;

@@ -140,18 +140,18 @@ namespace Essentium3D.Hse.Models
         }
 
         public static string GetAgitoErrorDescription(int errorCode) => AAComm.Services.ControllerErrorInterpreter.Instance.GetErrorDescriptionByCode(errorCode);
-        public static HSE_ControllerErrorCodes ProgStatToControllerErrors(ProgStat progStatAll)
+        public static ControllerErrorCodes ProgStatToControllerErrors(ProgStat progStatAll)
         {
-            HSE_ControllerErrorCodes resultCode = HSE_ControllerErrorCodes.NO_ERROR;
+            ControllerErrorCodes resultCode = ControllerErrorCodes.NO_ERROR;
             switch (progStatAll)
             {
                 case ProgStat.RUNNING:
-                    resultCode = HSE_ControllerErrorCodes.NO_ERROR;
+                    resultCode = ControllerErrorCodes.NO_ERROR;
                     break;
                 case ProgStat.NO_USER_PROGRAMS:
                 case ProgStat.NOT_RUNNING:
                 case ProgStat.ERROR:
-                    resultCode = HSE_ControllerErrorCodes.USER_PROGRAM_ERROR;
+                    resultCode = ControllerErrorCodes.USER_PROGRAM_ERROR;
                     break;
                 default:
                     break;

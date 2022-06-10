@@ -8,7 +8,7 @@ using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse.Models
 {
-    public sealed class MainAxisFactory : IFactoryHse<AgitoMainAxis>
+    public sealed class MainAxisFactory : IFactory<AgitoMainAxis>
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}"; //TODO: remove once tested
 
@@ -32,7 +32,7 @@ namespace Essentium3D.Hse.Models
         {
             var configuration = JsonConvert.DeserializeObject<AxisConfiguration>(File.ReadAllText(configurationPropertiesFile));
 
-            Enum.TryParse(configuration.CNCName, out HSE_AxisID id);
+            Enum.TryParse(configuration.CNCName, out AxisId id);
 
             return new AgitoMainAxis(configuration, messenger, id);
         }

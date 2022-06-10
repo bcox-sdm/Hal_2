@@ -81,7 +81,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Start Touch Routine";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -109,7 +109,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Start Cal Touch Routine";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -143,7 +143,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Z Home Rough Touch";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -166,7 +166,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
             Z0.MinPositionLimit = BedSettings.MinZ;
@@ -230,7 +230,7 @@ namespace Essentium3D.Hse280.Models
             {
                 AbortCalibrationRoutine();
                 string message = $"Rough Touch Error: Offset exceeds limit: Z1:{sample:00.00}";
-                OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.NON_CRICITAL_EVENT, message));
+                OnNonCriticalErrorEvent(new HseEventArgs(Events.NON_CRICITAL_EVENT, message));
                 return;
             }
 
@@ -250,7 +250,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -273,7 +273,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
             Z0.SetPositionLimits(SyncBedParameters.MinZ, Z0.InitialConfiguration.MaxPositionLimit);
@@ -431,7 +431,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -461,7 +461,7 @@ namespace Essentium3D.Hse280.Models
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
                 }
             }
 
@@ -485,7 +485,7 @@ namespace Essentium3D.Hse280.Models
             }
             BedLevelPoints.Points = blResults;
             // serialize JSON directly to a file
-            string bedLevelPointsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_LEVEL_POINTS}";
+            string bedLevelPointsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.BED_LEVEL_POINTS}";
             File.WriteAllText(bedLevelPointsPath, JsonConvert.SerializeObject(BedLevelPoints, Formatting.Indented));
 
             // Reset position limits after successful ABl.
@@ -507,7 +507,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Bed Level";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -530,7 +530,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
 
             // Open up negative position limit on Z axis during ABL.
             Z0.MinPositionLimit = SyncBedParameters.MinZ;
@@ -711,7 +711,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
                     return;
                 }
 
@@ -745,7 +745,7 @@ namespace Essentium3D.Hse280.Models
                 if (isIterLimitExceeded)
                 {
                     string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message));
+                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
                 }
 
                 if (runOnce)
@@ -772,7 +772,7 @@ namespace Essentium3D.Hse280.Models
             }
             BedLevelPoints.Points = blResults;
             // serialize JSON directly to a file
-            string bbedLevelPointsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_LEVEL_POINTS}";
+            string bbedLevelPointsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.BED_LEVEL_POINTS}";
             File.WriteAllText(bbedLevelPointsPath, JsonConvert.SerializeObject(BedLevelPoints, Formatting.Indented));
 
             ABLPoints.Edited = false;
@@ -806,11 +806,11 @@ namespace Essentium3D.Hse280.Models
             Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + Z0.MaxPositionLimit, 0); // Set Z max limit to ZHome + 5mm.
 
             // serialize JSON directly to a file
-            string BedParamsPath = $"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}";
+            string BedParamsPath = $"{ConfigFilePath}{FileNames.BED_PARAMS}";
             File.WriteAllText(BedParamsPath, JsonConvert.SerializeObject(BedSettings, Formatting.Indented));
 
             // serialize JSON directly to a file
-            string SyncBedParamsPath = $"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}";
+            string SyncBedParamsPath = $"{featuresPath}{FileNames.SYNC_BED_PARAMS}";
             File.WriteAllText(SyncBedParamsPath, JsonConvert.SerializeObject(SyncBedParameters, Formatting.Indented));
 
             // Update limits
@@ -836,7 +836,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -872,7 +872,7 @@ namespace Essentium3D.Hse280.Models
             int yN = BedMapSettings.GridNxM[1];
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
 
             MoveToPoint(
             startX,
@@ -960,7 +960,7 @@ namespace Essentium3D.Hse280.Models
                 {
                     AbortCalibrationRoutine();
                     string message = $"Bed Leveling Error in Combined Map/ABL Routine: Calculated offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
-                    OnNonCriticalErrorEvent(new HAL_EventArgs(HSE_Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
+                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message)); // Alexi - do we need to make an HSE event for each specific error.
                     return;
                 }
 
@@ -996,7 +996,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAP_RESULTS}";
+            string bedFineParamsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.BED_MAP_RESULTS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller and writes it to the error map as well.
@@ -1144,7 +1144,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Bed Mapping";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return;
             }
 
@@ -1180,7 +1180,7 @@ namespace Essentium3D.Hse280.Models
             int yN = BedMapSettings.GridNxM[1];
 
             // Make sure mapping isnt applied while sampling
-            TopoEnable = TopoStateHse.Disabled;
+            TopoEnable = TopoState.Disabled;
 
             MoveToPoint(
             startX,
@@ -1263,7 +1263,7 @@ namespace Essentium3D.Hse280.Models
             }
 
             // serialize JSON directly to a file
-            string bedFineParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAP_RESULTS}";
+            string bedFineParamsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.BED_MAP_RESULTS}";
             File.WriteAllText(bedFineParamsPath, JsonConvert.SerializeObject(BedMapResults, Formatting.Indented));
 
             TopoDataWrite(toolHead); // Stores the new bed map data on the controller.
@@ -1282,7 +1282,7 @@ namespace Essentium3D.Hse280.Models
             ErrorMapInputs ErrMapInptsZAxis = new ErrorMapInputs();
 
             // Deserialize Json to read any updated map values.
-            var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings280>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_MAP_RESULTS}"));
+            var currentBedMapValues = JsonConvert.DeserializeObject<BedMapResultSettings>(File.ReadAllText($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}"));
 
             ErrMapInptsXAxis.PortID = (_toolHeads[toolHead].X as AgitoMainAxis).PortId;
             ErrMapInptsXAxis.MainorAux = MainOrAux.Main;
@@ -1500,7 +1500,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Grid Probe";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
             }
 
@@ -1929,7 +1929,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Auto Cal Routine";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return (-1, -1, -1);
             }
 
@@ -2120,7 +2120,7 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public void ReloadCalibrationConfig()
         {
-            CalibrationParameters = CalibrationSettings280.Load($"{ConfigFilePath}{HSEFileNames280.CALIBRATION_PARAMS}"); // JsonConvert.DeserializeObject<CalibrationSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.CALIBRATION_PARAMS}"));
+            CalibrationParameters = CalibrationSettings.Load($"{ConfigFilePath}{FileNames.CALIBRATION_PARAMS}"); // JsonConvert.DeserializeObject<CalibrationSettings>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.CALIBRATION_PARAMS}"));
         }
 
         /// <summary>
@@ -2128,8 +2128,8 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public void ReloadBedParameters()
         {
-            BedSettings = BedSettings280.Load($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}");// JsonConvert.DeserializeObject<BedSettings280>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
-            SyncBedParameters = SyncBedSettings280.Load($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}");// JsonConvert.DeserializeObject<SyncBedSettings280>(File.ReadAllText($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
+            BedSettings = Settings.BedSettings.Load($"{ConfigFilePath}{FileNames.BED_PARAMS}");// JsonConvert.DeserializeObject<BedSettings280>(File.ReadAllText($"{ConfigFilePath}{HSEFileNames280.BED_PARAMS}"));
+            SyncBedParameters = SyncBedSettings.Load($"{featuresPath}{FileNames.SYNC_BED_PARAMS}");// JsonConvert.DeserializeObject<SyncBedSettings280>(File.ReadAllText($"{featuresPath}{HSEFileNames280.SYNC_BED_PARAMS}"));
         }
 
         /// <summary>
@@ -2137,7 +2137,7 @@ namespace Essentium3D.Hse280.Models
         /// </summary>
         public void ReloadOffsets()
         {
-            var toolHeadConfig = ToolHead280T1Settings.Load($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}"); // HseSerializableSettings.Load<ToolHeadSettingsBase>($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}");
+            var toolHeadConfig = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}"); // HseSerializableSettings.Load<ToolHeadSettingsBase>($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}");
 
             _toolHeads[1].Offsets = toolHeadConfig.Offsets;
         }
@@ -2148,7 +2148,7 @@ namespace Essentium3D.Hse280.Models
         /// <param name="offsets"></param>
         public void SaveOffsets((double, double, double) offsets)
         {
-            var settings = ToolHead280T1Settings.Load($"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}{HSEFileNames280.TOOLHEAD_1}");
+            var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
 
             settings.Offsets = new double[] { offsets.Item1, offsets.Item2, offsets.Item3, settings.Offsets[3] };
             settings.Save();
@@ -2162,13 +2162,13 @@ namespace Essentium3D.Hse280.Models
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
             // serialize JSON directly to a file
-            var configPath = $"{ConfigFilePath}{HSEFileNames280.TOOLHEAD_N(toolhead)}";
+            var configPath = $"{ConfigFilePath}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
                 case 0:
                     {
-                        var settings = ToolHead280T0Settings.Load(configPath);
+                        var settings = ToolheadT0Settings.Load(configPath);
 
                         settings.CalibrationStartPoints[0] = center.Item1;
                         settings.CalibrationStartPoints[1] = center.Item2;
@@ -2179,7 +2179,7 @@ namespace Essentium3D.Hse280.Models
                     }
                 case 1:
                     {
-                        var settings = ToolHead280T1Settings.Load(configPath);
+                        var settings = ToolheadT1Settings.Load(configPath);
 
                         settings.CalibrationStartPoints[0] = center.Item1;
                         settings.CalibrationStartPoints[1] = center.Item2;
@@ -2202,13 +2202,13 @@ namespace Essentium3D.Hse280.Models
         /// <param name="triggerDistance"></param>
         public void SaveTriggerDistance(int toolhead, double triggerDistance)
         {
-            var configPath = $"{ConfigFilePath}{HSEFilePaths280.AGITO_FOLDER}T{toolhead}.json";
+            var configPath = $"{ConfigFilePath}{FilePaths.AGITO_FOLDER}T{toolhead}.json";
 
             switch (toolhead)
             {
                 case 0:
                     {
-                        var settings = ToolHead280T0Settings.Load(configPath);
+                        var settings = ToolheadT0Settings.Load(configPath);
 
                         settings.TriggerDistance = triggerDistance;
                         settings.Save();
@@ -2217,7 +2217,7 @@ namespace Essentium3D.Hse280.Models
                     }
                 case 1:
                     {
-                        var settings = ToolHead280T1Settings.Load(configPath);
+                        var settings = ToolheadT1Settings.Load(configPath);
 
                         settings.TriggerDistance = triggerDistance;
                         settings.Save();
@@ -2244,7 +2244,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Trigger Distance Calibration";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return 0;
             }
 
@@ -2256,7 +2256,7 @@ namespace Essentium3D.Hse280.Models
 
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
-            if (currentToolhead.ID == HSE_ToolHeadID.T0)
+            if (currentToolhead.ID == ToolHeadId.T0)
             {
                 currentToolhead.X.SetPositionLimits(currentToolhead.X.MinPositionLimit, startX + 50);
             }
@@ -2432,7 +2432,7 @@ namespace Essentium3D.Hse280.Models
 
                 string location = "Trigger Distance Calibration";
                 string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HAL_EventArgs(HSE_Events.SYNC_AXES_ERROR, location, message));
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
                 return 0;
             }
 
@@ -2440,7 +2440,7 @@ namespace Essentium3D.Hse280.Models
             int _toolHead = toolHead;
 
             if (_toolHead < 0)
-                _toolHead = _currentToolhead.ID == HSE_ToolHeadID.T0 ? 0 : 1;
+                _toolHead = _currentToolhead.ID == ToolHeadId.T0 ? 0 : 1;
 
             double startX = _toolHeads[_toolHead].Settings.CalibrationStartPoints[0];
             double startY = _toolHeads[_toolHead].Settings.CalibrationStartPoints[1];

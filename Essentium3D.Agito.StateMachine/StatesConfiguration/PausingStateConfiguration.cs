@@ -15,10 +15,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class PausingStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -45,9 +45,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             bool timedOut = SpinWait.SpinUntil(() => _product.ToolHeads.All(t => !t.IsInMotion), 30 * 1000);
 
-            if (_product is IAgitoProductHse)
+            if (_product is IAgitoProduct)
             {
-                (_product as IAgitoProductHse).PushPrintState();
+                (_product as IAgitoProduct).PushPrintState();
             }
             else
             {

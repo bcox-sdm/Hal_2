@@ -7,25 +7,25 @@ using System.Collections.Generic;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoControllerAlarms : IControllerAlarmHse
+    public class AgitoControllerAlarms : IControllerAlarm
     {
         private readonly bool[] _userProgramsMask;
         private readonly Controller _controller;
         protected Version _minFirmwareVersion;
         protected Version _minUsuerProgramVersion;
         public string ID { get; }
-        public IStatusItemHse<ProgStat> ProgramStatus { get; private set; }
-        public HSE_ControllerErrorCodes ControllerErrorCode
+        public IStatusItem<ProgStat> ProgramStatus { get; private set; }
+        public ControllerErrorCodes ControllerErrorCode
         {
             get
             {
-                HSE_ControllerErrorCodes errorCode = HSE_ControllerErrorCodes.NO_ERROR;
+                ControllerErrorCodes errorCode = ControllerErrorCodes.NO_ERROR;
                 if (ProgramStatus.Value != ProgStat.RUNNING)
                 {
                     errorCode = AgitoErrorMapper.ProgStatToControllerErrors(ProgramStatus.Value);
                 }
                 if (!_controller.IsConnected)
-                    errorCode = HSE_ControllerErrorCodes.DISCONNECTION;
+                    errorCode = ControllerErrorCodes.DISCONNECTION;
                 return errorCode;
             }
         }
@@ -38,12 +38,12 @@ namespace Essentium3D.Hse.Models
             _minUsuerProgramVersion = minVersions[ControllerWareVersions.UserProgram];
         }
 
-        public List<IStatusItemBaseHse> CreateStatusList()
+        public List<IStatusItem> CreateStatusList()
         {
 
             ProgramStatus = new AgitoStatusItem<ProgStat>(_controller.Messenger, "AProgStatAll", x => (ProgStat)x);
 
-            List<IStatusItemBaseHse> statusItems = new List<IStatusItemBaseHse>
+            List<IStatusItem> statusItems = new List<IStatusItem>
             {
                 ProgramStatus
             };

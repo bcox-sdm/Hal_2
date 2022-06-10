@@ -7,7 +7,7 @@ using System.IO;
 
 namespace Essentium3D.Hse.Models
 {
-    public sealed class AxisFactory : IFactoryHse<Axis>
+    public sealed class AxisFactory : IFactory<Axis>
     {
         private const string defaultXmlFileNamespace = "/Axis/{0}"; //TODO: remove once tested
 

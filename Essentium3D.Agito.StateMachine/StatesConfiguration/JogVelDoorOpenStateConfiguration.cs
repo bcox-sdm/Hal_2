@@ -14,14 +14,14 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     class JogVelDoorOpenStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        private static HSE_AxisID _axisId;
+        private static AxisId _axisId;
         private static Directions _direction;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine,
-            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> jogVelTrigger)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine,
+            StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<AxisId, Directions>> jogVelTrigger)
         {
             _product = routines;
             _machine = machine;
@@ -34,7 +34,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 .OnExit(OnExit);
         }
 
-        private static void OnEntry(Tuple<HSE_AxisID, Directions> jogCommand)
+        private static void OnEntry(Tuple<AxisId, Directions> jogCommand)
         {
             Logger.WriteLine("In JogVel OnEntry");
 
