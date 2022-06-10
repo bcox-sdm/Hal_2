@@ -134,6 +134,8 @@ namespace Essentium3D.Hse240.Models
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
             MinFirmwareVersion = Versions.MinFw;
             MinUserProgramVersion = Versions.MinUp;
+            Build();
+
         }
 
         #endregion Constructor

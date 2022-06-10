@@ -211,7 +211,7 @@ namespace Essentium3D.Hse.Models
 
         public ProductBase()
         {
-            Build();
+
         }
 
         #endregion Constructor
@@ -368,7 +368,6 @@ namespace Essentium3D.Hse.Models
             double zLimitOffset;
             zLimitOffset = _toolHeads[0].Offsets[2];
 
-            //Z0.Disable();
             Z0.SetPositionLimits(Z0.MinPositionLimit + zLimitOffset, Z0.MaxPositionLimit);
             Z0.Enable();
         }

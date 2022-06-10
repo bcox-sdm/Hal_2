@@ -41,6 +41,7 @@ namespace Essentium3D.Hse280.Models
 
         public HSE280iBase()
         {
+            Build();
             _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
             _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
             MinFirmwareVersion = Versions.MinFw;
