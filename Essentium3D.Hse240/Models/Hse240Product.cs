@@ -1,0 +1,130 @@
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using System.Collections.Generic;
+using System.Threading;
+
+namespace Essentium3D.Hse240.Models
+{
+    public class Hse240Product : Hse240, IAgitoProduct
+    {
+        #region Description
+
+        /*
+         * Developer:
+         * 
+         *  Hse240Product   - Represents the highest level object. Represents the entire functionality and behavior of the product. (Arguably rename to Hse240)
+         *                    For example, we could have a product line with slight variations of the Hse240, but most functionality is the same. (Ex Hse240A, Hse240B, etc)
+         *                  
+         *  Hse240          - Represents intermediate level object. Implements most of the behavior, but leaves some top level functionality for derrived class (Arguably rename to Hse240Product). 
+         *                    For example, we could have a product line with slight variations of the Hse240, but most functionality is the same. (Ex Hse240A, Hse240B, etc)
+         *  
+         *  Hse240Base      - Represents the most basic functionality and behavior of the prodcut. 
+         *  HseCommon       - Represents common FDM behavior
+         *  HseBase         - Represents the most basic FDM behaviors
+         *  HseProduct      - Represents a basic FDM robot
+         *  ProductBase     - Represents the most basic FDM robot. 
+         */
+
+        #endregion Description
+
+        #region Properties
+
+        #endregion Properties
+
+        #region Constructor
+
+        public Hse240Product()
+        {
+            // JJF -- Remove after using 240 to test. 
+            // DryerFan = CreateDryerFan().Start();
+        }
+
+        #endregion Constructor
+
+        #region Methods
+
+        #region Public
+
+        public void CommutateMainAxes(ComtMode comtMode)
+        {
+            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+
+            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+
+            if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                return; // Do not commutate if not needed.
+
+            // Only need to do for T0 because T1 shares the same xy axes. 
+            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            {
+                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.X as AgitoMainAxis).StartCommutation();
+            }
+            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            {
+                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.Y as AgitoMainAxis).StartCommutation();
+            }
+
+
+            Logger.WriteLine("Commutating XY Axes.");
+
+            while (T0.IsCommutating)
+            {
+                Thread.Sleep(500);
+                Logger.WriteLine("Waiting for Commutation.");
+            }
+
+            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+        }
+
+        public void ConnectAxes()
+        {
+            List<Axis> axes = new List<Axis>();
+            axes.AddRange(Controller101Axes);
+
+            foreach (Axis axis in axes)
+            {
+                if (axis.ConnectionStatus != CiStatus_1.CONNECTED)
+                {
+                    axis.Connect();
+                }
+            }
+        }
+
+        public void ResetControllerPrograms()
+        {
+            Controller101.UPManager.HaltAll();
+            Controller101.UPManager.ResetAll();
+            Controller101.UPManager.RunMainTask();
+
+            while (Controller101.UPManager.ProgStat[1] == Agito.Domain.ThreadState.Halted)
+            {
+                Thread.Sleep(500);
+            }
+        }
+
+        public void StartRefreshData(int refreshRate = 0)
+        {
+            _statusMonitor.Start();
+            _alarmsMonitor.Start();
+        }
+
+        /// <summary>
+        /// Stop Timer that refresh machine data
+        /// </summary>
+        public void StopRefreshData()
+        {
+            _statusMonitor.Stop();
+            _alarmsMonitor.Stop();
+        }
+
+        #endregion Public
+
+        #endregion Methods
+    }
+}

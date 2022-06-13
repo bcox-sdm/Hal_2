@@ -8,22 +8,22 @@ using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Agito.Domain;
-using Essentium3D.HAL.Builder.Extensions;
-using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.Hse.Extensions;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Models;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class RunningStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static IIOBoardHandler _ioboard;
 
@@ -47,7 +47,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
         public static bool PauseReady = false;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;

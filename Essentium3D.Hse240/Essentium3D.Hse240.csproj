@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>49835e79-3c97-4a18-b851-ffafe2bacf93</ProjectGuid>
+    <ProjectGuid>{49835E79-3C97-4A18-B851-FFAFE2BACF93}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Essentium3D.Hse240</RootNamespace>
@@ -31,24 +31,133 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System"/>
-    
-    <Reference Include="System.Core"/>
-    <Reference Include="System.Xml.Linq"/>
-    <Reference Include="System.Data.DataSetExtensions"/>
-    
-    
-    <Reference Include="Microsoft.CSharp"/>
-    
-    <Reference Include="System.Data"/>
-    
-    <Reference Include="System.Net.Http"/>
-    
-    <Reference Include="System.Xml"/>
+    <Reference Include="Essentium3D.AMC, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.2.0\lib\netstandard2.0\Essentium3D.AMC.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Domain, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.2.0\lib\netstandard2.0\Essentium3D.Domain.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Framework.ModelLibrary, Version=0.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Framework.ModelLibrary.0.2.0\lib\netstandard2.0\Essentium3D.Framework.ModelLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.GcodeParser, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.2.0\lib\netstandard2.0\Essentium3D.GcodeParser.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Gnode, Version=1.2.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Gnode.1.2.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Peripherals.LL.SerialFan, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Peripherals.LL.SerialFan.1.0.1\lib\netstandard2.0\Essentium3D.Peripherals.LL.SerialFan.dll</HintPath>
+    </Reference>
+    <Reference Include="MathNet.Numerics, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\MathNet.Numerics.5.0.0\lib\net461\MathNet.Numerics.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.IO.Ports, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Ports.5.0.1\lib\net461\System.IO.Ports.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.ValueTuple, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.4.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Class1.cs" />
+    <Compile Include="Enumerations\Feeder.cs" />
+    <Compile Include="Enumerations\FeederMotion.cs" />
+    <Compile Include="Enumerations\FeederState.cs" />
+    <Compile Include="Enumerations\MaterialKeys.cs" />
+    <Compile Include="Enumerations\ToolheadMode.cs" />
+    <Compile Include="Interfaces\IAutoFilamentSwap.cs" />
+    <Compile Include="Interfaces\IHse240.cs" />
+    <Compile Include="Interfaces\IHse240Peripherals.cs" />
+    <Compile Include="Interfaces\ISwapAxis.cs" />
+    <Compile Include="Interfaces\IToolhead240Settings.cs" />
+    <Compile Include="Models\AgitoCncStatus.cs" />
+    <Compile Include="Models\AgitoConverter.cs" />
+    <Compile Include="Models\AgitoToolhead.cs" />
+    <Compile Include="Models\ConversionState.cs" />
+    <Compile Include="Models\GCode\Gcode12.cs" />
+    <Compile Include="Models\GCode\Gcode1.cs" />
+    <Compile Include="Models\GCode\Gcode27.cs" />
+    <Compile Include="Models\GcodeSegmentStreamer.cs" />
+    <Compile Include="Models\Hse240.cs" />
+    <Compile Include="Models\Hse240Base.cs" />
+    <Compile Include="Models\Hse240Product.cs" />
+    <Compile Include="Models\FileNames.cs" />
+    <Compile Include="Models\FilePaths.cs" />
+    <Compile Include="Models\Versions.cs" />
+    <Compile Include="Models\GCode\Mcode255_240.cs" />
+    <Compile Include="Models\Registers.cs" />
+    <Compile Include="Models\GCode\TCode0.cs" />
+    <Compile Include="Models\GCode\TCode1.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Settings\AutoFilamentFeederSettings.cs" />
+    <Compile Include="Settings\BedMapResultSettings.cs" />
+    <Compile Include="Settings\BedMapSettings.cs" />
+    <Compile Include="Settings\BedSettings.cs" />
+    <Compile Include="Settings\BuildVolumeLightSettings.cs" />
+    <Compile Include="Settings\CalibrationSensorSettings.cs" />
+    <Compile Include="Settings\CalibrationSettings.cs" />
+    <Compile Include="Settings\CncSettings.cs" />
+    <Compile Include="Settings\E0.cs" />
+    <Compile Include="Settings\EventSettings.cs" />
+    <Compile Include="Settings\FilamentSwapSettings.cs" />
+    <Compile Include="Settings\H0 .cs" />
+    <Compile Include="Settings\H1.cs" />
+    <Compile Include="Settings\SoftEnableSettings.cs" />
+    <Compile Include="Settings\SwapSettings.cs" />
+    <Compile Include="Settings\ToolheadT0Settings.cs" />
+    <Compile Include="Settings\ToolheadT1Settings.cs" />
+    <Compile Include="Settings\UserSettings.cs" />
+    <Compile Include="Settings\VacuumBedSettings.cs" />
+    <Compile Include="Settings\X0.cs" />
+    <Compile Include="Settings\Y0.cs" />
+    <Compile Include="Settings\Z1.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+    <Folder Include="Data\" />
+    <Folder Include="Extensions\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Essentium3d.Agito.Core.Segments\Essentium3D.Agito.Core.Segments.csproj">
+      <Project>{e7f83692-477e-4cd0-86c0-eda223495a59}</Project>
+      <Name>Essentium3D.Agito.Core.Segments</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Core\Essentium3D.Agito.Core.csproj">
+      <Project>{6323f103-2b31-4515-bee2-a13a28bf70b3}</Project>
+      <Name>Essentium3D.Agito.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Agito.Domain\Essentium3D.Agito.Domain.csproj">
+      <Project>{592cf0ab-4204-403a-b78d-dc939bc0ee2c}</Project>
+      <Name>Essentium3D.Agito.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
+      <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
+      <Name>Essentium3D.HAL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj">
+      <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>
+      <Name>Essentium3D.Hse</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj">
+      <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
+      <Name>Essentium3D.Support</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
- </Project>
+</Project>

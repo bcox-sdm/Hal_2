@@ -8,7 +8,6 @@ using Essentium3D.Framework.ModelLibrary.Printer;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
 using Essentium3D.Framework.ModelLibrary.Printer.Optimizer;
-using Essentium3D.HAL.Builder.Interfaces;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Enums;
 using Essentium3D.ModelLibrary.Printer.PrinterHandler;
@@ -24,9 +23,13 @@ using System.Threading.Tasks;
 using Essentium3D.ModelLibrary.Printer.Client;
 using JogDirection = Essentium3D.Agito.StateMachine.Enums.JogDirection;
 using Newtonsoft.Json.Linq;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Models;
+using Essentium3D.Hse280.Settings;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -35,10 +38,10 @@ namespace Essentium3D.Agito.StateMachine.Process
         #region Fields
 
         protected StateMachine<MainState, MainTrigger> Machine;
-        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogDistTrigger;
-        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<HSE_AxisID, Directions>> JogVelTrigger;
+        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<AxisId, Directions>> JogDistTrigger;
+        protected StateMachine<MainState, MainTrigger>.TriggerWithParameters<Tuple<AxisId, Directions>> JogVelTrigger;
         protected IIOBoardHandler _IOBoardHandler;
-        private readonly IHseBase _product;
+        private readonly IHse _product;
         public string UmlGraph => UmlDotGraph.Format(Machine.GetInfo());
 
         public event EventHandler PrinterStateChanged;
@@ -79,13 +82,13 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// Constructor
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IHseBase product) : this(product, null) { }
+        public PrintProcess(IHse product) : this(product, null) { }
 
         /// <summary>
         /// Constructor for IOBoard use
         /// </summary>
         /// <param name="product"></param>
-        public PrintProcess(IHseBase product, IIOBoardHandler ioboard)
+        public PrintProcess(IHse product, IIOBoardHandler ioboard)
         {
             _IOBoardHandler = ioboard;
             _product = product;
@@ -112,8 +115,8 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             CurrentState = MainState.OFF;
             Machine = new StateMachine<MainState, MainTrigger>(() => CurrentState, s => CurrentState = s);
-            JogDistTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogDist);
-            JogVelTrigger = Machine.SetTriggerParameters<Tuple<HSE_AxisID, Directions>>(MainTrigger.JogVel);
+            JogDistTrigger = Machine.SetTriggerParameters<Tuple<AxisId, Directions>>(MainTrigger.JogDist);
+            JogVelTrigger = Machine.SetTriggerParameters<Tuple<AxisId, Directions>>(MainTrigger.JogVel);
 
             ErrorHandlers.Configure(_product, Machine, this);
             OffStateConfiguration.Configure(_product, Machine);
@@ -296,7 +299,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             // implement a rolling mean to smooth out extruder velocity curve
             if (im.TrendVelocityE != null)
             {
-                if (_product.CurrentToolHead.ID == HSE_ToolHeadID.T0)
+                if (_product.CurrentToolHead.ID == ToolHeadId.T0)
                 {
                     _rollingMeanExtruder0Velocity.Enqueue(im.TrendVelocityE.Value);
                     if (_rollingMeanExtruder0Velocity.Count > 5)
@@ -306,7 +309,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
                     im.TrendVelocityE.Value = _rollingMeanExtruder0Velocity.Sum() / _rollingMeanExtruder0Velocity.Count;
                 }
-                else if (_product.CurrentToolHead.ID == HSE_ToolHeadID.T1)
+                else if (_product.CurrentToolHead.ID == ToolHeadId.T1)
                 {
                     _rollingMeanExtruder1Velocity.Enqueue(im.TrendVelocityE.Value);
                     if (_rollingMeanExtruder1Velocity.Count > 5)
@@ -510,7 +513,7 @@ namespace Essentium3D.Agito.StateMachine.Process
         {
             Logger.WriteLine("EndUtilityMode");
             _doorLockAbort.Set();
-            _product.DisableEvents |= HSE_Events.SYNC_AXES_ERROR;
+            _product.DisableEvents |= Events.SYNC_AXES_ERROR;
             if (IsInState(MainState.DOOR_OPEN) || IsInState(MainState.RECOVER))
             {
                 Logger.WriteLine("EndUtilityMode in correct state");
@@ -520,7 +523,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                     _product.ResetLatchedErrors();
 
                     if (_product.ControllerAlarmList.Any(p =>
-                        p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
+                        p.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR))
                     {
                         (_product as IAgitoProduct)?.ResetControllerPrograms();
 
@@ -529,7 +532,7 @@ namespace Essentium3D.Agito.StateMachine.Process
 
                     while (_product.ToolHeadAlarmsList.Any(t =>
                     {
-                        AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
+                        AgitoToolheadAlarms th = (AgitoToolheadAlarms)t;
                         return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
                                 th.StatRegH.Value.HasFlag(StatReg.MIN_VBUS) ||
                                 th.StatRegX.Value.HasFlag(StatReg.MIN_VBUS) ||
@@ -782,12 +785,12 @@ namespace Essentium3D.Agito.StateMachine.Process
         /// </summary>
         public void Jog(int jog, bool ContinueMovement)
         {
-            HSE_AxisID axisIdX = _product.ActiveToolHeadId == 0 ? HSE_AxisID.X0 : HSE_AxisID.X1;
-            HSE_AxisID axisIdY = _product.ActiveToolHeadId == 0 ? HSE_AxisID.Y0 : HSE_AxisID.Y1;
-            HSE_AxisID axisIdE = _product.ActiveToolHeadId == 0 ? HSE_AxisID.E0 : HSE_AxisID.E1;
-            HSE_AxisID axisIdZ = HSE_AxisID.Z1;
+            AxisId axisIdX = _product.ActiveToolHeadId == 0 ? AxisId.X0 : AxisId.X1;
+            AxisId axisIdY = _product.ActiveToolHeadId == 0 ? AxisId.Y0 : AxisId.Y1;
+            AxisId axisIdE = _product.ActiveToolHeadId == 0 ? AxisId.E0 : AxisId.E1;
+            AxisId axisIdZ = AxisId.Z1;
 
-            HSE_AxisID axisId = axisIdX;
+            AxisId axisId = axisIdX;
 
             bool IsStay = false;
             JogType jogType = JogType.DISTANCE;
@@ -1140,7 +1143,7 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.CurrentToolHead.Settings.TriggerDistance = Distance;
 
             // serialize JSON directly to a file
-            string toolheadParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFilePaths280.AGITO_FOLDER}T{(int)_product.ActiveToolHeadId}.json";
+            string toolheadParamsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FilePaths.AGITO_FOLDER}T{(int)_product.ActiveToolHeadId}.json";
             File.WriteAllText(toolheadParamsPath, JsonConvert.SerializeObject(_product.CurrentToolHead.Settings, Formatting.Indented));
         }
 
@@ -1170,7 +1173,7 @@ namespace Essentium3D.Agito.StateMachine.Process
                 {
                     while (_product.ToolHeadAlarmsList.Any(t =>
                     {
-                        AgitoToolHeadAlarms th = (AgitoToolHeadAlarms)t;
+                        AgitoToolheadAlarms th = (AgitoToolheadAlarms)t;
                         return (th.StatRegE.Value.HasFlag(StatReg.MIN_VBUS) ||
                                 th.StatRegH.Value.HasFlag(StatReg.MIN_VBUS) ||
                                 th.StatRegX.Value.HasFlag(StatReg.MIN_VBUS) ||
@@ -1274,12 +1277,12 @@ namespace Essentium3D.Agito.StateMachine.Process
             _product.BedMapSettings.ZTopoDisipationPosition = value;
 
             // serialize JSON directly to a file
-            string paramsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
+            string paramsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.BED_MAPPING_PARAMS}";
             File.WriteAllText(paramsPath, JsonConvert.SerializeObject(_product.BedMapSettings, Formatting.Indented));
 
             // serialize JSON directly to a file
-            var configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.BED_MAPPING_PARAMS}";
-            var config = BedMapSettings280.Load(configPath);
+            var configPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.BED_MAPPING_PARAMS}";
+            var config = BedMapSettings.Load(configPath);
 
             config.ZTopoDisipationPosition = value;
 
@@ -1292,8 +1295,8 @@ namespace Essentium3D.Agito.StateMachine.Process
             (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Num = (int)(value * 10000);
 
             // serialize JSON directly to a file
-            var configPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? HSEFileNames280.TOOLHEAD_0 : HSEFileNames280.TOOLHEAD_1)}";
-            var toolHeadConfig = _product.ActiveToolHeadId == 0 ? ToolHead280T0Settings.Load(configPath) as IToolHead280Settings : ToolHead280T1Settings.Load(configPath) as IToolHead280Settings;
+            var configPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.AGITO_FOLDER}{(_product.ActiveToolHeadId == 0 ? FileNames.TOOLHEAD_0 : FileNames.TOOLHEAD_1)}";
+            var toolHeadConfig = _product.ActiveToolHeadId == 0 ? ToolheadT0Settings.Load(configPath) as IToolHeadSettings280 : ToolheadT1Settings.Load(configPath) as IToolHeadSettings280;
 
             toolHeadConfig.Hozzle_CTE_Den = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Den;
             toolHeadConfig.Hozzle_CTE_Num = (_product.ToolHeads[_product.ActiveToolHeadId] as AgitoToolheadBase).HozzleCTE_Num;

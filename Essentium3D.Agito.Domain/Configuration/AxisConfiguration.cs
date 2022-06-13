@@ -4,7 +4,7 @@ using System;
 
 namespace Essentium3D.Agito.Domain.Configuration
 {
-    public abstract class AxisSettingsBase<T> : AgitoSerializableSettings<T>, IAxisConfiguration where T : class, ISerializableSettings, new()
+    public abstract class AxisConfigurationBase<T> : AgitoSerializableSettings<T>, IAxisConfiguration where T : class, ISerializableSettings, new()
     {
         public abstract string Port { get; set; }
         public abstract string CNCName { get; set; }

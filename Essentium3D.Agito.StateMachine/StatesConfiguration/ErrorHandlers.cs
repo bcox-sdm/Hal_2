@@ -2,30 +2,30 @@
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
-using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
 using System.Threading;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     internal class ErrorHandlers
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Process.PrintProcess _printProcess;
 
         private static object _criticalLock = new object();
         private static object _nonCriticalLock = new object();
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
         {
             _product = routines;
             _machine = machine;
             _printProcess = printProcess;
         }
 
-        public static void CriticalErrorHandler(object s, HAL_EventArgs e)
+        public static void CriticalErrorHandler(object s, HseEventArgs e)
         {
             Logger.WriteLine($"Critical Handler: {e.Event} {e.Location} {e.Message}");
             bool locked = false;
@@ -55,7 +55,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             }
         }
 
-        public static void NonCriticalErrorHandler(object s, HAL_EventArgs e)
+        public static void NonCriticalErrorHandler(object s, HseEventArgs e)
         {
             Logger.WriteLine($"NonCritical Handler: {e.Event} {e.Location} {e.Message}");
             bool locked = false;

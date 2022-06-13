@@ -1,7 +1,5 @@
-﻿using Essentium3D.HAL.Builder.Models;
-using Essentium3D.Support.Extensions;
-
-namespace Essentium3D.HAL.Builder.Extensions
+﻿
+namespace Essentium3D.Support.Extensions
 {
     public static class EnumExtensions
     {

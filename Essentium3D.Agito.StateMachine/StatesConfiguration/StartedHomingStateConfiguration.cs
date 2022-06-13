@@ -4,23 +4,24 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
 using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Models;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class StartedHomingStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         public static bool InitialHomeComplete { get; set; }
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -44,8 +45,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         {
             try
             {
-                AgitoToolHeadAlarms thAlarm0 = ((AgitoToolHeadAlarms)_product.ToolHeadAlarmsList[0]);
-                AgitoToolHeadAlarms thAlarm1 = ((AgitoToolHeadAlarms)_product.ToolHeadAlarmsList[1]);
+                AgitoToolheadAlarms thAlarm0 = ((AgitoToolheadAlarms)_product.ToolHeadAlarmsList[0]);
+                AgitoToolheadAlarms thAlarm1 = ((AgitoToolheadAlarms)_product.ToolHeadAlarmsList[1]);
 
                 if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
                     !thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE) ||
@@ -71,7 +72,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
                 Thread.Sleep(1000);
 
-                _product.DisableEvents &= ~HSE_Events.AXES_CRITICAL_ERRORS;
+                _product.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
                 _product.ResetLatchedErrors();
                 _product.CheckSystem();
 

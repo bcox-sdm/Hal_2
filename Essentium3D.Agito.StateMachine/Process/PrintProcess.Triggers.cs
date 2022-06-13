@@ -4,9 +4,9 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
 using System;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse280.Models;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -60,20 +60,20 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void BedLevel() => Fire(MainTrigger.BedLevel);
         public void Start() => Fire(MainTrigger.Run);
         public void TurnOff() => Fire(MainTrigger.TurnOff);
-        public void Jog(HSE_AxisID axisId, JogType jogType, Directions direction)
+        public void Jog(AxisId axisId, JogType jogType, Directions direction)
         {
             switch (jogType)
             {
                 case JogType.DISTANCE:
                     if (CanFire(MainTrigger.JogDist))
                     {
-                        Machine.Fire(JogDistTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                        Machine.Fire(JogDistTrigger, new Tuple<AxisId, Directions>(axisId, direction));
                     }
                     break;
                 case JogType.VELOCITY:
                     if (CanFire(MainTrigger.JogVel))
                     {
-                        Machine.Fire(JogVelTrigger, new Tuple<HSE_AxisID, Directions>(axisId, direction));
+                        Machine.Fire(JogVelTrigger, new Tuple<AxisId, Directions>(axisId, direction));
                     }
                     break;
             }

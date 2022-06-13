@@ -52,9 +52,11 @@
     <Compile Include="Extensions\MathExtensions.cs" />
     <Compile Include="Extensions\ModelExtensions.cs" />
     <Compile Include="Extensions\StringExtensions.cs" />
+    <Compile Include="Interfaces\IAnalogInput.cs" />
     <Compile Include="Interfaces\IDigitalInput.cs" />
     <Compile Include="Interfaces\IDigitalIo.cs" />
     <Compile Include="Interfaces\IDigitalOutput.cs" />
+    <Compile Include="Interfaces\IPulseWidthModulation.cs" />
     <Compile Include="Interfaces\ISerializableSettings.cs" />
     <Compile Include="Enumerations\ControllerState.cs" />
     <Compile Include="Enumerations\ControllerSubState.cs" />

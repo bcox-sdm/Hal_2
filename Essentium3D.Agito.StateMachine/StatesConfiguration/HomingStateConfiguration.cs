@@ -3,21 +3,21 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
 using Stateless;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Models;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class HomingStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;

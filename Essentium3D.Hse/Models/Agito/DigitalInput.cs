@@ -1,0 +1,34 @@
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Support.Interfaces;
+
+namespace Essentium3D.Hse.Models
+{
+    /// <summary>
+    /// Classed used to encapsulate the functionality of a digital output
+    /// </summary>
+    public class DigitalInput : IDigitalInput
+    {
+        public Axis Axis { get; }
+        public int InputNum { get; }
+
+        /// <summary>
+        /// Ctor for Digital Output requires an Axis and an output number
+        /// </summary>
+        /// <param name="axis"></param>
+        /// <param name="inputNum"></param>
+        public DigitalInput(Axis axis, int inputNum)
+        {
+            Axis = axis;
+            InputNum = inputNum;
+        }
+
+        /// <summary>
+        /// Set digital output to <paramref name="state"/>
+        /// </summary>
+        /// <param name="state"></param>
+        public bool Get()
+        {
+            return Axis.GetDigitalInput(InputNum);
+        }
+    }
+}

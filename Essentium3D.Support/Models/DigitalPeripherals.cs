@@ -1,11 +1,10 @@
-﻿using Essentium3D.Support.Models;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
-namespace Essentium3D.HAL.Builder.Models
+namespace Essentium3D.Support.Models
 {
     public class DigitalPeripherals
     {
-        public List<DigitalPeripheral> Peripherals { get;  }
+        public List<DigitalPeripheral> Peripherals { get; }
 
         public DigitalPeripherals(IEnumerable<DigitalPeripheral> peripherals)
         {

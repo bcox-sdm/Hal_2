@@ -4,23 +4,23 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Enumerations;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class ConnectStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Process.PrintProcess _printProcess;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine, Process.PrintProcess printProcess)
         {
             _product = routines;
             _machine = machine;
@@ -59,7 +59,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 Logger.WriteLine("Connected");
 
                 if (_product.ControllerAlarmList.Any(p =>
-                    p.ControllerErrorCode == HSE_ControllerErrorCodes.USER_PROGRAM_ERROR))
+                    p.ControllerErrorCode == ControllerErrorCodes.USER_PROGRAM_ERROR))
                 {
                     Logger.WriteLine("Resetting User Programs");
 
@@ -68,8 +68,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                     Thread.Sleep(6500);
                 }
 
-                _product.DisableEvents |= HSE_Events.AXES_CRITICAL_ERRORS;
-                _product.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= Events.AXES_CRITICAL_ERRORS;
+                _product.DisableEvents |= Events.EXTRUDER_CURRENT_SATURATION;
                 _product.CriticalEvent += ErrorHandlers.CriticalErrorHandler;
                 _product.NonCriticalEvent += ErrorHandlers.NonCriticalErrorHandler;
 

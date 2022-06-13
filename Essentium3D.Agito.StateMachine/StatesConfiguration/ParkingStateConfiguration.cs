@@ -4,22 +4,24 @@ using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
 using Stateless;
 using System.Threading;
 using System.Threading.Tasks;
-using Essentium3D.HAL.Builder.Settings;
 using System;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Settings;
+using Essentium3D.Hse280.Models;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class ParkingStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;
@@ -87,8 +89,8 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             if (_product is IHse280)
             {
-                _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - (_product.CncSettings as CncSettings280).ToolHeadSafeDistance);
-                _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + (_product.CncSettings as CncSettings280).ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
+                _product.ToolHeads[0].X.SetPositionLimits(_product.ToolHeads[0].X.MinPositionLimit, _product.ToolHeads[1].X.Position - (_product.CncSettings as CncSettings).ToolHeadSafeDistance);
+                _product.ToolHeads[1].X.SetPositionLimits(_product.ToolHeads[0].X.Position + (_product.CncSettings as CncSettings).ToolHeadSafeDistance, _product.ToolHeads[1].X.MaxPositionLimit);
             }
             else if (_product is IHse240)
             {

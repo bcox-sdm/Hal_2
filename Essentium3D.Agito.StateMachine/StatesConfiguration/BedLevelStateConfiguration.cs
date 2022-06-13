@@ -1,6 +1,5 @@
 ﻿using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.AgitoController;
-using Essentium3D.HAL.Builder.Interfaces;
 using Stateless;
 using System;
 using System.Collections.Generic;
@@ -11,18 +10,21 @@ using System.Threading.Tasks;
 using Essentium3D.Agito.StateMachine.States;
 using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.Agito.StateMachine.Extensions;
+using Essentium3D.Hse240.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     class BedLevelStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static Task _task;
 
         public static bool ABLDone = false;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine)
         {
             _product = routines;
             _machine = machine;

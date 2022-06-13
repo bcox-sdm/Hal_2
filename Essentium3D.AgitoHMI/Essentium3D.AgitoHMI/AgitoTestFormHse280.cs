@@ -1,7 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Agito.ErrorHandler;
-using Essentium3D.HAL.Builder.Interfaces;
 using System;
 using System.ComponentModel;
 using System.Configuration;
@@ -14,10 +13,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Newtonsoft.Json;
-using Essentium3D.HAL.Builder.Data;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Models;
-
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse280.Models;
 namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormHse280 : Form
@@ -95,7 +95,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
-                _product = DataManager.Instance.Setup<Hse280iProduct>(new Hse280iProduct());
+                _product = new Hse280iProduct();
             }
             catch (Exception ex)
             {
@@ -117,7 +117,7 @@ namespace Essentium3D.AgitoHMI
             InitializeScreen();
         }
 
-        private void HAL_EventHandler_NonCriticalEvent(object sender, HAL_EventArgs e)
+        private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
         {
             string message = $"No Action!\n " +
                 $"Please resolve\n" +
@@ -131,7 +131,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void HAL_EventHandler_CriticalEvent(object sender, HAL_EventArgs e)
+        private void HAL_EventHandler_CriticalEvent(object sender, HseEventArgs e)
         {
             if (_product.IsConnected)
                 _product.AbortAll();
@@ -302,7 +302,7 @@ namespace Essentium3D.AgitoHMI
                 // Initialize the Z offset variables
                 dynamicAdjust = _product.DynamicZOffset;
 
-                _product.DisableEvents |= HSE_Events.EXTRUDER_CURRENT_SATURATION;
+                _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
                 //Logger.WriteLine("Connected");
             }
 
@@ -366,7 +366,7 @@ namespace Essentium3D.AgitoHMI
 
             _product.EnableAll();
             DisableAllHozzles();
-            _product.DisableEvents &= ~HSE_Events.SYNC_AXES_ERROR;
+            _product.DisableEvents &= ~Hse.Enumerations.Events.SYNC_AXES_ERROR;
 
             EnableUIButtons(true);
         }
@@ -492,23 +492,6 @@ namespace Essentium3D.AgitoHMI
                             Logger.WriteLine($"{(_product)?.ReportPrintProgress()}");
 
                             isPrinting = _product.IsPrinting;
-
-                            if (_product.MCodeBedRequest)
-                            {
-                                _product.MCodeBedRequest = false;
-                            }
-                            if (_product.MCodeIR1Request)
-                            {
-                                _product.MCodeIR1Request = false;
-                            }
-                            if (_product.MCodeIR2Request)
-                            {
-                                _product.MCodeIR2Request = false;
-                            }
-                            if (_product.MCodeFFRequest)
-                            {
-                                _product.MCodeFFRequest = false;
-                            }
 
                             Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                         }
@@ -899,16 +882,16 @@ namespace Essentium3D.AgitoHMI
                 product.ActiveToolHead = initialToolhead;
                 */
 
-                IToolHeadStatus statusT0 = _product.ToolHeadStatusList[0];
-                IToolHeadStatus statusT1 = _product.ToolHeadStatusList[1];
-                ICNCStatus statusCNC = _product.CNCStatus;
+                IToolheadStatus statusT0 = _product.ToolHeadStatusList[0];
+                IToolheadStatus statusT1 = _product.ToolHeadStatusList[1];
+                ICncStatus statusCNC = _product.CNCStatus;
                 ISyncBedStatus statusBed = _product.SyncBedStatus;
 
                 //Alarms
                 //IHAL_EventHandler alarms = (_product.HAL_EventHandler as HSE240EventHandler); // For now. 
                 ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms;
-                IToolHeadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
-                IToolHeadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
+                ITooleadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
+                ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
                 IControllerAlarm alarmsController103 = _product.ControllerAlarmList[1];
 
@@ -983,10 +966,10 @@ namespace Essentium3D.AgitoHMI
                     {
                         switch (_product.CurrentToolHead.ID)
                         {
-                            case HSE_ToolHeadID.T0:
+                            case ToolHeadId.T0:
                                 lbKValue.Text = $@"{statusT0.KValue.Value}";
                                 break;
-                            case HSE_ToolHeadID.T1:
+                            case ToolHeadId.T1:
                                 lbKValue.Text = $@"{statusT1.KValue.Value}";
                                 break;
                             default:
@@ -1346,7 +1329,7 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            string machineParamsPath = $"{HSEFilePaths280.CONFIG_BASE_PATH}{HSEFilePaths280.CONFIG_FOLDER}{HSEFileNames280.CALIBRATION_PARAMS}";
+            string machineParamsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.CALIBRATION_PARAMS}";
             File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationParameters, Formatting.Indented));
         }
 
@@ -1513,7 +1496,7 @@ namespace Essentium3D.AgitoHMI
                 Thread.Sleep(1000);
 
                 bool comtSuccessful = true;
-                foreach (IToolHeadHSE th in _product.ToolHeads)
+                foreach (IToolhead th in _product.ToolHeads)
                 {
                     Logger.WriteLine($" {th.ID}");
                     if (th.X.IsCommutated)

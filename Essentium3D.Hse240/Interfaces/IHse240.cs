@@ -1,0 +1,13 @@
+﻿// JJF -- Example separate interfaces into sub-catagories. Some of which can be more product specific if needed. 
+using Essentium3D.Hse.Interfaces;
+
+namespace Essentium3D.Hse240.Interfaces
+{
+    /// <summary>
+    /// Machine parameters specific to the 240. 
+    /// </summary>
+    public interface IHse240 : IHse, IHse240Peripherals, IToolheadCalibration//, IProductCnc, IToolheadCalibration, IAgitoProduct, IProductDepricated
+    {
+
+    }
+}

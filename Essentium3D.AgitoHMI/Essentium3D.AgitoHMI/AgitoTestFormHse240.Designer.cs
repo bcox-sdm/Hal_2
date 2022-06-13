@@ -179,6 +179,8 @@
             this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.buildVolumeFanUpDown = new System.Windows.Forms.NumericUpDown();
+            this.partFanUpDown = new System.Windows.Forms.NumericUpDown();
             this.btnSetBVFans = new System.Windows.Forms.Button();
             this.cbBVLights = new System.Windows.Forms.CheckBox();
             this.cbVacuumBed = new System.Windows.Forms.CheckBox();
@@ -284,8 +286,6 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
-            this.partFanUpDown = new System.Windows.Forms.NumericUpDown();
-            this.buildVolumeFanUpDown = new System.Windows.Forms.NumericUpDown();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -305,6 +305,8 @@
             this.tbCanister3.SuspendLayout();
             this.tbCanister4.SuspendLayout();
             this.groupBox8.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.buildVolumeFanUpDown)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.partFanUpDown)).BeginInit();
             this.tabControl1.SuspendLayout();
             this.tabPage2.SuspendLayout();
             this.tcCalSettings.SuspendLayout();
@@ -316,8 +318,6 @@
             this.groupBox9.SuspendLayout();
             this.groupBox10.SuspendLayout();
             this.groupBox11.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.partFanUpDown)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.buildVolumeFanUpDown)).BeginInit();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -353,9 +353,9 @@
             this.lbPressureVal,
             this.lbVacuum,
             this.lbVacuumVal});
-            this.statusStrip.Location = new System.Drawing.Point(0, 577);
+            this.statusStrip.Location = new System.Drawing.Point(0, 679);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(1494, 26);
+            this.statusStrip.Size = new System.Drawing.Size(1507, 54);
             this.statusStrip.SizingGrip = false;
             this.statusStrip.TabIndex = 1;
             this.statusStrip.Text = "statusStrip1";
@@ -366,21 +366,21 @@
             this.T1.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.T1.ForeColor = System.Drawing.Color.Blue;
             this.T1.Name = "T1";
-            this.T1.Size = new System.Drawing.Size(22, 21);
+            this.T1.Size = new System.Drawing.Size(22, 49);
             this.T1.Text = "T1";
             // 
             // lblX1
             // 
             this.lblX1.AutoSize = false;
             this.lblX1.Name = "lblX1";
-            this.lblX1.Size = new System.Drawing.Size(32, 21);
+            this.lblX1.Size = new System.Drawing.Size(32, 49);
             this.lblX1.Text = "X:";
             // 
             // X1Val
             // 
             this.X1Val.AutoSize = false;
             this.X1Val.Name = "X1Val";
-            this.X1Val.Size = new System.Drawing.Size(50, 21);
+            this.X1Val.Size = new System.Drawing.Size(50, 49);
             this.X1Val.Text = "0";
             this.X1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -388,21 +388,21 @@
             // 
             this.lbX1Home.AutoSize = false;
             this.lbX1Home.Name = "lbX1Home";
-            this.lbX1Home.Size = new System.Drawing.Size(140, 21);
+            this.lbX1Home.Size = new System.Drawing.Size(140, 49);
             this.lbX1Home.Text = "Home: OFF";
             // 
             // lblY1
             // 
             this.lblY1.AutoSize = false;
             this.lblY1.Name = "lblY1";
-            this.lblY1.Size = new System.Drawing.Size(32, 21);
+            this.lblY1.Size = new System.Drawing.Size(32, 49);
             this.lblY1.Text = "Y:";
             // 
             // Y1Val
             // 
             this.Y1Val.AutoSize = false;
             this.Y1Val.Name = "Y1Val";
-            this.Y1Val.Size = new System.Drawing.Size(50, 21);
+            this.Y1Val.Size = new System.Drawing.Size(50, 49);
             this.Y1Val.Text = "0";
             this.Y1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -410,85 +410,85 @@
             // 
             this.lbY1Home.AutoSize = false;
             this.lbY1Home.Name = "lbY1Home";
-            this.lbY1Home.Size = new System.Drawing.Size(140, 21);
+            this.lbY1Home.Size = new System.Drawing.Size(140, 49);
             this.lbY1Home.Text = "Home: OFF";
             // 
             // lblZ1
             // 
             this.lblZ1.AutoSize = false;
             this.lblZ1.Name = "lblZ1";
-            this.lblZ1.Size = new System.Drawing.Size(32, 21);
+            this.lblZ1.Size = new System.Drawing.Size(32, 49);
             this.lblZ1.Text = "Z:";
             // 
             // Z1Val
             // 
             this.Z1Val.AutoSize = false;
             this.Z1Val.Name = "Z1Val";
-            this.Z1Val.Size = new System.Drawing.Size(190, 21);
+            this.Z1Val.Size = new System.Drawing.Size(190, 49);
             this.Z1Val.Text = "0";
             this.Z1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // toolStripStatusLabel3
             // 
             this.toolStripStatusLabel3.Name = "toolStripStatusLabel3";
-            this.toolStripStatusLabel3.Size = new System.Drawing.Size(16, 21);
+            this.toolStripStatusLabel3.Size = new System.Drawing.Size(16, 49);
             this.toolStripStatusLabel3.Text = "E:";
             // 
             // E1Val
             // 
             this.E1Val.AutoSize = false;
             this.E1Val.Name = "E1Val";
-            this.E1Val.Size = new System.Drawing.Size(100, 21);
+            this.E1Val.Size = new System.Drawing.Size(100, 49);
             this.E1Val.Text = "0";
             this.E1Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 21);
+            this.lblT1.Size = new System.Drawing.Size(17, 49);
             this.lblT1.Text = "T:";
             // 
             // T1Val
             // 
             this.T1Val.AutoSize = false;
             this.T1Val.Name = "T1Val";
-            this.T1Val.Size = new System.Drawing.Size(120, 21);
+            this.T1Val.Size = new System.Drawing.Size(120, 49);
             // 
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 21);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 49);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
             // 
             this.Touch1Val.AutoSize = false;
             this.Touch1Val.Name = "Touch1Val";
-            this.Touch1Val.Size = new System.Drawing.Size(80, 21);
+            this.Touch1Val.Size = new System.Drawing.Size(80, 49);
             // 
             // lbPressure
             // 
             this.lbPressure.Name = "lbPressure";
-            this.lbPressure.Size = new System.Drawing.Size(51, 21);
+            this.lbPressure.Size = new System.Drawing.Size(51, 49);
             this.lbPressure.Text = "Pressure";
             // 
             // lbPressureVal
             // 
             this.lbPressureVal.AutoSize = false;
             this.lbPressureVal.Name = "lbPressureVal";
-            this.lbPressureVal.Size = new System.Drawing.Size(80, 21);
+            this.lbPressureVal.Size = new System.Drawing.Size(80, 49);
             // 
             // lbVacuum
             // 
             this.lbVacuum.Name = "lbVacuum";
-            this.lbVacuum.Size = new System.Drawing.Size(50, 21);
+            this.lbVacuum.Size = new System.Drawing.Size(50, 49);
             this.lbVacuum.Text = "Vacuum";
             // 
             // lbVacuumVal
             // 
             this.lbVacuumVal.AutoSize = false;
             this.lbVacuumVal.Name = "lbVacuumVal";
-            this.lbVacuumVal.Size = new System.Drawing.Size(80, 21);
+            this.lbVacuumVal.Size = new System.Drawing.Size(80, 49);
             // 
             // btnHome
             // 
@@ -805,9 +805,9 @@
             this.Touch0Val,
             this.toolStripStatusLabel1,
             this.lbCalVal});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 551);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 625);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(1494, 26);
+            this.statusStrip1.Size = new System.Drawing.Size(1507, 54);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -818,21 +818,21 @@
             this.T0.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.T0.ForeColor = System.Drawing.Color.Blue;
             this.T0.Name = "T0";
-            this.T0.Size = new System.Drawing.Size(22, 21);
+            this.T0.Size = new System.Drawing.Size(22, 49);
             this.T0.Text = "T0";
             // 
             // lblX0
             // 
             this.lblX0.AutoSize = false;
             this.lblX0.Name = "lblX0";
-            this.lblX0.Size = new System.Drawing.Size(32, 21);
+            this.lblX0.Size = new System.Drawing.Size(32, 49);
             this.lblX0.Text = "X:";
             // 
             // X0Val
             // 
             this.X0Val.AutoSize = false;
             this.X0Val.Name = "X0Val";
-            this.X0Val.Size = new System.Drawing.Size(50, 21);
+            this.X0Val.Size = new System.Drawing.Size(50, 49);
             this.X0Val.Text = "0";
             this.X0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -840,21 +840,21 @@
             // 
             this.lbX0Home.AutoSize = false;
             this.lbX0Home.Name = "lbX0Home";
-            this.lbX0Home.Size = new System.Drawing.Size(140, 21);
+            this.lbX0Home.Size = new System.Drawing.Size(140, 49);
             this.lbX0Home.Text = "Home: OFF";
             // 
             // lblY0
             // 
             this.lblY0.AutoSize = false;
             this.lblY0.Name = "lblY0";
-            this.lblY0.Size = new System.Drawing.Size(32, 21);
+            this.lblY0.Size = new System.Drawing.Size(32, 49);
             this.lblY0.Text = "Y:";
             // 
             // Y0Val
             // 
             this.Y0Val.AutoSize = false;
             this.Y0Val.Name = "Y0Val";
-            this.Y0Val.Size = new System.Drawing.Size(50, 21);
+            this.Y0Val.Size = new System.Drawing.Size(50, 49);
             this.Y0Val.Text = "0";
             this.Y0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -862,21 +862,21 @@
             // 
             this.lbY0Home.AutoSize = false;
             this.lbY0Home.Name = "lbY0Home";
-            this.lbY0Home.Size = new System.Drawing.Size(140, 21);
+            this.lbY0Home.Size = new System.Drawing.Size(140, 49);
             this.lbY0Home.Text = "Home: OFF";
             // 
             // lblZ0
             // 
             this.lblZ0.AutoSize = false;
             this.lblZ0.Name = "lblZ0";
-            this.lblZ0.Size = new System.Drawing.Size(32, 21);
+            this.lblZ0.Size = new System.Drawing.Size(32, 49);
             this.lblZ0.Text = "Z:";
             // 
             // Z0Val
             // 
             this.Z0Val.AutoSize = false;
             this.Z0Val.Name = "Z0Val";
-            this.Z0Val.Size = new System.Drawing.Size(50, 21);
+            this.Z0Val.Size = new System.Drawing.Size(50, 49);
             this.Z0Val.Text = "0";
             this.Z0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -884,58 +884,58 @@
             // 
             this.lbZ1Home.AutoSize = false;
             this.lbZ1Home.Name = "lbZ1Home";
-            this.lbZ1Home.Size = new System.Drawing.Size(140, 21);
+            this.lbZ1Home.Size = new System.Drawing.Size(140, 49);
             this.lbZ1Home.Text = "Home: OFF";
             // 
             // toolStripStatusLabel2
             // 
             this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
-            this.toolStripStatusLabel2.Size = new System.Drawing.Size(16, 21);
+            this.toolStripStatusLabel2.Size = new System.Drawing.Size(16, 49);
             this.toolStripStatusLabel2.Text = "E:";
             // 
             // E0Val
             // 
             this.E0Val.AutoSize = false;
             this.E0Val.Name = "E0Val";
-            this.E0Val.Size = new System.Drawing.Size(100, 21);
+            this.E0Val.Size = new System.Drawing.Size(100, 49);
             this.E0Val.Text = "0";
             this.E0Val.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 21);
+            this.lblT0.Size = new System.Drawing.Size(17, 49);
             this.lblT0.Text = "T:";
             // 
             // T0Val
             // 
             this.T0Val.AutoSize = false;
             this.T0Val.Name = "T0Val";
-            this.T0Val.Size = new System.Drawing.Size(120, 21);
+            this.T0Val.Size = new System.Drawing.Size(120, 49);
             // 
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 21);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 49);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
             // 
             this.Touch0Val.AutoSize = false;
             this.Touch0Val.Name = "Touch0Val";
-            this.Touch0Val.Size = new System.Drawing.Size(80, 21);
+            this.Touch0Val.Size = new System.Drawing.Size(80, 49);
             // 
             // toolStripStatusLabel1
             // 
             this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
-            this.toolStripStatusLabel1.Size = new System.Drawing.Size(65, 21);
+            this.toolStripStatusLabel1.Size = new System.Drawing.Size(65, 49);
             this.toolStripStatusLabel1.Text = "Calibration";
             // 
             // lbCalVal
             // 
             this.lbCalVal.AutoSize = false;
             this.lbCalVal.Name = "lbCalVal";
-            this.lbCalVal.Size = new System.Drawing.Size(80, 21);
+            this.lbCalVal.Size = new System.Drawing.Size(80, 49);
             // 
             // btnAbort
             // 
@@ -1814,6 +1814,25 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // buildVolumeFanUpDown
+            // 
+            this.buildVolumeFanUpDown.Location = new System.Drawing.Point(10, 174);
+            this.buildVolumeFanUpDown.Maximum = new decimal(new int[] {
+            60,
+            0,
+            0,
+            0});
+            this.buildVolumeFanUpDown.Name = "buildVolumeFanUpDown";
+            this.buildVolumeFanUpDown.Size = new System.Drawing.Size(62, 20);
+            this.buildVolumeFanUpDown.TabIndex = 104;
+            // 
+            // partFanUpDown
+            // 
+            this.partFanUpDown.Location = new System.Drawing.Point(10, 127);
+            this.partFanUpDown.Name = "partFanUpDown";
+            this.partFanUpDown.Size = new System.Drawing.Size(62, 20);
+            this.partFanUpDown.TabIndex = 103;
             // 
             // btnSetBVFans
             // 
@@ -2871,30 +2890,11 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
-            // partFanUpDown
-            // 
-            this.partFanUpDown.Location = new System.Drawing.Point(10, 127);
-            this.partFanUpDown.Name = "partFanUpDown";
-            this.partFanUpDown.Size = new System.Drawing.Size(62, 20);
-            this.partFanUpDown.TabIndex = 103;
-            // 
-            // buildVolumeFanUpDown2
-            // 
-            this.buildVolumeFanUpDown.Location = new System.Drawing.Point(10, 174);
-            this.buildVolumeFanUpDown.Maximum = new decimal(new int[] {
-            60,
-            0,
-            0,
-            0});
-            this.buildVolumeFanUpDown.Name = "buildVolumeFanUpDown2";
-            this.buildVolumeFanUpDown.Size = new System.Drawing.Size(62, 20);
-            this.buildVolumeFanUpDown.TabIndex = 104;
-            // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1494, 603);
+            this.ClientSize = new System.Drawing.Size(1507, 733);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.LoopSwap);
             this.Controls.Add(this.groupBox11);
@@ -2981,6 +2981,8 @@
             this.tbCanister4.ResumeLayout(false);
             this.groupBox8.ResumeLayout(false);
             this.groupBox8.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.buildVolumeFanUpDown)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.partFanUpDown)).EndInit();
             this.tabControl1.ResumeLayout(false);
             this.tabPage2.ResumeLayout(false);
             this.tabPage2.PerformLayout();
@@ -3000,8 +3002,6 @@
             this.groupBox10.ResumeLayout(false);
             this.groupBox10.PerformLayout();
             this.groupBox11.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.partFanUpDown)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.buildVolumeFanUpDown)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 

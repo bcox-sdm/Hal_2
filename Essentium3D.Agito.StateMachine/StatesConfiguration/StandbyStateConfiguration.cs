@@ -9,10 +9,11 @@ using Essentium3D.Agito.StateMachine.Triggers;
 using Essentium3D.AgitoController;
 using Essentium3D.Framework.ModelLibrary.Printer.Client;
 using Essentium3D.Framework.ModelLibrary.Printer.Interface;
-using Essentium3D.HAL.Builder.Enumerations;
-using Essentium3D.HAL.Builder.Interfaces;
-using Essentium3D.HAL.Builder.Models;
-using Essentium3D.HAL.Builder.Settings;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Hse280.Models;
+using Essentium3D.Hse280.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
 
 using Stateless;
@@ -21,7 +22,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
     public class StandbyStateConfiguration : IStateConfiguration
     {
-        private static IHseBase _product;
+        private static IHse _product;
         private static StateMachine<MainState, MainTrigger> _machine;
         private static IIOBoardHandler _ioboard;
         private static PrintProcess _printProcess;
@@ -29,7 +30,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static double _prevBVTemp;
         private static Timer _bellowTimer;
 
-        public static void Configure(IHseBase routines, StateMachine<MainState, MainTrigger> machine, PrintProcess printProcess, IIOBoardHandler ioboard)
+        public static void Configure(IHse routines, StateMachine<MainState, MainTrigger> machine, PrintProcess printProcess, IIOBoardHandler ioboard)
         {
             _product = routines;
             _machine = machine;
@@ -77,7 +78,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 
             if (_product is IHse280)
             {
-                _bellowTimer = new Timer(BellowTimerTask, null, (_product.UserSettings as UserSettings280).BellowParkTimer ?? 30000, (_product.UserSettings as UserSettings280).BellowParkTimer ?? 30000);
+                _bellowTimer = new Timer(BellowTimerTask, null, (_product.UserSettings as UserSettings).BellowParkTimer ?? 30000, (_product.UserSettings as UserSettings).BellowParkTimer ?? 30000);
             }
 
             try
@@ -101,7 +102,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             _product.TopoEnable = TopoState.DisableHead;
             try
             {
-                foreach (IToolHeadHSE toolHead in _product.ToolHeads)
+                foreach (IToolhead toolHead in _product.ToolHeads)
                 {
                     toolHead.Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[(int)toolHead.ID]);
                 }

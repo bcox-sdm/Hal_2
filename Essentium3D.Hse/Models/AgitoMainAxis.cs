@@ -1,0 +1,39 @@
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain.Configuration;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
+
+namespace Essentium3D.Hse.Models
+{
+    public class AgitoMainAxis : Axis, IMainAxis
+    {
+        public AxisId ID { get; }
+        public IDigitalInput HomeSensor { get; }
+        public double HomePosition { get; set; }
+
+
+        /// <summary>
+        /// Creates an Agito main axis using the <see cref="AxisId"/> from the specified <see cref="AxisConfiguration"/>.
+        /// </summary>
+        /// <param name="configuration"></param>
+        /// <param name="axisMessenger"></param>
+        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger) : this(configuration, axisMessenger, configuration.CNCName.ParseEnum<AxisId>())
+        {
+
+        }
+
+        public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, AxisId axisId) : base(configuration, axisMessenger)
+        {
+            HomeSensor = new DigitalInput(this, configuration.HomeSensorInput);
+            HomePosition = configuration.HomePosition;
+            ID = axisId;
+        }
+
+        public void SetPosition(double position)
+        {
+            base.SetPosition(position);
+        }
+    }
+}
