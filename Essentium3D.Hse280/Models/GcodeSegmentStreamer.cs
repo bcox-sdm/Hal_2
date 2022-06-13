@@ -14,6 +14,8 @@ namespace Essentium3D.Hse280.Models
         public GcodeSegmentStreamer(string gcodeFileName, List<AgitoToolheadBase> toolheads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes, bool attachToPrint = false) : base(gcodeFileName, toolheads, cncParameters, bedParameters, codes, attachToPrint)
         {
             _converter = new AgitoConverter(toolheads, cncParameters, bedParameters, codes);
+            
+            CreateInitialPrintSegments();
         }
     }
 }

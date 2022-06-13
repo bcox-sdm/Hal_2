@@ -26,7 +26,6 @@ namespace Essentium3D.Hse.Models
         public AgitoConverterBase(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) // Update all instances of AgitoConverter to intake a Codes dictionary. Alexi
         {
             ToolHeads = toolHeads;
-            _conversionState.InitializeParameters(cncParameters, bedParameters);
             _codes = codes;  // Change the pass in to be all inclusive Codes dictionary. Alexi
         }
 

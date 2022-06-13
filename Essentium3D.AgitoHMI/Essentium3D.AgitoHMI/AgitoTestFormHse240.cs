@@ -23,6 +23,8 @@ using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Models;
+using Essentium3D.Hse240.Settings;
+
 namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormHse240 : Form
@@ -1333,10 +1335,10 @@ namespace Essentium3D.AgitoHMI
                 Logger.WriteLine($"{ex}");
             }
 
-            //(_product.ToolHeads[0].Settings as ToolHead240T0Settings).Save();
-            //(_product.ToolHeads[1].Settings as ToolHead240T1Settings).Save();
-            //(_product.UserSettings as UserSettings240).Save();
-            //(_product.CalibrationSettings as CalibrationSettings240).Save();
+            (_product.ToolHeads[0].Settings as ToolheadT0Settings).Save();
+            (_product.ToolHeads[1].Settings as ToolheadT1Settings).Save();
+            (_product.UserSettings).Save();
+            (_product.CalibrationSettings).Save();
 
             //string machineParamsPath = $"{HSEFilePaths240.ESSENTIUM_FOLDER}{HSEFilePaths240.CONFIG_FOLDER}{HSEFileNames240.CALIBRATION_PARAMS}";
             //File.WriteAllText(machineParamsPath, JsonConvert.SerializeObject(_product.CalibrationSettings, Formatting.Indented));

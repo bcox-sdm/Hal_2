@@ -3609,7 +3609,7 @@ namespace Essentium3D.Hse240.Models
             Register partFanDuty = new Register(Registers240.Controller101.PART_FAN_T0_DUTY);
             Register partFanEnable = new Register(Registers240.Controller101.PART_FAN_T0_ENABLE);
             Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
-            int group = (int)Heaters[2].PortId + 1;
+            int group = (int)Heaters[0].PortId + 1;
             controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
             controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
             controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);

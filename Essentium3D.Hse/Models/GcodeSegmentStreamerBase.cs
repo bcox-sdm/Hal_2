@@ -18,7 +18,7 @@ namespace Essentium3D.Hse.Models
         protected AgitoConverterBase _converter { get; set; }
         private StreamReader _fileStream { get; }
         private StreamWriter _debugStream { get; }
-        private List<CNCSegment> _segmentBuffer { get; }
+        private List<CNCSegment> _segmentBuffer;
         private Dictionary<int, Gnode.Gnode> _gnodeBuffer { get; }
         private readonly GnodeFactory _gnodeFactory;
         private readonly CncSettingsCommon _cncParameters;
@@ -73,6 +73,16 @@ namespace Essentium3D.Hse.Models
                 }
             }
 
+            File.Delete(fullFileName);
+
+            _debugStream = File.AppendText(fullFileName);
+        }
+
+        /// <summary>
+        /// Populates Segment Buffer with initial path segments and Extruder axis segments
+        /// </summary>
+        public void CreateInitialPrintSegments()
+        {
             _segmentBuffer = _converter.CreateInitialConfigurations();
             _segmentBuffer.AddRange(_converter.GetInitialESync());
 
@@ -80,10 +90,6 @@ namespace Essentium3D.Hse.Models
             {
                 _segmentToGcodeLine.Add(0);
             }
-
-            File.Delete(fullFileName);
-
-            _debugStream = File.AppendText(fullFileName);
         }
 
         public CNCSegment GetSegment()

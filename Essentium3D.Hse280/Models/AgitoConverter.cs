@@ -14,6 +14,7 @@ namespace Essentium3D.Hse280.Models
         public AgitoConverter(List<AgitoToolheadBase> toolHeads, CncSettingsCommon cncParameters, IBedSettings bedParameters, Dictionary<string, ICode> codes) : base(toolHeads, cncParameters, bedParameters, codes)
         {
             _conversionState = new ConversionState();
+            _conversionState.InitializeParameters(cncParameters, bedParameters);
         }
     }
 }
