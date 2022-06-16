@@ -157,7 +157,10 @@ namespace Essentium3D.Hse.Models
                                     double vs = motionGnodeA.StartVelocity;
                                     double ve = motionGnodeA.EndVelocity;
                                     double vf = motionGnodeA.Machine.Feedrate;
-                                    double currentVMax = Math.Sqrt(s * amax + (vs * vs + ve * ve) / 2.0);
+                                    double maxMachineV = motionGnodeA.Machine.CNC_XY_MaxSpeed;
+                                    double tConst = .06;  // Experimentally found that if constant speed is reached for .06 sec, thats enough of a brake to not current cap. 
+                                    double r = (maxMachineV * maxMachineV) / ((maxMachineV * maxMachineV) + maxMachineV * tConst * amax); // Ratio that will reduce the currentVMax to a value that we hit constant velocity at for tConst
+                                    double currentVMax = Math.Sqrt(s * (amax * r) + (vs * vs + ve * ve) / 2.0);
 
                                     //Check condition of Smooth Look-ahead, if true replace feedrate with new Vmax with virtual accel
                                     if (vf >= currentVMax)
@@ -168,6 +171,7 @@ namespace Essentium3D.Hse.Models
                                         //Check end velocity matches new speed
                                         motionA.EndVelocity = motionA.EndVelocity > motionA.Speed ? motionA.Speed : motionA.EndVelocity;
                                         motionGnodeA.EndVelocity = motionGnodeA.EndVelocity > motionGnodeA.Machine.Feedrate ? motionGnodeA.Machine.Feedrate : motionGnodeA.EndVelocity;
+                                        motionA.GcodeSource += $" ;SmA ";
                                     }
                                 }
                                 // Other Look-ahead functions
@@ -222,7 +226,12 @@ namespace Essentium3D.Hse.Models
                                     motionC.InvolvedAxes.Count == motionB.InvolvedAxes.Count)
                                 {
                                     Gnode.Gnode motionGnodeC = _gnodeBuffer[motionC.GcodeLine];
+                                    var tempEndVelB = motionGnodeB.EndVelocity;
                                     Utilities.SetCornerVelocity(motionGnodeB, motionGnodeC, VendorType.AGITO);
+                                    if (tempEndVelB < motionGnodeB.EndVelocity) // prevent wiping out adjusted end velocities
+                                    {
+                                        motionGnodeB.EndVelocity = tempEndVelB;
+                                    }
                                 }
 
                                 double decel = -_toolheads[0].X.ConvertToCounts(_cncParameters.PathDeceleration);
@@ -259,9 +268,16 @@ namespace Essentium3D.Hse.Models
                                         motionA.GcodeSource +=
                                             $" ;A old velocity: {motionA.EndVelocity} new velocity: {(int)vo}";
 
+                                        motionA.Parameters[motionA.Parameters.Count - 1] = (int)vo;
+
                                         motionA.EndVelocity = (int)vo;
                                         _gnodeBuffer[motionA.GcodeLine].EndVelocity =
                                             (float)_toolheads[0].Y.ConvertToUserUnits((int)vo);
+                                    }
+
+                                    if (Math.Abs(speedB - vo) < 1.0)
+                                    {
+                                        break;
                                     }
 
                                     // leave a note
@@ -274,7 +290,7 @@ namespace Essentium3D.Hse.Models
                                     {
                                         motionB.Parameters[motionB.Parameters.Count - 2] = (int)vo;
                                         _gnodeBuffer[motionB.GcodeLine].StartVelocity =
-                                            (float)_toolheads[0].Y.ConvertToUserUnits((int)vo);
+                                            (float)_toolheads[0].X.ConvertToUserUnits((int)vo);
                                     }
                                 }
                                 else
