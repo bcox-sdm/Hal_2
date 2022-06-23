@@ -51,7 +51,8 @@ namespace Essentium3D.Hse240.Models
             public string KP_H1 { get; } = "FUserParam[5]";  //From file: controller101.cnc_heater.pup2
             public string KD_H0 { get; } = "EUserParam[7]";  //From file: controller101.cnc_heater.pup2
             public string KP_H0 { get; } = "EUserParam[5]";  //From file: controller101.cnc_heater.pup2
-
+            public string MCODE_REQUEST_BV_HEATER3 { get; } = "AGenData[614]";
+            public string MCODE_SETPOINT_BV_HEATER3 { get; } = "AGenData[615]";
             // ---------------------- Swap Axis Registers -------------------------//
             public string T0_StartPrintMode { get; } = "GUserParam[1]";
             public string T0_StartTouchMode { get; } = "GUserParam[2]";

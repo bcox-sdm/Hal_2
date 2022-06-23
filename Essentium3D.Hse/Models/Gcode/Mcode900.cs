@@ -10,6 +10,8 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode900 : Mcode
     {
+        protected override bool Blocking { get; set; } = false;
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;
@@ -26,6 +28,8 @@ namespace Essentium3D.Hse.Models
                 result.Add(setKFactor.GetSegment());
             }
 
+            // Do NOT call base._convert() here because there is no way to only call the setpoint without defining a request register too.
+            // So we must fully override the _convert() method. 
             return result;
         }
     }

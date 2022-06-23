@@ -53,6 +53,7 @@ namespace Essentium3D.Hse240.Models
 
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
 
+
         public override double PrintProgress { get; }
 
         public virtual bool IsPrintPaused { get; set; }

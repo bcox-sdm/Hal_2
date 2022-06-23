@@ -1,21 +1,37 @@
-﻿namespace Essentium3D.Hse.Models
+﻿using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Domain;
+using System.Collections.Generic;
+
+namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Sets IR2 temp and waits until it reaches temp
     /// </summary>
-    public class Mcode192 : McodeRequestSetBlocking
+    public class Mcode192 : Mcode
     {
-        public Mcode192()
+        protected override bool Blocking { get; set; } = true;
+
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
+            List<CNCSegment> result;
+
+            #region Define Mcode registers and values
+            // Defines registers and mcode specific conversions to the setpoint value. 
+            // Segments will be generated in the base._convert() method using data stored in RequestSetpoint List. 
             var registers = new RegistersCommon101();
-            var gcu = new GCodeUtilities();
+            RequestSetParameters requestSetParameters = new RequestSetParameters();
 
-            // Define request register.
-            RequestReg = gcu.GetRegisterIntFromString(registers.MCODE_REQUEST_IR2);
+            requestSetParameters.CodeChar = 'S';
+            requestSetParameters.RequestRegister = new Register(registers.MCODE_REQUEST_BV_HEATER2);
+            requestSetParameters.RequestValue = 1;
+            requestSetParameters.SetpointRegister = new Register(registers.MCODE_REQUEST_BV_HEATER2);
+            requestSetParameters.SetpointValue = (int)node.Arguments[requestSetParameters.CodeChar].Value;
 
-            // Define a dictionary of arguments for this Mcode and their corresponding setpoint registers. 
-            SetPointReg.Add('S', gcu.GetRegisterIntFromString(registers.MCODE_SETPOINT_IR2));
+            RequestSetParameterList.Add(requestSetParameters);
+            #endregion
+
+            // Generates segments based on defined registers and values from above. 
+            return result = base._convert(node, toolHeads, conversionState);
         }
-
     }
 }

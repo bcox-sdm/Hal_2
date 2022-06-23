@@ -29,6 +29,8 @@ using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Settings;
+using Essentium3D.IOBoard.IOBoardLib;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -218,6 +220,7 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
         }
 
+
         /// <summary>
         /// Create gcodes
         /// </summary>
@@ -235,22 +238,12 @@ namespace Essentium3D.Hse240.Models
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
             // Create instances of machine specific mcode classes  
-            Mcode140 M140 = new Mcode140();
-            Mcode141 M141 = new Mcode141();
-            Mcode142 M142 = new Mcode142();
-            Mcode190 M190 = new Mcode190();
-            Mcode191 M191 = new Mcode191();
-            Mcode192 M192 = new Mcode192();
-            Mcode420 M420 = new Mcode420();
+            Mcode143 M143 = new Mcode143();
+            Mcode193 M193 = new Mcode193();
 
             // Add machine specific mcodes to dictionary
-            Codes.Add("M140", M140);
-            Codes.Add("M141", M141);
-            Codes.Add("M142", M142);
-            Codes.Add("M190", M190);
-            Codes.Add("M191", M191);
-            Codes.Add("M192", M192);
-            Codes.Add("M420", M420);
+            Codes.Add("M143", M143);
+            Codes.Add("M193", M193);
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
@@ -260,7 +253,12 @@ namespace Essentium3D.Hse240.Models
             Codes.Add("T0", T0);
             Codes.Add("T1", T1);
 
+
             // ----------- Peripheral Mcode register dictionary -----------// 
+            PeripheralMCode.Add(143, M143);
+            PeripheralMCode.Add(193, M193);
+
+            #region DEPRICATED Delete this
             // Create the class structures to store registers
             PeripheralRegister M140Reg = new PeripheralRegister();
             PeripheralRegister M141Reg = new PeripheralRegister();
@@ -270,18 +268,18 @@ namespace Essentium3D.Hse240.Models
             PeripheralRegister M192Reg = new PeripheralRegister();
 
             // Store request and set registers. 
-            M140Reg.requestReg = M140.RequestReg;
-            M140Reg.setPointReg = M140.SetPointReg;
-            M141Reg.requestReg = M141.RequestReg;
-            M141Reg.setPointReg = M141.SetPointReg;
-            M142Reg.requestReg = M142.RequestReg;
-            M142Reg.setPointReg = M142.SetPointReg;
-            M190Reg.requestReg = M190.RequestReg;
-            M190Reg.setPointReg = M190.SetPointReg;
-            M191Reg.requestReg = M191.RequestReg;
-            M191Reg.setPointReg = M191.SetPointReg;
-            M192Reg.requestReg = M192.RequestReg;
-            M192Reg.setPointReg = M192.SetPointReg;
+            //M140Reg.requestReg = M140.RequestReg;
+            //M140Reg.setPointReg = M140.SetpointReg;
+            //M141Reg.requestReg = M141.RequestReg;
+            //M141Reg.setPointReg = M141.SetpointReg;
+            //M142Reg.requestReg = M142.RequestReg;
+            //M142Reg.setPointReg = M142.SetpointReg;
+            //M190Reg.requestReg = M190.RequestReg;
+            //M190Reg.setPointReg = M190.SetpointReg;
+            //M191Reg.requestReg = M191.RequestReg;
+            //M191Reg.setPointReg = M191.SetpointReg;
+            //M192Reg.requestReg = M192.RequestReg;
+            //M192Reg.setPointReg = M192.SetpointReg;
 
             // Add registers to dictionary
             PeripheralMcodeRegisters.Add(140, M140Reg);
@@ -290,6 +288,7 @@ namespace Essentium3D.Hse240.Models
             PeripheralMcodeRegisters.Add(190, M190Reg);
             PeripheralMcodeRegisters.Add(191, M191Reg);
             PeripheralMcodeRegisters.Add(192, M192Reg);
+            #endregion
         }
 
         public override void CreateToolHead()
@@ -2460,8 +2459,11 @@ namespace Essentium3D.Hse240.Models
 
         #region Other
 
+
+
         public override void CreateStatus()
         {
+
             base.CreateStatus();
 
             // Add all product specific Status
@@ -2475,8 +2477,88 @@ namespace Essentium3D.Hse240.Models
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
+
         }
 
+        protected override void CheckPeripheralMcodeStatus()
+        {
+            base.CheckPeripheralMcodeStatus();
+            if (_statusMonitor != null)
+            {
+                IOBoardDevice ioBoard = new IOBoardDevice();
+
+                foreach(var mCode in PeripheralMCode)
+                {
+                    // Check if any request flags have been written
+                    if(mCode.Value.RequestMonitor.Value)
+                    {
+                        ushort mcodeSetpoint = (ushort)PeripheralMCode[mCode.Key].SetpointMonitor.Value;
+                        var mCodeSArgumentRequestRegister = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => x.CodeChar == 'S').RequestRegister.ToString();
+
+                        if (mCode.Key == 140 || mCode.Key == 141 || mCode.Key == 142)
+                        {
+                            HeaterChannel heaterChannel = HeaterChannel.InnerBed;
+
+                            if (mCode.Key == 140)
+                                heaterChannel = HeaterChannel.InnerBed;
+                            else if (mCode.Key == 141)
+                                heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
+                            else if (mCode.Key == 142)
+                                heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
+                            else if (mCode.Key == 143)
+                                heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
+
+                            // Set heaterChannel to requested temp through IO board. 
+                            ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+
+                            // Write the request register flag back to 0. 
+                            Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                        }
+                        if (mCode.Key == 190 || mCode.Key == 191 || mCode.Key == 192)
+                        {
+                            double maxDeviationFromSetTemp = 2;
+                            HeaterChannel heaterChannel = HeaterChannel.InnerBed;
+
+                            if (mCode.Key == 190)
+                                heaterChannel = HeaterChannel.InnerBed;
+                            else if (mCode.Key == 191)
+                                heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
+                            else if (mCode.Key == 192)
+                                heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
+                            else if (mCode.Key == 193)
+                                heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
+
+                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                            // else, write setpoint to heater channel through IO board. 
+                            if (Math.Abs(ioBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            {
+                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
+                            else
+                            {
+                                ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                            }
+                        }
+                    }
+                }
+
+                // Build Volume Fans
+                var buildVolumeRtd1 = ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
+                var buildVolumeRtd2 = ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
+                var buildVolumeRtd3 = ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
+                var minTempForBvFans = 40; // [deg C]
+
+                // If build volume is greater than minTempForBvFans, turn on build volume fans, else turn them off. 
+                if (buildVolumeRtd1 > minTempForBvFans || buildVolumeRtd2 > minTempForBvFans || buildVolumeRtd3 > minTempForBvFans)
+                {
+                    SetBuildVolumeBlowerFans(50);
+                }
+                else
+                {
+                    SetBuildVolumeBlowerFans(0);  // This is going to override the manual build volume set from the AgitoHMI!! 
+                }
+            }
+        }
         public override dynamic GetStatus()
         {
             var statusToolHead = ToolHeadStatusList[ActiveToolHeadId];
@@ -3539,8 +3621,15 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        /// <summary>
+        /// Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
+        /// </summary>
+        /// <param name="dutyCycle"></param>
         public void SetBuildVolumeBlowerFans(int dutyCycle)
         {
+            if(dutyCycle > 60)
+                dutyCycle = 60;
+
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, true, 1);
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower2, true, 1);
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, dutyCycle, 1);
@@ -3766,6 +3855,31 @@ namespace Essentium3D.Hse240.Models
 
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
+
+            foreach (var mCode in PeripheralMCode)
+            {
+                PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestReg.ToString(), x => x != 0); //$"AGenData[{PeripheralMcodeRegisters[140].requestReg}]"
+                _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
+            }
+
+            // I would include this in the foreach above but I am worried someone will add a peripheral mcode with a different conversion, rather than milliCelcius --> Cecius
+            PeripheralMCode[140].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[140].SetpointReg['S'].ToString(), x => x / 1000.0);
+            PeripheralMCode[141].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[141].SetpointReg['S'].ToString(), x => x / 1000.0);
+            PeripheralMCode[142].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[142].SetpointReg['S'].ToString(), x => x / 1000.0);
+            PeripheralMCode[143].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[143].SetpointReg['S'].ToString(), x => x / 1000.0);
+            PeripheralMCode[190].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[190].SetpointReg['S'].ToString(), x => x / 1000.0);
+            PeripheralMCode[191].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[191].SetpointReg['S'].ToString(), x => x / 1000.0);
+            PeripheralMCode[192].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[192].SetpointReg['S'].ToString(), x => x / 1000.0);
+            PeripheralMCode[193].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[193].SetpointReg['S'].ToString(), x => x / 1000.0);
+
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[140].SetpointMonitor);
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[141].SetpointMonitor);
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[142].SetpointMonitor);
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[143].SetpointMonitor);
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[190].SetpointMonitor);
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[191].SetpointMonitor);
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[192].SetpointMonitor);
+            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[193].SetpointMonitor);
         }
 
         #endregion Private

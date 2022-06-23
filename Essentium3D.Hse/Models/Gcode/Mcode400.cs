@@ -9,6 +9,8 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode400 : Mcode
     {
+        protected override bool Blocking { get; set; } = true;
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;
@@ -20,23 +22,17 @@ namespace Essentium3D.Hse.Models
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
+                RequestSetParameters requestSetParameters = new RequestSetParameters();
+                
                 AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
-                Register registerExtRatio = eAxis.CncRatio;
-                Register registerExtTarget = eAxis.CncTarget;
-                Register registerMotionMode = eAxis.CncMotionMode;
-                Register registerExtSpeed = eAxis.CncSpeed;
 
-                // Delete this once you have the implementation on UP side as well. - Alexi
-
-                // Add Wait for command to post Commands List (Buffer Motion Commands first and later wait for both)
-                CNCSegment waitExtruder = CNCSegmentTypes.Get_T12_WaitUsingArray(registerExtTarget.ArrayType,
-                            registerMotionMode.Index,
-                            TriggerType.EqualTo,
-                            (int)ExtruderMotionModeType.STANDBY,
-                            cncAxisId: registerExtTarget.PortId);
-                result.Add(waitExtruder);
+                // Only set the Request register and value because this is a pure blocking mcode with no setpoint arguments.
+                requestSetParameters.RequestRegister = eAxis.CncMotionMode;
+                requestSetParameters.RequestValue = (int)ExtruderMotionModeType.STANDBY;
             }
 
+            // Do NOT call base._convert() here because we only want to generate the wating segment (not the request/set segments),
+            // which will happen when the Convert() method is called from the mcode class. 
             return result;
         }
     }

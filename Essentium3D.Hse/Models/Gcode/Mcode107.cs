@@ -7,26 +7,44 @@ using System.Collections.Generic;
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
-    /// Turn off one of the fans. If no fan index is given, the print cooling fan.
+    /// Turn off the part fans.
     /// </summary>
     public class Mcode107 : Mcode
     {
+        protected override bool Blocking { get; set; } = false;
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
+            #region Define Mcode registers and values
+            // Defines registers and mcode specific conversions to the setpoint value. 
+            // Segments will be generated in the base._convert() method using data stored in RequestSetpoint List.
             var cs = conversionState as ConversionStateBase;
             GCodeUtilities gcu = new GCodeUtilities();
-            List<CNCSegment> result = new List<CNCSegment>();
+            List<CNCSegment> result;
             List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 SlowPWM partFan = (SlowPWM)toolHead.PartFan;
-                Register regEnable = partFan.getRegEnable();
 
-                T9WriteToArray enableFan = new T9WriteToArray(regEnable.ArrayType, regEnable.Index, (int)ON_OFF.OFF, regEnable.PortId);
-                result.Add(enableFan.GetSegment());
+                RequestSetParameters requestSetParameters = new RequestSetParameters();
+
+                requestSetParameters.CodeChar = 'S';
+                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.RequestRegister = partFan.getRegEnable();
+                requestSetParameters.RequestValue = 1;
+                requestSetParameters.SetpointRegister = partFan.getRegDutyCycle();
+                requestSetParameters.SetpointValue = (int)ON_OFF.OFF;
+
+                RequestSetParameterList.Add(requestSetParameters);
             }
+            #endregion
+
+            // Generates segments based on defined registers and values from above. 
+            result = base._convert(node, toolHeads, conversionState);
+
             return result;
+            
         }
     }
 }
