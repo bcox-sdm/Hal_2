@@ -246,8 +246,8 @@ namespace Essentium3D.Hse.Models
                 CreateCncAxes();
                 CreatePeripherals();
                 CreateToolHead();
-                CreateStatus();
                 CreateGcodes();
+                CreateStatus();
             }
             catch (Exception ex)
             {

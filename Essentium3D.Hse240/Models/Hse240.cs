@@ -70,6 +70,8 @@ namespace Essentium3D.Hse240.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
+        private IOBoardDevice _ioBoard = new IOBoardDevice();
+
 
         #endregion Members
 
@@ -377,6 +379,7 @@ namespace Essentium3D.Hse240.Models
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
 
             StartListening(); // Kick off thread to listen to the clear core for UDP packets
+            InitializeIOBoard();
         }
 
         public override void CreateParameters()
@@ -2473,7 +2476,7 @@ namespace Essentium3D.Hse240.Models
             //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
             //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
 
-            CreatePeripheralStatus(); // I think we need this but it added more errors so I didnt put it in. -AlexiE
+            CreatePeripheralStatus(); 
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
@@ -2485,8 +2488,7 @@ namespace Essentium3D.Hse240.Models
             base.CheckPeripheralMcodeStatus();
             if (_statusMonitor != null)
             {
-                IOBoardDevice ioBoard = new IOBoardDevice();
-
+                
                 foreach(var mCode in PeripheralMCode)
                 {
                     // Check if any request flags have been written
@@ -2509,7 +2511,7 @@ namespace Essentium3D.Hse240.Models
                                 heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
 
                             // Set heaterChannel to requested temp through IO board. 
-                            ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                            _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
 
                             // Write the request register flag back to 0. 
                             Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
@@ -2530,22 +2532,22 @@ namespace Essentium3D.Hse240.Models
 
                             // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
                             // else, write setpoint to heater channel through IO board. 
-                            if (Math.Abs(ioBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            if (Math.Abs(_ioBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
                             {
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
                             else
                             {
-                                ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                                _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
                             }
                         }
                     }
                 }
 
                 // Build Volume Fans
-                var buildVolumeRtd1 = ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
-                var buildVolumeRtd2 = ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
-                var buildVolumeRtd3 = ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
+                var buildVolumeRtd1 = _ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
+                var buildVolumeRtd2 = _ioBoard.GetHeaterTemperature(HeaterChannel.IR1);
+                var buildVolumeRtd3 = _ioBoard.GetHeaterTemperature(HeaterChannel.IR2);
                 var minTempForBvFans = 40; // [deg C]
 
                 // If build volume is greater than minTempForBvFans, turn on build volume fans, else turn them off. 
@@ -3537,6 +3539,19 @@ namespace Essentium3D.Hse240.Models
             }
         }
 
+        public void InitializeIOBoard()
+        {
+            if (!_ioBoard.IsConnected())
+            {
+                var success = _ioBoard.AutoConnect();
+
+                if(!success)
+                {
+                    throw new Exception("Could not connect to IOBoard. Check connection");
+                }
+            }
+            
+        }
         public void InitializeFanAndLights()
         {
             if (!SerialFanLightsDevice.IsConnected())
@@ -3848,7 +3863,7 @@ namespace Essentium3D.Hse240.Models
             return axis;
         }
 
-        private void CreatePeripheralStatus()
+        protected override void CreatePeripheralStatus()
         {
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
@@ -3856,38 +3871,47 @@ namespace Essentium3D.Hse240.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-            // List of Mcode with the same conversion, used as protection for the foreach loop below against mcodes with different conversions. 
-            List<int> monitorsWithSameConversion = new List<int>()
-            {
-                140,
-                141,
-                142,
-                143,
-                190,
-                191,
-                192,
-                193
-            };
+            //// List of Mcode with the same conversion, used as protection for the foreach loop below against mcodes with different conversions. 
+            //List<int> monitorsWithSameConversion = new List<int>()
+            //{
+            //    140,
+            //    141,
+            //    142,
+            //    143,
+            //    190,
+            //    191,
+            //    192,
+            //    193
+            //};
 
+            //foreach (var mCode in PeripheralMCode)
+            //{
+            //    // Check mcode is in list that has same conversion, otherwise it cannot be done in this foreach
+            //    if(monitorsWithSameConversion.Contains(mCode.Key))
+            //    {
+            //        // Only get the registers in the MCode that belong to the S argument and the T0 head (which is default if there is no head). 
+            //        var requestRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).RequestRegister.ToString();
+            //        PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterT0CodeS, x => x != 0);
+            //        _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
+
+            //        var setpointRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).SetpointRegister.ToString();
+            //        PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointRegisterT0CodeS, x => x / 1000.0);
+            //        _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
+            //    }
+            //    else
+            //    {
+            //        throw new Exception("PeripheralMCode contains an mcode that was not added to the monitorsWithSameConversion." +
+            //            "If it has the same conversion (divide by 1000), add it to the list. Otherwise create a new foreach loop with your new converion.");
+            //    }
+            //}
             foreach (var mCode in PeripheralMCode)
             {
-                // Check mcode is in list that has same conversion, otherwise it cannot be done in this foreach
-                if(monitorsWithSameConversion.Contains(mCode.Key))
-                {
-                    // Only get the registers in the MCode that belong to the S argument and the T0 head (which is default if there is no head). 
-                    var requestRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).RequestRegister.ToString();
-                    PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterT0CodeS, x => x != 0);
-                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
+                PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestRegister.ToString(), x => x != 0);
+                _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
 
-                    var setpointRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).SetpointRegister.ToString();
-                    PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointRegisterT0CodeS, x => x / 1000.0);
-                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
-                }
-                else
-                {
-                    throw new Exception("PeripheralMCode contains an mcode that was not added to the monitorsWithSameConversion." +
-                        "If it has the same conversion (divide by 1000), add it to the list. Otherwise create a new foreach loop with your new converion.");
-                }
+                PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[mCode.Key].SetpointRegister.ToString(), x => x / 1000.0);
+                _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
+
             }
         }
 

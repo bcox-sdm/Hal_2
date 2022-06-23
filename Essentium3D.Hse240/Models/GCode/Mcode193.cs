@@ -11,11 +11,19 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode193 : Mcode
     {
+        readonly Registers registers = new Registers();
+
         protected override bool Blocking { get; set; } = true;
 
+        public Mcode193()
+        {
+            RequestRegister = new Register(registers.Controller101.MCODE_REQUEST_BV_HEATER3);
+            SetpointRegister = new Register(registers.Controller101.MCODE_REQUEST_BV_HEATER3);
+        }
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result;
+            RequestSetParameterList.Clear();  // Clear elements otherwise you will stack your new commands on the ones from the last call to the mcode. 
 
             #region Define Mcode registers and values
             // Defines registers and mcode specific conversions to the setpoint value. 

@@ -39,8 +39,8 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             GCodeUtilities gcu = new GCodeUtilities();
             List<CNCSegment> result = new List<CNCSegment>();
-
             List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+            RequestSetParameterList.Clear();  // Clear elements otherwise you will stack your new commands on the ones from the last call to the mcode. 
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {

@@ -214,6 +214,7 @@ namespace Essentium3D.Hse.Models
         {
 
         }
+        protected abstract void CreatePeripheralStatus();
         public override void CreateStatus()
         {
             // Load Configuration 

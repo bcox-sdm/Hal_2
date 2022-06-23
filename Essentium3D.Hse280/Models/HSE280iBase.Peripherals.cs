@@ -26,7 +26,7 @@ namespace Essentium3D.Hse280.Models
 
         public ISyncAxesAlarms SyncAxesAlarms { get; set; }
 
-        public void CreatePeripheralStatus()
+        protected override void CreatePeripheralStatus()
         {
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
