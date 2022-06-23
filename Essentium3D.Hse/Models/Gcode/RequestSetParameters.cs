@@ -10,7 +10,7 @@ namespace Essentium3D.Hse.Models
 {
     public class RequestSetParameters
     {
-        public ToolHeadId ToolheadId { get; set; }
+        public ToolHeadId ToolheadId { get; set; } = ToolHeadId.T0;
         public char CodeChar { get; set; }
         public Register RequestRegister { get; set; }
         public int RequestValue { get; set; }

@@ -11,23 +11,21 @@ namespace Essentium3D.Hse.Models
     public abstract class Mcode : ICode
     {
         #region Members
-        private int _blockingRegister = -999;
-        private TriggerType _blockingTrigger = TriggerType.EqualTo;
-        private int _blockingValue = 0;
+
         #endregion
 
         #region Properties
         protected abstract bool Blocking { get; set; }
         public IStatusItem<bool> RequestMonitor { get; set; }  // This can be used for peripheral Mcodes
         public IStatusItem<double> SetpointMonitor { get; set; }  // This can be used for peripheral Mcodes
+
+        // Need to figure out how to set these for Mcodes with multiple request/set?
+        //public List<Register> RequestRegisters { get; set; }
+        //public List<Register> SetpointRegisters { get; set; }
+
         public Register RequestReg { get; protected set; } = null; // This can be used for peripheral Mcodes
-        protected Dictionary<ToolHeadId, Register> RegisterRequestList { get; set; }
-        protected Dictionary<ToolHeadId, Register> RegisterSetpointList { get; set;}
-        protected Dictionary<ToolHeadId, int> ValueSetpointList { get; set; }
-
         public Dictionary<char, Register> SetpointReg { get; protected set; } = new Dictionary<char, Register>(); // This can be used for peripheral Mcodes
-
-        //public Dictionary<char, RequestSetInfo> RequestSetpoint { get; set; }
+        
         public List<RequestSetParameters> RequestSetParameterList { get; set; }
 
         #endregion
@@ -46,7 +44,7 @@ namespace Essentium3D.Hse.Models
             List<CNCSegment> result = new List<CNCSegment>();
 
             // Generate segments based on set request data applied in specific mcode.
-            if (RegisterRequestList.Count > 0 && RegisterSetpointList.Count > 0) 
+            if (RequestSetParameterList.Count > 0) 
             {
                 foreach (var requestSetPoint in RequestSetParameterList)
                 {
@@ -77,9 +75,15 @@ namespace Essentium3D.Hse.Models
             // Adds the waiting register if it is a blocking mcode. 
             if(Blocking)
             {
-                _blockingRegister = RequestReg.Index;
-                CNCSegment startCncWaitSegment = CNCSegmentTypes.Get_T12_WaitUsingArray(ArrayType.GenData, _blockingRegister, _blockingTrigger, _blockingValue);
-                result.Add(startCncWaitSegment);
+                foreach (var requestSetPoint in RequestSetParameterList)
+                {
+                    TriggerType _blockingTrigger = TriggerType.EqualTo;
+                    int _blockingValue = 0;
+                    int _blockingRegister = requestSetPoint.SetpointRegister.Index;
+
+                    CNCSegment startCncWaitSegment = CNCSegmentTypes.Get_T12_WaitUsingArray(ArrayType.GenData, _blockingRegister, _blockingTrigger, _blockingValue);
+                    result.Add(startCncWaitSegment);
+                }
             }
 
             return result;

@@ -3856,30 +3856,39 @@ namespace Essentium3D.Hse240.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
+            // List of Mcode with the same conversion, used as protection for the foreach loop below against mcodes with different conversions. 
+            List<int> monitorsWithSameConversion = new List<int>()
+            {
+                140,
+                141,
+                142,
+                143,
+                190,
+                191,
+                192,
+                193
+            };
+
             foreach (var mCode in PeripheralMCode)
             {
-                PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestReg.ToString(), x => x != 0); //$"AGenData[{PeripheralMcodeRegisters[140].requestReg}]"
-                _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
+                // Check mcode is in list that has same conversion, otherwise it cannot be done in this foreach
+                if(monitorsWithSameConversion.Contains(mCode.Key))
+                {
+                    // Only get the registers in the MCode that belong to the S argument and the T0 head (which is default if there is no head). 
+                    var requestRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).RequestRegister.ToString();
+                    PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterT0CodeS, x => x != 0);
+                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
+
+                    var setpointRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).SetpointRegister.ToString();
+                    PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointRegisterT0CodeS, x => x / 1000.0);
+                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
+                }
+                else
+                {
+                    throw new Exception("PeripheralMCode contains an mcode that was not added to the monitorsWithSameConversion." +
+                        "If it has the same conversion (divide by 1000), add it to the list. Otherwise create a new foreach loop with your new converion.");
+                }
             }
-
-            // I would include this in the foreach above but I am worried someone will add a peripheral mcode with a different conversion, rather than milliCelcius --> Cecius
-            PeripheralMCode[140].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[140].SetpointReg['S'].ToString(), x => x / 1000.0);
-            PeripheralMCode[141].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[141].SetpointReg['S'].ToString(), x => x / 1000.0);
-            PeripheralMCode[142].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[142].SetpointReg['S'].ToString(), x => x / 1000.0);
-            PeripheralMCode[143].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[143].SetpointReg['S'].ToString(), x => x / 1000.0);
-            PeripheralMCode[190].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[190].SetpointReg['S'].ToString(), x => x / 1000.0);
-            PeripheralMCode[191].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[191].SetpointReg['S'].ToString(), x => x / 1000.0);
-            PeripheralMCode[192].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[192].SetpointReg['S'].ToString(), x => x / 1000.0);
-            PeripheralMCode[193].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[193].SetpointReg['S'].ToString(), x => x / 1000.0);
-
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[140].SetpointMonitor);
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[141].SetpointMonitor);
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[142].SetpointMonitor);
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[143].SetpointMonitor);
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[190].SetpointMonitor);
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[191].SetpointMonitor);
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[192].SetpointMonitor);
-            _statusMonitor.agitoStatusItems.Add(PeripheralMCode[193].SetpointMonitor);
         }
 
         #endregion Private
