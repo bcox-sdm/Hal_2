@@ -1904,12 +1904,12 @@ namespace Essentium3D.Hse240.Models
 
         public (double, double) TriggerDistanceCalibration((double, double, double) startCord, double minZ = -1, int toolHead = -1)
         {
+            #region Setup
+
             _mre.Set();
 
             (double startX, double startY, double startZ) = startCord;
-
             CalibrationMinZ = startZ + minZ;
-
             AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
 
             // Move Z to safe distance.
@@ -1922,6 +1922,9 @@ namespace Essentium3D.Hse240.Models
                     return (double.NaN, double.NaN);
             }
 
+            #endregion Setup
+
+            #region CalTouch Print Mode
             // Set current tool head to print mode. 
             Console.WriteLine($"Set tool to PRINT MODE");
             SetToolhead(currentToolhead.ID, ToolheadMode.PRINT_MODE);
@@ -1997,7 +2000,9 @@ namespace Essentium3D.Hse240.Models
                     return (double.NaN, double.NaN);
             }
 
-            //_currentToolhead.TriggerDistance = 0;
+            #endregion CalTouch Print Mode
+
+            #region StartTouch Touch Mode
 
             // Set current tool head to touch mode.
             Console.WriteLine($"Set tool to TOUCH MODE");
@@ -2013,7 +2018,9 @@ namespace Essentium3D.Hse240.Models
                     return (double.NaN, double.NaN);
             }
 
-            if (ActiveToolHeadTrigger)
+            var TriggerIsActive = SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.Get();
+
+            if (TriggerIsActive)
             {
                 Logger.WriteLine("Sensor is already pressed please check the system");
                 return (double.NaN, double.NaN);
@@ -2025,11 +2032,11 @@ namespace Essentium3D.Hse240.Models
             Console.WriteLine("Probing");
 
             // Wait for routine to finish.
-            while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
+            while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
             {
                 if (_mre.WaitOne(100) == false)
                     return (double.NaN, double.NaN);
-                Logger.WriteLine($"Sensor Value: {ActiveToolHeadTrigger}");
+                Logger.WriteLine($"Sensor Value: {TriggerIsActive}");
             }
 
             if (_mre.WaitOne(100) == false)
@@ -2054,9 +2061,9 @@ namespace Essentium3D.Hse240.Models
                     return (double.NaN, double.NaN);
             }
 
-            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {calSample - touchCalSample:F3}");
+            #endregion StartTouch Touch Mode
 
-            // Save results.
+            Console.WriteLine($"Trigger Distance Calibration Done: {calSample:F3} - {touchCalSample:F3} = {calSample - touchCalSample:F3}");
             return (calSample, calSample - touchCalSample);
         }
 
