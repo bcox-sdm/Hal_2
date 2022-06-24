@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +17,8 @@ namespace Essentium3D.Hse.Models
         public int RequestValue { get; set; }
         public Register SetpointRegister { get; set; }
         public int SetpointValue { get; set; }
+        public IStatusItem<bool> RequestMonitor { get; set; } 
+        public IStatusItem<double> SetpointMonitor { get; set; }
     }
 
 }

@@ -100,7 +100,7 @@ namespace Essentium3D.Hse.Models
             // ------- Create Mcodes --------------//
             // Create insances of base mcode classes
             var M104 = new Mcode104();
-            var M106 = new Mcode106();
+            var M106 = new Mcode106(_toolHeads);
             var M107 = new Mcode107();
             var M109 = new Mcode109();
             var M140 = new Mcode140();
@@ -130,6 +130,8 @@ namespace Essentium3D.Hse.Models
             Codes.Add("M900", M900);
 
             // Add common peripheral codes here. 
+            PeripheralMCode.Add(106, M106);
+            PeripheralMCode.Add(107, M107);
             PeripheralMCode.Add(140, M140);
             PeripheralMCode.Add(141, M141);
             PeripheralMCode.Add(142, M142);

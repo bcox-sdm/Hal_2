@@ -31,6 +31,7 @@ using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -2541,6 +2542,18 @@ namespace Essentium3D.Hse240.Models
                                 _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
                             }
                         }
+                        if (mCode.Key == 106)
+                        {
+                            SetBuildVolumeBlowerFans(mcodeSetpoint);
+
+                            Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                        }
+                        if(mCode.Key == 107)
+                        {
+                            SetBuildVolumeBlowerFans(0);
+
+                            Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                        }
                     }
                 }
 
@@ -3871,48 +3884,69 @@ namespace Essentium3D.Hse240.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-            //// List of Mcode with the same conversion, used as protection for the foreach loop below against mcodes with different conversions. 
-            //List<int> monitorsWithSameConversion = new List<int>()
-            //{
-            //    140,
-            //    141,
-            //    142,
-            //    143,
-            //    190,
-            //    191,
-            //    192,
-            //    193
-            //};
+            
+            List<int> monitorsWithSameConversion = new List<int>()
+            {
+                140,
+                141,
+                142,
+                143,
+                190,
+                191,
+                192,
+                193
+            };
 
-            //foreach (var mCode in PeripheralMCode)
-            //{
-            //    // Check mcode is in list that has same conversion, otherwise it cannot be done in this foreach
-            //    if(monitorsWithSameConversion.Contains(mCode.Key))
-            //    {
-            //        // Only get the registers in the MCode that belong to the S argument and the T0 head (which is default if there is no head). 
-            //        var requestRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).RequestRegister.ToString();
-            //        PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterT0CodeS, x => x != 0);
-            //        _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
-
-            //        var setpointRegisterT0CodeS = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => (x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0)).SetpointRegister.ToString();
-            //        PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointRegisterT0CodeS, x => x / 1000.0);
-            //        _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
-            //    }
-            //    else
-            //    {
-            //        throw new Exception("PeripheralMCode contains an mcode that was not added to the monitorsWithSameConversion." +
-            //            "If it has the same conversion (divide by 1000), add it to the list. Otherwise create a new foreach loop with your new converion.");
-            //    }
-            //}
+            // List of Mcode with the same conversion. 
             foreach (var mCode in PeripheralMCode)
             {
-                PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestRegister.ToString(), x => x != 0);
-                _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
+                if (monitorsWithSameConversion.Contains(mCode.Key))
+                {
+                    PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestRegister.ToString(), x => x != 0);
+                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
 
-                PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[mCode.Key].SetpointRegister.ToString(), x => x / 1000.0);
-                _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
-
+                    PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[mCode.Key].SetpointRegister.ToString(), x => x / 1000.0);
+                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
+                }
             }
+
+            // !!! FIGURE OUT HOW TO FOREACH THIS WHOLE THING !!!
+            // Manually add Mcodes with different conversions from divide by 1000. 
+            // Add M106 S T0 part fan command to monitor.
+            IStatusItem<bool> m106RequestMonitorSargT0 =  PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
+            m106RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
+            _statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT0);
+
+            IStatusItem<double> m106SetpointtMonitorSargT0 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
+            m106SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x ); // Command is already converted into percent on mcode106 class 
+            _statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT0);
+
+            // Add M106 S T1 part fan command to monitor.
+            IStatusItem<bool> m106RequestMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
+            m106RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
+            _statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT1);
+
+            IStatusItem<double> m106SetpointtMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
+            m106SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
+            _statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT1);
+
+            // Add M107 T0 part fan Off command to monitor.
+            IStatusItem<bool> m107RequestMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
+            m107RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
+            _statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT0);
+
+            IStatusItem<double> m107SetpointtMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
+            m107SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
+            _statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT0);
+
+            // Add M107 T1 part fan Off command to monitor.
+            IStatusItem<bool> m107RequestMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
+            m107RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
+            _statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT1);
+
+            IStatusItem<double> m107SetpointtMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
+            m107SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
+            _statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT1);
         }
 
         #endregion Private

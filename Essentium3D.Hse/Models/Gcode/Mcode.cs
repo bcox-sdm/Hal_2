@@ -16,8 +16,8 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
         protected abstract bool Blocking { get; set; }
-        public IStatusItem<bool> RequestMonitor { get; set; }  // This can be used for peripheral Mcodes
-        public IStatusItem<double> SetpointMonitor { get; set; }  // This can be used for peripheral Mcodes
+        //public IStatusItem<bool> RequestMonitor { get; set; }  // This can be used for peripheral Mcodes
+        //public IStatusItem<double> SetpointMonitor { get; set; }  // This can be used for peripheral Mcodes
         public Register RequestRegister { get; set; }  // May want to make this into list to iterate over if peripheral Mcode has multiple request/sets.
         public Register SetpointRegister { get; set; } // May want to make this into list to iterate over if peripheral Mcode has multiple request/sets.        
         public List<RequestSetParameters> RequestSetParameterList { get; set; } = new List<RequestSetParameters>();
