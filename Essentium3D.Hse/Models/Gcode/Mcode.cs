@@ -81,5 +81,10 @@ namespace Essentium3D.Hse.Models
 
             return result;
         }
+
+        public RequestSetParameters ArgumentsRequestSetParams(char arg, ToolHeadId toolHeadId = ToolHeadId.T0)
+        {
+            return RequestSetParameterList.Find(x => x.CodeChar == arg && x.ToolheadId == toolHeadId);
+        }
     }
 }

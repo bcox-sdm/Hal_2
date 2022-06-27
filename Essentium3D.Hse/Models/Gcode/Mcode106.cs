@@ -37,10 +37,8 @@ namespace Essentium3D.Hse.Models
 
                 RequestSetParameterList.Add(requestSetParameters);
             }
-
-            RequestRegister = new Register(registers.MCODE_REQUEST_BED);
-            SetpointRegister = new Register(registers.MCODE_SETPOINT_BED);
         }
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             #region Define Mcode registers and values
@@ -54,8 +52,8 @@ namespace Essentium3D.Hse.Models
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == toolHead.ID).RequestValue = 1;
-                RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == toolHead.ID).SetpointValue = node.Machine.FanSpeed * 100 / 255; ;
+                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
+                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = node.Machine.FanSpeed * 100 / 255;
             }
             #endregion
 

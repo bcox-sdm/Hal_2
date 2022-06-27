@@ -2492,67 +2492,73 @@ namespace Essentium3D.Hse240.Models
                 
                 foreach(var mCode in PeripheralMCode)
                 {
-                    // Check if any request flags have been written
-                    if(mCode.Value.RequestMonitor.Value)
+                    // Find the request/setpoint parameters only S arguments and iterate through those. 
+                    var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
+
+                    foreach (var requestSetParam in sArgRequestSetList)
                     {
-                        ushort mcodeSetpoint = (ushort)PeripheralMCode[mCode.Key].SetpointMonitor.Value;
-                        var mCodeSArgumentRequestRegister = PeripheralMCode[mCode.Key].RequestSetParameterList.Find(x => x.CodeChar == 'S').RequestRegister.ToString();
-
-                        if (mCode.Key == 140 || mCode.Key == 141 || mCode.Key == 142)
+                        // Check if the request has been set for this argument and head for this MCode.
+                        if (requestSetParam.RequestMonitor.Value)
                         {
-                            HeaterChannel heaterChannel = HeaterChannel.InnerBed;
+                            ushort mcodeSetpoint = (ushort)requestSetParam.SetpointMonitor.Value;
+                            var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
 
-                            if (mCode.Key == 140)
-                                heaterChannel = HeaterChannel.InnerBed;
-                            else if (mCode.Key == 141)
-                                heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
-                            else if (mCode.Key == 142)
-                                heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
-                            else if (mCode.Key == 143)
-                                heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
-
-                            // Set heaterChannel to requested temp through IO board. 
-                            _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
-
-                            // Write the request register flag back to 0. 
-                            Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                        }
-                        if (mCode.Key == 190 || mCode.Key == 191 || mCode.Key == 192)
-                        {
-                            double maxDeviationFromSetTemp = 2;
-                            HeaterChannel heaterChannel = HeaterChannel.InnerBed;
-
-                            if (mCode.Key == 190)
-                                heaterChannel = HeaterChannel.InnerBed;
-                            else if (mCode.Key == 191)
-                                heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
-                            else if (mCode.Key == 192)
-                                heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
-                            else if (mCode.Key == 193)
-                                heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
-
-                            // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                            // else, write setpoint to heater channel through IO board. 
-                            if (Math.Abs(_ioBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
+                            if (mCode.Key == 140 || mCode.Key == 141 || mCode.Key == 142)
                             {
+                                HeaterChannel heaterChannel = HeaterChannel.InnerBed;
+
+                                if (mCode.Key == 140)
+                                    heaterChannel = HeaterChannel.InnerBed;
+                                else if (mCode.Key == 141)
+                                    heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
+                                else if (mCode.Key == 142)
+                                    heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
+                                else if (mCode.Key == 143)
+                                    heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
+
+                                // Set heaterChannel to requested temp through IO board. 
+                                _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+
+                                // Write the request register flag back to 0. 
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
-                            else
+                            if (mCode.Key == 190 || mCode.Key == 191 || mCode.Key == 192)
                             {
-                                _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                                double maxDeviationFromSetTemp = 2;
+                                HeaterChannel heaterChannel = HeaterChannel.InnerBed;
+
+                                if (mCode.Key == 190)
+                                    heaterChannel = HeaterChannel.InnerBed;
+                                else if (mCode.Key == 191)
+                                    heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
+                                else if (mCode.Key == 192)
+                                    heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
+                                else if (mCode.Key == 193)
+                                    heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
+
+                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                                // else, write setpoint to heater channel through IO board. 
+                                if (Math.Abs(_ioBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                {
+                                    Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                                }
+                                else
+                                {
+                                    _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                                }
                             }
-                        }
-                        if (mCode.Key == 106)
-                        {
-                            SetBuildVolumeBlowerFans(mcodeSetpoint);
+                            if (mCode.Key == 106)
+                            {
+                                SetPartBlowerFans(mcodeSetpoint, requestSetParam.ToolheadId);
 
-                            Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                        }
-                        if(mCode.Key == 107)
-                        {
-                            SetBuildVolumeBlowerFans(0);
+                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
+                            if (mCode.Key == 107)
+                            {
+                                SetPartBlowerFans(0, requestSetParam.ToolheadId);
 
-                            Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                                Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                            }
                         }
                     }
                 }
@@ -3664,19 +3670,19 @@ namespace Essentium3D.Hse240.Models
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, dutyCycle, 1);
         }
 
-        public void SetPartBlowerFans(int fanSpeed)
+        public void SetPartBlowerFans(int fanSpeed, ToolHeadId toolHeadId)
         {
-            switch (CurrentToolHead.ID)
-            {
-                case ToolHeadId.T0:
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, fanSpeed > 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
-                    break;
-                case ToolHeadId.T1:
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, fanSpeed > 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
-                    break;
-            }
+                switch (toolHeadId)
+                {
+                    case ToolHeadId.T0:
+                        SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, fanSpeed > 0, 1);
+                        SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
+                        break;
+                    case ToolHeadId.T1:
+                        SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, fanSpeed > 0, 1);
+                        SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
+                        break;
+                }
         }
 
         public void UpdatePartBlowerFans()
@@ -3908,45 +3914,59 @@ namespace Essentium3D.Hse240.Models
                     PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[mCode.Key].SetpointRegister.ToString(), x => x / 1000.0);
                     _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
                 }
+
+                foreach(var toolHead in _toolHeads)
+                {
+                    // Add monitor for MCode's request S argument per head.
+                    Register requestRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestRegister;
+                    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSargT0.ToString(), x => x != 0);
+                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestMonitor);
+
+                    // Add monitor for MCodes setpoint S argument per head.
+                    Register setpointtRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointRegister;
+                    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSargT0.ToString(), x => x);
+                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointMonitor);
+                }
+
             }
 
             // !!! FIGURE OUT HOW TO FOREACH THIS WHOLE THING !!!
             // Manually add Mcodes with different conversions from divide by 1000. 
             // Add M106 S T0 part fan command to monitor.
-            IStatusItem<bool> m106RequestMonitorSargT0 =  PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
-            m106RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
-            _statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT0);
+            //IStatusItem<bool> m106RequestMonitorSargT0 =  PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
+            //m106RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
+            //_statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT0);
 
-            IStatusItem<double> m106SetpointtMonitorSargT0 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
-            m106SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x ); // Command is already converted into percent on mcode106 class 
-            _statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT0);
+            //IStatusItem<double> m106SetpointtMonitorSargT0 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
+            //m106SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x ); // Command is already converted into percent on mcode106 class 
+            //_statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT0);
 
-            // Add M106 S T1 part fan command to monitor.
-            IStatusItem<bool> m106RequestMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
-            m106RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
-            _statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT1);
+            //// Add M106 S T1 part fan command to monitor.
+            //IStatusItem<bool> m106RequestMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
+            //m106RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
+            //_statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT1);
 
-            IStatusItem<double> m106SetpointtMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
-            m106SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
-            _statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT1);
+            //IStatusItem<double> m106SetpointtMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
+            //m106SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
+            //_statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT1);
 
-            // Add M107 T0 part fan Off command to monitor.
-            IStatusItem<bool> m107RequestMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
-            m107RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
-            _statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT0);
+            //// Add M107 T0 part fan Off command to monitor.
+            //IStatusItem<bool> m107RequestMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
+            //m107RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
+            //_statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT0);
 
-            IStatusItem<double> m107SetpointtMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
-            m107SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
-            _statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT0);
+            //IStatusItem<double> m107SetpointtMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
+            //m107SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
+            //_statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT0);
 
-            // Add M107 T1 part fan Off command to monitor.
-            IStatusItem<bool> m107RequestMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
-            m107RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
-            _statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT1);
+            //// Add M107 T1 part fan Off command to monitor.
+            //IStatusItem<bool> m107RequestMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
+            //m107RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
+            //_statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT1);
 
-            IStatusItem<double> m107SetpointtMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
-            m107SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
-            _statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT1);
+            //IStatusItem<double> m107SetpointtMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
+            //m107SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
+            //_statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT1);
         }
 
         #endregion Private

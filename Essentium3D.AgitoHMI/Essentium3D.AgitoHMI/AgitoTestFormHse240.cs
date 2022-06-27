@@ -1288,7 +1288,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
-            _product.SetPartBlowerFans((int)partFanUpDown.Value);
+            _product.SetPartBlowerFans((int)partFanUpDown.Value, _product.CurrentToolHead.ID);
         }
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
