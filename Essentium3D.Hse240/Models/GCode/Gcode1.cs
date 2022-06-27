@@ -90,6 +90,13 @@ namespace Essentium3D.Hse240.Models
                         int distance = extruderUnitsToCounts(node.E_delta);  // [um] 
                         if (distance == 0)
                             distance = 1;
+                        
+                        // Change direction of extrusion if its T1 head. 
+                        if(toolHead.ID == Hse.Enumerations.ToolHeadId.T1)
+                        {
+                            distance *= -1;
+                        }
+
                         CNCSegment eOnlyMotion = CNCSegmentTypes.Get_T17_MultipleWriteToArray(
                                     registerExtTarget.ArrayType,
                                     registerExtTarget.Index,
@@ -113,8 +120,13 @@ namespace Essentium3D.Hse240.Models
                     }
                     else
                     {
-
                         double eRatio = node.ERatio * feedRateFactor;
+
+                        // Change direction of extrusion if its T1 head. 
+                        if (toolHead.ID == Hse.Enumerations.ToolHeadId.T1)
+                        {
+                            eRatio *= -1;
+                        }
                         gCodeUtilites.SetERatio(result, registerExtRatio, (int)(eRatio * AuxiliaryConstants.E_RATIO_MULTIPLIER * (xAxis as AgitoMainAxis).UserUnits.UnitsPerCountRatio * eAxis.UserUnits.CountsPerUnitRatio), (int)toolHead.ID, conversionState);
                     }
                 }
