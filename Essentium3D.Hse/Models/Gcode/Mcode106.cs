@@ -53,7 +53,7 @@ namespace Essentium3D.Hse.Models
             {
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
-                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = node.Machine.FanSpeed * 100 / 255;
+                ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = node.Machine.FanSpeed * 100 / 255;
             }
             #endregion
 

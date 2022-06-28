@@ -3906,27 +3906,41 @@ namespace Essentium3D.Hse240.Models
             // List of Mcode with the same conversion. 
             foreach (var mCode in PeripheralMCode)
             {
-                if (monitorsWithSameConversion.Contains(mCode.Key))
-                {
-                    PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestRegister.ToString(), x => x != 0);
-                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
+                //if (monitorsWithSameConversion.Contains(mCode.Key))
+                //{
+                //    PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestRegister.ToString(), x => x != 0);
+                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
 
-                    PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[mCode.Key].SetpointRegister.ToString(), x => x / 1000.0);
-                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
+                //    PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[mCode.Key].SetpointRegister.ToString(), x => x / 1000.0);
+                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
+                //}
+
+                foreach(var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
+                {
+                    // Add request monitor for each request setpoint param group in this mcode
+                    Register requestRegisterSarg = requestSetParams.RequestRegister;
+                    requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
+                    
+                    // Add setpoint monitor for each request setpoint param group in this mcode
+                    Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
+                    requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
 
-                foreach(var toolHead in _toolHeads)
-                {
-                    // Add monitor for MCode's request S argument per head.
-                    Register requestRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestRegister;
-                    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSargT0.ToString(), x => x != 0);
-                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestMonitor);
 
-                    // Add monitor for MCodes setpoint S argument per head.
-                    Register setpointtRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointRegister;
-                    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSargT0.ToString(), x => x);
-                    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointMonitor);
-                }
+                //foreach (var toolHead in _toolHeads)
+                //{
+                //    // Add monitor for MCode's request S argument per head.
+                //    Register requestRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestRegister;
+                //    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSargT0.ToString(), x => x != 0);
+                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestMonitor);
+
+                //    // Add monitor for MCodes setpoint S argument per head.
+                //    Register setpointtRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointRegister;
+                //    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSargT0.ToString(), x => x);
+                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointMonitor);
+                //}
 
             }
 

@@ -35,20 +35,48 @@ namespace Essentium3D.Hse.Models
         protected virtual List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result = new List<CNCSegment>();
+            GCodeUtilities gcu = new GCodeUtilities();
+            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
-            // Generate segments based on set request data applied in specific mcode.
-            if (RequestSetParameterList.Count > 0) 
+            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
-                foreach (var requestSetPoint in RequestSetParameterList)
+                T9WriteToArray requestSeg;
+                T9WriteToArray setPointSeg;
+                // Update request setpoint for S argument, per head, with new request and setpoint values. 
+                RequestSetParameters requestSetPoint =  ArgumentsRequestSetParams('S', toolHead.ID);
+                if(requestSetPoint.RequestRegister.ArrayType == ArrayType.GenData)
                 {
-                    // This is the SAME segment that is tied to the BLOCKING REGISTER, if specific mcode defines Blocking property true!
-                    T9WriteToArray requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue);
-                    result.Add(requestSeg.GetSegment());
+                    requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue);
+                    setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue);
 
-                    T9WriteToArray setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue);
-                    result.Add(setPointSeg.GetSegment());
                 }
+                else
+                {
+                    requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue, requestSetPoint.RequestRegister.PortId);
+                    setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue, requestSetPoint.SetpointRegister.PortId);
+                }
+                result.Add(requestSeg.GetSegment());
+
+                result.Add(setPointSeg.GetSegment());
             }
+
+            //// Generate segments based on set request data applied in specific mcode.
+            //if (RequestSetParameterList.Count > 0) 
+            //{
+            //    foreach (var requestSetPoint in RequestSetParameterList)
+            //    {
+            //        // Only write the 
+            //        if(involvedToolHeads.Find(x => x.ID == requestSetPoint.ToolheadId) != null)
+            //        {
+            //            // This is the SAME segment that is tied to the BLOCKING REGISTER, if specific mcode defines Blocking property true!
+            //            T9WriteToArray requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue);
+            //            result.Add(requestSeg.GetSegment());
+
+            //            T9WriteToArray setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue);
+            //            result.Add(setPointSeg.GetSegment());
+            //        }
+            //    }
+            //}
 
             return result;
         }
