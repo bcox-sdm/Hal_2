@@ -99,10 +99,10 @@ namespace Essentium3D.Hse.Models
 
             // ------- Create Mcodes --------------//
             // Create insances of base mcode classes
-            var M104 = new Mcode104();
+            var M104 = new Mcode104(_toolHeads);
             var M106 = new Mcode106(_toolHeads);
-            var M107 = new Mcode107();
-            var M109 = new Mcode109();
+            var M107 = new Mcode107(_toolHeads);
+            var M109 = new Mcode109(_toolHeads);
             var M140 = new Mcode140();
             var M141 = new Mcode141();
             var M142 = new Mcode142();
@@ -110,7 +110,7 @@ namespace Essentium3D.Hse.Models
             var M191 = new Mcode191();
             var M192 = new Mcode192();
             var M205 = new Mcode205();
-            var M400 = new Mcode400();
+            var M400 = new Mcode400(_toolHeads);
             var M420 = new Mcode420();
             var M900 = new Mcode900();
             // Add base mcodes to dictionary

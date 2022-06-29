@@ -39,11 +39,16 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+        /// <summary>
+        /// Updates the request and setpoint values as read in from the Gcode.
+        /// Segments will be generated in the base._convert() method using data stored in RequestSetpoint List.
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <param name="conversionState"></param>
+        /// <returns></returns>
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            #region Define Mcode registers and values
-            // Defines registers and mcode specific conversions to the setpoint value. 
-            // Segments will be generated in the base._convert() method using data stored in RequestSetpoint List.
             var cs = conversionState as ConversionStateBase;
             GCodeUtilities gcu = new GCodeUtilities();
             List<CNCSegment> result;
@@ -55,7 +60,6 @@ namespace Essentium3D.Hse.Models
                 ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
                 ArgumentsRequestSetParams('S', toolHead.ID).SetpointValue = node.Machine.FanSpeed * 100 / 255;
             }
-            #endregion
 
             // Generates segments based on defined registers and values from above. 
             result = base._convert(node, toolHeads, conversionState);

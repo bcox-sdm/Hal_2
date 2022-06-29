@@ -16,10 +16,6 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
         protected abstract bool Blocking { get; set; }
-        //public IStatusItem<bool> RequestMonitor { get; set; }  // This can be used for peripheral Mcodes
-        //public IStatusItem<double> SetpointMonitor { get; set; }  // This can be used for peripheral Mcodes
-        public Register RequestRegister { get; set; }  // May want to make this into list to iterate over if peripheral Mcode has multiple request/sets.
-        public Register SetpointRegister { get; set; } // May want to make this into list to iterate over if peripheral Mcode has multiple request/sets.        
         public List<RequestSetParameters> RequestSetParameterList { get; set; } = new List<RequestSetParameters>();
         #endregion
 
@@ -42,8 +38,10 @@ namespace Essentium3D.Hse.Models
             {
                 T9WriteToArray requestSeg;
                 T9WriteToArray setPointSeg;
+                
                 // Update request setpoint for S argument, per head, with new request and setpoint values. 
                 RequestSetParameters requestSetPoint =  ArgumentsRequestSetParams('S', toolHead.ID);
+                
                 if(requestSetPoint.RequestRegister.ArrayType == ArrayType.GenData)
                 {
                     requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue);
@@ -55,8 +53,8 @@ namespace Essentium3D.Hse.Models
                     requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue, requestSetPoint.RequestRegister.PortId);
                     setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue, requestSetPoint.SetpointRegister.PortId);
                 }
+                
                 result.Add(requestSeg.GetSegment());
-
                 result.Add(setPointSeg.GetSegment());
             }
 
@@ -113,6 +111,10 @@ namespace Essentium3D.Hse.Models
         public RequestSetParameters ArgumentsRequestSetParams(char arg, ToolHeadId toolHeadId = ToolHeadId.T0)
         {
             return RequestSetParameterList.Find(x => x.CodeChar == arg && x.ToolheadId == toolHeadId);
+        }
+        public RequestSetParameters ArgumentsRequestSetParams(char arg)
+        {
+            return RequestSetParameterList.Find(x => x.CodeChar == arg);
         }
     }
 }

@@ -15,28 +15,36 @@ namespace Essentium3D.Hse.Models
 
         public Mcode192()
         {
-            RequestRegister = new Register(registers.MCODE_REQUEST_BV_HEATER2);
-            SetpointRegister = new Register(registers.MCODE_REQUEST_BV_HEATER2);
+            // Instantiate this Mcode's RequestSetParameterList
+            RequestSetParameterList = new List<RequestSetParameters>();
+
+            // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head (if head specific). 
+            RequestSetParameters requestSetParameters = new RequestSetParameters();
+
+            // S argument's request set registers
+            requestSetParameters.CodeChar = 'S';
+            requestSetParameters.RequestRegister = new Register(registers.MCODE_REQUEST_BV_HEATER2);
+            requestSetParameters.SetpointRegister = new Register(registers.MCODE_SETPOINT_BV_HEATER2);
+
+            RequestSetParameterList.Add(requestSetParameters);
         }
+
+        /// <summary>
+        /// Updates the request and setpoint values as read in from the Gcode.
+        /// Segments will be generated in the base._convert() method using data stored in RequestSetpoint List.
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <param name="conversionState"></param>
+        /// <returns></returns>
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result;
             RequestSetParameterList.Clear();  // Clear elements otherwise you will stack your new commands on the ones from the last call to the mcode. 
 
-            #region Define Mcode registers and values
-            // Defines registers and mcode specific conversions to the setpoint value. 
-            // Segments will be generated in the base._convert() method using data stored in RequestSetpoint List. 
-            var registers = new RegistersCommon101();
-            RequestSetParameters requestSetParameters = new RequestSetParameters();
-
-            requestSetParameters.CodeChar = 'S';
-            requestSetParameters.RequestRegister = new Register(registers.MCODE_REQUEST_BV_HEATER2);
-            requestSetParameters.RequestValue = 1;
-            requestSetParameters.SetpointRegister = new Register(registers.MCODE_REQUEST_BV_HEATER2);
-            requestSetParameters.SetpointValue = (int)node.Arguments[requestSetParameters.CodeChar].Value;
-
-            RequestSetParameterList.Add(requestSetParameters);
-            #endregion
+            // Update the request and setpoint values as read in from the Gcode.
+            ArgumentsRequestSetParams('S').RequestValue = 1;
+            ArgumentsRequestSetParams('S').SetpointValue = (int)node.Arguments['S'].Value;
 
             // Generates segments based on defined registers and values from above. 
             return result = base._convert(node, toolHeads, conversionState);
