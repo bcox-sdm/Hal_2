@@ -22,8 +22,8 @@ namespace Essentium3D.Hse.Models
             // S argument's request set registers
             requestSetParameters.CodeChar = 'S';
             requestSetParameters.Blocking = true;
-            requestSetParameters.RequestRegister = new Register(registers.MCODE_REQUEST_BED);
-            requestSetParameters.SetpointRegister = new Register(registers.MCODE_SETPOINT_BED);
+            requestSetParameters.RequestRegister = new Register(registers.BLOCKING_MCODE_REQUEST_BED);
+            requestSetParameters.SetpointRegister = new Register(registers.BLOCKING_MCODE_SETPOINT_BED);
 
             RequestSetParameterList.Add(requestSetParameters);
         }
@@ -39,7 +39,6 @@ namespace Essentium3D.Hse.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result;
-            RequestSetParameterList.Clear();  // Clear elements otherwise you will stack your new commands on the ones from the last call to the mcode. 
 
             // Update the request and setpoint values as read in from the Gcode.
             ArgumentsRequestSetParams('S').RequestValue = 1;

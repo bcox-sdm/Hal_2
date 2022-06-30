@@ -15,6 +15,12 @@
         public string MCODE_SETPOINT_BV_HEATER1 { get; } = "AGenData[608]";
         public string MCODE_REQUEST_BV_HEATER2 { get; } = "AGenData[609]";
         public string MCODE_SETPOINT_BV_HEATER2 { get; } = "AGenData[610]";
+        public string BLOCKING_MCODE_REQUEST_BED { get; } = "AGenData[616]";
+        public string BLOCKING_MCODE_SETPOINT_BED { get; } = "AGenData[617]";
+        public string BLOCKING_MCODE_REQUEST_BV_HEATER1 { get; } = "AGenData[618]";
+        public string BLOCKING_MCODE_SETPOINT_BV_HEATER1 { get; } = "AGenData[619]";
+        public string BLOCKING_MCODE_REQUEST_BV_HEATER2 { get; } = "AGenData[620]";
+        public string BLOCKING_MCODE_SETPOINT_BV_HEATER2 { get; } = "AGenData[621]";
         public string MCODE_REQUEST_FF { get; } = "AGenData[611]";
         public string MCODE_SETPOINT_FF { get; } = "AGenData[612]";
         public string EXTRUDER_SPEED_E0 { get; } = "DUserParam[2]";     //From file: controller101.cnc_extruder.pup2

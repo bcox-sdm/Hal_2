@@ -71,7 +71,6 @@ namespace Essentium3D.Hse240.Models
         private double _totalHeadsCalibrating = 1;
         private double _currentHeadCalibrating = 0;
         private string resultsDir = "";
-        private IOBoardDevice _ioBoard = new IOBoardDevice();
 
 
         #endregion Members
@@ -127,6 +126,8 @@ namespace Essentium3D.Hse240.Models
         public CalibrationSettings CalibrationSettings { get; set; }
 
         public SerialFanDevice SerialFanLightsDevice { get; } = new SerialFanDevice();
+        public IOBoardDevice IoBoard { get; set; } = new IOBoardDevice();
+
 
 
         #endregion Properties
@@ -153,11 +154,10 @@ namespace Essentium3D.Hse240.Models
 
         public void GetHeaterInfo()
         {
-            //_ioBoard.SetHeaterEnabled(HeaterChannel.InnerBed, true);
 
-            bool heaterEnabled = _ioBoard.GetHeaterEnabled(HeaterChannel.InnerBed);
-            double heaterSetpoint = _ioBoard.GetHeaterSetpoint(HeaterChannel.InnerBed);
-            double heaterTemp = _ioBoard.GetHeaterTemperature(HeaterChannel.InnerBed);
+            bool heaterEnabled = IoBoard.GetHeaterEnabled(HeaterChannel.InnerBed);
+            double heaterSetpoint = IoBoard.GetHeaterSetpoint(HeaterChannel.InnerBed);
+            double heaterTemp = IoBoard.GetHeaterTemperature(HeaterChannel.InnerBed);
 
             Logger.WriteLine("Heater Enabled: " + heaterEnabled.ToString());
             Logger.WriteLine("Heater Setpoint: " + heaterSetpoint.ToString());
@@ -2504,7 +2504,7 @@ namespace Essentium3D.Hse240.Models
                             ushort mcodeSetpoint = (ushort)requestSetParam.SetpointMonitor.Value;
                             var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
 
-                            if (mCode.Key == 140 || mCode.Key == 141 || mCode.Key == 142)
+                            if (mCode.Key == 140 || mCode.Key == 141 || mCode.Key == 142 || mCode.Key == 143)
                             {
                                 HeaterChannel heaterChannel = HeaterChannel.InnerBed;
 
@@ -2517,16 +2517,24 @@ namespace Essentium3D.Hse240.Models
                                 else if (mCode.Key == 143)
                                     heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
 
+                                // Cap the heater setpoint to max value
+                                ushort maxHeaterTemp = 200;
+
+                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
                                 // Set heaterChannel to requested temp through IO board. 
-                                _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                                IoBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
 
                                 //Enable the heater
-                                //_ioBoard.SetHeaterEnabled(heaterChannel, true);
+                                IoBoard.SetHeaterEnabled(heaterChannel, true, true);
 
                                 // Write the request register flag back to 0. 
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+
+                                // If we turn on the build volume heaters we turn the fans on. This functionality can be controlled later. 
+                                SetBuildVolumeBlowerFans(50);
                             }
-                            if (mCode.Key == 190 || mCode.Key == 191 || mCode.Key == 192)
+                            if (mCode.Key == 190 || mCode.Key == 191 || mCode.Key == 192 || mCode.Key == 193)
                             {
                                 double maxDeviationFromSetTemp = 2;
                                 HeaterChannel heaterChannel = HeaterChannel.InnerBed;
@@ -2540,15 +2548,26 @@ namespace Essentium3D.Hse240.Models
                                 else if (mCode.Key == 193)
                                     heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
 
+                                // Cap the heater setpoint to max value
+                                ushort maxHeaterTemp = 200;
+
+                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+
                                 // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
                                 // else, write setpoint to heater channel through IO board. 
-                                if (Math.Abs(_ioBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                if (Math.Abs(IoBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
                                 {
                                     Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                                 }
                                 else
                                 {
-                                    _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                                    IoBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
+                                    
+                                    //Enable the heater
+                                    IoBoard.SetHeaterEnabled(heaterChannel, true, true);
+
+                                    // If we turn on the build volume heaters we turn the fans on. This functionality can be controlled later. 
+                                    SetBuildVolumeBlowerFans(50);
                                 }
                             }
                             if (mCode.Key == 106)
@@ -2568,20 +2587,20 @@ namespace Essentium3D.Hse240.Models
                 }
 
                 // Build Volume Fans
-                var buildVolumeRtd1 = _ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
-                var buildVolumeRtd2 = _ioBoard.GetHeaterTemperature(HeaterChannel.IR1);
-                var buildVolumeRtd3 = _ioBoard.GetHeaterTemperature(HeaterChannel.IR2);
-                var minTempForBvFans = 40; // [deg C]
+                //var buildVolumeRtd1 = _ioBoard.GetHeaterTemperature(HeaterChannel.OuterBed);
+                //var buildVolumeRtd2 = _ioBoard.GetHeaterTemperature(HeaterChannel.IR1);
+                //var buildVolumeRtd3 = _ioBoard.GetHeaterTemperature(HeaterChannel.IR2);
+                //var minTempForBvFans = 40; // [deg C]
 
-                // If build volume is greater than minTempForBvFans, turn on build volume fans, else turn them off. 
-                if (buildVolumeRtd1 > minTempForBvFans || buildVolumeRtd2 > minTempForBvFans || buildVolumeRtd3 > minTempForBvFans)
-                {
-                    SetBuildVolumeBlowerFans(50);
-                }
-                else
-                {
-                    SetBuildVolumeBlowerFans(0);  // This is going to override the manual build volume set from the AgitoHMI!! 
-                }
+                //// If build volume is greater than minTempForBvFans, turn on build volume fans, else turn them off. 
+                //if (buildVolumeRtd1 > minTempForBvFans || buildVolumeRtd2 > minTempForBvFans || buildVolumeRtd3 > minTempForBvFans)
+                //{
+                //    SetBuildVolumeBlowerFans(50);
+                //}
+                //else
+                //{
+                //    SetBuildVolumeBlowerFans(0);  // This is going to override the manual build volume set from the AgitoHMI!! 
+                //}
             }
         }
         public override dynamic GetStatus()
@@ -3564,9 +3583,9 @@ namespace Essentium3D.Hse240.Models
 
         public void InitializeIOBoard()
         {
-            if (!_ioBoard.IsConnected())
+            if (!IoBoard.IsConnected())
             {
-                var success = _ioBoard.AutoConnect();
+                var success = IoBoard.AutoConnect();
 
                 if(!success)
                 {
@@ -3899,31 +3918,11 @@ namespace Essentium3D.Hse240.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-            
-            List<int> monitorsWithSameConversion = new List<int>()
-            {
-                140,
-                141,
-                142,
-                143,
-                190,
-                191,
-                192,
-                193
-            };
+          
 
             // List of Mcode with the same conversion. 
             foreach (var mCode in PeripheralMCode)
             {
-                //if (monitorsWithSameConversion.Contains(mCode.Key))
-                //{
-                //    PeripheralMCode[mCode.Key].RequestMonitor = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[mCode.Key].RequestRegister.ToString(), x => x != 0);
-                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].RequestMonitor);
-
-                //    PeripheralMCode[mCode.Key].SetpointMonitor = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[mCode.Key].SetpointRegister.ToString(), x => x / 1000.0);
-                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].SetpointMonitor);
-                //}
-
                 foreach(var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
                 {
                     // Add request monitor for each request setpoint param group in this mcode
@@ -3936,60 +3935,7 @@ namespace Essentium3D.Hse240.Models
                     requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
-
-
-                //foreach (var toolHead in _toolHeads)
-                //{
-                //    // Add monitor for MCode's request S argument per head.
-                //    Register requestRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestRegister;
-                //    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSargT0.ToString(), x => x != 0);
-                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).RequestMonitor);
-
-                //    // Add monitor for MCodes setpoint S argument per head.
-                //    Register setpointtRegisterSargT0 = PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointRegister;
-                //    PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', ToolHeadId.T0).SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSargT0.ToString(), x => x);
-                //    _statusMonitor.agitoStatusItems.Add(PeripheralMCode[mCode.Key].ArgumentsRequestSetParams('S', toolHead.ID).SetpointMonitor);
-                //}
-
             }
-
-            // !!! FIGURE OUT HOW TO FOREACH THIS WHOLE THING !!!
-            // Manually add Mcodes with different conversions from divide by 1000. 
-            // Add M106 S T0 part fan command to monitor.
-            //IStatusItem<bool> m106RequestMonitorSargT0 =  PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
-            //m106RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
-            //_statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT0);
-
-            //IStatusItem<double> m106SetpointtMonitorSargT0 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
-            //m106SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x ); // Command is already converted into percent on mcode106 class 
-            //_statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT0);
-
-            //// Add M106 S T1 part fan command to monitor.
-            //IStatusItem<bool> m106RequestMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
-            //m106RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[106].RequestRegister.ToString(), x => x != 0);
-            //_statusMonitor.agitoStatusItems.Add(m106RequestMonitorSargT1);
-
-            //IStatusItem<double> m106SetpointtMonitorSargT1 = PeripheralMCode[106].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
-            //m106SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[106].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
-            //_statusMonitor.agitoStatusItems.Add(m106SetpointtMonitorSargT1);
-
-            //// Add M107 T0 part fan Off command to monitor.
-            //IStatusItem<bool> m107RequestMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).RequestMonitor;
-            //m107RequestMonitorSargT0 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
-            //_statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT0);
-
-            //IStatusItem<double> m107SetpointtMonitorSargT0 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T0).SetpointMonitor;
-            //m107SetpointtMonitorSargT0 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
-            //_statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT0);
-
-            //// Add M107 T1 part fan Off command to monitor.
-            //IStatusItem<bool> m107RequestMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).RequestMonitor;
-            //m107RequestMonitorSargT1 = new AgitoStatusItem<bool>(Messenger101, PeripheralMCode[107].RequestRegister.ToString(), x => x != 0);
-            //_statusMonitor.agitoStatusItems.Add(m107RequestMonitorSargT1);
-
-            //IStatusItem<double> m107SetpointtMonitorSargT1 = PeripheralMCode[107].RequestSetParameterList.Find(x => x.CodeChar == 'S' && x.ToolheadId == ToolHeadId.T1).SetpointMonitor;
-            //m107SetpointtMonitorSargT1 = new AgitoStatusItem<double>(Messenger101, PeripheralMCode[107].SetpointRegister.ToString(), x => x); // Command is already converted into percent on mcode106 class 
-            //_statusMonitor.agitoStatusItems.Add(m107SetpointtMonitorSargT1);
         }
 
         #endregion Private
