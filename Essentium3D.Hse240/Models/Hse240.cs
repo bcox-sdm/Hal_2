@@ -151,6 +151,18 @@ namespace Essentium3D.Hse240.Models
 
         #region Build
 
+        public void GetHeaterInfo()
+        {
+            //_ioBoard.SetHeaterEnabled(HeaterChannel.InnerBed, true);
+
+            bool heaterEnabled = _ioBoard.GetHeaterEnabled(HeaterChannel.InnerBed);
+            double heaterSetpoint = _ioBoard.GetHeaterSetpoint(HeaterChannel.InnerBed);
+            double heaterTemp = _ioBoard.GetHeaterTemperature(HeaterChannel.InnerBed);
+
+            Logger.WriteLine("Heater Enabled: " + heaterEnabled.ToString());
+            Logger.WriteLine("Heater Setpoint: " + heaterSetpoint.ToString());
+            Logger.WriteLine("Heater Temp: " + heaterTemp.ToString());
+        }
         public override void CreateCommunicationPorts()
         {
             Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
@@ -241,10 +253,12 @@ namespace Essentium3D.Hse240.Models
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
             // Create instances of machine specific mcode classes  
+            Mcode107 M107 = new Mcode107(_toolHeads);
             Mcode143 M143 = new Mcode143();
             Mcode193 M193 = new Mcode193();
 
             // Add machine specific mcodes to dictionary
+            Codes.Add("M107", M107);
             Codes.Add("M143", M143);
             Codes.Add("M193", M193);
 
@@ -258,6 +272,7 @@ namespace Essentium3D.Hse240.Models
 
 
             // ----------- Peripheral Mcode register dictionary -----------// 
+            PeripheralMCode.Add(107, M107);
             PeripheralMCode.Add(143, M143);
             PeripheralMCode.Add(193, M193);
 
@@ -269,20 +284,6 @@ namespace Essentium3D.Hse240.Models
             PeripheralRegister M190Reg = new PeripheralRegister();
             PeripheralRegister M191Reg = new PeripheralRegister();
             PeripheralRegister M192Reg = new PeripheralRegister();
-
-            // Store request and set registers. 
-            //M140Reg.requestReg = M140.RequestReg;
-            //M140Reg.setPointReg = M140.SetpointReg;
-            //M141Reg.requestReg = M141.RequestReg;
-            //M141Reg.setPointReg = M141.SetpointReg;
-            //M142Reg.requestReg = M142.RequestReg;
-            //M142Reg.setPointReg = M142.SetpointReg;
-            //M190Reg.requestReg = M190.RequestReg;
-            //M190Reg.setPointReg = M190.SetpointReg;
-            //M191Reg.requestReg = M191.RequestReg;
-            //M191Reg.setPointReg = M191.SetpointReg;
-            //M192Reg.requestReg = M192.RequestReg;
-            //M192Reg.setPointReg = M192.SetpointReg;
 
             // Add registers to dictionary
             PeripheralMcodeRegisters.Add(140, M140Reg);
@@ -2519,6 +2520,9 @@ namespace Essentium3D.Hse240.Models
                                 // Set heaterChannel to requested temp through IO board. 
                                 _ioBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
 
+                                //Enable the heater
+                                //_ioBoard.SetHeaterEnabled(heaterChannel, true);
+
                                 // Write the request register flag back to 0. 
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
@@ -3691,6 +3695,11 @@ namespace Essentium3D.Hse240.Models
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, ToolHeadStatusList[0].PartFanDuty.Value, 1);
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanEnable.Value == ON_OFF.ON, 1);
             SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanDuty.Value, 1);
+        }
+        public void ShutOffPartBlowerFans()
+        {
+            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, (int)ON_OFF.OFF, 1);
+            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, (int)ON_OFF.OFF, 1);
         }
 
         public void ControlHeatbreakFan(double h0Temp, double h1Temp)

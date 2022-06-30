@@ -13,6 +13,7 @@ namespace Essentium3D.Hse.Models
     {
         public ToolHeadId ToolheadId { get; set; } = ToolHeadId.T0;
         public char CodeChar { get; set; }
+        public bool Blocking { get; set; } = false;
         public Register RequestRegister { get; set; }
         public int RequestValue { get; set; }
         public Register SetpointRegister { get; set; }

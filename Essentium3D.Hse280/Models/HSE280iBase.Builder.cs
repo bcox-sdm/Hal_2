@@ -212,8 +212,10 @@ namespace Essentium3D.Hse280.Models
             Codes.Add("G27", G27);
 
             // Create instances of machine specific mcode classes  
+            Mcode107 M107 = new Mcode107(_toolHeads);
             MCode255 M255 = new MCode255();
             // Add machine specific mcodes to dictionary
+            Codes.Add("M107", M107);
             Codes.Add("M255", M255);
 
             // ------- Create Tcodes --------------//
@@ -225,6 +227,7 @@ namespace Essentium3D.Hse280.Models
             Codes.Add("T1", T1);
 
             // ----------- Peripheral Mcode register dictionary -----------// 
+            PeripheralMCode.Add(107, M107);
             PeripheralMCode.Add(255, M255);
 
             #region DEPRICATED Delete this

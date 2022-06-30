@@ -10,8 +10,6 @@ namespace Essentium3D.Hse280.Models
     /// </summary>
     public class MCode255 : Mcode
     {
-        protected override bool Blocking { get; set; } = false;
-
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result;

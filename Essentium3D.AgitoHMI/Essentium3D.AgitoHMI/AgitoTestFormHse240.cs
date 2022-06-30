@@ -549,9 +549,9 @@ namespace Essentium3D.AgitoHMI
 
                 int currentActiveToolhead = _product.ActiveToolHeadId;
                 _product.ActiveToolHeadId = 0;
-                _product.ToolHeads[currentActiveToolhead].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
                 _product.ActiveToolHeadId = 1;
-                _product.ToolHeads[currentActiveToolhead].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
                 _product.ActiveToolHeadId = currentActiveToolhead;
                 _product.PushPrintReadyCansiters();
 
@@ -600,7 +600,6 @@ namespace Essentium3D.AgitoHMI
                                     break;
                                 }
 
-                                _product.UpdatePartBlowerFans();
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                             }
@@ -625,10 +624,12 @@ namespace Essentium3D.AgitoHMI
                                 _product.AbortAll();
                             }
                         }
-                        else
+                        else // Put things in here that need to happen on exiting a print.
                         {
                             if (cbAutoStartStop.Checked)
                                 _product.StopDataBack();
+
+                            _product.ShutOffPartBlowerFans();
                             break;
                         }
                     }
@@ -1879,5 +1880,9 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
+        private void button1_Click(object sender, EventArgs e)
+        {
+            _product.GetHeaterInfo();
+        }
     }
 }

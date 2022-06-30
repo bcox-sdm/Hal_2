@@ -15,7 +15,6 @@ namespace Essentium3D.Hse.Models
         #endregion
 
         #region Properties
-        protected abstract bool Blocking { get; set; }
         public List<RequestSetParameters> RequestSetParameterList { get; set; } = new List<RequestSetParameters>();
         #endregion
 
@@ -91,19 +90,27 @@ namespace Essentium3D.Hse.Models
             // Generates segments for mcode
             List<CNCSegment> result = _convert(node, toolHeads, conversionState);
 
-            // Adds the waiting register if it is a blocking mcode. 
-            if(Blocking)
+            #region Add Waiting Segments Blocking Mcode Arguments
+            GCodeUtilities gcu = new GCodeUtilities();
+            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
+
+            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
             {
-                foreach (var requestSetPoint in RequestSetParameterList)
+                // Grab only the blocking rec/sets for the involved toolheads
+                List<RequestSetParameters> toolheadsBlockingRecSetList = RequestSetParameterList.FindAll(x => x.Blocking == true && x.ToolheadId == toolHead.ID);
+
+                // Add the blocking (waiting) segment. 
+                foreach (var blockingRequestSetPoint in toolheadsBlockingRecSetList)
                 {
                     TriggerType _blockingTrigger = TriggerType.EqualTo;
                     int _blockingValue = 0;
-                    int _blockingRegister = requestSetPoint.SetpointRegister.Index;
+                    int _blockingRegister = blockingRequestSetPoint.RequestRegister.Index;
 
                     CNCSegment startCncWaitSegment = CNCSegmentTypes.Get_T12_WaitUsingArray(ArrayType.GenData, _blockingRegister, _blockingTrigger, _blockingValue);
                     result.Add(startCncWaitSegment);
                 }
             }
+            #endregion
 
             return result;
         }

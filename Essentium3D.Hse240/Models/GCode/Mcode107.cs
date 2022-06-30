@@ -1,6 +1,7 @@
 ﻿using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Core.Segments.Factory;
 using Essentium3D.Agito.Domain;
+using Essentium3D.Hse240.Models;
 using System.Collections.Generic;
 
 
@@ -8,10 +9,11 @@ namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Turn off the part fans.
+    /// (Must be machine specific Mcode because the registers are different.) 
     /// </summary>
     public class Mcode107 : Mcode
     {
-        protected override bool Blocking { get; set; } = false;
+        readonly Registers registers = new Registers();
 
         public Mcode107(List<AgitoToolheadBase> toolHeads)
         {
@@ -27,7 +29,7 @@ namespace Essentium3D.Hse.Models
 
                 requestSetParameters.CodeChar = 'S';
                 requestSetParameters.ToolheadId = toolHead.ID;
-                requestSetParameters.RequestRegister = partFan.getRegEnable();
+                requestSetParameters.RequestRegister = new Register(registers.Controller101.PART_FAN_T0_M107_REQUEST);
                 requestSetParameters.SetpointRegister = partFan.getRegDutyCycle();
 
                 RequestSetParameterList.Add(requestSetParameters);

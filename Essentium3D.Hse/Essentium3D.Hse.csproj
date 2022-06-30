@@ -154,7 +154,6 @@
     <Compile Include="Models\Gcode\Mcode.cs" />
     <Compile Include="Models\Gcode\Mcode104.cs" />
     <Compile Include="Models\Gcode\Mcode106.cs" />
-    <Compile Include="Models\Gcode\Mcode107.cs" />
     <Compile Include="Models\Gcode\Mcode109.cs" />
     <Compile Include="Models\Gcode\Mcode140.cs" />
     <Compile Include="Models\Gcode\Mcode141.cs" />

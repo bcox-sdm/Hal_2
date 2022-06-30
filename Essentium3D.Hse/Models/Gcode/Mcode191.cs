@@ -11,8 +11,6 @@ namespace Essentium3D.Hse.Models
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
 
-        protected override bool Blocking { get; set; } = true;
-
         public Mcode191()
         {
             // Instantiate this Mcode's RequestSetParameterList
@@ -23,6 +21,7 @@ namespace Essentium3D.Hse.Models
 
             // S argument's request set registers
             requestSetParameters.CodeChar = 'S';
+            requestSetParameters.Blocking = true;
             requestSetParameters.RequestRegister = new Register(registers.MCODE_REQUEST_BV_HEATER1);
             requestSetParameters.SetpointRegister = new Register(registers.MCODE_SETPOINT_BV_HEATER1);
 

@@ -11,8 +11,6 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode104 : Mcode
     {
-        protected override bool Blocking { get; set; } = false;
-
         public Mcode104(List<AgitoToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList

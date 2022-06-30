@@ -286,6 +286,7 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
+            this.button1 = new System.Windows.Forms.Button();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1613,7 +1614,7 @@
             this.tcCanisters.Controls.Add(this.tbCanister3);
             this.tcCanisters.Controls.Add(this.tbCanister4);
             this.tcCanisters.Location = new System.Drawing.Point(7, 18);
-            this.tcCanisters.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tcCanisters.Margin = new System.Windows.Forms.Padding(2);
             this.tcCanisters.Name = "tcCanisters";
             this.tcCanisters.SelectedIndex = 0;
             this.tcCanisters.Size = new System.Drawing.Size(141, 114);
@@ -1626,9 +1627,9 @@
             this.tbCanister1.Controls.Add(this.btnLoadCan1);
             this.tbCanister1.Controls.Add(this.cbMaterial1);
             this.tbCanister1.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister1.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister1.Name = "tbCanister1";
-            this.tbCanister1.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister1.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister1.Size = new System.Drawing.Size(133, 88);
             this.tbCanister1.TabIndex = 0;
             this.tbCanister1.Text = "Canister 1";
@@ -1658,7 +1659,7 @@
             // 
             this.cbMaterial1.FormattingEnabled = true;
             this.cbMaterial1.Location = new System.Drawing.Point(20, 7);
-            this.cbMaterial1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cbMaterial1.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial1.Name = "cbMaterial1";
             this.cbMaterial1.Size = new System.Drawing.Size(92, 21);
             this.cbMaterial1.TabIndex = 0;
@@ -1670,9 +1671,9 @@
             this.tbCanister2.Controls.Add(this.btnUnloadCan2);
             this.tbCanister2.Controls.Add(this.btnLoadCan2);
             this.tbCanister2.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister2.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister2.Name = "tbCanister2";
-            this.tbCanister2.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister2.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister2.Size = new System.Drawing.Size(133, 88);
             this.tbCanister2.TabIndex = 1;
             this.tbCanister2.Text = "Canister 2";
@@ -1713,9 +1714,9 @@
             this.tbCanister3.Controls.Add(this.btnLoadCan3);
             this.tbCanister3.Controls.Add(this.cbMaterial3);
             this.tbCanister3.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister3.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister3.Name = "tbCanister3";
-            this.tbCanister3.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister3.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister3.Size = new System.Drawing.Size(133, 88);
             this.tbCanister3.TabIndex = 2;
             this.tbCanister3.Text = "Canister 3";
@@ -1745,7 +1746,7 @@
             // 
             this.cbMaterial3.FormattingEnabled = true;
             this.cbMaterial3.Location = new System.Drawing.Point(20, 7);
-            this.cbMaterial3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cbMaterial3.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial3.Name = "cbMaterial3";
             this.cbMaterial3.Size = new System.Drawing.Size(92, 21);
             this.cbMaterial3.TabIndex = 0;
@@ -1757,9 +1758,9 @@
             this.tbCanister4.Controls.Add(this.btnLoadCan4);
             this.tbCanister4.Controls.Add(this.cbMaterial4);
             this.tbCanister4.Location = new System.Drawing.Point(4, 22);
-            this.tbCanister4.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister4.Margin = new System.Windows.Forms.Padding(2);
             this.tbCanister4.Name = "tbCanister4";
-            this.tbCanister4.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tbCanister4.Padding = new System.Windows.Forms.Padding(2);
             this.tbCanister4.Size = new System.Drawing.Size(133, 88);
             this.tbCanister4.TabIndex = 3;
             this.tbCanister4.Text = "Canister 4";
@@ -1789,7 +1790,7 @@
             // 
             this.cbMaterial4.FormattingEnabled = true;
             this.cbMaterial4.Location = new System.Drawing.Point(20, 6);
-            this.cbMaterial4.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cbMaterial4.Margin = new System.Windows.Forms.Padding(2);
             this.cbMaterial4.Name = "cbMaterial4";
             this.cbMaterial4.Size = new System.Drawing.Size(92, 21);
             this.cbMaterial4.TabIndex = 0;
@@ -2114,7 +2115,7 @@
             this.tabPage2.Controls.Add(this.label25);
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage2.Size = new System.Drawing.Size(346, 166);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Auto Calibration";
@@ -2194,7 +2195,7 @@
             this.tabPage3.Controls.Add(this.tbACSmallGridNCoarse);
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage3.Size = new System.Drawing.Size(164, 70);
             this.tabPage3.TabIndex = 0;
             this.tabPage3.Text = "0.4";
@@ -2280,7 +2281,7 @@
             this.tabPage4.Controls.Add(this.tbACGridNCoarse);
             this.tabPage4.Location = new System.Drawing.Point(4, 22);
             this.tabPage4.Name = "tabPage4";
-            this.tabPage4.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage4.Size = new System.Drawing.Size(164, 70);
             this.tabPage4.TabIndex = 1;
             this.tabPage4.Text = "0.8+";
@@ -2361,7 +2362,7 @@
             this.tabPage5.Controls.Add(this.tbACFlatInc);
             this.tabPage5.Controls.Add(this.tbACFlatN);
             this.tabPage5.Location = new System.Drawing.Point(4, 22);
-            this.tabPage5.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabPage5.Margin = new System.Windows.Forms.Padding(2);
             this.tabPage5.Name = "tabPage5";
             this.tabPage5.Size = new System.Drawing.Size(164, 70);
             this.tabPage5.TabIndex = 2;
@@ -2568,7 +2569,7 @@
             this.tabPage1.Controls.Add(this.tbCalGridX);
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
+            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage1.Size = new System.Drawing.Size(346, 166);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
@@ -2890,11 +2891,22 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(777, 502);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(75, 23);
+            this.button1.TabIndex = 103;
+            this.button1.Text = "button1";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
+            // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1507, 733);
+            this.Controls.Add(this.button1);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.LoopSwap);
             this.Controls.Add(this.groupBox11);
@@ -3267,6 +3279,7 @@
         private System.Windows.Forms.Label lblBVFans;
         private System.Windows.Forms.NumericUpDown buildVolumeFanUpDown;
         private System.Windows.Forms.NumericUpDown partFanUpDown;
+        private System.Windows.Forms.Button button1;
     }
 }
 

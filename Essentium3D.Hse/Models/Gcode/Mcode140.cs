@@ -15,8 +15,6 @@ namespace Essentium3D.Hse.Models
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
 
-        protected override bool Blocking { get; set; } = false;
-
         public Mcode140()
         {
             // Instantiate this Mcode's RequestSetParameterList
@@ -44,7 +42,6 @@ namespace Essentium3D.Hse.Models
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result;
-            RequestSetParameterList.Clear();  // Clear elements otherwise you will stack your new commands on the ones from the last call to the mcode. 
 
             // Update the request and setpoint values as read in from the Gcode.
             ArgumentsRequestSetParams('S').RequestValue = 1;

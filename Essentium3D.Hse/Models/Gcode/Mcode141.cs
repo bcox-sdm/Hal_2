@@ -12,8 +12,6 @@ namespace Essentium3D.Hse.Models
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
 
-        protected override bool Blocking { get; set; } = false;
-
         public Mcode141()
         {
             // Instantiate this Mcode's RequestSetParameterList

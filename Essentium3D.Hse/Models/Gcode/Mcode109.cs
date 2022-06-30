@@ -11,8 +11,6 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode109 : Mcode
     {
-        protected override bool Blocking { get; set; } = true;
-
         public Mcode109(List<AgitoToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
@@ -26,6 +24,7 @@ namespace Essentium3D.Hse.Models
 
                 requestSetParameters.CodeChar = 'S';
                 requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.Blocking = true;
                 requestSetParameters.RequestRegister = heaterAxis.Reg_TemperatureSetFlag;
                 requestSetParameters.SetpointRegister = heaterAxis.Reg_TemperatureReference;
 
@@ -66,6 +65,8 @@ namespace Essentium3D.Hse.Models
                 AgitoHeater heaterAxis = (AgitoHeater)toolHead.Heater;
                 Register registerAboveTemp = heaterAxis.Reg_AboveTemperature;
 
+                T9WriteToArray resetAboveTemp = new T9WriteToArray(registerAboveTemp.ArrayType, registerAboveTemp.Index, AuxiliaryConstants.RESET_TEMP_FLAG);
+
                 CNCSegment waitTemp = CNCSegmentTypes.Get_T12_WaitUsingArray(
                     registerAboveTemp.ArrayType,
                     registerAboveTemp.Index,
@@ -73,6 +74,7 @@ namespace Essentium3D.Hse.Models
                     AuxiliaryConstants.ABOVE_TEMP_FLAG,
                     registerAboveTemp.PortId);
 
+                result.Add(resetAboveTemp.GetSegment()); // Add the reset to wait segment for above temp.
                 result.Add(waitTemp); // Add the extra wait segment for above temp. 
             }
             //------------------------------------------------------------//

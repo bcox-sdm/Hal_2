@@ -9,8 +9,6 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode400 : Mcode
     {
-        protected override bool Blocking { get; set; } = true;
-
         public Mcode400(List<AgitoToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList
@@ -23,6 +21,7 @@ namespace Essentium3D.Hse.Models
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 
                 requestSetParameters.CodeChar = 'S';
+                requestSetParameters.Blocking = true;
                 requestSetParameters.ToolheadId = toolHead.ID;
                 requestSetParameters.RequestRegister = eAxis.CncMotionMode;
 
