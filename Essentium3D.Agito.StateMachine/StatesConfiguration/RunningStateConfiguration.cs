@@ -144,7 +144,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 PauseReady = true;
 
                 // Launch after StartCNC so printing flags stabilize
-                Task.Run(PrintIOBoardMCodeHandling);
+                Task.Run(DEPRICATED_PrintIOBoardMCodeHandling);
 
                 bool segmentsRemain = true;
                 bool isPrinting = true;
@@ -217,7 +217,10 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
             }
         }
 
-        private static void PrintIOBoardMCodeHandling()
+        /// <summary>
+        /// This is now handled in the HAL. Should be able to DELETE.
+        /// </summary>
+        private static void DEPRICATED_PrintIOBoardMCodeHandling()
         {
             while (_product.IsPrinting() && !_product.IsAborted)
             {

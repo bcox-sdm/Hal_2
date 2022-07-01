@@ -37,7 +37,6 @@ namespace Essentium3D.Hse.Models
             var cs = conversionState as ConversionStateBase;
             GCodeUtilities gcu = new GCodeUtilities();
             List<CNCSegment> result = new List<CNCSegment>();
-
             List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
 
             foreach (AgitoToolheadBase toolHead in involvedToolHeads)

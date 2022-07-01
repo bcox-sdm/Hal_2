@@ -26,6 +26,8 @@ namespace Essentium3D.Hse.Models
                 result.Add(setKFactor.GetSegment());
             }
 
+            // Do NOT call base._convert() here because there is no way to only call the setpoint without defining a request register too.
+            // So we must fully override the _convert() method. 
             return result;
         }
     }

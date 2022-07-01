@@ -210,25 +210,13 @@ namespace Essentium3D.Hse280.Models
             Codes.Add("G1", G1);
             Codes.Add("G12", G12);
             Codes.Add("G27", G27);
-            // Create instances of machine specific mcode classes  
-            Mcode140 M140 = new Mcode140();
-            Mcode141 M141 = new Mcode141();
-            Mcode142 M142 = new Mcode142();
-            Mcode190 M190 = new Mcode190();
-            Mcode191 M191 = new Mcode191();
-            Mcode192 M192 = new Mcode192();
-            MCode255 M255 = new MCode255();
-            Mcode420 M420 = new Mcode420();
 
+            // Create instances of machine specific mcode classes  
+            Mcode107 M107 = new Mcode107(_toolHeads);
+            MCode255 M255 = new MCode255();
             // Add machine specific mcodes to dictionary
-            Codes.Add("M140", M140);
-            Codes.Add("M141", M141);
-            Codes.Add("M142", M142);
-            Codes.Add("M190", M190);
-            Codes.Add("M191", M191);
-            Codes.Add("M192", M192);
+            Codes.Add("M107", M107);
             Codes.Add("M255", M255);
-            Codes.Add("M420", M420);
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
@@ -239,6 +227,10 @@ namespace Essentium3D.Hse280.Models
             Codes.Add("T1", T1);
 
             // ----------- Peripheral Mcode register dictionary -----------// 
+            PeripheralMCode.Add(107, M107);
+            PeripheralMCode.Add(255, M255);
+
+            #region DEPRICATED Delete this
             // Create the class structures to store registers
             PeripheralRegister M140Reg = new PeripheralRegister();
             PeripheralRegister M141Reg = new PeripheralRegister();
@@ -249,20 +241,20 @@ namespace Essentium3D.Hse280.Models
             PeripheralRegister M255Reg = new PeripheralRegister();
 
             // Store request and set registers. 
-            M140Reg.requestReg = M140.RequestReg;
-            M140Reg.setPointReg = M140.SetPointReg;
-            M141Reg.requestReg = M141.RequestReg;
-            M141Reg.setPointReg = M141.SetPointReg;
-            M142Reg.requestReg = M142.RequestReg;
-            M142Reg.setPointReg = M142.SetPointReg;
-            M190Reg.requestReg = M190.RequestReg;
-            M190Reg.setPointReg = M190.SetPointReg;
-            M191Reg.requestReg = M191.RequestReg;
-            M191Reg.setPointReg = M191.SetPointReg;
-            M192Reg.requestReg = M192.RequestReg;
-            M192Reg.setPointReg = M192.SetPointReg;
-            M255Reg.requestReg = M255.RequestReg;
-            M255Reg.setPointReg = M255.SetPointReg;
+            //M140Reg.requestReg = M140.RequestReg;
+            //M140Reg.setPointReg = M140.SetpointReg;
+            //M141Reg.requestReg = M141.RequestReg;
+            //M141Reg.setPointReg = M141.SetpointReg;
+            //M142Reg.requestReg = M142.RequestReg;
+            //M142Reg.setPointReg = M142.SetpointReg;
+            //M190Reg.requestReg = M190.RequestReg;
+            //M190Reg.setPointReg = M190.SetpointReg;
+            //M191Reg.requestReg = M191.RequestReg;
+            //M191Reg.setPointReg = M191.SetpointReg;
+            //M192Reg.requestReg = M192.RequestReg;
+            //M192Reg.setPointReg = M192.SetpointReg;
+            //M255Reg.requestReg = M255.RequestReg;
+            //M255Reg.setPointReg = M255.SetpointReg;
 
             // Add registers to dictionary
             PeripheralMcodeRegisters.Add(140, M140Reg);
@@ -272,6 +264,7 @@ namespace Essentium3D.Hse280.Models
             PeripheralMcodeRegisters.Add(191, M191Reg);
             PeripheralMcodeRegisters.Add(192, M192Reg);
             PeripheralMcodeRegisters.Add(255, M255Reg);
+            #endregion
         }
     }
 }

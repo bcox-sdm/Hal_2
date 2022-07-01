@@ -1,21 +1,54 @@
 ﻿
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Agito.Domain;
+using System.Collections.Generic;
+using Essentium3D.Agito.Core.Segments;
+using System;
+using Essentium3D.Hse.Enumerations;
+
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Sets Bed Temp
     /// </summary>
-    public class Mcode140 : McodeRequestSet
+    public class Mcode140 : Mcode
     {
+        readonly RegistersCommon101 registers = new RegistersCommon101();
+
         public Mcode140()
         {
-            var registers = new RegistersCommon101();
-            var gcu = new GCodeUtilities();
+            // Instantiate this Mcode's RequestSetParameterList
+            RequestSetParameterList = new List<RequestSetParameters>();
 
-            // Define request register.
-            RequestReg = gcu.GetRegisterIntFromString(registers.MCODE_REQUEST_BED);
+            // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head (if head specific). 
+            RequestSetParameters requestSetParameters = new RequestSetParameters();
 
-            // Define a dictionary of arguments for this Mcode and their corresponding setpoint registers. 
-            SetPointReg.Add('S', gcu.GetRegisterIntFromString(registers.MCODE_SETPOINT_BED));
+            // S argument's request set registers
+            requestSetParameters.CodeChar = 'S';
+            requestSetParameters.RequestRegister = new Register(registers.MCODE_REQUEST_BED);
+            requestSetParameters.SetpointRegister = new Register(registers.MCODE_SETPOINT_BED);
+
+            RequestSetParameterList.Add(requestSetParameters);
         }
+
+        /// <summary>
+        /// Updates the request and setpoint values as read in from the Gcode.
+        /// Segments will be generated in the base._convert() method using data stored in RequestSetpoint List.
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <param name="conversionState"></param>
+        /// <returns></returns>
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        {
+            List<CNCSegment> result;
+
+            // Update the request and setpoint values as read in from the Gcode.
+            ArgumentsRequestSetParams('S').RequestValue = 1;
+            ArgumentsRequestSetParams('S').SetpointValue = (int)node.Arguments['S'].Value;
+
+            // Generates segments based on defined registers and values from above. 
+            return result = base._convert(node, toolHeads, conversionState);
+        }       
     }
 }

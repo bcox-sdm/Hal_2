@@ -87,6 +87,7 @@
     <Compile Include="Models\GCode\GCode1.cs" />
     <Compile Include="Models\GCode\GCode27.cs" />
     <Compile Include="Models\GcodeSegmentStreamer.cs" />
+    <Compile Include="Models\GCode\Mcode107.cs" />
     <Compile Include="Models\Hse280i.Builder.cs" />
     <Compile Include="Models\Hse280i.cs" />
     <Compile Include="Models\Hse280i.Methods.cs" />

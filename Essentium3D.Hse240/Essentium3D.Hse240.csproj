@@ -46,6 +46,9 @@
     <Reference Include="Essentium3D.Gnode, Version=1.2.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.Gnode.1.2.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
     </Reference>
+    <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.7.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.IOBoard.IOBoardLib.1.7.0\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>
+    </Reference>
     <Reference Include="Essentium3D.Peripherals.LL.SerialFan, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.Peripherals.LL.SerialFan.1.0.1\lib\netstandard2.0\Essentium3D.Peripherals.LL.SerialFan.dll</HintPath>
     </Reference>
@@ -56,13 +59,16 @@
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.CodeDom, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.CodeDom.6.0.0\lib\net461\System.CodeDom.dll</HintPath>
+    </Reference>
     <Reference Include="System.Core" />
-    <Reference Include="System.IO.Ports, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.IO.Ports.5.0.1\lib\net461\System.IO.Ports.dll</HintPath>
+    <Reference Include="System.IO.Ports, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Ports.6.0.0\lib\net461\System.IO.Ports.dll</HintPath>
     </Reference>
     <Reference Include="System.Management" />
-    <Reference Include="System.ValueTuple, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.ValueTuple.4.4.0\lib\net47\System.ValueTuple.dll</HintPath>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
     </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -90,13 +96,15 @@
     <Compile Include="Models\GCode\Gcode1.cs" />
     <Compile Include="Models\GCode\Gcode27.cs" />
     <Compile Include="Models\GcodeSegmentStreamer.cs" />
+    <Compile Include="Models\GCode\Mcode107.cs" />
+    <Compile Include="Models\GCode\Mcode193.cs" />
+    <Compile Include="Models\GCode\Mcode143.cs" />
     <Compile Include="Models\Hse240.cs" />
     <Compile Include="Models\Hse240Base.cs" />
     <Compile Include="Models\Hse240Product.cs" />
     <Compile Include="Models\FileNames.cs" />
     <Compile Include="Models\FilePaths.cs" />
     <Compile Include="Models\Versions.cs" />
-    <Compile Include="Models\GCode\Mcode255_240.cs" />
     <Compile Include="Models\Registers.cs" />
     <Compile Include="Models\GCode\TCode0.cs" />
     <Compile Include="Models\GCode\TCode1.cs" />

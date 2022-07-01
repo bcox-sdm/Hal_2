@@ -24,6 +24,8 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
+using Essentium3D.IOBoard.IOBoardLib;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -44,7 +46,7 @@ namespace Essentium3D.AgitoHMI
         private string _autofilamentFeederParamsPath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.CONFIG_FOLDER}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
 
-        
+
 
         public class FormTextWriter : TextWriter
         {
@@ -549,9 +551,9 @@ namespace Essentium3D.AgitoHMI
 
                 int currentActiveToolhead = _product.ActiveToolHeadId;
                 _product.ActiveToolHeadId = 0;
-                _product.ToolHeads[currentActiveToolhead].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
                 _product.ActiveToolHeadId = 1;
-                _product.ToolHeads[currentActiveToolhead].Heater.Enable();
+                _product.ToolHeads[_product.ActiveToolHeadId].Heater.Enable();
                 _product.ActiveToolHeadId = currentActiveToolhead;
                 _product.PushPrintReadyCansiters();
 
@@ -600,7 +602,6 @@ namespace Essentium3D.AgitoHMI
                                     break;
                                 }
 
-                                _product.UpdatePartBlowerFans();
 
                                 Thread.Sleep(_product.CncSettings.PrintLoopPeriod ?? 1000);
                             }
@@ -625,10 +626,12 @@ namespace Essentium3D.AgitoHMI
                                 _product.AbortAll();
                             }
                         }
-                        else
+                        else // Put things in here that need to happen on exiting a print.
                         {
                             if (cbAutoStartStop.Checked)
                                 _product.StopDataBack();
+
+                            _product.ShutOffPartBlowerFans();
                             break;
                         }
                     }
@@ -1003,6 +1006,11 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
+                    lblBedTempVal.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.InnerBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.InnerBed)} {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.InnerBed))}";
+                    lblBVH1Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.OuterBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.OuterBed)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.OuterBed))}";
+                    lblBVH2Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.IR1)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.IR1)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.IR1))}";
+                    lblBVH3Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.IR2)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.IR2)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.IR2))}";
+
                     BtnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
 
                     lbFeedrate.Invoke((MethodInvoker)delegate ()
@@ -1288,7 +1296,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSetPartFan_Click(object sender, EventArgs e)
         {
-            _product.SetPartBlowerFans((int)partFanUpDown.Value);
+            _product.SetPartBlowerFans((int)partFanUpDown.Value, _product.CurrentToolHead.ID);
         }
 
         private void btnSetBVFans_Click(object sender, EventArgs e)
@@ -1879,5 +1887,61 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
+        private void button1_Click(object sender, EventArgs e)
+        {
+            _product.GetHeaterInfo();
+        }
+
+        private void btnBedTempManualSet_Click(object sender, EventArgs e)
+        {
+            if (udBedTempManual.Value < 10)
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.InnerBed, false, true);
+            else
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.InnerBed, true, true);
+
+            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.InnerBed, (ushort)udBedTempManual.Value);
+        }
+
+        private void btnBVH1ManualSet_Click(object sender, EventArgs e)
+        {
+            if (udBVH1TempManual.Value < 10)
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, false, true);
+            else
+            {
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, true, true);
+                _product.SetBuildVolumeBlowerFans(50);
+            }
+            
+            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.OuterBed, (ushort)udBVH1TempManual.Value);
+
+        }
+
+        private void btnBVH2ManualSet_Click(object sender, EventArgs e)
+        {
+            if (udBVH2TempManual.Value < 10)
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, false, true);
+            else
+            {
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, true, true);
+                _product.SetBuildVolumeBlowerFans(50);
+            }
+
+            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR1, (ushort)udBVH2TempManual.Value);
+
+        }
+
+        private void btnBVH3ManualSet_Click(object sender, EventArgs e)
+        {
+            if (udBVH3TempManual.Value < 10)
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, false, true);
+            else
+            {
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, true, true);
+                _product.SetBuildVolumeBlowerFans(50);
+            }
+
+            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR2, (ushort)udBVH3TempManual.Value);
+
+        }
     }
 }

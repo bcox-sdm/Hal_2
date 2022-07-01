@@ -143,6 +143,7 @@
     <Compile Include="Models\Gcode\Gcode92.cs" />
     <Compile Include="Models\GcodeSegmentStreamerBase.cs" />
     <Compile Include="Models\Gcode\GCodeUtilities.cs" />
+    <Compile Include="Models\Gcode\RequestSetParameters.cs" />
     <Compile Include="Models\HseException.cs" />
     <Compile Include="Models\HseEventArgs.cs" />
     <Compile Include="Models\HseBase.cs" />
@@ -153,7 +154,6 @@
     <Compile Include="Models\Gcode\Mcode.cs" />
     <Compile Include="Models\Gcode\Mcode104.cs" />
     <Compile Include="Models\Gcode\Mcode106.cs" />
-    <Compile Include="Models\Gcode\Mcode107.cs" />
     <Compile Include="Models\Gcode\Mcode109.cs" />
     <Compile Include="Models\Gcode\Mcode140.cs" />
     <Compile Include="Models\Gcode\Mcode141.cs" />
@@ -165,9 +165,6 @@
     <Compile Include="Models\Gcode\Mcode400.cs" />
     <Compile Include="Models\Gcode\Mcode420.cs" />
     <Compile Include="Models\Gcode\Mcode900.cs" />
-    <Compile Include="Models\Gcode\McodeBlocking.cs" />
-    <Compile Include="Models\Gcode\McodeRequestSet.cs" />
-    <Compile Include="Models\Gcode\McodeRequestSetBlocking.cs" />
     <Compile Include="Models\MoveRelativeCommand.cs" />
     <Compile Include="Models\ProductBase.cs" />
     <Compile Include="Models\RegistersCommon.cs" />
