@@ -12,6 +12,7 @@ namespace Essentium3D.Hse.Models
     public class Mcode420 : Mcode
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
+        override protected bool HeadSpecificMcode { get; set; } = false; // Set false for M420 because the L code specifies the head it wants to act on, not based on the active head. 
 
         public Mcode420()
         {

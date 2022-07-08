@@ -14,9 +14,12 @@ namespace Essentium3D.Hse.Models
     public class Mcode140 : Mcode
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
+        override protected bool HeadSpecificMcode { get; set; } = false; // Used in the base Mcode class
 
         public Mcode140()
         {
+            
+
             // Instantiate this Mcode's RequestSetParameterList
             RequestSetParameterList = new List<RequestSetParameters>();
 
