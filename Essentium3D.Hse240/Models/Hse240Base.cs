@@ -226,19 +226,30 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void SoftwarePowerEnable()
         {
+            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+            if (thAlarm0.HWProtectBitsX.Value != 0 || thAlarm0.HWProtectBitsY.Value != 0)
+            {
+                SoftEnable.Set(true);
+                Thread.Sleep(100); //Wait for subroutine to process
+                SoftEnable.Set(false);
 
-            SoftEnable.Set(true);
-            Thread.Sleep(100); //Wait for subroutine to process
-            SoftEnable.Set(false);
+                Thread.Sleep(2000); // Wait for relay to throw and system to stabalize. 
+            }
+
         }
-        public void CommutateMainAxes(ComtMode comtMode)
+        void CheckHWProtectBits()
+        {
+            ToolHeadAlarmsList[0].HWProtectBitsX
+            _alarmsMonitor.agitoStatusItems.
+        }
+        public bool CommutateMainAxes(ComtMode comtMode)
         {
             DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
 
             AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
 
             if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-                return; // Do not commutate if not needed.
+                return true; // Do not commutate if not needed.
 
             // Only need to do for T0 because T1 shares the same xy axes. 
             if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
@@ -261,7 +272,34 @@ namespace Essentium3D.Hse240.Models
                 Logger.WriteLine("Waiting for Commutation.");
             }
 
+            bool comtSuccessful = true;
+
+            if (ToolHeads[0].X.IsCommutated)
+            {
+                Logger.WriteLine($" X0 Commutation Successful");
+            }
+            else
+            {
+                Logger.WriteLine($" X0 Commutation Failed");
+                comtSuccessful &= false;
+            }
+            if (ToolHeads[0].Y.IsCommutated)
+            {
+                Logger.WriteLine($" Y0 Commutation Successful");
+            }
+            else
+            {
+                Logger.WriteLine($" Y0 Commutation Failed");
+                comtSuccessful &= false;
+            }
+
             DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+
+            // Return true if succesfully commutated or false if not. 
+            if (comtSuccessful)
+                return true;
+            else
+                return false;
         }
 
         public sealed override void PrepareMachine()
@@ -288,7 +326,19 @@ namespace Essentium3D.Hse240.Models
             });
 
             SoftwarePowerEnable();
-            CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+            //AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+            if (thAlarm0.HWProtectBitsX.Value != 0 || thAlarm0.HWProtectBitsY.Value != 0)
+            {
+                Logger.WriteLine("Voltage to motors is NOT enabled check ESTOP loop.");
+                return;
+
+            }
+            bool commutationComplete = CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+            if (!commutationComplete)
+            {
+                return;
+            }
+
             SetDefaultLimits();
 
             Logger.WriteLine("Recovering Standby Machine Status...");
