@@ -231,6 +231,38 @@ namespace Essentium3D.Hse240.Models
             Thread.Sleep(100); //Wait for subroutine to process
             SoftEnable.Set(false);
         }
+        public void CommutateMainAxes(ComtMode comtMode)
+        {
+            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+
+            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+
+            if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                return; // Do not commutate if not needed.
+
+            // Only need to do for T0 because T1 shares the same xy axes. 
+            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            {
+                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.X as AgitoMainAxis).StartCommutation();
+            }
+            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            {
+                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.Y as AgitoMainAxis).StartCommutation();
+            }
+
+
+            Logger.WriteLine("Commutating XY Axes.");
+
+            while (T0.IsCommutating)
+            {
+                Thread.Sleep(500);
+                Logger.WriteLine("Waiting for Commutation.");
+            }
+
+            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+        }
 
         public sealed override void PrepareMachine()
         {
@@ -239,7 +271,6 @@ namespace Essentium3D.Hse240.Models
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             _toolHeads.ForEach(th => th.ConfigureRTD());
-            SetDefaultLimits();
 
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
             _toolHeads.ForEach(t =>
@@ -257,6 +288,8 @@ namespace Essentium3D.Hse240.Models
             });
 
             SoftwarePowerEnable();
+            CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+            SetDefaultLimits();
 
             Logger.WriteLine("Recovering Standby Machine Status...");
             Recover();
