@@ -1696,6 +1696,8 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
+            _product.SoftwarePowerEnable();
+            return;
             //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {

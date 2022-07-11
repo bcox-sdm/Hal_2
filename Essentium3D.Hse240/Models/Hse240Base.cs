@@ -226,21 +226,35 @@ namespace Essentium3D.Hse240.Models
         /// </summary>
         public void SoftwarePowerEnable()
         {
-            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-            if (thAlarm0.HWProtectBitsX.Value != 0 || thAlarm0.HWProtectBitsY.Value != 0)
+            if (!CheckHWProtectBitsReleased())
             {
                 SoftEnable.Set(true);
                 Thread.Sleep(100); //Wait for subroutine to process
                 SoftEnable.Set(false);
 
-                Thread.Sleep(2000); // Wait for relay to throw and system to stabalize. 
-            }
+                int timeElapsed = 0;
+                int timetoStabalize = 3000;
+                int timeInterval = 10;
 
+                while ((timeElapsed > timetoStabalize) && !CheckHWProtectBitsReleased())
+                {
+                    Thread.Sleep(timeInterval);
+                    timeElapsed += timeInterval;
+                }
+            }
         }
-        void CheckHWProtectBits()
+
+        /// <summary>
+        /// True means the X and Y drives are enabled. False means disabled. 
+        /// </summary>
+        /// <returns></returns>
+        bool CheckHWProtectBitsReleased()
         {
-            ToolHeadAlarmsList[0].HWProtectBitsX
-            _alarmsMonitor.agitoStatusItems.
+            if ((ToolHeadAlarmsList[0] as AgitoToolheadAlarms).HWProtectBitsX.Value != 0 && (ToolHeadAlarmsList[0] as AgitoToolheadAlarms).HWProtectBitsY.Value != 0)
+                return false;
+            else
+                return true;
+
         }
         public bool CommutateMainAxes(ComtMode comtMode)
         {
@@ -326,8 +340,8 @@ namespace Essentium3D.Hse240.Models
             });
 
             SoftwarePowerEnable();
-            //AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-            if (thAlarm0.HWProtectBitsX.Value != 0 || thAlarm0.HWProtectBitsY.Value != 0)
+
+            if (!CheckHWProtectBitsReleased())
             {
                 Logger.WriteLine("Voltage to motors is NOT enabled check ESTOP loop.");
                 return;
