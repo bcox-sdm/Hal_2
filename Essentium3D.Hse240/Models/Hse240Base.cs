@@ -236,7 +236,7 @@ namespace Essentium3D.Hse240.Models
                 int timetoStabalize = 3000;
                 int timeInterval = 10;
 
-                while ((timeElapsed > timetoStabalize) && !CheckHWProtectBitsReleased())
+                while ((timeElapsed < timetoStabalize) && !CheckHWProtectBitsReleased())
                 {
                     Thread.Sleep(timeInterval);
                     timeElapsed += timeInterval;
@@ -248,7 +248,7 @@ namespace Essentium3D.Hse240.Models
         /// True means the X and Y drives are enabled. False means disabled. 
         /// </summary>
         /// <returns></returns>
-        bool CheckHWProtectBitsReleased()
+        public bool CheckHWProtectBitsReleased()
         {
             if ((ToolHeadAlarmsList[0] as AgitoToolheadAlarms).HWProtectBitsX.Value != 0 && (ToolHeadAlarmsList[0] as AgitoToolheadAlarms).HWProtectBitsY.Value != 0)
                 return false;
