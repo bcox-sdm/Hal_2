@@ -1,4 +1,5 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
@@ -250,7 +251,7 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool CheckHWProtectBitsReleased()
         {
-            if ((ToolHeadAlarmsList[0] as AgitoToolheadAlarms).HWProtectBitsX.Value != 0 && (ToolHeadAlarmsList[0] as AgitoToolheadAlarms).HWProtectBitsY.Value != 0)
+            if (((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) != HWProtectBits.NO_ERROR && ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) != HWProtectBits.NO_ERROR)
                 return false;
             else
                 return true;
