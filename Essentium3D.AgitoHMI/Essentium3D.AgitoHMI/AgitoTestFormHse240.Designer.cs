@@ -151,9 +151,9 @@
             this.btnCheckSystem = new System.Windows.Forms.Button();
             this.btnPrepareMachine = new System.Windows.Forms.Button();
             this.btnStartCalTouch = new System.Windows.Forms.Button();
-            this.btnOpenDataBack = new System.Windows.Forms.Button();
-            this.btnStopDataBack = new System.Windows.Forms.Button();
-            this.btnStartDataBack = new System.Windows.Forms.Button();
+            this.btnOpenLatestDataLog = new System.Windows.Forms.Button();
+            this.btnStopDataLogging = new System.Windows.Forms.Button();
+            this.btnStartDataLogging = new System.Windows.Forms.Button();
             this.statusStripWorker = new System.ComponentModel.BackgroundWorker();
             this.groupBox6 = new System.Windows.Forms.GroupBox();
             this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
@@ -1030,10 +1030,10 @@
             this.btnAbort.UseVisualStyleBackColor = false;
             this.btnAbort.Click += new System.EventHandler(this.btnAbort_Click);
             // 
-            // btnBedHomeRoughTouch
+            // btnAutoBedLevel
             // 
             this.btnBedHomeRoughTouch.Location = new System.Drawing.Point(12, 107);
-            this.btnBedHomeRoughTouch.Name = "btnBedHomeRoughTouch";
+            this.btnBedHomeRoughTouch.Name = "btnAutoBedLevel";
             this.btnBedHomeRoughTouch.Size = new System.Drawing.Size(128, 45);
             this.btnBedHomeRoughTouch.TabIndex = 37;
             this.btnBedHomeRoughTouch.Text = "Find Z Zero";
@@ -1502,35 +1502,35 @@
             this.btnStartCalTouch.UseVisualStyleBackColor = true;
             this.btnStartCalTouch.Click += new System.EventHandler(this.btnStartCalTouch_Click);
             // 
-            // btnOpenDataBack
+            // btnOpenLatestDataLog
             // 
-            this.btnOpenDataBack.Location = new System.Drawing.Point(41, 69);
-            this.btnOpenDataBack.Name = "btnOpenDataBack";
-            this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnOpenDataBack.TabIndex = 53;
-            this.btnOpenDataBack.Text = "OpenDataBack";
-            this.btnOpenDataBack.UseVisualStyleBackColor = true;
-            this.btnOpenDataBack.Click += new System.EventHandler(this.btnOpenDataBack_Click);
+            this.btnOpenLatestDataLog.Location = new System.Drawing.Point(41, 69);
+            this.btnOpenLatestDataLog.Name = "btnOpenLatestDataLog";
+            this.btnOpenLatestDataLog.Size = new System.Drawing.Size(95, 23);
+            this.btnOpenLatestDataLog.TabIndex = 53;
+            this.btnOpenLatestDataLog.Text = "OpenLatestDataLog";
+            this.btnOpenLatestDataLog.UseVisualStyleBackColor = true;
+            this.btnOpenLatestDataLog.Click += new System.EventHandler(this.btnOpenLatestDataLog_Click);
             // 
-            // btnStopDataBack
+            // btnStopDataLogging
             // 
-            this.btnStopDataBack.Location = new System.Drawing.Point(41, 44);
-            this.btnStopDataBack.Name = "btnStopDataBack";
-            this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnStopDataBack.TabIndex = 52;
-            this.btnStopDataBack.Text = "StopDataBack";
-            this.btnStopDataBack.UseVisualStyleBackColor = true;
-            this.btnStopDataBack.Click += new System.EventHandler(this.btnStopDataBack_Click);
+            this.btnStopDataLogging.Location = new System.Drawing.Point(41, 44);
+            this.btnStopDataLogging.Name = "btnStopDataLogging";
+            this.btnStopDataLogging.Size = new System.Drawing.Size(95, 23);
+            this.btnStopDataLogging.TabIndex = 52;
+            this.btnStopDataLogging.Text = "StopDataLogging";
+            this.btnStopDataLogging.UseVisualStyleBackColor = true;
+            this.btnStopDataLogging.Click += new System.EventHandler(this.btnStopDataLogging_Click);
             // 
-            // btnStartDataBack
+            // btnStartDataLogging
             // 
-            this.btnStartDataBack.Location = new System.Drawing.Point(41, 18);
-            this.btnStartDataBack.Name = "btnStartDataBack";
-            this.btnStartDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnStartDataBack.TabIndex = 51;
-            this.btnStartDataBack.Text = "StartDataBack";
-            this.btnStartDataBack.UseVisualStyleBackColor = true;
-            this.btnStartDataBack.Click += new System.EventHandler(this.btnStartDataBack_Click);
+            this.btnStartDataLogging.Location = new System.Drawing.Point(41, 18);
+            this.btnStartDataLogging.Name = "btnStartDataLogging";
+            this.btnStartDataLogging.Size = new System.Drawing.Size(95, 23);
+            this.btnStartDataLogging.TabIndex = 51;
+            this.btnStartDataLogging.Text = "StartDataLogging";
+            this.btnStartDataLogging.UseVisualStyleBackColor = true;
+            this.btnStartDataLogging.Click += new System.EventHandler(this.btnStartDataLogging_Click);
             // 
             // statusStripWorker
             // 
@@ -1541,9 +1541,9 @@
             // groupBox6
             // 
             this.groupBox6.Controls.Add(this.cbAutoStartStop);
-            this.groupBox6.Controls.Add(this.btnOpenDataBack);
-            this.groupBox6.Controls.Add(this.btnStopDataBack);
-            this.groupBox6.Controls.Add(this.btnStartDataBack);
+            this.groupBox6.Controls.Add(this.btnOpenLatestDataLog);
+            this.groupBox6.Controls.Add(this.btnStopDataLogging);
+            this.groupBox6.Controls.Add(this.btnStartDataLogging);
             this.groupBox6.Location = new System.Drawing.Point(1162, 18);
             this.groupBox6.Name = "groupBox6";
             this.groupBox6.Size = new System.Drawing.Size(173, 117);
@@ -3337,9 +3337,9 @@
         private System.Windows.Forms.ToolStripStatusLabel lbTouch0;
         private System.Windows.Forms.Button btnCheckSystem;
         private System.Windows.Forms.Button btnPrepareMachine;
-        private System.Windows.Forms.Button btnOpenDataBack;
-        private System.Windows.Forms.Button btnStopDataBack;
-        private System.Windows.Forms.Button btnStartDataBack;
+        private System.Windows.Forms.Button btnOpenLatestDataLog;
+        private System.Windows.Forms.Button btnStopDataLogging;
+        private System.Windows.Forms.Button btnStartDataLogging;
         private System.ComponentModel.BackgroundWorker statusStripWorker;
         private System.Windows.Forms.ToolStripStatusLabel toolStripStatusLabel3;
         private System.Windows.Forms.ToolStripStatusLabel E1Val;

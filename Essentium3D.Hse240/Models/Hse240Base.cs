@@ -56,7 +56,7 @@ namespace Essentium3D.Hse240.Models
 
         public override double PrintProgress { get; }
 
-        public virtual bool IsPrintPaused { get; set; }
+        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
 
         public override double DynamicZOffset { get; set; }
 
@@ -168,20 +168,6 @@ namespace Essentium3D.Hse240.Models
             throw new BaseNotImplementedException();
         }
 
-        public sealed override void StartDataLogging()
-        {
-            throw new NotImplementedException();
-        }
-
-        public sealed override void StopDataLogging()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void OpenLatestDataLog()
-        {
-            throw new NotImplementedException();
-        }
 
         public sealed override void CloseSafetyRelay()
         {
@@ -220,7 +206,38 @@ namespace Essentium3D.Hse240.Models
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
         }
+        public override void CommutateMainAxes(ComtMode comtMode)
+        {
+            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
 
+            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+
+            if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                return; // Do not commutate if not needed.
+
+            // Only need to do for T0 because T1 shares the same xy axes. 
+            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            {
+                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.X as AgitoMainAxis).StartCommutation();
+            }
+            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            {
+                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
+                (T0.Y as AgitoMainAxis).StartCommutation();
+            }
+
+
+            Logger.WriteLine("Commutating XY Axes.");
+
+            while (T0.IsCommutating)
+            {
+                Thread.Sleep(500);
+                Logger.WriteLine("Waiting for Commutation.");
+            }
+
+            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+        }
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>

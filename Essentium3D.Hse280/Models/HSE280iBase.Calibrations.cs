@@ -94,13 +94,6 @@ namespace Essentium3D.Hse280.Models
             Thread.Sleep(100); //Wait for subroutine to process
         }
 
-        public double GetTouchSample(int toolHead = -1)
-        {
-
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
-        }
-
         public void StartCalibrationTouchRoutine()
         {
             if (!IsSynchronized)

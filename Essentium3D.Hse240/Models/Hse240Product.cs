@@ -49,37 +49,12 @@ namespace Essentium3D.Hse240.Models
 
         #region Public
 
-        public void CommutateMainAxes(ComtMode comtMode)
+        public override bool ResetControllerPrograms()
         {
-            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+            // The bool return is used in the 280 override of this method. 
+            bool succeseful = base.ResetControllerPrograms();
 
-            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-
-            if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-                return; // Do not commutate if not needed.
-
-            // Only need to do for T0 because T1 shares the same xy axes. 
-            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
-            {
-                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.X as AgitoMainAxis).StartCommutation();
-            }
-            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-            {
-                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.Y as AgitoMainAxis).StartCommutation();
-            }
-
-
-            Logger.WriteLine("Commutating XY Axes.");
-
-            while (T0.IsCommutating)
-            {
-                Thread.Sleep(500);
-                Logger.WriteLine("Waiting for Commutation.");
-            }
-
-            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+            return succeseful;
         }
 
         public void ConnectAxes()
@@ -94,33 +69,6 @@ namespace Essentium3D.Hse240.Models
                     axis.Connect();
                 }
             }
-        }
-
-        public void ResetControllerPrograms()
-        {
-            Controller101.UPManager.HaltAll();
-            Controller101.UPManager.ResetAll();
-            Controller101.UPManager.RunMainTask();
-
-            while (Controller101.UPManager.ProgStat[1] == Agito.Domain.ThreadState.Halted)
-            {
-                Thread.Sleep(500);
-            }
-        }
-
-        public void StartRefreshData(int refreshRate = 0)
-        {
-            _statusMonitor.Start();
-            _alarmsMonitor.Start();
-        }
-
-        /// <summary>
-        /// Stop Timer that refresh machine data
-        /// </summary>
-        public void StopRefreshData()
-        {
-            _statusMonitor.Stop();
-            _alarmsMonitor.Stop();
         }
 
         #endregion Public

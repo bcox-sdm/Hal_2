@@ -41,7 +41,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Resumes paused CNC motion
         /// </summary>
-        void UnPauseCNC();
+        void ResumeCNC();
         /// <summary>
         /// Executes a single buffered command on CNC motion
         /// </summary>

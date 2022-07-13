@@ -42,6 +42,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse240", "Essen
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hse280", "Essentium3D.Hse280\Essentium3D.Hse280.csproj", "{9E057B10-2136-4BA2-9E84-9AB576C9429A}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD", "Essentium3D.DeD\Essentium3D.DeD.csproj", "{6930E3D1-6CA9-4749-A546-1327E9D8D5A6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -104,6 +106,10 @@ Global
 		{9E057B10-2136-4BA2-9E84-9AB576C9429A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9E057B10-2136-4BA2-9E84-9AB576C9429A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9E057B10-2136-4BA2-9E84-9AB576C9429A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6930E3D1-6CA9-4749-A546-1327E9D8D5A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6930E3D1-6CA9-4749-A546-1327E9D8D5A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6930E3D1-6CA9-4749-A546-1327E9D8D5A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6930E3D1-6CA9-4749-A546-1327E9D8D5A6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

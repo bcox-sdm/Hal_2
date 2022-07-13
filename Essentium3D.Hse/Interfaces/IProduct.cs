@@ -61,18 +61,6 @@ namespace Essentium3D.Hse.Interfaces
         /// </summary>
         void BedHomeRoughTouch();  // Not currently in any HMI for this branch but is in the 240
         /// <summary>
-        /// Start Logging Data
-        /// </summary>
-        void StartDataLogging();
-        /// <summary>
-        /// Stop Logging Data
-        /// </summary>
-        void StopDataLogging();
-        /// <summary>
-        /// Open Loggind Data File
-        /// </summary>
-        void OpenLatestDataLog();
-        /// <summary>
         /// Close the Relay for the Safety Hozzle
         /// </summary>
         void CloseSafetyRelay();  // TODO: Removal/Refactor turn into a direct toolhead call include the 100 ms wait.

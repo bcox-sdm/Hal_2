@@ -811,7 +811,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnStartDataBack_Click(object sender, EventArgs e)
+        private void btnStartDataLogging_Click(object sender, EventArgs e)
         {
             try
             {
@@ -824,7 +824,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnStopDataBack_Click(object sender, EventArgs e)
+        private void btnStopDataLogging_Click(object sender, EventArgs e)
         {
             try
             {
@@ -837,7 +837,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnOpenDataBack_Click(object sender, EventArgs e)
+        private void btnOpenLatestDataLog_Click(object sender, EventArgs e)
         {
             try
             {
@@ -1065,7 +1065,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.UnPauseCNC();
+                _product.ResumeCNC();
                 Logger.WriteLine("Resume CNC");
             }
             catch (Exception ex)

@@ -18,19 +18,19 @@ namespace Essentium3D.Hse.Models
         public abstract TopoState TopoEnable { get; set; }
         public abstract double DynamicZOffset { get; set; }
         public abstract double TopoDisipationDistance { get; set; }
+        #endregion Properties
 
+        #region Methods
         public abstract void AbortCalibrationRoutine();
         public abstract void BedHomeRoughTouch();
         public abstract void BedMapping(int toolHead = 0);
         public abstract List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true);
         public abstract void CloseSafetyRelay();
-        public abstract void OpenLatestDataLog();
         public abstract void OpenSafetyRelay();
         public abstract void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false);
-        public abstract void StartDataLogging();
-        public abstract void StopDataLogging();
 
-        #endregion Properties
+        #endregion Methods
+
 
         #region Events
 

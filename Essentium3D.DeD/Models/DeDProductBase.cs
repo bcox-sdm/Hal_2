@@ -1,0 +1,316 @@
+﻿using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.Hse.Enumerations;
+using Essentium3D.Hse.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Essentium3D.ModelLibrary;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.DeD.Settings;
+using System.Threading;
+
+namespace Essentium3D.DeD.Models
+{
+    public abstract class DeDProductBase : DeDRobotBase
+    {
+        #region Members
+        protected double _totalProbeSamples = 1;
+        protected double _currentProbeSample = 0;
+        protected double _totalCalibrationStages = 1;
+        protected double _currentCalibrationStage = 0;
+        protected double _totalHeadsCalibrating = 1;
+        protected double _currentHeadCalibrating = 0;
+        protected string _resultsDir = "";
+        #endregion
+
+        #region Properties
+        public override bool IsHoming => base.IsHoming;
+        public override bool IsHomeSuccessful => base.IsHomeSuccessful;
+        public override double PrintProgress => throw new NotImplementedException();
+        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(RegistersDeD.Controller101.PRINT_PAUSED, value); }
+        public override double DynamicZOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public override double TopoDisipationDistance { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public override string ConfigFilePath => throw new NotImplementedException();
+        public bool IsSynchronized => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.AXES_SYNCHRONIZE_Z);
+        public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
+        public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.TOUCH_DONE_CAL);
+        public ON_OFF StepMode { get { return Controller101.CNCA.StepMode; } set { Controller101.CNCA.StepMode = value; } }
+        public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
+        public bool IsTouchActive => Messenger101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString());
+        public CalibrationSettings CalibrationSettings { get; set; }
+        public double CalibrationMinZ { get => Z0.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.MIN_Z_CAL)); set => Controller101.SetRegister(RegistersDeD.Controller101.MIN_Z_CAL, Z0.ConvertToCounts(value)); }
+        public override TopoState TopoEnable { get => base.TopoEnable; set => base.TopoEnable = value; }
+        public Registers RegistersDeD { get; } = new Registers();
+        public double CalibrationProgress => GetCalibrationStatus();
+        public FileWatcherList<Point3D> BedMappingResults { get; set; } = new FileWatcherList<Point3D>();
+        public FileWatcherList<GoToPoint> BedMappingPoints { get; set; } = new FileWatcherList<GoToPoint>();
+        public bool zWasManuallyZeroed { get; set; }
+        #endregion
+
+
+
+        #region Public Methods
+        public override void AbortAll()
+        {
+            base.AbortAll();
+        }
+
+        public override void AbortCalibrationRoutine()
+        {
+            throw new NotImplementedException();
+        }
+        public double GetCalibrationTouchSample()
+        {
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.SAMPLE_CAL));
+        }
+        public TriggerSourceType GetCalibrationTouchSource()
+        {
+            return (TriggerSourceType)(object)Controller101.GetRegister<int>(RegistersDeD.Controller101.PROBE_SOURCE_CAL);
+        }
+        
+        public void StartTouchRoutine(int toolHead = -1)
+        {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Touch Routine";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            Logger.WriteLine($"Starting Touch Routine");
+            Z0.Enable();
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+        public void StartCalibrationTouchRoutine()
+        {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Cal Touch Routine";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
+            Logger.WriteLine($"Starting Touch Routine");
+            Z0.Enable();
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<bool>(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, true);
+            Thread.Sleep(100); //Wait for subroutine to process
+        }
+        public override void BedMapping(int toolHead = 0)
+        {
+            throw new NotImplementedException();
+        }
+        public override void BedHomeRoughTouch()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CheckSystem()
+        {
+            base.CheckSystem();
+        }
+
+        public override void CloseSafetyRelay()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Connect()
+        {
+            base.Connect();
+        }
+
+        public override void CreateAxes()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateAxesList()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override List<double> CreateBedMapDataTable(ErrorMapInputs ErrMapEncoder1, ErrorMapInputs ErrMapEncoder2, List<double> bedMapData, bool decayThirdDim = true)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateCncAxes()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateCommunicationPorts()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateControllers()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateGcodes()
+        {
+            base.CreateGcodes();
+        }
+
+        public override void CreateParameters()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreatePeripherals()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void CreateStatus()
+        {
+            base.CreateStatus();
+        }
+
+        public override void CreateToolHead()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void DisableAll()
+        {
+            base.DisableAll();
+        }
+
+        public override void Disconnect()
+        {
+            base.Disconnect();
+        }
+
+        public override void EnableAll()
+        {
+            base.EnableAll();
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+
+        public override dynamic GetStatus()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override TopoState GetTopoState()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override bool HomeAll()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void OnCriticalErrorEvent(HseEventArgs args)
+        {
+            base.OnCriticalErrorEvent(args);
+        }
+
+        public override void OnNonCriticalErrorEvent(HseEventArgs args)
+        {
+            base.OnNonCriticalErrorEvent(args);
+        }
+
+        public override void OpenLatestDataLog()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void OpenSafetyRelay()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
+        {
+            throw new NotImplementedException();
+        }
+
+       
+
+        public override void Recover()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override string ReportVendorSpecificError()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void ResetAxes()
+        {
+            base.ResetAxes();
+        }
+
+        public override void ResetLatchedErrors()
+        {
+            base.ResetLatchedErrors();
+        }
+
+        public override void SetHomePositions()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void SetTopoState(TopoState state)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void SetZLimits(bool inPrint = false)
+        {
+            base.SetZLimits(inPrint);
+        }
+
+        public override string ToString()
+        {
+            return base.ToString();
+        }
+
+        protected override void CheckAlarms()
+        {
+            base.CheckAlarms();
+        }
+
+        protected override void CheckPeripheralMcodeStatus()
+        {
+            base.CheckPeripheralMcodeStatus();
+        }
+
+        protected override void CreatePeripheralStatus()
+        {
+            throw new NotImplementedException();
+        }
+        #endregion
+        #region Private Methods
+        private double GetCalibrationStatus()
+        {
+            return ((_currentCalibrationStage + _currentProbeSample / _totalProbeSamples) / _totalCalibrationStages + _currentHeadCalibrating) / _totalHeadsCalibrating;
+        }
+        #endregion
+    }
+}

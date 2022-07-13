@@ -1,0 +1,58 @@
+﻿using Essentium3D.Agito.Core.Segments;
+using Essentium3D.Agito.Domain;
+using System.Collections.Generic;
+
+namespace Essentium3D.Hse.Models
+{
+    /// <summary>
+    /// Finish Moves
+    /// </summary>
+    public class Mcode400 : Mcode
+    {
+        public Mcode400(List<AgitoToolheadBase> toolHeads)
+        {
+            // Instantiate this Mcodes RequestSetParameterList
+            RequestSetParameterList = new List<RequestSetParameters>();
+
+            // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
+            foreach (AgitoToolheadBase toolHead in toolHeads)
+            {
+                AgitoExtruder eAxis = (AgitoExtruder)toolHead.Extruder;
+                RequestSetParameters requestSetParameters = new RequestSetParameters();
+
+                requestSetParameters.CodeChar = 'S';
+                requestSetParameters.Blocking = true;
+                requestSetParameters.ToolheadId = toolHead.ID;
+                requestSetParameters.RequestRegister = eAxis.CncMotionMode;
+
+                RequestSetParameterList.Add(requestSetParameters);
+            }
+        }
+
+        /// <summary>
+        /// Updates the request and setpoint values as read in from the Gcode.
+        /// Segments will be generated in the base._convert() method using data stored in RequestSetpoint List.
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="toolHeads"></param>
+        /// <param name="conversionState"></param>
+        /// <returns></returns>
+        protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
+        {
+            var cs = conversionState as ConversionStateBase;
+            GCodeUtilities gcu = new GCodeUtilities();
+            List<CNCSegment> result = new List<CNCSegment>();
+            List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, cs);
+
+            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            {
+                // Only set the Request register and value because this is a pure blocking mcode with no setpoint arguments.
+                ArgumentsRequestSetParams('S', toolHead.ID).RequestValue = 1;
+            }
+
+            // Do NOT call base._convert() here because we only want to generate the wating segment (not the request/set segments),
+            // which will happen when the Convert() method is called from the mcode class. 
+            return result;
+        }
+    }
+}
