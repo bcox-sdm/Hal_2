@@ -238,6 +238,8 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+            MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
+            MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
             _toolHeads.ForEach(th => th.ConfigureRTD());
             SetDefaultLimits();
 
