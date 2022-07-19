@@ -10,6 +10,8 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode900 : Mcode
     {
+        override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             var cs = conversionState as ConversionStateBase;

@@ -8,6 +8,7 @@ namespace Essentium3D.Agito.Core
     public partial class Axis
     {
         /// <summary>
+        /// Only put parameters in here that do not directly write to the controller, because it is called before connection. 
         /// Configure axis parameters based on <paramref name="configuration"/>
         /// </summary>
         /// <param name="configuration"></param>
@@ -21,6 +22,7 @@ namespace Essentium3D.Agito.Core
         }
 
         /// <summary>
+        /// Put parameters in here that write to the controller, because it is called aafter connection. 
         /// Configure axis parameters based on <paramref name="configuration"/>
         /// </summary>
         /// <param name="configuration"></param>
@@ -31,6 +33,8 @@ namespace Essentium3D.Agito.Core
             UserUnits.Numerator = configuration.UserUnitsNumerator;
             UserUnits.Denominator = configuration.UserUnitsDenominator;
             MaxAcceleration = configuration.MaxAcceleration;
+            Acceleration = configuration.MaxAcceleration;
+            Deceleration = configuration.MaxDeceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
             Jerk = JerkType.us1952;

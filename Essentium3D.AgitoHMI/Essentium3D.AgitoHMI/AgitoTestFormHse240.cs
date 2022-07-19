@@ -1891,11 +1891,6 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            _product.GetHeaterInfo();
-        }
-
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
             var heater = _product.Peripherals.GetByType<InnerBedHeater>();

@@ -14,6 +14,7 @@ namespace Essentium3D.Hse.Models
     public class Mcode107 : Mcode
     {
         readonly Registers registers = new Registers();
+        override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
 
         public Mcode107(List<AgitoToolheadBase> toolHeads)
         {
