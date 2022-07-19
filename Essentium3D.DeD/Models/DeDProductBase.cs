@@ -11,6 +11,8 @@ using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.DeD.Settings;
 using System.Threading;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.DeD.Models
 {
@@ -33,7 +35,7 @@ namespace Essentium3D.DeD.Models
         public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(RegistersDeD.Controller101.PRINT_PAUSED, value); }
         public override double DynamicZOffset { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public override double TopoDisipationDistance { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public override string ConfigFilePath => throw new NotImplementedException();
+        public override string ConfigFilePath => $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}";
         public bool IsSynchronized => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.AXES_SYNCHRONIZE_Z);
         public int CNCFreeSpace => Controller101.CNCA.FreeSpace;
         public bool IsCalibrationTouchActive => Messenger101.GetRegister<bool>(RegistersDeD.Controller101.TOUCH_DONE_CAL);
@@ -48,6 +50,9 @@ namespace Essentium3D.DeD.Models
         public FileWatcherList<Point3D> BedMappingResults { get; set; } = new FileWatcherList<Point3D>();
         public FileWatcherList<GoToPoint> BedMappingPoints { get; set; } = new FileWatcherList<GoToPoint>();
         public bool zWasManuallyZeroed { get; set; }
+        public IStatusItem<LoggerState> LoggerState { get; protected set; }
+        public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
+        public IDigitalInput CalibrationSensor { get; protected set; }
         #endregion
 
 
@@ -179,11 +184,6 @@ namespace Essentium3D.DeD.Models
             throw new NotImplementedException();
         }
 
-        public override void CreateStatus()
-        {
-            base.CreateStatus();
-        }
-
         public override void CreateToolHead()
         {
             throw new NotImplementedException();
@@ -214,15 +214,7 @@ namespace Essentium3D.DeD.Models
             throw new NotImplementedException();
         }
 
-        public override TopoState GetTopoState()
-        {
-            throw new NotImplementedException();
-        }
 
-        public override bool HomeAll()
-        {
-            throw new NotImplementedException();
-        }
 
         public override void OnCriticalErrorEvent(HseEventArgs args)
         {
@@ -251,10 +243,7 @@ namespace Essentium3D.DeD.Models
 
        
 
-        public override void Recover()
-        {
-            throw new NotImplementedException();
-        }
+
 
         public override string ReportVendorSpecificError()
         {
@@ -271,14 +260,46 @@ namespace Essentium3D.DeD.Models
             base.ResetLatchedErrors();
         }
 
-        public override void SetHomePositions()
+        
+        public override TopoState GetTopoState()
         {
-            throw new NotImplementedException();
-        }
+            int isTopoEnabled = Controller101.GetRegister<int>(RegistersDeD.Controller101.ENABLE_TOPO);
 
+            if (isTopoEnabled == 0) return TopoState.Disabled;
+            if (isTopoEnabled == 1) return TopoState.Enabled;
+
+            Logger.WriteLine("The error map is reading something other than disabled or 3D map.");
+            TopoEnable = TopoState.Disabled; // Disable it so that the user does not get stuck.
+            return TopoState.Disabled;
+        }
         public override void SetTopoState(TopoState state)
         {
-            throw new NotImplementedException();
+            if (state == TopoState.Disabled)
+            {
+                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 0);
+                Thread.Sleep(50);
+                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.DisableHead)
+            {
+                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, -1);
+            }
+            else if (state == TopoState.Enabled)
+            {
+                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 1);
+            }
+            else if (state == TopoState.SetToT0)
+            {
+                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 1);
+                Thread.Sleep(50);
+                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, 0);
+            }
+            else if (state == TopoState.SetToT1)
+            {
+                Controller101.SetRegister(RegistersDeD.Controller101.ENABLE_TOPO, 1);
+                Thread.Sleep(50);
+                Controller101.SetRegister(RegistersDeD.Controller101.ERRMAP_TOOLHEAD, 1);
+            }
         }
 
         public override void SetZLimits(bool inPrint = false)
@@ -301,10 +322,7 @@ namespace Essentium3D.DeD.Models
             base.CheckPeripheralMcodeStatus();
         }
 
-        protected override void CreatePeripheralStatus()
-        {
-            throw new NotImplementedException();
-        }
+
         #endregion
         #region Private Methods
         private double GetCalibrationStatus()

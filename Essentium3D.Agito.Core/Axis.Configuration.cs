@@ -31,6 +31,8 @@ namespace Essentium3D.Agito.Core
             UserUnits.Numerator = configuration.UserUnitsNumerator;
             UserUnits.Denominator = configuration.UserUnitsDenominator;
             MaxAcceleration = configuration.MaxAcceleration;
+            Acceleration = configuration.MaxAcceleration;
+            Deceleration = configuration.MaxDeceleration;
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
             Jerk = JerkType.us1952;

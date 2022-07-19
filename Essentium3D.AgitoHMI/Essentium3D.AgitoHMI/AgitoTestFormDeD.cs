@@ -113,7 +113,6 @@ namespace Essentium3D.AgitoHMI
                 ToolheadDropdown.DataSource = toolheads;
 
                 T0CalType.DataSource = calTypes.Clone();
-                T1CalType.DataSource = calTypes.Clone();
 
                 this.Text = VersionLabel;
                 InitializeScreen();
@@ -125,6 +124,7 @@ namespace Essentium3D.AgitoHMI
                 string title = $"Loading Exception";
                 DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
+            
             }
         }
 
@@ -174,17 +174,9 @@ namespace Essentium3D.AgitoHMI
             tbAutoT0Y.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[1]:F2}";
             tbAutoT0Z.Text = $"{_product.ToolHeads[0].Settings.CalibrationStartPoints[2]:F2}";
 
-            tbAutoT1X.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[0]:F2}";
-            tbAutoT1Y.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[1]:F2}";
-            tbAutoT1Z.Text = $"{_product.ToolHeads[1].Settings.CalibrationStartPoints[2]:F2}";
-
             tbAutoMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbCalMinZ.Text = $"{_product.CalibrationSettings.MinZ:F3}";
             tbAutoRefTemp0.Text = $"{_product.UserSettings.ToolheadStandbyTemps[0]:F3}";
-            tbAutoRefTemp1.Text = $"{_product.UserSettings.ToolheadStandbyTemps[1]:F3}";
-
-            tbACFlatInc.Text = $"{_product.CalibrationSettings.FlatIncrement:F3}";
-            tbACFlatN.Text = $"{_product.CalibrationSettings.FlatNumberOfPoints}";
         }
 
         private void ToolheadDropdown_SelectedIndexChanged(object sender, EventArgs e)
@@ -225,7 +217,6 @@ namespace Essentium3D.AgitoHMI
             LimitValue.Text = ToolheadXLimit.Value.ToString();
 
             _product.ToolHeads[0].X.SetPositionLimits(-5, ToolheadXLimit.Value - 75);
-            _product.ToolHeads[1].X.SetPositionLimits(ToolheadXLimit.Value + 75, 905);
         }
 
         private void btnResetLimit_Click(object sender, EventArgs e)
@@ -551,7 +542,6 @@ namespace Essentium3D.AgitoHMI
 
             // Lower temps last so we don't cool down then drag the print with a stuck hozzle
             _product.ToolHeads[0].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[0]);
-            _product.ToolHeads[1].Heater.SetTemp(_product.UserSettings.ToolheadStandbyTemps[1]);
         }
 
         private void DisableAllHozzles()
@@ -734,7 +724,7 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private async void btnPrepareMachine_Enter(object sender, EventArgs e)
+        private async void btnPrepareMachine_Click(object sender, EventArgs e)
         {
             try
             {
@@ -811,14 +801,12 @@ namespace Essentium3D.AgitoHMI
             try
             {
                 IToolheadStatus statusT0 = _product.ToolHeadStatusList[0];
-                IToolheadStatus statusT1 = _product.ToolHeadStatusList[1];
                 ICncStatus statusCNC = _product.CNCStatus;
                 // ISyncBedStatus statusBed = _product.SyncBedStatus; // no syncronized bed on 240 may have to change hmi here AlexiE
 
                 //Alarms
                 //ISyncAxesAlarms alarmsSyncAxes = _product.SyncAxesAlarms; // no syncronized bed on 240 may have to change hmi here AlexiE
                 ITooleadAlarms alarmsT0 = _product.ToolHeadAlarmsList[0];
-                ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
                 string sbText = stringBuilder.ToString();
@@ -831,7 +819,7 @@ namespace Essentium3D.AgitoHMI
                     debugText.ScrollToCaret();
                 }
 
-                if (_product?.ToolHeads?.Count >= 2 && _product.IsConnected)
+                if (_product?.ToolHeads?.Count >= 1 && _product.IsConnected)
                 {
 
 
@@ -1074,15 +1062,9 @@ namespace Essentium3D.AgitoHMI
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT0X.Text);
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT0Y.Text);
                 _product.ToolHeads[0].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT0Z.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[0] = double.Parse(tbAutoT1X.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[1] = double.Parse(tbAutoT1Y.Text);
-                _product.ToolHeads[1].Settings.CalibrationStartPoints[2] = double.Parse(tbAutoT1Z.Text);
 
                 _product.CalibrationSettings.MinZ = double.Parse(tbAutoMinZ.Text);
                 _product.UserSettings.ToolheadStandbyTemps[0] = double.Parse(tbAutoRefTemp0.Text);
-
-                _product.CalibrationSettings.FlatIncrement = double.Parse(tbACFlatInc.Text);
-                _product.CalibrationSettings.FlatNumberOfPoints = int.Parse(tbACFlatN.Text);
             }
             catch (Exception ex)
             {
@@ -1090,7 +1072,6 @@ namespace Essentium3D.AgitoHMI
             }
 
             (_product.ToolHeads[0].Settings as ToolheadT0Settings).Save();
-            (_product.ToolHeads[1].Settings as ToolheadT1Settings).Save();
             (_product.UserSettings).Save();
             (_product.CalibrationSettings).Save();
 

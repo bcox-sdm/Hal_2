@@ -19,10 +19,11 @@ using Essentium3D.Algorithms.BedLeveling;
 using Newtonsoft.Json;
 using System.Threading;
 using System.IO;
+using Essentium3D.Hse.Interfaces;
 
 namespace Essentium3D.DeD.Models
 {
-    public class DeDProduct : DeDProductBase
+    public class DeDProduct : DeDProductBase, IAgitoProduct
     {
         #region Members
         private string _logDataFilePath = $"{HseFilePathCommon.ESSENTIUM_FOLDER}{HseFilePathCommon.LOG_DATA_FOLDER}";
@@ -90,6 +91,7 @@ namespace Essentium3D.DeD.Models
             BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
             CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
+            SyncBedParameters = SyncBedSettings.Load(($"{_featuresPath}{FileNames.SYNC_BED_PARAMS}")).Backup().Save();
         }
         public override void CreateCommunicationPorts()
         {
@@ -154,7 +156,12 @@ namespace Essentium3D.DeD.Models
         }
         public override void CreatePeripherals()
         {
-            //_toolHeadTrigger_Reg = new Register(RegistersDeD.Controller101.TOOL_HEAD_TRIGGER);
+            //Configure Calibration Sensor
+            var calSensorConfig = CalibrationSensorSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}");
+
+            var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
+            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
+
         }
 
         public override void CreateToolHead()
@@ -162,7 +169,7 @@ namespace Essentium3D.DeD.Models
             var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
 
             SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE), new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY));
-            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0 }, E0, H0, partFanT0, settingsT0);
+            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, H0, partFanT0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(RegistersDeD.Controller101.TOUCH_DONE_T0);
             T0.Reg_TouchSample = new Register(RegistersDeD.Controller101.SAMPLE_T0);
@@ -201,24 +208,51 @@ namespace Essentium3D.DeD.Models
             // ----------- Peripheral Mcode register dictionary -----------// 
             //PeripheralMCode.Add(107, M107);
         }
-        public override void CreateStatus()
-        {
-            // Need to think about this more
-
-            //base.CreateStatus();
-
-            //// Add all product specific Status
-            //CNCStatus = new AgitoCncStatus(Controller101);
-            //_statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
-
-            //CreatePeripheralStatus();
-
-            //_statusMonitor.UpdateBulkMessage();
-            //_alarmsMonitor.UpdateBulkMessage();
-
-        }
         #endregion Build
 
+        /// <summary>
+        /// Create status
+        /// </summary>
+        public override void CreateStatus()
+        {
+            base.CreateStatus();
+
+            // Add all product specific Status
+            CNCStatus = new AgitoCncStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
+
+            CreatePeripheralStatus();
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+        }
+        protected override void CreatePeripheralStatus()
+        {
+            LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
+            _statusMonitor.agitoStatusItems.Add(LoggerState);
+
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "FInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
+            //_statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
+
+
+
+            // List of Mcode with the same conversion. 
+            foreach (var mCode in PeripheralMCode)
+            {
+                foreach (var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
+                {
+                    // Add request monitor for each request setpoint param group in this mcode
+                    Register requestRegisterSarg = requestSetParams.RequestRegister;
+                    requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
+
+                    // Add setpoint monitor for each request setpoint param group in this mcode
+                    Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
+                    requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
+                }
+            }
+        }
         public override void CommutateMainAxes(ComtMode comtMode)
         {
             DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
@@ -250,6 +284,20 @@ namespace Essentium3D.DeD.Models
             }
 
             DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+        }
+        public string ReportExtruderRegisters(int extruderId = 0)
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
+            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
+            sb.Append($"MotionMode: {Extruders[extruderId].MotionMode} | ");
+            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
+            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
+            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
+            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(RegistersDeD.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
+            return sb.ToString();
         }
         public override void StartDataLogging()
         {
@@ -937,7 +985,7 @@ namespace Essentium3D.DeD.Models
             // Park before exiting
             Park();
 
-            while (ToolHeads[0].IsInMotion || ToolHeads[1].IsInMotion)
+            while (ToolHeads[0].IsInMotion)
             {
                 if (_mre.WaitOne(100) == false)
                     return;
@@ -1011,8 +1059,7 @@ namespace Essentium3D.DeD.Models
             Logger.WriteLine("Downloading Parameters..");
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            MainAxes.ForEach(a => a.Acceleration = (a.InitialConfiguration.MaxAcceleration));
-            MainAxes.ForEach(a => a.Deceleration = (a.InitialConfiguration.MaxAcceleration));
+
             DisableEvents |= Events.SYNC_AXES_ERROR;
             SyncAxes_Abort();
             //Wait For SyncAxes Desync
@@ -1022,12 +1069,7 @@ namespace Essentium3D.DeD.Models
             }
             _toolHeads.ForEach(th => th.ConfigureRTD());
             SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
-            SynchronizedAxes.ForEach(a =>
-            {
-                a.Acceleration = (a.InitialConfiguration.MaxAcceleration);
-                a.Deceleration = (a.InitialConfiguration.MaxAcceleration);
-            }
-            );
+
             SyncAxes_Disable();
 
             SetDefaultLimits();
@@ -1051,7 +1093,237 @@ namespace Essentium3D.DeD.Models
 
             Logger.WriteLine("Done Prepare Machine Routine");
         }
+        public void EnableErrorMaps(bool enable)
+        {
+            foreach (AgitoMainAxis axis in MainAxes)
+            {
+                if (enable && axis.ErrorMap.storedMapType != MapType.NoMapping)
+                {
+                    axis.ErrorMap.Enable();
+                }
+                else
+                {
+                    axis.ErrorMap.Disable();
+                }
+            }
+        }
+        public override bool HomeAll()
+        {
+            int i = 0;
+
+            TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
+
+            // Disable error maps on because home routine on agito controller does a set position in home sequence.
+            EnableErrorMaps(false);
+
+            // Let error maps settle
+            Thread.Sleep(500);
+
+            if (!IsSynchronized)
+            {
+                string location = "Homing";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                return false;
+            }
+
+            _mre.Set();
+
+            bool syncedHomeFlag = false;
+            if (!SyncBedParameters.SkipSyncedHome)
+            {
+
+                Z0.SetPositionLimits(0, 10000);
+                if (_mre.WaitOne(100) == false)
+                {
+                    Logger.WriteLine("Error in Homing: Set Z Pos Limits");
+                    return false;
+                }
+
+                //Synced motion down to first home flag.
+
+                bool z1HomeFlagStatus = Z0.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                    syncedHomeFlag = true;
+                else
+                    Z0.JogVelocity(Directions.POSITIVE, UserSettings.ZSpeed);
+
+                while (Z0.IsInMotion)
+                {
+                    if (_mre.WaitOne(1) == false)
+                    {
+                        Logger.WriteLine("Error in Homing: Z Jogging");
+                        return false;
+                    }
+
+                    z1HomeFlagStatus = Z0.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+
+                    if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                    {
+                        Logger.WriteLine("Hit flag, Stopped");
+                        syncedHomeFlag = true;
+                        Z0.Stop();
+                        while (Z0.IsInMotion)
+                        {
+                            i = (i + 1) % 20;
+                            if (i == 0)
+                            {
+                                Logger.WriteLine("Waiting for Z to stop");
+                            }
+
+                            if (_mre.WaitOne(100) == false)
+                            {
+                                Logger.WriteLine("Error in Homing: Z Stop");
+                                return false;
+                            }
+                        }
+                        if (_mre.WaitOne(100) == false)
+                        {
+                            return false;
+                        }
+                    }
+                }
+
+                if (_mre.WaitOne(100) == false)
+                {
+                    return false;
+                }
+            }
+
+            // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
+            if (syncedHomeFlag == false && !SyncBedParameters.SkipSyncedHome)
+            {
+                string message = "Error on Synced Homing. Home did not complete Homing.";
+                Logger.WriteLine(message);
+                return false;
+            }
+
+            Logger.WriteLine("Starting De-synced homing sequence.");
+            // De-Synced homing routine.
+            DisableEvents |= Events.SYNC_AXES_ERROR;
+            SyncAxes_Disable();
+
+            // Set Jerk to 0 as a workaround for Agito Bug on Homing Buffer
+            SynchronizedAxes.ForEach(a => a.Jerk = JerkType.No_Jerk);
+            MainAxes.ForEach(a => a.Jerk = JerkType.No_Jerk);
+            SyncAxes_Home();
+            Z0.Home();
+
+            // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
+            if (SyncBedParameters.SkipSyncedHome)
+                Thread.Sleep(BedSettings.HomeWait);
+
+            foreach (AgitoMainAxis axis in MainAxes)
+            {
+                if (axis == Z0)
+                {
+                    continue;
+                }
+                axis.Home();
+            }
+
+            while (ToolHeads[0].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
+            {
+                i = (i + 1) % 20;
+                if (i == 0)
+                {
+                    Logger.WriteLine("Waiting for axes to stop");
+                }
+                if (_mre.WaitOne(100) == false)
+                {
+                    DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                    Logger.WriteLine("Error in Homing: XY Homing");
+                    return false;
+                }
+            }
+
+            if (_mre.WaitOne(100) == false)
+            {
+                DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                Logger.WriteLine("Error in Homing: After XY Home");
+                return false;
+            }
+
+            // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
+            SyncAxes_Reset();
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+
+            // This sets the max limit to the home position + offset, no matter the max limit was before. 
+            // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
+            //ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
+            
+            // Update Bed Json parameters.
+            //(BedSettings as BedSettings).Save();
+
+            SetDefaultLimits();
+
+            // Let axes settle
+            Thread.Sleep(250);
+
+            // Return jerk to original value due to a workaround for Agito Bug on Homing Buffer
+            SynchronizedAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
+            MainAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
+
+            // If home is successful and we get to the end of the routine, return true.
+            if (!IsHomeSuccessful)
+            {
+                string location = "Home All Sequence";
+                string message = "One or more Axes have error during homing";
+                OnCriticalErrorEvent(new HseEventArgs(Events.HOME_ERROR, location, message));
+            }
+            return IsHomeSuccessful;
+        }
+        public override void SetHomePositions()
+        {
+            //Set Limits
+            SetDefaultLimits();
+
+            foreach (AgitoToolhead th in _toolHeads)
+            {
+                th.X.Disable();
+                th.Y.Disable();
+                th.X.SetPosition(th.X.HomePosition);
+                th.Y.SetPosition(th.Y.HomePosition);
+                th.X.Enable();
+                th.Y.Enable();
+            }
+
+            DisableEvents |= Events.SYNC_AXES_ERROR;
+            SyncAxes_Disable();
+
+            // Disable motors so SetPosition behaves well
+            Z0.Disable();
+            Z2.Disable();
+            Z3.Disable();
+
+            Z2.SetPositionLimits(Z2.MinPositionLimit, Z2.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.MinPositionLimit, Z3.MaxPositionLimit);
+
+            // Set home positions
+            Z0.SetPosition(ToolHeads[0].Z.HomePosition);
+            Z2.SetPosition(ToolHeads[0].Z.HomePosition);
+            Z3.SetPosition(ToolHeads[0].Z.HomePosition);
+
+            // Copy home position to C axis on 103
+            //Controller101Axes[2].Disable();
+            //Controller101Axes[2].SetPosition(Z0.Position);
+
+            // Re-enable everything for sync
+            Z0.Enable();
+            Z2.Enable();
+            Z3.Enable();
+
+            SyncAxes_Reset();
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
+        }
         #region Synchronize Axes Methods
+
+
 
         public void SyncAxes_Enable()
         {
@@ -1073,6 +1345,18 @@ namespace Essentium3D.DeD.Models
             Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_HOME_Z}", ON_OFF.ON);
         }
 
+        public override void Recover()
+        {
+            IsChecking = true;
+            MainAxes.ForEach(a => a.Reset());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+            SyncAxes_Reset();
+            //Heaters.ForEach(h => h.Reset());
+            //Heaters.ForEach(h => h.Disable());
+            IsAborted = false;
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            IsChecking = false;
+        }
         /// <summary>
         /// Commands a reset to the Synchronized axes, after reset axis will be in sync mode.
         /// </summary>

@@ -2348,23 +2348,21 @@ namespace Essentium3D.Hse240.Models
 
 
 
+        /// <summary>
+        /// Create status
+        /// </summary>
         public override void CreateStatus()
         {
-
             base.CreateStatus();
 
             // Add all product specific Status
             CNCStatus = new AgitoCncStatus(Controller101);
             _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
 
-            //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
-            //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
-
-            CreatePeripheralStatus(); 
+            CreatePeripheralStatus();
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
-
         }
 
         protected override void CheckPeripheralMcodeStatus()
