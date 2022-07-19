@@ -153,17 +153,6 @@ namespace Essentium3D.Hse240.Models
 
         #region Build
 
-        public void GetHeaterInfo()
-        {
-            var heater = Peripherals.GetByType<InnerBedHeater>();
-            var heaterEnabled = heater.Enable;
-            var heaterSetpoint = heater.Setpoint;
-            var heaterTemp = heater.Temperature;
-
-            Logger.WriteLine("Heater Enabled: " + heaterEnabled.ToString());
-            Logger.WriteLine("Heater Setpoint: " + heaterSetpoint.ToString());
-            Logger.WriteLine("Heater Temp: " + heaterTemp.ToString());
-        }
         public override void CreateCommunicationPorts()
         {
             Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
