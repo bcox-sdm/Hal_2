@@ -1,6 +1,6 @@
 ﻿namespace Essentium3D.Support.Interfaces
 {
-    public interface IDigitalIo
+    public interface IDigitalIo : IHardwarePeripheral
     {
 
     }

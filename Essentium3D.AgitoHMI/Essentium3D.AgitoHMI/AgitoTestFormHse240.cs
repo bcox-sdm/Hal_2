@@ -26,6 +26,8 @@ using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -622,7 +624,7 @@ namespace Essentium3D.AgitoHMI
                             {
                                 if (cbAutoStartStop.Checked)
                                     _product.StopDataBack();
-                                
+
                                 _product.AbortAll();
                             }
                         }
@@ -1006,10 +1008,10 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
-                    lblBedTempVal.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.InnerBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.InnerBed)} {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.InnerBed))}";
-                    lblBVH1Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.OuterBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.OuterBed)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.OuterBed))}";
-                    lblBVH2Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.IR1)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.IR1)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.IR1))}";
-                    lblBVH3Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.IR2)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.IR2)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.IR2))}";
+                    lblBedTempVal.Text = GetTempText(_product.Peripherals.GetByType<InnerBedHeater>());
+                    lblBVH1Val.Text = GetTempText(_product.Peripherals.GetByType<OuterBedHeater>());
+                    lblBVH2Val.Text = GetTempText(_product.Peripherals.GetByType<InfraredHeater1>());
+                    lblBVH3Val.Text = GetTempText(_product.Peripherals.GetByType<InfraredHeater2>());
 
                     BtnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
 
@@ -1041,7 +1043,6 @@ namespace Essentium3D.AgitoHMI
                         lbRelay.Text = $@"{_product.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
                     });
 
-                    //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
@@ -1056,6 +1057,7 @@ namespace Essentium3D.AgitoHMI
                         if (!_UIbuttonsStatus)
                             EnableUIButtons(true);
                     }
+
                     // Update topo buttons 
                     // CheckTopoState();
                     //ReadClearCoreMsg();
@@ -1074,6 +1076,8 @@ namespace Essentium3D.AgitoHMI
             {
 
             }
+
+            string GetTempText(IHeater heater) => $@"{heater.Temperature}/{heater.Setpoint} {(ON_OFF)heater.Enable.ToInt()}";
         }
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
@@ -1765,7 +1769,7 @@ namespace Essentium3D.AgitoHMI
         private void btnUnloadCan1_Click(object sender, EventArgs e)
         {
             string material = (string)cbMaterial1.SelectedItem;
-           
+
             Task.Run(() =>
             {
                 _product.CanisterUnload(Feeder.ONE, material);
@@ -1894,54 +1898,72 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
-            if (udBedTempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.InnerBed, false, true);
-            else
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.InnerBed, true, true);
+            var heater = _product.Peripherals.GetByType<InnerBedHeater>();
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.InnerBed, (ushort)udBedTempManual.Value);
+            if (udBedTempManual.Value < 10)
+            {
+                heater.Enable = false;
+            }
+            else
+            {
+                heater.Enable = true;
+            }
+
+            heater.Setpoint = (double)udBedTempManual.Value;
         }
 
         private void btnBVH1ManualSet_Click(object sender, EventArgs e)
         {
+            var heater = _product.Peripherals.GetByType<OuterBedHeater>();
+
             if (udBVH1TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, false, true);
+            {
+                heater.Enable = false;
+            }
             else
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, true, true);
+                heater.Enable = true;
+
                 _product.SetBuildVolumeBlowerFans(50);
             }
-            
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.OuterBed, (ushort)udBVH1TempManual.Value);
 
+            heater.Setpoint = (double)udBVH1TempManual.Value;
         }
 
         private void btnBVH2ManualSet_Click(object sender, EventArgs e)
         {
+            var heater = _product.Peripherals.GetByType<InfraredHeater1>();
+
             if (udBVH2TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, false, true);
+            {
+                heater.Enable = false;
+            }
             else
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, true, true);
+                heater.Enable = true;
+
                 _product.SetBuildVolumeBlowerFans(50);
             }
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR1, (ushort)udBVH2TempManual.Value);
-
+            heater.Setpoint = (double)udBVH2TempManual.Value;
         }
 
         private void btnBVH3ManualSet_Click(object sender, EventArgs e)
         {
+            var heater = _product.Peripherals.GetByType<InfraredHeater2>();
+
             if (udBVH3TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, false, true);
+            {
+                heater.Enable = false;
+            }
             else
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, true, true);
+                heater.Enable = true;
+
                 _product.SetBuildVolumeBlowerFans(50);
             }
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR2, (ushort)udBVH3TempManual.Value);
-
+            heater.Setpoint = (double)udBVH3TempManual.Value;
         }
     }
 }

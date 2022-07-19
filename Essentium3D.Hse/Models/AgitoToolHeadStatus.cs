@@ -73,8 +73,8 @@ namespace Essentium3D.Hse.Models
             HTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_Temperature.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER);
             HTargetTemperature = new AgitoStatusItem<double>((_toolHead.X as AgitoMainAxis).Messenger, (_toolHead.Heater as AgitoHeater).Reg_TemperatureReference.ToString(), x => x * AuxiliaryConstants.MILLI_C_TO_C_MULTIPLIER);
             HEnable = new AgitoStatusItem<ON_OFF>(_toolHead.Heater as AgitoHeater, "MotorOn", x => (ON_OFF)x);
-            PartFanDuty = new AgitoStatusItem<int>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.PartFan as SlowPWM).getRegDutyCycle().ToString(), x => x);
-            PartFanEnable = new AgitoStatusItem<ON_OFF>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.PartFan as SlowPWM).getRegEnable().ToString(), x => (ON_OFF)x);
+            PartFanDuty = new AgitoStatusItem<int>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.PartFan as AgitoSlowPwm).getRegDutyCycle().ToString(), x => x);
+            PartFanEnable = new AgitoStatusItem<ON_OFF>((_toolHead.Extruder as AgitoExtruder).Messenger, (_toolHead.PartFan as AgitoSlowPwm).getRegEnable().ToString(), x => (ON_OFF)x);
             TouchSensor = new AgitoStatusItem<bool>(touchSensor.Axis, "DInPort", x => (x & 1 << touchSensor.InputNum - 1) != 0);
             ECurrent = new AgitoStatusItem<double>(_toolHead.Extruder as AgitoExtruder, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER);
             HCurrent = new AgitoStatusItem<double>(_toolHead.Heater as AgitoHeater, "MotorCurr", x => x * AuxiliaryConstants.MILLI_A_TO_A_MULTIPLIER);

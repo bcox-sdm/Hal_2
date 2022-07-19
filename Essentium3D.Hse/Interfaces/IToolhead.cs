@@ -9,7 +9,7 @@ namespace Essentium3D.Hse.Interfaces
     {
         IToolheadSettings Settings { get; }
         ToolHeadId ID { get; }
-        IHeater Heater { get; }
+        IAgitoHeater Heater { get; }
         IExtruder Extruder { get; }
         IMainAxis X { get; }
         IMainAxis Y { get; }

@@ -24,7 +24,7 @@ namespace Essentium3D.Hse.Models
             // Populate the RequestSetParameterList with this MCodes possible request sets. One per argument per head. 
             foreach (AgitoToolheadBase toolHead in toolHeads)
             {
-                SlowPWM partFan = (SlowPWM)toolHead.PartFan;
+                AgitoSlowPwm partFan = (AgitoSlowPwm)toolHead.PartFan;
 
                 RequestSetParameters requestSetParameters = new RequestSetParameters();
 

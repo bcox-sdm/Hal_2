@@ -78,6 +78,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\DataManager.cs" />
     <Compile Include="Enumerations\Feeder.cs" />
     <Compile Include="Enumerations\FeederMotion.cs" />
     <Compile Include="Enumerations\FeederState.cs" />
@@ -104,6 +105,11 @@
     <Compile Include="Models\Hse240Product.cs" />
     <Compile Include="Models\FileNames.cs" />
     <Compile Include="Models\FilePaths.cs" />
+    <Compile Include="Models\InfraredHeater1.cs" />
+    <Compile Include="Models\InfraredHeater2.cs" />
+    <Compile Include="Models\InnerBedHeater.cs" />
+    <Compile Include="Models\IoBoardHeater.cs" />
+    <Compile Include="Models\OuterBedHeater.cs" />
     <Compile Include="Models\Versions.cs" />
     <Compile Include="Models\Registers.cs" />
     <Compile Include="Models\GCode\TCode0.cs" />
@@ -134,7 +140,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Controllers\" />
-    <Folder Include="Data\" />
     <Folder Include="Extensions\" />
   </ItemGroup>
   <ItemGroup>
