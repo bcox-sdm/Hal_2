@@ -2,7 +2,7 @@
 
 namespace Essentium3D.Hse240.Models
 {
-    public sealed class OuterBedHeater : IoBoardHeater
+    public sealed class OuterBedHeater : IoBoardHeaterBase
     {
         public OuterBedHeater() : base(HeaterChannel.OuterBed)
         {

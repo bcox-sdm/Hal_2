@@ -108,7 +108,7 @@
     <Compile Include="Models\InfraredHeater1.cs" />
     <Compile Include="Models\InfraredHeater2.cs" />
     <Compile Include="Models\InnerBedHeater.cs" />
-    <Compile Include="Models\IoBoardHeater.cs" />
+    <Compile Include="Models\IoBoardHeaterBase.cs" />
     <Compile Include="Models\OuterBedHeater.cs" />
     <Compile Include="Models\Versions.cs" />
     <Compile Include="Models\Registers.cs" />

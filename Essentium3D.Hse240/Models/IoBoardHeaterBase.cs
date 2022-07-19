@@ -5,7 +5,7 @@ using Essentium3D.Support.Models;
 
 namespace Essentium3D.Hse240.Models
 {
-    public class IoBoardHeater : Heater
+    public abstract class IoBoardHeaterBase : Heater
     {
         #region Members
 
@@ -25,7 +25,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Constructor
 
-        public IoBoardHeater(HeaterChannel channel, bool enableIr2Follow = false)
+        public IoBoardHeaterBase(HeaterChannel channel, bool enableIr2Follow = false)
         {
             _enableIr2Follow = enableIr2Follow;
             _channel = channel;
