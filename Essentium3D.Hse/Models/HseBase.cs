@@ -220,7 +220,7 @@ namespace Essentium3D.Hse.Models
 
             // create a monitor
             _statusMonitor = new AgitoMonitor(_messengers, _statusSettings.StatusRefreshPeriod);
-            //_statusMonitor.OnCycleEnded = CheckPeripheralMcodeStatus;
+            _statusMonitor.OnCycleEnded = CheckPeripheralMcodeStatus;
 
             // Instiate
             ToolHeadStatusList = new List<IToolheadStatus>();

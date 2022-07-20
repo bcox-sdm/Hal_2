@@ -898,7 +898,6 @@ namespace Essentium3D.AgitoHMI
                 {
                     _product.PrepareMachine();
                 });
-                Logger.WriteLine("Machine Ready");
             }
             catch (Exception ex)
             {
