@@ -243,6 +243,8 @@ namespace Essentium3D.Hse240.Models
 
                 Stopwatch purgeStopWatch = new Stopwatch();
                 purgeStopWatch.Start();
+
+                // Can take about 2-4 seconds for the HWPortection bits to ract to an estop, so we have to keep checking for that time. 
                 while ((purgeStopWatch.Elapsed.TotalSeconds < timetoStabalize))
                 {
                     if (!AreHWProtectBitsHigh())
