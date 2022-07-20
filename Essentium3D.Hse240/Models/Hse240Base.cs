@@ -9,6 +9,7 @@ using Essentium3D.ModelLibrary.Printer.Client;
 using Essentium3D.Support.Interfaces;
 
 using System;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 
@@ -225,23 +226,33 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
-        public void SoftwarePowerEnable()
+        public bool SoftwarePowerEnable()
         {
-            if (!CheckHWProtectBitsReleased())
+            if (!AreHWProtectBitsHigh())
+            {
+                return true; // Dont wast time enabling if alreading enabled. 
+            }
+            else
             {
                 SoftEnable.Set(true);
                 Thread.Sleep(100); //Wait for subroutine to process
                 SoftEnable.Set(false);
 
-                int timeElapsed = 0;
-                int timetoStabalize = 3000;
-                int timeInterval = 10;
+                int timetoStabalize = 4;  //[seconds]
+                int timeInterval = 100;
 
-                while ((timeElapsed < timetoStabalize) && !CheckHWProtectBitsReleased())
+                Stopwatch purgeStopWatch = new Stopwatch();
+                purgeStopWatch.Start();
+                while ((purgeStopWatch.Elapsed.TotalSeconds < timetoStabalize))
                 {
+                    if (!AreHWProtectBitsHigh())
+                    {
+                        return true; // Succeeded in enable power to machine. 
+                    }
                     Thread.Sleep(timeInterval);
-                    timeElapsed += timeInterval;
                 }
+
+                return false; // Timed out before HW enable bits went low. 
             }
         }
 
@@ -249,9 +260,9 @@ namespace Essentium3D.Hse240.Models
         /// True means the X and Y drives are enabled. False means disabled. 
         /// </summary>
         /// <returns></returns>
-        public bool CheckHWProtectBitsReleased()
+        public bool AreHWProtectBitsHigh()
         {
-            if (((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) != HWProtectBits.NO_ERROR && ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) != HWProtectBits.NO_ERROR)
+            if (((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR && ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR)
                 return false;
             else
                 return true;
@@ -259,62 +270,73 @@ namespace Essentium3D.Hse240.Models
         }
         public bool CommutateMainAxes(ComtMode comtMode)
         {
-            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
-
-            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-
-            if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-                return true; // Do not commutate if not needed.
-
-            // Only need to do for T0 because T1 shares the same xy axes. 
-            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+            if (AreHWProtectBitsHigh())
             {
-                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.X as AgitoMainAxis).StartCommutation();
-            }
-            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-            {
-                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.Y as AgitoMainAxis).StartCommutation();
-            }
-
-
-            Logger.WriteLine("Commutating XY Axes.");
-
-            while (T0.IsCommutating)
-            {
-                Thread.Sleep(500);
-                Logger.WriteLine("Waiting for Commutation.");
-            }
-
-            bool comtSuccessful = true;
-
-            if (ToolHeads[0].X.IsCommutated)
-            {
-                Logger.WriteLine($" X0 Commutation Successful");
-            }
-            else
-            {
-                Logger.WriteLine($" X0 Commutation Failed");
-                comtSuccessful &= false;
-            }
-            if (ToolHeads[0].Y.IsCommutated)
-            {
-                Logger.WriteLine($" Y0 Commutation Successful");
-            }
-            else
-            {
-                Logger.WriteLine($" Y0 Commutation Failed");
-                comtSuccessful &= false;
-            }
-
-            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
-
-            // Return true if succesfully commutated or false if not. 
-            if (comtSuccessful)
-                return true;
-            else
+                Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
                 return false;
+            }
+            else
+            {
+                // Give time for power to settle before commutating
+                Thread.Sleep(1000);
+
+                DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+
+                AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+
+                if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    return true; // Do not commutate if not needed.
+
+                // Only need to do for T0 because T1 shares the same xy axes. 
+                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    (T0.X as AgitoMainAxis).CommutationMode = comtMode;
+                    (T0.X as AgitoMainAxis).StartCommutation();
+                }
+                if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
+                    (T0.Y as AgitoMainAxis).StartCommutation();
+                }
+
+
+                Logger.WriteLine("Commutating XY Axes.");
+
+                while (T0.IsCommutating)
+                {
+                    Thread.Sleep(500);
+                    Logger.WriteLine("Waiting for Commutation.");
+                }
+
+                bool comtSuccessful = true;
+
+                if (ToolHeads[0].X.IsCommutated)
+                {
+                    Logger.WriteLine($" X0 Commutation Successful");
+                }
+                else
+                {
+                    Logger.WriteLine($" X0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+                if (ToolHeads[0].Y.IsCommutated)
+                {
+                    Logger.WriteLine($" Y0 Commutation Successful");
+                }
+                else
+                {
+                    Logger.WriteLine($" Y0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+
+                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+
+                // Return true if succesfully commutated or false if not. 
+                if (comtSuccessful)
+                    return true;
+                else
+                    return false;
+            }
         }
 
         public sealed override void PrepareMachine()
@@ -340,14 +362,16 @@ namespace Essentium3D.Hse240.Models
                 Controller101.SetRegister(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
             });
 
-            SoftwarePowerEnable();
+            Logger.WriteLine("Starting Enable");
+            bool isPowerEnabled = SoftwarePowerEnable();
+            Logger.WriteLine("Power was enabled? " + isPowerEnabled.ToString());
 
-            if (!CheckHWProtectBitsReleased())
+            if(!isPowerEnabled)
             {
-                Logger.WriteLine("Voltage to motors is NOT enabled check ESTOP loop.");
+                Logger.WriteLine("Could not enable power. Prepare machine failed.");
                 return;
-
             }
+
             bool commutationComplete = CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
             if (!commutationComplete)
             {

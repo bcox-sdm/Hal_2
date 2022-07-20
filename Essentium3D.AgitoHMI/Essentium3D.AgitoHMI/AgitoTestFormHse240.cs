@@ -26,6 +26,7 @@ using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -993,8 +994,8 @@ namespace Essentium3D.AgitoHMI
                     E1Val.Text = $@"{statusT1.PositionE.Value:00.00}/{statusT1.ECurrent.Value:00.00}";
                     T1Val.Text = $@"{statusT1.HTemperature.Value}/{statusT1.HTargetTemperature.Value} {(statusT1.HEnable.Value)}";
 
-                    lbX1Home.Text = $@"{(alarmsT0 as AgitoToolheadAlarms).HWProtectBitsX.Value}";
-                    lbY1Home.Text = $@"{(alarmsT1 as AgitoToolheadAlarms).HWProtectBitsY.Value}";
+                    lbX1Home.Text = $@"{statusT1.HomingStatX.Value}";
+                    lbY1Home.Text = $@"{statusT1.HomingStatY.Value}";
 
                     X0Val.Text = $@"{statusT0.PositionX.Value}";
                     Y0Val.Text = $@"{statusT0.PositionY.Value}";
@@ -1696,9 +1697,6 @@ namespace Essentium3D.AgitoHMI
 
         private void btnSwapLaneT0_Click(object sender, EventArgs e)
         {
-            _product.CheckHWProtectBitsReleased();
-            return;
-
             //_product.SendMessagetoClearCore("test");
             Task.Run(() =>
             {
