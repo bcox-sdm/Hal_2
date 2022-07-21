@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Domain
 {
@@ -17,8 +13,20 @@ namespace Essentium3D.Agito.Domain
     /// $"HWProtectBits[bit_14" ]; Indicates fault in the 5v ISO(powering the power circuits)";
     /// $"HWProtectBits[bit_4,5"]; Indicates that the VBus doesn't receive AC power";
     /// </summary>
+    [Flags]
     public enum HWProtectBits
     {
+        NO_ERROR = 0,
+        IO_ENCODER_5V = 1 << 3,
+        VBUS_AC_POWER_1 = 1 << 4,
+        VBUS_AC_POWER_2 = 1 << 5,
+        AC_POWER = 1 << 6,
+        STO_1 = 1 << 8,
+        STO_2 = 1 << 9,
+        MAIN_ENCODER = 1 << 10,
+        AUX_ENCODER = 1 << 11,
+        IGBT_BRIDGE = 1 << 13,
+        ISO_5V = 1 << 14,
 
     }
 }
