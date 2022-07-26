@@ -11,7 +11,7 @@ using Essentium3D.Support.Models;
 
 namespace Essentium3D.Hse240.Data
 {
-    public  class DataManager
+    public class DataManager
     {
         public static DataManager Instance { get; } = new DataManager();
 

@@ -129,7 +129,7 @@ namespace Essentium3D.Hse240.Models
 
         public SerialFanDevice SerialFanLightsDevice { get; } = new SerialFanDevice();
 
-        public override Support.Models.HardwarePeripherals Peripherals { get; } = DataManager.Instance.Peripherals;
+        public override HardwarePeripherals Peripherals { get; } = DataManager.Instance.Peripherals;
 
         #endregion Properties
 

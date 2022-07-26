@@ -1182,7 +1182,6 @@ namespace Essentium3D.Agito.StateMachine.Process
                     }))
                     {
                         Logger.WriteLine("DoorOpen Check");
-
                         if (_product.IsAborted)
                         {
                             return;
@@ -1191,7 +1190,6 @@ namespace Essentium3D.Agito.StateMachine.Process
                         if (!_doorLockAbort.WaitOne(500))
                         {
                             Fire(MainTrigger.CriticalError);
-
                             return;
                         }
                     }
