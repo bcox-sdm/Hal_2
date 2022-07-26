@@ -10,16 +10,15 @@ namespace Essentium3D.Agito.Core
     /// Class <c>Axis</c> models a Port on an Agito Controller of the Centralized series. The class is a wrapper for all the agito CAN commands that are port related. 
     /// This class needs to aggregate a Messenger to be able to communicate.
     /// </summary>
-    public partial class Axis
+    public partial class Axis :IOModule
     {
         /// <summary>
         /// Initialize Axis with Axis ID and Messenger without initialize parameters
         /// </summary>
         /// <param name="portId"></param>
         /// <param name="messenger"></param>
-        public Axis(PortId portId, Messenger messenger) : this(messenger)
+        public Axis(PortId portId, Messenger messenger) : base(portId, messenger)
         {
-            PortId = portId;
         }
 
         /// <summary>
@@ -33,11 +32,9 @@ namespace Essentium3D.Agito.Core
             SetParameters(InitialConfiguration);
         }
 
-        public Axis(Messenger messenger)
+        public Axis(Messenger messenger): base(messenger)
         {
-            Messenger = messenger ?? throw new ArgumentNullException("Messenger cannot be null.");
             ErrorMap = new Features.ErrorMapping(this);
-            Messenger.MessageMode = SyncMode.SYNC;
         }
     }
 }

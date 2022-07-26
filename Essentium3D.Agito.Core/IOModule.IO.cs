@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core
 {
-    public partial class Axis
+    public partial class IOModule
     {
         /// <summary>
         /// DInPort is returns a decimal value that represents the status of the digital input port.
@@ -143,5 +143,48 @@ namespace Essentium3D.Agito.Core
         /// </summary>
         public int HallState => Messenger.GetParameter<int>("HallsValue", this.PortIdChar);
 
+
+        /// <summary>
+        /// Sets the output voltage <paramref name="value"/> in mV for the specivied analogue output number <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 2  </param>
+        /// <param name="value"> output state</param>
+        /// <returns></returns>
+        public void SetAnalogueOutput(int outputNumber, int value)
+        {
+            Messenger.SetParameter($"AOutPort[{outputNumber}]", value, this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Gets the output voltage in mV for the specivied analogue output number <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 2  </param>
+        /// <param name="value"> output state</param>
+        /// <returns></returns>
+        public int GetAnalogueOutput(int outputNumber)
+        {
+            return Messenger.GetParameter<int>($"AOutPort[{outputNumber}]", this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets offset compensation <paramref name="value"/> in mV  to specified analogue output <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 4 </param>
+        /// <param name="value"> output state</param>
+        /// <returns></returns>
+        public void SetAnalogueOffset(int outputNumber, int value)
+        {
+            Messenger.SetParameter($"AOutOffset[{outputNumber}]", value, this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Gets offset compensation in mV  to specified analogue output <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 4 </param>
+        /// <returns></returns>
+        public int GetAnalogueOffset(int outputNumber, int value)
+        {
+            return Messenger.GetParameter<int>($"AOutOffset[{outputNumber}]", this.PortIdChar);
+        }
     }
 }

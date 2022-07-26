@@ -29,22 +29,6 @@ namespace Essentium3D.Agito.Core
         public double MaxJerk { get; set; }
 
         /// <summary>
-        /// Handles all comunication with AAComm
-        /// </summary>
-        public Messenger Messenger { get; set; }
-
-        /// <summary>
-        /// Use to configure the Port Id of the Axis
-        /// </summary>
-        public PortId PortId { get; internal set; }
-
-        /// <summary>
-        /// Returns Port Id as Char
-        /// </summary>
-        public char PortIdChar => this.PortId.ToString()[0];
-
-
-        /// <summary>
         /// Tag Name used to identify this Axis on the Machine. Example CNCName = 'X'
         /// </summary>
         public string CNCName { get; set; }
