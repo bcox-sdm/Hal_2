@@ -170,9 +170,9 @@ namespace Essentium3D.Agito.Core
         /// Sets offset compensation <paramref name="value"/> in mV  to specified analogue output <paramref name="outputNumber"/>
         /// </summary>
         /// <param name="outputNumber"> 1 - 4 </param>
-        /// <param name="value"> output state</param>
+        /// <param name="value"> mv -500 to 500</param>
         /// <returns></returns>
-        public void SetAnalogueOffset(int outputNumber, int value)
+        public void SetAnalogueOutputOffset(int outputNumber, int value)
         {
             Messenger.SetParameter($"AOutOffset[{outputNumber}]", value, this.PortIdChar);
         }
@@ -181,9 +181,8 @@ namespace Essentium3D.Agito.Core
         /// Gets offset compensation in mV  to specified analogue output <paramref name="outputNumber"/>
         /// </summary>
         /// <param name="outputNumber"> 1 - 4 </param>
-        /// <param name="value"> millivolts -500 to 500</param>
         /// <returns></returns>
-        public int GetAnalogueOffset(int outputNumber, int value)
+        public int GetAnalogueOutputOffset(int outputNumber)
         {
             return Messenger.GetParameter<int>($"AOutOffset[{outputNumber}]", this.PortIdChar);
         }
@@ -211,7 +210,7 @@ namespace Essentium3D.Agito.Core
             //Helper class to check limits
             string[] parameters = paramToMonitor.Split('[');
             MessageData infoData = Messenger.CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
-            int index = parameters.Length > 1 ? int.Parse(parameters[1]) : 0;
+            int index = parameters.Length > 1 ? int.Parse(parameters[1].Split(']')[0]) : 0;
 
             int complexCanCode = infoData.CANCode;
             complexCanCode |= (int)portId << 10;
