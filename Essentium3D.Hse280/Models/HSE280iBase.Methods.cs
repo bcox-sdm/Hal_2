@@ -907,7 +907,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public void CommutateMainAxes(ComtMode mode)
+        public bool CommutateMainAxes(ComtMode mode)
         {
             this.DisableEvents |= Events.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolheadBase th in _toolHeads)
@@ -926,13 +926,16 @@ namespace Essentium3D.Hse280.Models
                 }
             });
             if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings).TimeOut_ResetPrograms)))
-                return;
+            {
+                this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
+                return true;
+            }
             else
             {
                 OnCriticalErrorEvent(new HseEventArgs(Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+                this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
+                return false;
             }
-            this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
-
         }
 
         public void LoadUserProgram(string upPath101, string upPath103)

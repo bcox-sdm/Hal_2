@@ -40,7 +40,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Commutates using the specified method
         /// </summary>
-        void CommutateMainAxes(ComtMode comtMode);
+        bool CommutateMainAxes(ComtMode comtMode);
         /// <summary>
         /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
         /// </summary>

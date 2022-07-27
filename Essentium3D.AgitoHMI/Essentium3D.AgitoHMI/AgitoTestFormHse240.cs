@@ -899,7 +899,6 @@ namespace Essentium3D.AgitoHMI
                 {
                     _product.PrepareMachine();
                 });
-                Logger.WriteLine("Machine Ready");
             }
             catch (Exception ex)
             {
@@ -1480,31 +1479,11 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 Logger.WriteLine($"Commutating X Y Axes...");
 
+                bool comtSuccessful = false;
                 await Task.Run(() =>
                 {
-                    _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                    comtSuccessful =  _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
                 });
-
-                bool comtSuccessful = true;
-
-                if (_product.ToolHeads[0].X.IsCommutated)
-                {
-                    Logger.WriteLine($" X0 Commutation Successful");
-                }
-                else
-                {
-                    Logger.WriteLine($" X0 Commutation Failed");
-                    comtSuccessful &= false;
-                }
-                if (_product.ToolHeads[0].Y.IsCommutated)
-                {
-                    Logger.WriteLine($" Y0 Commutation Successful");
-                }
-                else
-                {
-                    Logger.WriteLine($" Y0 Commutation Failed");
-                    comtSuccessful &= false;
-                }
 
                 if (comtSuccessful)
                     EnableUIButtons(true);
