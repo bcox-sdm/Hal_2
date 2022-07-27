@@ -46,6 +46,7 @@
   <ItemGroup>
     <Compile Include="Controllers\DigitalOutputController.cs" />
     <Compile Include="Enumerations\DigitalState.cs" />
+    <Compile Include="Extensions\ListExtensions.cs" />
     <Compile Include="Extensions\EnumExtensions.cs" />
     <Compile Include="Extensions\FileExtensions.cs" />
     <Compile Include="Extensions\IoExtensions.cs" />
@@ -56,18 +57,23 @@
     <Compile Include="Interfaces\IDigitalInput.cs" />
     <Compile Include="Interfaces\IDigitalIo.cs" />
     <Compile Include="Interfaces\IDigitalOutput.cs" />
+    <Compile Include="Interfaces\IHeater.cs" />
+    <Compile Include="Interfaces\IHardwarePeripheral.cs" />
     <Compile Include="Interfaces\IPulseWidthModulation.cs" />
     <Compile Include="Interfaces\ISerializableSettings.cs" />
     <Compile Include="Enumerations\ControllerState.cs" />
     <Compile Include="Enumerations\ControllerSubState.cs" />
     <Compile Include="Interfaces\IMonitorController.cs" />
+    <Compile Include="Models\DigitalOutput.cs" />
     <Compile Include="Models\Cycle.cs" />
     <Compile Include="Models\DigitalPeripheral.cs" />
     <Compile Include="Models\DigitalPeripherals.cs" />
+    <Compile Include="Models\Heater.cs" />
     <Compile Include="Models\MonitorControllerBase.cs" />
     <Compile Include="Models\PeriodBase.cs" />
     <Compile Include="Models\PeriodHigh.cs" />
     <Compile Include="Models\PeriodLow.cs" />
+    <Compile Include="Models\HardwarePeripherals.cs" />
     <Compile Include="Models\SerializableSettingsBase.cs" />
     <Compile Include="Models\StateChangedEventArgs.cs" />
     <Compile Include="Models\StateChangingEventArgs.cs" />

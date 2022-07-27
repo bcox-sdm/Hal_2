@@ -10,7 +10,7 @@ using System.Linq;
 
 namespace Essentium3D.Hse.Models
 {
-    public class AgitoHeater : Axis, IHeater
+    public class AgitoHeater : Axis, IAgitoHeater
     {
         public List<Register> Registers { get; set; }
         public Messenger CncMessenger { get; set; }

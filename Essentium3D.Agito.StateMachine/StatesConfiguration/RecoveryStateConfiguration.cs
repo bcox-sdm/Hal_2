@@ -54,9 +54,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             // Clear hozzle safety
-            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.Set(true));
+            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.SetState(true));
             Thread.Sleep(100);
-            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.Set(false));
+            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.SetState(false));
 
             // Recover
             _product.Recover();

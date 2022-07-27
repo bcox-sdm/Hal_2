@@ -32,16 +32,16 @@ namespace Essentium3D.Hse280.Models
 
         public override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.Set(true);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(true);
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.Set(false);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(false);
         }
 
         public override void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.Set(true);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(true);
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.Set(false);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(false);
         }
 
         /// <summary>
@@ -666,9 +666,9 @@ namespace Essentium3D.Hse280.Models
             Logger.WriteLine("Resetting Hozzle Safety Relay...");
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelayClose.Set(true);
+                t.HozzleSafetyRelayClose.SetState(true);
                 Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.Set(false);
+                t.HozzleSafetyRelayClose.SetState(false);
             });
 
             _toolHeads.ForEach(t =>

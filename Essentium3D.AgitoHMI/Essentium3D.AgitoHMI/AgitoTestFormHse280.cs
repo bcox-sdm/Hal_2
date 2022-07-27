@@ -1337,7 +1337,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.VacuumBed.Set(cbVacuumBed.Checked);
+                _product.VacuumBed.SetState(cbVacuumBed.Checked);
                 string state = cbVacuumBed.Checked ? "Enabled" : "Disabled";
                 Logger.WriteLine($"Vacuum Bed {state}");
             }
@@ -1449,8 +1449,8 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.BuildVolumeLights[0].Set(cbBVLights.Checked);
-                _product.BuildVolumeLights[1].Set(cbBVLights.Checked);
+                _product.BuildVolumeLights[0].SetState(cbBVLights.Checked);
+                _product.BuildVolumeLights[1].SetState(cbBVLights.Checked);
                 string state = cbBVLights.Checked ? "Enabled" : "Disabled";
                 Logger.WriteLine($"Build Volume Lights {state}");
             }

@@ -187,38 +187,41 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.Set(true);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(true);
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.Set(false);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(false);
         }
 
         public sealed override void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.Set(true);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(true);
 
             Thread.Sleep(100);
 
-            _currentToolhead.HozzleSafetyRelayOpen.Set(false);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(false);
         }
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
-            double X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
-            double Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
-            double Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+            var X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            var Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            var Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
 
             if (retractExtruder)
             {
-                double eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
-                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE,
-                    CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
+                var eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
+
+                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
             }
 
-            double prevXYSpeed = XYSpeed;
-            double prevZSpeed = ZSpeed;
+            var prevXYSpeed = XYSpeed;
+            var prevZSpeed = ZSpeed;
+
             XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
             ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
+
             MoveToPoint(X, Y, Z, true);
+
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
         }
@@ -230,31 +233,42 @@ namespace Essentium3D.Hse240.Models
         {
             if (!AreHWProtectBitsHigh())
             {
-                return true; // Dont wast time enabling if alreading enabled. 
+                // Dont wast time enabling if alreading enabled. 
+
+                return true;
             }
             else
             {
-                SoftEnable.Set(true);
-                Thread.Sleep(100); //Wait for subroutine to process
-                SoftEnable.Set(false);
+                var stabalizeSeconds = 4;
+                var sleepIntervalSeconds = 100;
+                var purgeStopWatch = new Stopwatch();
 
-                int timetoStabalize = 4;  //[seconds]
-                int timeInterval = 100;
+                SoftEnable.SetState(true);
 
-                Stopwatch purgeStopWatch = new Stopwatch();
+                Thread.Sleep(100);
+
+                SoftEnable.SetState(false);
+
                 purgeStopWatch.Start();
 
-                // Can take about 2-4 seconds for the HWPortection bits to ract to an estop, so we have to keep checking for that time. 
-                while ((purgeStopWatch.Elapsed.TotalSeconds < timetoStabalize))
+                while ((purgeStopWatch.Elapsed.TotalSeconds < stabalizeSeconds))
                 {
+                    // Can take about 2-4 seconds for the HWPortection bits to
+                    // ract to an estop, so we have to keep checking for that time. 
+
                     if (!AreHWProtectBitsHigh())
                     {
-                        return true; // Succeeded in enable power to machine. 
+                        // Succeeded in enable power to machine. 
+
+                        return true;
                     }
-                    Thread.Sleep(timeInterval);
+
+                    Thread.Sleep(sleepIntervalSeconds);
                 }
 
-                return false; // Timed out before HW enable bits went low. 
+                // Timed out before HW enable bits went low. 
+
+                return false;
             }
         }
 
@@ -264,17 +278,19 @@ namespace Essentium3D.Hse240.Models
         /// <returns></returns>
         public bool AreHWProtectBitsHigh()
         {
-            if (((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR && ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR)
-                return false;
-            else
-                return true;
+            var noErrorX = ((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
+            var noErrorY = ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
+            var noError = noErrorX && noErrorY;
 
+            return !noError;
         }
+
         public bool CommutateMainAxes(ComtMode comtMode)
         {
             if (AreHWProtectBitsHigh())
             {
                 Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
+
                 return false;
             }
             else
@@ -352,9 +368,9 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelayClose.Set(true);
+                t.HozzleSafetyRelayClose.SetState(true);
                 Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.Set(false);
+                t.HozzleSafetyRelayClose.SetState(false);
 
                 //send the hozzle CTE ratio to the user programs. 
                 Controller101.SetRegister(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
@@ -368,7 +384,7 @@ namespace Essentium3D.Hse240.Models
             bool isPowerEnabled = SoftwarePowerEnable();
             Logger.WriteLine("Power was enabled? " + isPowerEnabled.ToString());
 
-            if(!isPowerEnabled)
+            if (!isPowerEnabled)
             {
                 Logger.WriteLine("Could not enable power. Prepare machine failed.");
                 return;
