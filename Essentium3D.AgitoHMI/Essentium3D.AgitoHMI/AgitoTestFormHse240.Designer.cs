@@ -1489,7 +1489,7 @@
             this.btnPrepareMachine.TabIndex = 49;
             this.btnPrepareMachine.Text = "PrepareMachine";
             this.btnPrepareMachine.UseVisualStyleBackColor = true;
-            this.btnPrepareMachine.Enter += new System.EventHandler(this.btnPrepareMachine_Enter);
+            this.btnPrepareMachine.Click += new System.EventHandler(this.btnPrepareMachine_Enter);
             // 
             // btnStartCalTouch
             // 

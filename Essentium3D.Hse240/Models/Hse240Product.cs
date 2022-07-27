@@ -48,40 +48,6 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
-
-        public void CommutateMainAxes(ComtMode comtMode)
-        {
-            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
-
-            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-
-            if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-                return; // Do not commutate if not needed.
-
-            // Only need to do for T0 because T1 shares the same xy axes. 
-            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
-            {
-                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.X as AgitoMainAxis).StartCommutation();
-            }
-            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-            {
-                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.Y as AgitoMainAxis).StartCommutation();
-            }
-
-
-            Logger.WriteLine("Commutating XY Axes.");
-
-            while (T0.IsCommutating)
-            {
-                Thread.Sleep(500);
-                Logger.WriteLine("Waiting for Commutation.");
-            }
-
-            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
-        }
-
         public void ConnectAxes()
         {
             List<Axis> axes = new List<Axis>();
