@@ -92,6 +92,8 @@
     <Compile Include="Models\AgitoCncStatus.cs" />
     <Compile Include="Models\AgitoConverter.cs" />
     <Compile Include="Models\AgitoToolhead.cs" />
+    <Compile Include="Models\BlueBuildVolumeLight.cs" />
+    <Compile Include="Models\BuildVolumeLight.cs" />
     <Compile Include="Models\ConversionState.cs" />
     <Compile Include="Models\GCode\Gcode12.cs" />
     <Compile Include="Models\GCode\Gcode1.cs" />
@@ -100,6 +102,7 @@
     <Compile Include="Models\GCode\Mcode107.cs" />
     <Compile Include="Models\GCode\Mcode193.cs" />
     <Compile Include="Models\GCode\Mcode143.cs" />
+    <Compile Include="Models\GreenBuildVolumeLight.cs" />
     <Compile Include="Models\Hse240.cs" />
     <Compile Include="Models\Hse240Base.cs" />
     <Compile Include="Models\Hse240Product.cs" />
@@ -108,8 +111,10 @@
     <Compile Include="Models\InfraredHeater1.cs" />
     <Compile Include="Models\InfraredHeater2.cs" />
     <Compile Include="Models\InnerBedHeater.cs" />
+    <Compile Include="Models\IoBoardDigitalOutput.cs" />
     <Compile Include="Models\IoBoardHeaterBase.cs" />
     <Compile Include="Models\OuterBedHeater.cs" />
+    <Compile Include="Models\RedBuildVolumeLight.cs" />
     <Compile Include="Models\Versions.cs" />
     <Compile Include="Models\Registers.cs" />
     <Compile Include="Models\GCode\TCode0.cs" />

@@ -75,8 +75,8 @@ namespace Essentium3D.Hse.Models
             RTD_101 = new AnalogInput(_extruder, 1);
             ID = (ToolHeadId)settings.Id;
             TouchSensor = new DigitalInput(axes.First(axis => axis.PortIdChar == settings.TouchSensorPort), settings.TouchSensorInputNum);
-            HozzleSafetyRelayClose = new DigitalOutput(_heater, settings.HozzleSafetyCloseOutputNum);
-            HozzleSafetyRelayOpen = new DigitalOutput(_heater, settings.HozzleSafetyOpenOutputNum);
+            HozzleSafetyRelayClose = new AgitoDigitalOutput(_heater, settings.HozzleSafetyCloseOutputNum);
+            HozzleSafetyRelayOpen = new AgitoDigitalOutput(_heater, settings.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, settings.HozzleSafetyInputNum);
             WipePosition = settings.WipePositions;
             WipeFeedrate = settings.WipeFeedrates;

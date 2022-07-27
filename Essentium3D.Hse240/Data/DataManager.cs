@@ -23,14 +23,14 @@ namespace Essentium3D.Hse240.Data
         /// <summary>
         /// A list of hardware peripherals implementing <see cref="IHardwarePeripheral"/>.
         /// </summary>
-        public HardwarePeripherals Peripherals { get; } = CreatePeripherals();
+        public HardwarePeripherals Peripherals { get; } = CreateHardware();
 
         private DataManager()
         {
 
         }
 
-        public static HardwarePeripherals CreatePeripherals()
+        public static HardwarePeripherals CreateHardware()
         {
             return new HardwarePeripherals(new List<IHardwarePeripheral>()
             {
@@ -38,6 +38,9 @@ namespace Essentium3D.Hse240.Data
                 new OuterBedHeater(),
                 new InfraredHeater1(),
                 new InfraredHeater2(),
+                new RedBuildVolumeLight(),
+                new GreenBuildVolumeLight(),
+                new BlueBuildVolumeLight(),
             });
         }
     }

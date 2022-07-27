@@ -64,6 +64,7 @@
     <Compile Include="Enumerations\ControllerState.cs" />
     <Compile Include="Enumerations\ControllerSubState.cs" />
     <Compile Include="Interfaces\IMonitorController.cs" />
+    <Compile Include="Models\DigitalOutput.cs" />
     <Compile Include="Models\Cycle.cs" />
     <Compile Include="Models\DigitalPeripheral.cs" />
     <Compile Include="Models\DigitalPeripherals.cs" />

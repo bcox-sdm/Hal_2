@@ -365,7 +365,7 @@ namespace Essentium3D.Hse240.Models
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             Axis softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
-            SoftEnable = new DigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
+            SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);

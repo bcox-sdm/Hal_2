@@ -31,11 +31,11 @@ namespace Essentium3D.Hse280.Models
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
 
-            DigitalOutput buildVolumeLights1 = BuildVolumeLights[0] as DigitalOutput;
+            AgitoDigitalOutput buildVolumeLights1 = BuildVolumeLights[0] as AgitoDigitalOutput;
             BuildVolumeLightsStatus[0] = new AgitoStatusItem<bool>(buildVolumeLights1.Axis, "DOutPort", x => (x & (1 << buildVolumeLights1.OutputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(BuildVolumeLightsStatus[0]);
 
-            DigitalOutput buildVolumeLights2 = BuildVolumeLights[1] as DigitalOutput;
+            AgitoDigitalOutput buildVolumeLights2 = BuildVolumeLights[1] as AgitoDigitalOutput;
             BuildVolumeLightsStatus[1] = new AgitoStatusItem<bool>(buildVolumeLights2.Axis, "DOutPort", x => (x & (1 << buildVolumeLights2.OutputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(BuildVolumeLightsStatus[1]);
 
@@ -49,7 +49,7 @@ namespace Essentium3D.Hse280.Models
             PressureSensorStatus = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(PressureSensorStatus);
 
-            DigitalOutput vacuumBed = VacuumBed as DigitalOutput;
+            AgitoDigitalOutput vacuumBed = VacuumBed as AgitoDigitalOutput;
             VacuumBedStatus = new AgitoStatusItem<bool>(vacuumBed.Axis, "DOutPort", x => (x & (1 << vacuumBed.OutputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(VacuumBedStatus);
 
