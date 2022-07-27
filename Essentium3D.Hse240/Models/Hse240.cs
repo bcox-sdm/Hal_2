@@ -78,6 +78,7 @@ namespace Essentium3D.Hse240.Models
         #region Properties
 
         // Filament Swap Peripheral
+        public BuildVolumeHeaterSettings BuildVolumeHeaterSettings { get; set; }
         public AutoFilamentFeederSettings AutoFilamentFeederSettings { get; internal set; }
         public FilamentSwapSettings FilamentSwapSettings { get; internal set; }
 
@@ -386,6 +387,7 @@ namespace Essentium3D.Hse240.Models
             FilamentSwapSettings = FilamentSwapSettings.Load($"{_featuresPath}{FileNames.FILAMENT_PARAMS}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
             SwapSettings = SwapSettings.Load($"{_featuresPath}{FileNames.SWAP_PARAMS}").Backup().Save();
+            BuildVolumeHeaterSettings = BuildVolumeHeaterSettings.Load($"{_featuresPath}{FileNames.BUILD_VOLUME_HEATER_CONFIG}").Backup().Save();
         }
 
         #endregion Build

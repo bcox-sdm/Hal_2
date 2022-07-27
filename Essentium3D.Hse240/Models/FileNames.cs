@@ -14,6 +14,7 @@
         public static string BEAST_MODE_PARAMS = "BeastModeParameters.json";
         public static string BED_MAP_RESULTS = "BedMapResults.json";
         public static string AUTOFILAMENT_FEEDER_PARAMS = "AutofilamentFeederParameters.json";
+        public static string BUILD_VOLUME_HEATER_CONFIG = "BuildVolumeHeaterParameters.json";
         public static string BUILD_VOLUME_LIGHTS_CONFIG = "BuildVolumeLightsConfig.json";
         public static string CALIBRATION_SENSOR_CONFIG = "CalibrationSensorConfig.json";
         public static string SWAP_PARAMS = "SwapParameters.json";

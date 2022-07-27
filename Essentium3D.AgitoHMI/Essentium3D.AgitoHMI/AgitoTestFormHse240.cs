@@ -1877,45 +1877,48 @@ namespace Essentium3D.AgitoHMI
             _product.IoBoard.SetHeaterSetpoint(HeaterChannel.InnerBed, (ushort)udBedTempManual.Value);
         }
 
-        private void btnBVH1ManualSet_Click(object sender, EventArgs e)
+        private void btnBuildVolumeH1Offset_Click(object sender, EventArgs e)
         {
-            if (udBVH1TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, false, true);
-            else
-            {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, true, true);
-                _product.SetBuildVolumeBlowerFans(50);
-            }
-            
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.OuterBed, (ushort)udBVH1TempManual.Value);
-
+            _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset = (int)udBuildVolumeH1Offset.Value;
+            _product.BuildVolumeHeaterSettings.Save();
         }
 
-        private void btnBVH2ManualSet_Click(object sender, EventArgs e)
+        private void btnBuildVolumeH2Offset_Click(object sender, EventArgs e)
         {
-            if (udBVH2TempManual.Value < 10)
+            _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset = (int)udBuildVolumeH2Offset.Value;
+            _product.BuildVolumeHeaterSettings.Save();
+        }
+
+        private void btnBuildVolumeH3Offset_Click(object sender, EventArgs e)
+        {
+            _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset = (int)udBuildVolumeH3Offset.Value;
+            _product.BuildVolumeHeaterSettings.Save();
+        }
+
+        private void btnBVTempManualSet_Click(object sender, EventArgs e)
+        {
+            if (udBuildVolumeTempManual.Value < 10)
+            {
                 _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, false, true);
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, false, true);
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, false, true);
+            }
             else
             {
                 _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, true, true);
-                _product.SetBuildVolumeBlowerFans(50);
-            }
-
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR1, (ushort)udBVH2TempManual.Value);
-
-        }
-
-        private void btnBVH3ManualSet_Click(object sender, EventArgs e)
-        {
-            if (udBVH3TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, false, true);
-            else
-            {
                 _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, true, true);
+                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, true, true);
                 _product.SetBuildVolumeBlowerFans(50);
             }
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR2, (ushort)udBVH3TempManual.Value);
+            int buildVolumeTempManual = (int)udBuildVolumeTempManual.Value;
+            int offset_H1 = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+            int offset_H2 = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+            int offset_H3 = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR1, (ushort)(buildVolumeTempManual + offset_H1));
+            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR2, (ushort)(buildVolumeTempManual + offset_H2));
+            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.OuterBed, (ushort)(buildVolumeTempManual + offset_H3));
 
         }
     }
