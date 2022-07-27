@@ -1,4 +1,5 @@
-﻿using AAComm.Services;
+﻿using AAComm;
+using AAComm.Services;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Keywords;
 using System;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Essentium3D.Agito.Core
 {
-    public partial class Axis
+    public partial class IOModule
     {
         /// <summary>
         /// DInPort is returns a decimal value that represents the status of the digital input port.
@@ -137,11 +138,97 @@ namespace Essentium3D.Agito.Core
         }
 
         // AOutPort not implemented in AMP01 or AMP02
-
         /// <summary>
         /// Contains the value of the Hall State
         /// </summary>
         public int HallState => Messenger.GetParameter<int>("HallsValue", this.PortIdChar);
+
+
+        /// <summary>
+        /// Sets the output voltage <paramref name="value"/> in mV for the specivied analogue output number <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 2  </param>
+        /// <param name="value"> output state</param>
+        /// <returns></returns>
+        public void SetAnalogueOutput(int outputNumber, int value)
+        {
+            Messenger.SetParameter($"AOutPort[{outputNumber}]", value, this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Gets the output voltage in mV for the specivied analogue output number <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 2  </param>
+        /// <param name="value"> output state</param>
+        /// <returns></returns>
+        public int GetAnalogueOutput(int outputNumber)
+        {
+            return Messenger.GetParameter<int>($"AOutPort[{outputNumber}]", this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets offset compensation <paramref name="value"/> in mV  to specified analogue output <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 4 </param>
+        /// <param name="value"> mv -500 to 500</param>
+        /// <returns></returns>
+        public void SetAnalogueOutputOffset(int outputNumber, int value)
+        {
+            Messenger.SetParameter($"AOutOffset[{outputNumber}]", value, this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Gets offset compensation in mV  to specified analogue output <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 4 </param>
+        /// <returns></returns>
+        public int GetAnalogueOutputOffset(int outputNumber)
+        {
+            return Messenger.GetParameter<int>($"AOutOffset[{outputNumber}]", this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets the specified analogue output <paramref name="outputNumber"/> to direct mode
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 4 </param>
+        /// <returns></returns>
+        public void SetAnalogueOutputToDirectMode(int outputNumber)
+        {
+            Messenger.SetParameter($"AOutMode[{outputNumber}]", 0, this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Sets the specified analogue output <paramref name="outputNumber"/> to monitor mode, 
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 4 </param>
+        /// <param name="paramToMonitor"> Agito parameter, i.e. PosRef, Vel[2]</param>
+        /// <param name="portId"> Agito Port</param>
+        /// <param name="scale"> 2^scale, -31 to 31</param>
+        /// <returns></returns>
+        public void SetAnalogueOutputToMonitorMode(int outputNumber, string paramToMonitor, PortId portId, int scale = 0)
+        {
+            //Helper class to check limits
+            string[] parameters = paramToMonitor.Split('[');
+            MessageData infoData = Messenger.CommAPI.MessagesContainer.GetDataFromMnemonic(parameters[0]);
+            int index = parameters.Length > 1 ? int.Parse(parameters[1].Split(']')[0]) : 0;
+
+            int complexCanCode = infoData.CANCode;
+            complexCanCode |= (int)portId << 10;
+            complexCanCode |= index << 16;
+            Messenger.SetParameter($"AOutMode[{outputNumber}]", complexCanCode, this.PortIdChar);
+            Messenger.SetParameter($"AOutShifts[{outputNumber}]", scale, this.PortIdChar);
+        }
+
+        /// <summary>
+        /// Gets analogue mode  to specified analogue output <paramref name="outputNumber"/>
+        /// </summary>
+        /// <param name="outputNumber"> 1 - 4 </param>
+        /// <returns></returns>
+        public int GetAnalogueOutputMode(int outputNumber)
+        {
+            return Messenger.GetParameter<int>($"AOutOffset[{outputNumber}]", this.PortIdChar);
+        }
+
 
     }
 }

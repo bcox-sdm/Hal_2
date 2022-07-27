@@ -115,7 +115,7 @@ namespace Essentium3D.Hse280.Models
         public override void CreateToolHead()
         {
             var settings = ToolheadT0Settings.Load($"{ConfigFilePath}{FilePaths.AGITO_FOLDER}{FileNames.TOOLHEAD_0}");
-            SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(registers.Controller101.PART_FAN_T1_ENABLE), new Register(registers.Controller101.PART_FAN_T1_DUTY));
+            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(registers.Controller101.PART_FAN_T1_ENABLE), new Register(registers.Controller101.PART_FAN_T1_DUTY));
 
             T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0 }, E0, H0, partFanT0, settings);
             T0.Reg_StartTouchRoutine = new Register(registers.Controller101.START_TOUCH_ROUTINE_T0);
@@ -144,16 +144,16 @@ namespace Essentium3D.Hse280.Models
             var bvLightsConfig = BuildVolumeLightSettings.Load(($"{featuresPath}{FileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
 
             Axis buildVolumeLights1Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights1Port);
-            BuildVolumeLights[0] = new DigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
+            BuildVolumeLights[0] = new AgitoDigitalOutput(buildVolumeLights1Port, bvLightsConfig.BuildVolumeLights1Output);
 
             Axis buildVolumeLights2Port = Controller101Axes.First(a => a.PortIdChar == bvLightsConfig.BuildVolumeLights2Port);
-            BuildVolumeLights[1] = new DigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
+            BuildVolumeLights[1] = new AgitoDigitalOutput(buildVolumeLights2Port, bvLightsConfig.BuildVolumeLights2Output);
 
             // Configure Vacuum Bed
             var vacuumConfig = VacuumBedSettings.Load(($"{featuresPath}{FileNames.VACUUM_BED_CONFIG}"));
 
             Axis vacuumBedPort = Controller101Axes.First(a => a.PortIdChar == vacuumConfig.VaccumBedPort);
-            VacuumBed = new DigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);
+            VacuumBed = new AgitoDigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);
 
             Axis pressureSensorPort = Controller103Axes.First(a => a.PortIdChar == vacuumConfig.PressureSensorPort);
             PressureAlarm = new DigitalInput(pressureSensorPort, vacuumConfig.PressureSensorInput);

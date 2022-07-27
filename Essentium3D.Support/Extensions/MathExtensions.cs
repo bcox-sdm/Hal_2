@@ -15,5 +15,24 @@ namespace Essentium3D.Support.Extensions
         {
             return x % y;
         }
+
+        public static int ToInt(this bool value)
+        {
+            return value ? 1 : 0;
+        }
+
+        public static bool ToLogical(this int value)
+        {
+            if (value == 0)
+            {
+                return false;
+            }
+            if (value == 1)
+            {
+                return true;
+            }
+
+            throw new ArgumentOutOfRangeException($"Value must be exactly 0 or 1.");
+        }
     }
 }

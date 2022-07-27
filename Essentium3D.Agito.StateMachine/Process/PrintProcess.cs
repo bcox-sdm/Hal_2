@@ -1241,13 +1241,13 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Lights(bool Enable)
         {
             // TODO: check 240 BVL stuff
-            (_product as IHse280)?.BuildVolumeLights[0].Set(Enable);
-            (_product as IHse280)?.BuildVolumeLights[1].Set(Enable);
+            (_product as IHse280)?.BuildVolumeLights[0].SetState(Enable);
+            (_product as IHse280)?.BuildVolumeLights[1].SetState(Enable);
         }
 
         public void Vacuum(bool Enable)
         {
-            (_product as IHse280)?.VacuumBed.Set(Enable);
+            (_product as IHse280)?.VacuumBed.SetState(Enable);
         }
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)

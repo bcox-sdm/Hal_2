@@ -12,7 +12,7 @@ namespace Essentium3D.Hse.Models
     public abstract class AgitoToolheadBase : IToolhead
     {
         public ToolHeadId ID { get; }
-        public IHeater Heater => _heater;
+        public IAgitoHeater Heater => _heater;
         public IExtruder Extruder => _extruder;
         public IMainAxis X => _x;
         public IMainAxis Y => _y;
@@ -39,7 +39,7 @@ namespace Essentium3D.Hse.Models
         protected AgitoMainAxis _x;
         protected AgitoMainAxis _y;
         protected AgitoMainAxis _z;
-        protected SlowPWM _partFan;
+        protected AgitoSlowPwm _partFan;
 
         protected IAnalogInput RTD_101 { get; private set; }
         public Register Reg_TouchSample { get; set; }
@@ -58,7 +58,7 @@ namespace Essentium3D.Hse.Models
         public double MaxExtruderErrorMMPrinting { get; set; }
         public IToolheadSettings Settings { get; }
 
-        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, SlowPWM partFan, IToolheadSettings settings)
+        public AgitoToolheadBase(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, AgitoSlowPwm partFan, IToolheadSettings settings)
         {
             Settings = settings ?? throw new Exception($@"Settings cannot be null");
 
@@ -75,8 +75,8 @@ namespace Essentium3D.Hse.Models
             RTD_101 = new AnalogInput(_extruder, 1);
             ID = (ToolHeadId)settings.Id;
             TouchSensor = new DigitalInput(axes.First(axis => axis.PortIdChar == settings.TouchSensorPort), settings.TouchSensorInputNum);
-            HozzleSafetyRelayClose = new DigitalOutput(_heater, settings.HozzleSafetyCloseOutputNum);
-            HozzleSafetyRelayOpen = new DigitalOutput(_heater, settings.HozzleSafetyOpenOutputNum);
+            HozzleSafetyRelayClose = new AgitoDigitalOutput(_heater, settings.HozzleSafetyCloseOutputNum);
+            HozzleSafetyRelayOpen = new AgitoDigitalOutput(_heater, settings.HozzleSafetyOpenOutputNum);
             HozzleSafetyStatus = new DigitalInput(_heater, settings.HozzleSafetyInputNum);
             WipePosition = settings.WipePositions;
             WipeFeedrate = settings.WipeFeedrates;

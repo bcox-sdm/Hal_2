@@ -95,7 +95,7 @@
     <Compile Include="Interfaces\IEventHandling.cs" />
     <Compile Include="Interfaces\IExtruder.cs" />
     <Compile Include="Interfaces\IFactory.cs" />
-    <Compile Include="Interfaces\IHeater.cs" />
+    <Compile Include="Interfaces\IAgitoHeater.cs" />
     <Compile Include="Interfaces\IHse.cs" />
     <Compile Include="Interfaces\IMachineStatus.cs" />
     <Compile Include="Interfaces\IMainAxis.cs" />
@@ -127,8 +127,9 @@
     <Compile Include="Models\Agito\AgitoStatusItem.cs" />
     <Compile Include="Models\Agito\AnalogInput.cs" />
     <Compile Include="Models\Agito\DigitalInput.cs" />
-    <Compile Include="Models\Agito\DigitalOutput.cs" />
-    <Compile Include="Models\Agito\SlowPWM.cs" />
+    <Compile Include="Models\Agito\AgitoDigitalOutput.cs" />
+    <Compile Include="Models\Agito\AgitoSlowPwm.cs" />
+    <Compile Include="Models\Agito\IAgitoDigitalOutput.cs" />
     <Compile Include="Models\ConversionStateBase.cs" />
     <Compile Include="Models\Factory\AxisFactory.cs" />
     <Compile Include="Models\Factory\ControllerFactory.cs" />

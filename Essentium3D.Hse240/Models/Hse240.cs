@@ -32,6 +32,8 @@ using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Hse240.Data;
+using Essentium3D.Support.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -127,9 +129,8 @@ namespace Essentium3D.Hse240.Models
         public CalibrationSettings CalibrationSettings { get; set; }
 
         public SerialFanDevice SerialFanLightsDevice { get; } = new SerialFanDevice();
-        public IOBoardDevice IoBoard { get; set; } = new IOBoardDevice();
 
-
+        public override HardwarePeripherals Peripherals { get; } = DataManager.Instance.Peripherals;
 
         #endregion Properties
 
@@ -152,6 +153,7 @@ namespace Essentium3D.Hse240.Models
         #region Public
 
         #region Build
+
         public override void CreateCommunicationPorts()
         {
             Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
@@ -330,7 +332,7 @@ namespace Essentium3D.Hse240.Models
                 SwapMaxTries_Reg = new Register(Registers240.Controller101.SwapMaxTries_Reg)
             };
 
-            SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
+            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T0_ENABLE), new Register(Registers240.Controller101.PART_FAN_T0_DUTY));
             T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H0, partFanT0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T0);
@@ -339,7 +341,7 @@ namespace Essentium3D.Hse240.Models
             T0.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T0);
             T0.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T0);
 
-            SlowPWM partFanT1 = new SlowPWM(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
+            AgitoSlowPwm partFanT1 = new AgitoSlowPwm(Messenger101, new Register(Registers240.Controller101.PART_FAN_T1_ENABLE), new Register(Registers240.Controller101.PART_FAN_T1_DUTY));
             T1 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, SwapAxis }, E0, H1, partFanT1, settingsT1);
             T1.Reg_StartTouchRoutine = new Register(Registers240.Controller101.START_TOUCH_ROUTINE_T1);
             T1.Reg_TouchDone = new Register(Registers240.Controller101.TOUCH_DONE_T1);
@@ -364,7 +366,7 @@ namespace Essentium3D.Hse240.Models
             CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             Axis softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
-            SoftEnable = new DigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
+            SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
 
             _toolHeadTrigger_Reg = new Register(Registers240.Controller101.TOOL_HEAD_TRIGGER);
             _toolHeadState_Reg = new Register(Registers240.Controller101.HEAD_STATE);
@@ -2475,7 +2477,7 @@ namespace Essentium3D.Hse240.Models
             //SwapAxisStatus = new AgitoSwapAxisStatus(SwapAxis);
             //_statusMonitor.agitoStatusItems.AddRange((SwapAxisStatus as AgitoSwapAxisStatus).CreateStatusList());
 
-            CreatePeripheralStatus(); 
+            CreatePeripheralStatus();
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
@@ -2487,8 +2489,8 @@ namespace Essentium3D.Hse240.Models
             base.CheckPeripheralMcodeStatus();
             if (_statusMonitor != null)
             {
-                
-                foreach(var mCode in PeripheralMCode)
+
+                foreach (var mCode in PeripheralMCode)
                 {
                     // Find the request/setpoint parameters only S arguments and iterate through those. 
                     var sArgRequestSetList = mCode.Value.RequestSetParameterList.Where(x => x.CodeChar == 'S');
@@ -2503,27 +2505,30 @@ namespace Essentium3D.Hse240.Models
 
                             if (mCode.Key == 140 || mCode.Key == 141 || mCode.Key == 142 || mCode.Key == 143)
                             {
-                                HeaterChannel heaterChannel = HeaterChannel.InnerBed;
+                                var heater = default(IHeater);
+                                var maxHeaterTemp = 200;
+
+                                mcodeSetpoint = (ushort)(mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint);
 
                                 if (mCode.Key == 140)
-                                    heaterChannel = HeaterChannel.InnerBed;
+                                {
+                                    heater = Peripherals.GetByType<InnerBedHeater>();
+                                }
                                 else if (mCode.Key == 141)
-                                    heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
+                                {
+                                    heater = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
+                                }
                                 else if (mCode.Key == 142)
-                                    heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
+                                {
+                                    heater = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
+                                }
                                 else if (mCode.Key == 143)
-                                    heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
+                                {
+                                    heater = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
+                                }
 
-                                // Cap the heater setpoint to max value
-                                ushort maxHeaterTemp = 200;
-
-                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
-
-                                // Set heaterChannel to requested temp through IO board. 
-                                IoBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
-
-                                //Enable the heater
-                                IoBoard.SetHeaterEnabled(heaterChannel, true, true);
+                                heater.Setpoint = mcodeSetpoint;
+                                heater.Enable = true;
 
                                 // Write the request register flag back to 0. 
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
@@ -2533,35 +2538,39 @@ namespace Essentium3D.Hse240.Models
                             }
                             if (mCode.Key == 190 || mCode.Key == 191 || mCode.Key == 192 || mCode.Key == 193)
                             {
-                                double maxDeviationFromSetTemp = 2;
-                                HeaterChannel heaterChannel = HeaterChannel.InnerBed;
+                                var maxDeviationFromSetTemp = 2.0;
+                                var heater = default(IHeater);
+                                var maxHeaterTemp = 200;
 
+                                mcodeSetpoint = (ushort)( mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint);
+                                
                                 if (mCode.Key == 190)
-                                    heaterChannel = HeaterChannel.InnerBed;
+                                {
+                                    heater = Peripherals.GetByType<InnerBedHeater>();
+                                }
                                 else if (mCode.Key == 191)
-                                    heaterChannel = HeaterChannel.OuterBed;  // Left RTD and left 3 heater bank
+                                {
+                                    heater = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
+                                }
                                 else if (mCode.Key == 192)
-                                    heaterChannel = HeaterChannel.IR1;  // Right RTD and right 3 heater bank
+                                {
+                                    heater = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
+                                }
                                 else if (mCode.Key == 193)
-                                    heaterChannel = HeaterChannel.IR2;  // Back RTD and back heater
-
-                                // Cap the heater setpoint to max value
-                                ushort maxHeaterTemp = 200;
-
-                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
+                                {
+                                    heater = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
+                                }
 
                                 // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
                                 // else, write setpoint to heater channel through IO board. 
-                                if (Math.Abs(IoBoard.GetHeaterTemperature(heaterChannel) - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                if (Math.Abs(heater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
                                 {
                                     Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                                 }
                                 else
                                 {
-                                    IoBoard.SetHeaterSetpoint(heaterChannel, mcodeSetpoint);
-                                    
-                                    //Enable the heater
-                                    IoBoard.SetHeaterEnabled(heaterChannel, true, true);
+                                    heater.Setpoint = mcodeSetpoint;
+                                    heater.Enable = true;
 
                                     // If we turn on the build volume heaters we turn the fans on. This functionality can be controlled later. 
                                     SetBuildVolumeBlowerFans(50);
@@ -3580,16 +3589,18 @@ namespace Essentium3D.Hse240.Models
 
         public void InitializeIOBoard()
         {
-            if (!IoBoard.IsConnected())
-            {
-                var success = IoBoard.AutoConnect();
+            var device = DataManager.Instance.IoBoardDevice;
 
-                if(!success)
+            if (!device.IsConnected())
+            {
+                var success = device.AutoConnect();
+
+                if (!success)
                 {
                     throw new Exception("Could not connect to IOBoard. Check connection");
                 }
             }
-            
+
         }
         public void InitializeFanAndLights()
         {
@@ -3681,7 +3692,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="dutyCycle"></param>
         public void SetBuildVolumeBlowerFans(int dutyCycle)
         {
-            if(dutyCycle > 60)
+            if (dutyCycle > 60)
                 dutyCycle = 60;
 
             SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, true, 1);
@@ -3692,17 +3703,17 @@ namespace Essentium3D.Hse240.Models
 
         public void SetPartBlowerFans(int fanSpeed, ToolHeadId toolHeadId)
         {
-                switch (toolHeadId)
-                {
-                    case ToolHeadId.T0:
-                        SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, fanSpeed > 0, 1);
-                        SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
-                        break;
-                    case ToolHeadId.T1:
-                        SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, fanSpeed > 0, 1);
-                        SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
-                        break;
-                }
+            switch (toolHeadId)
+            {
+                case ToolHeadId.T0:
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, fanSpeed > 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
+                    break;
+                case ToolHeadId.T1:
+                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, fanSpeed > 0, 1);
+                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
+                    break;
+            }
         }
 
         public void UpdatePartBlowerFans()
@@ -3915,18 +3926,18 @@ namespace Essentium3D.Hse240.Models
             CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
-          
+
 
             // List of Mcode with the same conversion. 
             foreach (var mCode in PeripheralMCode)
             {
-                foreach(var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
+                foreach (var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
                 {
                     // Add request monitor for each request setpoint param group in this mcode
                     Register requestRegisterSarg = requestSetParams.RequestRegister;
                     requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
-                    
+
                     // Add setpoint monitor for each request setpoint param group in this mcode
                     Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
                     requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
