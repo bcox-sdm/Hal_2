@@ -1921,7 +1921,6 @@ namespace Essentium3D.AgitoHMI
                 heater1.Enable = true;
                 heater2.Enable = true;
                 heater3.Enable = true;
-                _product.SetBuildVolumeBlowerFans(50);
             }
 
             int buildVolumeTempManual = (int)udBuildVolumeTempManual.Value;
