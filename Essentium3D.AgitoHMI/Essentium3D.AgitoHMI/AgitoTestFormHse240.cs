@@ -1906,17 +1906,21 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVTempManualSet_Click(object sender, EventArgs e)
         {
+            var heater1 = _product.Peripherals.GetByType<OuterBedHeater>();
+            var heater2 = _product.Peripherals.GetByType<InfraredHeater1>();
+            var heater3 = _product.Peripherals.GetByType<InfraredHeater2>();
+
             if (udBuildVolumeTempManual.Value < 10)
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, false, true);
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, false, true);
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, false, true);
+                heater1.Enable = false;
+                heater2.Enable = false;
+                heater3.Enable = false;
             }
             else
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, true, true);
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, true, true);
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, true, true);
+                heater1.Enable = true;
+                heater2.Enable = true;
+                heater3.Enable = true;
                 _product.SetBuildVolumeBlowerFans(50);
             }
 
@@ -1925,10 +1929,9 @@ namespace Essentium3D.AgitoHMI
             int offset_H2 = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
             int offset_H3 = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR1, (ushort)(buildVolumeTempManual + offset_H1));
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR2, (ushort)(buildVolumeTempManual + offset_H2));
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.OuterBed, (ushort)(buildVolumeTempManual + offset_H3));
-
+            heater1.Setpoint = buildVolumeTempManual + offset_H1;
+            heater2.Setpoint = buildVolumeTempManual + offset_H2;
+            heater3.Setpoint = buildVolumeTempManual + offset_H3;
         }
     }
 }

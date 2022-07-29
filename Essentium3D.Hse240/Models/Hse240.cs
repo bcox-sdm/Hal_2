@@ -250,8 +250,6 @@ namespace Essentium3D.Hse240.Models
 
             // Add machine specific mcodes to dictionary
             Codes.Add("M107", M107);
-            Codes.Add("M143", M143);
-            Codes.Add("M193", M193);
 
             // ------- Create Tcodes --------------//
             // Create insances of machine specific tcode classes
@@ -264,8 +262,6 @@ namespace Essentium3D.Hse240.Models
 
             // ----------- Peripheral Mcode register dictionary -----------// 
             PeripheralMCode.Add(107, M107);
-            PeripheralMCode.Add(143, M143);
-            PeripheralMCode.Add(193, M193);
 
             #region DEPRICATED Delete this
             // Create the class structures to store registers
@@ -2483,7 +2479,7 @@ namespace Essentium3D.Hse240.Models
             _alarmsMonitor.UpdateBulkMessage();
 
         }
-
+        
         protected override void CheckPeripheralMcodeStatus()
         {
             base.CheckPeripheralMcodeStatus();
@@ -2500,35 +2496,41 @@ namespace Essentium3D.Hse240.Models
                         // Check if the request has been set for this argument and head for this MCode.
                         if (requestSetParam.RequestMonitor.Value)
                         {
-                            ushort mcodeSetpoint = (ushort)requestSetParam.SetpointMonitor.Value;
+                            double mcodeSetpoint = requestSetParam.SetpointMonitor.Value;
                             var mCodeSArgumentRequestRegister = requestSetParam.RequestRegister.ToString();
 
-                            if (mCode.Key == 140 || mCode.Key == 141 || mCode.Key == 142 || mCode.Key == 143)
+                            if (mCode.Key == 140 || mCode.Key == 141)
                             {
-                                var heater = default(IHeater);
                                 var maxHeaterTemp = 200;
 
-                                mcodeSetpoint = (ushort)(mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint);
+                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
 
                                 if (mCode.Key == 140)
                                 {
-                                    heater = Peripherals.GetByType<InnerBedHeater>();
+                                    // Get bed heater object.
+                                    var bedHeater = Peripherals.GetByType<InnerBedHeater>();
+
+                                    // Set and enable commanded bed temp.
+                                    bedHeater.Setpoint = mcodeSetpoint;
+                                    bedHeater.Enable = true;
                                 }
                                 else if (mCode.Key == 141)
                                 {
-                                    heater = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
-                                }
-                                else if (mCode.Key == 142)
-                                {
-                                    heater = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
-                                }
-                                else if (mCode.Key == 143)
-                                {
-                                    heater = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
-                                }
+                                    // Get all three build volume heater objects
+                                    var bvHeater1 = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
+                                    var bvHeater2 = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
+                                    var bvHeater3 = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
 
-                                heater.Setpoint = mcodeSetpoint;
-                                heater.Enable = true;
+                                    // Set each build volume heater with its offset stored in configs.
+                                    bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                                    bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                                    bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                                    // Enable
+                                    bvHeater1.Enable = true;
+                                    bvHeater2.Enable = true;
+                                    bvHeater3.Enable = true;
+                                }
 
                                 // Write the request register flag back to 0. 
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
@@ -2536,49 +2538,58 @@ namespace Essentium3D.Hse240.Models
                                 // If we turn on the build volume heaters we turn the fans on. This functionality can be controlled later. 
                                 SetBuildVolumeBlowerFans(50);
                             }
-                            if (mCode.Key == 190 || mCode.Key == 191 || mCode.Key == 192 || mCode.Key == 193)
+                            if (mCode.Key == 190 || mCode.Key == 191)
                             {
                                 var maxDeviationFromSetTemp = 2.0;
-                                var heater = default(IHeater);
                                 var maxHeaterTemp = 200;
 
-                                mcodeSetpoint = (ushort)( mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint);
+                                mcodeSetpoint = mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint;
                                 
                                 if (mCode.Key == 190)
                                 {
-                                    heater = Peripherals.GetByType<InnerBedHeater>();
+                                    var bedHeater = Peripherals.GetByType<InnerBedHeater>();
+
+                                    bedHeater.Setpoint = mcodeSetpoint;
+                                    bedHeater.Enable = true;
+                                    
+                                    // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                                    if (Math.Abs(bedHeater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                    {
+                                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                                    }
                                 }
                                 else if (mCode.Key == 191)
                                 {
-                                    heater = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
-                                }
-                                else if (mCode.Key == 192)
-                                {
-                                    heater = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
-                                }
-                                else if (mCode.Key == 193)
-                                {
-                                    heater = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
-                                }
+                                    // Get all three build volume heater objects
+                                    var bvHeater1 = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
+                                    var bvHeater2 = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
+                                    var bvHeater3 = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
 
-                                // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
-                                // else, write setpoint to heater channel through IO board. 
-                                if (Math.Abs(heater.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
-                                {
-                                    Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
-                                }
-                                else
-                                {
-                                    heater.Setpoint = mcodeSetpoint;
-                                    heater.Enable = true;
+                                    // Set each build volume heater with its offset stored in configs.
+                                    bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                                    bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                                    bvHeater3.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                                    // Enable
+                                    bvHeater1.Enable = true;
+                                    bvHeater2.Enable = true;
+                                    bvHeater3.Enable = true;
 
                                     // If we turn on the build volume heaters we turn the fans on. This functionality can be controlled later. 
                                     SetBuildVolumeBlowerFans(50);
+
+                                    // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
+                                    if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                        Math.Abs(bvHeater2.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
+                                        Math.Abs(bvHeater3.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp)
+                                    {
+                                        Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
+                                    }
                                 }
                             }
                             if (mCode.Key == 106)
                             {
-                                SetPartBlowerFans(mcodeSetpoint, requestSetParam.ToolheadId);
+                                SetPartBlowerFans((int)mcodeSetpoint, requestSetParam.ToolheadId);
 
                                 Controller101.SetRegister<int>(mCodeSArgumentRequestRegister, 0);
                             }
