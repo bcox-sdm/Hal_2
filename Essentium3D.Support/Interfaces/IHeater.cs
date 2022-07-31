@@ -1,7 +1,7 @@
 ﻿
 namespace Essentium3D.Support.Interfaces
 {
-    public interface IHeater : IHardwarePeripheral
+    public interface IHeater : IHardware
     {
         bool Enable { get; set; }
         double Setpoint { get; set; }

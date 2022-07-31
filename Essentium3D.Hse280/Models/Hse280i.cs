@@ -13,7 +13,7 @@ namespace Essentium3D.Hse280.Models
         #region Properties
 
         // JJF -- Suggest implementing a singleton "DataManager.Insance" to serve as a store for hardware instantiation. 
-        public override HardwarePeripherals Peripherals => throw new NotImplementedException();
+        public override HardwareCollection HaradwareDevices => throw new NotImplementedException();
 
         #endregion Properties    
 

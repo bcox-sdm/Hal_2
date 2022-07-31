@@ -34,7 +34,7 @@ namespace Essentium3D.Hse.Models
         public Register TouchDistance_Reg { get; set; }
         public Register JamRecover_Reg { get; set; }
         public Register Dither_Reg { get; set; }
-        public DigitalInput TouchSensor { get; set; }
+        public AgitoDigitalInput TouchSensor { get; set; }
 
         public int PrintPosition
         {

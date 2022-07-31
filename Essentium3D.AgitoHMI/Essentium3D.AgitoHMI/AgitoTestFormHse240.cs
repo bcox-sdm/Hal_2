@@ -28,6 +28,7 @@ using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
+using Essentium3D.Hardware.Models;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -345,9 +346,9 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                if (_product.SerialFanLightsDevice.IsConnected())
+                if (Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
                 {
-                    _product.SerialFanLightsDevice.Disconnect();
+                    Hardware.Data.DataManager.Instance.DisconnectPwnBoard();
                 }
 
                 connected = false;
@@ -832,7 +833,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_mreEvent.WaitOne(300))
                         return;
 
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
             });
@@ -1007,10 +1008,10 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
-                    lblBedTempVal.Text = GetTempText(_product.Peripherals.GetByType<InnerBedHeater>());
-                    lblBVH1Val.Text = GetTempText(_product.Peripherals.GetByType<OuterBedHeater>());
-                    lblBVH2Val.Text = GetTempText(_product.Peripherals.GetByType<InfraredHeater1>());
-                    lblBVH3Val.Text = GetTempText(_product.Peripherals.GetByType<InfraredHeater2>());
+                    lblBedTempVal.Text = GetTempText(_product.HaradwareDevices.Single<InnerBedHeater>());
+                    lblBVH1Val.Text = GetTempText(_product.HaradwareDevices.Single<OuterBedHeater>());
+                    lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
+                    lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
 
                     BtnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
 
@@ -1209,7 +1210,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     if (!_mreEvent.WaitOne(300))
                         return;
-                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetCalibrationTouchSample()}");
                 Logger.WriteLine($"Source: {_product.GetCalibrationTouchSource()}");
@@ -1872,7 +1873,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<InnerBedHeater>();
+            var heater = _product.HaradwareDevices.Single<InnerBedHeater>();
 
             if (udBedTempManual.Value < 10)
             {
@@ -1888,7 +1889,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVH1ManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<OuterBedHeater>();
+            var heater = _product.HaradwareDevices.Single<OuterBedHeater>();
 
             if (udBVH1TempManual.Value < 10)
             {
@@ -1906,7 +1907,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVH2ManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<InfraredHeater1>();
+            var heater = _product.HaradwareDevices.Single<InfraredHeater1>();
 
             if (udBVH2TempManual.Value < 10)
             {
@@ -1924,7 +1925,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVH3ManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<InfraredHeater2>();
+            var heater = _product.HaradwareDevices.Single<InfraredHeater2>();
 
             if (udBVH3TempManual.Value < 10)
             {

@@ -16,6 +16,7 @@ using System.Threading;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Settings;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Hse280.Models
 {
@@ -193,7 +194,7 @@ namespace Essentium3D.Hse280.Models
             if (_mre.WaitOne(100) == false)
                 return;
 
-            if (_currentToolhead.TouchSensor.Get())
+            if (_currentToolhead.TouchSensor.GetState().ToLogicalState())
             {
                 Logger.WriteLine("Sensor is already pressed please check the system");
                 return;
@@ -209,7 +210,7 @@ namespace Essentium3D.Hse280.Models
             {
                 if (_mre.WaitOne(100) == false)
                     return;
-                Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+                Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
             }
 
             if (_mre.WaitOne(100) == false)
@@ -364,7 +365,7 @@ namespace Essentium3D.Hse280.Models
                         return;
 
 
-                    if (_currentToolhead.TouchSensor.Get())
+                    if (_currentToolhead.TouchSensor.GetState().ToLogicalState())
                     {
                         Logger.WriteLine("Sensor is already pressed please check the system");
                         return;
@@ -381,7 +382,7 @@ namespace Essentium3D.Hse280.Models
                     {
                         if (_mre.WaitOne(100) == false)
                             return;
-                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
                     }
 
                     if (_mre.WaitOne(100) == false)
@@ -638,7 +639,7 @@ namespace Essentium3D.Hse280.Models
                         return;
 
 
-                    if (_currentToolhead.TouchSensor.Get())
+                    if (_currentToolhead.TouchSensor.GetState().ToLogicalState())
                     {
                         Logger.WriteLine("Sensor is already pressed please check the system");
                         return;
@@ -655,7 +656,7 @@ namespace Essentium3D.Hse280.Models
                     {
                         if (_mre.WaitOne(100) == false)
                             return;
-                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
                     }
 
                     if (_mre.WaitOne(100) == false)

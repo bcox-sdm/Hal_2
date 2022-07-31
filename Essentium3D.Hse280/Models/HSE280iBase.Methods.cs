@@ -9,6 +9,7 @@ using Essentium3D.Hse.Settings;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse280.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Extensions;
 
 using Newtonsoft.Json;
 
@@ -32,16 +33,16 @@ namespace Essentium3D.Hse280.Models
 
         public override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.SetState(true);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.SetState(false);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
         }
 
         public override void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
 
         /// <summary>
@@ -666,9 +667,9 @@ namespace Essentium3D.Hse280.Models
             Logger.WriteLine("Resetting Hozzle Safety Relay...");
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelayClose.SetState(true);
+                t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                 Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.SetState(false);
+                t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
             });
 
             _toolHeads.ForEach(t =>

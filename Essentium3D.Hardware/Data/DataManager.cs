@@ -1,0 +1,149 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Essentium3D.IOBoard.IOBoardLib;
+using Essentium3D.Hardware.Models;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Models;
+using System.Reflection;
+
+namespace Essentium3D.Hardware.Data
+{
+    public class DataManager
+    {
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *		[None]
+         *		
+         */
+        #endregion Description
+
+        #region Members
+
+        private static HardwareCollection _hardware;
+
+        #endregion Members
+
+        #region Properties
+
+        public static DataManager Instance { get; } = new DataManager();
+
+        /// <summary>
+        /// A list of singleton hardware implementing <see cref="IHardware"/>.
+        /// </summary>
+        public HardwareCollection AllHardware => GetHardware();
+
+        #endregion Properties
+
+        #region Constructor
+
+        private DataManager()
+        {
+
+        }
+
+        #endregion Constructor
+
+        #region Methods
+
+        #region Public
+
+        public void DisconnectPwnBoard()
+        {
+            var device = SerialPwmDeviceV1.Instance;
+
+            device.Disconnect();
+        }
+
+        public bool IsPwmBoardConnected()
+        {
+            var device = SerialPwmDeviceV1.Instance;
+
+            return device.IsConnected();
+        }
+
+        public bool ConnectPwmBoard()
+        {
+            var device = SerialPwmDeviceV1.Instance;
+
+            if (!device.IsConnected())
+            {
+                var success = device.AutoConnect();
+
+                if (!success)
+                {
+                    return false;
+                }
+            }
+
+            var devices = device.BoardDiscovery(2);
+
+            if (devices[0] != 1)
+            {
+                throw new Exception($"Serial Device Not Found");
+            }
+
+            return true;
+        }
+
+        public bool ConnectIoBoard()
+        {
+            var device = IoBoardV1.Instance;
+
+            if (!device.IsConnected())
+            {
+                var success = device.AutoConnect();
+
+                if (!success)
+                {
+                    throw new Exception("Could not connect to IOBoard. Check connection");
+                }
+            }
+
+            return true;
+        }
+
+        #endregion Public
+
+        #region Private
+
+        private static HardwareCollection GetHardware()
+        {
+            if (_hardware == null)
+            {
+                var hardware = GetAllHardware();
+
+                _hardware = new HardwareCollection(hardware);
+
+            }
+
+            return _hardware;
+
+            IEnumerable<IHardware> GetAllHardware()
+            {
+                var types = typeof(DataManager).Assembly
+                               .GetTypes()
+                               .Where(t => t.IsClass
+                                        && t.GetCustomAttributes(typeof(HardwareInstanceAttribute), true).Length > 0
+                                        && t.GetConstructor(Type.EmptyTypes) != null
+                                        && typeof(IHardware).IsAssignableFrom(t)
+                                        && !t.IsAbstract);
+
+                return types.Select(t => (IHardware)Activator.CreateInstance(t)).Distinct();
+            }
+        }
+
+        #endregion Private
+
+        #endregion Methods
+    }
+}
