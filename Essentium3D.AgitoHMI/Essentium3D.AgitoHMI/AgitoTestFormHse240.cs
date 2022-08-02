@@ -141,7 +141,12 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
 
+            if (door.State != Support.Enumerations.DoorState.Unknown)
+            {
+                checkBoxDoor.Checked = door.State == Support.Enumerations.DoorState.Open ? true : false;
+            }
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -1939,6 +1944,15 @@ namespace Essentium3D.AgitoHMI
             }
 
             heater.Setpoint = (double)udBVH3TempManual.Value;
+        }
+
+        private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
+        {
+            var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            door.State = state ? Support.Enumerations.DoorState.Open : Support.Enumerations.DoorState.Closed;
         }
     }
 }

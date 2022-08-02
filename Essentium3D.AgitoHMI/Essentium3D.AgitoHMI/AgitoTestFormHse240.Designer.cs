@@ -187,6 +187,7 @@
             this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.checkBoxDoor = new System.Windows.Forms.CheckBox();
             this.udBVH3TempManual = new System.Windows.Forms.NumericUpDown();
             this.btnBVH3ManualSet = new System.Windows.Forms.Button();
             this.lblBVH3TempManual = new System.Windows.Forms.Label();
@@ -473,7 +474,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(17, 49);
+            this.lblT1.Size = new System.Drawing.Size(16, 49);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -485,7 +486,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(40, 49);
+            this.lbTouch1.Size = new System.Drawing.Size(39, 49);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -961,7 +962,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(17, 49);
+            this.lblT0.Size = new System.Drawing.Size(16, 49);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -973,7 +974,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(40, 49);
+            this.lbTouch0.Size = new System.Drawing.Size(39, 49);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -997,7 +998,7 @@
             // lblBedTemp
             // 
             this.lblBedTemp.Name = "lblBedTemp";
-            this.lblBedTemp.Size = new System.Drawing.Size(63, 49);
+            this.lblBedTemp.Size = new System.Drawing.Size(62, 49);
             this.lblBedTemp.Text = "Bed Temp:";
             // 
             // lblBedTempVal
@@ -1878,6 +1879,7 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.checkBoxDoor);
             this.groupBox8.Controls.Add(this.udBVH3TempManual);
             this.groupBox8.Controls.Add(this.btnBVH3ManualSet);
             this.groupBox8.Controls.Add(this.lblBVH3TempManual);
@@ -1907,6 +1909,17 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // checkBoxDoor
+            // 
+            this.checkBoxDoor.AutoSize = true;
+            this.checkBoxDoor.Location = new System.Drawing.Point(15, 108);
+            this.checkBoxDoor.Name = "checkBoxDoor";
+            this.checkBoxDoor.Size = new System.Drawing.Size(67, 17);
+            this.checkBoxDoor.TabIndex = 117;
+            this.checkBoxDoor.Text = "Door Pin";
+            this.checkBoxDoor.UseVisualStyleBackColor = true;
+            this.checkBoxDoor.CheckedChanged += new System.EventHandler(this.checkBoxDoor_CheckedChanged);
             // 
             // udBVH3TempManual
             // 
@@ -3508,6 +3521,7 @@
         private System.Windows.Forms.NumericUpDown udBedTempManual;
         private System.Windows.Forms.Button btnBedTempManualSet;
         private System.Windows.Forms.Label lblBedTempManual;
+        private System.Windows.Forms.CheckBox checkBoxDoor;
     }
 }
 
