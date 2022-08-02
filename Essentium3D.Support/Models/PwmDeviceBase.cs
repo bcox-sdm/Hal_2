@@ -8,10 +8,9 @@ namespace Essentium3D.Support.Models
         public bool Enable { get => GetEnable(); set => SetEnable(value); }
         public int Frequency { get => GetFrequency(); set => SetFrequency(value); }
 
-        // Should use settings object to allow flexibility in defining freq and duty cycle combos.
-        public PwmDeviceBase(int frequency)
+        public PwmDeviceBase()
         {
-            Frequency = frequency;
+                                                                                                                                                                                                                                                                                                                                                                                
         }
 
         protected abstract bool GetEnable();

@@ -6,7 +6,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class PwmFan5 : PwmIoDeviceBase, IPwmFan
     {
-        public PwmFan5(int frequency) : base(PWMChannel.Fan5, frequency)
+        public PwmFan5() : base(PWMChannel.Fan5)
         {
 
         }

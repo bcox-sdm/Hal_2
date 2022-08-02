@@ -3614,9 +3614,9 @@ namespace Essentium3D.Hse240.Models
 
             if (connected)
             {
-                HaradwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(0, false));
-                HaradwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(50, true));
-                HaradwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(100, false));
+                HaradwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
+                HaradwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
+                HaradwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
 
                 Logger.WriteLine("Fan Board Setup");
             }

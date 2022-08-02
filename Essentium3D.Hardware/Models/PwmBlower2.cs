@@ -6,7 +6,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class PwmBlower2 : PwmIoDeviceBase, IPwmBlower
     {
-        public PwmBlower2(int frequency) : base(PWMChannel.Blower2, frequency)
+        public PwmBlower2() : base(PWMChannel.Blower2)
         {
 
         }

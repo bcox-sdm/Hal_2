@@ -9,15 +9,10 @@ namespace Essentium3D.Hardware.Models
         private SerialPwmDeviceV1 _device;
         private PWMChannel _channel;
 
-        public PwmIoDeviceBase(PWMChannel channel, int frequency) : base(frequency)
+        public PwmIoDeviceBase(PWMChannel channel)
         {
             _device = SerialPwmDeviceV1.Instance;
             _channel = channel;
-        }
-
-        public T Initialize<T>(double dutyCycle, bool enable) where T : PwmIoDeviceBase
-        {
-            return Initialize<T>(Frequency, dutyCycle, enable) as T;
         }
 
         public T Initialize<T>(int frequency, double dutyCycle, bool enable) where T : PwmIoDeviceBase
@@ -34,11 +29,6 @@ namespace Essentium3D.Hardware.Models
             Enable = enable;
 
             return this;
-        }
-
-        public PwmIoDeviceBase Initialize(double dutyCycle, bool enable)
-        {
-            return Initialize(Frequency, dutyCycle, enable);
         }
 
         protected override double GetDutyCycle()
@@ -70,6 +60,5 @@ namespace Essentium3D.Hardware.Models
         {
             _device.SetPWMChannelFrequency(_channel, value, _boardAddress);
         }
-
     }
 }

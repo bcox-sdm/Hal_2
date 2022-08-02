@@ -6,7 +6,7 @@ namespace Essentium3D.Hardware.Models
     [HardwareInstance]
     public sealed class PwmLight2 : PwmIoDeviceBase, IPwmLight
     {
-        public PwmLight2(int frequency) : base(PWMChannel.BVLight2, frequency)
+        public PwmLight2() : base(PWMChannel.BVLight2)
         {
 
         }
