@@ -32,7 +32,7 @@ namespace Essentium3D.Hse.Models
             set => _messenger.SetRegister(_regEnable.ToString(), value);
         }
 
-        public int DutyCycle
+        public double DutyCycle
         {
             get => _messenger.GetRegister<int>(_regDuty.ToString());
             set => _messenger.SetRegister(_regDuty.ToString(), value);

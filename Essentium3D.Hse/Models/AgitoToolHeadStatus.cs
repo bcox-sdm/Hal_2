@@ -59,8 +59,8 @@ namespace Essentium3D.Hse.Models
         public List<IStatusItem> CreateStatusList()
         {
 
-            DigitalInput touchSensor = _toolHead.TouchSensor as DigitalInput;
-            DigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as DigitalInput;
+            AgitoDigitalInput touchSensor = _toolHead.TouchSensor as AgitoDigitalInput;
+            AgitoDigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as AgitoDigitalInput;
 
             PositionX = new AgitoStatusItem<double>(_toolHead.X as AgitoMainAxis, "Pos", x => _toolHead.X.ConvertToUserUnits(x));
             PositionY = new AgitoStatusItem<double>(_toolHead.Y as AgitoMainAxis, "Pos", x => _toolHead.Y.ConvertToUserUnits(x));

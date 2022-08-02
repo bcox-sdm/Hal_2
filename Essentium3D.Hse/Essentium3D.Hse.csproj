@@ -126,7 +126,7 @@
     <Compile Include="Models\Agito\AgitoMonitor.cs" />
     <Compile Include="Models\Agito\AgitoStatusItem.cs" />
     <Compile Include="Models\Agito\AnalogInput.cs" />
-    <Compile Include="Models\Agito\DigitalInput.cs" />
+    <Compile Include="Models\Agito\AgitoDigitalInput.cs" />
     <Compile Include="Models\Agito\AgitoDigitalOutput.cs" />
     <Compile Include="Models\Agito\AgitoSlowPwm.cs" />
     <Compile Include="Models\Agito\IAgitoDigitalOutput.cs" />

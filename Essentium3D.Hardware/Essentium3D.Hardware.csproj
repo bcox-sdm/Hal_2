@@ -1,0 +1,116 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Essentium3D.Hardware</RootNamespace>
+    <AssemblyName>Essentium3D.Hardware</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.7.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.IOBoard.IOBoardLib.1.7.3\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Essentium3D.Peripherals.LL.SerialFan, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Essentium3D.Peripherals.LL.SerialFan.1.0.1\lib\netstandard2.0\Essentium3D.Peripherals.LL.SerialFan.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.IO.Ports, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Ports.5.0.1\lib\net461\System.IO.Ports.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Data\DataManager.cs" />
+    <Compile Include="Interfaces\IPwmBlower.cs" />
+    <Compile Include="Interfaces\IPwmFan.cs" />
+    <Compile Include="Interfaces\IPwmLight.cs" />
+    <Compile Include="Models\Alarm1Light.cs" />
+    <Compile Include="Models\Alarm2Light.cs" />
+    <Compile Include="Models\BuildVolumeDoor.cs" />
+    <Compile Include="Models\Button1.cs" />
+    <Compile Include="Models\Button2.cs" />
+    <Compile Include="Models\Button3.cs" />
+    <Compile Include="Models\Button4.cs" />
+    <Compile Include="Models\Button5.cs" />
+    <Compile Include="Models\Button6.cs" />
+    <Compile Include="Models\Canister1.cs" />
+    <Compile Include="Models\Canister2.cs" />
+    <Compile Include="Models\Canister3.cs" />
+    <Compile Include="Models\Canister4.cs" />
+    <Compile Include="Models\Canister5.cs" />
+    <Compile Include="Models\Canister6.cs" />
+    <Compile Include="Models\Dryer1.cs" />
+    <Compile Include="Models\Dryer2.cs" />
+    <Compile Include="Models\GreenBuildVolumeLight.cs" />
+    <Compile Include="Models\HardwareInstanceAttribute.cs" />
+    <Compile Include="Models\InfraredHeater1.cs" />
+    <Compile Include="Models\InfraredHeater2.cs" />
+    <Compile Include="Models\InnerBedHeater.cs" />
+    <Compile Include="Models\IoBoardBuildVolumeLightBase.cs" />
+    <Compile Include="Models\IoBoardButtonBase.cs" />
+    <Compile Include="Models\IoBoardCanisterBase.cs" />
+    <Compile Include="Models\IoBoardDoorBase.cs" />
+    <Compile Include="Models\IoBoardDryerBase.cs" />
+    <Compile Include="Models\IoBoardHeaterBase.cs" />
+    <Compile Include="Models\IoBoardV1.cs" />
+    <Compile Include="Models\OuterBedHeater.cs" />
+    <Compile Include="Models\PwmBlower1.cs" />
+    <Compile Include="Models\PwmBlower2.cs" />
+    <Compile Include="Models\PwmIoDeviceBase.cs" />
+    <Compile Include="Models\PwmFan1.cs" />
+    <Compile Include="Models\PwmFan2.cs" />
+    <Compile Include="Models\PwmFan3.cs" />
+    <Compile Include="Models\PwmFan4.cs" />
+    <Compile Include="Models\PwmFan5.cs" />
+    <Compile Include="Models\PwmFan6.cs" />
+    <Compile Include="Models\PwmLight1.cs" />
+    <Compile Include="Models\PwmLight2.cs" />
+    <Compile Include="Models\RedBuildVolumeLight.cs" />
+    <Compile Include="Models\SerialPwmDeviceV1.cs" />
+    <Compile Include="Models\SpareLight.cs" />
+    <Compile Include="Models\YellowBuildVolumeLight.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.Support\Essentium3D.Support.csproj">
+      <Project>{3106d38b-384d-4506-94a5-c3c9940118b6}</Project>
+      <Name>Essentium3D.Support</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

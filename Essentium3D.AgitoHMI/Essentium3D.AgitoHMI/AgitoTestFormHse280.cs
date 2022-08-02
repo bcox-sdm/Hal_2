@@ -18,6 +18,8 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Models;
+using Essentium3D.Support.Extensions;
+
 namespace Essentium3D.AgitoHMI
 {
     public partial class AgitoTestFormHse280 : Form
@@ -672,7 +674,7 @@ namespace Essentium3D.AgitoHMI
                         return true;
                     }
 
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
                 }
 
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
@@ -981,7 +983,7 @@ namespace Essentium3D.AgitoHMI
                     //Sensors
                     Touch0Val.Text = $@"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $@"{statusT1.TouchSensor.Value}";
-                    lbCalVal.Text = $@"{_product.CalibrationSensor.Get()}";
+                    lbCalVal.Text = $@"{_product.CalibrationSensor.GetState()}";
                     lbPressureVal.Text = $@"{_product.PressureSensorStatus.Value}";
                     lbVacuumVal.Text = $@"{_product.VacuumBedStatus.Value}";
 
@@ -1175,7 +1177,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     if (!_mreEvent.WaitOne(300))
                         return;
-                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetCalibrationTouchSample()}");
                 Logger.WriteLine($"Source: {_product.GetCalibrationTouchSource()}");
@@ -1337,7 +1339,7 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.VacuumBed.SetState(cbVacuumBed.Checked);
+                _product.VacuumBed.SetState(cbVacuumBed.Checked.ToDigitalState());
                 string state = cbVacuumBed.Checked ? "Enabled" : "Disabled";
                 Logger.WriteLine($"Vacuum Bed {state}");
             }
@@ -1449,8 +1451,8 @@ namespace Essentium3D.AgitoHMI
         {
             try
             {
-                _product.BuildVolumeLights[0].SetState(cbBVLights.Checked);
-                _product.BuildVolumeLights[1].SetState(cbBVLights.Checked);
+                _product.BuildVolumeLights[0].SetState(cbBVLights.Checked.ToDigitalState());
+                _product.BuildVolumeLights[1].SetState(cbBVLights.Checked.ToDigitalState());
                 string state = cbBVLights.Checked ? "Enabled" : "Disabled";
                 Logger.WriteLine($"Build Volume Lights {state}");
             }

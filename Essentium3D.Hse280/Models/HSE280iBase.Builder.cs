@@ -138,7 +138,7 @@ namespace Essentium3D.Hse280.Models
             var calSensorConfig = CalibrationSensorSettings.Load(($"{featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}"));
 
             Axis calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
-            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
+            CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             //Configure Build Volume Lights
             var bvLightsConfig = BuildVolumeLightSettings.Load(($"{featuresPath}{FileNames.BUILD_VOLUME_LIGHTS_CONFIG}"));
@@ -156,7 +156,7 @@ namespace Essentium3D.Hse280.Models
             VacuumBed = new AgitoDigitalOutput(vacuumBedPort, vacuumConfig.VaccumBedOutput);
 
             Axis pressureSensorPort = Controller103Axes.First(a => a.PortIdChar == vacuumConfig.PressureSensorPort);
-            PressureAlarm = new DigitalInput(pressureSensorPort, vacuumConfig.PressureSensorInput);
+            PressureAlarm = new AgitoDigitalInput(pressureSensorPort, vacuumConfig.PressureSensorInput);
         }
 
         /// <summary>

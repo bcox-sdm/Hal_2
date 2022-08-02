@@ -7,6 +7,7 @@ using Stateless;
 using System.Threading;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse280.Models;
+using Essentium3D.Support.Extensions;
 
 namespace Essentium3D.Agito.StateMachine.StatesConfiguration
 {
@@ -54,9 +55,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         private static void OnExit()
         {
             // Clear hozzle safety
-            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.SetState(true));
+            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.SetState(true.ToDigitalState()));
             Thread.Sleep(100);
-            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.SetState(false));
+            _product.ToolHeads.ForEach(t => t.HozzleSafetyRelayClose.SetState(false.ToDigitalState()));
 
             // Recover
             _product.Recover();

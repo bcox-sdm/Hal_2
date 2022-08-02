@@ -22,18 +22,17 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Essentium3D.Support.Models;
-using Essentium3D.Peripherals.LL.SerialFan;
 using Essentium3D.Hse240.Enumerations;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse240.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse.Settings;
 using Essentium3D.Hse240.Settings;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse240.Data;
 using Essentium3D.Support.Interfaces;
+using Essentium3D.Hardware.Models;
+using Essentium3D.Hardware.Interfaces;
 
 namespace Essentium3D.Hse240.Models
 {
@@ -91,7 +90,7 @@ namespace Essentium3D.Hse240.Models
         protected SwapAxis SwapAxis { get; set; }
         public bool ToolHeadToggling => SwapAxis.SwapToolHeadList.Any(th => th.IsMoving);
 
-        public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.Get();
+        public bool ActiveToolHeadTrigger => SwapAxis.SwapToolHeadList[(int)_currentToolhead.ID].TouchSensor.GetState().ToLogicalState();
 
         public ToolheadMode ToolHeadMode_Reg => (ToolheadMode)((Messenger101.GetRegister<int>(_toolHeadState_Reg.ToString()) & 2) >> 1);
 
@@ -127,9 +126,7 @@ namespace Essentium3D.Hse240.Models
 
         public CalibrationSettings CalibrationSettings { get; set; }
 
-        public SerialFanDevice SerialFanLightsDevice { get; } = new SerialFanDevice();
-
-        public override HardwarePeripherals Peripherals { get; } = DataManager.Instance.Peripherals;
+        public override HardwareCollection HaradwareDevices { get; } = DataManager.Instance.Peripherals;
 
         #endregion Properties
 
@@ -349,8 +346,8 @@ namespace Essentium3D.Hse240.Models
             T1.Reg_HozzleCTE_Den = new Register(Registers240.Controller101.HOZZLE_CTE_DEN_T1);
             T1.Reg_RefTemp = new Register(Registers240.Controller101.HOZZLE_REF_TEMP_T1);
 
-            SwapAxis.SwapToolHeadList[0].TouchSensor = new DigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
-            SwapAxis.SwapToolHeadList[1].TouchSensor = new DigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
+            SwapAxis.SwapToolHeadList[0].TouchSensor = new AgitoDigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T0.Settings.TouchSensorPort.ToString()), Messenger101), T0.Settings.TouchSensorInputNum);
+            SwapAxis.SwapToolHeadList[1].TouchSensor = new AgitoDigitalInput(new Axis((PortId)Enum.Parse(typeof(PortId), T1.Settings.TouchSensorPort.ToString()), Messenger101), T1.Settings.TouchSensorInputNum);
 
             _toolHeads.Add(T0);
             _toolHeads.Add(T1);
@@ -362,7 +359,7 @@ namespace Essentium3D.Hse240.Models
             var calSensorConfig = CalibrationSensorSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}");
 
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
-            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
+            CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
             Axis softEnablePort = Controller101Axes.First(a => a.PortIdChar == SoftEnableSettings.SoftEnablePort);
             SoftEnable = new AgitoDigitalOutput(softEnablePort, SoftEnableSettings.SoftEnableOutput);
@@ -2012,9 +2009,9 @@ namespace Essentium3D.Hse240.Models
                     return (double.NaN, double.NaN);
             }
 
-            var TriggerIsActive = SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.Get();
+            var TriggerIsActive = SwapAxis.SwapToolHeadList[(int)currentToolhead.ID].TouchSensor.GetState();
 
-            if (TriggerIsActive)
+            if (TriggerIsActive.ToLogicalState())
             {
                 Logger.WriteLine("Sensor is already pressed please check the system");
                 return (double.NaN, double.NaN);
@@ -2510,19 +2507,19 @@ namespace Essentium3D.Hse240.Models
 
                                 if (mCode.Key == 140)
                                 {
-                                    heater = Peripherals.GetByType<InnerBedHeater>();
+                                    heater = HaradwareDevices.Single<InnerBedHeater>();
                                 }
                                 else if (mCode.Key == 141)
                                 {
-                                    heater = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
+                                    heater = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
                                 }
                                 else if (mCode.Key == 142)
                                 {
-                                    heater = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
+                                    heater = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
                                 }
                                 else if (mCode.Key == 143)
                                 {
-                                    heater = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
+                                    heater = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
                                 }
 
                                 heater.Setpoint = mcodeSetpoint;
@@ -2540,23 +2537,23 @@ namespace Essentium3D.Hse240.Models
                                 var heater = default(IHeater);
                                 var maxHeaterTemp = 200;
 
-                                mcodeSetpoint = (ushort)( mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint);
-                                
+                                mcodeSetpoint = (ushort)(mcodeSetpoint > maxHeaterTemp ? maxHeaterTemp : mcodeSetpoint);
+
                                 if (mCode.Key == 190)
                                 {
-                                    heater = Peripherals.GetByType<InnerBedHeater>();
+                                    heater = HaradwareDevices.Single<InnerBedHeater>();
                                 }
                                 else if (mCode.Key == 191)
                                 {
-                                    heater = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
+                                    heater = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
                                 }
                                 else if (mCode.Key == 192)
                                 {
-                                    heater = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
+                                    heater = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
                                 }
                                 else if (mCode.Key == 193)
                                 {
-                                    heater = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
+                                    heater = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
                                 }
 
                                 // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
@@ -3587,100 +3584,41 @@ namespace Essentium3D.Hse240.Models
 
         public void InitializeIOBoard()
         {
-            var device = DataManager.Instance.IoBoardDevice;
-
-            if (!device.IsConnected())
-            {
-                var success = device.AutoConnect();
-
-                if (!success)
-                {
-                    throw new Exception("Could not connect to IOBoard. Check connection");
-                }
-            }
-
+            Hardware.Data.DataManager.Instance.ConnectIoBoard();
         }
+
         public void InitializeFanAndLights()
         {
-            if (!SerialFanLightsDevice.IsConnected())
+            /*
+                Please default the BV Blower PWM Frequency to 8KHz
+                Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
+                For Part Blower Fans, please default the frequency to 4KHz
+                For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
+                For Heat Break Fans, it doesn't matter as it is just ON/OFF control
+                Interface Board (HSE 240)
+
+                Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
+                Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
+
+                Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
+                Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
+
+                Fan 7 (Left BV DC Blower Fan) 50%/8000
+                Fan 8 (Right BV DC Blower Fan) 50%/8000
+
+                Lght 1 (Left side BV Light) 50%/10000
+                Lght 2 (Right side BV Light) 50%/10000
+            */
+
+            var connected = Hardware.Data.DataManager.Instance.ConnectPwmBoard();
+
+            if (connected)
             {
-                var success = SerialFanLightsDevice.AutoConnect();
+                HaradwareDevices.All<IPwmBlower>().Select(t => (t as PwmIoDeviceBase).Initialize(8000, 0, false)).ToList();
+                HaradwareDevices.All<IPwmLight>().Select(t => (t as PwmIoDeviceBase).Initialize(10000, 50, true)).ToList();
+                HaradwareDevices.All<IPwmFan>().Select(t => (t as PwmIoDeviceBase).Initialize(4000, 100, false)).ToList();
 
-                if (success)
-                {
-                    /*
-                        Please default the BV Blower PWM Frequency to 8KHz
-                        Please restrict the BV Blower Duty to 60% maximum, otherwise it just draws too much current flow and will burn the fuse.
-                        For Part Blower Fans, please default the frequency to 4KHz
-                        For BV Light, please default the PWM frequency to 10KHz, and Duty to 50%
-                        For Heat Break Fans, it doesn't matter as it is just ON/OFF control
-                        Interface Board (HSE 240)
-
-                        Fan 1 (Head 0 (T0) Heat Break Fan) 100%/10000
-                        Fan 2 (Head 0 (T0) Part Blower Fan) 100%/4000
-
-                        Fan 3 (Head 1 (T1) Heat Break Fan) 100%/10000
-                        Fan 3 (Head 1 (T1) Part Blower Fan) 100%/4000
-
-                        Fan 7 (Left BV DC Blower Fan) 50%/8000
-                        Fan 8 (Right BV DC Blower Fan) 50%/8000
-
-                        Lght 1 (Left side BV Light) 50%/10000
-                        Lght 2 (Right side BV Light) 50%/10000
-                    */
-                    List<int> boards = SerialFanLightsDevice.BoardDiscovery(2);
-
-                    if (boards[0] != 1)
-                    {
-                        throw new Exception($"Serial Board Not Found");
-                    }
-
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan1, 4000, 1);
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan2, 4000, 1);
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan3, 4000, 1);
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan4, 4000, 1);
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan5, 4000, 1);
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Fan6, 4000, 1);
-
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Blower1, 8000, 1);
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.Blower2, 8000, 1);
-
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.BVLight1, 10000, 1);
-                    SerialFanLightsDevice.SetPWMChannelFrequency(PWMChannel.BVLight2, 10000, 1);
-
-
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan1, 100, 1); // Set the duty cycle here because we only enable or disable to use.
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan3, 100, 1); // Set the duty cycle here because we only enable or disable to use.
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan5, 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan6, 0, 1);
-
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, 0, 1);
-
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.BVLight1, 50, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.BVLight2, 50, 1);
-
-
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan1, false, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, false, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan3, false, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, false, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan5, false, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan6, false, 1);
-
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, false, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower2, false, 1);
-
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight1, true, 1);
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight2, true, 1);
-
-
-                    SerialFanLightsDevice.SetGlobalEnable(true, 1);
-
-                    Logger.WriteLine("Fan Board Setup");
-                }
+                Logger.WriteLine("Fan Board Setup");
             }
         }
 
@@ -3691,54 +3629,76 @@ namespace Essentium3D.Hse240.Models
         public void SetBuildVolumeBlowerFans(int dutyCycle)
         {
             if (dutyCycle > 60)
+            {
                 dutyCycle = 60;
+            }
 
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower1, true, 1);
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Blower2, true, 1);
-            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower1, dutyCycle, 1);
-            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Blower2, dutyCycle, 1);
+            foreach (var device in HaradwareDevices.All<IPwmBlower>())
+            {
+                device.Enable = true;
+                device.DutyCycle = dutyCycle;
+            }
         }
 
         public void SetPartBlowerFans(int fanSpeed, ToolHeadId toolHeadId)
         {
+            var fan2 = HaradwareDevices.Single<PwmFan2>();
+            var fan4 = HaradwareDevices.Single<PwmFan4>();
+
             switch (toolHeadId)
             {
                 case ToolHeadId.T0:
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, fanSpeed > 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, fanSpeed, 1);
+
+                    fan2.Enable = fanSpeed > 0;
+                    fan2.DutyCycle = fanSpeed;
+
                     break;
                 case ToolHeadId.T1:
-                    SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, fanSpeed > 0, 1);
-                    SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, fanSpeed, 1);
+                    fan4.Enable = fanSpeed > 0;
+                    fan4.DutyCycle = fanSpeed;
+
                     break;
             }
         }
 
         public void UpdatePartBlowerFans()
         {
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan2, ToolHeadStatusList[0].PartFanEnable.Value == ON_OFF.ON, 1);
-            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, ToolHeadStatusList[0].PartFanDuty.Value, 1);
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanEnable.Value == ON_OFF.ON, 1);
-            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, ToolHeadStatusList[1].PartFanDuty.Value, 1);
+            var fan2 = HaradwareDevices.Single<PwmFan2>();
+            var fan4 = HaradwareDevices.Single<PwmFan4>();
+
+            fan2.Enable = ToolHeadStatusList[0].PartFanEnable.Value == ON_OFF.ON;
+            fan2.DutyCycle = ToolHeadStatusList[0].PartFanDuty.Value;
+
+            fan4.Enable = ToolHeadStatusList[1].PartFanEnable.Value == ON_OFF.ON;
+            fan4.DutyCycle = ToolHeadStatusList[1].PartFanDuty.Value;
         }
+
         public void ShutOffPartBlowerFans()
         {
-            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan2, (int)ON_OFF.OFF, 1);
-            SerialFanLightsDevice.SetPWMChannelDutyCycle(PWMChannel.Fan4, (int)ON_OFF.OFF, 1);
+            var fan2 = HaradwareDevices.Single<PwmFan2>();
+            var fan4 = HaradwareDevices.Single<PwmFan4>();
+
+            fan2.DutyCycle = (int)ON_OFF.OFF;
+            fan4.DutyCycle = (int)ON_OFF.OFF;
         }
 
         public void ControlHeatbreakFan(double h0Temp, double h1Temp)
         {
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan1, h0Temp > 40.0, 1);
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.Fan3, h1Temp > 40.0, 1);
+            var fan1 = HaradwareDevices.Single<PwmFan1>();
+            var fan3 = HaradwareDevices.Single<PwmFan3>();
+
+            fan1.Enable = h0Temp > 40.0;
+            fan3.Enable = h1Temp > 40.0;
         }
 
         public void SetBuildVolumeLights(bool lightsChecked)
         {
-            string state = lightsChecked ? "Enabled" : "Disabled";
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight1, lightsChecked, 1);
-            SerialFanLightsDevice.SetPWMChannelEnable(PWMChannel.BVLight2, lightsChecked, 1);
-            Logger.WriteLine($"Build Volume Lights {state}");
+            foreach (var device in HaradwareDevices.All<IPwmLight>())
+            {
+                device.Enable = lightsChecked;
+            }
+
+            Logger.WriteLine($"Build Volume Lights {(lightsChecked ? "Enabled" : "Disabled")}");
         }
 
         #endregion Other
@@ -3921,7 +3881,7 @@ namespace Essentium3D.Hse240.Models
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
 
-            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).Axis, "DInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
 

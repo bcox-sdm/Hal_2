@@ -28,6 +28,7 @@ using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Extensions;
+using Essentium3D.Hardware.Models;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -44,11 +45,12 @@ namespace Essentium3D.AgitoHMI
         private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
-        readonly StringBuilder stringBuilder = new StringBuilder();
+        readonly StringBuilder _stringBuilder = new StringBuilder();
         private string _autofilamentFeederParamsPath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.CONFIG_FOLDER}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
 
-
+        private RichTextBox DebugConsole => richTextBoxConsole;
+        private long SessionID { get; } = DateTime.Now.Ticks;
 
         public class FormTextWriter : TextWriter
         {
@@ -102,7 +104,7 @@ namespace Essentium3D.AgitoHMI
         public AgitoTestFormHse240()
         {
             InitializeComponent();
-            Console.SetOut(new FormTextWriter(stringBuilder));
+            Console.SetOut(new FormTextWriter(_stringBuilder));
 
             EnableUIButtons(false);
 
@@ -140,7 +142,15 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            // JJF -- Disable door control until UAT
+            checkBoxDoor.Enabled = false;
+            
+            //var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
 
+            //if (door.State != Support.Enumerations.DoorState.Unknown)
+            //{
+            //    checkBoxDoor.Checked = door.State == Support.Enumerations.DoorState.Open ? true : false;
+            //}
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -345,9 +355,9 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                if (_product.SerialFanLightsDevice.IsConnected())
+                if (Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
                 {
-                    _product.SerialFanLightsDevice.Disconnect();
+                    Hardware.Data.DataManager.Instance.DisconnectPwnBoard();
                 }
 
                 connected = false;
@@ -832,7 +842,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_mreEvent.WaitOne(300))
                         return;
 
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
             });
@@ -960,8 +970,8 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
-
-        private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
+        
+        private void updateStatusBar(object sender, ProgressChangedEventArgs e)
         {
             try
             {
@@ -976,14 +986,24 @@ namespace Essentium3D.AgitoHMI
                 ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
-                string sbText = stringBuilder.ToString();
+                var sbText = _stringBuilder.ToString();
 
-                if (debugText.Text.Length != sbText.Length)
+                if (DebugConsole.Text.Length != sbText.Length)
                 {
-                    string diff = sbText.Substring(debugText.Text.Length);
-                    debugText.AppendText(diff);
-                    debugText.SelectionStart = debugText.Text.Length;
-                    debugText.ScrollToCaret();
+                    var diff = sbText.Substring(DebugConsole.Text.Length);
+
+                    if (DebugConsole.Lines.Count() > 700)
+                    {
+                        var file = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{SessionID}.txt";
+
+                        File.AppendAllLines(file, DebugConsole.Lines);
+
+                        DebugConsole.Clear();
+                    }
+
+                    DebugConsole.AppendText(diff);
+                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
+                    DebugConsole.ScrollToCaret();
                 }
 
                 if (_product?.ToolHeads?.Count >= 2 && _product.IsConnected)
@@ -1007,10 +1027,10 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
-                    lblBedTempVal.Text = GetTempText(_product.Peripherals.GetByType<InnerBedHeater>());
-                    lblBVH1Val.Text = GetTempText(_product.Peripherals.GetByType<OuterBedHeater>());
-                    lblBVH2Val.Text = GetTempText(_product.Peripherals.GetByType<InfraredHeater1>());
-                    lblBVH3Val.Text = GetTempText(_product.Peripherals.GetByType<InfraredHeater2>());
+                    lblBedTempVal.Text = GetTempText(_product.HaradwareDevices.Single<InnerBedHeater>());
+                    lblBVH1Val.Text = GetTempText(_product.HaradwareDevices.Single<OuterBedHeater>());
+                    lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
+                    lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
 
                     BtnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
 
@@ -1209,7 +1229,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     if (!_mreEvent.WaitOne(300))
                         return;
-                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetCalibrationTouchSample()}");
                 Logger.WriteLine($"Source: {_product.GetCalibrationTouchSource()}");
@@ -1872,7 +1892,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<InnerBedHeater>();
+            var heater = _product.HaradwareDevices.Single<InnerBedHeater>();
 
             if (udBedTempManual.Value < 10)
             {
@@ -1888,7 +1908,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVH1ManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<OuterBedHeater>();
+            var heater = _product.HaradwareDevices.Single<OuterBedHeater>();
 
             if (udBVH1TempManual.Value < 10)
             {
@@ -1906,7 +1926,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVH2ManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<InfraredHeater1>();
+            var heater = _product.HaradwareDevices.Single<InfraredHeater1>();
 
             if (udBVH2TempManual.Value < 10)
             {
@@ -1924,7 +1944,7 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVH3ManualSet_Click(object sender, EventArgs e)
         {
-            var heater = _product.Peripherals.GetByType<InfraredHeater2>();
+            var heater = _product.HaradwareDevices.Single<InfraredHeater2>();
 
             if (udBVH3TempManual.Value < 10)
             {
@@ -1938,6 +1958,15 @@ namespace Essentium3D.AgitoHMI
             }
 
             heater.Setpoint = (double)udBVH3TempManual.Value;
+        }
+
+        private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
+        {
+            var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            door.State = state ? Support.Enumerations.DoorState.Open : Support.Enumerations.DoorState.Closed;
         }
     }
 }
