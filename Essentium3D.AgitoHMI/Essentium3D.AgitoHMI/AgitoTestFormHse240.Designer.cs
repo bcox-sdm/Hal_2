@@ -83,7 +83,6 @@
             this.ToolheadXLimit = new System.Windows.Forms.TrackBar();
             this.lblLimitX = new System.Windows.Forms.Label();
             this.LimitValue = new System.Windows.Forms.Label();
-            this.debugText = new System.Windows.Forms.TextBox();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.T0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblX0 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -307,6 +306,7 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
+            this.richTextBoxConsole = new System.Windows.Forms.RichTextBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -474,7 +474,7 @@
             // lblT1
             // 
             this.lblT1.Name = "lblT1";
-            this.lblT1.Size = new System.Drawing.Size(16, 49);
+            this.lblT1.Size = new System.Drawing.Size(17, 49);
             this.lblT1.Text = "T:";
             // 
             // T1Val
@@ -486,7 +486,7 @@
             // lbTouch1
             // 
             this.lbTouch1.Name = "lbTouch1";
-            this.lbTouch1.Size = new System.Drawing.Size(39, 49);
+            this.lbTouch1.Size = new System.Drawing.Size(40, 49);
             this.lbTouch1.Text = "Touch";
             // 
             // Touch1Val
@@ -828,15 +828,6 @@
             this.LimitValue.TabIndex = 34;
             this.LimitValue.Text = "Default";
             // 
-            // debugText
-            // 
-            this.debugText.Location = new System.Drawing.Point(12, 295);
-            this.debugText.Multiline = true;
-            this.debugText.Name = "debugText";
-            this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.debugText.Size = new System.Drawing.Size(734, 261);
-            this.debugText.TabIndex = 13;
-            // 
             // statusStrip1
             // 
             this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
@@ -962,7 +953,7 @@
             // lblT0
             // 
             this.lblT0.Name = "lblT0";
-            this.lblT0.Size = new System.Drawing.Size(16, 49);
+            this.lblT0.Size = new System.Drawing.Size(17, 49);
             this.lblT0.Text = "T:";
             // 
             // T0Val
@@ -974,7 +965,7 @@
             // lbTouch0
             // 
             this.lbTouch0.Name = "lbTouch0";
-            this.lbTouch0.Size = new System.Drawing.Size(39, 49);
+            this.lbTouch0.Size = new System.Drawing.Size(40, 49);
             this.lbTouch0.Text = "Touch";
             // 
             // Touch0Val
@@ -998,7 +989,7 @@
             // lblBedTemp
             // 
             this.lblBedTemp.Name = "lblBedTemp";
-            this.lblBedTemp.Size = new System.Drawing.Size(62, 49);
+            this.lblBedTemp.Size = new System.Drawing.Size(63, 49);
             this.lblBedTemp.Text = "Bed Temp:";
             // 
             // lblBedTempVal
@@ -3120,11 +3111,20 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
+            // richTextBoxConsole
+            // 
+            this.richTextBoxConsole.Location = new System.Drawing.Point(13, 302);
+            this.richTextBoxConsole.Name = "richTextBoxConsole";
+            this.richTextBoxConsole.Size = new System.Drawing.Size(734, 293);
+            this.richTextBoxConsole.TabIndex = 103;
+            this.richTextBoxConsole.Text = "";
+            // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1507, 733);
+            this.Controls.Add(this.richTextBoxConsole);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.LoopSwap);
             this.Controls.Add(this.groupBox11);
@@ -3171,7 +3171,6 @@
             this.Controls.Add(this.ToolheadDropdown);
             this.Controls.Add(this.HozzleSetTemp);
             this.Controls.Add(this.statusStrip1);
-            this.Controls.Add(this.debugText);
             this.Controls.Add(this.btnPrint);
             this.Controls.Add(this.btnSelectFile);
             this.Controls.Add(this.btnZero);
@@ -3281,7 +3280,6 @@
         private System.Windows.Forms.TrackBar ToolheadXLimit;
         private System.Windows.Forms.Label lblLimitX;
         private System.Windows.Forms.Label LimitValue;
-        private System.Windows.Forms.TextBox debugText;
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripStatusLabel lblX0;
         private System.Windows.Forms.ToolStripStatusLabel X0Val;
@@ -3522,6 +3520,7 @@
         private System.Windows.Forms.Button btnBedTempManualSet;
         private System.Windows.Forms.Label lblBedTempManual;
         private System.Windows.Forms.CheckBox checkBoxDoor;
+        private System.Windows.Forms.RichTextBox richTextBoxConsole;
     }
 }
 

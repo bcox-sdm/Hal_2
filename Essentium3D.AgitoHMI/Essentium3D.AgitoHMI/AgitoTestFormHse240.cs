@@ -45,9 +45,12 @@ namespace Essentium3D.AgitoHMI
         private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
-        readonly StringBuilder stringBuilder = new StringBuilder();
+        readonly StringBuilder _stringBuilder = new StringBuilder();
         private string _autofilamentFeederParamsPath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.CONFIG_FOLDER}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
+
+        private RichTextBox DebugConsole => richTextBoxConsole;
+        private long SessionID { get; } = DateTime.Now.Ticks;
 
 
 
@@ -103,7 +106,7 @@ namespace Essentium3D.AgitoHMI
         public AgitoTestFormHse240()
         {
             InitializeComponent();
-            Console.SetOut(new FormTextWriter(stringBuilder));
+            Console.SetOut(new FormTextWriter(_stringBuilder));
 
             EnableUIButtons(false);
 
@@ -141,12 +144,15 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
+            // JJF -- Disable door control until UAT
+            checkBoxDoor.Enabled = false;
+            
+            //var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
 
-            if (door.State != Support.Enumerations.DoorState.Unknown)
-            {
-                checkBoxDoor.Checked = door.State == Support.Enumerations.DoorState.Open ? true : false;
-            }
+            //if (door.State != Support.Enumerations.DoorState.Unknown)
+            //{
+            //    checkBoxDoor.Checked = door.State == Support.Enumerations.DoorState.Open ? true : false;
+            //}
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -966,8 +972,8 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
-
-        private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
+        
+        private void updateStatusBar(object sender, ProgressChangedEventArgs e)
         {
             try
             {
@@ -982,14 +988,24 @@ namespace Essentium3D.AgitoHMI
                 ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
-                string sbText = stringBuilder.ToString();
+                var sbText = _stringBuilder.ToString();
 
-                if (debugText.Text.Length != sbText.Length)
+                if (DebugConsole.Text.Length != sbText.Length)
                 {
-                    string diff = sbText.Substring(debugText.Text.Length);
-                    debugText.AppendText(diff);
-                    debugText.SelectionStart = debugText.Text.Length;
-                    debugText.ScrollToCaret();
+                    var diff = sbText.Substring(DebugConsole.Text.Length);
+
+                    if (DebugConsole.Lines.Count() > 700)
+                    {
+                        var file = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{SessionID}.txt";
+
+                        File.AppendAllLines(file, DebugConsole.Lines);
+
+                        DebugConsole.Clear();
+                    }
+
+                    DebugConsole.AppendText(diff);
+                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
+                    DebugConsole.ScrollToCaret();
                 }
 
                 if (_product?.ToolHeads?.Count >= 2 && _product.IsConnected)
