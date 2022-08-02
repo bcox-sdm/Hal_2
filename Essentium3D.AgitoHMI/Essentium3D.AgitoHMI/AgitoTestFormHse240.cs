@@ -52,8 +52,6 @@ namespace Essentium3D.AgitoHMI
         private RichTextBox DebugConsole => richTextBoxConsole;
         private long SessionID { get; } = DateTime.Now.Ticks;
 
-
-
         public class FormTextWriter : TextWriter
         {
             static StringBuilder sb;
