@@ -3,6 +3,7 @@
     public interface IPulseWidthModulation
     {
         bool Enable { get; set; }
-        int DutyCycle { get; set; }
+
+        double DutyCycle { get; set; }
     }
 }

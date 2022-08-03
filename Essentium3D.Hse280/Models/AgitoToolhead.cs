@@ -11,7 +11,7 @@ namespace Essentium3D.Hse280.Models
         public new IToolHeadSettings280 Settings { get; protected set; }
         internal IAnalogInput RTD_103 { get; private set; }
 
-        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, SlowPWM partFan, IToolHeadSettings280 toolHeadConfig) : base(axes, extruder, heater, partFan, toolHeadConfig)
+        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, AgitoSlowPwm partFan, IToolHeadSettings280 toolHeadConfig) : base(axes, extruder, heater, partFan, toolHeadConfig)
         {
             Settings = base.Settings as IToolHeadSettings280;
             RTD_103 = new AnalogInput(_heater, 1);

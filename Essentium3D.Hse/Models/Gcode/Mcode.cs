@@ -16,6 +16,7 @@ namespace Essentium3D.Hse.Models
 
         #region Properties
         public List<RequestSetParameters> RequestSetParameterList { get; set; } = new List<RequestSetParameters>();
+        protected abstract bool HeadSpecificMcode { get; set; }
         #endregion
 
         /// <summary>
@@ -33,47 +34,30 @@ namespace Essentium3D.Hse.Models
             GCodeUtilities gcu = new GCodeUtilities();
             List<AgitoToolheadBase> involvedToolHeads = gcu.GetInvolvedToolHeads(node, toolHeads, conversionState);
 
-            foreach (AgitoToolheadBase toolHead in involvedToolHeads)
+            if(HeadSpecificMcode)
             {
-                T9WriteToArray requestSeg;
-                T9WriteToArray setPointSeg;
-                
-                // Update request setpoint for S argument, per head, with new request and setpoint values. 
-                RequestSetParameters requestSetPoint =  ArgumentsRequestSetParams('S', toolHead.ID);
-                
-                if(requestSetPoint.RequestRegister.ArrayType == ArrayType.GenData)
+                foreach (AgitoToolheadBase toolHead in involvedToolHeads)
                 {
-                    requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue);
-                    setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue);
+                    // Update request setpoint for S argument, per head, with new request and setpoint values. 
+                    RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S', toolHead.ID);
+                    result = GenerateUpdatedRequestSetSegments(requestSetPointArgS, result);  // Adds S argument segments to list of cnc segments 
 
+                    // Update request setpoint for L argument, per head, with new request and setpoint values. 
+                    RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L', toolHead.ID);
+                    result = GenerateUpdatedRequestSetSegments(requestSetPointArgL, result);  // Adds L argument segments to list of cnc segments 
                 }
-                else
-                {
-                    requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue, requestSetPoint.RequestRegister.PortId);
-                    setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue, requestSetPoint.SetpointRegister.PortId);
-                }
-                
-                result.Add(requestSeg.GetSegment());
-                result.Add(setPointSeg.GetSegment());
             }
+            else
+            {
+                // Update request setpoint for non head relate S argument, with new request and setpoint values. 
+                RequestSetParameters requestSetPointArgS = ArgumentsRequestSetParams('S');
+                result = GenerateUpdatedRequestSetSegments(requestSetPointArgS, result);  // Adds S argument segments to list of cnc segments 
 
-            //// Generate segments based on set request data applied in specific mcode.
-            //if (RequestSetParameterList.Count > 0) 
-            //{
-            //    foreach (var requestSetPoint in RequestSetParameterList)
-            //    {
-            //        // Only write the 
-            //        if(involvedToolHeads.Find(x => x.ID == requestSetPoint.ToolheadId) != null)
-            //        {
-            //            // This is the SAME segment that is tied to the BLOCKING REGISTER, if specific mcode defines Blocking property true!
-            //            T9WriteToArray requestSeg = new T9WriteToArray(requestSetPoint.RequestRegister.ArrayType, requestSetPoint.RequestRegister.Index, requestSetPoint.RequestValue);
-            //            result.Add(requestSeg.GetSegment());
-
-            //            T9WriteToArray setPointSeg = new T9WriteToArray(requestSetPoint.SetpointRegister.ArrayType, requestSetPoint.SetpointRegister.Index, requestSetPoint.SetpointValue);
-            //            result.Add(setPointSeg.GetSegment());
-            //        }
-            //    }
-            //}
+                // Update request setpoint for non head relate L argument, with new request and setpoint values. 
+                RequestSetParameters requestSetPointArgL = ArgumentsRequestSetParams('L');
+                result = GenerateUpdatedRequestSetSegments(requestSetPointArgL, result);  // Adds L argument segments to list of cnc segments 
+            }
+            
 
             return result;
         }
@@ -122,6 +106,30 @@ namespace Essentium3D.Hse.Models
         public RequestSetParameters ArgumentsRequestSetParams(char arg)
         {
             return RequestSetParameterList.Find(x => x.CodeChar == arg);
+        }
+        private List<CNCSegment> GenerateUpdatedRequestSetSegments(RequestSetParameters requestSetPointArg, List<CNCSegment> result)
+        {
+            if (requestSetPointArg != null)
+            {
+                T9WriteToArray requestSeg;
+                T9WriteToArray setPointSeg;
+
+                if (requestSetPointArg.RequestRegister.ArrayType == ArrayType.GenData)
+                {
+                    requestSeg = new T9WriteToArray(requestSetPointArg.RequestRegister.ArrayType, requestSetPointArg.RequestRegister.Index, requestSetPointArg.RequestValue);
+                    setPointSeg = new T9WriteToArray(requestSetPointArg.SetpointRegister.ArrayType, requestSetPointArg.SetpointRegister.Index, requestSetPointArg.SetpointValue);
+
+                }
+                else
+                {
+                    requestSeg = new T9WriteToArray(requestSetPointArg.RequestRegister.ArrayType, requestSetPointArg.RequestRegister.Index, requestSetPointArg.RequestValue, requestSetPointArg.RequestRegister.PortId);
+                    setPointSeg = new T9WriteToArray(requestSetPointArg.SetpointRegister.ArrayType, requestSetPointArg.SetpointRegister.Index, requestSetPointArg.SetpointValue, requestSetPointArg.SetpointRegister.PortId);
+                }
+                result.Add(requestSeg.GetSegment());
+                result.Add(setPointSeg.GetSegment());
+            }
+
+            return result;
         }
     }
 }

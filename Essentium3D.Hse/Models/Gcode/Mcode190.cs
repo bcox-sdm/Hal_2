@@ -10,6 +10,7 @@ namespace Essentium3D.Hse.Models
     public class Mcode190 : Mcode
     {
         readonly RegistersCommon101 registers = new RegistersCommon101();
+        override protected bool HeadSpecificMcode { get; set; } = false; // Used in the base Mcode class
 
         public Mcode190()
         {

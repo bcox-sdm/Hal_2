@@ -10,6 +10,8 @@ namespace Essentium3D.Hse280.Models
     /// </summary>
     public class MCode255 : Mcode
     {
+        override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
+
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
             List<CNCSegment> result;
@@ -18,21 +20,22 @@ namespace Essentium3D.Hse280.Models
             // Defines registers and mcode specific conversions to the setpoint value. 
             // Segments will be generated in the base._convert() method using data stored in RequestSetpoint List. 
             var registers101 = new Registers();
-            RequestSetParameters requestSetParameters = new RequestSetParameters();
+            RequestSetParameters requestSetParametersS = new RequestSetParameters();
 
-            requestSetParameters.CodeChar = 'S';
-            requestSetParameters.RequestRegister = new Register(registers101.Controller101.MCODE_REQUEST_FF);
-            requestSetParameters.RequestValue = 1;
-            requestSetParameters.SetpointRegister = new Register(registers101.Controller101.MCODE_SETPOINT_FF);
-            requestSetParameters.SetpointValue = (int)node.Arguments[requestSetParameters.CodeChar].Value;
+            requestSetParametersS.CodeChar = 'S';
+            requestSetParametersS.RequestRegister = new Register(registers101.Controller101.MCODE_REQUEST_FF);
+            requestSetParametersS.RequestValue = 1;
+            requestSetParametersS.SetpointRegister = new Register(registers101.Controller101.MCODE_SETPOINT_FF);
+            requestSetParametersS.SetpointValue = (int)node.Arguments[requestSetParametersS.CodeChar].Value;
+            RequestSetParameterList.Add(requestSetParametersS);
 
-            requestSetParameters.CodeChar = 'P';
-            requestSetParameters.RequestRegister = new Register(registers101.Controller101.MCODE_REQUEST_FF);
-            requestSetParameters.RequestValue = 1;
-            requestSetParameters.SetpointRegister = new Register(registers101.Controller101.MCODE_SETPOINT_POT_FF);
-            requestSetParameters.SetpointValue = (int)node.Arguments[requestSetParameters.CodeChar].Value;
-
-            RequestSetParameterList.Add(requestSetParameters);
+            RequestSetParameters requestSetParametersP = new RequestSetParameters();
+            requestSetParametersP.CodeChar = 'P';
+            requestSetParametersP.RequestRegister = new Register(registers101.Controller101.MCODE_REQUEST_FF);
+            requestSetParametersP.RequestValue = 1;
+            requestSetParametersP.SetpointRegister = new Register(registers101.Controller101.MCODE_SETPOINT_POT_FF);
+            requestSetParametersP.SetpointValue = (int)node.Arguments[requestSetParametersP.CodeChar].Value;
+            RequestSetParameterList.Add(requestSetParametersP);
             #endregion
 
             // Generates segments based on defined registers and values from above. 

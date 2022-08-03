@@ -1,12 +1,15 @@
 ﻿using Essentium3D.Agito.Core;
-using Essentium3D.Support.Interfaces;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Classed used to encapsulate the functionality of a digital output
     /// </summary>
-    public class DigitalOutput : IDigitalOutput
+    public class AgitoDigitalOutput : IAgitoDigitalOutput
     {
         public Axis Axis { get; set; }
         public int OutputNum { get; set; }
@@ -16,19 +19,24 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="axis"></param>
         /// <param name="outputNum"></param>
-        public DigitalOutput(Axis axis, int outputNum)
+        public AgitoDigitalOutput(Axis axis, int outputNum)
         {
-            Axis = axis;
             OutputNum = outputNum;
+            Axis = axis;
+        }
+
+        public void SetState(bool state)
+        {
+            SetState(DigitalHardwareBase.FromLogicalState(state));
         }
 
         /// <summary>
         /// Set digital output to <paramref name="state"/>
         /// </summary>
         /// <param name="state"></param>
-        public void Set(bool state)
+        public void SetState(DigitalState state)
         {
-            Axis.SetDigitalOutput(OutputNum, state);
+            Axis.SetDigitalOutput(OutputNum, state.ToLogicalState());
         }
 
         public void Toggle()

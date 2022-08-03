@@ -86,7 +86,7 @@ namespace Essentium3D.Hse.Models
             HWProtectBitsE = new AgitoStatusItem<HWProtectBits>(_toolHead.Extruder as Axis, "HWProtectBits", x => (HWProtectBits)x);
             HWProtectBitsH = new AgitoStatusItem<HWProtectBits>(_toolHead.Heater as Axis, "HWProtectBits", x => (HWProtectBits)x);
 
-            DigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as DigitalInput;
+            AgitoDigitalInput hozzleSafety = _toolHead.HozzleSafetyStatus as AgitoDigitalInput;
 
             HozzleSafety = new AgitoStatusItem<bool>(hozzleSafety.Axis, "DInPort", x => (x & 1 << hozzleSafety.InputNum - 1) != 0);
 

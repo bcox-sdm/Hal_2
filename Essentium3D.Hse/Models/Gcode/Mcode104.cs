@@ -11,6 +11,8 @@ namespace Essentium3D.Hse.Models
     /// </summary>
     public class Mcode104 : Mcode
     {
+        override protected bool HeadSpecificMcode { get; set; } = true; // Used in the base Mcode class
+
         public Mcode104(List<AgitoToolheadBase> toolHeads)
         {
             // Instantiate this Mcodes RequestSetParameterList

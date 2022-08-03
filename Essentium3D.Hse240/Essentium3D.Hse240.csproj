@@ -46,12 +46,6 @@
     <Reference Include="Essentium3D.Gnode, Version=1.2.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Essentium3D.Gnode.1.2.0\lib\netstandard2.0\Essentium3D.Gnode.dll</HintPath>
     </Reference>
-    <Reference Include="Essentium3D.IOBoard.IOBoardLib, Version=1.7.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.IOBoard.IOBoardLib.1.7.0\lib\netstandard2.0\Essentium3D.IOBoard.IOBoardLib.dll</HintPath>
-    </Reference>
-    <Reference Include="Essentium3D.Peripherals.LL.SerialFan, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Essentium3D.Peripherals.LL.SerialFan.1.0.1\lib\netstandard2.0\Essentium3D.Peripherals.LL.SerialFan.dll</HintPath>
-    </Reference>
     <Reference Include="MathNet.Numerics, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\MathNet.Numerics.5.0.0\lib\net461\MathNet.Numerics.dll</HintPath>
     </Reference>
@@ -78,6 +72,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\DataManager.cs" />
     <Compile Include="Enumerations\Feeder.cs" />
     <Compile Include="Enumerations\FeederMotion.cs" />
     <Compile Include="Enumerations\FeederState.cs" />
@@ -134,7 +129,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Controllers\" />
-    <Folder Include="Data\" />
     <Folder Include="Extensions\" />
   </ItemGroup>
   <ItemGroup>
@@ -153,6 +147,10 @@
     <ProjectReference Include="..\Essentium3D.HAL.Builder\Essentium3D.HAL.csproj">
       <Project>{46eaee6b-3f1f-4599-a473-be49814fb030}</Project>
       <Name>Essentium3D.HAL</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj">
+      <Project>{ca5fb9b0-7fc7-4c25-a54d-05a133d500c9}</Project>
+      <Name>Essentium3D.Hardware</Name>
     </ProjectReference>
     <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj">
       <Project>{afff0046-1e05-4524-b8ce-febfdfcc1612}</Project>

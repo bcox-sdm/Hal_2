@@ -1,12 +1,14 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.Hse.Models
 {
     /// <summary>
     /// Classed used to encapsulate the functionality of a digital output
     /// </summary>
-    public class DigitalInput : IDigitalInput
+    public class AgitoDigitalInput : IDigitalInput
     {
         public Axis Axis { get; }
         public int InputNum { get; }
@@ -16,7 +18,7 @@ namespace Essentium3D.Hse.Models
         /// </summary>
         /// <param name="axis"></param>
         /// <param name="inputNum"></param>
-        public DigitalInput(Axis axis, int inputNum)
+        public AgitoDigitalInput(Axis axis, int inputNum)
         {
             Axis = axis;
             InputNum = inputNum;
@@ -26,9 +28,11 @@ namespace Essentium3D.Hse.Models
         /// Set digital output to <paramref name="state"/>
         /// </summary>
         /// <param name="state"></param>
-        public bool Get()
+        public DigitalState GetState()
         {
-            return Axis.GetDigitalInput(InputNum);
+            var state = Axis.GetDigitalInput(InputNum);
+
+            return DigitalInputBase.FromLogicalState(state);
         }
     }
 }

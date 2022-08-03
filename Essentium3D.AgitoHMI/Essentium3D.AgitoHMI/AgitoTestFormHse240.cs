@@ -26,6 +26,9 @@ using Essentium3D.Hse240.Models;
 using Essentium3D.Hse240.Settings;
 using Essentium3D.IOBoard.IOBoardLib;
 using Essentium3D.IOBoard.IOBoardLib.Enums;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Extensions;
+using Essentium3D.Hardware.Models;
 
 namespace Essentium3D.AgitoHMI
 {
@@ -42,11 +45,12 @@ namespace Essentium3D.AgitoHMI
         private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
 
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
-        readonly StringBuilder stringBuilder = new StringBuilder();
+        readonly StringBuilder _stringBuilder = new StringBuilder();
         private string _autofilamentFeederParamsPath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.CONFIG_FOLDER}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}";
         private bool _helpOpen;
 
-
+        private RichTextBox DebugConsole => richTextBoxConsole;
+        private long SessionID { get; } = DateTime.Now.Ticks;
 
         public class FormTextWriter : TextWriter
         {
@@ -100,7 +104,7 @@ namespace Essentium3D.AgitoHMI
         public AgitoTestFormHse240()
         {
             InitializeComponent();
-            Console.SetOut(new FormTextWriter(stringBuilder));
+            Console.SetOut(new FormTextWriter(_stringBuilder));
 
             EnableUIButtons(false);
 
@@ -138,7 +142,15 @@ namespace Essentium3D.AgitoHMI
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            // JJF -- Disable door control until UAT
+            checkBoxDoor.Enabled = false;
+            
+            //var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
 
+            //if (door.State != Support.Enumerations.DoorState.Unknown)
+            //{
+            //    checkBoxDoor.Checked = door.State == Support.Enumerations.DoorState.Open ? true : false;
+            //}
         }
 
         private void HAL_EventHandler_NonCriticalEvent(object sender, HseEventArgs e)
@@ -343,9 +355,9 @@ namespace Essentium3D.AgitoHMI
                     }
                 }
 
-                if (_product.SerialFanLightsDevice.IsConnected())
+                if (Hardware.Data.DataManager.Instance.IsPwmBoardConnected())
                 {
-                    _product.SerialFanLightsDevice.Disconnect();
+                    Hardware.Data.DataManager.Instance.DisconnectPwnBoard();
                 }
 
                 connected = false;
@@ -830,7 +842,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_mreEvent.WaitOne(300))
                         return;
 
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
             });
@@ -897,7 +909,6 @@ namespace Essentium3D.AgitoHMI
                 {
                     _product.PrepareMachine();
                 });
-                Logger.WriteLine("Machine Ready");
             }
             catch (Exception ex)
             {
@@ -959,8 +970,8 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
-
-        private void updateStatusBar(object sender, System.ComponentModel.ProgressChangedEventArgs e)
+        
+        private void updateStatusBar(object sender, ProgressChangedEventArgs e)
         {
             try
             {
@@ -975,14 +986,24 @@ namespace Essentium3D.AgitoHMI
                 ITooleadAlarms alarmsT1 = _product.ToolHeadAlarmsList[1];
                 IControllerAlarm alarmsController101 = _product.ControllerAlarmList[0];
 
-                string sbText = stringBuilder.ToString();
+                var sbText = _stringBuilder.ToString();
 
-                if (debugText.Text.Length != sbText.Length)
+                if (DebugConsole.Text.Length != sbText.Length)
                 {
-                    string diff = sbText.Substring(debugText.Text.Length);
-                    debugText.AppendText(diff);
-                    debugText.SelectionStart = debugText.Text.Length;
-                    debugText.ScrollToCaret();
+                    var diff = sbText.Substring(DebugConsole.Text.Length);
+
+                    if (DebugConsole.Lines.Count() > 700)
+                    {
+                        var file = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{SessionID}.txt";
+
+                        File.AppendAllLines(file, DebugConsole.Lines);
+
+                        DebugConsole.Clear();
+                    }
+
+                    DebugConsole.AppendText(diff);
+                    DebugConsole.SelectionStart = DebugConsole.Text.Length;
+                    DebugConsole.ScrollToCaret();
                 }
 
                 if (_product?.ToolHeads?.Count >= 2 && _product.IsConnected)
@@ -1006,10 +1027,10 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
-                    lblBedTempVal.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.InnerBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.InnerBed)} {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.InnerBed))}";
-                    lblBVH1Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.OuterBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.OuterBed)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.OuterBed))}";
-                    lblBVH2Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.IR1)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.IR1)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.IR1))}";
-                    lblBVH3Val.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.IR2)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.IR2)}  {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.IR2))}";
+                    lblBedTempVal.Text = GetTempText(_product.HaradwareDevices.Single<InnerBedHeater>());
+                    lblBVH1Val.Text = GetTempText(_product.HaradwareDevices.Single<OuterBedHeater>());
+                    lblBVH2Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater1>());
+                    lblBVH3Val.Text = GetTempText(_product.HaradwareDevices.Single<InfraredHeater2>());
 
                     BtnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
 
@@ -1041,7 +1062,6 @@ namespace Essentium3D.AgitoHMI
                         lbRelay.Text = $@"{_product.ToolHeadAlarmsList[_product.ActiveToolHeadId].HozzleSafety.Value}";
                     });
 
-                    //Sensors
                     Touch0Val.Text = $"{statusT0.TouchSensor.Value}";
                     Touch1Val.Text = $"{statusT1.TouchSensor.Value}";
                     lbCalVal.Text = $@"{_product.CalibrationSensorStatus.Value}";
@@ -1056,6 +1076,7 @@ namespace Essentium3D.AgitoHMI
                         if (!_UIbuttonsStatus)
                             EnableUIButtons(true);
                     }
+
                     // Update topo buttons 
                     // CheckTopoState();
                     //ReadClearCoreMsg();
@@ -1074,6 +1095,8 @@ namespace Essentium3D.AgitoHMI
             {
 
             }
+
+            string GetTempText(IHeater heater) => $@"{heater.Temperature}/{heater.Setpoint} {(ON_OFF)heater.Enable.ToInt()}";
         }
 
         private void tbFeedrateOverride_Scroll(object sender, EventArgs e)
@@ -1206,7 +1229,7 @@ namespace Essentium3D.AgitoHMI
                 {
                     if (!_mreEvent.WaitOne(300))
                         return;
-                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CalibrationSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetCalibrationTouchSample()}");
                 Logger.WriteLine($"Source: {_product.GetCalibrationTouchSource()}");
@@ -1476,31 +1499,11 @@ namespace Essentium3D.AgitoHMI
                 EnableUIButtons(false);
                 Logger.WriteLine($"Commutating X Y Axes...");
 
+                bool comtSuccessful = false;
                 await Task.Run(() =>
                 {
-                    _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                    comtSuccessful =  _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
                 });
-
-                bool comtSuccessful = true;
-
-                if (_product.ToolHeads[0].X.IsCommutated)
-                {
-                    Logger.WriteLine($" X0 Commutation Successful");
-                }
-                else
-                {
-                    Logger.WriteLine($" X0 Commutation Failed");
-                    comtSuccessful &= false;
-                }
-                if (_product.ToolHeads[0].Y.IsCommutated)
-                {
-                    Logger.WriteLine($" Y0 Commutation Successful");
-                }
-                else
-                {
-                    Logger.WriteLine($" Y0 Commutation Failed");
-                    comtSuccessful &= false;
-                }
 
                 if (comtSuccessful)
                     EnableUIButtons(true);
@@ -1765,7 +1768,7 @@ namespace Essentium3D.AgitoHMI
         private void btnUnloadCan1_Click(object sender, EventArgs e)
         {
             string material = (string)cbMaterial1.SelectedItem;
-           
+
             Task.Run(() =>
             {
                 _product.CanisterUnload(Feeder.ONE, material);
@@ -1887,61 +1890,83 @@ namespace Essentium3D.AgitoHMI
             });
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            _product.GetHeaterInfo();
-        }
-
         private void btnBedTempManualSet_Click(object sender, EventArgs e)
         {
-            if (udBedTempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.InnerBed, false, true);
-            else
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.InnerBed, true, true);
+            var heater = _product.HaradwareDevices.Single<InnerBedHeater>();
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.InnerBed, (ushort)udBedTempManual.Value);
+            if (udBedTempManual.Value < 10)
+            {
+                heater.Enable = false;
+            }
+            else
+            {
+                heater.Enable = true;
+            }
+
+            heater.Setpoint = (double)udBedTempManual.Value;
         }
 
         private void btnBVH1ManualSet_Click(object sender, EventArgs e)
         {
+            var heater = _product.HaradwareDevices.Single<OuterBedHeater>();
+
             if (udBVH1TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, false, true);
+            {
+                heater.Enable = false;
+            }
             else
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.OuterBed, true, true);
+                heater.Enable = true;
+
                 _product.SetBuildVolumeBlowerFans(50);
             }
-            
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.OuterBed, (ushort)udBVH1TempManual.Value);
 
+            heater.Setpoint = (double)udBVH1TempManual.Value;
         }
 
         private void btnBVH2ManualSet_Click(object sender, EventArgs e)
         {
+            var heater = _product.HaradwareDevices.Single<InfraredHeater1>();
+
             if (udBVH2TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, false, true);
+            {
+                heater.Enable = false;
+            }
             else
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR1, true, true);
+                heater.Enable = true;
+
                 _product.SetBuildVolumeBlowerFans(50);
             }
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR1, (ushort)udBVH2TempManual.Value);
-
+            heater.Setpoint = (double)udBVH2TempManual.Value;
         }
 
         private void btnBVH3ManualSet_Click(object sender, EventArgs e)
         {
+            var heater = _product.HaradwareDevices.Single<InfraredHeater2>();
+
             if (udBVH3TempManual.Value < 10)
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, false, true);
+            {
+                heater.Enable = false;
+            }
             else
             {
-                _product.IoBoard.SetHeaterEnabled(HeaterChannel.IR2, true, true);
+                heater.Enable = true;
+
                 _product.SetBuildVolumeBlowerFans(50);
             }
 
-            _product.IoBoard.SetHeaterSetpoint(HeaterChannel.IR2, (ushort)udBVH3TempManual.Value);
+            heater.Setpoint = (double)udBVH3TempManual.Value;
+        }
 
+        private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
+        {
+            var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
+            var box = sender as CheckBox;
+            var state = box.Checked;
+
+            door.State = state ? Support.Enumerations.DoorState.Open : Support.Enumerations.DoorState.Closed;
         }
     }
 }

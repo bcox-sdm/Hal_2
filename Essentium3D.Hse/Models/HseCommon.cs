@@ -1,5 +1,8 @@
 ﻿using Essentium3D.Agito.Domain;
 using Essentium3D.Hse.Enumerations;
+using Essentium3D.Support.Interfaces;
+using Essentium3D.Support.Models;
+
 using System.Collections.Generic;
 using System.Linq;
 
@@ -34,6 +37,7 @@ namespace Essentium3D.Hse.Models
         #region Properties
 
         public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
+        public abstract HardwareCollection HaradwareDevices { get; }
 
         #endregion Properties
 

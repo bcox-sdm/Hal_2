@@ -30,6 +30,7 @@ using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.Hse280.Models;
 using Essentium3D.Hse280.Settings;
+using Essentium3D.Support.Models;
 
 namespace Essentium3D.Agito.StateMachine.Process
 {
@@ -1241,13 +1242,17 @@ namespace Essentium3D.Agito.StateMachine.Process
         public void Lights(bool Enable)
         {
             // TODO: check 240 BVL stuff
-            (_product as IHse280)?.BuildVolumeLights[0].Set(Enable);
-            (_product as IHse280)?.BuildVolumeLights[1].Set(Enable);
+            var enable = DigitalOutputBase.FromLogicalState(Enable);
+
+            (_product as IHse280)?.BuildVolumeLights[0].SetState(enable);
+            (_product as IHse280)?.BuildVolumeLights[1].SetState(enable);
         }
 
         public void Vacuum(bool Enable)
         {
-            (_product as IHse280)?.VacuumBed.Set(Enable);
+            var enable = DigitalOutputBase.FromLogicalState(Enable);
+
+            (_product as IHse280)?.VacuumBed.SetState(enable);
         }
 
         public void Start(List<IrConfiguration> irConfiguration, List<FFConfiguration> fFConfigurations)

@@ -1,13 +1,16 @@
-﻿using Essentium3D.Agito.Domain;
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 
 using System;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 
@@ -171,38 +174,41 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.Set(true);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.Set(false);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
         }
 
         public sealed override void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.Set(true);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
 
             Thread.Sleep(100);
 
-            _currentToolhead.HozzleSafetyRelayOpen.Set(false);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
-            double X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
-            double Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
-            double Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+            var X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            var Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            var Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
 
             if (retractExtruder)
             {
-                double eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
-                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE,
-                    CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
+                var eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
+
+                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
             }
 
-            double prevXYSpeed = XYSpeed;
-            double prevZSpeed = ZSpeed;
+            var prevXYSpeed = XYSpeed;
+            var prevZSpeed = ZSpeed;
+
             XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
             ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
+
             MoveToPoint(X, Y, Z, true);
+
             XYSpeed = prevXYSpeed;
             ZSpeed = prevZSpeed;
         }
@@ -241,12 +247,132 @@ namespace Essentium3D.Hse240.Models
         /// <summary>
         /// Pulses digital output to enable machine. (this is a substitute for the hardware enable button).
         /// </summary>
-        public void SoftwarePowerEnable()
+        public bool SoftwarePowerEnable()
         {
+            if (!AreHWProtectBitsHigh())
+            {
+                // Dont wast time enabling if alreading enabled. 
 
-            SoftEnable.Set(true);
-            Thread.Sleep(100); //Wait for subroutine to process
-            SoftEnable.Set(false);
+                return true;
+            }
+            else
+            {
+                var stabalizeSeconds = 4;
+                var sleepIntervalSeconds = 100;
+                var purgeStopWatch = new Stopwatch();
+
+                SoftEnable.SetState(true.ToDigitalState());
+
+                Thread.Sleep(100);
+
+                SoftEnable.SetState(false.ToDigitalState());
+
+                purgeStopWatch.Start();
+
+                while ((purgeStopWatch.Elapsed.TotalSeconds < stabalizeSeconds))
+                {
+                    // Can take about 2-4 seconds for the HWPortection bits to
+                    // ract to an estop, so we have to keep checking for that time. 
+
+                    if (!AreHWProtectBitsHigh())
+                    {
+                        // Succeeded in enable power to machine. 
+
+                        return true;
+                    }
+
+                    Thread.Sleep(sleepIntervalSeconds);
+                }
+
+                // Timed out before HW enable bits went low. 
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// True means the X and Y drives are enabled. False means disabled. 
+        /// </summary>
+        /// <returns></returns>
+        public bool AreHWProtectBitsHigh()
+        {
+            var noErrorX = ((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
+            var noErrorY = ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
+            var noError = noErrorX && noErrorY;
+
+            return !noError;
+        }
+
+        public bool CommutateMainAxes(ComtMode comtMode)
+        {
+            if (AreHWProtectBitsHigh())
+            {
+                Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
+
+                return false;
+            }
+            else
+            {
+                // Give time for power to settle before commutating
+                Thread.Sleep(1000);
+
+                DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+
+                AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+
+                if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    return true; // Do not commutate if not needed.
+
+                // Only need to do for T0 because T1 shares the same xy axes. 
+                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    (T0.X as AgitoMainAxis).CommutationMode = comtMode;
+                    (T0.X as AgitoMainAxis).StartCommutation();
+                }
+                if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
+                    (T0.Y as AgitoMainAxis).StartCommutation();
+                }
+
+
+                Logger.WriteLine("Commutating XY Axes.");
+
+                while (T0.IsCommutating)
+                {
+                    Thread.Sleep(500);
+                    Logger.WriteLine("Waiting for Commutation.");
+                }
+
+                bool comtSuccessful = true;
+
+                if (ToolHeads[0].X.IsCommutated)
+                {
+                    Logger.WriteLine($" X0 Commutation Successful");
+                }
+                else
+                {
+                    Logger.WriteLine($" X0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+                if (ToolHeads[0].Y.IsCommutated)
+                {
+                    Logger.WriteLine($" Y0 Commutation Successful");
+                }
+                else
+                {
+                    Logger.WriteLine($" Y0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+
+                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+
+                // Return true if succesfully commutated or false if not. 
+                if (comtSuccessful)
+                    return true;
+                else
+                    return false;
+            }
         }
 
         public sealed override void PrepareMachine()
@@ -256,14 +382,13 @@ namespace Essentium3D.Hse240.Models
             MainAxes.ForEach(a => a.Disable());
             MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
             _toolHeads.ForEach(th => th.ConfigureRTD());
-            SetDefaultLimits();
 
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelayClose.Set(true);
+                t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                 Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.Set(false);
+                t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
 
                 //send the hozzle CTE ratio to the user programs. 
                 Controller101.SetRegister(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);
@@ -273,7 +398,23 @@ namespace Essentium3D.Hse240.Models
                 Controller101.SetRegister(t.Reg_RefTemp.ToString(), (int)UserSettings.ToolheadStandbyTemps[t.GetId()]);
             });
 
-            SoftwarePowerEnable();
+            Logger.WriteLine("Starting Enable");
+            bool isPowerEnabled = SoftwarePowerEnable();
+            Logger.WriteLine("Power was enabled? " + isPowerEnabled.ToString());
+
+            if (!isPowerEnabled)
+            {
+                Logger.WriteLine("Could not enable power. Prepare machine failed.");
+                return;
+            }
+
+            bool commutationComplete = CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+            if (!commutationComplete)
+            {
+                return;
+            }
+
+            SetDefaultLimits();
 
             Logger.WriteLine("Recovering Standby Machine Status...");
             Recover();

@@ -83,7 +83,6 @@
             this.ToolheadXLimit = new System.Windows.Forms.TrackBar();
             this.lblLimitX = new System.Windows.Forms.Label();
             this.LimitValue = new System.Windows.Forms.Label();
-            this.debugText = new System.Windows.Forms.TextBox();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.T0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblX0 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -187,6 +186,7 @@
             this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.checkBoxDoor = new System.Windows.Forms.CheckBox();
             this.udBVH3TempManual = new System.Windows.Forms.NumericUpDown();
             this.btnBVH3ManualSet = new System.Windows.Forms.Button();
             this.lblBVH3TempManual = new System.Windows.Forms.Label();
@@ -306,7 +306,7 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
-            this.button1 = new System.Windows.Forms.Button();
+            this.richTextBoxConsole = new System.Windows.Forms.RichTextBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -827,15 +827,6 @@
             this.LimitValue.Size = new System.Drawing.Size(41, 13);
             this.LimitValue.TabIndex = 34;
             this.LimitValue.Text = "Default";
-            // 
-            // debugText
-            // 
-            this.debugText.Location = new System.Drawing.Point(12, 295);
-            this.debugText.Multiline = true;
-            this.debugText.Name = "debugText";
-            this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.debugText.Size = new System.Drawing.Size(734, 261);
-            this.debugText.TabIndex = 13;
             // 
             // statusStrip1
             // 
@@ -1490,7 +1481,7 @@
             this.btnPrepareMachine.TabIndex = 49;
             this.btnPrepareMachine.Text = "PrepareMachine";
             this.btnPrepareMachine.UseVisualStyleBackColor = true;
-            this.btnPrepareMachine.Enter += new System.EventHandler(this.btnPrepareMachine_Enter);
+            this.btnPrepareMachine.Click += new System.EventHandler(this.btnPrepareMachine_Enter);
             // 
             // btnStartCalTouch
             // 
@@ -1879,6 +1870,7 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.checkBoxDoor);
             this.groupBox8.Controls.Add(this.udBVH3TempManual);
             this.groupBox8.Controls.Add(this.btnBVH3ManualSet);
             this.groupBox8.Controls.Add(this.lblBVH3TempManual);
@@ -1908,6 +1900,17 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // checkBoxDoor
+            // 
+            this.checkBoxDoor.AutoSize = true;
+            this.checkBoxDoor.Location = new System.Drawing.Point(15, 108);
+            this.checkBoxDoor.Name = "checkBoxDoor";
+            this.checkBoxDoor.Size = new System.Drawing.Size(67, 17);
+            this.checkBoxDoor.TabIndex = 117;
+            this.checkBoxDoor.Text = "Door Pin";
+            this.checkBoxDoor.UseVisualStyleBackColor = true;
+            this.checkBoxDoor.CheckedChanged += new System.EventHandler(this.checkBoxDoor_CheckedChanged);
             // 
             // udBVH3TempManual
             // 
@@ -3108,22 +3111,20 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
-            // button1
+            // richTextBoxConsole
             // 
-            this.button1.Location = new System.Drawing.Point(757, 588);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(75, 23);
-            this.button1.TabIndex = 103;
-            this.button1.Text = "button1";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
+            this.richTextBoxConsole.Location = new System.Drawing.Point(13, 302);
+            this.richTextBoxConsole.Name = "richTextBoxConsole";
+            this.richTextBoxConsole.Size = new System.Drawing.Size(734, 293);
+            this.richTextBoxConsole.TabIndex = 103;
+            this.richTextBoxConsole.Text = "";
             // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1507, 733);
-            this.Controls.Add(this.button1);
+            this.Controls.Add(this.richTextBoxConsole);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.LoopSwap);
             this.Controls.Add(this.groupBox11);
@@ -3170,7 +3171,6 @@
             this.Controls.Add(this.ToolheadDropdown);
             this.Controls.Add(this.HozzleSetTemp);
             this.Controls.Add(this.statusStrip1);
-            this.Controls.Add(this.debugText);
             this.Controls.Add(this.btnPrint);
             this.Controls.Add(this.btnSelectFile);
             this.Controls.Add(this.btnZero);
@@ -3280,7 +3280,6 @@
         private System.Windows.Forms.TrackBar ToolheadXLimit;
         private System.Windows.Forms.Label lblLimitX;
         private System.Windows.Forms.Label LimitValue;
-        private System.Windows.Forms.TextBox debugText;
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripStatusLabel lblX0;
         private System.Windows.Forms.ToolStripStatusLabel X0Val;
@@ -3500,7 +3499,6 @@
         private System.Windows.Forms.Label lblBVFans;
         private System.Windows.Forms.NumericUpDown buildVolumeFanUpDown;
         private System.Windows.Forms.NumericUpDown partFanUpDown;
-        private System.Windows.Forms.Button button1;
         private System.Windows.Forms.ToolStripStatusLabel lblBVH2;
         private System.Windows.Forms.ToolStripStatusLabel lblBVH2Val;
         private System.Windows.Forms.ToolStripStatusLabel lblBVH3;
@@ -3521,6 +3519,8 @@
         private System.Windows.Forms.NumericUpDown udBedTempManual;
         private System.Windows.Forms.Button btnBedTempManualSet;
         private System.Windows.Forms.Label lblBedTempManual;
+        private System.Windows.Forms.CheckBox checkBoxDoor;
+        private System.Windows.Forms.RichTextBox richTextBoxConsole;
     }
 }
 

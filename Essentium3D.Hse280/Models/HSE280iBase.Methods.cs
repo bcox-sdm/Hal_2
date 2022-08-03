@@ -9,6 +9,7 @@ using Essentium3D.Hse.Settings;
 using Essentium3D.Hse280.Interfaces;
 using Essentium3D.Hse280.Settings;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Extensions;
 
 using Newtonsoft.Json;
 
@@ -32,16 +33,16 @@ namespace Essentium3D.Hse280.Models
 
         public override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.Set(true);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.Set(false);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
         }
 
         public override void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.Set(true);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayOpen.Set(false);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
 
         /// <summary>
@@ -666,9 +667,9 @@ namespace Essentium3D.Hse280.Models
             Logger.WriteLine("Resetting Hozzle Safety Relay...");
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelayClose.Set(true);
+                t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                 Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.Set(false);
+                t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
             });
 
             _toolHeads.ForEach(t =>
@@ -858,7 +859,7 @@ namespace Essentium3D.Hse280.Models
             }
         }
 
-        public override void CommutateMainAxes(ComtMode mode)
+        public bool CommutateMainAxes(ComtMode mode)
         {
             this.DisableEvents |= Events.AXES_CRITICAL_ERRORS;
             foreach (AgitoToolheadBase th in _toolHeads)
@@ -877,13 +878,16 @@ namespace Essentium3D.Hse280.Models
                 }
             });
             if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings).TimeOut_ResetPrograms)))
-                return;
+            {
+                this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
+                return true;
+            }
             else
             {
                 OnCriticalErrorEvent(new HseEventArgs(Events.AXES_NON_CRITICAL_ERROR, "Main Axis Commutation", "Timeout"));
+                this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
+                return false;
             }
-            this.DisableEvents &= ~Events.AXES_CRITICAL_ERRORS;
-
         }
 
         public void LoadUserProgram(string upPath101, string upPath103)

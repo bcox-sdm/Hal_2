@@ -1,5 +1,6 @@
 ﻿using Essentium3D.Hse.Enumerations;
 using Essentium3D.Hse280.Interfaces;
+using Essentium3D.Support.Interfaces;
 using Essentium3D.Support.Models;
 
 using System;
@@ -10,6 +11,9 @@ namespace Essentium3D.Hse280.Models
     public partial class Hse280iProduct : HSE280iBase, IHse280
     {
         #region Properties
+
+        // JJF -- Suggest implementing a singleton "DataManager.Insance" to serve as a store for hardware instantiation. 
+        public override HardwareCollection HaradwareDevices => throw new NotImplementedException();
 
         #endregion Properties    
 

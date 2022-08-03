@@ -12,7 +12,7 @@ namespace Essentium3D.Hse280.Settings
     {
         #region Properties
 
-        public virtual DigitalOutput DigitalOutput { get; set; }
+        public virtual AgitoDigitalOutput DigitalOutput { get; set; }
 
         public virtual TimeSpan Interval { get; set; }
 
