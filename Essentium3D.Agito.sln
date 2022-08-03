@@ -46,6 +46,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Essentium3D.DeD", "Essentiu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.Hardware", "Essentium3D.Hardware\Essentium3D.Hardware.csproj", "{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.BLTouch", "Essentium3D.BLTouch\Essentium3D.BLTouch.csproj", "{F167FB9A-BA58-4DDA-A96E-C9679EAF29E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Essentium3D.BLTouch.HMI", "Essentium3D.BLTouch.HMI\Essentium3D.BLTouch.HMI.csproj", "{7D38DCC8-4738-4F66-87BF-BE9DDCD38011}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -116,6 +120,14 @@ Global
 		{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CA5FB9B0-7FC7-4C25-A54D-05A133D500C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F167FB9A-BA58-4DDA-A96E-C9679EAF29E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F167FB9A-BA58-4DDA-A96E-C9679EAF29E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F167FB9A-BA58-4DDA-A96E-C9679EAF29E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F167FB9A-BA58-4DDA-A96E-C9679EAF29E8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7D38DCC8-4738-4F66-87BF-BE9DDCD38011}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7D38DCC8-4738-4F66-87BF-BE9DDCD38011}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7D38DCC8-4738-4F66-87BF-BE9DDCD38011}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7D38DCC8-4738-4F66-87BF-BE9DDCD38011}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

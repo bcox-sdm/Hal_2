@@ -23,6 +23,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using Essentium3D.DeD.Data;
+using Essentium3D.BLTouch;
 
 namespace Essentium3D.DeD.Models
 {
@@ -43,6 +44,7 @@ namespace Essentium3D.DeD.Models
         public int ABLIndex { get; set; }
         public override HardwareCollection HaradwareDevices { get; } = DataManager.Instance.Peripherals;
         public double ABLLastSample { get; set; }
+
 
         #region FOR PRODUCTS WITH SYNC BED 
 
@@ -255,6 +257,8 @@ namespace Essentium3D.DeD.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
+
+            BLTouch = new BLTouchDevice();
         }
         public string ReportExtruderRegisters(int extruderId = 0)
         {
