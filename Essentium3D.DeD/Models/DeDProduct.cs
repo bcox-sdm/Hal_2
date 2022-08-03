@@ -118,7 +118,7 @@ namespace Essentium3D.DeD.Models
             Controller101Axes = new List<Axis> { X0, Y0, Z0, E0, H0};
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
-            Heaters = new List<AgitoHeater> { H0 };
+            Heaters = new List<AgitoHeater> { H0 };  // Make an AgitoLaser class and make this a list of those. 
             Extruders = new List<AgitoExtruder> { E0 };
         }
 
@@ -1248,6 +1248,12 @@ namespace Essentium3D.DeD.Models
                 return false;
             }
 
+            // Return jerk to original value due to a workaround for Agito Bug on Homing Buffer
+            SynchronizedAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
+            MainAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
+
+            Thread.Sleep(10);
+
             // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
             SyncAxes_Reset();
             DisableEvents &= ~Events.SYNC_AXES_ERROR;
@@ -1263,10 +1269,6 @@ namespace Essentium3D.DeD.Models
 
             // Let axes settle
             Thread.Sleep(250);
-
-            // Return jerk to original value due to a workaround for Agito Bug on Homing Buffer
-            SynchronizedAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
-            MainAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
 
             // If home is successful and we get to the end of the routine, return true.
             if (!IsHomeSuccessful)

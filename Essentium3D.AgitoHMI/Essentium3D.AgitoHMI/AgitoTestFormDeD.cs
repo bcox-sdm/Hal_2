@@ -550,12 +550,9 @@ namespace Essentium3D.AgitoHMI
 
             _product.ActiveToolHeadId = 0;
             _product.ToolHeads[currentActiveToolhead].Heater.Disable();
-            _product.ActiveToolHeadId = 1;
-            _product.ToolHeads[currentActiveToolhead].Heater.Disable();
             _product.ActiveToolHeadId = currentActiveToolhead;
 
             heaterEnabled[0] = false;
-            heaterEnabled[1] = false;
             btnEnableHeater.Text = "Enable";
             btnSetHeaterTemp.Enabled = false;
             ToolheadDropdown.Enabled = true;

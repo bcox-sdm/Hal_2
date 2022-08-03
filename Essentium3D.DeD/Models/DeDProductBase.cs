@@ -60,7 +60,11 @@ namespace Essentium3D.DeD.Models
         #region Public Methods
         public override void AbortAll()
         {
-            base.AbortAll();
+            //base.AbortAll();  Commented out the base call because we need to switch the definition of Heaters to a laser class. 
+            MainAxes.ForEach(a => a.Abort());
+            MainAxes.ForEach(a => a.Disable());
+            Extruders.ForEach(e => e.Abort());
+            Extruders.ForEach(e => e.Disable());
         }
 
         public override void AbortCalibrationRoutine()
@@ -191,7 +195,9 @@ namespace Essentium3D.DeD.Models
 
         public override void DisableAll()
         {
-            base.DisableAll();
+            //base.DisableAll(); Commented out the base call because we need to switch the definition of Heaters to a laser class. 
+            MainAxes.ForEach(a => a.Disable());
+            Extruders.ForEach(a => a.Disable());
         }
 
         public override void Disconnect()
@@ -201,7 +207,9 @@ namespace Essentium3D.DeD.Models
 
         public override void EnableAll()
         {
-            base.EnableAll();
+            //base.EnableAll(); Commented out the base call because we need to switch the definition of Heaters to a laser class. 
+            MainAxes.ForEach(a => a.Enable());
+            Extruders.ForEach(e => e.Enable());
         }
 
         public override int GetHashCode()
