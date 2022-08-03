@@ -26,7 +26,7 @@
             <Label Content="CONNECTION STATUS:" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.49,-0.683" Grid.Row="2"/>
             <Label Content="{Binding IsConnected}" Width="98"/>
             <Label Content="PORT:" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.49,-0.683" Grid.Row="2"/>
-            <Label Content="{Binding Port}" Width="132"/>
+            <TextBox Text="{Binding Port}" Width="132" Height="21" VerticalAlignment="Top"/>
         </StackPanel>
 
     </Grid>

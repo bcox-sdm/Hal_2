@@ -110,7 +110,7 @@ namespace Essentium3D.BLTouch
         public void Connect()
         {
             _port.PortName = _portname;
-            _port.ReadTimeout = 100;
+            _port.ReadTimeout = 2000;
             _port.WriteTimeout = 100;
             _port.WriteBufferSize = 128;
             _port.BaudRate = 9600;

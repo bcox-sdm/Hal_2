@@ -28,7 +28,7 @@ namespace Essentium3D.BLTouch.HMI.ViewModel
             set => SetProperty(ref _isConnected, value);
         }
 
-        string _port = NOT_CONNECTED;
+        string _port = "COM 4";
         public string Port
         {
             get => _port;
@@ -70,9 +70,8 @@ namespace Essentium3D.BLTouch.HMI.ViewModel
 
         private void OnConnect(object commandParameter)
         {
-            TouchDevice.AutoConnect();
+            TouchDevice.Connect(Port);
             IsConnected = TouchDevice.IsConnected();
-            Port = TouchDevice.GetPortName();
             UpdateCanExecute();
 
         }
@@ -89,7 +88,6 @@ namespace Essentium3D.BLTouch.HMI.ViewModel
         {
             TouchDevice.Disconnect();
             IsConnected = TouchDevice.IsConnected();
-            Port = NOT_CONNECTED;
             UpdateCanExecute();
 
         }
