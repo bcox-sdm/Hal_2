@@ -663,7 +663,7 @@ namespace Essentium3D.AgitoHMI
                     if (!_mreEvent.WaitOne(300))
                         return;
 
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.Get()}");
+                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
                 }
                 Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
             });

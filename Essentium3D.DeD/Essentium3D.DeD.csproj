@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <Folder Include="Controllers\" />
-    <Folder Include="Data\" />
     <Folder Include="Enumerations\" />
     <Folder Include="Extensions\" />
   </ItemGroup>
@@ -18,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Essentium3D.Hardware\Essentium3D.Hardware.csproj" />
     <ProjectReference Include="..\Essentium3D.Hse\Essentium3D.Hse.csproj" />
   </ItemGroup>
 

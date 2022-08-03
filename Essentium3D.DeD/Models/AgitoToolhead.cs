@@ -10,7 +10,7 @@ namespace Essentium3D.DeD.Models
     {
         public new IToolheadDeDSettings Settings { get; protected set; }
 
-        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, SlowPWM partFan, IToolheadSettings toolHeadConfig) : base(axes, extruder, heater, partFan, toolHeadConfig)
+        public AgitoToolhead(List<Axis> axes, AgitoExtruder extruder, AgitoHeater heater, AgitoSlowPwm partFan, IToolheadSettings toolHeadConfig) : base(axes, extruder, heater, partFan, toolHeadConfig)
         {
             Settings = base.Settings as IToolheadDeDSettings;
         }

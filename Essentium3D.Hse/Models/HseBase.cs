@@ -407,7 +407,6 @@ namespace Essentium3D.Hse.Models
             }
         }
 
-        public abstract void CommutateMainAxes(ComtMode comtMode);
         public virtual void StartDataLogging()
         {
 

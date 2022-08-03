@@ -13,6 +13,7 @@ using Essentium3D.DeD.Settings;
 using System.Threading;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
+using Essentium3D.Agito.Core;
 
 namespace Essentium3D.DeD.Models
 {
@@ -54,7 +55,6 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
         public IDigitalInput CalibrationSensor { get; protected set; }
         #endregion
-
 
 
         #region Public Methods
@@ -330,8 +330,92 @@ namespace Essentium3D.DeD.Models
             base.CheckPeripheralMcodeStatus();
         }
 
+        /// <summary>
+        /// True means the X and Y drives are enabled. False means disabled. 
+        /// </summary>
+        /// <returns></returns>
+        public bool AreHWProtectBitsHigh()
+        {
+            var noErrorX = ((ToolHeads[0].X as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
+            var noErrorY = ((ToolHeads[0].Y as Axis).HWProtectBits & HWProtectBits.STO_2) == HWProtectBits.NO_ERROR;
+            var noError = noErrorX && noErrorY;
+
+            return !noError;
+        }
+        public bool CommutateMainAxes(ComtMode comtMode)
+        {
+            if (AreHWProtectBitsHigh())
+            {
+                Logger.WriteLine("Commutation can not run while power to motor drives is disabled.");
+
+                return false;
+            }
+            else
+            {
+                // Give time for power to settle before commutating
+                Thread.Sleep(1000);
+
+                DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
+
+                AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
+
+                if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                    return true; // Do not commutate if not needed.
+
+                // Only need to do for T0 because T1 shares the same xy axes. 
+                if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    (T0.X as AgitoMainAxis).CommutationMode = comtMode;
+                    (T0.X as AgitoMainAxis).StartCommutation();
+                }
+                if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
+                {
+                    (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
+                    (T0.Y as AgitoMainAxis).StartCommutation();
+                }
+
+
+                Logger.WriteLine("Commutating XY Axes.");
+
+                while (T0.IsCommutating)
+                {
+                    Thread.Sleep(500);
+                    Logger.WriteLine("Waiting for Commutation.");
+                }
+
+                bool comtSuccessful = true;
+
+                if (ToolHeads[0].X.IsCommutated)
+                {
+                    Logger.WriteLine($" X0 Commutation Successful");
+                }
+                else
+                {
+                    Logger.WriteLine($" X0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+                if (ToolHeads[0].Y.IsCommutated)
+                {
+                    Logger.WriteLine($" Y0 Commutation Successful");
+                }
+                else
+                {
+                    Logger.WriteLine($" Y0 Commutation Failed");
+                    comtSuccessful &= false;
+                }
+
+                DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
+
+                // Return true if succesfully commutated or false if not. 
+                if (comtSuccessful)
+                    return true;
+                else
+                    return false;
+            }
+        }
 
         #endregion
+
         #region Private Methods
         private double GetCalibrationStatus()
         {

@@ -20,6 +20,9 @@ using Newtonsoft.Json;
 using System.Threading;
 using System.IO;
 using Essentium3D.Hse.Interfaces;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
+using Essentium3D.DeD.Data;
 
 namespace Essentium3D.DeD.Models
 {
@@ -38,7 +41,7 @@ namespace Essentium3D.DeD.Models
         public FileWatcherList<GoToPoint> ABLPoints { get; set; } = new FileWatcherList<GoToPoint>();
         public BedLevelPointSettings BedLevelPoints { get; set; }
         public int ABLIndex { get; set; }
-
+        public override HardwareCollection HaradwareDevices { get; } = DataManager.Instance.Peripherals;
         public double ABLLastSample { get; set; }
 
         #region FOR PRODUCTS WITH SYNC BED 
@@ -160,7 +163,7 @@ namespace Essentium3D.DeD.Models
             var calSensorConfig = CalibrationSensorSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}");
 
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
-            CalibrationSensor = new DigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
+            CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
         }
 
@@ -168,7 +171,7 @@ namespace Essentium3D.DeD.Models
         {
             var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
 
-            SlowPWM partFanT0 = new SlowPWM(Messenger101, new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE), new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY));
+            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE), new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY));
             T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, H0, partFanT0, settingsT0);
             T0.Reg_StartTouchRoutine = new Register(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0);
             T0.Reg_TouchDone = new Register(RegistersDeD.Controller101.TOUCH_DONE_T0);
@@ -231,7 +234,7 @@ namespace Essentium3D.DeD.Models
             LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
             _statusMonitor.agitoStatusItems.Add(LoggerState);
 
-            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "FInPort", x => (x & 1 << (CalibrationSensor as DigitalInput).InputNum - 1) != 0);
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).Axis, "FInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
             //_statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
 
@@ -252,38 +255,6 @@ namespace Essentium3D.DeD.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
-        }
-        public override void CommutateMainAxes(ComtMode comtMode)
-        {
-            DisableEvents |= Events.AXES_NON_CRITICAL_ERROR;
-
-            AgitoToolheadAlarms thAlarm0 = (AgitoToolheadAlarms)ToolHeadAlarmsList[0];
-
-            if (thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE) && thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-                return; // Do not commutate if not needed.
-
-            // Only need to do for T0 because T1 shares the same xy axes. 
-            if (!thAlarm0.StatRegX.Value.HasFlag(StatReg.COMMUTATION_DONE))
-            {
-                (T0.X as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.X as AgitoMainAxis).StartCommutation();
-            }
-            if (!thAlarm0.StatRegY.Value.HasFlag(StatReg.COMMUTATION_DONE))
-            {
-                (T0.Y as AgitoMainAxis).CommutationMode = comtMode;
-                (T0.Y as AgitoMainAxis).StartCommutation();
-            }
-
-
-            Logger.WriteLine("Commutating XY Axes.");
-
-            while (T0.IsCommutating)
-            {
-                Thread.Sleep(500);
-                Logger.WriteLine("Waiting for Commutation.");
-            }
-
-            DisableEvents &= ~Events.AXES_NON_CRITICAL_ERROR;
         }
         public string ReportExtruderRegisters(int extruderId = 0)
         {
@@ -881,7 +852,7 @@ namespace Essentium3D.DeD.Models
                         return;
 
 
-                    if (_currentToolhead.TouchSensor.Get())
+                    if (_currentToolhead.TouchSensor.GetState() == DigitalState.High)
                     {
                         Logger.WriteLine("Sensor is already pressed please check the system");
                         return;
@@ -898,7 +869,7 @@ namespace Essentium3D.DeD.Models
                     {
                         if (_mre.WaitOne(100) == false)
                             return;
-                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.Get()}");
+                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
                     }
 
                     if (_mre.WaitOne(100) == false)
@@ -1078,9 +1049,9 @@ namespace Essentium3D.DeD.Models
             Logger.WriteLine("Resetting Hozzle Safety Relay...");
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelayClose.Set(true);
+                t.HozzleSafetyRelayClose.SetState(DigitalState.High);
                 Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.Set(false);
+                t.HozzleSafetyRelayClose.SetState(DigitalState.Low);
 
                 Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
                 Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
