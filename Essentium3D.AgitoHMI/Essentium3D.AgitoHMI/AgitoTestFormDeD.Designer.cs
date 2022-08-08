@@ -185,6 +185,10 @@
             this.btnMapBedIteration = new System.Windows.Forms.Button();
             this.tbIterations = new System.Windows.Forms.TextBox();
             this.label43 = new System.Windows.Forms.Label();
+            this.btnDeployTouch = new System.Windows.Forms.Button();
+            this.btnStowPin = new System.Windows.Forms.Button();
+            this.btnReleaseAlarm = new System.Windows.Forms.Button();
+            this.groupBox1 = new System.Windows.Forms.GroupBox();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
@@ -201,6 +205,7 @@
             this.tabPage2.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.bgTopoControls.SuspendLayout();
+            this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -1913,11 +1918,54 @@
             this.label43.TabIndex = 97;
             this.label43.Text = "Iterations";
             // 
+            // btnDeployTouch
+            // 
+            this.btnDeployTouch.Location = new System.Drawing.Point(40, 36);
+            this.btnDeployTouch.Name = "btnDeployTouch";
+            this.btnDeployTouch.Size = new System.Drawing.Size(136, 37);
+            this.btnDeployTouch.TabIndex = 98;
+            this.btnDeployTouch.Text = "Deploy Touch";
+            this.btnDeployTouch.UseVisualStyleBackColor = true;
+            this.btnDeployTouch.Click += new System.EventHandler(this.btnDeployTouch_Click);
+            // 
+            // btnStowPin
+            // 
+            this.btnStowPin.Location = new System.Drawing.Point(40, 79);
+            this.btnStowPin.Name = "btnStowPin";
+            this.btnStowPin.Size = new System.Drawing.Size(136, 37);
+            this.btnStowPin.TabIndex = 99;
+            this.btnStowPin.Text = "Stow Pin";
+            this.btnStowPin.UseVisualStyleBackColor = true;
+            this.btnStowPin.Click += new System.EventHandler(this.btnStowPin_Click);
+            // 
+            // btnReleaseAlarm
+            // 
+            this.btnReleaseAlarm.Location = new System.Drawing.Point(40, 122);
+            this.btnReleaseAlarm.Name = "btnReleaseAlarm";
+            this.btnReleaseAlarm.Size = new System.Drawing.Size(136, 37);
+            this.btnReleaseAlarm.TabIndex = 100;
+            this.btnReleaseAlarm.Text = "Release Alarm";
+            this.btnReleaseAlarm.UseVisualStyleBackColor = true;
+            this.btnReleaseAlarm.Click += new System.EventHandler(this.btnReleaseAlarm_Click);
+            // 
+            // groupBox1
+            // 
+            this.groupBox1.Controls.Add(this.btnDeployTouch);
+            this.groupBox1.Controls.Add(this.btnReleaseAlarm);
+            this.groupBox1.Controls.Add(this.btnStowPin);
+            this.groupBox1.Location = new System.Drawing.Point(2012, 223);
+            this.groupBox1.Name = "groupBox1";
+            this.groupBox1.Size = new System.Drawing.Size(217, 171);
+            this.groupBox1.TabIndex = 101;
+            this.groupBox1.TabStop = false;
+            this.groupBox1.Text = "BLTouch Controls";
+            // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(2241, 980);
+            this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.label43);
             this.Controls.Add(this.tbIterations);
@@ -1994,6 +2042,7 @@
             this.tabPage1.PerformLayout();
             this.bgTopoControls.ResumeLayout(false);
             this.bgTopoControls.PerformLayout();
+            this.groupBox1.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2158,6 +2207,10 @@
         private System.Windows.Forms.CheckBox cbAutoStartStop;
         private System.Windows.Forms.ToolStripStatusLabel lblBedTemp;
         private System.Windows.Forms.ToolStripStatusLabel lblBedTempVal;
+        private System.Windows.Forms.Button btnDeployTouch;
+        private System.Windows.Forms.Button btnStowPin;
+        private System.Windows.Forms.Button btnReleaseAlarm;
+        private System.Windows.Forms.GroupBox groupBox1;
     }
 }
 

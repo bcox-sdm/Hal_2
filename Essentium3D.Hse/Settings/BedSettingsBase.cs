@@ -25,7 +25,7 @@ namespace Essentium3D.Hse.Settings
         /// <summary>
         /// Controls speed for low search touch routines
         /// </summary>
-        public virtual double TouchLowSpeed { get; set; } = 1;
+        public virtual double TouchSlowSpeed { get; set; } = 1;
 
         /// <summary>
         /// Bed Home Position

@@ -14,6 +14,6 @@
         double RoutineZSpeed { get; set; }
         double SafeDistance { get; set; }
         double TouchFastSpeed { get; set; }
-        double TouchLowSpeed { get; set; }
+        double TouchSlowSpeed { get; set; }
     }
 }

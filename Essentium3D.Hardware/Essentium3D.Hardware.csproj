@@ -53,11 +53,15 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Data\DataManager.cs" />
+    <Compile Include="Enums\FirmwareEnums.cs" />
+    <Compile Include="Interfaces\IHandleError.cs" />
     <Compile Include="Interfaces\IPwmBlower.cs" />
     <Compile Include="Interfaces\IPwmFan.cs" />
     <Compile Include="Interfaces\IPwmLight.cs" />
     <Compile Include="Models\Alarm1Light.cs" />
     <Compile Include="Models\Alarm2Light.cs" />
+    <Compile Include="Models\BlTouchDeviceBase.cs" />
+    <Compile Include="Models\BlTouchSerialDeviceBase.cs" />
     <Compile Include="Models\BuildVolumeDoor.cs" />
     <Compile Include="Models\Button1.cs" />
     <Compile Include="Models\Button2.cs" />
