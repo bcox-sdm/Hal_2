@@ -37,7 +37,7 @@ namespace Essentium3D.Hse.Models
         #region Properties
 
         public override TopoState TopoEnable { get => GetTopoState(); set => SetTopoState(value); }
-        public abstract HardwarePeripherals Peripherals { get; }
+        public abstract HardwareCollection HaradwareDevices { get; }
 
         #endregion Properties
 

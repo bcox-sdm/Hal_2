@@ -26,7 +26,7 @@ namespace Essentium3D.Hse.Models
 
         public AgitoMainAxis(AxisConfiguration configuration, Messenger axisMessenger, AxisId axisId) : base(configuration, axisMessenger)
         {
-            HomeSensor = new DigitalInput(this, configuration.HomeSensorInput);
+            HomeSensor = new AgitoDigitalInput(this, configuration.HomeSensorInput);
             HomePosition = configuration.HomePosition;
             ID = axisId;
         }

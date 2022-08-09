@@ -39,13 +39,13 @@ namespace Essentium3D.Hse280.Models
             BuildVolumeLightsStatus[1] = new AgitoStatusItem<bool>(buildVolumeLights2.Axis, "DOutPort", x => (x & (1 << buildVolumeLights2.OutputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(BuildVolumeLightsStatus[1]);
 
-            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as DigitalInput).Axis, "DInPort", x => (x & (1 << (CalibrationSensor as DigitalInput).InputNum - 1)) != 0);
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).Axis, "DInPort", x => (x & (1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
 
             SyncBedStatus = new AgitoSyncBedStatus(SynchronizedAxes);
             _statusMonitor.agitoStatusItems.AddRange((SyncBedStatus as AgitoSyncBedStatus).CreateStatusList());
 
-            DigitalInput pressureSensor = PressureAlarm as DigitalInput;
+            AgitoDigitalInput pressureSensor = PressureAlarm as AgitoDigitalInput;
             PressureSensorStatus = new AgitoStatusItem<bool>(pressureSensor.Axis, "DInPort", x => (x & (1 << pressureSensor.InputNum - 1)) != 0);
             _statusMonitor.agitoStatusItems.Add(PressureSensorStatus);
 

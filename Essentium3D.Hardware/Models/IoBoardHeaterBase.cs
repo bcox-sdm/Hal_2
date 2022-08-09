@@ -1,0 +1,74 @@
+﻿using Essentium3D.IOBoard.IOBoardLib;
+using Essentium3D.IOBoard.IOBoardLib.Enums;
+using Essentium3D.Hardware.Data;
+using Essentium3D.Support.Models;
+
+namespace Essentium3D.Hardware.Models
+{
+    public abstract class IoBoardHeaterBase : HeaterBase
+    {
+        #region Members
+
+        private HeaterChannel _channel;
+        private bool _enableIr2Follow;
+        private IoBoardV1 _device;
+
+        #endregion Members
+
+        #region Properties
+
+        public bool IsIr2FollowEnabled => _enableIr2Follow;
+
+        #endregion Properties
+
+        #region Constructor
+
+        public IoBoardHeaterBase(HeaterChannel channel, bool enableIr2Follow = false)
+        {
+            _enableIr2Follow = enableIr2Follow;
+            _device = IoBoardV1.Instance;
+            _channel = channel;
+        }
+
+        #endregion Constructor
+
+        #region Methods
+
+        protected override bool GetEnabled()
+        {
+            return _device.GetHeaterEnabled(_channel);
+        }
+
+        protected override double GetSetpoint()
+        {
+            return _device.GetHeaterSetpoint(_channel);
+        }
+
+        protected override double GetTemperature()
+        {
+            return _device.GetHeaterTemperature(_channel);
+        }
+
+        protected override void SetEnabled(bool enabled)
+        {
+            _device.SetHeaterEnabled(_channel, enabled, !_enableIr2Follow);
+        }
+
+        protected override void SetSetpoint(double targetTemperature)
+        {
+            _device.SetHeaterSetpoint(_channel, (ushort)targetTemperature);
+        }
+
+        public void EnableIr2Follow()
+        {
+            _enableIr2Follow = true;
+        }
+
+        public void DisableIr2Follow()
+        {
+            _enableIr2Follow = false;
+        }
+
+        #endregion Methods
+    }
+}

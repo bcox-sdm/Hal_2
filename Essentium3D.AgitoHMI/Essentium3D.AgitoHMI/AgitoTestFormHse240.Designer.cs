@@ -83,7 +83,6 @@
             this.ToolheadXLimit = new System.Windows.Forms.TrackBar();
             this.lblLimitX = new System.Windows.Forms.Label();
             this.LimitValue = new System.Windows.Forms.Label();
-            this.debugText = new System.Windows.Forms.TextBox();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.T0 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblX0 = new System.Windows.Forms.ToolStripStatusLabel();
@@ -187,20 +186,15 @@
             this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
-            this.udBuildVolumeTempManual = new System.Windows.Forms.NumericUpDown();
-            this.btnBVTempManualSet = new System.Windows.Forms.Button();
-            this.lblBVTempManual = new System.Windows.Forms.Label();
-            this.gbBuildVolumeHeat = new System.Windows.Forms.GroupBox();
-            this.label8 = new System.Windows.Forms.Label();
-            this.udBuildVolumeH3Offset = new System.Windows.Forms.NumericUpDown();
-            this.lblBVH1Offset = new System.Windows.Forms.Label();
-            this.btnBuildVolumeH3Offset = new System.Windows.Forms.Button();
-            this.btnBuildVolumeH1Offset = new System.Windows.Forms.Button();
-            this.lblBVH3Offset = new System.Windows.Forms.Label();
-            this.udBuildVolumeH1Offset = new System.Windows.Forms.NumericUpDown();
-            this.udBuildVolumeH2Offset = new System.Windows.Forms.NumericUpDown();
-            this.lblBVH2Offset = new System.Windows.Forms.Label();
-            this.btnBuildVolumeH2Offset = new System.Windows.Forms.Button();
+            this.udBVH3TempManual = new System.Windows.Forms.NumericUpDown();
+            this.btnBVH3ManualSet = new System.Windows.Forms.Button();
+            this.lblBVH3TempManual = new System.Windows.Forms.Label();
+            this.udBVH2TempManual = new System.Windows.Forms.NumericUpDown();
+            this.btnBVH2ManualSet = new System.Windows.Forms.Button();
+            this.lblBVH2TempManual = new System.Windows.Forms.Label();
+            this.udBVH1TempManual = new System.Windows.Forms.NumericUpDown();
+            this.btnBVH1ManualSet = new System.Windows.Forms.Button();
+            this.lblBVH1TempManual = new System.Windows.Forms.Label();
             this.udBedTempManual = new System.Windows.Forms.NumericUpDown();
             this.btnBedTempManualSet = new System.Windows.Forms.Button();
             this.lblBedTempManual = new System.Windows.Forms.Label();
@@ -311,6 +305,7 @@
             this.btnSwapLaneT1 = new System.Windows.Forms.Button();
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
+            this.richTextBoxConsole = new System.Windows.Forms.RichTextBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -3407,6 +3402,14 @@
             this.LoopSwap.UseVisualStyleBackColor = true;
             this.LoopSwap.Click += new System.EventHandler(this.LoopSwap_Click);
             // 
+            // richTextBoxConsole
+            // 
+            this.richTextBoxConsole.Location = new System.Drawing.Point(13, 302);
+            this.richTextBoxConsole.Name = "richTextBoxConsole";
+            this.richTextBoxConsole.Size = new System.Drawing.Size(734, 293);
+            this.richTextBoxConsole.TabIndex = 103;
+            this.richTextBoxConsole.Text = "";
+            // 
             // AgitoTestFormHse240
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -3458,7 +3461,6 @@
             this.Controls.Add(this.ToolheadDropdown);
             this.Controls.Add(this.HozzleSetTemp);
             this.Controls.Add(this.statusStrip1);
-            this.Controls.Add(this.debugText);
             this.Controls.Add(this.btnPrint);
             this.Controls.Add(this.btnSelectFile);
             this.Controls.Add(this.btnZero);
@@ -3572,7 +3574,6 @@
         private System.Windows.Forms.TrackBar ToolheadXLimit;
         private System.Windows.Forms.Label lblLimitX;
         private System.Windows.Forms.Label LimitValue;
-        private System.Windows.Forms.TextBox debugText;
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripStatusLabel lblX0;
         private System.Windows.Forms.ToolStripStatusLabel X0Val;

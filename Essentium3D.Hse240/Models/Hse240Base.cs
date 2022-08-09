@@ -6,6 +6,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Models;
 using Essentium3D.ModelLibrary;
 using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.Support.Extensions;
 using Essentium3D.Support.Interfaces;
 
 using System;
@@ -186,18 +187,18 @@ namespace Essentium3D.Hse240.Models
 
         public sealed override void CloseSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayClose.SetState(true);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
             Thread.Sleep(100);
-            _currentToolhead.HozzleSafetyRelayClose.SetState(false);
+            _currentToolhead.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
         }
 
         public sealed override void OpenSafetyRelay()
         {
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(true);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(true.ToDigitalState());
 
             Thread.Sleep(100);
 
-            _currentToolhead.HozzleSafetyRelayOpen.SetState(false);
+            _currentToolhead.HozzleSafetyRelayOpen.SetState(false.ToDigitalState());
         }
 
         public sealed override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
@@ -242,11 +243,11 @@ namespace Essentium3D.Hse240.Models
                 var sleepIntervalSeconds = 100;
                 var purgeStopWatch = new Stopwatch();
 
-                SoftEnable.SetState(true);
+                SoftEnable.SetState(true.ToDigitalState());
 
                 Thread.Sleep(100);
 
-                SoftEnable.SetState(false);
+                SoftEnable.SetState(false.ToDigitalState());
 
                 purgeStopWatch.Start();
 
@@ -367,9 +368,9 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine("Resetting Hozzle Safetty Relay...");
             _toolHeads.ForEach(t =>
             {
-                t.HozzleSafetyRelayClose.SetState(true);
+                t.HozzleSafetyRelayClose.SetState(true.ToDigitalState());
                 Thread.Sleep(100);
-                t.HozzleSafetyRelayClose.SetState(false);
+                t.HozzleSafetyRelayClose.SetState(false.ToDigitalState());
 
                 //send the hozzle CTE ratio to the user programs. 
                 Controller101.SetRegister(t.Reg_HozzleCTE_Num.ToString(), t.Settings.Hozzle_CTE_Num);

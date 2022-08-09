@@ -3,45 +3,118 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Essentium3D.IOBoard.IOBoardLib;
-using Essentium3D.Hse240.Models;
 using Essentium3D.Support.Interfaces;
-using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Models;
+using Essentium3D.Hardware.Models;
 
 namespace Essentium3D.Hse240.Data
 {
     public class DataManager
     {
+        #region Description
+        /*
+         *	Description:
+         *		[None]
+         *	
+         *	Application:
+         *		[None]
+         *		
+         *	Developer:
+         *		[None]
+         *		
+         */
+        #endregion Description
+
+        #region Members
+
+        private static HardwareCollection _hardware;
+
+        #endregion Members
+
+        #region Properties
+
         public static DataManager Instance { get; } = new DataManager();
 
         /// <summary>
         /// IoBoardDevice instance.
         /// </summary>
-        public IOBoardDevice IoBoardDevice { get; } = new IOBoardDevice();
+        public IoBoardV1 IoBoard => IoBoardV1.Instance;
 
         /// <summary>
-        /// A list of hardware peripherals implementing <see cref="IHardwarePeripheral"/>.
+        /// A list of hardware peripherals implementing <see cref="IHardware"/>.
         /// </summary>
-        public HardwarePeripherals Peripherals { get; } = CreateHardware();
+        public HardwareCollection Peripherals => GetPeripherals();
+
+        #endregion Properties
+
+        #region Constructor
 
         private DataManager()
         {
 
         }
 
-        public static HardwarePeripherals CreateHardware()
+        #endregion Constructor
+
+        #region Methods
+
+        #region Public
+
+
+
+        #endregion Public
+
+        #region Private
+
+        private static HardwareCollection GetPeripherals()
         {
-            return new HardwarePeripherals(new List<IHardwarePeripheral>()
+            if (_hardware == null)
             {
-                new InnerBedHeater(),
-                new OuterBedHeater(),
-                new InfraredHeater1(),
-                new InfraredHeater2(),
-                new RedBuildVolumeLight(),
-                new GreenBuildVolumeLight(),
-                new BlueBuildVolumeLight(),
-            });
+                _hardware = new HardwareCollection(new List<IHardware>()
+                {
+                    new BuildVolumeDoor(),
+                    new InnerBedHeater(),
+                    new OuterBedHeater(),
+                    new InfraredHeater1(),
+                    new InfraredHeater2(),
+                    new RedBuildVolumeLight(),
+                    new GreenBuildVolumeLight(),
+                    new YellowBuildVolumeLight(),
+                    new Alarm1Light(),
+                    new Alarm2Light(),
+                    new SpareLight(),
+                    new Canister1(),
+                    new Canister2(),
+                    new Canister3(),
+                    new Canister4(),
+                    new Canister5(),
+                    new Canister6(),
+                    new Button1(),
+                    new Button2(),
+                    new Button3(),
+                    new Button4(),
+                    new Button5(),
+                    new Button6(),
+                    new Dryer1(),
+                    new Dryer2(),
+                    new PwmBlower1(),
+                    new PwmBlower2(),
+                    new PwmLight1(),
+                    new PwmLight2(),
+                    new PwmFan1(),
+                    new PwmFan2(),
+                    new PwmFan3(),
+                    new PwmFan4(),
+                    new PwmFan5(),
+                    new PwmFan6(),
+                });
+            }
+
+            return _hardware;
         }
+
+        #endregion Private
+
+        #endregion Methods
     }
 }
