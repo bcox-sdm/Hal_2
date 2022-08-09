@@ -186,7 +186,7 @@
             this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
-            this.udBVH3TempManual = new System.Windows.Forms.NumericUpDown();
+            this.udBVH3TempManual = new System.Windows.Forms.NumericUpDown(); // Alexi
             this.btnBVH3ManualSet = new System.Windows.Forms.Button();
             this.lblBVH3TempManual = new System.Windows.Forms.Label();
             this.udBVH2TempManual = new System.Windows.Forms.NumericUpDown();
@@ -859,16 +859,16 @@
             this.LimitValue.Size = new System.Drawing.Size(49, 16);
             this.LimitValue.TabIndex = 34;
             this.LimitValue.Text = "Default";
-            // 
-            // debugText
-            // 
-            this.debugText.Location = new System.Drawing.Point(16, 363);
-            this.debugText.Margin = new System.Windows.Forms.Padding(4);
-            this.debugText.Multiline = true;
-            this.debugText.Name = "debugText";
-            this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.debugText.Size = new System.Drawing.Size(977, 320);
-            this.debugText.TabIndex = 13;
+            //// 
+            //// debugText // Alexi
+            //// 
+            //this.debugText.Location = new System.Drawing.Point(16, 363);
+            //this.debugText.Margin = new System.Windows.Forms.Padding(4);
+            //this.debugText.Multiline = true;
+            //this.debugText.Name = "debugText";
+            //this.debugText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            //this.debugText.Size = new System.Drawing.Size(977, 320);
+            //this.debugText.TabIndex = 13;
             // 
             // statusStrip1
             // 
@@ -3818,6 +3818,7 @@
         private System.Windows.Forms.Label lblBVTempManual;
         private System.Windows.Forms.GroupBox gbBuildVolumeHeat;
         private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.RichTextBox richTextBoxConsole;
     }
 }
 

@@ -2482,9 +2482,9 @@ namespace Essentium3D.Hse240.Models
         {
             if (_statusMonitor != null)
             {
-                var bvHeater1 = Peripherals.GetByType<OuterBedHeater>(); // Left RTD and left 3 heater bank
-                var bvHeater2 = Peripherals.GetByType<InfraredHeater1>(); // Right RTD and right 3 heater bank
-                var bvHeater3 = Peripherals.GetByType<InfraredHeater2>(); // Back RTD and back heater
+                var bvHeater1 = HaradwareDevices.Single<OuterBedHeater>(); // Left RTD and left 3 heater bank
+                var bvHeater2 = HaradwareDevices.Single<InfraredHeater1>(); // Right RTD and right 3 heater bank
+                var bvHeater3 = HaradwareDevices.Single<InfraredHeater2>(); // Back RTD and back heater
 
                 double bvTempThresholdAbove = 45;
                 double bvTempThresholdBelow = bvTempThresholdAbove - 5;
@@ -2540,7 +2540,7 @@ namespace Essentium3D.Hse240.Models
                                 if (mCode.Key == 140)
                                 {
                                     // Get bed heater object.
-                                    var bedHeater = Peripherals.GetByType<InnerBedHeater>();
+                                    var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
 
                                     // Set and enable commanded bed temp.
                                     bedHeater.Setpoint = mcodeSetpoint;
@@ -2571,7 +2571,7 @@ namespace Essentium3D.Hse240.Models
                                 
                                 if (mCode.Key == 190)
                                 {
-                                    var bedHeater = Peripherals.GetByType<InnerBedHeater>();
+                                    var bedHeater = HaradwareDevices.Single<InnerBedHeater>();
 
                                     bedHeater.Setpoint = mcodeSetpoint;
                                     bedHeater.Enable = true;

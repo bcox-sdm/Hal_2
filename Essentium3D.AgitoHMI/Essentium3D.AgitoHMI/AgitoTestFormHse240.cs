@@ -143,7 +143,7 @@ namespace Essentium3D.AgitoHMI
         private void Form1_Load(object sender, EventArgs e)
         {
             // JJF -- Disable door control until UAT
-            checkBoxDoor.Enabled = false;
+            //checkBoxDoor.Enabled = false; // Alexi
             
             //var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
 
@@ -1926,9 +1926,9 @@ namespace Essentium3D.AgitoHMI
 
         private void btnBVTempManualSet_Click(object sender, EventArgs e)
         {
-            var heater1 = _product.Peripherals.GetByType<OuterBedHeater>();
-            var heater2 = _product.Peripherals.GetByType<InfraredHeater1>();
-            var heater3 = _product.Peripherals.GetByType<InfraredHeater2>();
+            var heater1 = _product.HaradwareDevices.Single<OuterBedHeater>();
+            var heater2 = _product.HaradwareDevices.Single<InfraredHeater1>();
+            var heater3 = _product.HaradwareDevices.Single<InfraredHeater2>();
 
             if (udBuildVolumeTempManual.Value < 10)
             {
