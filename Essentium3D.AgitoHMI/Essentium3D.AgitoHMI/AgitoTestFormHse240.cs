@@ -241,6 +241,10 @@ namespace Essentium3D.AgitoHMI
             cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
             cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
 
+            udBuildVolumeH1Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+            udBuildVolumeH2Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+            udBuildVolumeH3Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
             EnabelGrinderCntrls(true);
         }
 
@@ -1951,6 +1955,8 @@ namespace Essentium3D.AgitoHMI
             heater1.Setpoint = buildVolumeTempManual + offset_H1;
             heater2.Setpoint = buildVolumeTempManual + offset_H2;
             heater3.Setpoint = buildVolumeTempManual + offset_H3;
+
+            _product. SetBuildVolumeBlowerFans(60);
         }
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)

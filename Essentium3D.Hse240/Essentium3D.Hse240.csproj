@@ -92,8 +92,6 @@
     <Compile Include="Models\GCode\Gcode27.cs" />
     <Compile Include="Models\GcodeSegmentStreamer.cs" />
     <Compile Include="Models\GCode\Mcode107.cs" />
-    <Compile Include="Models\GCode\Mcode193.cs" />
-    <Compile Include="Models\GCode\Mcode143.cs" />
     <Compile Include="Models\Hse240.cs" />
     <Compile Include="Models\Hse240Base.cs" />
     <Compile Include="Models\Hse240Product.cs" />

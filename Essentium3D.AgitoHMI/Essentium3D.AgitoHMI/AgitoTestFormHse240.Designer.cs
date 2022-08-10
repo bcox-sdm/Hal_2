@@ -186,6 +186,7 @@
             this.btnLoadCan4 = new System.Windows.Forms.Button();
             this.cbMaterial4 = new System.Windows.Forms.ComboBox();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.checkBoxDoor = new System.Windows.Forms.CheckBox();
             this.udBuildVolumeTempManual = new System.Windows.Forms.NumericUpDown();
             this.btnBVTempManualSet = new System.Windows.Forms.Button();
             this.lblBVTempManual = new System.Windows.Forms.Label();
@@ -311,7 +312,6 @@
             this.btnSwapLaneT0 = new System.Windows.Forms.Button();
             this.LoopSwap = new System.Windows.Forms.Button();
             this.richTextBoxConsole = new System.Windows.Forms.RichTextBox();
-            this.checkBoxDoor = new System.Windows.Forms.CheckBox();
             this.statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
@@ -1903,6 +1903,16 @@
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
             // 
+            // checkBoxDoor
+            // 
+            this.checkBoxDoor.AutoSize = true;
+            this.checkBoxDoor.Location = new System.Drawing.Point(15, 75);
+            this.checkBoxDoor.Name = "checkBoxDoor";
+            this.checkBoxDoor.Size = new System.Drawing.Size(67, 17);
+            this.checkBoxDoor.TabIndex = 121;
+            this.checkBoxDoor.Text = "Door Pin";
+            this.checkBoxDoor.UseVisualStyleBackColor = true;
+            // 
             // udBuildVolumeTempManual
             // 
             this.udBuildVolumeTempManual.Location = new System.Drawing.Point(115, 190);
@@ -1976,6 +1986,11 @@
             0,
             0,
             0});
+            this.udBuildVolumeH3Offset.Minimum = new decimal(new int[] {
+            200,
+            0,
+            0,
+            -2147483648});
             this.udBuildVolumeH3Offset.Name = "udBuildVolumeH3Offset";
             this.udBuildVolumeH3Offset.Size = new System.Drawing.Size(40, 20);
             this.udBuildVolumeH3Offset.TabIndex = 116;
@@ -2026,6 +2041,11 @@
             0,
             0,
             0});
+            this.udBuildVolumeH1Offset.Minimum = new decimal(new int[] {
+            200,
+            0,
+            0,
+            -2147483648});
             this.udBuildVolumeH1Offset.Name = "udBuildVolumeH1Offset";
             this.udBuildVolumeH1Offset.Size = new System.Drawing.Size(40, 20);
             this.udBuildVolumeH1Offset.TabIndex = 110;
@@ -2038,6 +2058,11 @@
             0,
             0,
             0});
+            this.udBuildVolumeH2Offset.Minimum = new decimal(new int[] {
+            200,
+            0,
+            0,
+            -2147483648});
             this.udBuildVolumeH2Offset.Name = "udBuildVolumeH2Offset";
             this.udBuildVolumeH2Offset.Size = new System.Drawing.Size(40, 20);
             this.udBuildVolumeH2Offset.TabIndex = 113;
@@ -2846,7 +2871,7 @@
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(346, 166);
+            this.tabPage1.Size = new System.Drawing.Size(341, 166);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Manual Calibration";
             this.tabPage1.UseVisualStyleBackColor = true;
@@ -3174,16 +3199,6 @@
             this.richTextBoxConsole.Size = new System.Drawing.Size(734, 293);
             this.richTextBoxConsole.TabIndex = 103;
             this.richTextBoxConsole.Text = "";
-            // 
-            // checkBoxDoor
-            // 
-            this.checkBoxDoor.AutoSize = true;
-            this.checkBoxDoor.Location = new System.Drawing.Point(15, 75);
-            this.checkBoxDoor.Name = "checkBoxDoor";
-            this.checkBoxDoor.Size = new System.Drawing.Size(67, 17);
-            this.checkBoxDoor.TabIndex = 121;
-            this.checkBoxDoor.Text = "Door Pin";
-            this.checkBoxDoor.UseVisualStyleBackColor = true;
             // 
             // AgitoTestFormHse240
             // 

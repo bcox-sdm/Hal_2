@@ -243,8 +243,7 @@ namespace Essentium3D.Hse240.Models
             Codes.Add("G27", G27);
             // Create instances of machine specific mcode classes  
             Mcode107 M107 = new Mcode107(_toolHeads);
-            Mcode143 M143 = new Mcode143();
-            Mcode193 M193 = new Mcode193();
+
 
             // Add machine specific mcodes to dictionary
             Codes.Add("M107", M107);
@@ -2488,7 +2487,7 @@ namespace Essentium3D.Hse240.Models
 
                 double bvTempThresholdAbove = 45;
                 double bvTempThresholdBelow = bvTempThresholdAbove - 5;
-                double belowTempTimeThreshold = 30; // [minutes]
+                double belowTempTimeThreshold = 5; // [minutes]
 
                 // Might want to have this moved to somehwere that updates slower?
                 if (bvHeater1.Temperature > bvTempThresholdAbove || bvHeater2.Temperature > bvTempThresholdAbove || bvHeater3.Temperature > bvTempThresholdAbove)
@@ -2557,6 +2556,8 @@ namespace Essentium3D.Hse240.Models
                                     bvHeater1.Enable = true;
                                     bvHeater2.Enable = true;
                                     bvHeater3.Enable = true;
+
+                                    SetBuildVolumeBlowerFans(60);
                                 }
 
                                 // Write the request register flag back to 0. 
@@ -2593,6 +2594,8 @@ namespace Essentium3D.Hse240.Models
                                     bvHeater1.Enable = true;
                                     bvHeater2.Enable = true;
                                     bvHeater3.Enable = true;
+
+                                    SetBuildVolumeBlowerFans(60);
 
                                     // If we are within temp, write the request register flag back to 0, which unblocks the MCode. 
                                     if (Math.Abs(bvHeater1.Temperature - mcodeSetpoint) < maxDeviationFromSetTemp &&
