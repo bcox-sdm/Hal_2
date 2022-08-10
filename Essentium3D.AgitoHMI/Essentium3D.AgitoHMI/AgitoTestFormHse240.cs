@@ -143,7 +143,7 @@ namespace Essentium3D.AgitoHMI
         private void Form1_Load(object sender, EventArgs e)
         {
             // JJF -- Disable door control until UAT
-            //checkBoxDoor.Enabled = false; // Alexi
+            checkBoxDoor.Enabled = false;
             
             //var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
 
