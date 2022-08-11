@@ -206,6 +206,7 @@ namespace Essentium3D.Support.Extensions
         {
             lock (_lock)
             {
+                string test = File.ReadAllText(filename); 
                 return File.ReadAllText(filename);
             }
         }

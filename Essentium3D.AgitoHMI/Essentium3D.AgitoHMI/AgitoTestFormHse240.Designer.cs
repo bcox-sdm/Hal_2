@@ -191,16 +191,16 @@
             this.btnBVTempManualSet = new System.Windows.Forms.Button();
             this.lblBVTempManual = new System.Windows.Forms.Label();
             this.gbBuildVolumeHeat = new System.Windows.Forms.GroupBox();
+            this.lblBVTempScaler = new System.Windows.Forms.Label();
+            this.btnBuildVolumeTempScaler = new System.Windows.Forms.Button();
+            this.udBuildVolumeTempScaler = new System.Windows.Forms.NumericUpDown();
             this.lblWarningHeatOffsets = new System.Windows.Forms.Label();
             this.udBuildVolumeH3Offset = new System.Windows.Forms.NumericUpDown();
             this.lblBVH1Offset = new System.Windows.Forms.Label();
-            this.btnBuildVolumeH3Offset = new System.Windows.Forms.Button();
-            this.btnBuildVolumeH1Offset = new System.Windows.Forms.Button();
             this.lblBVH3Offset = new System.Windows.Forms.Label();
             this.udBuildVolumeH1Offset = new System.Windows.Forms.NumericUpDown();
             this.udBuildVolumeH2Offset = new System.Windows.Forms.NumericUpDown();
             this.lblBVH2Offset = new System.Windows.Forms.Label();
-            this.btnBuildVolumeH2Offset = new System.Windows.Forms.Button();
             this.udBedTempManual = new System.Windows.Forms.NumericUpDown();
             this.btnBedTempManualSet = new System.Windows.Forms.Button();
             this.lblBedTempManual = new System.Windows.Forms.Label();
@@ -333,6 +333,7 @@
             this.groupBox8.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempManual)).BeginInit();
             this.gbBuildVolumeHeat.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempScaler)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH3Offset)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH1Offset)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH2Offset)).BeginInit();
@@ -1765,7 +1766,7 @@
             this.cbMaterial2.Name = "cbMaterial2";
             this.cbMaterial2.Size = new System.Drawing.Size(94, 21);
             this.cbMaterial2.TabIndex = 4;
-            this.cbMaterial2.SelectedIndexChanged += new System.EventHandler(this.cbMaterial2_SelectedIndexChanged);
+            this.cbMaterial2.SelectionChangeCommitted += new System.EventHandler(this.cbMaterial2_SelectedIndexChanged);
             // 
             // btnUnloadCan2
             // 
@@ -1915,9 +1916,9 @@
             // 
             // udBuildVolumeTempManual
             // 
-            this.udBuildVolumeTempManual.Location = new System.Drawing.Point(115, 190);
+            this.udBuildVolumeTempManual.Location = new System.Drawing.Point(115, 180);
             this.udBuildVolumeTempManual.Maximum = new decimal(new int[] {
-            200,
+            220,
             0,
             0,
             0});
@@ -1927,7 +1928,7 @@
             // 
             // btnBVTempManualSet
             // 
-            this.btnBVTempManualSet.Location = new System.Drawing.Point(164, 191);
+            this.btnBVTempManualSet.Location = new System.Drawing.Point(164, 181);
             this.btnBVTempManualSet.Name = "btnBVTempManualSet";
             this.btnBVTempManualSet.Size = new System.Drawing.Size(49, 20);
             this.btnBVTempManualSet.TabIndex = 119;
@@ -1938,7 +1939,7 @@
             // lblBVTempManual
             // 
             this.lblBVTempManual.AutoSize = true;
-            this.lblBVTempManual.Location = new System.Drawing.Point(2, 193);
+            this.lblBVTempManual.Location = new System.Drawing.Point(2, 183);
             this.lblBVTempManual.Name = "lblBVTempManual";
             this.lblBVTempManual.Size = new System.Drawing.Size(114, 13);
             this.lblBVTempManual.TabIndex = 118;
@@ -1947,31 +1948,73 @@
             // gbBuildVolumeHeat
             // 
             this.gbBuildVolumeHeat.BackColor = System.Drawing.SystemColors.Control;
+            this.gbBuildVolumeHeat.Controls.Add(this.lblBVTempScaler);
+            this.gbBuildVolumeHeat.Controls.Add(this.btnBuildVolumeTempScaler);
+            this.gbBuildVolumeHeat.Controls.Add(this.udBuildVolumeTempScaler);
             this.gbBuildVolumeHeat.Controls.Add(this.lblWarningHeatOffsets);
             this.gbBuildVolumeHeat.Controls.Add(this.udBuildVolumeH3Offset);
             this.gbBuildVolumeHeat.Controls.Add(this.lblBVH1Offset);
-            this.gbBuildVolumeHeat.Controls.Add(this.btnBuildVolumeH3Offset);
-            this.gbBuildVolumeHeat.Controls.Add(this.btnBuildVolumeH1Offset);
             this.gbBuildVolumeHeat.Controls.Add(this.lblBVH3Offset);
             this.gbBuildVolumeHeat.Controls.Add(this.udBuildVolumeH1Offset);
             this.gbBuildVolumeHeat.Controls.Add(this.udBuildVolumeH2Offset);
             this.gbBuildVolumeHeat.Controls.Add(this.lblBVH2Offset);
-            this.gbBuildVolumeHeat.Controls.Add(this.btnBuildVolumeH2Offset);
             this.gbBuildVolumeHeat.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.gbBuildVolumeHeat.Location = new System.Drawing.Point(2, 227);
+            this.gbBuildVolumeHeat.Location = new System.Drawing.Point(2, 208);
             this.gbBuildVolumeHeat.Margin = new System.Windows.Forms.Padding(2);
             this.gbBuildVolumeHeat.Name = "gbBuildVolumeHeat";
             this.gbBuildVolumeHeat.Padding = new System.Windows.Forms.Padding(2);
-            this.gbBuildVolumeHeat.Size = new System.Drawing.Size(226, 115);
+            this.gbBuildVolumeHeat.Size = new System.Drawing.Size(226, 137);
             this.gbBuildVolumeHeat.TabIndex = 117;
             this.gbBuildVolumeHeat.TabStop = false;
             this.gbBuildVolumeHeat.Text = "Build Volume Heater Offsets";
+            // 
+            // lblBVTempScaler
+            // 
+            this.lblBVTempScaler.AutoSize = true;
+            this.lblBVTempScaler.Location = new System.Drawing.Point(5, 41);
+            this.lblBVTempScaler.Name = "lblBVTempScaler";
+            this.lblBVTempScaler.Size = new System.Drawing.Size(84, 13);
+            this.lblBVTempScaler.TabIndex = 118;
+            this.lblBVTempScaler.Text = "BV Temp Scaler";
+            // 
+            // btnBuildVolumeTempScaler
+            // 
+            this.btnBuildVolumeTempScaler.Location = new System.Drawing.Point(160, 51);
+            this.btnBuildVolumeTempScaler.Name = "btnBuildVolumeTempScaler";
+            this.btnBuildVolumeTempScaler.Size = new System.Drawing.Size(66, 70);
+            this.btnBuildVolumeTempScaler.TabIndex = 119;
+            this.btnBuildVolumeTempScaler.Text = "Set Scaler and Offsets";
+            this.btnBuildVolumeTempScaler.UseVisualStyleBackColor = true;
+            this.btnBuildVolumeTempScaler.Click += new System.EventHandler(this.btnBuildVolumeTempScaler_Click);
+            // 
+            // udBuildVolumeTempScaler
+            // 
+            this.udBuildVolumeTempScaler.DecimalPlaces = 2;
+            this.udBuildVolumeTempScaler.Increment = new decimal(new int[] {
+            5,
+            0,
+            0,
+            131072});
+            this.udBuildVolumeTempScaler.Location = new System.Drawing.Point(112, 37);
+            this.udBuildVolumeTempScaler.Maximum = new decimal(new int[] {
+            12,
+            0,
+            0,
+            65536});
+            this.udBuildVolumeTempScaler.Name = "udBuildVolumeTempScaler";
+            this.udBuildVolumeTempScaler.Size = new System.Drawing.Size(42, 20);
+            this.udBuildVolumeTempScaler.TabIndex = 120;
+            this.udBuildVolumeTempScaler.Value = new decimal(new int[] {
+            1,
+            0,
+            0,
+            0});
             // 
             // lblWarningHeatOffsets
             // 
             this.lblWarningHeatOffsets.AutoSize = true;
             this.lblWarningHeatOffsets.BackColor = System.Drawing.Color.DarkOrange;
-            this.lblWarningHeatOffsets.Location = new System.Drawing.Point(3, 18);
+            this.lblWarningHeatOffsets.Location = new System.Drawing.Point(3, 21);
             this.lblWarningHeatOffsets.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblWarningHeatOffsets.Name = "lblWarningHeatOffsets";
             this.lblWarningHeatOffsets.Size = new System.Drawing.Size(222, 13);
@@ -1980,7 +2023,7 @@
             // 
             // udBuildVolumeH3Offset
             // 
-            this.udBuildVolumeH3Offset.Location = new System.Drawing.Point(112, 89);
+            this.udBuildVolumeH3Offset.Location = new System.Drawing.Point(112, 116);
             this.udBuildVolumeH3Offset.Maximum = new decimal(new int[] {
             200,
             0,
@@ -1998,36 +2041,16 @@
             // lblBVH1Offset
             // 
             this.lblBVH1Offset.AutoSize = true;
-            this.lblBVH1Offset.Location = new System.Drawing.Point(5, 41);
+            this.lblBVH1Offset.Location = new System.Drawing.Point(5, 68);
             this.lblBVH1Offset.Name = "lblBVH1Offset";
             this.lblBVH1Offset.Size = new System.Drawing.Size(95, 13);
             this.lblBVH1Offset.TabIndex = 108;
             this.lblBVH1Offset.Text = "Heater Offset 1 (C)";
             // 
-            // btnBuildVolumeH3Offset
-            // 
-            this.btnBuildVolumeH3Offset.Location = new System.Drawing.Point(160, 86);
-            this.btnBuildVolumeH3Offset.Name = "btnBuildVolumeH3Offset";
-            this.btnBuildVolumeH3Offset.Size = new System.Drawing.Size(49, 20);
-            this.btnBuildVolumeH3Offset.TabIndex = 115;
-            this.btnBuildVolumeH3Offset.Text = "Set";
-            this.btnBuildVolumeH3Offset.UseVisualStyleBackColor = true;
-            this.btnBuildVolumeH3Offset.Click += new System.EventHandler(this.btnBuildVolumeH3Offset_Click);
-            // 
-            // btnBuildVolumeH1Offset
-            // 
-            this.btnBuildVolumeH1Offset.Location = new System.Drawing.Point(160, 36);
-            this.btnBuildVolumeH1Offset.Name = "btnBuildVolumeH1Offset";
-            this.btnBuildVolumeH1Offset.Size = new System.Drawing.Size(49, 20);
-            this.btnBuildVolumeH1Offset.TabIndex = 109;
-            this.btnBuildVolumeH1Offset.Text = "Set";
-            this.btnBuildVolumeH1Offset.UseVisualStyleBackColor = true;
-            this.btnBuildVolumeH1Offset.Click += new System.EventHandler(this.btnBuildVolumeH1Offset_Click);
-            // 
             // lblBVH3Offset
             // 
             this.lblBVH3Offset.AutoSize = true;
-            this.lblBVH3Offset.Location = new System.Drawing.Point(5, 93);
+            this.lblBVH3Offset.Location = new System.Drawing.Point(5, 120);
             this.lblBVH3Offset.Name = "lblBVH3Offset";
             this.lblBVH3Offset.Size = new System.Drawing.Size(95, 13);
             this.lblBVH3Offset.TabIndex = 114;
@@ -2035,7 +2058,7 @@
             // 
             // udBuildVolumeH1Offset
             // 
-            this.udBuildVolumeH1Offset.Location = new System.Drawing.Point(112, 37);
+            this.udBuildVolumeH1Offset.Location = new System.Drawing.Point(112, 64);
             this.udBuildVolumeH1Offset.Maximum = new decimal(new int[] {
             200,
             0,
@@ -2052,7 +2075,7 @@
             // 
             // udBuildVolumeH2Offset
             // 
-            this.udBuildVolumeH2Offset.Location = new System.Drawing.Point(112, 65);
+            this.udBuildVolumeH2Offset.Location = new System.Drawing.Point(112, 92);
             this.udBuildVolumeH2Offset.Maximum = new decimal(new int[] {
             200,
             0,
@@ -2070,25 +2093,15 @@
             // lblBVH2Offset
             // 
             this.lblBVH2Offset.AutoSize = true;
-            this.lblBVH2Offset.Location = new System.Drawing.Point(5, 67);
+            this.lblBVH2Offset.Location = new System.Drawing.Point(5, 94);
             this.lblBVH2Offset.Name = "lblBVH2Offset";
             this.lblBVH2Offset.Size = new System.Drawing.Size(95, 13);
             this.lblBVH2Offset.TabIndex = 111;
             this.lblBVH2Offset.Text = "Heater Offset 2 (C)";
             // 
-            // btnBuildVolumeH2Offset
-            // 
-            this.btnBuildVolumeH2Offset.Location = new System.Drawing.Point(160, 60);
-            this.btnBuildVolumeH2Offset.Name = "btnBuildVolumeH2Offset";
-            this.btnBuildVolumeH2Offset.Size = new System.Drawing.Size(49, 20);
-            this.btnBuildVolumeH2Offset.TabIndex = 112;
-            this.btnBuildVolumeH2Offset.Text = "Set";
-            this.btnBuildVolumeH2Offset.UseVisualStyleBackColor = true;
-            this.btnBuildVolumeH2Offset.Click += new System.EventHandler(this.btnBuildVolumeH2Offset_Click);
-            // 
             // udBedTempManual
             // 
-            this.udBedTempManual.Location = new System.Drawing.Point(115, 164);
+            this.udBedTempManual.Location = new System.Drawing.Point(115, 154);
             this.udBedTempManual.Maximum = new decimal(new int[] {
             200,
             0,
@@ -2100,7 +2113,7 @@
             // 
             // btnBedTempManualSet
             // 
-            this.btnBedTempManualSet.Location = new System.Drawing.Point(163, 164);
+            this.btnBedTempManualSet.Location = new System.Drawing.Point(163, 154);
             this.btnBedTempManualSet.Name = "btnBedTempManualSet";
             this.btnBedTempManualSet.Size = new System.Drawing.Size(49, 20);
             this.btnBedTempManualSet.TabIndex = 106;
@@ -2111,7 +2124,7 @@
             // lblBedTempManual
             // 
             this.lblBedTempManual.AutoSize = true;
-            this.lblBedTempManual.Location = new System.Drawing.Point(2, 166);
+            this.lblBedTempManual.Location = new System.Drawing.Point(2, 156);
             this.lblBedTempManual.Name = "lblBedTempManual";
             this.lblBedTempManual.Size = new System.Drawing.Size(72, 13);
             this.lblBedTempManual.TabIndex = 105;
@@ -2119,7 +2132,7 @@
             // 
             // buildVolumeFanUpDown
             // 
-            this.buildVolumeFanUpDown.Location = new System.Drawing.Point(115, 135);
+            this.buildVolumeFanUpDown.Location = new System.Drawing.Point(115, 125);
             this.buildVolumeFanUpDown.Maximum = new decimal(new int[] {
             60,
             0,
@@ -2131,14 +2144,14 @@
             // 
             // partFanUpDown
             // 
-            this.partFanUpDown.Location = new System.Drawing.Point(115, 106);
+            this.partFanUpDown.Location = new System.Drawing.Point(115, 96);
             this.partFanUpDown.Name = "partFanUpDown";
             this.partFanUpDown.Size = new System.Drawing.Size(40, 20);
             this.partFanUpDown.TabIndex = 103;
             // 
             // btnSetBVFans
             // 
-            this.btnSetBVFans.Location = new System.Drawing.Point(163, 135);
+            this.btnSetBVFans.Location = new System.Drawing.Point(163, 125);
             this.btnSetBVFans.Name = "btnSetBVFans";
             this.btnSetBVFans.Size = new System.Drawing.Size(49, 20);
             this.btnSetBVFans.TabIndex = 95;
@@ -2173,7 +2186,7 @@
             // lblBVFans
             // 
             this.lblBVFans.AutoSize = true;
-            this.lblBVFans.Location = new System.Drawing.Point(1, 137);
+            this.lblBVFans.Location = new System.Drawing.Point(1, 127);
             this.lblBVFans.Name = "lblBVFans";
             this.lblBVFans.Size = new System.Drawing.Size(111, 13);
             this.lblBVFans.TabIndex = 93;
@@ -2190,7 +2203,7 @@
             // 
             // btnSetPartFan
             // 
-            this.btnSetPartFan.Location = new System.Drawing.Point(163, 106);
+            this.btnSetPartFan.Location = new System.Drawing.Point(163, 96);
             this.btnSetPartFan.Name = "btnSetPartFan";
             this.btnSetPartFan.Size = new System.Drawing.Size(49, 20);
             this.btnSetPartFan.TabIndex = 92;
@@ -2210,7 +2223,7 @@
             // label12
             // 
             this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(1, 109);
+            this.label12.Location = new System.Drawing.Point(1, 99);
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(69, 13);
             this.label12.TabIndex = 91;
@@ -3294,6 +3307,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempManual)).EndInit();
             this.gbBuildVolumeHeat.ResumeLayout(false);
             this.gbBuildVolumeHeat.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeTempScaler)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH3Offset)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH1Offset)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.udBuildVolumeH2Offset)).EndInit();
@@ -3592,13 +3606,10 @@
         private System.Windows.Forms.ToolStripStatusLabel lblBVH1;
         private System.Windows.Forms.ToolStripStatusLabel lblBVH1Val;
         private System.Windows.Forms.NumericUpDown udBuildVolumeH3Offset;
-        private System.Windows.Forms.Button btnBuildVolumeH3Offset;
         private System.Windows.Forms.Label lblBVH3Offset;
         private System.Windows.Forms.NumericUpDown udBuildVolumeH2Offset;
-        private System.Windows.Forms.Button btnBuildVolumeH2Offset;
         private System.Windows.Forms.Label lblBVH2Offset;
         private System.Windows.Forms.NumericUpDown udBuildVolumeH1Offset;
-        private System.Windows.Forms.Button btnBuildVolumeH1Offset;
         private System.Windows.Forms.Label lblBVH1Offset;
         private System.Windows.Forms.NumericUpDown udBedTempManual;
         private System.Windows.Forms.Button btnBedTempManualSet;
@@ -3610,6 +3621,9 @@
         private System.Windows.Forms.Label lblWarningHeatOffsets;
         private System.Windows.Forms.RichTextBox richTextBoxConsole;
         private System.Windows.Forms.CheckBox checkBoxDoor;
+        private System.Windows.Forms.Label lblBVTempScaler;
+        private System.Windows.Forms.Button btnBuildVolumeTempScaler;
+        private System.Windows.Forms.NumericUpDown udBuildVolumeTempScaler;
     }
 }
 

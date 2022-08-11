@@ -2547,6 +2547,9 @@ namespace Essentium3D.Hse240.Models
                                 }
                                 else if (mCode.Key == 141)
                                 {
+                                    // Multiply by predefined scaler 
+                                    mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
                                     // Set each build volume heater with its offset stored in configs.
                                     bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
                                     bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
@@ -2585,6 +2588,9 @@ namespace Essentium3D.Hse240.Models
                                 }
                                 else if (mCode.Key == 191)
                                 {
+                                    // Multiply by predefined scaler 
+                                    mcodeSetpoint *= BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
                                     // Set each build volume heater with its offset stored in configs.
                                     bvHeater1.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH1Offset;
                                     bvHeater2.Setpoint = mcodeSetpoint + BuildVolumeHeaterSettings.BuildVolumeH2Offset;
@@ -3196,26 +3202,25 @@ namespace Essentium3D.Hse240.Models
                 SendMessagetoClearCore(((int)canisterNum).ToString());
 
                 double EPurgeVel = 5;
-                double xPurge;
-                double yPurge = 383;
 
                 // set head based on active canister
                 ToolheadMode thMode = ToolheadMode.PRINT_MODE;
                 if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
                 {
                     thID = ToolHeadId.T0;
-                    xPurge = 215;
                 }
                 else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
                 {
                     thID = ToolHeadId.T1;
-                    xPurge = 268;
                 }
                 else
                 {
                     LoadUnloadAbort(canisterNum, thID);
                     return false;
                 }
+
+                double xPurge = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.X];
+                double yPurge = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y];
 
                 // Set temp for hozzle
                 double loadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.LOADTEMP];
@@ -3402,26 +3407,28 @@ namespace Essentium3D.Hse240.Models
                 SendMessagetoClearCore(((int)canisterNum).ToString());
 
                 _clearCoreMsg = ""; // Reset CC message before starting routine.
+
                 double EPurgeVel = 5;
-                double xUnload;
-                double yUnload = 383;
+
+
                 // set head based on active canister
                 ToolheadMode thMode = ToolheadMode.PRINT_MODE;
                 if (canisterNum == Feeder.ONE || canisterNum == Feeder.TWO)
                 {
                     thID = ToolHeadId.T0;
-                    xUnload = 215;
                 }
                 else if (canisterNum == Feeder.THREE || canisterNum == Feeder.FOUR)
                 {
                     thID = ToolHeadId.T1;
-                    xUnload = 268;
                 }
                 else
                 {
                     LoadUnloadAbort(canisterNum, thID);
                     return false;
                 }
+
+                double xUnload = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.X];
+                double yUnload = ToolHeads[(int)thID].ParkParameters[ParkOptions.Purge][(int)ParkArgs.Y];
 
                 // Set temp for hozzle
                 double unloadTemp = FilamentSwapSettings.Materials[canisterMaterial][(int)MaterialKeys.UNLOADTEMP];
