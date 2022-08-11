@@ -1032,11 +1032,11 @@
             this.button1.Text = "Home";
             this.button1.UseVisualStyleBackColor = true;
             // 
-            // label8
+            // lblWarningHeatOffsets
             // 
             this.label8.AutoSize = true;
             this.label8.Location = new System.Drawing.Point(10, 115);
-            this.label8.Name = "label8";
+            this.label8.Name = "lblWarningHeatOffsets";
             this.label8.Size = new System.Drawing.Size(67, 13);
             this.label8.TabIndex = 73;
             this.label8.Text = "Sync Status:";

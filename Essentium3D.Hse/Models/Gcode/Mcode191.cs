@@ -23,7 +23,7 @@ namespace Essentium3D.Hse.Models
             // S argument's request set registers
             requestSetParameters.CodeChar = 'S';
             requestSetParameters.Blocking = true;
-            requestSetParameters.RequestRegister = new Register(registers.BLOCKING_MCODE_REQUEST_BV_HEATER1);
+            requestSetParameters.RequestRegister = new Register(registers.BLOCKING_MCODE_REQUEST_BV_HEATER1);  // For 240 this is the register for all build volume heaters, due to 240 BV heater control type.
             requestSetParameters.SetpointRegister = new Register(registers.BLOCKING_MCODE_SETPOINT_BV_HEATER1);
 
             RequestSetParameterList.Add(requestSetParameters);

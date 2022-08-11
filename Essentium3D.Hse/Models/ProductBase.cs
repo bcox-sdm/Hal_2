@@ -351,8 +351,12 @@ namespace Essentium3D.Hse.Models
             {
                 if (th.ID == 0)
                 {
+                    th.X.Disable();
+                    th.Y.Disable();
                     th.X.SetPositionLimits((th.X as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.X as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
                     th.Y.SetPositionLimits((th.Y as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.Y as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
+                    th.X.Enable();
+                    th.Y.Enable();
                 }
             }
             SetZLimits(false);
@@ -368,6 +372,7 @@ namespace Essentium3D.Hse.Models
             double zLimitOffset;
             zLimitOffset = _toolHeads[0].Offsets[2];
 
+            Z0.Disable();
             Z0.SetPositionLimits(Z0.MinPositionLimit + zLimitOffset, Z0.MaxPositionLimit);
             Z0.Enable();
         }

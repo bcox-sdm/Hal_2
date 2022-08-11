@@ -104,10 +104,8 @@ namespace Essentium3D.Hse.Models
             var M109 = new Mcode109(_toolHeads);
             var M140 = new Mcode140();
             var M141 = new Mcode141();
-            var M142 = new Mcode142();
             var M190 = new Mcode190();
             var M191 = new Mcode191();
-            var M192 = new Mcode192();
             var M205 = new Mcode205();
             var M400 = new Mcode400(_toolHeads);
             var M420 = new Mcode420();
@@ -118,10 +116,8 @@ namespace Essentium3D.Hse.Models
             Codes.Add("M109", M109);
             Codes.Add("M140", M140);
             Codes.Add("M141", M141);
-            Codes.Add("M142", M142);
             Codes.Add("M190", M190);
             Codes.Add("M191", M191);
-            Codes.Add("M192", M192);
             Codes.Add("M205", M205);
             Codes.Add("M400", M400);
             Codes.Add("M420", M420);
@@ -131,10 +127,8 @@ namespace Essentium3D.Hse.Models
             PeripheralMCode.Add(106, M106);
             PeripheralMCode.Add(140, M140);
             PeripheralMCode.Add(141, M141);
-            PeripheralMCode.Add(142, M142);
             PeripheralMCode.Add(190, M190);
             PeripheralMCode.Add(191, M191);
-            PeripheralMCode.Add(192, M192);
         }
 
         /// <summary>
