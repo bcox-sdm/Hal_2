@@ -1,0 +1,39 @@
+﻿using Essentium3D.Hardware.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Essentium3D.Hardware.Models
+{
+    public abstract class NuburoA0650laser : ILaser
+    {
+        /// <summary>
+        /// Min Laser Power in Volts
+        /// </summary>
+        public int MinVoltage { get; set; } = 0;
+        /// <summary>
+        /// Max Laser Power in Volts
+        /// </summary>
+        public int MaxVoltage { get; set; } = 10;
+
+        public abstract bool GetWarningSignal();
+        public abstract bool GetErrorSignal();
+        public abstract bool GetLaserStatus();
+
+        public abstract void Disable();
+
+        public abstract void Enable();
+
+        public abstract void SetPower(int power);
+
+        public abstract void StartAiming();
+
+        public abstract void StartLaser();
+
+        public abstract void StopAiming();
+
+        public abstract void StopLaser();
+    }
+}

@@ -165,6 +165,14 @@ namespace Essentium3D.DeD.Models
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
+            CreateLaser();
+
+        }
+
+        private void CreateLaser()
+        {
+            var laserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}");
+            Laser = new AgitoNuburoLaser(laserSettings, Messenger101);
         }
 
         public override void CreateToolHead()

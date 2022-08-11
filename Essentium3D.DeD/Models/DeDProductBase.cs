@@ -14,6 +14,7 @@ using System.Threading;
 using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
+using Essentium3D.Hardware.Interfaces;
 
 namespace Essentium3D.DeD.Models
 {
@@ -54,6 +55,8 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<LoggerState> LoggerState { get; protected set; }
         public IStatusItem<bool> CalibrationSensorStatus { get; protected set; }
         public IDigitalInput CalibrationSensor { get; protected set; }
+
+        public ILaser Laser { get; protected set; }
         #endregion
 
 

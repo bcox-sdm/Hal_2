@@ -53,6 +53,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Data\DataManager.cs" />
+    <Compile Include="Interfaces\ILaser.cs" />
     <Compile Include="Interfaces\IPwmBlower.cs" />
     <Compile Include="Interfaces\IPwmFan.cs" />
     <Compile Include="Interfaces\IPwmLight.cs" />
@@ -85,6 +86,7 @@
     <Compile Include="Models\IoBoardDryerBase.cs" />
     <Compile Include="Models\IoBoardHeaterBase.cs" />
     <Compile Include="Models\IoBoardV1.cs" />
+    <Compile Include="Models\NuburoA0650laser.cs" />
     <Compile Include="Models\OuterBedHeater.cs" />
     <Compile Include="Models\PwmBlower1.cs" />
     <Compile Include="Models\PwmBlower2.cs" />
