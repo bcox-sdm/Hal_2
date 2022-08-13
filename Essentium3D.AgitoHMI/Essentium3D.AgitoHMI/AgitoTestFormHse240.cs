@@ -97,6 +97,7 @@ namespace Essentium3D.AgitoHMI
                 }
                 else
                 {
+                    //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
                     try
                     {
                         ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
