@@ -47,6 +47,8 @@ namespace Essentium3D.AgitoHMI
         private readonly ManualResetEvent _mreEvent = new ManualResetEvent(true);
         readonly StringBuilder _stringBuilder = new StringBuilder();
         private string _autofilamentFeederParamsPath = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.CONFIG_FOLDER}{FileNames.AUTOFILAMENT_FEEDER_PARAMS}";
+        private int _fileCounter;
+        private int _lineCounter;
         private bool _helpOpen;
 
         private RichTextBox DebugConsole => richTextBoxConsole;
@@ -95,8 +97,43 @@ namespace Essentium3D.AgitoHMI
                 }
                 else
                 {
-                    var ver = Assembly.GetExecutingAssembly().GetName().Version;
-                    return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+                    //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
+                    try
+                    {
+                        ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
+
+                        startInfo.UseShellExecute = false;
+                        startInfo.WorkingDirectory = ".\\";
+                        startInfo.RedirectStandardInput = true;
+                        startInfo.RedirectStandardOutput = true;
+                        startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
+
+                        Process process = new Process();
+                        process.StartInfo = startInfo;
+                        process.Start();
+
+                        string branchname = process.StandardOutput.ReadLine();
+
+
+                        startInfo.Arguments = "rev-parse --short HEAD";
+                        process.StartInfo = startInfo;
+                        process.Start();
+
+                        string commit = process.StandardOutput.ReadLine();
+
+                        startInfo.Arguments = $"show -s --format=%ci {commit}";
+                        process.StartInfo = startInfo;
+                        process.Start();
+
+                        string date = process.StandardOutput.ReadLine();
+
+                        return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
+
+                    }
+                    catch (Exception)
+                    {
+                        return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
+                    }
                 }
             }
         }
@@ -110,6 +147,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
+                this.Text = VersionLabel;
                 _product = new Hse240Product();
                 _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
@@ -127,7 +165,6 @@ namespace Essentium3D.AgitoHMI
                 T0CalType.DataSource = calTypes.Clone();
                 T1CalType.DataSource = calTypes.Clone();
 
-                this.Text = VersionLabel;
                 InitializeScreen();
             }
             catch (Exception ex)
@@ -144,7 +181,7 @@ namespace Essentium3D.AgitoHMI
         {
             // JJF -- Disable door control until UAT
             checkBoxDoor.Enabled = false;
-            
+
             //var door = _product.HaradwareDevices.Single<BuildVolumeDoor>();
 
             //if (door.State != Support.Enumerations.DoorState.Unknown)
@@ -240,6 +277,13 @@ namespace Essentium3D.AgitoHMI
             cbMaterial2.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.TWO];
             cbMaterial3.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.THREE];
             cbMaterial4.SelectedItem = _product.AutoFilamentFeederSettings.FeederMaterials[(int)Feeder.FOUR];
+
+            udBuildVolumeH1Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+            udBuildVolumeH2Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+            udBuildVolumeH3Offset.Value = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+            udBuildVolumeTempScaler.Value = (decimal)_product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+            _product.SendMessagetoClearCore(((int)Feeder.ONE).ToString());
 
             EnabelGrinderCntrls(true);
         }
@@ -970,7 +1014,7 @@ namespace Essentium3D.AgitoHMI
                 }
             }
         }
-        
+
         private void updateStatusBar(object sender, ProgressChangedEventArgs e)
         {
             try
@@ -991,19 +1035,34 @@ namespace Essentium3D.AgitoHMI
                 if (DebugConsole.Text.Length != sbText.Length)
                 {
                     var diff = sbText.Substring(DebugConsole.Text.Length);
-
-                    if (DebugConsole.Lines.Count() > 700)
-                    {
-                        var file = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{SessionID}.txt";
-
-                        File.AppendAllLines(file, DebugConsole.Lines);
-
-                        DebugConsole.Clear();
-                    }
+                    var lines = DebugConsole.Lines.Count();
 
                     DebugConsole.AppendText(diff);
                     DebugConsole.SelectionStart = DebugConsole.Text.Length;
                     DebugConsole.ScrollToCaret();
+
+                    if (lines >= 1000)
+                    {
+                        _lineCounter += lines;
+
+                        if (_lineCounter >= 10000)
+                        {
+                            // After a certain number of lines, the file system
+                            // will struggle to open the file due to size.
+
+                            _lineCounter = 0;
+                            _fileCounter++;
+                        }
+
+                        var file = $"{FilePaths.ESSENTIUM_FOLDER}{FilePaths.LOG_DATA_FOLDER}{nameof(AgitoTestFormHse240)}-{SessionID}-{_fileCounter}.txt";
+                        var compressed = DebugConsole.Lines.Where(t => t != Environment.NewLine && t != null && t != @"\n");
+
+                        File.AppendAllLines(file, compressed);
+
+                        DebugConsole.Clear();
+
+                        _stringBuilder.Clear();
+                    }
                 }
 
                 if (_product?.ToolHeads?.Count >= 2 && _product.IsConnected)
@@ -1081,6 +1140,8 @@ namespace Essentium3D.AgitoHMI
                     // CheckTopoState();
                     //ReadClearCoreMsg();
 
+                    //var fan = _product.HaradwareDevices.Single<PwmBlower1>();
+                    //buildVolumeFanUpDown.Value = (decimal)fan.DutyCycle;
                     _product.ControlHeatbreakFan(statusT0.HTemperature.Value, statusT1.HTemperature.Value);
                 }
             }
@@ -1502,7 +1563,7 @@ namespace Essentium3D.AgitoHMI
                 bool comtSuccessful = false;
                 await Task.Run(() =>
                 {
-                    comtSuccessful =  _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
+                    comtSuccessful = _product.CommutateMainAxes(ComtMode.JUMP_TO_ZERO_PHASE);
                 });
 
                 if (comtSuccessful)
@@ -1906,59 +1967,57 @@ namespace Essentium3D.AgitoHMI
             heater.Setpoint = (double)udBedTempManual.Value;
         }
 
-        private void btnBVH1ManualSet_Click(object sender, EventArgs e)
+        private void btnBuildVolumeTempScaler_Click(object sender, EventArgs e)
         {
-            var heater = _product.HaradwareDevices.Single<OuterBedHeater>();
+            _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler = (double)udBuildVolumeTempScaler.Value;
+            _product.BuildVolumeHeaterSettings.Save();
 
-            if (udBVH1TempManual.Value < 10)
+            _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset = (int)udBuildVolumeH1Offset.Value;
+            _product.BuildVolumeHeaterSettings.Save();
+
+            _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset = (int)udBuildVolumeH2Offset.Value;
+            _product.BuildVolumeHeaterSettings.Save();
+
+            _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset = (int)udBuildVolumeH3Offset.Value;
+            _product.BuildVolumeHeaterSettings.Save();
+        }
+
+        private void btnBVTempManualSet_Click(object sender, EventArgs e)
+        {
+            var heater1 = _product.HaradwareDevices.Single<OuterBedHeater>();
+            var heater2 = _product.HaradwareDevices.Single<InfraredHeater1>();
+            var heater3 = _product.HaradwareDevices.Single<InfraredHeater2>();
+
+            double buildVolumeTempManual = (int)udBuildVolumeTempManual.Value * _product.BuildVolumeHeaterSettings.BuildVolumeTempScaler;
+
+            if (udBuildVolumeTempManual.Value < 10)
             {
-                heater.Enable = false;
+                heater1.Enable = false;
+                heater2.Enable = false;
+                heater3.Enable = false;
+
+                heater1.Setpoint = buildVolumeTempManual;
+                heater2.Setpoint = buildVolumeTempManual;
+                heater3.Setpoint = buildVolumeTempManual;
             }
             else
             {
-                heater.Enable = true;
+                heater1.Enable = true;
+                heater2.Enable = true;
+                heater3.Enable = true;
 
-                _product.SetBuildVolumeBlowerFans(50);
+                int offset_H1 = _product.BuildVolumeHeaterSettings.BuildVolumeH1Offset;
+                int offset_H2 = _product.BuildVolumeHeaterSettings.BuildVolumeH2Offset;
+                int offset_H3 = _product.BuildVolumeHeaterSettings.BuildVolumeH3Offset;
+
+                heater1.Setpoint = buildVolumeTempManual + offset_H1;
+                heater2.Setpoint = buildVolumeTempManual + offset_H2;
+                heater3.Setpoint = buildVolumeTempManual + offset_H3;
             }
 
-            heater.Setpoint = (double)udBVH1TempManual.Value;
+            _product.SetBuildVolumeBlowerFans(60);
         }
 
-        private void btnBVH2ManualSet_Click(object sender, EventArgs e)
-        {
-            var heater = _product.HaradwareDevices.Single<InfraredHeater1>();
-
-            if (udBVH2TempManual.Value < 10)
-            {
-                heater.Enable = false;
-            }
-            else
-            {
-                heater.Enable = true;
-
-                _product.SetBuildVolumeBlowerFans(50);
-            }
-
-            heater.Setpoint = (double)udBVH2TempManual.Value;
-        }
-
-        private void btnBVH3ManualSet_Click(object sender, EventArgs e)
-        {
-            var heater = _product.HaradwareDevices.Single<InfraredHeater2>();
-
-            if (udBVH3TempManual.Value < 10)
-            {
-                heater.Enable = false;
-            }
-            else
-            {
-                heater.Enable = true;
-
-                _product.SetBuildVolumeBlowerFans(50);
-            }
-
-            heater.Setpoint = (double)udBVH3TempManual.Value;
-        }
 
         private void checkBoxDoor_CheckedChanged(object sender, EventArgs e)
         {
@@ -1968,5 +2027,7 @@ namespace Essentium3D.AgitoHMI
 
             door.State = state ? Support.Enumerations.DoorState.Open : Support.Enumerations.DoorState.Closed;
         }
+
+
     }
 }

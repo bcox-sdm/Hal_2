@@ -365,9 +365,9 @@
             Initiate a wipe motion on the current toolhead
             </summary>
         </member>
-        <member name="M:Essentium3D.Agito.StateMachine.StatesConfiguration.RunningStateConfiguration.DEPRICATED_PrintIOBoardMCodeHandling">
+        <member name="M:Essentium3D.Agito.StateMachine.StatesConfiguration.RunningStateConfiguration.PrintIOBoardMCodeHandling">
             <summary>
-            This is now handled in the HAL. Should be able to DELETE.
+            Dont need this for the 240, if we dont need it for 280 we can get rid of it and all references to PeripheralMcodeRegisters
             </summary>
         </member>
     </members>

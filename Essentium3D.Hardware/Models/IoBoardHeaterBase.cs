@@ -56,6 +56,8 @@ namespace Essentium3D.Hardware.Models
 
         protected override void SetSetpoint(double targetTemperature)
         {
+            targetTemperature = targetTemperature < 0? 0 : targetTemperature;
+
             _device.SetHeaterSetpoint(_channel, (ushort)targetTemperature);
         }
 
