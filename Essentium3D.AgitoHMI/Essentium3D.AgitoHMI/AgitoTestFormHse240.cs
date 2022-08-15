@@ -97,8 +97,43 @@ namespace Essentium3D.AgitoHMI
                 }
                 else
                 {
-                    var ver = Assembly.GetExecutingAssembly().GetName().Version;
-                    return string.Format("{4}, Version: {0}.{1}.{2}.{3}", ver.Major, ver.Minor, ver.Build, ver.Revision, Assembly.GetEntryAssembly().GetName().Name);
+                    //Based on https://stackoverflow.com/questions/48421697/get-name-of-branch-into-code
+                    try
+                    {
+                        ProcessStartInfo startInfo = new ProcessStartInfo("git.exe");
+
+                        startInfo.UseShellExecute = false;
+                        startInfo.WorkingDirectory = ".\\";
+                        startInfo.RedirectStandardInput = true;
+                        startInfo.RedirectStandardOutput = true;
+                        startInfo.Arguments = "rev-parse --abbrev-ref HEAD";
+
+                        Process process = new Process();
+                        process.StartInfo = startInfo;
+                        process.Start();
+
+                        string branchname = process.StandardOutput.ReadLine();
+
+
+                        startInfo.Arguments = "rev-parse --short HEAD";
+                        process.StartInfo = startInfo;
+                        process.Start();
+
+                        string commit = process.StandardOutput.ReadLine();
+
+                        startInfo.Arguments = $"show -s --format=%ci {commit}";
+                        process.StartInfo = startInfo;
+                        process.Start();
+
+                        string date = process.StandardOutput.ReadLine();
+
+                        return string.Format("{3}, Branch: {0}, Commit: {1}, Date: {2}", branchname, commit, date, Assembly.GetEntryAssembly().GetName().Name);
+
+                    }
+                    catch (Exception)
+                    {
+                        return $"{Assembly.GetEntryAssembly().GetName().Name}, Version: 0.0.0.0";
+                    }
                 }
             }
         }
@@ -112,6 +147,7 @@ namespace Essentium3D.AgitoHMI
 
             try
             {
+                this.Text = VersionLabel;
                 _product = new Hse240Product();
                 _product.NonCriticalEvent += HAL_EventHandler_NonCriticalEvent;
                 _product.CriticalEvent += HAL_EventHandler_CriticalEvent;
@@ -129,7 +165,6 @@ namespace Essentium3D.AgitoHMI
                 T0CalType.DataSource = calTypes.Clone();
                 T1CalType.DataSource = calTypes.Clone();
 
-                this.Text = VersionLabel;
                 InitializeScreen();
             }
             catch (Exception ex)
