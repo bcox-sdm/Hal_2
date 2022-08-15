@@ -257,8 +257,6 @@ namespace Essentium3D.Hse240.Models
 
             // ----------- Peripheral Mcode register dictionary -----------// 
             PeripheralMCode.Add(107, M107);
-            PeripheralMCode.Add(143, M143);
-            PeripheralMCode.Add(193, M193);
         }
 
         public override void CreateToolHead()
