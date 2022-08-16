@@ -122,8 +122,6 @@ namespace Essentium3D.Hse240.Models
 
         public int FeedrateOverride { get { return Controller101.CNCA.Percents; } set { Controller101.CNCA.Percents = value; } }
 
-        public override bool IsPrintPaused { get => Messenger101.GetRegister<bool>(Registers240.Controller101.PRINT_PAUSED); set => Messenger101.SetRegister(Registers240.Controller101.PRINT_PAUSED, value); }
-
         public string ClearCoreMessage => GetClearCoreMessage();
 
         public CalibrationSettings CalibrationSettings { get; set; }
@@ -259,24 +257,6 @@ namespace Essentium3D.Hse240.Models
 
             // ----------- Peripheral Mcode register dictionary -----------// 
             PeripheralMCode.Add(107, M107);
-
-            #region DEPRICATED Delete this
-            // Create the class structures to store registers
-            PeripheralRegister M140Reg = new PeripheralRegister();
-            PeripheralRegister M141Reg = new PeripheralRegister();
-            PeripheralRegister M142Reg = new PeripheralRegister();
-            PeripheralRegister M190Reg = new PeripheralRegister();
-            PeripheralRegister M191Reg = new PeripheralRegister();
-            PeripheralRegister M192Reg = new PeripheralRegister();
-
-            // Add registers to dictionary
-            PeripheralMcodeRegisters.Add(140, M140Reg);
-            PeripheralMcodeRegisters.Add(141, M141Reg);
-            PeripheralMcodeRegisters.Add(142, M142Reg);
-            PeripheralMcodeRegisters.Add(190, M190Reg);
-            PeripheralMcodeRegisters.Add(191, M191Reg);
-            PeripheralMcodeRegisters.Add(192, M192Reg);
-            #endregion
         }
 
         public override void CreateToolHead()
@@ -410,7 +390,7 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -465,7 +445,7 @@ namespace Essentium3D.Hse240.Models
             // Send flag to User Programs to start the touch routine probe
             Logger.WriteLine($"Starting Touch Routine at ({startXY[0]},{startXY[1]})");
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
 
@@ -493,13 +473,6 @@ namespace Essentium3D.Hse240.Models
             return Zsample;
         }
 
-        public double GetTouchSample(int toolHead = -1)
-        {
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString()));// + currentToolhead.TriggerDistance;
-        }
-
         public void StartCalibrationTouchRoutine()
         {
             Logger.WriteLine($"Starting Cal Touch Routine");
@@ -508,7 +481,7 @@ namespace Essentium3D.Hse240.Models
 
             Z0.Enable();
             Controller101.SetRegister(Registers240.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister(Registers240.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister(Registers240.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -2271,7 +2244,7 @@ namespace Essentium3D.Hse240.Models
 
         #region Segments
 
-        public void StartCNC()
+        public override void StartCNC()
         {
             SetToolhead(_currentToolhead.ID, ToolheadMode.PRINT_MODE);
             IsPrintPaused = false;
@@ -2296,7 +2269,7 @@ namespace Essentium3D.Hse240.Models
             Controller101.CNCA.Start();
         }
 
-        public void RestartCNC()
+        public override void RestartCNC()
         {
             PopPrintState();
             PauseCNC();
@@ -2323,104 +2296,6 @@ namespace Essentium3D.Hse240.Models
             var settings = ToolheadT1Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_1}");
 
             _toolHeads[1].Offsets = settings.Offsets;
-        }
-
-        public void AbortCNC()
-        {
-            Controller101.CNCA.Abort();
-        }
-
-        public void StopCNC()
-        {
-            Controller101.CNCA.StopCNC();
-        }
-
-        public void PauseCNC()
-        {
-            Controller101.CNCA.Pause();
-        }
-
-        public void ResumeCNC()
-        {
-            Controller101.CNCA.Unpause();
-        }
-
-        public void DoStepCNC()
-        {
-            Controller101.CNCA.DoStep();
-        }
-
-        public bool FillBuffer(int initialLoadCount = 0)
-        {
-            if (_gcodeSegmentStreamer.SegmentAvailable())
-            {
-                try
-                {
-                    int counter = 0;
-                    //TODO: Move Constants to AgitoParameters
-                    List<CNCSegment> subSegments = new List<CNCSegment>();
-                    int freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                    int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                    int initialFreeMemory = initialLoadCount > 0 ? freeMemory : 0;
-
-                    while (freeMemory > initialFreeMemory - initialLoadCount + nextMemory && _gcodeSegmentStreamer.SegmentAvailable())
-                    {
-                        if (IsAborted || IsPrintPaused)
-                            break;
-                        int usedMemory = 0;
-                        while (usedMemory < freeMemory - nextMemory &&
-                               usedMemory + nextMemory < AuxiliaryConstants.BULK_MESSAGE_LIMIT &&
-                               _gcodeSegmentStreamer.SegmentAvailable())
-                        {
-                            CNCSegment seg = _gcodeSegmentStreamer.GetSegment();
-                            subSegments.Add(seg);
-                            usedMemory += seg.Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                            if (_gcodeSegmentStreamer.SegmentAvailable())
-                                nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
-                                             AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                        }
-
-                        if (subSegments.Count > 0)
-                        {
-                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
-                            subSegments.Clear();
-                        }
-
-                        if (_gcodeSegmentStreamer.SegmentAvailable())
-                            nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
-                                         AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
-                        freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                        if (counter++ > 100)
-                        {
-                            counter = 0;
-                            Logger.WriteLine(
-                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
-                        }
-                        Thread.Sleep(1);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteLine($"Error downloading segments: \n{ex.Message}");
-                }
-            }
-
-            return _gcodeSegmentStreamer.SegmentAvailable();
-        }
-
-        public void PushPrintState()
-        {
-            // Save toolhead position
-            foreach (AgitoToolheadBase t in _toolHeads)
-            {
-                _axesPrintPositions.Enqueue(t.X.Position);
-                _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
-                t.Extruder.PushRegisters();
-            }
-
-            // Save bed position
-            _axesPrintPositions.Enqueue(Z0.Position);
         }
 
         public void PopPrintState()
@@ -2458,9 +2333,11 @@ namespace Essentium3D.Hse240.Models
 
 
 
+        /// <summary>
+        /// Create status
+        /// </summary>
         public override void CreateStatus()
         {
-
             base.CreateStatus();
 
             // Add all product specific Status
@@ -2474,7 +2351,6 @@ namespace Essentium3D.Hse240.Models
 
             _statusMonitor.UpdateBulkMessage();
             _alarmsMonitor.UpdateBulkMessage();
-
         }
         
         protected override void CheckPeripheralMcodeStatus()
@@ -2819,15 +2695,6 @@ namespace Essentium3D.Hse240.Models
             return IsHomeSuccessful;
         }
 
-        public string ReportPrintProgress()
-        {
-            return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
-                   $"Last PrintReady Segment {CNCStatus.LastInBufferId.RawValue} :: " +
-                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
-                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
-                   $"Total Gcode {_gcodeTotal}";
-        }
-
         public override void SetHomePositions()
         {
             //Reload MachineParameters in case ABL was performed already
@@ -2912,7 +2779,7 @@ namespace Essentium3D.Hse240.Models
             return sb.ToString();
         }
 
-        public void StartDataBack()
+        public override void StartDataLogging()
         {
             // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
             ConfigureLogger(Controller101);
@@ -2942,12 +2809,12 @@ namespace Essentium3D.Hse240.Models
 
         }
 
-        public void StopDataBack()
+        public override void StopDataLogging()
         {
             Controller101.DataLogger.StopUploadTimer();
         }
 
-        public void OpenDataBack()
+        public void OpenLatestDataLog()
         {
             Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
         }

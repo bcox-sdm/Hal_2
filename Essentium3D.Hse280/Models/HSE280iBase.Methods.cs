@@ -716,34 +716,7 @@ namespace Essentium3D.Hse280.Models
         }
         */
 
-        /// <summary>
-        /// Starts Timer that refresh machine data
-        /// </summary>
-        /// <param name="refreshRate"> In milliseconds </param>
-        public void StartRefreshData(int refreshRate = 0)
-        {
-            _statusMonitor.Start();
-            _alarmsMonitor.Start();
-        }
 
-        /// <summary>
-        /// Stop Timer that refresh machine data
-        /// </summary>
-        public void StopRefreshData()
-        {
-            _statusMonitor.Stop();
-            _alarmsMonitor.Stop();
-        }
-
-
-        public string ReportPrintProgress()
-        {
-            return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
-                   $"Last Loaded Segment {CNCStatus.LastInBufferId.RawValue} :: " +
-                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
-                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
-                   $"Total Gcode {_gcodeTotal}";
-        }
 
         public string ReportExtruderRegisters(int extruderId = 0)
         {
@@ -772,36 +745,18 @@ namespace Essentium3D.Hse280.Models
         {
             _currentToolhead.Heater.Enable();
         }
-
-        public void ResetControllerPrograms()
+        public override bool ResetControllerPrograms()
         {
-            foreach (Controller cntr in Controllers)
-            {
-                cntr.UPManager.HaltAll();
-                cntr.UPManager.ResetAll();
-                cntr.UPManager.RunMainTask();
-            }
-            Task task = Task.Run(() =>
-            {
-                while (Controllers.Any(c => c.UPManager.ProgStat[1] == Essentium3D.Agito.Domain.ThreadState.Halted))
-                {
-                    Thread.Sleep(500);
-                }
-            });
-            if (task.Wait(TimeSpan.FromMilliseconds((EventSettings as EventSettings).TimeOut_ResetPrograms)))
+            bool succeseful = base.ResetControllerPrograms();
+
+            if (succeseful)
             {
                 SafeToolHeadDistance = (CncSettings as CncSettings).ToolHeadSafeDistance;
                 EnableDynamicJogLimits = true;
-                return;
-            }
-            else
-            {
-                OnCriticalErrorEvent(new HseEventArgs(Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
-                return;
             }
 
+            return succeseful;
         }
-
         public override void StartDataLogging()
         {
             ConfigureLogger(Controller101, isMainCNC: true);
@@ -847,14 +802,10 @@ namespace Essentium3D.Hse280.Models
 
         public override void StopDataLogging()
         {
-            Controller101.DataLogger.StopUploadTimer();
+            base.StopDataLogging();
             Controller103.DataLogger.StopUploadTimer();
         }
 
-        public override void OpenLatestDataLog()
-        {
-            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
-        }
 
         private void ConfigureLogger(Controller controller, bool isMainCNC = false)
         {

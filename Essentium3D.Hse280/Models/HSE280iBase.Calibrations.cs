@@ -90,16 +90,9 @@ namespace Essentium3D.Hse280.Models
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(registers.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
             Thread.Sleep(100); //Wait for subroutine to process
-        }
-
-        public double GetTouchSample(int toolHead = -1)
-        {
-
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
         }
 
         public void StartCalibrationTouchRoutine()
@@ -117,7 +110,7 @@ namespace Essentium3D.Hse280.Models
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
             Controller101.SetRegister<int>(registers.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<int>(registers.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister<bool>(registers.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }

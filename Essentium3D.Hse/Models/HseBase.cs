@@ -1,4 +1,5 @@
 ﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Core.Segments;
 using Essentium3D.Agito.Domain;
 using Essentium3D.Agito.Domain.Utilities;
 using Essentium3D.Hse.Enumerations;
@@ -6,9 +7,11 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Hse.Settings;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Essentium3D.Hse.Models
 {
@@ -51,6 +54,7 @@ namespace Essentium3D.Hse.Models
         #region Properties
 
         public abstract string ConfigFilePath { get; }
+        public virtual bool IsPrintPaused { get; set; }
         public List<ITooleadAlarms> ToolHeadAlarmsList { get; } = new List<ITooleadAlarms>();
         public List<IControllerAlarm> ControllerAlarmList { get; } = new List<IControllerAlarm>();
         public EventSettingsCommon EventSettings { get; set; }
@@ -397,6 +401,182 @@ namespace Essentium3D.Hse.Models
             }
         }
 
+        public virtual void StartDataLogging()
+        {
+
+        }
+        public virtual void StopDataLogging()
+        {
+            Controller101.DataLogger.StopUploadTimer();
+        }
+        public virtual void OpenLatestDataLog()
+        {
+            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+        }
+        /// <summary>
+        /// Stop Timer that refresh machine data
+        /// </summary>
+        public virtual void StopRefreshData()
+        {
+            _statusMonitor.Stop();
+            _alarmsMonitor.Stop();
+        }
+        /// <summary>
+        /// Starts Timer that refresh machine data
+        /// </summary>
+        /// <param name="refreshRate"> In milliseconds </param>
+        public virtual void StartRefreshData(int refreshRate = 0)
+        {
+            _statusMonitor.Start();
+            _alarmsMonitor.Start();
+        }
+        public virtual void AbortCNC()
+        {
+            Controller101.CNCA.Abort();
+        }
+
+        public virtual void StopCNC()
+        {
+            Controller101.CNCA.StopCNC();
+        }
+
+        public virtual void PauseCNC()
+        {
+            Controller101.CNCA.Pause();
+        }
+
+        public virtual void ResumeCNC()
+        {
+            Controller101.CNCA.Unpause();
+        }
+
+        public virtual void DoStepCNC()
+        {
+            Controller101.CNCA.DoStep();
+        }
+        public abstract void StartCNC();
+        public abstract void RestartCNC();
+
+        /// <summary>
+        /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
+        /// </summary>
+        public virtual bool FillBuffer(int initialLoadCount = 0)
+        {
+            if (_gcodeSegmentStreamer.SegmentAvailable())
+            {
+                try
+                {
+                    int counter = 0;
+                    //TODO: Move Constants to AgitoParameters
+                    List<CNCSegment> subSegments = new List<CNCSegment>();
+                    int freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                    int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                    int initialFreeMemory = initialLoadCount > 0 ? freeMemory : 0;
+
+                    initialLoadCount = Math.Min(initialLoadCount, initialFreeMemory);
+
+                    while (freeMemory > (initialFreeMemory - initialLoadCount + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
+                    {
+                        if (IsAborted || IsPrintPaused)
+                            break;
+                        int usedMemory = 0;
+                        while (usedMemory < (freeMemory - nextMemory) &&
+                               ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
+                               _gcodeSegmentStreamer.SegmentAvailable())
+                        {
+                            CNCSegment seg = _gcodeSegmentStreamer.GetSegment();
+                            subSegments.Add(seg);
+                            usedMemory += seg.Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                            if (_gcodeSegmentStreamer.SegmentAvailable())
+                                nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
+                                             AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
+                        }
+
+                        if (subSegments.Count > 0)
+                        {
+                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
+                            subSegments.Clear();
+                        }
+
+                        if (_gcodeSegmentStreamer.SegmentAvailable())
+                            nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
+                                         AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
+                        freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
+                        if (counter++ > 100)
+                        {
+                            counter = 0;
+                            Logger.WriteLine(
+                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+                        }
+                        Thread.Sleep(5);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteLine($"Error downloading segments: \n{ex.Message}");
+                }
+            }
+
+            return _gcodeSegmentStreamer.SegmentAvailable();
+        }
+        public virtual string ReportPrintProgress()
+        {
+            return $"Printing Segment: {CNCStatus.InMotionId.RawValue} / " +
+                   $"Last Loaded Segment {CNCStatus.LastInBufferId.RawValue} :: " +
+                   $"Printing Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.InMotionId.RawValue)} / " +
+                   $"Last Load Gcode {_gcodeSegmentStreamer.SegmentToGcodeLine(CNCStatus.LastInBufferId.RawValue)} / " +
+                   $"Total Gcode {_gcodeTotal}";
+        }
+        public virtual void PushPrintState()
+        {
+            //Clear queue so we're the only print state saved
+            _axesPrintPositions.Clear();
+
+            // Save toolhead position
+            foreach (AgitoToolheadBase t in _toolHeads)
+            {
+                _axesPrintPositions.Enqueue(t.X.Position);
+                _axesPrintPositions.Enqueue(t.Y.Position);
+                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
+                t.Extruder.PushRegisters();
+                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
+            }
+
+            // Save bed position
+            _axesPrintPositions.Enqueue(Z0.Position);
+        }
+        public virtual double GetTouchSample(int toolHead = -1)
+        {
+            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            return Z0.ConvertToUserUnits(Controller101.GetRegister<int>(currentToolhead.Reg_TouchSample.ToString())) + currentToolhead.TriggerDistance;
+        }
+        public virtual bool ResetControllerPrograms()
+        {
+            bool succesful = false;
+
+            foreach (Controller cntr in Controllers)
+            {
+                cntr.UPManager.HaltAll();
+                cntr.UPManager.ResetAll();
+                cntr.UPManager.RunMainTask();
+            }
+            Task task = Task.Run(() =>
+            {
+                while (Controllers.Any(c => c.UPManager.ProgStat[1] == Essentium3D.Agito.Domain.ThreadState.Halted))
+                {
+                    Thread.Sleep(500);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds(EventSettings.TimeOut_ResetPrograms)))
+            {
+                return succesful = true;
+            }
+            else
+            {
+                OnCriticalErrorEvent(new HseEventArgs(Events.USER_PROGRAM_ERROR, "Reset Programs Timeout", "Timeout"));
+                return succesful = false;
+            }
+        }
         #endregion Public
 
         #region Protected

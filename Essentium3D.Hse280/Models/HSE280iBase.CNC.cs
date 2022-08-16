@@ -14,7 +14,7 @@ namespace Essentium3D.Hse280.Models
 {
     public partial class HSE280iBase
     {
-        public virtual void StartCNC()
+        public override void StartCNC()
         {
             IsPrintPaused = false;
             // File Conversion
@@ -37,7 +37,7 @@ namespace Essentium3D.Hse280.Models
             Controller101.CNCA.Unpause();
         }
 
-        public virtual void RestartCNC()
+        public override void RestartCNC()
         {
             PopPrintState();
             PauseCNC();
@@ -57,119 +57,32 @@ namespace Essentium3D.Hse280.Models
 
             Thread.Sleep(200);
 
-            UnPauseCNC();
+            ResumeCNC();
         }
 
-        public void StopCNC()
+        public override void StopCNC()
         {
             EnableDynamicJogLimits = true;
-            Controller101.CNCA.StopCNC();
+            base.StopCNC();
         }
 
-        public void AbortCNC()
+        public override void AbortCNC()
         {
             EnableDynamicJogLimits = true;
-            Controller101.CNCA.Abort();
+            base.AbortCNC();
         }
 
-        public void PauseCNC()
+        public override void PauseCNC()
         {
             EnableDynamicJogLimits = true;
-            Controller101.CNCA.Pause();
+            base.PauseCNC();
         }
 
-        public void UnPauseCNC()
+        public override void ResumeCNC()
         {
             EnableDynamicJogLimits = false;
-            Controller101.CNCA.Unpause();
-        }
-
-        public void DoStepCNC()
-        {
-            Controller101.CNCA.DoStep();
-        }
-
-        /// <summary>
-        /// Fills buffer at maximum. Returns true if there are missing Gcodes to send.
-        /// </summary>
-        public bool FillBuffer(int initialLoadCount = 0)
-        {
-            if (_gcodeSegmentStreamer.SegmentAvailable())
-            {
-                try
-                {
-                    int counter = 0;
-                    //TODO: Move Constants to AgitoParameters
-                    List<CNCSegment> subSegments = new List<CNCSegment>();
-                    int freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                    int nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count + +AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                    int initialFreeMemory = initialLoadCount > 0 ? freeMemory : 0;
-
-                    initialLoadCount = Math.Min(initialLoadCount, initialFreeMemory);
-
-                    while (freeMemory > (initialFreeMemory - initialLoadCount + nextMemory) && _gcodeSegmentStreamer.SegmentAvailable())
-                    {
-                        if (IsAborted || IsPrintPaused)
-                            break;
-                        int usedMemory = 0;
-                        while (usedMemory < (freeMemory - nextMemory) &&
-                               ((usedMemory + nextMemory) < AuxiliaryConstants.BULK_MESSAGE_LIMIT) &&
-                               _gcodeSegmentStreamer.SegmentAvailable())
-                        {
-                            CNCSegment seg = _gcodeSegmentStreamer.GetSegment();
-                            subSegments.Add(seg);
-                            usedMemory += seg.Parameters.Count + AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                            if (_gcodeSegmentStreamer.SegmentAvailable())
-                                nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
-                                             AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE;
-                        }
-
-                        if (subSegments.Count > 0)
-                        {
-                            Controller101.CNCA.PushMultipleSegments(subSegments, AgitoSettings.DisableBulkSegments);
-                            subSegments.Clear();
-                        }
-
-                        if (_gcodeSegmentStreamer.SegmentAvailable())
-                            nextMemory = _gcodeSegmentStreamer.PeekBuffer().Parameters.Count +
-                                         AuxiliaryConstants.SEGMENT_OVERHEAD_SIZE; //Segment_ID + Type + Parameters + Segment_ID
-                        freeMemory = Controller101.CNCA.FreeSpace - AuxiliaryConstants.CNC_BUFFER_THRESHOLD;
-                        if (counter++ > 100)
-                        {
-                            counter = 0;
-                            Logger.WriteLine(
-                                $"Buffer Free Memory: {freeMemory}, Remaining GCode Lines:{_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
-                        }
-                        Thread.Sleep(5);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteLine($"Error downloading segments: \n{ex.Message}");
-                }
-            }
-
-            return _gcodeSegmentStreamer.SegmentAvailable();
-        }
-
-        public void PushPrintState()
-        {
-            //Clear queue so we're the only print state saved
-            _axesPrintPositions.Clear();
-
-            // Save toolhead position
-            foreach (AgitoToolheadBase t in _toolHeads)
-            {
-                _axesPrintPositions.Enqueue(t.X.Position);
-                _axesPrintPositions.Enqueue(t.Y.Position);
-                _axesPrintPositions.Enqueue(GetHeaterSetPoint(t.GetId()));
-                t.Extruder.PushRegisters();
-                Logger.WriteLine($"Saved {t.ID}: X{t.X.Position} Y{t.Y.Position} Z{Z0.Position} H{GetHeaterSetPoint((int)t.ID)}");
-            }
-
-            // Save bed position
-            _axesPrintPositions.Enqueue(Z0.Position);
-        }
+            base.ResumeCNC();
+        }  
 
         public void PopPrintState()
         {

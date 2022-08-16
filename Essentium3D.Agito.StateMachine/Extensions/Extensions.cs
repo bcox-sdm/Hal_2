@@ -73,7 +73,7 @@ namespace Essentium3D.Agito.StateMachine.Extensions
         {
             if (hseBase.IsHse280())
             {
-                (hseBase as IHse280).IsPrintPaused = paused;
+                (hseBase).IsPrintPaused = paused;
             }
             else // TODO: 240 version
             {

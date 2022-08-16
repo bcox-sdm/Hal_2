@@ -616,7 +616,7 @@ namespace Essentium3D.AgitoHMI
                 Task.Run(() =>
                 {
                     if (cbAutoStartStop.Checked)
-                        _product.StartDataBack();
+                        _product.StartDataLogging();
 
                     string runoutMsg = "";
                     bool swapingFilament = false;
@@ -665,7 +665,7 @@ namespace Essentium3D.AgitoHMI
                             {
                                 Logger.WriteLine($"Caught Exception in Print Loop: {ex} {ex.StackTrace} {ex.InnerException}");
                                 if (cbAutoStartStop.Checked)
-                                    _product.StopDataBack();
+                                    _product.StopDataLogging();
                             }
                         }
 
@@ -677,15 +677,15 @@ namespace Essentium3D.AgitoHMI
                             if (!isSwapSuccessful)
                             {
                                 if (cbAutoStartStop.Checked)
-                                    _product.StopDataBack();
-
+                                    _product.StopDataLogging();
+                                
                                 _product.AbortAll();
                             }
                         }
                         else // Put things in here that need to happen on exiting a print.
                         {
                             if (cbAutoStartStop.Checked)
-                                _product.StopDataBack();
+                                _product.StopDataLogging();
 
                             _product.ShutOffPartBlowerFans();
                             break;
@@ -960,11 +960,11 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnStartDataBack_Click(object sender, EventArgs e)
+        private void btnStartDataLogging_Click(object sender, EventArgs e)
         {
             try
             {
-                _product.StartDataBack();
+                _product.StartDataLogging();
                 Logger.WriteLine("Data Back Started");
             }
             catch (Exception ex)
@@ -973,11 +973,11 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnStopDataBack_Click(object sender, EventArgs e)
+        private void btnStopDataLogging_Click(object sender, EventArgs e)
         {
             try
             {
-                _product.StopDataBack();
+                _product.StopDataLogging();
                 Logger.WriteLine("Data Back Stopped");
             }
             catch (Exception ex)
@@ -986,11 +986,11 @@ namespace Essentium3D.AgitoHMI
             }
         }
 
-        private void btnOpenDataBack_Click(object sender, EventArgs e)
+        private void btnOpenLatestDataLog_Click(object sender, EventArgs e)
         {
             try
             {
-                _product.OpenDataBack();
+                _product.OpenLatestDataLog();
             }
             catch (Exception ex)
             {

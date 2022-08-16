@@ -8,7 +8,8 @@ namespace Essentium3D.Hse.Settings
     public class EventSettingsCommon : HseSerializableSettings<EventSettingsCommon>
     {
         public virtual int EventRefreshPeriod { get; set; } = 100;
-
         public virtual bool EnableVersionCheck { get; set; } = true;
+        public virtual double TimeOut_ResetPrograms { get; set; } = 8000;
+
     }
 }

@@ -160,9 +160,9 @@
             this.btnConnectAxes = new System.Windows.Forms.Button();
             this.btnCommutateAxes = new System.Windows.Forms.Button();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
-            this.btnStartDataBack = new System.Windows.Forms.Button();
-            this.btnStopDataBack = new System.Windows.Forms.Button();
-            this.btnOpenDataBack = new System.Windows.Forms.Button();
+            this.btnStartDataLogging = new System.Windows.Forms.Button();
+            this.btnStopDataLogging = new System.Windows.Forms.Button();
+            this.btnOpenLatestDataLog = new System.Windows.Forms.Button();
             this.cbAutoStartStop = new System.Windows.Forms.CheckBox();
             this.groupBox6 = new System.Windows.Forms.GroupBox();
             this.label9 = new System.Windows.Forms.Label();
@@ -1622,35 +1622,35 @@
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Utilities";
             // 
-            // btnStartDataBack
+            // btnStartDataLogging
             // 
-            this.btnStartDataBack.Location = new System.Drawing.Point(41, 18);
-            this.btnStartDataBack.Name = "btnStartDataBack";
-            this.btnStartDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnStartDataBack.TabIndex = 51;
-            this.btnStartDataBack.Text = "StartDataLogging";
-            this.btnStartDataBack.UseVisualStyleBackColor = true;
-            this.btnStartDataBack.Click += new System.EventHandler(this.btnStartDataBack_Click);
+            this.btnStartDataLogging.Location = new System.Drawing.Point(41, 18);
+            this.btnStartDataLogging.Name = "btnStartDataLogging";
+            this.btnStartDataLogging.Size = new System.Drawing.Size(95, 23);
+            this.btnStartDataLogging.TabIndex = 51;
+            this.btnStartDataLogging.Text = "StartDataLogging";
+            this.btnStartDataLogging.UseVisualStyleBackColor = true;
+            this.btnStartDataLogging.Click += new System.EventHandler(this.btnStartDataLogging_Click);
             // 
-            // btnStopDataBack
+            // btnStopDataLogging
             // 
-            this.btnStopDataBack.Location = new System.Drawing.Point(41, 47);
-            this.btnStopDataBack.Name = "btnStopDataBack";
-            this.btnStopDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnStopDataBack.TabIndex = 52;
-            this.btnStopDataBack.Text = "StopDataLogging";
-            this.btnStopDataBack.UseVisualStyleBackColor = true;
-            this.btnStopDataBack.Click += new System.EventHandler(this.btnStopDataBack_Click);
+            this.btnStopDataLogging.Location = new System.Drawing.Point(41, 47);
+            this.btnStopDataLogging.Name = "btnStopDataLogging";
+            this.btnStopDataLogging.Size = new System.Drawing.Size(95, 23);
+            this.btnStopDataLogging.TabIndex = 52;
+            this.btnStopDataLogging.Text = "StopDataLogging";
+            this.btnStopDataLogging.UseVisualStyleBackColor = true;
+            this.btnStopDataLogging.Click += new System.EventHandler(this.btnStopDataLogging_Click);
             // 
-            // btnOpenDataBack
+            // btnOpenLatestDataLog
             // 
-            this.btnOpenDataBack.Location = new System.Drawing.Point(41, 76);
-            this.btnOpenDataBack.Name = "btnOpenDataBack";
-            this.btnOpenDataBack.Size = new System.Drawing.Size(95, 23);
-            this.btnOpenDataBack.TabIndex = 53;
-            this.btnOpenDataBack.Text = "OpenLatestDataLog";
-            this.btnOpenDataBack.UseVisualStyleBackColor = true;
-            this.btnOpenDataBack.Click += new System.EventHandler(this.btnOpenDataBack_Click);
+            this.btnOpenLatestDataLog.Location = new System.Drawing.Point(41, 76);
+            this.btnOpenLatestDataLog.Name = "btnOpenLatestDataLog";
+            this.btnOpenLatestDataLog.Size = new System.Drawing.Size(95, 23);
+            this.btnOpenLatestDataLog.TabIndex = 53;
+            this.btnOpenLatestDataLog.Text = "OpenLatestDataLog";
+            this.btnOpenLatestDataLog.UseVisualStyleBackColor = true;
+            this.btnOpenLatestDataLog.Click += new System.EventHandler(this.btnOpenLatestDataLog_Click);
             // 
             // cbAutoStartStop
             // 
@@ -1667,9 +1667,9 @@
             // groupBox6
             // 
             this.groupBox6.Controls.Add(this.cbAutoStartStop);
-            this.groupBox6.Controls.Add(this.btnOpenDataBack);
-            this.groupBox6.Controls.Add(this.btnStopDataBack);
-            this.groupBox6.Controls.Add(this.btnStartDataBack);
+            this.groupBox6.Controls.Add(this.btnOpenLatestDataLog);
+            this.groupBox6.Controls.Add(this.btnStopDataLogging);
+            this.groupBox6.Controls.Add(this.btnStartDataLogging);
             this.groupBox6.Location = new System.Drawing.Point(1154, 3);
             this.groupBox6.Name = "groupBox6";
             this.groupBox6.Size = new System.Drawing.Size(173, 130);
@@ -2978,9 +2978,9 @@
         private System.Windows.Forms.Label lblRetract;
         private System.Windows.Forms.GroupBox groupBox6;
         private System.Windows.Forms.CheckBox cbAutoStartStop;
-        private System.Windows.Forms.Button btnOpenDataBack;
-        private System.Windows.Forms.Button btnStopDataBack;
-        private System.Windows.Forms.Button btnStartDataBack;
+        private System.Windows.Forms.Button btnOpenLatestDataLog;
+        private System.Windows.Forms.Button btnStopDataLogging;
+        private System.Windows.Forms.Button btnStartDataLogging;
         private System.Windows.Forms.Button btnRetract;
         private System.Windows.Forms.GroupBox groupBox5;
         private System.Windows.Forms.Button btnCommutateAxes;

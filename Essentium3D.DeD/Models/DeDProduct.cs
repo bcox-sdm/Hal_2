@@ -1,0 +1,1489 @@
+﻿using Essentium3D.Agito.Core;
+using Essentium3D.Agito.Domain;
+using Essentium3D.Agito.Domain.Utilities;
+using Essentium3D.DeD.Settings;
+using Essentium3D.Hse.Models;
+using Essentium3D.Hse.Settings;
+using Essentium3D.Hse.Enumerations;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using MathNet.Numerics.LinearAlgebra.Double;
+using Essentium3D.ModelLibrary.Printer.Client;
+using Essentium3D.ModelLibrary;
+using System.Numerics;
+using Essentium3D.Algorithms.BedLeveling;
+using Newtonsoft.Json;
+using System.Threading;
+using System.IO;
+using Essentium3D.Hse.Interfaces;
+using Essentium3D.Support.Enumerations;
+using Essentium3D.Support.Models;
+using Essentium3D.DeD.Data;
+using Essentium3D.Hardware;
+using Essentium3D.Hardware.Enums;
+
+namespace Essentium3D.DeD.Models
+{
+    public class DeDProduct : DeDProductBase, IAgitoProduct
+    {
+        #region Members
+        private string _logDataFilePath = $"{HseFilePathCommon.ESSENTIUM_FOLDER}{HseFilePathCommon.LOG_DATA_FOLDER}";
+        private readonly string _axisFilePath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.AGITO_FOLDER}{HseFilePathCommon.AXES_FOLDER}";
+        private readonly string _featuresPath = $"{HseFilePathCommon.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{HseFilePathCommon.FEATURES_FOLDER}";
+
+        #endregion
+
+        #region Properties
+        public bool IsABLActive { get; protected set; }
+        public FileWatcherList<Iteration> ABLIterations { get; set; } = new FileWatcherList<Iteration>();
+        public FileWatcherList<GoToPoint> ABLPoints { get; set; } = new FileWatcherList<GoToPoint>();
+        public BedLevelPointSettings BedLevelPoints { get; set; }
+        public int ABLIndex { get; set; }
+        public override HardwareCollection HaradwareDevices { get; } = DataManager.Instance.Peripherals;
+        public double ABLLastSample { get; set; }
+
+        #region FOR PRODUCTS WITH SYNC BED 
+
+        public SyncBedSettings SyncBedParameters { get; set; }
+
+        /// <summary>
+        /// Bed Axes
+        /// </summary>
+        protected Axis Z2 { get; set; }
+
+        /// <summary>
+        /// Bed Axes
+        /// </summary>
+        protected Axis Z3 { get; set; }
+
+        /// <summary>
+        /// Synchronized Z axes: Z2, Z3
+        /// </summary>
+        internal List<Axis> SynchronizedAxes { get; set; }
+
+        #endregion FOR PRODUCTS WITH SYNC BED 
+        #endregion
+
+        #region Events
+        public event EventHandler<double> RaiseCalibrationProgressUpdate;
+
+        #endregion Events
+
+        #region Constructor
+        public DeDProduct()
+        {
+            _statusSettings = StatusSettings.Load($"{ConfigFilePath}{FileNames.STATUS_PARAMS}");
+            _eventSettingsCommon = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}");
+            MinFirmwareVersion = Versions.MinFw;
+            MinUserProgramVersion = Versions.MinUp;
+            Build();
+
+        }
+        #endregion Constructor
+
+        #region Build
+        public override void CreateParameters()
+        {
+            AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
+            BedMapResults = BedMapResultSettings.Load($"{_featuresPath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
+            BedMapSettings = Settings.BedMapSettings.Load($"{_featuresPath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
+            EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
+            UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
+            BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
+            CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
+            CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
+            SyncBedParameters = SyncBedSettings.Load(($"{_featuresPath}{FileNames.SYNC_BED_PARAMS}")).Backup().Save();
+            BedLevelPoints = BedLevelPointSettings.Load((($"{_featuresPath}{FileNames.BED_LEVEL_POINTS}"))).Backup().Save();
+        }
+        public override void CreateCommunicationPorts()
+        {
+            Messenger101 = MessagingFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.MESSENGER_101}");
+            Messenger101.MessageErrorEvent -= Messenger101_MessageErrorEvent;
+            Messenger101.MessageErrorEvent += Messenger101_MessageErrorEvent;
+
+            _messengers = new List<Messenger> { Messenger101 };
+        }
+
+        public override void CreateAxes()
+        {
+            X0 = new AgitoMainAxis(Settings.X0.Load($"{_axisFilePath}{FileNames.X}").Backup().Save().Cast(), Messenger101);
+            Y0 = new AgitoMainAxis(Settings.Y0.Load($"{_axisFilePath}{FileNames.Y}").Backup().Save().Cast(), Messenger101);
+            Z0 = new AgitoMainAxis(Z1.Load($"{_axisFilePath}{FileNames.Z}").Backup().Save().Cast(), Messenger101);
+            Z2 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z2}", Messenger101); //Z2 xml configuration file
+            Z3 = AxisFactory.Instance.Create($"{_axisFilePath}{FileNames.Z3}", Messenger101); //Z3 xml configuration file
+            E0 = new AgitoExtruder(Settings.E0.Load($"{_axisFilePath}{FileNames.E}").Backup().Save().Cast(), Messenger101);
+            H0 = new AgitoHeater(Settings.H0.Load($"{_axisFilePath}{FileNames.H0}").Backup().Save().Cast(), Messenger101);
+        }
+
+        public override void CreateAxesList()
+        {
+            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0}; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
+            MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
+            SynchronizedAxes = new List<Axis> { Z2, Z3 };
+            Heaters = new List<AgitoHeater> { H0 };  // Make an AgitoLaser class and make this a list of those. 
+            Extruders = new List<AgitoExtruder> { E0 };
+        }
+
+        public override void CreateControllers()
+        {
+            Controller101 = ControllerFactory.Instance.Create($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.CONTROLLER_101}", Controller101Axes, Messenger101);
+            Controllers = new List<Controller> { Controller101 };
+        }
+
+        public override void CreateCncAxes()
+        {
+            E0.CncTarget = new Register(RegistersDeD.Controller101.EXTRUDER_TARGET_E0);
+            E0.CncKValue = new Register(RegistersDeD.Controller101.EXTRUDER_KVALUE_E0);
+            E0.CncMotionMode = new Register(RegistersDeD.Controller101.EXTRUDER_MOTION_MODE_E0);
+            E0.CncRatio = new Register(RegistersDeD.Controller101.EXTRUDER_RATIO_E0);
+            E0.CncSpeed = new Register(RegistersDeD.Controller101.EXTRUDER_SPEED_E0);
+            E0.CncSynchronizationEnabled = new Register(RegistersDeD.Controller101.EXTRUDER_SYNCHRONIZATION_ENABLED_E0);
+            E0.JamDetectionCounter = new Register(RegistersDeD.Controller101.JAM_DETECTION_COUNTER_E0);
+            E0.SetRegisters();
+
+            H0.Reg_AboveTemperature = new Register(RegistersDeD.Controller101.ABOVE_TEMPERATURE_H0);
+            H0.Reg_MaxLimit = new Register(RegistersDeD.Controller101.TEMPERATURE_MAX_LIMIT_H0);
+            H0.Reg_MinLimit = new Register(RegistersDeD.Controller101.TEMPERATURE_MIN_LIMIT_H0);
+            H0.Reg_Temperature = new Register(RegistersDeD.Controller101.TEMPERATURE_H0);
+            H0.Reg_TemperatureReference = new Register(RegistersDeD.Controller101.TEMPERATURE_REFERENCE_H0);
+            H0.Reg_TemperatureSetFlag = new Register(RegistersDeD.Controller101.TEMPERATURE_SET_FLAG_H0);
+            H0.Reg_Kp = new Register(RegistersDeD.Controller101.KP_H0);
+            H0.Reg_Ki = new Register(RegistersDeD.Controller101.KI_H0);
+            H0.Reg_Kd = new Register(RegistersDeD.Controller101.KD_H0);
+            H0.Reg_FFW = new Register(RegistersDeD.Controller101.FEED_FORWARD_COMPENSATION_H0);
+            H0.SetRegisters();
+
+            //Initialize CNC Axes
+            Controller101.CNCA.InvolvedAxes = new List<Axis> { X0, Y0, Z0 };
+        }
+        public override void CreatePeripherals()
+        {
+            //Configure Calibration Sensor
+            var calSensorConfig = CalibrationSensorSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_SENSOR_CONFIG}");
+
+            var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
+            CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
+
+
+            BLTouch = new TouchSensor(OnCriticalErrorEvent);//BlTouchDeviceBase();
+        }
+
+        public override void CreateToolHead()
+        {
+            var settingsT0 = ToolheadT0Settings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_0}").Backup().Save();
+
+            AgitoSlowPwm partFanT0 = new AgitoSlowPwm(Messenger101, new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE), new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY));
+            T0 = new AgitoToolhead(new List<Axis> { X0, Y0, Z0, E0 }, E0, H0, partFanT0, settingsT0);
+            T0.Reg_StartTouchRoutine = new Register(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0);
+            T0.Reg_TouchDone = new Register(RegistersDeD.Controller101.TOUCH_DONE_T0);
+            T0.Reg_TouchSample = new Register(RegistersDeD.Controller101.SAMPLE_T0);
+            T0.Reg_HozzleCTE_Num = new Register(RegistersDeD.Controller101.HOZZLE_CTE_NUM_T0);
+            T0.Reg_HozzleCTE_Den = new Register(RegistersDeD.Controller101.HOZZLE_CTE_DEN_T0);
+            T0.Reg_RefTemp = new Register(RegistersDeD.Controller101.HOZZLE_REF_TEMP_T0);
+
+            _toolHeads.Add(T0);
+        }
+        /// <summary>
+        /// Create gcodes
+        /// </summary>
+        public override void CreateGcodes()
+        {
+            // Create base G/M/Tcodes
+            base.CreateGcodes();
+
+            // Create insances of machine specific gcode classes
+            Gcode1 G1 = new Gcode1();
+            Gcode27 G27 = new Gcode27();
+            // Add machine specific gcodes to dictionary
+            Codes.Add("G1", G1);
+            Codes.Add("G27", G27);
+            // Create instances of machine specific mcode classes  
+            //Mcode107 M107 = new Mcode107(_toolHeads);
+
+            // Add machine specific mcodes to dictionary
+            //Codes.Add("M107", M107);
+
+            // ------- Create Tcodes --------------//
+            // Create insances of machine specific tcode classes
+            TCode0 T0 = new TCode0();
+            // Add machine specific mcodes to dictionary
+            Codes.Add("T0", T0);
+
+            // ----------- Peripheral Mcode register dictionary -----------// 
+            //PeripheralMCode.Add(107, M107);
+        }
+        #endregion Build
+
+        /// <summary>
+        /// Create status
+        /// </summary>
+        public override void CreateStatus()
+        {
+            base.CreateStatus();
+
+            // Add all product specific Status
+            CNCStatus = new AgitoCncStatus(Controller101);
+            _statusMonitor.agitoStatusItems.AddRange((CNCStatus as AgitoCncStatus).CreateStatusList());
+
+            CreatePeripheralStatus();
+
+            _statusMonitor.UpdateBulkMessage();
+            _alarmsMonitor.UpdateBulkMessage();
+        }
+        protected override void CreatePeripheralStatus()
+        {
+            LoggerState = new AgitoStatusItem<LoggerState>(Messenger101, "ALoggerStatus[3]", x => (LoggerState)x);
+            _statusMonitor.agitoStatusItems.Add(LoggerState);
+
+            CalibrationSensorStatus = new AgitoStatusItem<bool>((CalibrationSensor as AgitoDigitalInput).Axis, "FInPort", x => (x & 1 << (CalibrationSensor as AgitoDigitalInput).InputNum - 1) != 0);
+            //_statusMonitor.agitoStatusItems.Add(CalibrationSensorStatus);
+
+
+
+            // List of Mcode with the same conversion. 
+            foreach (var mCode in PeripheralMCode)
+            {
+                foreach (var requestSetParams in PeripheralMCode[mCode.Key].RequestSetParameterList)
+                {
+                    // Add request monitor for each request setpoint param group in this mcode
+                    Register requestRegisterSarg = requestSetParams.RequestRegister;
+                    requestSetParams.RequestMonitor = new AgitoStatusItem<bool>(Messenger101, requestRegisterSarg.ToString(), x => x != 0);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.RequestMonitor);
+
+                    // Add setpoint monitor for each request setpoint param group in this mcode
+                    Register setpointtRegisterSarg = requestSetParams.SetpointRegister;
+                    requestSetParams.SetpointMonitor = new AgitoStatusItem<double>(Messenger101, setpointtRegisterSarg.ToString(), x => x);
+                    _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
+                }
+            }
+        }
+        public string ReportExtruderRegisters(int extruderId = 0)
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append($"UserMode: {Extruders[extruderId].UserMode} | ");
+            sb.Append($"IsInMotion: {Extruders[extruderId].IsInMotion} | ");
+            sb.Append($"MotionMode: {Extruders[extruderId].MotionMode} | ");
+            sb.Append($"Sync_Enabled: {Controller101.GetRegister<int>(Extruders[extruderId].CncSynchronizationEnabled.ToString())} | ");
+            sb.Append($"Ratio: {Controller101.GetRegister<int>(Extruders[extruderId].CncRatio.ToString())} | ");
+            sb.Append($"kValue: {Controller101.GetRegister<int>(Extruders[extruderId].CncKValue.ToString())} | ");
+            sb.Append($"Speed: { Extruders[extruderId].Velocity} |");
+            sb.Append($"prevCNCVel: {Controller101.GetRegister<int>(RegistersDeD.Controller101.PREVIOUS_CNC_VELOCITY_E0)}");
+            return sb.ToString();
+        }
+        public override void StartDataLogging()
+        {
+            // NOTE: ANY CHANGE ON LOG FILE FORMAT PLEASE CHANGE VERSION
+            ConfigureLogger(Controller101);
+            Controller101.DataLogger.LogFileName = $"{DateTime.Now.ToString("yyyy-MM-dd--HH-mm")}_{Path.GetFileNameWithoutExtension(FileName)}_101.txt";
+            Controller101.DataLogger.LogFilePath = _logDataFilePath;
+            List<string> columnNames = new List<string> { "TimeStamp[sec]", "Samples",
+                "X_PosRef", "X_Pos", "X_VelRef", "X_Vel", "X_Current",
+                "Y_PosRef", "Y_Pos", "Y_VelRef", "Y_Vel", "Y_Current",
+                "Z_PosRef", "Z_Pos", "Z_VelRef", "Z_Vel", "Z_Current",
+                "E_PosRef", "E_Pos", "E_VelRef", "E_Vel", "E_Current",
+                "H0_TempRef", "H0_Temp", "T0_PartFanDuty", "T0_PartFanEnable", "H0_Current",
+                "CNC_SegmentID", "ActiveHead"};
+
+            LoggerHeader loggerHeader = new LoggerHeader
+            {
+                Version = new Version("1.0.1"),  // <---- CHANGE HERE 
+                ProductModel = "DeD",
+                ColumnNames = columnNames,
+                Description = $"This file contains Axis data of: X, Y, Z, E H0, CNC Segment ID, ActiveToolHead\n" +
+                $"Convertions: X=[{X0.ConvertToCounts(1)} counts/mm], Y=[{Y0.ConvertToCounts(1)} counts/mm], Z=[{Z0.ConvertToCounts(1)} counts/mm], E=[{E0.ConvertToCounts(1)} counts/mm]",
+                FileName = FileName,
+                MachineID = "000",
+            };
+            Controller101.DataLogger.StartUploadTimer(loggerHeader);
+
+        }
+        protected void ConfigureLogger(Controller controller)
+        {
+            int check = controller.InitialConfiguration.DataLoggerGap;
+            controller.DataLogger.Gap = check;
+            controller.DataLogger.LogMode = controller.InitialConfiguration.DataLoggerMode;
+            controller.DataLogger.UploadRefreshPeriod = controller.InitialConfiguration.UploadRefreshPeriod;
+            controller.AxesList.RemoveAll(s => s.PortId == H0.PortId); // Remove Heaters from axis list so they can be manually added below. 
+            controller.DataLogger.ConfigureLoggerDefault(controller.AxesList);
+
+            //// Port     A B C D E  H
+            //// Group    1 2 3 4 5  8
+            //// Axis     X Y Z E H0 Misc
+
+            // H0
+            Register tempRef = new Register(RegistersDeD.Controller101.TEMPERATURE_REFERENCE_H0);
+            Register temp = new Register(RegistersDeD.Controller101.TEMPERATURE_H0);
+            Register partFanDuty = new Register(RegistersDeD.Controller101.PART_FAN_T0_DUTY);
+            Register partFanEnable = new Register(RegistersDeD.Controller101.PART_FAN_T0_ENABLE);
+            Axis fanAxis = new Axis(partFanDuty.PortId, Messenger101);
+            int group = (int)Heaters[0].PortId + 1;
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{tempRef.ArrayType}", isArray: true, tempRef.Index, group, 1);
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"{temp.ArrayType}", isArray: true, temp.Index, group, 2);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanDuty.ArrayType}", isArray: true, partFanDuty.Index, group, 3);
+            controller.DataLogger.ConfigureLogDataEntry(fanAxis, $"{partFanEnable.ArrayType}", isArray: true, partFanEnable.Index, group, 4);
+            controller.DataLogger.ConfigureLogDataEntry(Heaters[0], $"MotorCurr", isArray: false, 0, group, 5);
+
+            // ADD CNC Segment ID
+            group = 8;
+            controller.DataLogger.ConfigureLogDataEntry((_toolHeads[0].X as Axis), $"CNCAStatus", isArray: true, index: 9, group: group, 1);
+        }
+
+        public override void StopDataLogging()
+        {
+            Controller101.DataLogger.StopUploadTimer();
+        }
+
+        public override void OpenLatestDataLog()
+        {
+            Process.Start(UserSettings.DefaultTextEditor, $"{Controller101.DataLogger.LogFilePath}{Controller101.DataLogger.LogFileName}");
+        }
+        public override void StartCNC()
+        {
+            IsPrintPaused = false;
+            // File Conversion
+            Logger.WriteLine("Converting Gcode...");
+            string fileToProcess = Path.Combine(FileDirectory, FileName);
+            _gcodeSegmentStreamer = new GcodeSegmentStreamer(fileToProcess, _toolHeads, CncSettings, BedSettings, Codes);
+
+
+            // Buffer Preparation
+            Controller101.CNCA.Clear();
+            Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            Logger.WriteLine($"Initial Buffer size: {CNCFreeSpace}, number of GCodeLines = {_gcodeSegmentStreamer.TotalGcodeLines}");
+            _gcodeTotal = _gcodeSegmentStreamer.TotalGcodeLines;
+
+            Logger.WriteLine($"Downloading Segments...");
+            FillBuffer(CncSettings.ComputerBufferSize);
+            Logger.WriteLine($"After Preload Buffer size: {CNCFreeSpace}, number of Remaining Lines = {_gcodeSegmentStreamer.TotalGcodeLines - _gcodeSegmentStreamer.LastProcessedGcodeLine}");
+
+            Controller101.CNCA.Start();
+        }
+
+        public override void RestartCNC()
+        {
+            PopPrintState();
+            PauseCNC();
+
+            IsPrintPaused = false;
+
+            // Buffer Preparation (without clear)
+            Controller101.CNCA.InvolvedAxes.ForEach(a => a.Enable());
+            _toolHeads.ForEach(t => t.Extruder.Enable());
+            Controller101.CNCA.Start();
+
+            foreach (AgitoToolheadBase t in _toolHeads)
+            {
+                t.Extruder.PopRegisters(usePTP: false);
+            }
+
+            Thread.Sleep(200);
+
+            ResumeCNC();
+        }
+
+        public void PopPrintState()
+        {
+            // Do XY motions first
+            foreach (AgitoToolheadBase t in _toolHeads)
+            {
+                double xPos = _axesPrintPositions.Dequeue();
+                double yPos = _axesPrintPositions.Dequeue();
+                double hSet = _axesPrintPositions.Dequeue();
+
+                // Heat up
+                t.Heater.SetTemp(hSet);
+
+                // Move
+                t.X.MoveAbsolute(xPos, XYSpeed);
+                t.Y.MoveAbsolute(yPos, XYSpeed);
+            }
+
+            // Wait for everything
+            foreach (AgitoToolheadBase t in _toolHeads)
+            {
+                SpinWait.SpinUntil(() => !t.IsInMotion, 60 * 1000);
+                SpinWait.SpinUntil(() => IsHeaterAtTemp(5, t.GetId()), 60 * 1000);
+            }
+
+            // Do Z motion last
+            Z0.MoveAbsolute(_axesPrintPositions.Dequeue(), ZSpeed);
+            SpinWait.SpinUntil(() => !Z0.IsInMotion, 60 * 1000);
+        }
+
+
+        public GridProbeResult GridProbe((double, double, double) startCord, (double, double) increments, (int, int) nxn, int nSamples = 1, double minZ = -1, int toolHead = -1, bool dumpToCsv = false, string filenamePrefix = "", bool isBedMapping = false)
+        {
+            (var startX, var startY, var startZ) = startCord;
+            (var incX, var incY) = increments;
+            (var numX, var numY) = nxn;
+
+            var currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+            var rawSamples = new List<(double, double, double, TriggerSourceType)>();
+            var avgSamples = new List<(double, double, double, TriggerSourceType)>();
+            var samples = new DenseMatrix(numY, numX);
+
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                var location = "Grid Probe";
+                var message = $"Z axis not syncronized.";
+
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+
+                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+            }
+
+            _mre.Set();
+
+            var safeDistance = 0.00;
+            var routineZSpeed = 0.00;
+            var routineXYSpeed = 0.00;
+
+            if (isBedMapping)
+            {
+                CalibrationMinZ = minZ;
+                safeDistance = BedMapSettings.SafeDistance;
+                routineXYSpeed = BedMapSettings.RoutineXYSpeed;
+                routineZSpeed = BedMapSettings.RoutineZSpeed;
+            }
+            else
+            {
+                CalibrationMinZ = startZ + minZ;
+                safeDistance = CalibrationSettings.SafeDistance;
+                routineXYSpeed = CalibrationSettings.RoutineXYSpeed;
+                routineZSpeed = CalibrationSettings.RoutineZSpeed;
+            }
+
+            // If not called from bed mapping, move away in Z
+            if (!isBedMapping)
+            {
+                currentToolhead.Z.MoveRelative(Directions.POSITIVE, safeDistance,
+                routineZSpeed);
+
+                while (currentToolhead.Z.IsInMotion)
+                {
+                    if (!_mre.WaitOne(100))
+                    {
+                        return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                    }
+                }
+            }
+            else
+            {
+                // Setup information to hand to Thales
+                BedMappingPoints.Edited = true;
+                BedMappingPoints.Values.Clear();
+                BedMappingResults.Values.Clear();
+
+                for (int x = 0; x < numX; x++)
+                {
+                    for (var y = 0; y < numY; y++)
+                    {
+                        var xc = startX + incX * x;
+                        var yc = startY + incY * y;
+
+                        if (x % 2 != 0 && y < numY)
+                        {
+                            yc = startY + incY * (numY - y - 1);
+                        }
+
+                        BedMappingPoints.Values.Add(new GoToPoint()
+                        {
+                            X = (int)xc,
+                            Y = (int)yc,
+                            Z_Safe = (int)safeDistance,
+                            Sample = false
+                        });
+                    }
+                }
+            }
+
+            Logger.WriteLine($"Starting At: {startX} {startY}");
+
+            currentToolhead.X.MoveAbsolute(startX, routineXYSpeed);
+            currentToolhead.Y.MoveAbsolute(startY, routineXYSpeed);
+
+            while (currentToolhead.IsInMotion)
+            {
+                if (!_mre.WaitOne(100))
+                {
+                    return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                }
+            }
+
+            Thread.Sleep(500);
+
+            // point count
+            var n = 0;
+
+            _currentProbeSample = 0;
+            _totalProbeSamples = numX * numY * nSamples;
+
+            OnRaiseCalibrationProgressUpdate();
+
+            // Do X points slow
+            for (int x = 0; x < numX; x++)
+            {
+                // Do Y points fast
+                for (int y = 0; y < numY; y++)
+                {
+                    currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
+
+                    while (currentToolhead.Z.IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                        {
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+                    }
+
+                    // calculated coordinates to avoid noise from servo system
+                    var xc = startX + incX * x;
+                    var yc = startY + incY * y;
+
+                    if (x % 2 != 0 && y < numY)
+                    {
+                        yc = startY + incY * (numY - y - 1);
+                    }
+
+                    var cumsum = 0.0;
+                    TriggerSourceType source = default;
+                    // multi-sample point
+                    for (var s = 0; s < nSamples; s++)
+                    {
+                        n += 1;
+
+                        _currentProbeSample = n;
+
+                        OnRaiseCalibrationProgressUpdate();
+
+                        Logger.WriteLine($"Sample {n} of {numX * numY * nSamples}");
+
+                        StartCalibrationTouchRoutine();
+
+                        Console.Write("Probing");
+
+                        // Wait for routine
+                        while (!IsCalibrationTouchActive)
+                        {
+                            if (!_mre.WaitOne(100))
+                            {
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                            }
+                        }
+
+                        while (currentToolhead.Z.IsInMotion)
+                        {
+                            if (!_mre.WaitOne(100))
+                            {
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                            }
+                        }
+
+                        Console.WriteLine("Done");
+
+                        var sample = GetCalibrationTouchSample();
+                        source = GetCalibrationTouchSource();
+
+                        Logger.WriteLine($"Sample @ ({xc:F3} {yc:F3}): {sample:F3} type: {source}");
+
+                        // add to cumulative sum
+                        cumsum += sample;
+
+                        // add to sample list
+                        rawSamples.Add((xc, yc, sample, source));
+
+                        if (x % 2 == 0)
+                        {
+
+                            samples[y, x] = sample;
+                        }
+                        else
+                        {
+                            samples[numY - y - 1, x] = sample;
+                        }
+
+                        while (currentToolhead.Z.IsInMotion)
+                        {
+                            if (!_mre.WaitOne(100))
+                            {
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                            }
+                        }
+
+                        currentToolhead.Z.MoveAbsolute(startZ, routineZSpeed);
+
+                        while (currentToolhead.Z.IsInMotion)
+                        {
+                            if (!_mre.WaitOne(100))
+                            {
+                                return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                            }
+                        }
+                    }
+
+                    if (isBedMapping)
+                    {
+                        BedMappingResults.Values.Add(new Point3D()
+                        {
+                            X = xc,
+                            Y = yc,
+                            Z = rawSamples.Last().Item3 + currentToolhead.TriggerDistance
+                        });
+
+                        BedMappingPoints.Values.First(p => p.X == xc && p.Y == yc).Sample = true;
+                    }
+
+                    avgSamples.Add((currentToolhead.X.Position, currentToolhead.Y.Position, cumsum / nSamples, source));
+
+                    // Don't shift on last point
+                    if (y < numY - 1)
+                    {
+                        // Zigzag for minimal horizontal movement between points
+                        currentToolhead.Y.MoveRelative(x % 2 == 0 ? Directions.POSITIVE : Directions.NEGATIVE, incY, routineXYSpeed);
+                    }
+
+                    while (currentToolhead.IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                        {
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+                    }
+                }
+
+                var skipLastXMove = numX - x <= 1;
+
+                if (!skipLastXMove)
+                {
+                    // Move to next X row
+                    currentToolhead.X.MoveRelative(Directions.POSITIVE, incX, routineXYSpeed);
+
+                    while (currentToolhead.X.IsInMotion || currentToolhead.Y.IsInMotion)
+                    {
+                        if (!_mre.WaitOne(100))
+                        {
+                            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = true };
+                        }
+                    }
+                }
+            }
+
+            BedMappingResults.Edited = true;
+
+            var results = new StringWriter();
+
+            results.WriteLine("Results:");
+
+            foreach ((var px, var py, var pz, var s) in avgSamples)
+            {
+                results.WriteLine($"{px:F3},{py:F3},{pz:F3},{s}");
+            }
+
+            Logger.WriteLine(results.ToString());
+
+            if (dumpToCsv)
+            {
+                Directory.CreateDirectory($@"C:\Essentium\LoggingData\{_resultsDir}");
+                var logPath = Path.Combine($@"C:\Essentium\LoggingData\{_resultsDir}", $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{filenamePrefix}_{numX}x{numY}.csv");
+
+                using (StreamWriter outputFile = new StreamWriter(logPath, true))
+                {
+                    outputFile.WriteLine("x,y,z,s");
+
+                    foreach ((var px, var py, var pz, var s) in avgSamples)
+                    {
+                        outputFile.WriteLine($"{px:F3},{py:F3},{pz:F3},{(int)s}");
+                    }
+                }
+            }
+
+            return new GridProbeResult { ProbeMatrix = samples, ProbeList = rawSamples, Aborted = false };
+        }
+        /// <summary>
+        /// Event wrapper for progress updates during calibration
+        /// </summary>
+        protected virtual void OnRaiseCalibrationProgressUpdate()
+        {
+            // Make a temporary copy of the event to avoid possibility of
+            // a race condition if the last subscriber unsubscribes
+            // immediately after the null check and before the event is raised.
+            EventHandler<double> raiseEvent = RaiseCalibrationProgressUpdate;
+
+            // Event will be null if there are no subscribers
+            raiseEvent?.Invoke(this, CalibrationProgress);
+        }
+        public void ConnectAxes()
+        {
+            List<Axis> axes = new List<Axis>();
+            axes.AddRange(Controller101Axes);
+
+            foreach (Axis axis in axes)
+            {
+                if (axis.ConnectionStatus != CiStatus_1.CONNECTED)
+                {
+                    axis.Connect();
+                }
+            }
+        }
+
+        bool IsBLTouchReady()
+        {
+            BLTouch.AlarmRelease();
+            Thread.Sleep(10);
+            BLTouch.DeployTouch();
+            Thread.Sleep(100);
+            bool isBLTouchReady = _currentToolhead.TouchSensor.GetState() == DigitalState.High ? false : true;
+
+            return isBLTouchReady;
+        }
+       
+
+        void ZSearch(double zSearchSpeed, int toolHead = -1)
+        {
+            _mre.Set();
+
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Touch Routine";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
+            Logger.WriteLine(" timer ");
+            bool isBLTouchReady = IsBLTouchReady();
+
+            Logger.WriteLine("Is BLTouch ready? " + isBLTouchReady.ToString());
+
+            if (isBLTouchReady)
+            {
+                AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+                Logger.WriteLine($"Starting Touch Routine");
+                Z0.Enable();
+                // Set parameters and start routine
+                Controller101.SetRegister<int>(RegistersDeD.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(zSearchSpeed));
+                Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+                
+                Thread.Sleep(10);
+                
+                while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
+                {
+                    if (_mre.WaitOne(100) == false)
+                        return;
+                    Thread.Sleep(100);
+                    BLTouch.AlarmRelease(); // This is a shitty mask for the error of the pin not triggering. 
+                    Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                }
+            }
+
+            BLTouch.StowPin();
+        }
+        public void StartTouchRoutine(int toolHead = -1)
+        {
+            ZSearch(BedSettings.TouchFastSpeed);
+
+            ZSearch(BedSettings.TouchSlowSpeed);
+        }
+
+        /// <summary>
+        /// Triggers the Auto Bed Level routine
+        /// </summary>
+        public virtual void StartABL()
+        {
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Auto Bed Level";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
+            IsABLActive = true;
+            ActiveToolHeadId = 0;
+            _mre.Set();
+            X0.Enable();
+            Y0.Enable();
+            Z0.Enable();
+            // heat hozzle to reference temp to account for thermal expansion
+            //_toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
+            //_toolHeads[0].Heater.Enable();
+            _toolHeads[0].Extruder.Disable();
+
+            // wait for hozzle heat up or cool down
+            //while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
+            //{
+            //    if (!_mre.WaitOne(100))
+            //        return;
+            //}
+
+            // Make sure mapping isnt applied while sampling
+            TopoEnable = TopoState.Disabled;
+
+            // Open up negative position limit on Z axis during ABL.
+            Z0.SetPositionLimits(SyncBedParameters.MinZ, Z0.InitialConfiguration.MaxPositionLimit);
+
+            // Notify HMI to update view
+            ABLIterations = new FileWatcherList<Iteration>() { Edited = true };
+            ABLPoints.Edited = true;
+
+            List<Vector3> points = new List<Vector3>();
+
+            List<double[]> blPoints = BedLevelPoints.Points;
+            foreach (double[] pos in blPoints)
+            {
+                if (pos.Length < 3)
+                {
+                    Logger.WriteLine("Auto Bed Level Points must have 3 numbers per line.");
+                    AbortCalibrationRoutine();
+                    return;
+                }
+                try
+                {
+                    Vector3 tempPnt = new Vector3(Convert.ToInt32(pos[0]), Convert.ToInt32(pos[1]), Convert.ToInt32(SyncBedParameters.ZStartTouchPosition));
+                    points.Add(tempPnt);
+                }
+                catch
+                {
+                    Logger.WriteLine("Auto Bed Level Points parsing issue");
+                    AbortCalibrationRoutine();
+                }
+            }
+
+
+            ABLPoints.Values.Clear();
+
+            // Construct ABLPoints
+            foreach (Vector3 point in points)
+            {
+                ABLPoints.Values.Add(
+                    new GoToPoint()
+                    {
+                        X = (int)point.X,
+                        Y = (int)point.Y,
+                        Z_Safe = (int)point.Z,
+                        Measure = 0,
+                        Sample = false,
+                        Sampling = false
+                    });
+            }
+
+            bool isZPhaseGTErrLimit = true;
+            int iteration = 0;
+            bool isIterLimitExceeded = false;
+
+            while (_mre.WaitOne(100) && (!isIterLimitExceeded) && isZPhaseGTErrLimit)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+
+                List<Vector3> results = new List<Vector3>();
+
+
+                foreach (Vector3 point in points)
+                {
+                    if (_mre.WaitOne(100) == false)
+                        return;
+
+                    Logger.WriteLine($"Moving to Z:{point.Z}");
+                    Z0.MoveAbsolute(position: point.Z, speed: SyncBedParameters.RoutineZSpeed);
+                    while (Z0.IsInMotion)
+                    {
+                        if (_mre.WaitOne(100) == false)
+                            return;
+                    }
+                    if (_mre.WaitOne(100) == false)
+                        return;
+
+                    Thread.Sleep(100); // Extra sleep for safety
+
+                    Logger.WriteLine($"Moving to X:{point.X}, Y{point.Y}");
+                    _currentToolhead.X.MoveAbsolute(position: point.X, speed: SyncBedParameters.RoutineXYSpeed);
+                    _currentToolhead.Y.MoveAbsolute(position: point.Y, speed: SyncBedParameters.RoutineXYSpeed);
+                    while (_currentToolhead.X.IsInMotion || _currentToolhead.Y.IsInMotion)
+                    {
+                        if (_mre.WaitOne(100) == false)
+                            return;
+                    }
+                    if (_mre.WaitOne(100) == false)
+                        return;
+
+
+
+                    if(!IsBLTouchReady())
+                    {
+                        Logger.WriteLine("Sensor is already pressed or is in alarm state, please check the BLTouch");
+                        return;
+                    }
+
+
+                    Logger.WriteLine($"Starting Touch Routine");
+
+                    // Sets the fast and slow speeds on the controller registers.
+                    StartTouchRoutine();
+
+                    if (_mre.WaitOne(100) == false)
+                        return;
+
+                    double sample = GetTouchSample();
+
+                    // Add the Touch sensor XY offsets here so the calculation knows where the actual point was taken. 
+                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample));
+
+                    ABLLastSample = sample;
+                    ABLPoints.Values[ABLIndex].Measure = sample;
+                    ABLPoints.Values[ABLIndex].Sample = true;
+
+                    ABLIndex = (ABLIndex + 1) % ABLPoints.Values.Count;
+                }
+
+
+                Thread.Sleep(100); // Extra sleep for safety
+
+                // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); - Alexi
+                Z0.MoveAbsolute(points[0].Z, SyncBedParameters.RoutineZSpeed); // Delete the 50 thats just for safety and debugging. 
+                while (Z0.IsInMotion)
+                {
+                    if (_mre.WaitOne(100) == false)
+                        return;
+                }
+                if (_mre.WaitOne(100) == false)
+                    return;
+
+                Logger.WriteLine("RESULTS = ");
+
+                BedLeveler bedLeveler = new BedLeveler();
+
+                // Read in Z screw coordinates, used for Z offset calculation.
+                List<Vector3> screwCrdnts = new List<Vector3>();
+                screwCrdnts.Add(new Vector3(SyncBedParameters.Z1ScrewCrdnts[0], SyncBedParameters.Z1ScrewCrdnts[1], SyncBedParameters.Z1ScrewCrdnts[2]));
+                screwCrdnts.Add(new Vector3(SyncBedParameters.Z2ScrewCrdnts[0], SyncBedParameters.Z2ScrewCrdnts[1], SyncBedParameters.Z2ScrewCrdnts[2]));
+                screwCrdnts.Add(new Vector3(SyncBedParameters.Z3ScrewCrdnts[0], SyncBedParameters.Z3ScrewCrdnts[1], SyncBedParameters.Z3ScrewCrdnts[2]));
+                screwCrdnts.Add(new Vector3(SyncBedParameters.T0inScrewCrdnts[0] + (float)CalibrationSettings.TouchSensorXOffset, 
+                                            SyncBedParameters.T0inScrewCrdnts[1] + (float)CalibrationSettings.TouchSensorYOffset, 
+                                            SyncBedParameters.T0inScrewCrdnts[2]));
+
+                // Perform Z offset calculation and store results in array.
+                double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
+
+                // Check that something did not go wrong and the offsets are within a reasonable threshold.
+                if (Math.Abs(z_offsets[0]) > BedSettings.MaxOffsetCompensationLimit ||
+                    Math.Abs(z_offsets[1]) > SyncBedParameters.MaxPhaseLimit ||
+                    Math.Abs(z_offsets[2]) > SyncBedParameters.MaxPhaseLimit)
+                {
+                    AbortCalibrationRoutine();
+                    string message = $"ABL Error: Offsets exceed limits: Z1:{z_offsets[0]:00.00}, Z2:{z_offsets[1]:00.00}, Z3:{z_offsets[2]:00.00}";
+                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                    return;
+                }
+
+                // Check if any of the calculated phase (or Z1) change is greater than error limit, if less, ABL has perfomed succesfully and will exit out.
+                isZPhaseGTErrLimit = Math.Abs(z_offsets[0]) > SyncBedParameters.BedLevelingErrorLimit ||
+                                Math.Abs(z_offsets[1]) > SyncBedParameters.BedLevelingErrorLimit ||
+                                Math.Abs(z_offsets[2]) > SyncBedParameters.BedLevelingErrorLimit;
+
+                Logger.WriteLine($"VALUES BEFORE COMPENSATION:");
+                this.ReportZOffsets();
+
+                ApplyZOffsets(z_offsets);
+
+                Logger.WriteLine($"VALUES AFTER COMPENSATION:");
+                this.ReportZOffsets();
+                Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
+
+
+                // Reset position limits after successful ABl.
+                SetDefaultLimits();
+
+                ABLIterations.Values.Add(new Iteration()
+                {
+                    Num = iteration,
+                    Points = results.Select(v => (double)v.Z).ToList()
+                });
+
+                iteration += 1;
+                // If iteration limit is exceeded, log and exit.
+                isIterLimitExceeded = iteration > SyncBedParameters.MaxBedLevelingIterations;
+                if (isIterLimitExceeded)
+                {
+                    string message = "Auto Bed Leveling Iteration Limit Exceeded. If issue persists, contact Essentium";
+                    OnNonCriticalErrorEvent(new HseEventArgs(Events.ABL_ITERATIONS, message));
+                }
+            }
+
+            // Park before exiting
+            Park();
+
+            while (ToolHeads[0].IsInMotion)
+            {
+                if (_mre.WaitOne(100) == false)
+                    return;
+            }
+            if (_mre.WaitOne(100) == false)
+                return;
+
+            // Write out Bed Level results to json object
+            List<double[]> blResults = new List<double[]>();
+            foreach (GoToPoint gtp in ABLPoints.Values)
+            {
+                double[] tempPnt = { gtp.X, gtp.Y, gtp.Measure };
+                blResults.Add(tempPnt);
+            }
+            BedLevelPoints.Points = blResults;
+            // serialize JSON directly to a file
+            BedLevelPoints.Save();
+
+            // Reset position limits after successful ABl.
+            SetDefaultLimits();
+
+            ABLPoints.Edited = false;
+            ABLIterations.Edited = false;
+            IsABLActive = false;
+        }
+        private void ReportZOffsets()
+        {
+            Logger.WriteLine($"Z1 Position: {Z0.Position }");
+            Logger.WriteLine($"Z2 Offset: {Z2.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2))}");
+            Logger.WriteLine($"Z3 Offset: {Z3.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3))}");
+        }
+
+        /// <summary>
+        /// Used for applying Z offsets to all 3 z motors.
+        /// </summary>
+        /// <param name="z_offsets"></param>
+        public bool ApplyZOffsets(double[] z_offsets)
+        {
+            double currentZ2offset = Z2.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2));
+            double currentZ3offset = Z3.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3));
+
+            double newZ1Offset = Z0.Position + z_offsets[0];
+            double newZ2Offset = currentZ2offset + z_offsets[1];
+            double newZ3Offset = currentZ3offset + z_offsets[2];
+
+            if (newZ2Offset > SyncBedParameters.MaxPhaseLimit || newZ3Offset > SyncBedParameters.MaxPhaseLimit)
+                return false;
+
+            //Update Bed and Sync Bed Parameters to variables 
+            Z0.HomePosition += Math.Round(z_offsets[0], 3);
+            SyncBedParameters.PhaseZ2 += Math.Round(z_offsets[1], 3);
+            SyncBedParameters.PhaseZ3 += Math.Round(z_offsets[2], 3);
+            Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
+
+            // Update config variables and save them. 
+            Z1 z0Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
+            z0Settings.HomePosition = Z0.HomePosition;
+            z0Settings.MaxPositionLimit = Z0.MaxPositionLimit;
+
+            SyncBedParameters.Save();
+            z0Settings.Save();
+
+            // Update limits
+            SetDefaultLimits();
+
+            SyncAxes_Disable(); // without this I get an ECam Master Changed too much. Why? We dont need this on the 280. 
+             
+            Z0.Disable();
+            Thread.Sleep(5);
+            Z0.SetPosition(newZ1Offset);
+            Thread.Sleep(5);
+            Z0.Enable();
+
+            SyncAxes_Reset();  // without this I get an ECam Master Changed too much. Why? We dont need this on the 280. 
+
+            SyncAxes_SetOffsets(newZ2Offset, newZ3Offset);
+
+            return true;
+        }
+        public override void PrepareMachine()
+        {
+            IsChecking = true;
+            Logger.WriteLine("Start Prepare Machine Routine");
+            Logger.WriteLine("Downloading Parameters..");
+            MainAxes.ForEach(a => a.Disable());
+            MainAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+
+            DisableEvents |= Events.SYNC_AXES_ERROR;
+            SyncAxes_Abort();
+            //Wait For SyncAxes Desync
+            if (SyncAxes_WaitDeSync())
+            {
+                return;
+            }
+            _toolHeads.ForEach(th => th.ConfigureRTD());
+            SynchronizedAxes.ForEach(a => a.DownloadParameters(a.InitialConfiguration));
+
+            SyncAxes_Disable();
+
+            SetDefaultLimits();
+
+            // Close all relays
+            Logger.WriteLine("Resetting Hozzle Safety Relay...");
+            _toolHeads.ForEach(t =>
+            {
+                t.HozzleSafetyRelayClose.SetState(DigitalState.High);
+                Thread.Sleep(100);
+                t.HozzleSafetyRelayClose.SetState(DigitalState.Low);
+
+                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
+                Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
+            });
+
+            BLTouch.AlarmRelease();
+
+            // Close all relays
+            Logger.WriteLine("Recovering Standby Machine Status...");
+            Recover();
+            IsChecking = false;
+
+            Logger.WriteLine("Done Prepare Machine Routine");
+        }
+        public void EnableErrorMaps(bool enable)
+        {
+            foreach (AgitoMainAxis axis in MainAxes)
+            {
+                if (enable && axis.ErrorMap.storedMapType != MapType.NoMapping)
+                {
+                    axis.ErrorMap.Enable();
+                }
+                else
+                {
+                    axis.ErrorMap.Disable();
+                }
+            }
+        }
+        public override bool HomeAll()
+        {
+            int i = 0;
+
+            TopoEnable = TopoEnable == TopoState.Disabled ? TopoState.Disabled : TopoState.DisableHead;
+
+            // Disable error maps on because home routine on agito controller does a set position in home sequence.
+            EnableErrorMaps(false);
+
+            // Let error maps settle
+            Thread.Sleep(500);
+
+            if (!IsSynchronized)
+            {
+                string location = "Homing";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                return false;
+            }
+
+            _mre.Set();
+
+            bool syncedHomeFlag = false;
+            if (!SyncBedParameters.SkipSyncedHome)
+            {
+
+                Z0.SetPositionLimits(0, 10000);
+                if (_mre.WaitOne(100) == false)
+                {
+                    Logger.WriteLine("Error in Homing: Set Z Pos Limits");
+                    return false;
+                }
+
+                //Synced motion down to first home flag.
+
+                bool z1HomeFlagStatus = Z0.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                bool z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                    syncedHomeFlag = true;
+                else
+                    Z0.JogVelocity(Directions.POSITIVE, UserSettings.ZSpeed);
+
+                while (Z0.IsInMotion)
+                {
+                    if (_mre.WaitOne(1) == false)
+                    {
+                        Logger.WriteLine("Error in Homing: Z Jogging");
+                        return false;
+                    }
+
+                    z1HomeFlagStatus = Z0.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z2HomeFlagStatus = Z2.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+                    z3HomeFlagStatus = Z3.StatusRegister.HasFlag(StatReg.HOME_SWITCH_ENABLED);
+
+                    if (z1HomeFlagStatus || z2HomeFlagStatus || z3HomeFlagStatus)
+                    {
+                        Logger.WriteLine("Hit flag, Stopped");
+                        syncedHomeFlag = true;
+                        Z0.Stop();
+                        while (Z0.IsInMotion)
+                        {
+                            i = (i + 1) % 20;
+                            if (i == 0)
+                            {
+                                Logger.WriteLine("Waiting for Z to stop");
+                            }
+
+                            if (_mre.WaitOne(100) == false)
+                            {
+                                Logger.WriteLine("Error in Homing: Z Stop");
+                                return false;
+                            }
+                        }
+                        if (_mre.WaitOne(100) == false)
+                        {
+                            return false;
+                        }
+                    }
+                }
+
+                if (_mre.WaitOne(100) == false)
+                {
+                    return false;
+                }
+            }
+
+            // Skip de-synced homing if synced homing was never succesful and we ran synced homing.
+            if (syncedHomeFlag == false && !SyncBedParameters.SkipSyncedHome)
+            {
+                string message = "Error on Synced Homing. Home did not complete Homing.";
+                Logger.WriteLine(message);
+                return false;
+            }
+
+            Logger.WriteLine("Starting De-synced homing sequence.");
+            // De-Synced homing routine.
+            DisableEvents |= Events.SYNC_AXES_ERROR;
+            SyncAxes_Disable();
+
+            // Set Jerk to 0 as a workaround for Agito Bug on Homing Buffer
+            SynchronizedAxes.ForEach(a => a.Jerk = JerkType.No_Jerk);
+            MainAxes.ForEach(a => a.Jerk = JerkType.No_Jerk);
+            SyncAxes_Home();
+            Z0.Home();
+
+            // If we skip the synced home, wait so that the Z axis can move down before starting to home other axes.
+            if (SyncBedParameters.SkipSyncedHome)
+                Thread.Sleep(BedSettings.HomeWait);
+
+            foreach (AgitoMainAxis axis in MainAxes)
+            {
+                if (axis == Z0)
+                {
+                    continue;
+                }
+                axis.Home();
+            }
+
+            while (ToolHeads[0].IsInMotion || Z2.IsInMotion || Z3.IsInMotion)
+            {
+                i = (i + 1) % 20;
+                if (i == 0)
+                {
+                    Logger.WriteLine("Waiting for axes to stop");
+                }
+                if (_mre.WaitOne(100) == false)
+                {
+                    DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                    Logger.WriteLine("Error in Homing: XY Homing");
+                    return false;
+                }
+            }
+
+            if (_mre.WaitOne(100) == false)
+            {
+                DisableEvents &= ~Events.SYNC_AXES_ERROR;
+                Logger.WriteLine("Error in Homing: After XY Home");
+                return false;
+            }
+
+            // Return jerk to original value due to a workaround for Agito Bug on Homing Buffer
+            SynchronizedAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
+            MainAxes.ForEach(a => a.Jerk = (JerkType)a.InitialConfiguration.MaxJerk);
+
+            Thread.Sleep(10);
+
+            // If home is not succesful, make sure to reset sync the Z axes to avoid tilt.
+            SyncAxes_Reset();
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+
+            // This sets the max limit to the home position + offset, no matter the max limit was before. 
+            // - Protects against not being able to complete a home sequence if someone messed up the z max limit value. 
+            //ToolHeads[0].Z.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit, Math.Round(ToolHeads[0].Z.HomePosition + BedSettings.MaxLimOffset, 0)); // Set Z max limit to ZHome + 5mm.
+            
+            // Update Bed Json parameters.
+            //(BedSettings as BedSettings).Save();
+
+            SetDefaultLimits();
+
+            // Let axes settle
+            Thread.Sleep(250);
+
+            // If home is successful and we get to the end of the routine, return true.
+            if (!IsHomeSuccessful)
+            {
+                string location = "Home All Sequence";
+                string message = "One or more Axes have error during homing";
+                OnCriticalErrorEvent(new HseEventArgs(Events.HOME_ERROR, location, message));
+            }
+            return IsHomeSuccessful;
+        }
+        public override void SetHomePositions()
+        {
+            //Set Limits
+            SetDefaultLimits();
+
+            foreach (AgitoToolhead th in _toolHeads)
+            {
+                th.X.Disable();
+                th.Y.Disable();
+                th.X.SetPosition(th.X.HomePosition);
+                th.Y.SetPosition(th.Y.HomePosition);
+                th.X.Enable();
+                th.Y.Enable();
+            }
+
+            DisableEvents |= Events.SYNC_AXES_ERROR;
+            SyncAxes_Disable();
+
+            // Disable motors so SetPosition behaves well
+            Z0.Disable();
+            Z2.Disable();
+            Z3.Disable();
+
+            Z2.SetPositionLimits(Z2.MinPositionLimit, Z2.MaxPositionLimit);
+            Z3.SetPositionLimits(Z3.MinPositionLimit, Z3.MaxPositionLimit);
+
+            // Set home positions
+            Z0.SetPosition(ToolHeads[0].Z.HomePosition);
+            Z2.SetPosition(ToolHeads[0].Z.HomePosition);
+            Z3.SetPosition(ToolHeads[0].Z.HomePosition);
+
+            // Copy home position to C axis on 103
+            //Controller101Axes[2].Disable();
+            //Controller101Axes[2].SetPosition(Z0.Position);
+
+            // Re-enable everything for sync
+            Z0.Enable();
+            Z2.Enable();
+            Z3.Enable();
+
+            SyncAxes_Reset();
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            SyncAxes_SetOffsets(SyncBedParameters.PhaseZ2, SyncBedParameters.PhaseZ3);
+        }
+        #region Synchronize Axes Methods
+
+
+
+        public void SyncAxes_Enable()
+        {
+            Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.ON);
+        }
+
+        public void SyncAxes_Disable()
+        {
+            Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_SYNCHRONIZE_Z}", ON_OFF.OFF);
+            Logger.WriteLine($"Disabling Sync Axes...");
+            SyncAxes_WaitDeSync();
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        public void SyncAxes_Home()
+        {
+            Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_HOME_Z}", ON_OFF.ON);
+        }
+
+        public override void Recover()
+        {
+            IsChecking = true;
+            MainAxes.ForEach(a => a.Reset());
+            MainAxes.ForEach(a => a.MotionMode = MotionModeType.PTP);
+            SyncAxes_Reset();
+            //Heaters.ForEach(h => h.Reset());
+            //Heaters.ForEach(h => h.Disable());
+            IsAborted = false;
+            DisableEvents &= ~Events.SYNC_AXES_ERROR;
+            IsChecking = false;
+        }
+        /// <summary>
+        /// Commands a reset to the Synchronized axes, after reset axis will be in sync mode.
+        /// </summary>
+        public void SyncAxes_Reset()
+        {
+            Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_RESET_Z}", ON_OFF.ON);
+            //TODO: Remove while loop
+            Logger.WriteLine($"Resetting Sync Axes...");
+            Task task = Task.Run(() =>
+            {
+                while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir) | Controller101.GetRegister<bool>($"{RegistersDeD.Controller101.AXES_RESET_Z}"))
+                {
+                    Thread.Sleep(100);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((SyncBedParameters.TimeOut_ResetAxis))))
+                return;
+            else
+            {
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Reset", "Timeout"));
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Commands the offsets to the Synchronized Z Axis
+        /// </summary>
+        /// <param name="z2Offset"> In User Units (mm) </param>
+        /// <param name="z3Offset"> In User Units (mm) </param>
+        public void SyncAxes_SetOffsets(double z2Offset, double z3Offset)
+        {
+            //TODO: Replace for configuration files
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.OFFSET_REFERENCE_Z2, Z2.ConvertToCounts(z2Offset));
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.OFFSET_REFERENCE_Z3, Z3.ConvertToCounts(z3Offset));
+            Logger.WriteLine($"Applying Sync Axes Offsets...");
+            while (SynchronizedAxes.Any(a => !a.IsInMotion | a.MotionMode != MotionModeType.ECAM_Dir))
+            {
+                Thread.Sleep(500);
+            }
+         
+            Logger.WriteLine($"Done Applying Sync Axes");
+        }
+
+        public void SyncAxes_Abort()
+        {
+            if (Controller101.GetRegister<bool>(RegistersDeD.Controller101.AXES_HOME_Z))
+                SynchronizedAxes.ForEach(a => a.Abort());
+            Controller101.SetRegister<ON_OFF>($"{RegistersDeD.Controller101.AXES_ABORT_Z}", ON_OFF.ON);
+        }
+
+        /// <summary>
+        /// Returns true if Timeout error
+        /// </summary>
+        internal bool SyncAxes_WaitDeSync()
+        {
+            Task task = Task.Run(() =>
+            {
+                while (IsSynchronized)
+                {
+                    Thread.Sleep(100);
+                }
+            });
+            if (task.Wait(TimeSpan.FromMilliseconds((SyncBedParameters.TimeOut_Desync))))
+                return false;
+            else
+            {
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, "SyncAxes Wait_Desync", "Timeout"));
+                return true;
+            }
+        }
+
+        #endregion Synchronize Axes Methods
+    }
+}

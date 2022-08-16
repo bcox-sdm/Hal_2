@@ -32,7 +32,7 @@ namespace Essentium3D.Hse.Interfaces
         /// <summary>
         /// Reset the programs running inside the controllers
         /// </summary>
-        void ResetControllerPrograms();
+        bool ResetControllerPrograms();
         /// <summary>
         /// Connects to each of the axis on the product, if disconnected
         /// </summary>

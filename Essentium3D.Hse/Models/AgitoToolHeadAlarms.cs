@@ -14,7 +14,7 @@ namespace Essentium3D.Hse.Models
         public AxisErrorCodes Y_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltY.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegY.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Y.Value);
         public AxisErrorCodes Z_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltZ.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegZ.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_Z.Value);
         public AxisErrorCodes E_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltE.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegE.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_E.Value);
-        public AxisErrorCodes H_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value);
+        public AxisErrorCodes H_Errors => AgitoErrorMapper.ConFltToHSEAxisErrors(ConFltH.Value) | AgitoErrorMapper.StatRegToHSEAxisErrors(StatRegH.Value) | AgitoErrorMapper.CIStatus_1ToHSEAxisErrors(CiStatus_1_H.Value); //
         public List<AxisErrorCodes> AxisList => GetAxisList();
         public bool EnableZMonitor { get; }
 

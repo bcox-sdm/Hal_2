@@ -16,7 +16,7 @@ namespace Essentium3D.Hse.Settings
         /// <summary>
         /// Stores BedMap results for T1
         /// </summary>
-        public abstract List<double[]> BedMapResultsT1 { get; set; }
+        public virtual List<double[]> BedMapResultsT1 { get; set; }
 
         #region Methods
 

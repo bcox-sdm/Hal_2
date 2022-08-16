@@ -48,6 +48,15 @@ namespace Essentium3D.Hse240.Models
         #region Methods
 
         #region Public
+
+        public override bool ResetControllerPrograms()
+        {
+            // The bool return is used in the 280 override of this method. 
+            bool succeseful = base.ResetControllerPrograms();
+
+            return succeseful;
+        }
+
         public void ConnectAxes()
         {
             List<Axis> axes = new List<Axis>();
@@ -60,33 +69,6 @@ namespace Essentium3D.Hse240.Models
                     axis.Connect();
                 }
             }
-        }
-
-        public void ResetControllerPrograms()
-        {
-            Controller101.UPManager.HaltAll();
-            Controller101.UPManager.ResetAll();
-            Controller101.UPManager.RunMainTask();
-
-            while (Controller101.UPManager.ProgStat[1] == Agito.Domain.ThreadState.Halted)
-            {
-                Thread.Sleep(500);
-            }
-        }
-
-        public void StartRefreshData(int refreshRate = 0)
-        {
-            _statusMonitor.Start();
-            _alarmsMonitor.Start();
-        }
-
-        /// <summary>
-        /// Stop Timer that refresh machine data
-        /// </summary>
-        public void StopRefreshData()
-        {
-            _statusMonitor.Stop();
-            _alarmsMonitor.Stop();
         }
 
         #endregion Public

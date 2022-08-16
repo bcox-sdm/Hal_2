@@ -49,10 +49,6 @@ namespace Essentium3D.Hse.Interfaces
         //}
 
         /// <summary>
-        /// Is the printer paused during a print
-        /// </summary>
-        bool IsPrintPaused { get; set; }
-        /// <summary>
         /// Returns true if the controller is in CNC mode
         /// </summary>
         bool IsPrinting { get; }
