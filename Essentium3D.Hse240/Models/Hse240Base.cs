@@ -368,11 +368,14 @@ namespace Essentium3D.Hse240.Models
 
             Logger.WriteLine("Starting Enable");
             bool isPowerEnabled = SoftwarePowerEnable();
-            Logger.WriteLine("Power was enabled? " + isPowerEnabled.ToString());
 
-            if (!isPowerEnabled)
+            if(isPowerEnabled)
             {
-                Logger.WriteLine("Could not enable power. Prepare machine failed.");
+                Logger.WriteLine("Power was successfully enabled to motor drives");
+            }
+            else
+            {
+                Logger.WriteLine("Could not enable power to motor drives. Prepare machine failed.");
                 return;
             }
 
