@@ -351,19 +351,8 @@ namespace Essentium3D.Hse.Models
             {
                 if (th.ID == 0)
                 {
-                    th.X.Disable();
-                    th.Y.Disable();
                     th.X.SetPositionLimits((th.X as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.X as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
                     th.Y.SetPositionLimits((th.Y as AgitoMainAxis).InitialConfiguration.MinPositionLimit, (th.Y as AgitoMainAxis).InitialConfiguration.MaxPositionLimit);
-                    if(th.X.IsCommutated && th.Y.IsCommutated)
-                    {
-                        th.X.Enable();
-                        th.Y.Enable();
-                    }
-                    else
-                    {
-                        Logger.WriteLine("Motors are not able to be turned on because they have not been commutated yet.");
-                    }
                 }
             }
             SetZLimits(false);
