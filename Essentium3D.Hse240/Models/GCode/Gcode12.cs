@@ -22,13 +22,6 @@ namespace Essentium3D.Hse240.Models
 
         protected override List<CNCSegment> _convert(Gnode.Gnode node, List<AgitoToolheadBase> toolHeads, IConversionState conversionState)
         {
-            // Create dictionary of Tcodes that can be iterated over so we can switch to the wiping head.  
-            var T0 = new TCode0();
-            var T1 = new TCode1();
-            Dictionary<int, ICode> tCodes = new Dictionary<int, ICode>();
-            tCodes.Add(0, T0);
-            tCodes.Add(1, T1);
-
             var cs = conversionState as ConversionStateBase;
             List<CNCSegment> result = new List<CNCSegment>();
             GCodeUtilities gCodeUtilites = new GCodeUtilities();
@@ -51,13 +44,6 @@ namespace Essentium3D.Hse240.Models
             {
                 AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
 
-                // Need to create a gnode for the Tcommand otherwise it will try and feed a G12 to a Tcommand. 
-                Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{(int)toolHead.ID}");
-
-                // Swap tool to same head commanded for wipes.
-                List<CNCSegment> tSegments = tCodes[toolHead.GetId()].Convert(tnode, toolHeads, conversionState);
-                result.AddRange(tSegments);
-
                 var xAxis = toolHead.X;
                 var yAxis = toolHead.Y;
 
@@ -79,17 +65,8 @@ namespace Essentium3D.Hse240.Models
             }
             else // All Heads move
             {
-                //AgitoToolheadBase toolHead = toolHeads[(int)node.Arguments['T']];
-
                 foreach (var toolHead in toolHeads)
                 {
-                    // Need to create a gnode for the Tcommand otherwise it will try and feed a G12 to a Tcommand. 
-                    Gnode.Gnode tnode = _gnodeFactory.CreateGnode($"T{(int)toolHead.ID}");
-
-                    // Swap tool to same head commanded for wipes.
-                    List<CNCSegment> tSegments = tCodes[toolHead.GetId()].Convert(tnode, toolHeads, conversionState);
-                    result.AddRange(tSegments);
-
                     var xAxis = toolHead.X;
                     var yAxis = toolHead.Y;
 
