@@ -124,7 +124,7 @@ namespace Essentium3D.AgitoHMI
                 string title = $"Loading Exception";
                 DialogResult result = MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-            
+
             }
         }
 
@@ -830,6 +830,21 @@ namespace Essentium3D.AgitoHMI
                     lbY0Home.Text = $@"{statusT0.HomingStatY.Value}";
                     lbZ1Home.Text = $@"{statusT0.HomingStatZ.Value}";
 
+                    lbLaserErrorSignal.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbLaserErrorSignal.Text = _product.LaserErrorSignal.Value ? "On" : "Off";
+                    });
+
+                    lbWarningStatus.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbWarningStatus.Text = $"{_product.LaserWarningSignal.Value}";
+                    });
+
+                    lbLaserStatus.Invoke((MethodInvoker)delegate ()
+                    {
+                        lbLaserStatus.Text = $"{_product.LaserStatus.Value}";
+                    });
+
                     //lblBedTempVal.Text = $@"{_product.IoBoard.GetHeaterTemperature(HeaterChannel.InnerBed)}/{_product.IoBoard.GetHeaterSetpoint(HeaterChannel.InnerBed)} {(ON_OFF)Convert.ToInt32(_product.IoBoard.GetHeaterEnabled(HeaterChannel.InnerBed))}";
 
                     BtnReset.ForeColor = _product.IsAborted ? Color.Red : Color.Black;
@@ -1233,6 +1248,65 @@ namespace Essentium3D.AgitoHMI
             {
                 _product.StartABL();
             });
+        }
+
+        private void cbEnableLaser_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (cbEnableLaser.Checked)
+                {
+                    _product.Laser.Enable();
+                }
+                else
+                {
+                    _product.Laser.Disable();
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void cbLaserAiming_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (cbEnableLaser.Checked)
+                {
+                    _product.Laser.StartAiming();
+                }
+                else
+                {
+                    _product.Laser.StopAiming();
+                }
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        private void tbLaserPower_Scroll(object sender, EventArgs e)
+        {
+            try
+            {
+                _product.Laser.SetPower(tbLaserPower.Value);
+                lbLaserPower.Text = $"{tbLaserPower.Value}";
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
         }
     }
 }

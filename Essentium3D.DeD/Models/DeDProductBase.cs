@@ -57,6 +57,10 @@ namespace Essentium3D.DeD.Models
         public IDigitalInput CalibrationSensor { get; protected set; }
 
         public ILaser Laser { get; protected set; }
+        public IStatusItem<bool> LaserStatus { get; protected set; }
+        public IStatusItem<bool> LaserWarningSignal { get; protected set; }
+        public IStatusItem<bool> LaserErrorSignal { get; protected set; }
+
         #endregion
 
 

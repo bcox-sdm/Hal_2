@@ -66,6 +66,11 @@ namespace Essentium3D.DeD.Models
         #endregion FOR PRODUCTS WITH SYNC BED 
         #endregion
 
+        #region Laser
+
+        private LaserSettings LaserSettings { get; set; }
+        #endregion
+
         #region Events
         public event EventHandler<double> RaiseCalibrationProgressUpdate;
 
@@ -171,8 +176,8 @@ namespace Essentium3D.DeD.Models
 
         private void CreateLaser()
         {
-            var laserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}");
-            Laser = new AgitoNuburoLaser(laserSettings, Messenger101);
+            LaserSettings =  LaserSettings.Load($"{_featuresPath}{FileNames.LASER_PARAMS}");
+            Laser = new AgitoNuburoLaser(LaserSettings, Messenger101);
         }
 
         public override void CreateToolHead()
@@ -263,6 +268,16 @@ namespace Essentium3D.DeD.Models
                     _statusMonitor.agitoStatusItems.Add(requestSetParams.SetpointMonitor);
                 }
             }
+           
+            LaserStatus = new AgitoStatusItem<bool>(Messenger101, $"{LaserSettings.Port}DInPort", x => (x & (1 << LaserSettings.LaserStatusDIn - 1)) != 0);
+            _statusMonitor.agitoStatusItems.Add(LaserStatus);
+
+            LaserWarningSignal = new AgitoStatusItem<bool>(Messenger101, $"{LaserSettings.Port}DInPort", x => (x & (1 << LaserSettings.WarningSignalDIn - 1)) != 0);
+            _statusMonitor.agitoStatusItems.Add(LaserWarningSignal);
+
+            LaserErrorSignal = new AgitoStatusItem<bool>(Messenger101, $"{LaserSettings.Port}DInPort", x => (x & (1 << LaserSettings.ErrorSignalDIn - 1)) != 0);
+            _statusMonitor.agitoStatusItems.Add(LaserErrorSignal);
+
         }
         public string ReportExtruderRegisters(int extruderId = 0)
         {
