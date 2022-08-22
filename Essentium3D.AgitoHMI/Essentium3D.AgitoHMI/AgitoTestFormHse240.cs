@@ -877,7 +877,7 @@ namespace Essentium3D.AgitoHMI
         {
             _mreEvent.Set();
             (_product).SetToolhead(_product.CurrentToolHead.ID, ToolheadMode.TOUCH_MODE);
-            _product.StartTouchRoutine();
+            _product.StartTouchRoutine(_product.ActiveToolHeadId);
             Logger.WriteLine($"Touch Routine on T{_product.ActiveToolHeadId} started");
             Task t = Task.Run(() =>
             {
