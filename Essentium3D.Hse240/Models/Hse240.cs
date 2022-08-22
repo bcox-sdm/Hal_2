@@ -644,7 +644,7 @@ namespace Essentium3D.Hse240.Models
             Logger.WriteLine($"Starting Touch Routine");
 
             // Sets the fast and slow speeds on the controller registers.
-            StartTouchRoutine();
+            StartTouchRoutine(ActiveToolHeadId);
 
             while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
             {
@@ -1325,7 +1325,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="triggerDistance"></param>
         public void SaveTriggerDistance(int toolhead, double triggerDistance)
         {
-            var file = $"{ConfigFilePath}{FileNames.TOOLHEAD_N(toolhead)}";
+            var file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
@@ -1363,7 +1363,7 @@ namespace Essentium3D.Hse240.Models
         /// <param name="center"></param>
         public void SaveStartingCenter(int toolhead, (double, double, double) center)
         {
-            var file = $"{ConfigFilePath}{FileNames.TOOLHEAD_N(toolhead)}";
+            var file = $"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.TOOLHEAD_N(toolhead)}";
 
             switch (toolhead)
             {
@@ -1950,7 +1950,7 @@ namespace Essentium3D.Hse240.Models
 
             double calSample = GetCalibrationTouchSample();
             TriggerSourceType touchSource = GetCalibrationTouchSource();
-            Console.WriteLine($" Source: { Enum.GetName(typeof(TriggerSourceType), touchSource)}");
+            Console.WriteLine($" Source: {touchSource}");
 
             // Move Z to safe distance.
             Console.WriteLine($"First touch done, move Z back to safe distance of {CalibrationSettings.SafeDistance:F2}");
@@ -1990,7 +1990,7 @@ namespace Essentium3D.Hse240.Models
 
             // Run Start Touch in Touch Mode.
             Console.WriteLine("Start Touch in TOUCH MODE");
-            StartTouchRoutine();
+            StartTouchRoutine(toolHead);
             Console.WriteLine("Probing");
 
             // Wait for routine to finish.
@@ -2008,9 +2008,9 @@ namespace Essentium3D.Hse240.Models
 
             Thread.Sleep(50);
 
-            double touchCalSample = GetTouchSample();
+            double touchCalSample = GetTouchSampleWithoutTriggerDist();
             TriggerSourceType calSource = GetCalibrationTouchSource();
-            Console.WriteLine($" Source: { Enum.GetName(typeof(TriggerSourceType), calSource)}");
+            Console.WriteLine($" Source: { calSource}");
 
             // Move Z to safe distance.
             Console.WriteLine($"Moving Z to safe distance of {startZ:F2}");
