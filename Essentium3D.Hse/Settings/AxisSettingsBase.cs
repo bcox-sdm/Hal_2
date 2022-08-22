@@ -26,6 +26,9 @@ namespace Essentium3D.Hse.Settings
         public abstract double JumpVelocity { get; set; }
         public abstract int HomeSensorInput { get; set; }
         public abstract string ErrorMapType { get; set; }
+        public abstract int InTargetTol { get; set; }
+        public abstract int InTargetTime { get; set; }
+
 
         public virtual AxisConfiguration Cast()
         {
@@ -45,6 +48,8 @@ namespace Essentium3D.Hse.Settings
                 Port = Port,
                 UserUnitsDenominator = UserUnitsDenominator,
                 UserUnitsNumerator = UserUnitsNumerator,
+                InTargetTol = InTargetTol,
+                InTargetTime = InTargetTime,
             };
         }
     }

@@ -19,5 +19,7 @@ namespace Essentium3D.Hse240.Settings
         public override double JumpVelocity { get; set; } = 0.0;
         public override int HomeSensorInput { get; set; } = 0;
         public override string ErrorMapType { get; set; } = "NoMapping";
+        public override int InTargetTol { get; set; } = 1000;
+        public override int InTargetTime { get; set; } = 15;
     }
 }

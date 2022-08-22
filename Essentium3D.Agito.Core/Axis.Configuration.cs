@@ -38,7 +38,8 @@ namespace Essentium3D.Agito.Core
             EmergencyDeceleration = configuration.EmergencyDeceleration;
             MaxJerk = configuration.MaxJerk;
             Jerk = JerkType.us1952;
-
+            InTargetTol = configuration.InTargetTol;
+            InTargetTime = configuration.InTargetTime;
         }
     }
 }

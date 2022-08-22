@@ -13,7 +13,7 @@ namespace Essentium3D.Hse240.Settings
 
         public int BuildVolumeH3Offset { get; set; } = 0;
 
-        public double BuildVolumeTempScaler { get; set; } = 0;
+        public double BuildVolumeTempScaler { get; set; } = 1;
 
     }
 }
