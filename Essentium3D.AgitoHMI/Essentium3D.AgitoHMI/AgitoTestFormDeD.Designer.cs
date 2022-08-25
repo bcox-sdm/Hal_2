@@ -133,6 +133,18 @@
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.buttonHelp = new System.Windows.Forms.Button();
             this.groupBox8 = new System.Windows.Forms.GroupBox();
+            this.lbWarningStatus = new System.Windows.Forms.Label();
+            this.label13 = new System.Windows.Forms.Label();
+            this.lbLaserStatus = new System.Windows.Forms.Label();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.lbLaserErrorSignal = new System.Windows.Forms.Label();
+            this.cbLaserAiming = new System.Windows.Forms.CheckBox();
+            this.label2 = new System.Windows.Forms.Label();
+            this.lbLaserPower = new System.Windows.Forms.Label();
+            this.btnStartLaser = new System.Windows.Forms.Button();
+            this.tbLaserPower = new System.Windows.Forms.TrackBar();
+            this.cbEnableLaser = new System.Windows.Forms.CheckBox();
             this.cbBVLights = new System.Windows.Forms.CheckBox();
             this.cbVacuumBed = new System.Windows.Forms.CheckBox();
             this.label14 = new System.Windows.Forms.Label();
@@ -185,19 +197,8 @@
             this.btnMapBedIteration = new System.Windows.Forms.Button();
             this.tbIterations = new System.Windows.Forms.TextBox();
             this.label43 = new System.Windows.Forms.Label();
-            this.cbEnableLaser = new System.Windows.Forms.CheckBox();
-            this.tbLaserPower = new System.Windows.Forms.TrackBar();
-            this.btnStartLaser = new System.Windows.Forms.Button();
-            this.btnStopLaser = new System.Windows.Forms.Button();
-            this.lbLaserPower = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.cbLaserAiming = new System.Windows.Forms.CheckBox();
-            this.label1 = new System.Windows.Forms.Label();
-            this.lbLaserErrorSignal = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.lbLaserStatus = new System.Windows.Forms.Label();
-            this.lbWarningStatus = new System.Windows.Forms.Label();
-            this.label13 = new System.Windows.Forms.Label();
+            this.nudTestTime = new System.Windows.Forms.NumericUpDown();
+            this.label3 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.HozzleSetTemp)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ToolheadXLimit)).BeginInit();
             this.statusStrip1.SuspendLayout();
@@ -210,11 +211,12 @@
             ((System.ComponentModel.ISupportInitialize)(this.tbFeedrateOverride)).BeginInit();
             this.groupBox7.SuspendLayout();
             this.groupBox8.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.tbLaserPower)).BeginInit();
             this.tabControl1.SuspendLayout();
             this.tabPage2.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.bgTopoControls.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.tbLaserPower)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTestTime)).BeginInit();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -578,7 +580,7 @@
             this.statusStrip1.Location = new System.Drawing.Point(0, 1465);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Padding = new System.Windows.Forms.Padding(4, 0, 37, 0);
-            this.statusStrip1.Size = new System.Drawing.Size(3984, 54);
+            this.statusStrip1.Size = new System.Drawing.Size(3844, 54);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 14;
             this.statusStrip1.Text = "statusStrip1";
@@ -1340,6 +1342,8 @@
             // 
             // groupBox8
             // 
+            this.groupBox8.Controls.Add(this.label3);
+            this.groupBox8.Controls.Add(this.nudTestTime);
             this.groupBox8.Controls.Add(this.lbWarningStatus);
             this.groupBox8.Controls.Add(this.label13);
             this.groupBox8.Controls.Add(this.lbLaserStatus);
@@ -1349,7 +1353,6 @@
             this.groupBox8.Controls.Add(this.cbLaserAiming);
             this.groupBox8.Controls.Add(this.label2);
             this.groupBox8.Controls.Add(this.lbLaserPower);
-            this.groupBox8.Controls.Add(this.btnStopLaser);
             this.groupBox8.Controls.Add(this.btnStartLaser);
             this.groupBox8.Controls.Add(this.tbLaserPower);
             this.groupBox8.Controls.Add(this.cbEnableLaser);
@@ -1366,6 +1369,133 @@
             this.groupBox8.TabIndex = 89;
             this.groupBox8.TabStop = false;
             this.groupBox8.Text = "Peripherals";
+            // 
+            // lbWarningStatus
+            // 
+            this.lbWarningStatus.AutoSize = true;
+            this.lbWarningStatus.Location = new System.Drawing.Point(248, 640);
+            this.lbWarningStatus.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.lbWarningStatus.Name = "lbWarningStatus";
+            this.lbWarningStatus.Size = new System.Drawing.Size(72, 32);
+            this.lbWarningStatus.TabIndex = 107;
+            this.lbWarningStatus.Text = "True";
+            // 
+            // label13
+            // 
+            this.label13.AutoSize = true;
+            this.label13.Location = new System.Drawing.Point(26, 640);
+            this.label13.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.label13.Name = "label13";
+            this.label13.Size = new System.Drawing.Size(208, 32);
+            this.label13.TabIndex = 106;
+            this.label13.Text = "Warning Signal";
+            // 
+            // lbLaserStatus
+            // 
+            this.lbLaserStatus.AutoSize = true;
+            this.lbLaserStatus.Location = new System.Drawing.Point(248, 584);
+            this.lbLaserStatus.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.lbLaserStatus.Name = "lbLaserStatus";
+            this.lbLaserStatus.Size = new System.Drawing.Size(56, 32);
+            this.lbLaserStatus.TabIndex = 105;
+            this.lbLaserStatus.Text = "ON";
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(26, 584);
+            this.label8.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(173, 32);
+            this.label8.TabIndex = 104;
+            this.label8.Text = "Laser Status";
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(26, 536);
+            this.label1.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(164, 32);
+            this.label1.TabIndex = 102;
+            this.label1.Text = "Error Signal";
+            // 
+            // lbLaserErrorSignal
+            // 
+            this.lbLaserErrorSignal.AutoSize = true;
+            this.lbLaserErrorSignal.Location = new System.Drawing.Point(248, 536);
+            this.lbLaserErrorSignal.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.lbLaserErrorSignal.Name = "lbLaserErrorSignal";
+            this.lbLaserErrorSignal.Size = new System.Drawing.Size(72, 32);
+            this.lbLaserErrorSignal.TabIndex = 103;
+            this.lbLaserErrorSignal.Text = "True";
+            // 
+            // cbLaserAiming
+            // 
+            this.cbLaserAiming.AutoSize = true;
+            this.cbLaserAiming.Location = new System.Drawing.Point(278, 305);
+            this.cbLaserAiming.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
+            this.cbLaserAiming.Name = "cbLaserAiming";
+            this.cbLaserAiming.Size = new System.Drawing.Size(237, 36);
+            this.cbLaserAiming.TabIndex = 101;
+            this.cbLaserAiming.Text = "Enable Aiming";
+            this.cbLaserAiming.UseVisualStyleBackColor = true;
+            this.cbLaserAiming.CheckedChanged += new System.EventHandler(this.cbLaserAiming_CheckedChanged);
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(534, 464);
+            this.label2.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(39, 32);
+            this.label2.TabIndex = 100;
+            this.label2.Text = "%";
+            // 
+            // lbLaserPower
+            // 
+            this.lbLaserPower.AutoSize = true;
+            this.lbLaserPower.Location = new System.Drawing.Point(473, 464);
+            this.lbLaserPower.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.lbLaserPower.Name = "lbLaserPower";
+            this.lbLaserPower.Size = new System.Drawing.Size(30, 32);
+            this.lbLaserPower.TabIndex = 98;
+            this.lbLaserPower.Text = "0";
+            // 
+            // btnStartLaser
+            // 
+            this.btnStartLaser.Location = new System.Drawing.Point(32, 369);
+            this.btnStartLaser.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
+            this.btnStartLaser.Name = "btnStartLaser";
+            this.btnStartLaser.Size = new System.Drawing.Size(199, 54);
+            this.btnStartLaser.TabIndex = 98;
+            this.btnStartLaser.Text = "Test Fire";
+            this.btnStartLaser.UseVisualStyleBackColor = true;
+            this.btnStartLaser.Click += new System.EventHandler(this.btnStartLaser_Click);
+            // 
+            // tbLaserPower
+            // 
+            this.tbLaserPower.Location = new System.Drawing.Point(22, 454);
+            this.tbLaserPower.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
+            this.tbLaserPower.Maximum = 100;
+            this.tbLaserPower.Name = "tbLaserPower";
+            this.tbLaserPower.RightToLeft = System.Windows.Forms.RightToLeft.No;
+            this.tbLaserPower.Size = new System.Drawing.Size(441, 114);
+            this.tbLaserPower.TabIndex = 98;
+            this.tbLaserPower.TickFrequency = 10;
+            this.tbLaserPower.Scroll += new System.EventHandler(this.tbLaserPower_Scroll);
+            // 
+            // cbEnableLaser
+            // 
+            this.cbEnableLaser.AutoSize = true;
+            this.cbEnableLaser.Location = new System.Drawing.Point(32, 307);
+            this.cbEnableLaser.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
+            this.cbEnableLaser.Name = "cbEnableLaser";
+            this.cbEnableLaser.Size = new System.Drawing.Size(220, 36);
+            this.cbEnableLaser.TabIndex = 90;
+            this.cbEnableLaser.Text = "Enable Laser";
+            this.cbEnableLaser.UseVisualStyleBackColor = true;
+            this.cbEnableLaser.CheckedChanged += new System.EventHandler(this.cbEnableLaser_CheckedChanged);
             // 
             // cbBVLights
             // 
@@ -1940,148 +2070,39 @@
             this.label43.TabIndex = 97;
             this.label43.Text = "Iterations";
             // 
-            // cbEnableLaser
+            // nudTestTime
             // 
-            this.cbEnableLaser.AutoSize = true;
-            this.cbEnableLaser.Location = new System.Drawing.Point(32, 307);
-            this.cbEnableLaser.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
-            this.cbEnableLaser.Name = "cbEnableLaser";
-            this.cbEnableLaser.Size = new System.Drawing.Size(220, 36);
-            this.cbEnableLaser.TabIndex = 90;
-            this.cbEnableLaser.Text = "Enable Laser";
-            this.cbEnableLaser.UseVisualStyleBackColor = true;
-            this.cbEnableLaser.CheckedChanged += new System.EventHandler(this.cbEnableLaser_CheckedChanged);
+            this.nudTestTime.Location = new System.Drawing.Point(254, 379);
+            this.nudTestTime.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
+            this.nudTestTime.Maximum = new decimal(new int[] {
+            1000,
+            0,
+            0,
+            0});
+            this.nudTestTime.Name = "nudTestTime";
+            this.nudTestTime.Size = new System.Drawing.Size(120, 38);
+            this.nudTestTime.TabIndex = 98;
+            this.nudTestTime.Value = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
             // 
-            // tbLaserPower
+            // label3
             // 
-            this.tbLaserPower.Location = new System.Drawing.Point(22, 454);
-            this.tbLaserPower.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
-            this.tbLaserPower.Maximum = 100;
-            this.tbLaserPower.Name = "tbLaserPower";
-            this.tbLaserPower.RightToLeft = System.Windows.Forms.RightToLeft.No;
-            this.tbLaserPower.Size = new System.Drawing.Size(441, 114);
-            this.tbLaserPower.TabIndex = 98;
-            this.tbLaserPower.TickFrequency = 10;
-            this.tbLaserPower.Value = 100;
-            this.tbLaserPower.Scroll += new System.EventHandler(this.tbLaserPower_Scroll);
-            // 
-            // btnStartLaser
-            // 
-            this.btnStartLaser.Location = new System.Drawing.Point(32, 369);
-            this.btnStartLaser.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
-            this.btnStartLaser.Name = "btnStartLaser";
-            this.btnStartLaser.Size = new System.Drawing.Size(199, 54);
-            this.btnStartLaser.TabIndex = 98;
-            this.btnStartLaser.Text = "Start";
-            this.btnStartLaser.UseVisualStyleBackColor = true;
-            // 
-            // btnStopLaser
-            // 
-            this.btnStopLaser.Location = new System.Drawing.Point(254, 369);
-            this.btnStopLaser.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
-            this.btnStopLaser.Name = "btnStopLaser";
-            this.btnStopLaser.Size = new System.Drawing.Size(199, 54);
-            this.btnStopLaser.TabIndex = 99;
-            this.btnStopLaser.Text = "Stop";
-            this.btnStopLaser.UseVisualStyleBackColor = true;
-            // 
-            // lbLaserPower
-            // 
-            this.lbLaserPower.AutoSize = true;
-            this.lbLaserPower.Location = new System.Drawing.Point(473, 464);
-            this.lbLaserPower.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.lbLaserPower.Name = "lbLaserPower";
-            this.lbLaserPower.Size = new System.Drawing.Size(62, 32);
-            this.lbLaserPower.TabIndex = 98;
-            this.lbLaserPower.Text = "100";
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(534, 464);
-            this.label2.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(39, 32);
-            this.label2.TabIndex = 100;
-            this.label2.Text = "%";
-            // 
-            // cbLaserAiming
-            // 
-            this.cbLaserAiming.AutoSize = true;
-            this.cbLaserAiming.Location = new System.Drawing.Point(278, 305);
-            this.cbLaserAiming.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
-            this.cbLaserAiming.Name = "cbLaserAiming";
-            this.cbLaserAiming.Size = new System.Drawing.Size(237, 36);
-            this.cbLaserAiming.TabIndex = 101;
-            this.cbLaserAiming.Text = "Enable Aiming";
-            this.cbLaserAiming.UseVisualStyleBackColor = true;
-            this.cbLaserAiming.CheckedChanged += new System.EventHandler(this.cbLaserAiming_CheckedChanged);
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(26, 536);
-            this.label1.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(164, 32);
-            this.label1.TabIndex = 102;
-            this.label1.Text = "Error Signal";
-            // 
-            // lbLaserErrorSignal
-            // 
-            this.lbLaserErrorSignal.AutoSize = true;
-            this.lbLaserErrorSignal.Location = new System.Drawing.Point(248, 536);
-            this.lbLaserErrorSignal.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.lbLaserErrorSignal.Name = "lbLaserErrorSignal";
-            this.lbLaserErrorSignal.Size = new System.Drawing.Size(72, 32);
-            this.lbLaserErrorSignal.TabIndex = 103;
-            this.lbLaserErrorSignal.Text = "True";
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(26, 584);
-            this.label8.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(173, 32);
-            this.label8.TabIndex = 104;
-            this.label8.Text = "Laser Status";
-            // 
-            // lbLaserStatus
-            // 
-            this.lbLaserStatus.AutoSize = true;
-            this.lbLaserStatus.Location = new System.Drawing.Point(248, 584);
-            this.lbLaserStatus.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.lbLaserStatus.Name = "lbLaserStatus";
-            this.lbLaserStatus.Size = new System.Drawing.Size(56, 32);
-            this.lbLaserStatus.TabIndex = 105;
-            this.lbLaserStatus.Text = "ON";
-            // 
-            // lbWarningStatus
-            // 
-            this.lbWarningStatus.AutoSize = true;
-            this.lbWarningStatus.Location = new System.Drawing.Point(248, 640);
-            this.lbWarningStatus.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.lbWarningStatus.Name = "lbWarningStatus";
-            this.lbWarningStatus.Size = new System.Drawing.Size(72, 32);
-            this.lbWarningStatus.TabIndex = 107;
-            this.lbWarningStatus.Text = "True";
-            // 
-            // label13
-            // 
-            this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(26, 640);
-            this.label13.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(208, 32);
-            this.label13.TabIndex = 106;
-            this.label13.Text = "Warning Signal";
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(388, 383);
+            this.label3.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(51, 32);
+            this.label3.TabIndex = 98;
+            this.label3.Text = "ms";
             // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(16F, 31F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(3984, 1519);
+            this.ClientSize = new System.Drawing.Size(3844, 1519);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.label43);
             this.Controls.Add(this.tbIterations);
@@ -2151,6 +2172,7 @@
             this.groupBox7.PerformLayout();
             this.groupBox8.ResumeLayout(false);
             this.groupBox8.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.tbLaserPower)).EndInit();
             this.tabControl1.ResumeLayout(false);
             this.tabPage2.ResumeLayout(false);
             this.tabPage2.PerformLayout();
@@ -2158,7 +2180,7 @@
             this.tabPage1.PerformLayout();
             this.bgTopoControls.ResumeLayout(false);
             this.bgTopoControls.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.tbLaserPower)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTestTime)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2324,7 +2346,6 @@
         private System.Windows.Forms.ToolStripStatusLabel lblBedTemp;
         private System.Windows.Forms.ToolStripStatusLabel lblBedTempVal;
         private System.Windows.Forms.CheckBox cbEnableLaser;
-        private System.Windows.Forms.Button btnStopLaser;
         private System.Windows.Forms.Button btnStartLaser;
         private System.Windows.Forms.TrackBar tbLaserPower;
         private System.Windows.Forms.Label label2;
@@ -2336,6 +2357,8 @@
         private System.Windows.Forms.Label label13;
         private System.Windows.Forms.Label lbLaserStatus;
         private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.NumericUpDown nudTestTime;
     }
 }
 

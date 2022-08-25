@@ -288,6 +288,8 @@ namespace Essentium3D.AgitoHMI
 
                 _product.Laser.Disable();
                 cbEnableLaser.Checked = false;
+                
+                lbLaserPower.Text = $"0";
             }
 
             //enable/disable buttons
@@ -1304,6 +1306,22 @@ namespace Essentium3D.AgitoHMI
             {
                 _product.Laser.SetPower(tbLaserPower.Value);
                 lbLaserPower.Text = $"{tbLaserPower.Value}";
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        private void btnStartLaser_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int testTime = int.Parse(nudTestTime.Text);
+                _product.Laser.StartLaser();
+                Task.Delay(testTime);
+                _product.Laser.StopLaser();
             }
             catch (Exception)
             {
