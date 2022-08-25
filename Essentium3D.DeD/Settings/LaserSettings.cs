@@ -22,6 +22,9 @@ namespace Essentium3D.DeD.Settings
         public int ErrorSignalDIn { get; set; } = 2;
         public int LaserStatusDIn { get; set; } = 3;
 
+        public int EnableDelay { get; set; } = 2000;
+        public int DisableDelay { get; set; } = 500;
+
 
     }
 }

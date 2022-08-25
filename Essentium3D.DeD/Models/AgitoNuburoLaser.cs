@@ -15,39 +15,48 @@ namespace Essentium3D.DeD.Models
     {
         private IOModule _IOPort;
         private PortId _port;
-        private int _enableDOut;
-        private int _powerAOut;
-        private int _pulseSignalDOut;
-        private int _aimingLaserDOut;
-        private int _warningSignalDIn;
-        private int _errorSignalDIn;
-        private int _laserStatusDIn;
+
+        public override bool IsEnabled => _IOPort.GetDigitalOutput(_settings.EnableDOut);
+
+
+        private LaserSettings _settings;
 
         public AgitoNuburoLaser(LaserSettings settings, Messenger messenger)
         {
             _port = settings.Port.ParseEnum<PortId>();
-            _powerAOut = settings.PowerAOut;
-            _enableDOut = settings.EnableDOut;
-            _pulseSignalDOut = settings.PulseSignalDOut;
-            _aimingLaserDOut = settings.AimingLaserDOut;    
-            _warningSignalDIn = settings.WarningSignalDIn;
-            _errorSignalDIn = settings.ErrorSignalDIn;
-            _laserStatusDIn = settings.LaserStatusDIn;
-
+            _settings = settings;
             _IOPort = new IOModule(_port, messenger);
         }
 
-        public override void Disable() => _IOPort.SetDigitalOutput(_enableDOut, false);
+        /// <summary>
+        /// Disable Sequence
+        /// </summary>
+        public override void Disable()
+        {
+            StopLaser();
+            SetPower(0);
+            Task.Delay(_settings.DisableDelay).Wait();
+            _IOPort.SetDigitalOutput(_settings.EnableDOut, false);
+        } 
 
-        public override void Enable() => _IOPort.SetDigitalOutput(_enableDOut, true);
+        /// <summary>
+        /// Enable Sequence includes a 2 second delay;
+        /// </summary>
+        public override void Enable()
+        {
+            StopLaser();
+            _IOPort.SetDigitalOutput(_settings.EnableDOut, true);
+            Task.Delay(_settings.EnableDelay).Wait();
 
-        public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_errorSignalDIn);
+        }
 
-        public override bool GetLaserStatus() => _IOPort.GetDigitalInput(_laserStatusDIn);
+        public override bool GetErrorSignal() => _IOPort.GetDigitalInput(_settings.ErrorSignalDIn);
 
-        public override bool GetWarningSignal() => _IOPort.GetDigitalInput(_warningSignalDIn);
+        public override bool GetLaserStatus() => _IOPort.GetDigitalInput(_settings.LaserStatusDIn);
 
-        public override void SetPower(int power) => _IOPort.SetAnalogueOutput(_powerAOut, PowerToMilliVolts(power) );
+        public override bool GetWarningSignal() => _IOPort.GetDigitalInput(_settings.WarningSignalDIn);
+
+        public override void SetPower(int power) =>_IOPort.SetAnalogueOutput(_settings.PowerAOut, PowerToMilliVolts(power) );
 
         private int PowerToMilliVolts(int power)
         {
@@ -55,11 +64,19 @@ namespace Essentium3D.DeD.Models
             return (int)((alpha * MaxVoltage*1000) + (alpha - 1.0) * MinVoltage*1000);
         }
 
-        public override void StartAiming() => _IOPort.SetDigitalOutput(_aimingLaserDOut, true);
-        public override void StopAiming() => _IOPort.SetDigitalOutput(_aimingLaserDOut, false);
+        public override void StartAiming() => _IOPort.SetDigitalOutput(_settings.AimingLaserDOut, true);
+        public override void StopAiming() => _IOPort.SetDigitalOutput(_settings.AimingLaserDOut, false);
 
-        public override void StartLaser() => _IOPort.SetDigitalOutput(_pulseSignalDOut, true);
-        public override void StopLaser() => _IOPort.SetDigitalOutput(_pulseSignalDOut, false);
+        public override void StartLaser()
+        {
+            if(IsEnabled)
+            {
+                _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, true);
+            }
+        }
+        
+        public override void StopLaser() => _IOPort.SetDigitalOutput(_settings.PulseSignalDOut, false);
+
 
 
     }

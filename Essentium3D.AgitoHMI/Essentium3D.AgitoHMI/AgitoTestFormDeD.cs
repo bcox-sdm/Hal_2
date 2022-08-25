@@ -285,6 +285,9 @@ namespace Essentium3D.AgitoHMI
                 btnConnect.Text = "Disconnect";
 
                 _product.DisableEvents |= Hse.Enumerations.Events.EXTRUDER_CURRENT_SATURATION;
+
+                _product.Laser.Disable();
+                cbEnableLaser.Checked = false;
             }
 
             //enable/disable buttons
