@@ -376,9 +376,9 @@ namespace Essentium3D.Hse.Models
             else
                 zLimitOffset = thZOffsets.Max();
 
-            Z0.Disable();
+            //Z0.Disable();
             Z0.SetPositionLimits(ToolHeads[0].Z.MinPositionLimit + zLimitOffset, ToolHeads[0].Z.MaxPositionLimit);
-            Z0.Enable();
+            //Z0.Enable();
         }
 
         public virtual void EnableAll()

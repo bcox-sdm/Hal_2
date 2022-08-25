@@ -15,6 +15,7 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Interfaces;
 using Essentium3D.Agito.Core;
 using Essentium3D.Hardware.Interfaces;
+using Essentium3D.Hardware;
 
 namespace Essentium3D.DeD.Models
 {
@@ -61,6 +62,8 @@ namespace Essentium3D.DeD.Models
         public IStatusItem<bool> LaserWarningSignal { get; protected set; }
         public IStatusItem<bool> LaserErrorSignal { get; protected set; }
 
+
+        public TouchSensor BLTouch;
         #endregion
 
 
@@ -72,11 +75,22 @@ namespace Essentium3D.DeD.Models
             MainAxes.ForEach(a => a.Disable());
             Extruders.ForEach(e => e.Abort());
             Extruders.ForEach(e => e.Disable());
+            AbortCalibrationRoutine();
         }
 
         public override void AbortCalibrationRoutine()
         {
-            throw new NotImplementedException();
+            _mre.Reset();
+
+            // Reset position limits if aborted.
+            SetDefaultLimits();
+
+            BLTouch.StowPin();
+
+            Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_T0, false);
+            Controller101.SetRegister(RegistersDeD.Controller101.StowBLTouch, false);
+            Controller101.SetRegister(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, false);
+
         }
         public double GetCalibrationTouchSample()
         {
@@ -86,27 +100,7 @@ namespace Essentium3D.DeD.Models
         {
             return (TriggerSourceType)(object)Controller101.GetRegister<int>(RegistersDeD.Controller101.PROBE_SOURCE_CAL);
         }
-        
-        public void StartTouchRoutine(int toolHead = -1)
-        {
-            if (!IsSynchronized)
-            {
-                AbortCalibrationRoutine();
 
-                string location = "Start Touch Routine";
-                string message = $"Z axis not syncronized.";
-                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
-                return;
-            }
-
-            AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
-            Logger.WriteLine($"Starting Touch Routine");
-            Z0.Enable();
-            Controller101.SetRegister<int>(RegistersDeD.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
-            Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
-            Thread.Sleep(100); //Wait for subroutine to process
-        }
         public void StartCalibrationTouchRoutine()
         {
             if (!IsSynchronized)
@@ -121,8 +115,8 @@ namespace Essentium3D.DeD.Models
 
             Logger.WriteLine($"Starting Touch Routine");
             Z0.Enable();
-            Controller101.SetRegister<int>(RegistersDeD.Controller101.FAST_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
-            Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchLowSpeed));
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(BedSettings.TouchFastSpeed));
+            Controller101.SetRegister<int>(RegistersDeD.Controller101.LOW_SPEED, Z0.ConvertToCounts(BedSettings.TouchSlowSpeed));
             Controller101.SetRegister<bool>(RegistersDeD.Controller101.START_TOUCH_ROUTINE_CAL, true);
             Thread.Sleep(100); //Wait for subroutine to process
         }
@@ -148,6 +142,7 @@ namespace Essentium3D.DeD.Models
         public override void Connect()
         {
             base.Connect();
+            BLTouch.Connect("COM4");
         }
 
         public override void CreateAxes()
@@ -229,8 +224,6 @@ namespace Essentium3D.DeD.Models
             throw new NotImplementedException();
         }
 
-
-
         public override void OnCriticalErrorEvent(HseEventArgs args)
         {
             base.OnCriticalErrorEvent(args);
@@ -253,10 +246,30 @@ namespace Essentium3D.DeD.Models
 
         public override void Park(ParkOptions parkOptions = ParkOptions.Purge, bool retractExtruder = false)
         {
-            throw new NotImplementedException();
+            var X = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.X];
+            var Y = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Y];
+            var Z = _currentToolhead.Z.Position + _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.Z];
+
+            if (retractExtruder)
+            {
+                var eSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ESpeed];
+
+                CurrentToolHead.Extruder.MoveRelative(Directions.NEGATIVE, CurrentToolHead.ParkParameters[parkOptions][(int)ParkArgs.E], eSpeed);
+            }
+
+            var prevXYSpeed = XYSpeed;
+            var prevZSpeed = ZSpeed;
+
+            XYSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.XYSpeed];
+            ZSpeed = _currentToolhead.ParkParameters[parkOptions][(int)ParkArgs.ZSpeed];
+
+            MoveToPoint(X, Y, Z, true);
+
+            XYSpeed = prevXYSpeed;
+            ZSpeed = prevZSpeed;
         }
 
-       
+
 
 
 
@@ -267,7 +280,9 @@ namespace Essentium3D.DeD.Models
 
         public override void ResetAxes()
         {
-            base.ResetAxes();
+            // base.ResetAxes(); Calls to the heater are not compatable because its not a motor drive, its an io module.
+            MainAxes.ForEach(a => a.Reset());
+            Extruders.ForEach(a => a.Reset());
         }
 
         public override void ResetLatchedErrors()
@@ -275,7 +290,7 @@ namespace Essentium3D.DeD.Models
             base.ResetLatchedErrors();
         }
 
-        
+
         public override TopoState GetTopoState()
         {
             int isTopoEnabled = Controller101.GetRegister<int>(RegistersDeD.Controller101.ENABLE_TOPO);

@@ -144,7 +144,7 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
                 PauseReady = true;
 
                 // Launch after StartCNC so printing flags stabilize
-                Task.Run(DEPRICATED_PrintIOBoardMCodeHandling);
+                Task.Run(PrintIOBoardMCodeHandling);
 
                 bool segmentsRemain = true;
                 bool isPrinting = true;
@@ -218,9 +218,9 @@ namespace Essentium3D.Agito.StateMachine.StatesConfiguration
         }
 
         /// <summary>
-        /// This is now handled in the HAL. Should be able to DELETE.
+        /// Dont need this for the 240, if we dont need it for 280 we can get rid of it and all references to PeripheralMcodeRegisters
         /// </summary>
-        private static void DEPRICATED_PrintIOBoardMCodeHandling()
+        private static void PrintIOBoardMCodeHandling()
         {
             while (_product.IsPrinting() && !_product.IsAborted)
             {

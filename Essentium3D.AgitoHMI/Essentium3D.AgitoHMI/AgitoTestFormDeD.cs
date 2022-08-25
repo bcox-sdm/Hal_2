@@ -38,7 +38,7 @@ namespace Essentium3D.AgitoHMI
         private readonly DeDProduct _product;
         private readonly bool[] heaterEnabled = { false, false };
         private readonly int[] heaterTemps = { 220, 220 };
-        private readonly string[] toolheads = new string[] { "Toolhead 0", "Toolhead 1" };
+        private readonly string[] toolheads = new string[] { "Toolhead 0" };
         private readonly string[] calTypes = { "Small", "Large", "Flat", "FlatCalcY" };
         private readonly CalibrationType[] calTypesEnum = { CalibrationType.SmallToolhead, CalibrationType.LargeToolhead, CalibrationType.FlatSensor, CalibrationType.FlatSensorCalcY };
 
@@ -568,11 +568,8 @@ namespace Essentium3D.AgitoHMI
             //check the status and enable/disable buttons
             btnHome.Enabled = enableDisable;
             btnZero.Enabled = enableDisable;
-            btnPrint.Enabled = !string.IsNullOrEmpty(filePath);
-            //HozzleSetTemp.Enabled = enableDisable;
-            //btnEnableHeater.Enabled = enableDisable;
-            //btnSetHeaterTemp.Enabled = enableDisable;
-            //ToolheadDropdown.Enabled = enableDisable;
+            btnPrint.Enabled = false;//!string.IsNullOrEmpty(filePath);
+            btnSelectFile.Enabled = false;
             btnJogRelative.Enabled = enableDisable;
             btnJogToPoint.Enabled = enableDisable;
             btnAutoBedLevel.Enabled = enableDisable;
@@ -580,10 +577,28 @@ namespace Essentium3D.AgitoHMI
             btnRetract.Enabled = enableDisable;
             ToolheadXLimit.Enabled = false;
             btnResetLimit.Enabled = false;
-            btnBedMapping.Enabled = enableDisable;
+            btnBedMapping.Enabled = false;//enableDisable;
             rbtnDisableTopo.Enabled = enableDisable;
-            rbtnEnable_Topo.Enabled = enableDisable;
-            rbtnEnableT0_Topo.Enabled = enableDisable;
+            rbtnEnable_Topo.Enabled = false;//enableDisable;
+            rbtnEnableT0_Topo.Enabled = false;// enableDisable;
+            btnEnableHeater.Enabled = false;
+            btnMapBedIteration.Enabled = false;
+            btnBedLevel.Enabled = false;
+            btnAutoCal.Enabled = false;
+            btnStartGridProbe.Enabled = false;
+            cbBVLights.Enabled = false;
+            cbVacuumBed.Enabled = false;
+            btnCloseRelay.Enabled = false;
+            btnStartDataLogging.Enabled = false;
+            btnStopDataLogging.Enabled = false;
+            btnOpenLatestDataLog.Enabled = false;
+            btnStopCNC.Enabled = false;
+            btnPauseCNC.Enabled = false;
+            btnResumeCNC.Enabled = false;
+            btnDoStep.Enabled = false;
+            cbStepMode.Enabled = false;
+            btnUpFirstLayer.Enabled = false;
+            btnDownFirstLayer.Enabled = false;
             _UIbuttonsStatus = enableDisable;
         }
 
@@ -656,23 +671,13 @@ namespace Essentium3D.AgitoHMI
             Logger.WriteLine("Machine Recovered");
         }
 
-        private void btnStartTouch_Click(object sender, EventArgs e)
+        private async void btnStartTouch_Click(object sender, EventArgs e)
         {
             _mreEvent.Set();
-            _product.StartTouchRoutine();
-            Logger.WriteLine($"Touch Routine on T{_product.ActiveToolHeadId} started");
-            Task t = Task.Run(() =>
+            await Task.Run(() =>
             {
-                while (_product.IsTouchActive)
-                {
-                    if (!_mreEvent.WaitOne(300))
-                        return;
-
-                    Logger.WriteLine($"Sensor: {_product.CurrentToolHead.TouchSensor.GetState()}");
-                }
-                Logger.WriteLine($"Sample: {_product.GetTouchSample()}");
+                _product.StartTouchRoutine();
             });
-
         }
 
         private void btnResetUP_Click(object sender, EventArgs e)

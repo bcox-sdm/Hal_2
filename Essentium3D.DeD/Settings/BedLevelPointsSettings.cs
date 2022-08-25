@@ -11,10 +11,10 @@ namespace Essentium3D.DeD.Settings
         public virtual List<double[]> Points { get; set; } = new List<double[]>()
         {
             new double[]{60, 30, 0},
-            new double[]{ 690, 30, 0},
+            new double[]{ 595, 30, 0},
             new double[]{ 375, 250, 0},
-            new double[]{ 690, 470, 0},
-            new double[]{ 60, 470, 0},
+            new double[]{ 595, 455, 0},
+            new double[]{ 60, 455, 0},
         };
     }
 }

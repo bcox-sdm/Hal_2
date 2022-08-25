@@ -23,6 +23,8 @@ using Essentium3D.Hse.Interfaces;
 using Essentium3D.Support.Enumerations;
 using Essentium3D.Support.Models;
 using Essentium3D.DeD.Data;
+using Essentium3D.Hardware;
+using Essentium3D.Hardware.Enums;
 
 namespace Essentium3D.DeD.Models
 {
@@ -92,14 +94,15 @@ namespace Essentium3D.DeD.Models
         public override void CreateParameters()
         {
             AgitoSettings = AgitoSettings.Load($"{ConfigFilePath}{HseFilePathCommon.AGITO_FOLDER}{FileNames.AGITO_PARAMS}").Backup().Save();
-            BedMapResults = BedMapResultSettings.Load($"{ConfigFilePath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
-            BedMapSettings = Settings.BedMapSettings.Load($"{base.ConfigFilePath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
+            BedMapResults = BedMapResultSettings.Load($"{_featuresPath}{FileNames.BED_MAP_RESULTS}").Backup().Save();
+            BedMapSettings = Settings.BedMapSettings.Load($"{_featuresPath}{FileNames.BED_MAPPING_PARAMS}").Backup().Save();
             EventSettings = EventSettingsCommon.Load($"{ConfigFilePath}{FileNames.EVENT_PARAMS}").Backup().Save();
             UserSettings = UserSettingsCommon.Load($"{ConfigFilePath}{FileNames.USER_PARAMS}").Backup().Save();
             BedSettings = Settings.BedSettings.Load($"{base.ConfigFilePath}{FileNames.BED_PARAMS}").Backup().Save();
             CncSettings = CncSettingsCommon.Load($"{ConfigFilePath}{FileNames.CNC_PARAMS}").Backup().Save();
             CalibrationSettings = CalibrationSettings.Load($"{_featuresPath}{FileNames.CALIBRATION_PARAMS}").Backup().Save();
             SyncBedParameters = SyncBedSettings.Load(($"{_featuresPath}{FileNames.SYNC_BED_PARAMS}")).Backup().Save();
+            BedLevelPoints = BedLevelPointSettings.Load((($"{_featuresPath}{FileNames.BED_LEVEL_POINTS}"))).Backup().Save();
         }
         public override void CreateCommunicationPorts()
         {
@@ -123,7 +126,7 @@ namespace Essentium3D.DeD.Models
 
         public override void CreateAxesList()
         {
-            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0, H0};
+            Controller101Axes = new List<Axis> { X0, Y0, Z0, E0}; //H0 - Need to figure out H0, this is not a driver but an IO module and does not have the same available commands.
             MainAxes = new List<AgitoMainAxis> { X0, Y0, Z0 };
             SynchronizedAxes = new List<Axis> { Z2, Z3 };
             Heaters = new List<AgitoHeater> { H0 };  // Make an AgitoLaser class and make this a list of those. 
@@ -170,6 +173,8 @@ namespace Essentium3D.DeD.Models
             var calSensorAxis = Controller101Axes.First(a => a.PortIdChar == calSensorConfig.CalibrationSensorPort);
             CalibrationSensor = new AgitoDigitalInput(calSensorAxis, calSensorConfig.CalibrationSensorInput);
 
+
+            BLTouch = new TouchSensor(OnCriticalErrorEvent);//BlTouchDeviceBase();
             CreateLaser();
 
         }
@@ -750,6 +755,68 @@ namespace Essentium3D.DeD.Models
                 }
             }
         }
+
+        bool IsBLTouchReady()
+        {
+            BLTouch.AlarmRelease();
+            Thread.Sleep(10);
+            BLTouch.DeployTouch();
+            Thread.Sleep(100);
+            bool isBLTouchReady = _currentToolhead.TouchSensor.GetState() == DigitalState.High ? false : true;
+
+            return isBLTouchReady;
+        }
+       
+
+        void ZSearch(double zSearchSpeed, int toolHead = -1)
+        {
+            _mre.Set();
+
+            if (!IsSynchronized)
+            {
+                AbortCalibrationRoutine();
+
+                string location = "Start Touch Routine";
+                string message = $"Z axis not syncronized.";
+                OnCriticalErrorEvent(new HseEventArgs(Events.SYNC_AXES_ERROR, location, message));
+                return;
+            }
+
+            Logger.WriteLine(" timer ");
+            bool isBLTouchReady = IsBLTouchReady();
+
+            Logger.WriteLine("Is BLTouch ready? " + isBLTouchReady.ToString());
+
+            if (isBLTouchReady)
+            {
+                AgitoToolheadBase currentToolhead = toolHead < 0 ? _currentToolhead : _toolHeads[toolHead];
+                Logger.WriteLine($"Starting Touch Routine");
+                Z0.Enable();
+                // Set parameters and start routine
+                Controller101.SetRegister<int>(RegistersDeD.Controller101.Z_SEARCH_SPEED, Z0.ConvertToCounts(zSearchSpeed));
+                Controller101.SetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString(), true);
+                
+                Thread.Sleep(10);
+                
+                while (Controller101.GetRegister<bool>(currentToolhead.Reg_StartTouchRoutine.ToString()))
+                {
+                    if (_mre.WaitOne(100) == false)
+                        return;
+                    Thread.Sleep(100);
+                    BLTouch.AlarmRelease(); // This is a shitty mask for the error of the pin not triggering. 
+                    Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
+                }
+            }
+
+            BLTouch.StowPin();
+        }
+        public void StartTouchRoutine(int toolHead = -1)
+        {
+            ZSearch(BedSettings.TouchFastSpeed);
+
+            ZSearch(BedSettings.TouchSlowSpeed);
+        }
+
         /// <summary>
         /// Triggers the Auto Bed Level routine
         /// </summary>
@@ -772,16 +839,16 @@ namespace Essentium3D.DeD.Models
             Y0.Enable();
             Z0.Enable();
             // heat hozzle to reference temp to account for thermal expansion
-            _toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
-            _toolHeads[0].Heater.Enable();
+            //_toolHeads[0].Heater.SetTemp(UserSettings.ToolheadStandbyTemps[0]);
+            //_toolHeads[0].Heater.Enable();
             _toolHeads[0].Extruder.Disable();
 
             // wait for hozzle heat up or cool down
-            while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
-            {
-                if (!_mre.WaitOne(100))
-                    return;
-            }
+            //while (Math.Abs(_toolHeads[0].Heater.GetTemp() - _toolHeads[0].Heater.GetSetPoint()) > 10.0)
+            //{
+            //    if (!_mre.WaitOne(100))
+            //        return;
+            //}
 
             // Make sure mapping isnt applied while sampling
             TopoEnable = TopoState.Disabled;
@@ -875,9 +942,10 @@ namespace Essentium3D.DeD.Models
                         return;
 
 
-                    if (_currentToolhead.TouchSensor.GetState() == DigitalState.High)
+
+                    if(!IsBLTouchReady())
                     {
-                        Logger.WriteLine("Sensor is already pressed please check the system");
+                        Logger.WriteLine("Sensor is already pressed or is in alarm state, please check the BLTouch");
                         return;
                     }
 
@@ -887,19 +955,13 @@ namespace Essentium3D.DeD.Models
                     // Sets the fast and slow speeds on the controller registers.
                     StartTouchRoutine();
 
-
-                    while (Controller101.GetRegister<bool>(_currentToolhead.Reg_StartTouchRoutine.ToString()))
-                    {
-                        if (_mre.WaitOne(100) == false)
-                            return;
-                        Logger.WriteLine($"Sensor Value: {_currentToolhead.TouchSensor.GetState()}");
-                    }
-
                     if (_mre.WaitOne(100) == false)
                         return;
 
                     double sample = GetTouchSample();
-                    results.Add(new Vector3(point.X, point.Y, (float)sample));
+
+                    // Add the Touch sensor XY offsets here so the calculation knows where the actual point was taken. 
+                    results.Add(new Vector3(point.X + (float)CalibrationSettings.TouchSensorXOffset, point.Y + (float)CalibrationSettings.TouchSensorYOffset, (float)sample));
 
                     ABLLastSample = sample;
                     ABLPoints.Values[ABLIndex].Measure = sample;
@@ -912,7 +974,7 @@ namespace Essentium3D.DeD.Models
                 Thread.Sleep(100); // Extra sleep for safety
 
                 // Z1.MoveAbsolute(MachineParameters.BedLevelingZSafeDistance, MachineParameters.BedLevelingZSpeed); - Alexi
-                Z0.MoveAbsolute(points[0].Z, SyncBedParameters.RoutineXYSpeed);
+                Z0.MoveAbsolute(points[0].Z, SyncBedParameters.RoutineZSpeed); // Delete the 50 thats just for safety and debugging. 
                 while (Z0.IsInMotion)
                 {
                     if (_mre.WaitOne(100) == false)
@@ -930,7 +992,9 @@ namespace Essentium3D.DeD.Models
                 screwCrdnts.Add(new Vector3(SyncBedParameters.Z1ScrewCrdnts[0], SyncBedParameters.Z1ScrewCrdnts[1], SyncBedParameters.Z1ScrewCrdnts[2]));
                 screwCrdnts.Add(new Vector3(SyncBedParameters.Z2ScrewCrdnts[0], SyncBedParameters.Z2ScrewCrdnts[1], SyncBedParameters.Z2ScrewCrdnts[2]));
                 screwCrdnts.Add(new Vector3(SyncBedParameters.Z3ScrewCrdnts[0], SyncBedParameters.Z3ScrewCrdnts[1], SyncBedParameters.Z3ScrewCrdnts[2]));
-                screwCrdnts.Add(new Vector3(SyncBedParameters.T0inScrewCrdnts[0], SyncBedParameters.T0inScrewCrdnts[1], SyncBedParameters.T0inScrewCrdnts[2]));
+                screwCrdnts.Add(new Vector3(SyncBedParameters.T0inScrewCrdnts[0] + (float)CalibrationSettings.TouchSensorXOffset, 
+                                            SyncBedParameters.T0inScrewCrdnts[1] + (float)CalibrationSettings.TouchSensorYOffset, 
+                                            SyncBedParameters.T0inScrewCrdnts[2]));
 
                 // Perform Z offset calculation and store results in array.
                 double[] z_offsets = bedLeveler.NPointBedLevel(results, screwCrdnts);
@@ -959,6 +1023,10 @@ namespace Essentium3D.DeD.Models
                 Logger.WriteLine($"VALUES AFTER COMPENSATION:");
                 this.ReportZOffsets();
                 Logger.WriteLine($"Z Home Changed to : {Z0.HomePosition}");
+
+
+                // Reset position limits after successful ABl.
+                SetDefaultLimits();
 
                 ABLIterations.Values.Add(new Iteration()
                 {
@@ -996,8 +1064,7 @@ namespace Essentium3D.DeD.Models
             }
             BedLevelPoints.Points = blResults;
             // serialize JSON directly to a file
-            string bedLevelPointsPath = $"{FilePaths.CONFIG_BASE_PATH}{FilePaths.CONFIG_FOLDER}{FileNames.BED_LEVEL_POINTS}";
-            File.WriteAllText(bedLevelPointsPath, JsonConvert.SerializeObject(BedLevelPoints, Formatting.Indented));
+            BedLevelPoints.Save();
 
             // Reset position limits after successful ABl.
             SetDefaultLimits();
@@ -1017,34 +1084,48 @@ namespace Essentium3D.DeD.Models
         /// Used for applying Z offsets to all 3 z motors.
         /// </summary>
         /// <param name="z_offsets"></param>
-        public void ApplyZOffsets(double[] z_offsets)
+        public bool ApplyZOffsets(double[] z_offsets)
         {
             double currentZ2offset = Z2.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z2));
             double currentZ3offset = Z3.ConvertToUserUnits(Controller101.GetRegister<int>(RegistersDeD.Controller101.OFFSET_Z3));
 
-            //Update Bed and Sync Bed Parameters
+            double newZ1Offset = Z0.Position + z_offsets[0];
+            double newZ2Offset = currentZ2offset + z_offsets[1];
+            double newZ3Offset = currentZ3offset + z_offsets[2];
+
+            if (newZ2Offset > SyncBedParameters.MaxPhaseLimit || newZ3Offset > SyncBedParameters.MaxPhaseLimit)
+                return false;
+
+            //Update Bed and Sync Bed Parameters to variables 
             Z0.HomePosition += Math.Round(z_offsets[0], 3);
             SyncBedParameters.PhaseZ2 += Math.Round(z_offsets[1], 3);
             SyncBedParameters.PhaseZ3 += Math.Round(z_offsets[2], 3);
-            Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + Z0.MaxPositionLimit, 0); // Set Z max limit to ZHome + 5mm.
+            Z0.MaxPositionLimit = Math.Round(Z0.HomePosition + BedSettings.MaxLimOffset, 0); // Set Z max limit to ZHome + 5mm.
 
-            // serialize JSON directly to a file
-            string BedParamsPath = $"{ConfigFilePath}{FileNames.BED_PARAMS}";
-            File.WriteAllText(BedParamsPath, JsonConvert.SerializeObject(BedSettings, Formatting.Indented));
+            // Update config variables and save them. 
+            Z1 z0Settings = Z1.Load($"{_axisFilePath}{FileNames.Z}");
+            z0Settings.HomePosition = Z0.HomePosition;
+            z0Settings.MaxPositionLimit = Z0.MaxPositionLimit;
 
-            // serialize JSON directly to a file
-            string SyncBedParamsPath = $"{_featuresPath}{FileNames.SYNC_BED_PARAMS}";
-            File.WriteAllText(SyncBedParamsPath, JsonConvert.SerializeObject(SyncBedParameters, Formatting.Indented));
+            SyncBedParameters.Save();
+            z0Settings.Save();
 
             // Update limits
             SetDefaultLimits();
 
+            SyncAxes_Disable(); // without this I get an ECam Master Changed too much. Why? We dont need this on the 280. 
+             
             Z0.Disable();
-            Z0.SetPosition(Z0.Position + z_offsets[0]);
+            Thread.Sleep(5);
+            Z0.SetPosition(newZ1Offset);
+            Thread.Sleep(5);
             Z0.Enable();
-            double newZ2offset = currentZ2offset + z_offsets[1];
-            double newZ3offset = currentZ3offset + z_offsets[2];
-            SyncAxes_SetOffsets(newZ2offset, newZ3offset);
+
+            SyncAxes_Reset();  // without this I get an ECam Master Changed too much. Why? We dont need this on the 280. 
+
+            SyncAxes_SetOffsets(newZ2Offset, newZ3Offset);
+
+            return true;
         }
         public override void PrepareMachine()
         {
@@ -1079,6 +1160,8 @@ namespace Essentium3D.DeD.Models
                 Controller101.SetRegister<int>(t.Reg_HozzleCTE_Num.ToString(), Z0.ConvertToCounts(t.Settings.Hozzle_CTE_Num)); // Convert only the numerator to counts.
                 Controller101.SetRegister<int>(t.Reg_HozzleCTE_Den.ToString(), (t.Settings.Hozzle_CTE_Den));
             });
+
+            BLTouch.AlarmRelease();
 
             // Close all relays
             Logger.WriteLine("Recovering Standby Machine Status...");
@@ -1392,6 +1475,8 @@ namespace Essentium3D.DeD.Models
             {
                 Thread.Sleep(500);
             }
+         
+            Logger.WriteLine($"Done Applying Sync Axes");
         }
 
         public void SyncAxes_Abort()
