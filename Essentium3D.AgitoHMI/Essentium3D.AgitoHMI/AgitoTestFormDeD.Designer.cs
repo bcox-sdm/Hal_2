@@ -216,6 +216,7 @@
             this.tabPage2.SuspendLayout();
             this.tabPage1.SuspendLayout();
             this.bgTopoControls.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTestTime)).BeginInit();
             this.SuspendLayout();
             // 
             // btnConnect
@@ -2069,11 +2070,39 @@
             this.label43.TabIndex = 97;
             this.label43.Text = "Iterations";
             // 
+            // nudTestTime
+            // 
+            this.nudTestTime.Location = new System.Drawing.Point(254, 379);
+            this.nudTestTime.Margin = new System.Windows.Forms.Padding(7, 8, 7, 8);
+            this.nudTestTime.Maximum = new decimal(new int[] {
+            1000,
+            0,
+            0,
+            0});
+            this.nudTestTime.Name = "nudTestTime";
+            this.nudTestTime.Size = new System.Drawing.Size(120, 38);
+            this.nudTestTime.TabIndex = 98;
+            this.nudTestTime.Value = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(388, 383);
+            this.label3.Margin = new System.Windows.Forms.Padding(7, 0, 7, 0);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(51, 32);
+            this.label3.TabIndex = 98;
+            this.label3.Text = "ms";
+            // 
             // AgitoTestFormDeD
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(16F, 31F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(2241, 980);
+            this.ClientSize = new System.Drawing.Size(3844, 1519);
             this.Controls.Add(this.btnBedLevel);
             this.Controls.Add(this.label43);
             this.Controls.Add(this.tbIterations);
@@ -2151,6 +2180,7 @@
             this.tabPage1.PerformLayout();
             this.bgTopoControls.ResumeLayout(false);
             this.bgTopoControls.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTestTime)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2315,6 +2345,20 @@
         private System.Windows.Forms.CheckBox cbAutoStartStop;
         private System.Windows.Forms.ToolStripStatusLabel lblBedTemp;
         private System.Windows.Forms.ToolStripStatusLabel lblBedTempVal;
+        private System.Windows.Forms.CheckBox cbEnableLaser;
+        private System.Windows.Forms.Button btnStartLaser;
+        private System.Windows.Forms.TrackBar tbLaserPower;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lbLaserPower;
+        private System.Windows.Forms.CheckBox cbLaserAiming;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label lbLaserErrorSignal;
+        private System.Windows.Forms.Label lbWarningStatus;
+        private System.Windows.Forms.Label label13;
+        private System.Windows.Forms.Label lbLaserStatus;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.NumericUpDown nudTestTime;
     }
 }
 
