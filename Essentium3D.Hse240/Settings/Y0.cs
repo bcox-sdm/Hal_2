@@ -16,7 +16,7 @@ namespace Essentium3D.Hse240.Settings
         public override double HomePosition { get; set; } = 0.0;
         public override double MinPositionLimit { get; set; } = -1;
         public override double MaxPositionLimit { get; set; } = 389;
-        public override double JumpVelocity { get; set; } = 7.5;
+        public override double JumpVelocity { get; set; } = 15;
         public override int HomeSensorInput { get; set; } = 5;
         public override string ErrorMapType { get; set; } = "NoMapping";
         public override int InTargetTol { get; set; } = 10;

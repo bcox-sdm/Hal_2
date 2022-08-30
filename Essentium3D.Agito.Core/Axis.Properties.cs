@@ -331,7 +331,7 @@ namespace Essentium3D.Agito.Core
         {
             set 
             {
-                Messenger.SetParameter<int>("InTargetTol", this.PortIdChar);
+                Messenger.SetParameter<int>("InTargetTol", value, this.PortIdChar);
             } 
         }
         /// <summary>
@@ -341,7 +341,7 @@ namespace Essentium3D.Agito.Core
         {
             set
             {
-                Messenger.SetParameter<int>("InTargetTime", this.PortIdChar);
+                Messenger.SetParameter<int>("InTargetTime", value, this.PortIdChar);
             }
         }
 
